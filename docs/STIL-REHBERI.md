@@ -168,8 +168,12 @@ ve Ayarlar penceresinde kullanılır.
 
 ## 5. Belgeler
 
-- `README.md` İngilizcedir; diğer bütün belgeler Türkçedir. Dosya adları, kod
-  adları, komutlar ve ayar anahtarları olduğu gibi kalır.
+- Dışarıdan gelenin ilk okuduğu sayfalar İngilizcedir: `README.md`,
+  `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `CHANGELOG.md`, `CLAUDE.md`,
+  `AGENTS.md` ve `docs/ROADMAP.md`. İç tasarım notları Türkçedir:
+  `docs/ANALIZ.md`, `docs/TEKNIK-TASARIM.md`, `docs/TEST-PLANI.md`, bu rehber,
+  `docs/footprint.md` ve `docs/adr/`. Hiçbir belge iki dilde tutulmaz. Dosya
+  adları, kod adları, komutlar ve ayar anahtarları olduğu gibi kalır.
 - Belge yalnızca kodda olanı "çalışıyor" diye anlatır. Planlanan her şey
   "Planlanan" ya da "Coming next" başlığı altında durur. Sınanmamış şey için
   "kanıtlanmadı" yazılır.

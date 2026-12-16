@@ -1,20 +1,24 @@
-# Ajanlar
+# Agents
 
-Bu depoda çalışan bir kod ajanının bilmesi gereken her şey
-[CLAUDE.md](CLAUDE.md) dosyasındadır: komutlar, yapı, sekme ve ayar ekleme,
-testler, faz kapısı, tuzaklar. Bir şeyi değiştirmeden önce onu oku.
+Everything a coding agent working in this repository needs to know is in
+[CLAUDE.md](CLAUDE.md): the commands, the structure, how to add a tab and a
+setting, the tests, the phase gate, the pitfalls. Read it before changing
+anything.
 
-Kısaca, pazarlık dışı kurallar:
+In short, the rules that are not up for negotiation:
 
-- Derlenmiş uygulama en fazla 10 MB (`make gates`).
-- Yalnızca public macOS API'leri; private framework ve `defaults write` yok.
-- Yönetici yetkisi, `sudo`, ayrıcalıklı yardımcı yok.
-- Her dosya yazması `FileGate` üzerinden; süreç başlatma yalnızca
-  `Sources/ConduKit/System/Run.swift` üzerinden.
-- Dock özelliği yapılmaz.
-- Hedef macOS 11.0, yalnızca arm64; yeni API'ler `#available` ile korunur.
-- `async/await`, SwiftUI ve üçüncü taraf bağımlılık yok.
-- Her özellik birim, çizim ve uçtan uca testle gelir: `make test`, `make e2e`.
-- Commit'ler yereldir, İngilizce ve emir kipindedir; push yapılmaz.
-- README İngilizce, diğer dokümanlar Türkçe. Yalnızca gerçekten çalışan şey
-  "çalışıyor" diye yazılır.
+- The built app is at most 10 MB (`make gates`).
+- Public macOS APIs only; no private frameworks and no `defaults write`.
+- No administrator rights, no `sudo`, no privileged helper.
+- Every file write goes through `FileGate`; processes are started only through
+  `Sources/ConduKit/System/Run.swift`.
+- No Dock feature is built.
+- The target is macOS 11.0, arm64 only; newer APIs are guarded with
+  `#available`.
+- No `async/await`, no SwiftUI and no third-party dependencies.
+- Every feature comes with unit, drawing and end-to-end tests: `make test`,
+  `make e2e`.
+- Commits are local, in English and in the imperative; nothing is pushed.
+- The README and the pages at the top of the repository are in English; the
+  internal design notes under `docs/` are in Turkish (CLAUDE.md lists which is
+  which). Only what really works is described as working.

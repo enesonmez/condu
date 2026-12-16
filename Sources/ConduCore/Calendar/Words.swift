@@ -1,5 +1,6 @@
-// "call mum 6pm" into what and when (pure). Carried over from PixelPerch's
-// calendar/words.rs, rule for rule, so the same sentences mean the same.
+// "call mum 6pm" into what and when (pure). Carried over from the source
+// project's calendar/words.rs, rule for rule, so the same sentences mean the
+// same.
 // Times are minutes of local time since 1970 (see `WallClock`).
 
 import Foundation

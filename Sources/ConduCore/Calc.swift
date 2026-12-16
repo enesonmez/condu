@@ -1,5 +1,5 @@
 // Sums typed into Search ("12*7+3", "200*15%"), worked out (pure). The same
-// rules as PixelPerch's: a bare number or a date is no sum.
+// rules as the source project's: a bare number or a date is no sum.
 
 import Foundation
 

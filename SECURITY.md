@@ -1,229 +1,239 @@
-# Güvenlik
+# Security
 
-Condu'nun güvenlik modeli tek cümleyle şudur: **uygulama sistem dosyalarına ve
-başka uygulamaların verisine dokunamaz; dokunmaya kalkarsa bunu üç ayrı katman
-yakalar.** Bu sayfa o modeli, bugün kodda olanla ve sonraki fazlarda gelecek
-olanla ayrı ayrı anlatır.
+Condu's security model in one sentence: **the app cannot touch system files or
+other apps' data; if it tried, three separate layers would catch it.** This
+page describes that model, keeping what is in the code today apart from what
+comes in later phases.
 
-## Condu'nun hiçbir zaman yapmadıkları
+## What Condu never does
 
-- Yönetici parolası istemez. `sudo`, ayrıcalıklı yardımcı (`SMJobBless`),
-  sistem uzantısı, çekirdek uzantısı, LaunchDaemon kullanmaz.
-- Private framework kullanmaz; `dlopen`, `dlsym`, `NSClassFromString` ile
-  belgelenmemiş bir şeye ulaşmaz.
-- Başka uygulamaların ayarına yazmaz (`defaults write`, `CFPreferencesSet…`
-  yok). Sistem Ayarları'nda kullanıcı adına bir şey değiştirmez; yalnızca
-  ilgili sayfayı açar.
-- `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/etc`, `/var`, `/opt`,
-  `/Applications` ve kullanıcının `~/Library` klasörünün kendisine ait olmayan
-  hiçbir yerine yazmaz.
-- macOS Dock'unu değiştirmez, gizlemez. Başka uygulamaların pencerelerini
-  taşımaz, gizlemez, kapatmaz.
-- Kendi dosyasına günlük yazmaz. Hata ayıklama çıktısı yalnızca
-  `CONDU_LOG` ortam değişkeni verilince stderr'e gider ve kullanıcıya ait içerik
-  (pano metni, başlık, ağ adı) taşımaz.
-- Kendiliğinden güncellenmez (aşağıda).
+- It does not ask for an administrator password. It uses no `sudo`, no
+  privileged helper (`SMJobBless`), no system extension, no kernel extension
+  and no LaunchDaemon.
+- It uses no private frameworks; it does not reach anything undocumented
+  through `dlopen`, `dlsym` or `NSClassFromString`.
+- It does not write to other apps' settings (no `defaults write`, no
+  `CFPreferencesSet…`). It changes nothing in System Settings on the user's
+  behalf; it only opens the page in question.
+- It does not write to `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/etc`,
+  `/var`, `/opt`, `/Applications`, or to any part of the user's `~/Library`
+  that is not its own.
+- It does not change or hide the macOS Dock. It does not move, hide or close
+  other apps' windows.
+- It does not write a log to a file of its own. Debug output goes to stderr,
+  only when the `CONDU_LOG` environment variable is set, and carries nothing
+  that belongs to the user (clipboard text, titles, network names).
+- It does not update itself (see below).
 
-## Neden App Sandbox değil
+## Why not the App Sandbox
 
-App Sandbox açık olsaydı bu güvenceyi macOS verirdi. Kullanılamıyor: AppleScript
-ile Music/Spotify'a sormak, Bildirim Merkezi'ni okumak ve ses tuşlarını yakalamak
-sandbox içinde mümkün değil. Yerine aşağıdaki üç katman var. Karar ve
-değerlendirilen seçenekler: [docs/adr/0004-sandbox-yerine-filegate.md](docs/adr/0004-sandbox-yerine-filegate.md).
+With the App Sandbox on, macOS would give this guarantee. It cannot be used:
+asking Music/Spotify through AppleScript, reading Notification Centre and
+catching the volume keys are not possible inside the sandbox. The three layers
+below stand in its place. The decision and the options that were weighed:
+[docs/adr/0004-sandbox-yerine-filegate.md](docs/adr/0004-sandbox-yerine-filegate.md)
+(in Turkish).
 
-## Katman 1: `FileGate`, tek yazma kapısı
+## Layer 1: `FileGate`, the only way to write
 
-Uygulamadaki her yazma, klasör oluşturma, taşıma, kopyalama ve silme
-`Sources/ConduCore/FileGate.swift` içinden geçer. Kapı bir yolu, bağlantıları
-(symlink) izleyip `..` parçalarını çözdükten sonra değerlendirir; yani veri
-klasörünün içinden dışarı çıkan bir bağlantı kapıyı açmaz.
+Every write, folder creation, move, copy and delete in the app goes through
+`Sources/ConduCore/FileGate.swift`. The gate judges a path after following its
+links (symlinks) and resolving its `..` parts; so a link that leads out of the
+data folder does not open the gate.
 
-**Her zaman kabul edilenler**
+**Always accepted**
 
-| Yer | Ne için |
+| Place | What for |
 |---|---|
-| Veri klasörü: `~/Library/Application Support/Condu/` (ya da `--data-dir` ile verilen) ve altı | ayarlar, sekmelerin verisi |
-| Geçici klasör: `$TMPDIR/dev.condu.mac/` ve altı | ara dosyalar |
-| Tam olarak `~/Library/LaunchAgents/dev.condu.mac.plist` | macOS 11–12'de "oturum açınca başlat" |
+| The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data |
+| The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files |
+| Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 11–12 |
 
-**Yalnızca güncelleme sırasında** (güncelleyici `grantOwnBundle` çağırdıysa):
-uygulamanın kendi paketi ve onun yanındaki `<paket>.new` ile `<paket>.old`.
-Güncelleyici henüz yazılmadı; bu izin bugün hiç verilmiyor.
+**Only during an update** (if the updater has called `grantOwnBundle`): the
+app's own bundle and, next to it, `<bundle>.new` and `<bundle>.old`. The
+updater is not written yet; today this permission is never given.
 
-**Her zaman reddedilenler** (kullanıcı seçmiş olsa bile)
+**Always refused** (even if the user picked it)
 
-- `/` ve ev klasörünün kendisi
+- `/` and the home folder itself
 - `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/etc`, `/var`,
   `/private/etc`, `/private/var`, `/opt`, `/cores`, `/dev`, `/Applications`,
-  `/Network`, `/Volumes/Recovery` ve altları
-- `~/Library` altındaki her şey (yukarıdaki iki istisna dışında): orası başka
-  uygulamaların ayar ve veri yeridir
+  `/Network`, `/Volumes/Recovery` and everything below them
+- everything under `~/Library` (apart from the two exceptions above): that is
+  where other apps keep their settings and data
 
-**Kullanıcı seçtiyse kabul edilenler:** kullanıcının bir sonuç için seçtiği dosya
-ya da klasör (`grant`), örneğin dönüştürülen dosyanın yazılacağı yer. Yukarıdaki
-ret listesi bu durumda da geçerlidir. Dönüştürücü Faz 5'te gelecek; bugün hiçbir
-yer için `grant` çağrılmıyor.
+**Accepted if the user picked it:** a file or folder the user chose for a
+result (`grant`), for example where a converted file is to be written. The
+refusal list above applies here too. The converter comes in Phase 5; today
+`grant` is not called for any place.
 
-Ek kurallar:
+More rules:
 
-- Yazma atomiktir: dosya önce yanına yazılır, sonra yerine taşınır.
-- Kopyalamada yalnızca hedef denetlenir; kaynak yalnızca okunur.
-- `freeName` var olan bir adı asla vermez ("rapor.pdf", "rapor 2.pdf"…): hiçbir
-  dosyanın üstüne yazılmaz.
-- `--data-dir` her yeri kabul etmez: sistem klasörleri, `/private` altı (geçici
-  klasörlerin alt klasörleri dışında), ev klasörünün kendisi ve `~/Library`
-  altındaki başka bir yer veri klasörü olamaz. Uygulama böyle bir yolla
-  başlatılırsa bunu söyleyip çıkar.
+- Writes are atomic: the file is first written next to its place, then moved
+  into it.
+- For a copy only the destination is checked; the source is only read.
+- `freeName` never gives a name that exists ("report.pdf", "report 2.pdf"…):
+  no file is ever overwritten.
+- `--data-dir` does not accept just anywhere: system folders, anything under
+  `/private` (apart from subfolders of the temporary folders), the home folder
+  itself and any other place under `~/Library` cannot be the data folder. If
+  the app is started with such a path, it says so and quits.
 
-Bunların hepsi `Tests/ConduCoreTests/FileGateTests.swift` içinde sınanır.
+All of this is tested in `Tests/ConduCoreTests/FileGateTests.swift`.
 
-## Katman 2: `scripts/check-forbidden.sh`, kaynak ve ikili taraması
+## Layer 2: `scripts/check-forbidden.sh`, the source and binary scan
 
-`make gates` her çalıştığında kaynak kodu ve derlenmiş ikili şunlar için taranır;
-biri bulunursa kapı düşer:
+Every time `make gates` runs, the source code and the built binary are scanned
+for the following; if one is found, the gate fails:
 
-| Ne aranır | Örnekler |
+| What is looked for | Examples |
 |---|---|
-| Yönetici isteme | `AuthorizationExecuteWithPrivileges`, `AuthorizationCreate`, `SMJobBless`, `SMAppService.daemon`, `with administrator privileges`, `sudo` |
-| Private framework | `PrivateFrameworks`, `dlopen(`, `dlsym(`, `NSClassFromString`, `_CGS`, `MRMediaRemote`, `CBBlueLightClient`, `DisplayServices`, `CoreBrightness` |
-| Başka uygulamanın ayarını değiştirme | `defaults write`, `CFPreferencesSetValue`, `CFPreferencesSetAppValue`, `UserDefaults(suiteName` |
-| Bütün Mac'e kurulum | `/Library/LaunchDaemons`, `/Library/LaunchAgents/`, `/etc/`, `kextload`, `systemextensionsctl`, `csrutil`, `spctl`, `tccutil` |
-| `FileGate` dışında dosya yazma | `.write(to:`, `createFile(atPath`, `createDirectory(at`, `removeItem(at`, `moveItem(at`, `copyItem(at`, `replaceItem`, `FileHandle(forWritingTo`, `fopen(`, `trashItem`, `setAttributes` (yalnızca `FileGate.swift` içinde serbest) |
-| Listede olmayan süreç başlatma | `Process()`, `NSTask`, `posix_spawn`, `system(` (yalnızca `Sources/ConduKit/System/Run.swift` içinde serbest; bu dosya henüz yok, yani bugün uygulama hiçbir süreç başlatmıyor) |
-| İkilide | `PrivateFrameworks`, `AuthorizationExecuteWithPrivileges`, `SMJobBless` dizeleri |
-| İmzadaki yetkiler | `cs.disable-library-validation`, `cs.allow-unsigned-executable-memory`, `get-task-allow`, `files.all` |
+| Asking for an administrator | `AuthorizationExecuteWithPrivileges`, `AuthorizationCreate`, `SMJobBless`, `SMAppService.daemon`, `with administrator privileges`, `sudo` |
+| Private frameworks | `PrivateFrameworks`, `dlopen(`, `dlsym(`, `NSClassFromString`, `_CGS`, `MRMediaRemote`, `CBBlueLightClient`, `DisplayServices`, `CoreBrightness` |
+| Changing another app's settings | `defaults write`, `CFPreferencesSetValue`, `CFPreferencesSetAppValue`, `UserDefaults(suiteName` |
+| Installing for the whole Mac | `/Library/LaunchDaemons`, `/Library/LaunchAgents/`, `/etc/`, `kextload`, `systemextensionsctl`, `csrutil`, `spctl`, `tccutil` |
+| Writing files outside `FileGate` | `.write(to:`, `createFile(atPath`, `createDirectory(at`, `removeItem(at`, `moveItem(at`, `copyItem(at`, `replaceItem`, `FileHandle(forWritingTo`, `fopen(`, `trashItem`, `setAttributes` (allowed only inside `FileGate.swift`) |
+| Starting a process that is not on the list | `Process()`, `NSTask`, `posix_spawn`, `system(` (allowed only inside `Sources/ConduKit/System/Run.swift`; that file does not exist yet, so today the app starts no process at all) |
+| In the binary | the strings `PrivateFrameworks`, `AuthorizationExecuteWithPrivileges`, `SMJobBless` |
+| Entitlements in the signature | `cs.disable-library-validation`, `cs.allow-unsigned-executable-memory`, `get-task-allow`, `files.all` |
 
-`scripts/check-compat.sh` buna ek olarak ikilinin yalnızca
-`/System/Library/Frameworks/` ve `/usr/lib/` altındaki kütüphanelere bağlandığını
-denetler: pakete gömülü ya da sonradan kurulan hiçbir kütüphane yoktur.
+On top of this, `scripts/check-compat.sh` checks that the binary links only to
+libraries under `/System/Library/Frameworks/` and `/usr/lib/`: there is no
+library embedded in the bundle or installed afterwards.
 
-## Katman 3: yazma çiti testi (planlanan, Faz 6)
+## Layer 3: the write fence test (planned, Phase 6)
 
-Uçtan uca testlerin sonuncusu uygulamayı, izinli yollar dışındaki her yazmayı
-reddeden bir `sandbox-exec` profiliyle çalıştıracak ve bütün sekmeleri gezecek.
-Uygulama çit dışına yazmaya kalkarsa test düşer. `sandbox-exec` o macOS
-sürümünde çalışmıyorsa test **atlandı** diye raporlanır, geçti sayılmaz.
+The last of the end-to-end tests will run the app under a `sandbox-exec`
+profile that refuses every write outside the allowed paths, and will go
+through all the tabs. If the app tries to write outside the fence, the test
+fails. If `sandbox-exec` does not work on that macOS version, the test is
+reported as **skipped**, not as passed.
 
-Bu test henüz yazılmadı. Bugün uçtan uca düzeyde yalnızca
-`onlyItsOwnFilesAppearInTheDataFolder` senaryosu var: veri klasöründe beklenen
-dosyalar dışında bir şey oluşmadığını denetler.
+This test is not written yet. Today, at the end-to-end level, there is only
+the `onlyItsOwnFilesAppearInTheDataFolder` scenario: it checks that nothing
+appears in the data folder apart from the expected files.
 
-## İmza ve yetkiler
+## Signature and entitlements
 
-- Uygulama geçici (ad hoc) imzalıdır, hardened runtime açıktır.
-- Tek yetki (entitlement) `com.apple.security.automation.apple-events`
-  değeridir: Music, Spotify ve System Events'e Apple Events göndermek için.
-  Bugün hiçbir Apple Event gönderilmiyor; yetki Faz 4 için duruyor.
-- Geçici imza nedeniyle macOS, uygulama her yeniden derlendiğinde verilmiş
-  izinleri sıfırlayabilir.
+- The app is ad hoc signed, with the hardened runtime on.
+- Its only entitlement is `com.apple.security.automation.apple-events`: for
+  sending Apple Events to Music, Spotify and System Events. Today no Apple
+  Event is sent; the entitlement is there for Phase 4.
+- Because of the ad hoc signature, macOS may reset the permissions that were
+  given every time the app is rebuilt.
 
-## İzin verilen sistem müdahaleleri
+## System changes that are allowed
 
-Kullanıcı şu müdahalelere izin verdi. Hepsi kullanıcı düzeyindedir, public API
-ile yapılır ve ilgili fazda gelecektir; **bugün hiçbiri kodda yok.**
+The user has allowed the following. All of them are at user level, are done
+with public APIs and come in the phase shown; **today none of them is in the
+code.**
 
-| Müdahale | Nasıl | Faz |
+| Change | How | Phase |
 |---|---|---|
-| Ses seviyesi, çıkış aygıtı, mikrofon | CoreAudio | 4 |
-| Wi-Fi aç/kapa, ağ listesi | CoreWLAN | 4 |
-| Bluetooth aygıtı bağla/ayır | IOBluetooth | 4 |
-| Karanlık mod | System Events'e Apple Event (Otomasyon izni) | 4 |
-| Parlaklık | yalnızca adım düğmeleri; seviye için public API yok | 4 |
-| Duvar kağıdı | `NSWorkspace.setDesktopImageURL` | 3 |
-| Ses ve sessiz tuşlarını yakalama | `CGEventTap` (Erişilebilirlik izni); seviye adada gösterilir | 4 |
-| Bildirim Merkezi'ni okuma | veritabanı salt-okunur açılır (Tam Disk Erişimi) | 4 |
-| Uygulama sonlandırma | `NSRunningApplication`; onay ister, önce kibarca kapatır, yalnızca kullanıcının kendi uygulamaları | 4 |
+| Volume, output device, microphone | CoreAudio | 4 |
+| Wi-Fi on/off, list of networks | CoreWLAN | 4 |
+| Connecting/disconnecting a Bluetooth device | IOBluetooth | 4 |
+| Dark mode | an Apple Event to System Events (Automation permission) | 4 |
+| Brightness | step buttons only; there is no public API for the level | 4 |
+| Wallpaper | `NSWorkspace.setDesktopImageURL` | 3 |
+| Catching the volume and mute keys | `CGEventTap` (Accessibility permission); the level is shown in the island | 4 |
+| Reading Notification Centre | the database is opened read-only (Full Disk Access) | 4 |
+| Ending an app | `NSRunningApplication`; asks first, closes politely first, the user's own apps only | 4 |
 
-Public API'si olmayanlar (Bluetooth gücü, Night Shift, Odak, parlaklık seviyesi)
-için Sistem Ayarları'nın sayfası açılır. Dock'a dokunmak izin verilmeyenler
-arasındadır ve yapılmaz.
+For those with no public API (Bluetooth power, Night Shift, Focus, the
+brightness level) the page in System Settings is opened. Touching the Dock is
+among the things that are not allowed, and is not done.
 
-## macOS izinleri
+## macOS permissions
 
-Hepsi isteğe bağlıdır. İzin verilmezse yalnızca o özellik gri görünür ve nedenini
-söyler. Bugün uygulama hiçbir izin istemiyor.
+All are optional. Without a permission, only that feature is greyed out and
+says why. Today the app asks for no permission.
 
-| İzin | Hangi özellik | Faz |
+| Permission | Which feature | Phase |
 |---|---|---|
-| Erişilebilirlik | ses tuşlarını yakalayıp seviyeyi adada gösterme | 4 |
-| Otomasyon | Music ve Spotify'da çalanı sorma; karanlık mod | 4 |
-| Tam Disk Erişimi | Bildirim Merkezi'ni okuma | 4 |
-| Konum | Wi-Fi ağ adları (macOS bunları konum sayar) | 4 |
-| Bluetooth | aygıt listesi | 4 |
-| Ekran Kaydı | ekran görüntüsü | 5 |
+| Accessibility | catching the volume keys and showing the level in the island | 4 |
+| Automation | asking Music and Spotify what is playing; dark mode | 4 |
+| Full Disk Access | reading Notification Centre | 4 |
+| Location | Wi-Fi network names (macOS counts these as location) | 4 |
+| Bluetooth | the list of devices | 4 |
+| Screen Recording | screenshots | 5 |
 
-## Bugün uygulamanın kendi klasörü dışında okudukları
+## What the app reads outside its own folder today
 
-Yazmıyor, yalnızca okuyor:
+It does not write, it only reads:
 
-- Ekranların ölçüleri (çentik, menü çubuğu yüksekliği).
-- Ekrandaki pencerelerin **boyutu ve katmanı**: bir uygulamanın tam ekran olup
-  olmadığını anlamak için. Pencere adı ve içeriği okunmaz; bu yüzden Ekran Kaydı
-  izni gerekmez.
-- Ada açıkken, başka bir yere tıklandığı bilgisi (adayı kapatmak için). Nereye
-  ya da neye tıklandığı kullanılmaz; tuş vuruşları dinlenmez.
-- Mac'in vurgu rengi ve tercih edilen diller.
+- The measurements of the screens (notch, menu bar height).
+- The **size and layer** of the windows on screen: to tell whether an app is
+  full screen. Window names and contents are not read; that is why the Screen
+  Recording permission is not needed.
+- While the island is open, the fact that somewhere else was clicked (to close
+  the island). Where or what was clicked is not used; keystrokes are not
+  listened to.
+- The Mac's accent colour and preferred languages.
 
-## Ağ
+## Network
 
-**Bugün uygulama hiçbir ağ bağlantısı kurmuyor;** kodda ağ çağrısı yok.
+**Today the app makes no network connection;** there is no network call in the
+code.
 
-Planlananların tamamı (her biri kullanıcının açtığı bir özellik içindir, çerez
-ve önbellek tutulmaz):
+Everything that is planned (each is for a feature the user switches on; no
+cookies and no cache are kept):
 
-| Uç nokta | Özellik | Faz |
+| Endpoint | Feature | Phase |
 |---|---|---|
-| Open-Meteo | hava durumu | 3 |
-| LRCLIB | eşzamanlı şarkı sözleri (varsayılan kapalı) | 3 |
-| Bing, Wallhaven, Picsum | duvar kağıtları | 3 |
-| Kullanıcının eklediği ICS adresleri | takvimler | 3 |
-| Güncelleme beslemesi | yalnızca adres verildiyse ve "Look for updates" açıksa | 6 |
+| Open-Meteo | weather | 3 |
+| LRCLIB | synced lyrics (off by default) | 3 |
+| Bing, Wallhaven, Picsum | wallpapers | 3 |
+| ICS addresses the user adds | calendars | 3 |
+| The update feed | only if an address is given and "Look for updates" is on | 6 |
 
-Listeye yeni bir uç nokta eklemek README'deki "What goes online" tablosuna ve
-[PRIVACY.md](PRIVACY.md) dosyasına satır eklemeyi gerektirir.
+Adding an endpoint to the list means adding a row to the "What goes online"
+table in the README and to [PRIVACY.md](PRIVACY.md).
 
-## Uçtan uca denetim soketi
+## The end-to-end control socket
 
-Testler uygulamayı yerel bir Unix soketi üzerinden sürer
+The tests drive the app over a local Unix socket
 (`Sources/ConduKit/App/ControlServer.swift`).
 
-- Soket **yalnızca** uygulama `--e2e <yol>` ile başlatıldığında açılır. Normal
-  başlatmada böyle bir kanal yoktur; ağ portu hiçbir durumda açılmaz.
-- Soketin yolu `FileGate`'in izin verdiği bir yerde olmalıdır; değilse açılmaz.
-- Dosya kipi `0600`'dür: yalnızca uygulamayı başlatan kullanıcı bağlanabilir.
-- Uygulama kapanırken soket dosyası silinir.
-- Komutlar imlecin ve klavyenin yapabildiğini yapar; ek bir yetki vermez.
-  Sekmelerin testlere verdiği özet (`debugState`) sayı ve ad içerir, içerik değil.
+- The socket is opened **only** when the app is started with `--e2e <path>`.
+  A normal start has no such channel; a network port is never opened.
+- The socket's path must be somewhere `FileGate` allows; otherwise it is not
+  opened.
+- The file mode is `0600`: only the user who started the app can connect.
+- The socket file is deleted when the app quits.
+- The commands do what the pointer and the keyboard can do; they give no extra
+  rights. The summary the tabs give to the tests (`debugState`) holds counts
+  and names, not content.
 
-## Gizli veriler (planlanan)
+## Secret data (planned)
 
-Takvim bağlantıları ve (kullanıcı açarsa) parola yöneticilerinden gelen pano
-kopyaları CryptoKit AES-GCM ile şifrelenecek; anahtar oturum Anahtar Zinciri'nde
-duracak. Bugün uygulama böyle bir veri tutmuyor.
+Calendar links and (if the user switches it on) clipboard copies that come
+from password managers will be encrypted with CryptoKit AES-GCM; the key will
+be kept in the login Keychain. Today the app holds no such data.
 
-## Güncellemeler (planlanan, Faz 6)
+## Updates (planned, Phase 6)
 
-- Varsayılan kapalı; besleme adresi (`[update] feed`) boşken hiç çalışmaz.
-- Yalnızca projenin anahtarıyla (CryptoKit P-256) imzalanmış güncelleme kabul
-  edilir.
-- Hiçbir şey kullanıcı tıklamadan kurulmaz.
+- Off by default; never runs while the feed address (`[update] feed`) is
+  empty.
+- Only an update signed with the project's key (CryptoKit P-256) is accepted.
+- Nothing is installed without the user clicking.
 
-## Açık bildirme
+## Reporting a vulnerability
 
-Yalnızca en güncel sürüm düzeltme alır.
+Only the latest version gets fixes.
 
-Güvenlik açığı için lütfen herkese açık bir kayıt **açmayın.** Deponun
-"Security" sekmesindeki özel güvenlik bildirimi (private advisory) yolunu
-kullanın; bu yol kapalıysa, ayrıntı vermeden bir kayıt açıp özel bir kanal
-isteyin.
+For a security vulnerability, please **do not** open a public issue. Use the
+private security advisory route in the repository's "Security" tab; if that
+route is closed, open an issue without details and ask for a private channel.
 
-Bildirimde şunlar olsun:
+The report should have:
 
-- sorunun ne olduğu ve biriyle ne yapılabileceği,
-- gösteren adımlar,
-- Condu sürümü, macOS sürümü ve Mac modeli.
+- what the problem is and what someone could do with it,
+- the steps that show it,
+- the Condu version, the macOS version and the Mac model.
 
-Kayıtlara özel hiçbir şey (dosya yolu, ağ adı, pano içeriği) koymayın.
+Put nothing private in issues (file paths, network names, clipboard content).
 
-Yukarıdaki kurallardan birinin çiğnendiğini gösteren her bulgu (örneğin
-uygulamanın kendi klasörleri dışına yazabildiği bir yol) güvenlik açığı sayılır.
+Any finding that shows one of the rules above being broken (for example a way
+for the app to write outside its own folders) counts as a security
+vulnerability.

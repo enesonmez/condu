@@ -11,10 +11,9 @@
 ![Size: about 1.8 MB](https://img.shields.io/badge/size-1.8%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Condu is an unofficial macOS adaptation of
-> [PixelPerch](https://github.com/Rover1218/PixelPerch)**, the Dynamic Island
-> for Windows 11 by Rover1218. It is not made or endorsed by PixelPerch's
-> author. The name is Turkish "kondu" (it perched) plus "conduct".
+> **Condu is an unofficial macOS adaptation** of a Dynamic Island app for
+> Windows 11; [Licence](#licence) says which one and what comes from it. The
+> name is Turkish "kondu" (it perched) plus "conduct".
 >
 > **It is early.** The island itself works; its tabs are being built one phase
 > at a time. [Status](#status) says exactly what works today.
@@ -86,8 +85,8 @@ built. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
   switched off; opening Condu again then brings up Settings.
 - **12 languages**, following the Mac or picked in Settings: English, Deutsch,
   Español, Français, हिन्दी, 日本語, 한국어, Português (Brasil), Русский, Türkçe,
-  Tiếng Việt and 简体中文. The translations are PixelPerch's; texts that are new
-  in Condu still show in English.
+  Tiếng Việt and 简体中文. The translations come from the source project; texts
+  that are new in Condu still show in English.
 
 **In the code, phase 2 still open**
 
@@ -218,7 +217,7 @@ and processor use, pictures in this README.
 
 ### Not coming
 
-- **The dock.** PixelPerch can replace the Windows taskbar. Condu does not
+- **The dock.** The Windows original can replace the taskbar. Condu does not
   replace or hide the macOS Dock: that is not an app's business on a Mac.
   With it go Jump Lists, tray icons and Win+1 to 9.
 - **Space to preview a file.** macOS has Quick Look.
@@ -314,9 +313,9 @@ quit Condu, delete `Condu.app` and delete that folder.
 
 ## Questions
 
-**Is this PixelPerch for the Mac?** It is an adaptation by other people, built
-from scratch in Swift to do the same things the Mac way. PixelPerch's author is
-not involved. Please report Condu's problems here, not there.
+**Is this an official port?** No. It is an adaptation by other people, built
+from scratch in Swift to do the same things the Mac way. The original's author
+is not involved. Please report Condu's problems here, not there.
 
 **Where is the dock?** Left out on purpose; see [Not coming](#not-coming).
 
@@ -355,7 +354,8 @@ never touch your settings; the island will flicker at the top of your screen
 while they run.
 
 How the code is put together is in [CLAUDE.md](CLAUDE.md), for people as well
-as for coding agents. The design documents in [docs/](docs) are in Turkish.
+as for coding agents. The design notes in [docs/](docs) are in Turkish; the
+roadmap there is in English.
 
 ## Contributing
 
@@ -371,7 +371,8 @@ only, and it never writes outside its own folders.
 Condu is an adaptation of [PixelPerch](https://github.com/Rover1218/PixelPerch)
 by Rover1218 (MIT): its idea, its tabs, the format of `config.toml` and of the
 language files, and the translations come from there. Condu's code is new and
-its icon was drawn for it; PixelPerch's logo is not used.
+its icon was drawn for it; the original's logo is not used. Condu is not made
+or endorsed by its author.
 
 The logos in `Resources/brands` belong to their owners and are only used to
 point to their services. Most are from
