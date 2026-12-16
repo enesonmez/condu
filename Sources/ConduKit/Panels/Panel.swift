@@ -24,6 +24,8 @@ public protocol PanelHost: AnyObject {
     func collapse()
     func show(_ popup: Popup)
     func open(_ url: URL)
+    /// Shows a file in the Finder.
+    func reveal(_ url: URL)
     /// Sets one key in config.toml, as Settings does.
     func setConfig(table: String, key: String, value: String)
     func switchTo(_ panel: PanelID)
@@ -78,6 +80,8 @@ open class Panel {
     open func dragEnded(_ action: Action, operation: NSDragOperation) {}
     open func dragOperations(_ action: Action) -> NSDragOperation { .copy }
 
+    /// The field that takes the keyboard when the tab is opened by its key or its tab is clicked.
+    open var keyboardField: String? { nil }
     /// While true the island stays open though the pointer has left (a field has the keyboard).
     open var holdsOpen: Bool { false }
     /// Whether something of this tab is going on that the closed island shows.

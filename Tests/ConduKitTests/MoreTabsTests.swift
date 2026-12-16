@@ -1,0 +1,702 @@
+import AppKit
+import Testing
+@testable import ConduCore
+@testable import ConduKit
+
+// Stand-ins for the Mac: made-up apps, files, drives and a clipboard of our own.
+
+final class FakeSources: SearchSources {
+    var appList = ["Safari", "Notes", "Numbers", "Calculator", "Visual Studio Code", "Activity Monitor", "System Settings"].map {
+        SearchResult(kind: .app, name: $0, target: "/Applications/\($0).app")
+    }
+    var fileList = ["/Users/sam/Documents/Notes from the trip.txt", "/Users/sam/Desktop/notes.pdf",
+                    "/Users/sam/Documents/Work/Reports/2026/Quarterly notes and numbers for the whole team.xlsx", "/Users/sam/Pictures/Notebook"]
+    var gone = Set<String>()
+    var asked: [String] = []
+
+    func apps(_ done: @escaping ([SearchResult]) -> Void) { done(appList) }
+    func files(_ query: String, _ done: @escaping ([String]) -> Void) {
+        asked.append(query)
+        done(fileList.filter { ($0 as NSString).lastPathComponent.lowercased().contains(query.lowercased()) })
+    }
+    func cancelFiles() {}
+    func exists(_ path: String) -> Bool { !gone.contains(path) }
+    func isFolder(_ path: String) -> Bool { !path.contains(".") }
+    func icon(_ path: String) -> NSImage? { nil }
+}
+
+final class FakeBoard: Clipboard {
+    var changeCount = 0
+    var content: PasteboardContent?
+    func read() -> PasteboardContent? { content }
+    func write(_ c: PasteboardContent) {
+        content = c
+        changeCount += 1
+    }
+    /// As if the user had copied this in another app.
+    func copy(_ c: PasteboardContent) { write(c) }
+}
+
+final class FakeVolumes: VolumeSource {
+    var list: [VolumeInfo] = [
+        VolumeInfo(name: "Macintosh HD", path: "/", total: 494_384_795_648, free: 212_000_000_000, ejectable: false),
+        VolumeInfo(name: "Backup of everything since 2019", path: "/Volumes/Backup", total: 2_000_000_000_000, free: 96_000_000_000, ejectable: true),
+        VolumeInfo(name: "CAMERA", path: "/Volumes/CAMERA", total: 64_000_000_000, free: 51_000_000_000, ejectable: true),
+    ]
+    var ejected: [String] = []
+    var ejectWorks = true
+    func volumes() -> [VolumeInfo] { list }
+    func eject(_ path: String, _ done: @escaping (Bool) -> Void) {
+        ejected.append(path)
+        if ejectWorks { list.removeAll { $0.path == path } }
+        done(ejectWorks)
+    }
+}
+
+extension FakeHost {
+    @discardableResult func fakeSources() -> FakeSources {
+        let s = FakeSources()
+        services.slots["search"] = s as SearchSources
+        return s
+    }
+
+    @discardableResult func fakeBoard() -> FakeBoard {
+        let b = FakeBoard()
+        services.slots["pasteboard"] = b as Clipboard
+        return b
+    }
+
+    @discardableResult func fakeVolumes() -> FakeVolumes {
+        let v = FakeVolumes()
+        services.slots["volumes"] = v as VolumeSource
+        return v
+    }
+}
+
+@Suite struct SearchTab {
+    func made(_ host: FakeHost) -> (SearchPanel, FakeSources, FakeBoard) {
+        let sources = host.fakeSources(), board = host.fakeBoard()
+        let panel = SearchPanel(host: host)
+        panel.opened()
+        return (panel, sources, board)
+    }
+
+    func type(_ panel: SearchPanel, _ text: String) {
+        panel.fieldChanged("search.q", text)
+        panel.later.flush()
+    }
+
+    @Test func drawsEmptyWithResultsAndASum() {
+        let host = FakeHost()
+        let (panel, _, _) = made(host)
+        let p = Draw.panel(panel, "search/empty")
+        #expect(p?.fields.map(\.id) == ["search.q"])
+        Draw.panel(panel, "search/empty-narrow", w: Draw.narrow.w)
+
+        type(panel, "no")
+        Draw.panel(panel, "search/results")
+        Draw.panel(panel, "search/results-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "search/results-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        let names = panel.debugState()["results"] as? [String] ?? []
+        #expect(names.first == "app:Notes")
+        #expect(names.contains("page:Notifications"))
+        #expect(names.contains("file") && names.contains("folder"))
+        #expect(names.last == "web:no")
+
+        type(panel, "(1200+350)*18%")
+        Draw.panel(panel, "search/sum")
+        #expect((panel.debugState()["results"] as? [String])?.first == "answer:279")
+    }
+
+    @Test func arrowsMoveAndReturnOpens() {
+        let host = FakeHost()
+        let (panel, _, _) = made(host)
+        type(panel, "calc")
+        #expect(panel.key(.enter(command: false)))
+        #expect(host.opened.map(\.path) == ["/Applications/Calculator.app"])
+        #expect(host.collapses == 1)
+
+        panel.opened()
+        Draw.panel(panel, "search/recents")
+        #expect((panel.debugState()["results"] as? [String]) == ["app:Calculator"], "what was opened is offered next time")
+        let kept: [SearchResult] = host.kept("search.json", [])
+        #expect(kept.map(\.name) == ["Calculator"])
+
+        type(panel, "notes")
+        _ = panel.key(.down)
+        _ = panel.key(.down)
+        #expect(panel.debugState()["selected"] as? Int == 2)
+        _ = panel.key(.up)
+        Draw.panel(panel, "search/second-picked")
+        #expect(panel.key(.enter(command: true)))
+        #expect(host.revealed.count + host.opened.count == 2)
+    }
+
+    @Test func aFileIsShownInTheFinderWithCommandReturn() {
+        let host = FakeHost()
+        let (panel, _, _) = made(host)
+        type(panel, "trip")
+        #expect((panel.debugState()["results"] as? [String]) == ["file", "web:trip"])
+        #expect(panel.key(.enter(command: true)))
+        #expect(host.revealed.map(\.lastPathComponent) == ["Notes from the trip.txt"])
+        #expect(host.opened.isEmpty)
+    }
+
+    @Test func pagesTheWebAndAnswers() {
+        let host = FakeHost()
+        let (panel, _, board) = made(host)
+        type(panel, "bluetooth")
+        panel.act(Action("search.open", "0"))
+        #expect(host.opened.last?.absoluteString.hasPrefix("x-apple.systempreferences:com.apple.") == true)
+
+        panel.opened()
+        type(panel, "how tall is a giraffe")
+        panel.fieldCommitted("search.q", "how tall is a giraffe")
+        #expect(host.opened.last?.absoluteString == "https://www.google.com/search?q=how%20tall%20is%20a%20giraffe")
+
+        panel.opened()
+        type(panel, "12*12")
+        panel.fieldCommitted("search.q", "12*12")
+        #expect(board.content?.text == "144")
+        let kept: [SearchResult] = host.kept("search.json", [])
+        #expect(kept.map(\.kind) == [.page], "answers and web searches are not listed as opened")
+    }
+
+    @Test func filesAreNotAskedForWhenSwitchedOffOrForASum() {
+        let host = FakeHost(config: "[search]\nfiles = false\n")
+        let (panel, sources, _) = made(host)
+        type(panel, "notes")
+        #expect(sources.asked.isEmpty)
+        let on = FakeHost()
+        let (second, asked, _) = made(on)
+        type(second, "n")
+        type(second, "2+2")
+        #expect(asked.asked.isEmpty)
+        type(second, "notes")
+        #expect(asked.asked == ["notes"])
+    }
+
+    @Test func whatIsGoneLeavesTheRecents() {
+        let host = FakeHost()
+        host.keep("search.json", [SearchResult(kind: .app, name: "Old App", target: "/Applications/Old App.app"),
+                                  SearchResult(kind: .page, name: "Sound", target: "x-apple.systempreferences:com.apple.Sound-Settings.extension")])
+        let sources = host.fakeSources()
+        sources.gone = ["/Applications/Old App.app"]
+        let panel = SearchPanel(host: host)
+        panel.opened()
+        #expect((panel.debugState()["results"] as? [String]) == ["page:Sound"])
+    }
+
+    @Test func hotKeysAreReadAndShown() {
+        #expect(Hotkeys.parse("alt+space") != nil)
+        #expect(Hotkeys.parse("ctrl+shift+4") != nil)
+        #expect(Hotkeys.parse("Cmd + Option + K") != nil)
+        #expect(Hotkeys.parse("space") == nil, "a key alone would be taken from every app")
+        #expect(Hotkeys.parse("alt+") == nil)
+        #expect(Hotkeys.parse("hyper+k") == nil)
+        #expect(Hotkeys.parse("") == nil)
+        #expect(Hotkeys.shown("alt+space") == "⌥Space")
+        #expect(Hotkeys.shown("ctrl+shift+4") == "⌃⇧4")
+        #expect(Hotkeys.shown("cmd+k") == "⌘K")
+    }
+}
+
+@Suite struct AITab {
+    @Test func drawsTheAssistants() {
+        let host = FakeHost()
+        let panel = AIPanel(host: host)
+        panel.opened()
+        let p = Draw.panel(panel, "ai/all")
+        Draw.panel(panel, "ai/all-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "ai/all-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        #expect(p?.hits.regions.filter { $0.action.id == "ai.open" }.count == 14)
+    }
+
+    @Test func onlyTheWantedOnesAndTheUsersOwn() {
+        let host = FakeHost(config: """
+        [ai]
+        show = ["claude", "chatgpt", "gemini"]
+        [[ai.apps]]
+        name = "My own assistant with a very long name indeed"
+        target = "https://assistant.example.org/chat"
+        [[ai.apps]]
+        name = "Finder as a stand-in"
+        target = "/System/Library/CoreServices/Finder.app"
+        [[ai.apps]]
+        name = "Not there"
+        target = "/Applications/No Such Assistant.app"
+        [[ai.apps]]
+        name = "Not an address"
+        target = "assistant.example.org"
+        """)
+        let panel = AIPanel(host: host)
+        panel.opened()
+        let p = Draw.panel(panel, "ai/some")
+        Draw.panel(panel, "ai/some-narrow", w: Draw.narrow.w)
+        #expect(panel.debugState()["tiles"] as? [String] == ["ChatGPT", "Claude", "Gemini", "My own assistant with a", "Finder as a stand-in"])
+        #expect(Draw.click(panel, p, "ai.open:1"))
+        #expect(host.opened.map(\.absoluteString) == ["https://claude.ai/"])
+        #expect(host.collapses == 1)
+        panel.act(Action("ai.open", "4"))
+        #expect(host.opened.last?.path == "/System/Library/CoreServices/Finder.app")
+    }
+
+    @Test func thereIsRoomForTheMostAndForNone() {
+        var text = "[ai]\n"
+        for i in 0..<12 { text += "[[ai.apps]]\nname = \"Site \(i)\"\ntarget = \"https://s\(i).example.org/\"\n" }
+        let host = FakeHost(config: text)
+        let panel = AIPanel(host: host)
+        let p = Draw.panel(panel, "ai/most")
+        Draw.panel(panel, "ai/most-narrow", w: Draw.narrow.w)
+        #expect(p?.hits.regions.filter { $0.action.id == "ai.open" }.count == AILinks.most)
+    }
+
+    @Test func everyBuiltInLinkHasItsLogo() {
+        #expect(Set(AILinks.all.map(\.id)).count == AILinks.all.count)
+        for link in AILinks.all {
+            #expect(URL(string: link.url)?.scheme == "https", "\(link.id)")
+            #expect(SVGIcon.brand(link.brand) != nil, "no picture for \(link.brand)")
+        }
+    }
+}
+
+@Suite struct SVGPictures {
+    @Test func pathsAreReadAsSVGWritesThem() throws {
+        let square = try #require(SVGPath.parse("M0 0h10v10H0z"))
+        #expect(square.boundingBox == CGRect(x: 0, y: 0, width: 10, height: 10))
+        // Numbers run together: "1.5.5" is two, "0-1" is two, flags of an arc need no space.
+        let packed = try #require(SVGPath.parse("M1.5.5l0-1a5 5 0 1110 0"))
+        #expect(abs(packed.currentPoint.x - 11.5) < 0.001 && abs(packed.currentPoint.y + 0.5) < 0.001)
+        let circle = try #require(SVGPath.parse("M0 5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"))
+        let box = circle.boundingBoxOfPath
+        #expect(abs(box.width - 10) < 0.01 && abs(box.height - 10) < 0.01)
+        let curves = try #require(SVGPath.parse("M0 0C1 2 3 4 5 6S9 10 11 12Q13 14 15 16T19 20V1H2"))
+        #expect(curves.currentPoint == CGPoint(x: 2, y: 1))
+        #expect(SVGPath.parse("") == nil)
+        #expect(SVGPath.parse("12 13") == nil)
+        #expect(SVGPath.parse("M0 0 L") == nil)
+        #expect(SVGPath.parse("M0 0 J 4") == nil)
+    }
+
+    @Test func aPictureIsDrawnInItsColours() throws {
+        let svg = """
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#f00"/><stop offset="100%" stop-color="#0000ff"/></linearGradient></defs>
+        <rect width="24" height="12" fill="url(#g)"/><circle cx="6" cy="18" r="5"/><path d="M14 13h8v10h-8z" fill="#00ff00"/></svg>
+        """
+        let icon = try #require(SVGIcon(svg: svg))
+        #expect(!icon.isMono)
+        let ink = RGBA(255, 255, 255)
+        let image = try #require(Draw.picture("svg/made-up", w: 24, h: 24, theme: Theme()) { p in
+            icon.draw(p.ctx, in: Rect(x: 0, y: 0, w: 24, h: 24), ink: ink)
+        })
+        func pixel(_ x: Int, _ y: Int) -> (Int, Int, Int) {
+            let data = image.dataProvider!.data! as Data
+            let scale = image.width / 24
+            let i = (y * scale + scale / 2) * image.bytesPerRow + (x * scale + scale / 2) * 4
+            // BGRA or RGBA: find by the picture's own order.
+            let little = image.bitmapInfo.contains(.byteOrder32Little)
+            return little ? (Int(data[i + 2]), Int(data[i + 1]), Int(data[i])) : (Int(data[i]), Int(data[i + 1]), Int(data[i + 2]))
+        }
+        let left = pixel(1, 5), right = pixel(22, 5)
+        #expect(left.0 > 200 && left.2 < 60, "the gradient starts red: \(left)")
+        #expect(right.2 > 200 && right.0 < 60, "and ends blue: \(right)")
+        let dot = pixel(6, 18)
+        #expect(dot.0 > 240 && dot.1 > 240 && dot.2 > 240, "no colour of its own: the ink")
+        let green = pixel(18, 18)
+        #expect(green.1 > 240 && green.0 < 20)
+        #expect(SVGIcon(svg: "not a picture") == nil)
+        #expect(SVGIcon(svg: "<svg viewBox=\"0 0 1 1\"></svg>") == nil)
+    }
+
+    @Test func everyBrandPictureThatComesWithTheAppIsRead() throws {
+        let folder = try #require(AppResources.url("brands"))
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".svg") }
+        #expect(names.count >= 14)
+        let theme = Theme()
+        let cell = 44.0
+        let columns = 8
+        let rows = (names.count + columns - 1) / columns
+        Draw.picture("svg/brands", w: cell * Double(columns), h: cell * Double(rows), theme: theme) { p in
+            p.fill(Rect(x: 0, y: 0, w: cell * Double(columns), h: cell * Double(rows)), RGBA(24, 24, 28))
+            for (i, file) in names.sorted().enumerated() {
+                let name = String(file.dropLast(4))
+                let r = Rect(x: cell * Double(i % columns) + 6, y: cell * Double(i / columns) + 6, w: cell - 12, h: cell - 12)
+                #expect(p.brand(name, in: r), "\(name) can't be read")
+            }
+        }
+    }
+}
+
+@Suite struct ShelfTab {
+    /// Real (empty) files in the test's own folder, with made-up names.
+    func files(_ host: FakeHost, _ names: [String]) -> [URL] {
+        let dir = host.root.appendingPathComponent("files")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return names.map {
+            let url = dir.appendingPathComponent($0)
+            FileManager.default.createFile(atPath: url.path, contents: Data("x".utf8))
+            return url
+        }
+    }
+
+    @Test func drawsEmptyAndWithFiles() {
+        let host = FakeHost()
+        let panel = ShelfPanel(host: host)
+        panel.opened()
+        Draw.panel(panel, "shelf/empty")
+        Draw.panel(panel, "shelf/empty-narrow", w: Draw.narrow.w)
+
+        let urls = files(host, ["Budget 2026.xlsx", "holiday.jpg", "A contract with a very long name that goes on and on (final, signed).zip",
+                                "notes.txt", "song.m4a", "archive.zip", "talk.key", "plan.rtf", "logo.png", "clip.mov", "data.csv", "fonts.ttf"])
+        #expect(panel.accepts(urls))
+        #expect(!panel.accepts([URL(string: "https://example.org")!]))
+        panel.dropped(urls, on: nil)
+        let p = Draw.panel(panel, "shelf/files")
+        Draw.panel(panel, "shelf/files-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "shelf/files-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        #expect(panel.debugState()["count"] as? Int == 12)
+        #expect(p?.hits.region(for: Action("shelf.item", "0"))?.draggable == true)
+        let kept: Shelf = host.kept("shelf.json", Shelf())
+        #expect(kept.paths.count == 12 && !kept.move)
+    }
+
+    @Test func theSameFileIsNotShelvedTwiceAndCanBeTakenOff() {
+        let host = FakeHost()
+        let panel = ShelfPanel(host: host)
+        let urls = files(host, ["one.txt", "two.txt", "three.txt"])
+        panel.dropped(urls, on: nil)
+        panel.dropped([urls[1]], on: nil)
+        #expect(panel.debugState()["count"] as? Int == 3)
+        let p = Draw.panel(panel, "shelf/three")
+        #expect(Draw.click(panel, p, "shelf.remove:0"))
+        #expect(panel.debugState()["names"] as? [String] == ["two.txt", "three.txt"])
+        #expect(FileManager.default.fileExists(atPath: urls[0].path), "taking it off the shelf leaves the file alone")
+        #expect(Draw.click(panel, p, "shelf.item:1"))
+        #expect(host.revealed.map(\.lastPathComponent) == ["three.txt"])
+        panel.act(Action("shelf.clear"))
+        #expect(panel.debugState()["count"] as? Int == 0)
+        #expect(urls.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
+    }
+
+    @Test func draggingOutCopiesOrMoves() {
+        let host = FakeHost()
+        let panel = ShelfPanel(host: host)
+        let urls = files(host, ["one.txt", "two.txt"])
+        panel.dropped(urls, on: nil)
+        let item = Action("shelf.item", "0")
+        #expect((panel.dragItems(item).first as? NSURL)?.lastPathComponent == "one.txt")
+        #expect(panel.dragOperations(item) == .copy)
+        panel.dragEnded(item, operation: .copy)
+        #expect(panel.debugState()["count"] as? Int == 2, "a copied file stays for the next place")
+
+        let p = Draw.panel(panel, "shelf/copy")
+        #expect(Draw.click(panel, p, "shelf.mode:move"))
+        Draw.panel(panel, "shelf/move")
+        #expect(panel.dragOperations(item) == .move)
+        panel.dragEnded(item, operation: [])
+        #expect(panel.debugState()["count"] as? Int == 2, "let go over nothing: it stays")
+        panel.dragEnded(item, operation: .move)
+        #expect(panel.debugState()["names"] as? [String] == ["two.txt"])
+        let kept: Shelf = host.kept("shelf.json", Shelf())
+        #expect(kept.move && kept.paths.count == 1)
+    }
+
+    @Test func aFileThatIsGoneLeavesTheShelf() {
+        let host = FakeHost()
+        let urls = files(host, ["here.txt"])
+        host.keep("shelf.json", Shelf(paths: [urls[0].path, "/nowhere/gone.txt"], move: true))
+        let panel = ShelfPanel(host: host)
+        panel.opened()
+        #expect(panel.debugState()["names"] as? [String] == ["here.txt"])
+        #expect(panel.debugState()["move"] as? Bool == true)
+    }
+}
+
+@Suite struct ClipboardTab {
+    static func png(_ w: Int, _ h: Int, _ colour: NSColor) -> Data {
+        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                   isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        colour.setFill()
+        NSRect(x: 0, y: 0, width: w, height: h).fill()
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: NSRect(x: w / 4, y: h / 4, width: w / 2, height: h / 2)).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        return rep.representation(using: .png, properties: [:])!
+    }
+
+    func made(_ host: FakeHost) -> (ClipboardPanel, FakeBoard) {
+        let board = host.fakeBoard()
+        let panel = ClipboardPanel(host: host)
+        panel.start()
+        return (panel, board)
+    }
+
+    func copyAll(_ panel: ClipboardPanel, _ board: FakeBoard) {
+        TestClock.set()
+        let things: [PasteboardContent] = [
+            PasteboardContent(text: "Dear Ms Okafor,\n\nthank you for the offer.\n   We would like to accept."),
+            PasteboardContent(text: "https://example.org/articles/2026/a-very-long-address-that-does-not-fit-in-one-line-of-the-list?ref=newsletter"),
+            PasteboardContent(png: Self.png(320, 200, .systemTeal)),
+            PasteboardContent(files: ["/Users/sam/Documents/Invoice 0042.pdf", "/Users/sam/Documents/Invoice 0043.pdf", "/Users/sam/Documents/terms.txt"]),
+            PasteboardContent(text: "42 Rue de la Paix"),
+            PasteboardContent(files: ["/Users/sam/Desktop/sketch.png"]),
+        ]
+        for t in things {
+            board.copy(t)
+            panel.look()
+            TestClock.advance(minutes: 7)
+        }
+    }
+
+    @Test func drawsOffEmptyAndFull() {
+        defer { TestClock.reset() }
+        let off = FakeHost(config: "[clipboard]\nenabled = false\n")
+        let (quiet, quietBoard) = made(off)
+        quietBoard.copy(PasteboardContent(text: "not kept"))
+        quiet.look()
+        let p0 = Draw.panel(quiet, "clipboard/off")
+        #expect(quiet.debugState()["watching"] as? Bool == false)
+        #expect(Draw.click(quiet, p0, "clip.enable"))
+        #expect(off.sets == ["clipboard.enabled=true"])
+        quiet.stop()
+
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        panel.opened()
+        Draw.panel(panel, "clipboard/empty")
+        copyAll(panel, board)
+        let p = Draw.panel(panel, "clipboard/all")
+        Draw.panel(panel, "clipboard/all-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "clipboard/all-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        #expect(panel.debugState()["count"] as? Int == 6)
+        #expect(panel.debugState()["kinds"] as? [String: Int] == ["text": 2, "link": 1, "image": 1, "files": 2])
+        #expect(p?.fields.map(\.id) == ["clip.q"])
+
+        panel.act(Action("clip.tab", "pictures"))
+        Draw.panel(panel, "clipboard/pictures")
+        #expect(panel.debugState()["shown"] as? Int == 1)
+        panel.act(Action("clip.tab", "all"))
+        panel.fieldChanged("clip.q", "invoice")
+        Draw.panel(panel, "clipboard/found")
+        #expect(panel.debugState()["shown"] as? Int == 1)
+        panel.fieldChanged("clip.q", "zebra")
+        Draw.panel(panel, "clipboard/nothing-found")
+        panel.stop()
+    }
+
+    @Test func whatIsThereAtTheStartIsNotTakenAndTheSameIsNotTakenTwice() {
+        let host = FakeHost()
+        let board = host.fakeBoard()
+        board.copy(PasteboardContent(text: "copied before Condu ran"))
+        let panel = ClipboardPanel(host: host)
+        panel.start()
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 0)
+        board.copy(PasteboardContent(text: "one"))
+        panel.look()
+        panel.look()
+        board.copy(PasteboardContent(text: "two"))
+        panel.look()
+        board.copy(PasteboardContent(text: "one"))
+        panel.look()
+        board.copy(PasteboardContent(text: "   \n"))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 2)
+        panel.stop()
+        let kept: ClipStore = host.kept("clipboard.json", ClipStore())
+        #expect(kept.items.map(\.text) == ["one", "two"], "stopping writes what waited")
+    }
+
+    @Test func aPasswordManagersCopyIsNotKept() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        board.copy(PasteboardContent(text: "hunter2-made-up", concealed: true))
+        panel.look()
+        board.copy(PasteboardContent(text: "a one-time thing", transient: true))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 0)
+        panel.stop()
+    }
+
+    @Test func whenAskedToItIsKeptSealed() throws {
+        let host = FakeHost(config: "[clipboard]\nkeep_private = true\n")
+        let (panel, board) = made(host)
+        board.copy(PasteboardContent(text: "hunter2-made-up", concealed: true))
+        panel.look()
+        panel.opened()
+        let p = Draw.panel(panel, "clipboard/private")
+        #expect(panel.debugState()["secret"] as? Int == 1)
+        panel.stop()
+        let onDisk = try String(contentsOf: host.gate.dataDir.appendingPathComponent("clipboard.json"), encoding: .utf8)
+        #expect(!onDisk.contains("hunter2"), "the text itself never reaches the disk")
+        let mode = try FileManager.default.attributesOfItem(atPath: host.gate.dataDir.appendingPathComponent("seal.key").path)[.posixPermissions]
+        #expect((mode as? NSNumber)?.intValue == 0o600)
+
+        // Copying it back gives the text, marked private again, and no second entry.
+        panel.fieldChanged("clip.q", "hunter")
+        #expect(panel.debugState()["shown"] as? Int == 0, "private text is not searched")
+        panel.fieldChanged("clip.q", "")
+        let id = p?.hits.regions.first { $0.action.id == "clip.copy" }?.action.arg ?? ""
+        panel.act(Action("clip.copy", id))
+        #expect(board.content == PasteboardContent(text: "hunter2-made-up", concealed: true))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 1)
+    }
+
+    @Test func copyingBackPinningAndDeleting() throws {
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        panel.opened()
+        copyAll(panel, board)
+        let folder = host.gate.dataDir.appendingPathComponent("clipboard")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 1)
+
+        var p = Draw.panel(panel, "clipboard/before")
+        let ids = p?.hits.regions.filter { $0.action.id == "clip.copy" }.map(\.action.arg) ?? []
+        #expect(ids.count >= 4)
+        // The oldest shown (the letter) is copied back: it is on the clipboard and first in the list.
+        let kept: ClipStore = { panel.stop(); return host.kept("clipboard.json", ClipStore()) }()
+        let letter = try #require(kept.items.last)
+        panel.start()
+        panel.act(Action("clip.copy", String(letter.id)))
+        #expect(board.content?.text?.hasPrefix("Dear Ms Okafor") == true)
+        #expect(host.popups.last?.title == "Copied")
+        #expect(host.collapses == 1)
+        #expect(panel.debugState()["count"] as? Int == 6)
+
+        panel.act(Action("clip.pin", String(letter.id)))
+        p = Draw.panel(panel, "clipboard/pinned")
+        #expect(panel.debugState()["pinned"] as? Int == 1)
+        let picture = try #require(kept.items.first { $0.kind == .image })
+        #expect((panel.dragItems(Action("clip.copy", String(picture.id))).first as? NSURL)?.pathExtension == "png")
+        panel.act(Action("clip.delete", String(picture.id)))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty, "a deleted picture's file goes too")
+        #expect(Draw.click(panel, p, "clip.clear"))
+        #expect(panel.debugState()["count"] as? Int == 1, "what is pinned stays")
+        Draw.panel(panel, "clipboard/only-pinned")
+        panel.stop()
+    }
+
+    @Test func thereIsAMostAndPicturesCanBeSwitchedOff() {
+        let host = FakeHost(config: "[clipboard]\nmax_items = 20\nmax_images_mb = 0\n")
+        let (panel, board) = made(host)
+        for i in 0..<30 {
+            board.copy(PasteboardContent(text: "line \(i)"))
+            panel.look()
+        }
+        board.copy(PasteboardContent(png: Self.png(10, 10, .red)))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 20)
+        #expect((panel.debugState()["kinds"] as? [String: Int])?["image"] == nil)
+        panel.stop()
+    }
+}
+
+@Suite struct WidgetsTab {
+    func made(_ host: FakeHost) -> (WidgetsPanel, FakeVolumes, [String]) {
+        let volumes = host.fakeVolumes()
+        let chime = Chime()
+        host.services.slots["chime"] = chime
+        let panel = WidgetsPanel(host: host)
+        panel.start()
+        panel.opened()
+        return (panel, volumes, [])
+    }
+
+    @Test func drawsDrivesAndTheTimerInEveryState() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        var sounds: [String] = []
+        let (panel, _, _) = made(host)
+        host.services.chime.play = { sounds.append($0) }
+        var p = Draw.panel(panel, "widgets/idle")
+        Draw.panel(panel, "widgets/idle-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "widgets/idle-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        #expect(Draw.click(panel, p, "timer.set:25"))
+        #expect(Draw.click(panel, p, "timer.more"))
+        #expect(panel.debugState()["totalMs"] as? Int == 26 * 60_000)
+        #expect(Draw.click(panel, p, "timer.start"))
+        #expect(panel.isLive)
+        #expect(host.liveChanges == 1)
+        TestClock.advance(minutes: 10.5)
+        p = Draw.panel(panel, "widgets/running")
+        Draw.panel(panel, "widgets/running-narrow", w: Draw.narrow.w)
+        #expect(abs((panel.debugState()["leftMs"] as? Int ?? 0) - (15 * 60_000 + 30_000)) < 2000)
+
+        // The closed island shows what is left, on a notch and without one.
+        let notch = ScreenInfo(id: "1", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 33)
+        let plain = ScreenInfo(id: "2", width: 1920, height: 1080, menuBarHeight: 24)
+        for (name, screen) in [("notch", notch), ("plain", plain)] {
+            let layout = Placement.layout(screen, IslandConfig(), .collapsed)
+            var drew = false
+            Draw.picture("widgets/closed-\(name)", w: layout.rect.w, h: layout.rect.h, theme: host.theme) { painter in
+                painter.fill(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), RGBA(0, 0, 0))
+                drew = panel.drawClosed(painter, layout)
+            }
+            #expect(drew)
+        }
+
+        #expect(Draw.click(panel, p, "timer.pause"))
+        TestClock.advance(minutes: 30)
+        p = Draw.panel(panel, "widgets/paused")
+        #expect(!panel.isLive)
+        #expect(abs((panel.debugState()["leftMs"] as? Int ?? 0) - (15 * 60_000 + 30_000)) < 2000)
+        #expect(Draw.click(panel, p, "timer.start"))
+        TestClock.advance(minutes: 15.6)
+        NotificationCenter.default.post(name: ControlServer.clockMoved, object: nil)
+        Draw.panel(panel, "widgets/ended")
+        #expect(panel.debugState()["timer"] as? String == "ended")
+        #expect(host.popups.map(\.title) == ["Time is up"])
+        #expect(host.popups.first?.canWait == true)
+        #expect(sounds == ["Glass"])
+        #expect(!panel.isLive)
+        panel.stop()
+    }
+
+    @Test func aRunningTimerSurvivesARestart() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, _, _) = made(host)
+        panel.act(Action("timer.set", "45"))
+        panel.act(Action("timer.start"))
+        panel.stop()
+        TestClock.advance(minutes: 5)
+        let (again, _, _) = made(host)
+        #expect(again.debugState()["timer"] as? String == "running")
+        #expect(abs((again.debugState()["leftMs"] as? Int ?? 0) - 40 * 60_000) < 2000)
+        again.stop()
+        // One that ran out while Condu was not running says so at the next start.
+        TestClock.advance(minutes: 60)
+        let (late, _, _) = made(host)
+        #expect(late.debugState()["timer"] as? String == "ended")
+        #expect(host.popups.count == 1)
+        late.stop()
+    }
+
+    @Test func drivesAreOpenedAndEjected() {
+        let host = FakeHost()
+        let (panel, volumes, _) = made(host)
+        let p = Draw.panel(panel, "widgets/drives")
+        #expect(p?.hits.region(for: Action("drive.eject", "0")) == nil, "the Mac's own disk can't be ejected")
+        #expect(Draw.click(panel, p, "drive.open:2"))
+        #expect(host.opened.map(\.path) == ["/Volumes/CAMERA"])
+        #expect(Draw.click(panel, p, "drive.eject:1"))
+        #expect(volumes.ejected == ["/Volumes/Backup"])
+        #expect(panel.debugState()["drives"] as? Int == 2)
+        volumes.ejectWorks = false
+        panel.act(Action("drive.eject", "1"))
+        #expect(host.popups.last?.title == "CAMERA is in use")
+        Draw.panel(panel, "widgets/two-drives")
+        volumes.list = []
+        panel.closed()
+        panel.opened()
+        Draw.panel(panel, "widgets/no-drives")
+        panel.stop()
+    }
+}

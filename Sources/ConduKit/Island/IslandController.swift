@@ -59,7 +59,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var started = false
     private var kept: Kept<IslandState> { Kept("state.json", gate: gate) }
     /// Tests take what would be opened (links, apps, files) instead of opening it.
-    var openHook: ((URL) -> Void)?
+    var openHook: ((String) -> Void)?
 
     public init(store: ConfigStore, services: Services = Services()) {
         self.store = store
@@ -225,6 +225,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private func wantedSize() -> SizeClass {
         if isOpen { return .expanded }
         if let p = popups.current { return p.size }
+        // Something other than music going on (a timer) needs no room for a title.
+        if let first = config.panelOrder.compactMap({ panels[$0] }).first(where: { $0.isLive }), first.id != .music { return .collapsed }
         return PresenceRules.restSize(live: live, idle: config.island.idle, musicLine: config.island.musicLine,
                                       musicTitle: config.island.musicTitle)
     }
@@ -498,7 +500,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     public func toggle(_ tab: PanelID) {
-        if isOpen, active == tab { collapse() } else { expand(tab, keyboard: true) }
+        if isOpen, active == tab {
+            collapse()
+        } else {
+            expand(tab, keyboard: true)
+            if let field = panels[active]?.keyboardField { focus(field) }
+        }
     }
 
     @objc private func resignedKey() {
@@ -709,10 +716,18 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     public func open(_ url: URL) {
         if let hook = openHook {
-            hook(url)
+            hook(url.absoluteString)
             return
         }
         NSWorkspace.shared.open(url)
+    }
+
+    public func reveal(_ url: URL) {
+        if let hook = openHook {
+            hook("reveal " + url.path)
+            return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
     public func setConfig(table: String, key: String, value: String) {
@@ -731,6 +746,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         canvas.resetPointer()
         active = panel
         panels[active]?.opened()
+        // The tab was clicked: its field may take the keyboard.
+        if let field = panels[active]?.keyboardField { focus(field) }
         canvas.needsDisplay = true
     }
 

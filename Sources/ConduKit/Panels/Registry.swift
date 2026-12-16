@@ -9,6 +9,11 @@ public enum PanelRegistry {
             .notes: { NotesPanel(host: $0) },
             .todo: { TodoPanel(host: $0) },
             .calendar: { CalendarPanel(host: $0) },
+            .ai: { AIPanel(host: $0) },
+            .search: { SearchPanel(host: $0) },
+            .shelf: { ShelfPanel(host: $0) },
+            .clipboard: { ClipboardPanel(host: $0) },
+            .widgets: { WidgetsPanel(host: $0) },
         ]
         PanelFactory.makers = m
     }

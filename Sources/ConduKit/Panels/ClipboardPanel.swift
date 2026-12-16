@@ -1,0 +1,332 @@
+// The Clipboard tab: what was copied (text, links, pictures, files), to copy
+// back, pin, search or drag out. The history is kept in the data folder
+// (clipboard.json, pictures in clipboard/). What a password manager marks as
+// private is not kept at all, unless the user asks for it; then it is sealed.
+
+import AppKit
+import ConduCore
+
+final class ClipboardPanel: Panel {
+    private var store = ClipStore()
+    private var loaded = false
+    private var tab = ClipStore.Tab.all
+    private var query = ""
+    private var timer: Timer?
+    private var lastCount = -1
+    private let saver = Debounce(0.6)
+    private var thumbs: [String: NSImage] = [:]
+    private var kept: Kept<ClipStore> { Kept("clipboard.json", gate: host.gate) }
+    private var folder: URL { host.gate.dataDir.appendingPathComponent("clipboard", isDirectory: true) }
+    private var board: Clipboard { host.services.pasteboard }
+    private var sealer: Sealer { host.services.sealer(host.gate) }
+
+    /// The longest text kept; more is cut off.
+    static let longestText = 100_000
+
+    init(host: PanelHost) {
+        super.init(id: .clipboard, host: host)
+    }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        store = kept.load(ClipStore())
+    }
+
+    private func save() {
+        kept.save(store)
+    }
+
+    // MARK: Watching the clipboard
+
+    override func start() {
+        load()
+        watch()
+    }
+
+    override func stop() {
+        timer?.invalidate()
+        timer = nil
+        saver.flush()
+    }
+
+    override func configChanged() {
+        watch()
+    }
+
+    /// macOS doesn't say when something is copied; its counter is looked at
+    /// instead, which costs next to nothing.
+    private func watch() {
+        let wanted = host.config.clipboard.enabled
+        if wanted, timer == nil {
+            lastCount = board.changeCount   // what is there already was not copied while Condu watched
+            let t = Timer(timeInterval: 0.7, repeats: true) { [weak self] _ in self?.look() }
+            t.tolerance = 0.3
+            RunLoop.main.add(t, forMode: .common)
+            timer = t
+        } else if !wanted, let t = timer {
+            t.invalidate()
+            timer = nil
+        }
+    }
+
+    /// Takes what is on the clipboard now, if it is new.
+    func look() {
+        // Not while the history is switched off.
+        guard timer != nil else { return }
+        let count = board.changeCount
+        guard count != lastCount else { return }
+        lastCount = count
+        guard let c = board.read(), !c.transient else { return }
+        let cfg = host.config.clipboard
+        if c.concealed, !cfg.keepPrivate { return }
+        var item: ClipItem
+        if !c.files.isEmpty {
+            item = ClipItem(kind: .files, text: c.files.joined(separator: "\n"))
+        } else if let text = c.text {
+            let cut = String(text.prefix(ClipboardPanel.longestText))
+            guard !cut.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+            if c.concealed {
+                guard let sealed = sealer.seal(cut) else { return }
+                item = ClipItem(kind: .text, text: sealed, secret: true, mark: "secret:\(UUID().uuidString)")
+            } else {
+                item = ClipItem(kind: ClipItem.isLink(cut) ? .link : .text, text: ClipItem.isLink(cut) ? cut.trimmingCharacters(in: .whitespacesAndNewlines) : cut)
+            }
+        } else if let png = c.png, cfg.maxImagesMB > 0 {
+            let name = KeychainSeal.fingerprint(png) + ".png"
+            let rep = NSBitmapImageRep(data: png)
+            do { try host.gate.write(png, to: folder.appendingPathComponent(name)) } catch { return }
+            item = ClipItem(kind: .image, file: name, bytes: png.count, width: rep?.pixelsWide ?? 0, height: rep?.pixelsHigh ?? 0,
+                            mark: "image:\(name)")
+        } else {
+            return
+        }
+        item.atMs = DateText.nowMs
+        let dropped = store.add(item, maxItems: cfg.maxItems, maxImageBytes: cfg.maxImagesMB * 1024 * 1024)
+        remove(files: dropped)
+        saver.schedule { [weak self] in self?.save() }
+        if host.isOpen { host.redraw() }
+    }
+
+    private func remove(files: [String]) {
+        let needed = store.files
+        for f in files where !needed.contains(f) {
+            try? host.gate.remove(folder.appendingPathComponent(f))
+            thumbs[f] = nil
+        }
+    }
+
+    override func opened() {
+        load()
+        look()
+        query = ""
+        scroll.jump(to: 0)
+    }
+
+    override func closed() {
+        saver.flush()
+        thumbs.removeAll()
+    }
+
+    // MARK: Drawing
+
+    private func title(_ t: ClipStore.Tab) -> String {
+        switch t {
+        case .all: return tr("All")
+        case .text: return tr("Text")
+        case .links: return tr("Links")
+        case .pictures: return tr("Pictures")
+        case .files: return tr("Files")
+        case .pinned: return tr("Pinned")
+        }
+    }
+
+    override func draw(_ p: Painter, _ r: Rect) {
+        load()
+        guard host.config.clipboard.enabled else {
+            let (words, rest) = r.cutTop(r.h - 44)
+            p.empty("doc.on.clipboard", tr("Clipboard history is off"), tr("Nothing you copy is kept."), in: words)
+            let label = tr("Turn it on")
+            let w = p.measure(label, size: 12, weight: .medium).w + 28
+            p.button(label, in: Rect(x: rest.midX - w / 2, y: rest.y + 4, w: w, h: 28), Action("clip.enable"), style: .accent)
+            return
+        }
+        let (head, body) = r.cutTop(26)
+        let searchW = min(130.0, head.w * 0.27)
+        let (tools, tabsArea) = head.cutRight(searchW + 30)
+        var x = tabsArea.x
+        for t in ClipStore.Tab.allCases {
+            let w = p.measure(title(t), size: 11.5, weight: .medium).w + 20
+            if x + w > tabsArea.maxX { break }
+            p.chip(title(t), x: x, y: head.y + 1, h: 24, Action("clip.tab", t.rawValue), selected: t == tab)
+            x += w + 4
+        }
+        let (clearArea, searchArea) = tools.cutRight(26)
+        p.card(searchArea.inset(dx: 0, dy: 1), radius: 9)
+        p.field("clip.q", in: searchArea.inset(dx: 9, dy: 5), text: query, placeholder: tr("Search"), size: 11.5)
+        p.iconButton("trash", in: clearArea.centred(w: 22, h: 22), Action("clip.clear"), size: 10.5, color: p.subtext,
+                     enabled: store.items.contains { !$0.pinned })
+
+        let list = body.cutTop(6).1
+        let shown = store.shown(tab, query: query)
+        guard !shown.isEmpty else {
+            if store.items.isEmpty {
+                p.empty("doc.on.clipboard", tr("Nothing copied yet"), tr("What you copy shows up here."), in: list)
+            } else {
+                p.empty("magnifyingglass", tr("Nothing found"), "", in: list)
+            }
+            return
+        }
+        let rowH = 44.0
+        p.scroll(in: list, contentHeight: Double(shown.count) * rowH, &scroll) { offset in
+            var y = list.y - offset
+            for item in shown {
+                let row = Rect(x: list.x, y: y, w: list.w - 5, h: rowH - 3)
+                y += rowH
+                guard row.maxY > list.y, row.y < list.maxY else { continue }
+                drawRow(p, item, row)
+            }
+        }
+    }
+
+    private func drawRow(_ p: Painter, _ item: ClipItem, _ row: Rect) {
+        let id = String(item.id)
+        p.card(row, radius: 10)
+        p.hit(row, Action("clip.copy", id), radius: 10, draggable: true)
+        let (thumb, afterThumb) = row.inset(dx: 6, dy: 4).cutLeft(34)
+        let box = thumb.centred(w: 32, h: 32)
+        var main = "", sub = ""
+        switch item.kind {
+        case .image:
+            if thumbs[item.file] == nil { thumbs[item.file] = NSImage(contentsOf: folder.appendingPathComponent(item.file)) }
+            if let img = thumbs[item.file] { p.image(img, in: box, radius: 6) } else { p.symbol("photo", in: box, size: 16, color: p.subtext) }
+            main = tr("Picture")
+            sub = "\(item.width) × \(item.height)"
+        case .link:
+            p.fill(box, p.veil(0.08), radius: 8)
+            p.symbol("link", in: box, size: 13, color: p.accent)
+            main = item.text
+            sub = URL(string: item.text)?.host ?? ""
+        case .files:
+            p.fill(box, p.veil(0.08), radius: 8)
+            p.symbol(item.paths.count > 1 ? "doc.on.doc" : "doc", in: box, size: 13, color: p.subtext)
+            let names = item.paths.map { ($0 as NSString).lastPathComponent }
+            main = names.first ?? ""
+            sub = names.count > 1 ? trf("and {} more", names.count - 1) : SearchRank.shortFolder((item.paths.first.map { ($0 as NSString).deletingLastPathComponent }) ?? "", home: NSHomeDirectory())
+        case .text:
+            p.fill(box, p.veil(0.08), radius: 8)
+            p.symbol(item.secret ? "lock.fill" : "text.alignleft", in: box, size: 13, color: item.secret ? Painter.orange : p.subtext)
+            main = item.secret ? "••••••••••" : item.text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }.prefix(3).joined(separator: " ⏎ ")
+            sub = item.secret ? tr("Private") : ""
+        }
+        let (buttons, words) = afterThumb.cutRight(50)
+        p.iconButton(item.pinned ? "pin.fill" : "pin", in: Rect(x: buttons.x + 2, y: buttons.midY - 11, w: 22, h: 22), Action("clip.pin", id),
+                     size: 10, color: item.pinned ? p.accent : p.subtext.alpha(0.8))
+        p.iconButton("xmark", in: Rect(x: buttons.x + 26, y: buttons.midY - 11, w: 22, h: 22), Action("clip.delete", id), size: 8.5,
+                     color: p.subtext.alpha(0.8))
+        let textArea = words.inset(dx: 8, dy: 1)
+        let when = DateText.ago(item.atMs)
+        if sub.isEmpty {
+            let (a, b) = textArea.cutTop(textArea.h * 0.58)
+            p.text(main, in: a, size: 12)
+            p.text(when, in: b, size: 10, color: p.subtext)
+        } else {
+            let (a, b) = textArea.cutTop(textArea.h * 0.55)
+            p.text(main, in: a, size: 12)
+            p.text("\(sub) · \(when)", in: b, size: 10, color: p.subtext)
+        }
+    }
+
+    // MARK: What happens
+
+    private func content(_ item: ClipItem) -> PasteboardContent? {
+        switch item.kind {
+        case .text, .link:
+            if item.secret {
+                guard let plain = sealer.open(item.text) else { return nil }
+                return PasteboardContent(text: plain, concealed: true)
+            }
+            return PasteboardContent(text: item.text)
+        case .files:
+            return PasteboardContent(files: item.paths)
+        case .image:
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent(item.file)) else { return nil }
+            return PasteboardContent(png: data)
+        }
+    }
+
+    override func act(_ action: Action) {
+        switch action.id {
+        case "clip.enable":
+            host.setConfig(table: "clipboard", key: "enabled", value: "true")
+        case "clip.tab":
+            tab = ClipStore.Tab(rawValue: action.arg) ?? .all
+            scroll.jump(to: 0)
+        case "clip.pin":
+            guard let id = Int(action.arg) else { return }
+            store.togglePin(id)
+            save()
+        case "clip.delete":
+            guard let id = Int(action.arg) else { return }
+            if let file = store.remove(id) { remove(files: [file]) }
+            save()
+        case "clip.clear":
+            remove(files: store.clear())
+            save()
+        case "clip.copy":
+            guard let id = Int(action.arg), let item = store.item(id), let c = content(item) else { return }
+            board.write(c)
+            // A private one is not taken a second time; the others move to the top by being seen again.
+            if item.secret { lastCount = board.changeCount } else { look() }
+            host.collapse()
+            host.show(Popup(kind: .word, symbols: ["checkmark.circle.fill", "checkmark"], title: tr("Copied"), key: "copied"))
+            return
+        default: return
+        }
+        host.redraw()
+    }
+
+    override func fieldChanged(_ id: String, _ text: String) {
+        guard id == "clip.q" else { return }
+        query = text
+        scroll.jump(to: 0)
+    }
+
+    override func dragItems(_ action: Action) -> [NSPasteboardWriting] {
+        guard action.id == "clip.copy", let id = Int(action.arg), let item = store.item(id) else { return [] }
+        switch item.kind {
+        case .text: return item.secret ? [] : [item.text as NSString]
+        case .link: return [URL(string: item.text).map { $0 as NSURL } ?? item.text as NSString]
+        case .files: return item.paths.map { URL(fileURLWithPath: $0) as NSURL }
+        case .image: return [folder.appendingPathComponent(item.file) as NSURL]
+        }
+    }
+
+    override func debugState() -> [String: Any] {
+        load()
+        var kinds: [String: Int] = [:]
+        for i in store.items { kinds[i.kind.rawValue, default: 0] += 1 }
+        return ["count": store.items.count, "kinds": kinds, "pinned": store.items.filter(\.pinned).count,
+                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "shown": store.shown(tab, query: query).count]
+    }
+}
+
+public extension DateText {
+    /// How long ago, short: "now", "5 min", "2 h", "3 d".
+    static func ago(_ ms: Int) -> String {
+        let s = max(0, (nowMs - ms) / 1000)
+        if s < 60 { return tr("now") }
+        if s < 3600 { return "\(s / 60) \(tr("min"))" }
+        if s < 86_400 { return "\(s / 3600) \(tr("h"))" }
+        return "\(s / 86_400) \(tr("d"))"
+    }
+
+    /// "120 GB", as the Finder writes sizes.
+    static func bytes(_ n: Int64) -> String {
+        let f = ByteCountFormatter()
+        f.countStyle = .file
+        f.allowedUnits = [.useKB, .useMB, .useGB, .useTB]
+        return f.string(fromByteCount: n)
+    }
+}
