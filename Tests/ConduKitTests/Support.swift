@@ -1,0 +1,134 @@
+// What the tests of the tabs share: a stand-in for the island (`FakeHost`)
+// and a way to draw a tab into a picture without a window.
+
+import AppKit
+import Testing
+@testable import ConduCore
+@testable import ConduKit
+
+final class FakeHost: PanelHost {
+    var config = Config()
+    let gate: FileGate
+    var theme: Theme
+    let services = Services()
+    var isOpen = true
+    var redraws = 0
+    var collapses = 0
+    var popups: [Popup] = []
+    var opened: [URL] = []
+    var sets: [String] = []
+    var switched: [PanelID] = []
+    var focused: [String] = []
+    var liveChanges = 0
+    let root: URL
+
+    init(config text: String = "", theme: String = "black") {
+        root = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-kit-\(UUID().uuidString.prefix(8))")
+        gate = FileGate(dataDir: root.appendingPathComponent("data"), tempDir: root.appendingPathComponent("tmp"),
+                        home: root.appendingPathComponent("home"))
+        try? gate.makeDirectory(gate.dataDir)
+        try? gate.makeDirectory(gate.tempDir)
+        config = Config.parse(text).0
+        self.theme = Theme.builtins().first { $0.name == theme }?.theme ?? Theme()
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    func redraw() { redraws += 1 }
+    func collapse() { collapses += 1; isOpen = false }
+    func show(_ popup: Popup) { popups.append(popup) }
+    func open(_ url: URL) { opened.append(url) }
+    func setConfig(table: String, key: String, value: String) {
+        sets.append("\(table).\(key)=\(value)")
+        // As the real one does: the text is edited and read again.
+        text = ConfigEdit.set(text, table: table, key: key, value: value)
+        config = Config.parse(text).0
+    }
+    func switchTo(_ panel: PanelID) { switched.append(panel) }
+    func focus(_ field: String) { focused.append(field) }
+    func liveChanged() { liveChanges += 1 }
+    private var text = ""
+}
+
+enum Draw {
+    /// The room a tab has in the open island on this Mac's notch (the least
+    /// there is), at the usual width and at the narrowest.
+    static let usual = (w: 508.0, h: 210.0)
+    static let narrow = (w: 468.0, h: 210.0)
+
+    /// Draws `panel` as the open island shows it and checks the picture:
+    /// something was drawn, and nothing left the tab's room. With
+    /// CONDU_SHOTS set the picture is also written there as `name`.png.
+    @discardableResult
+    static func panel(_ panel: Panel, _ name: String, w: Double = usual.w, h: Double = usual.h, theme: Theme? = nil,
+                      order: [PanelID] = PanelID.standard, sourceLocation: SourceLocation = #_sourceLocation) -> Painter? {
+        let theme = theme ?? panel.host.theme
+        let shoulder = 12.0, top = 32.0, tabRow = IslandController.tabRowH
+        let width = w + 28 + 2 * shoulder, height = top + tabRow + 4 + h + 12
+        let (image, painter) = Painter.picture(width: width, height: height, theme: theme) { p in
+            let shape = IslandShape.path(Rect(x: shoulder, y: 0, w: width - 2 * shoulder, h: height), radius: 22, shoulder: shoulder,
+                                         hanging: true)
+            p.ctx.addPath(shape)
+            p.ctx.setFillColor(theme.tint.alpha(1).cg)
+            p.ctx.fillPath()
+            let c = Rect(x: shoulder, y: top, w: width - 2 * shoulder, h: height - top)
+            Tabs.draw(p, Rect(x: c.x + 10, y: c.y + 4, w: c.w - 20, h: tabRow - 4), order, active: panel.id, badges: [:])
+            let body = Rect(x: c.x + 14, y: c.y + tabRow + 4, w: w, h: h)
+            p.bounds = body
+            p.clip(body) { panel.draw(p, body) }
+        }
+        guard let image = image, let painter = painter else {
+            Issue.record("\(name): no picture", sourceLocation: sourceLocation)
+            return nil
+        }
+        #expect(painter.overflow.isEmpty, "\(name): \(painter.overflow.joined(separator: "; "))", sourceLocation: sourceLocation)
+        #expect(Draw.colours(image) > 3, "\(name): nothing was drawn", sourceLocation: sourceLocation)
+        save(image, name)
+        return painter
+    }
+
+    /// Any picture drawn by `body`, checked and saved the same way.
+    @discardableResult
+    static func picture(_ name: String, w: Double, h: Double, theme: Theme, _ body: (Painter) -> Void) -> CGImage? {
+        let (image, _) = Painter.picture(width: w, height: h, theme: theme, body)
+        if let image = image { save(image, name) }
+        return image
+    }
+
+    static func save(_ image: CGImage, _ name: String) {
+        guard let dir = ProcessInfo.processInfo.environment["CONDU_SHOTS"], !dir.isEmpty, let png = Painter.png(image) else { return }
+        let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? png.write(to: url)
+    }
+
+    /// How many different colours a sample of the picture has.
+    static func colours(_ image: CGImage) -> Int {
+        guard let data = image.dataProvider?.data as Data? else { return 0 }
+        var seen = Set<UInt32>()
+        let step = max(4, (data.count / 4 / 6000) * 4)
+        var i = 0
+        while i + 3 < data.count {
+            var pixel = UInt32(data[i]) << 24
+            pixel |= UInt32(data[i + 1]) << 16
+            pixel |= UInt32(data[i + 2]) << 8
+            pixel |= UInt32(data[i + 3])
+            seen.insert(pixel)
+            if seen.count > 64 { break }
+            i += step
+        }
+        return seen.count
+    }
+
+    /// Clicks what the tab drew under `action`, as the island would.
+    static func click(_ panel: Panel, _ painter: Painter?, _ action: String) -> Bool {
+        let wanted = Action(parsing: action)
+        guard let region = painter?.hits.region(for: wanted) else { return false }
+        for phase in [Press.Phase.down, .up] {
+            panel.press(Press(action: region.action, phase: phase, x: region.rect.midX, y: region.rect.midY, rect: region.rect, clicks: 1))
+        }
+        return true
+    }
+}

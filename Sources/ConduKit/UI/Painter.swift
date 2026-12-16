@@ -1,0 +1,504 @@
+// Painter: a small drawing toolkit over Core Graphics and Core Text.
+//
+// All coordinates are points with the origin at the top left of what is
+// drawn. While a tab draws, it also says what can be clicked (`hit`) and
+// where text is typed (`field`); the island's view carries those out. The
+// same code draws into a picture without any window (`Painter.picture`),
+// which is how the tests and the README's pictures look at a tab.
+
+import AppKit
+import ConduCore
+
+public extension RGBA {
+    var cg: CGColor {
+        CGColor(srgbRed: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: CGFloat(a) / 255)
+    }
+
+    var ns: NSColor {
+        NSColor(srgbRed: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: CGFloat(a) / 255)
+    }
+
+    init(_ color: NSColor) {
+        let c = color.usingColorSpace(.sRGB) ?? NSColor.gray
+        func byte(_ v: CGFloat) -> UInt8 { UInt8(clamp(v * 255, 0, 255).rounded()) }
+        self.init(byte(c.redComponent), byte(c.greenComponent), byte(c.blueComponent), byte(c.alphaComponent))
+    }
+}
+
+public extension Rect {
+    var cg: CGRect { CGRect(x: x, y: y, width: w, height: h) }
+
+    init(_ r: CGRect) {
+        self.init(x: Double(r.origin.x), y: Double(r.origin.y), w: Double(r.width), h: Double(r.height))
+    }
+}
+
+public enum TextAlign {
+    case left, centre, right
+}
+
+public enum ButtonStyle {
+    /// Words only; lights up under the pointer.
+    case plain
+    /// A soft filled pill.
+    case soft
+    /// Filled with the accent colour: the one thing to do here.
+    case accent
+}
+
+/// Where a tab wants text to be typed. The view puts a real text field there.
+public struct FieldRequest: Equatable {
+    public var id: String
+    public var rect: Rect
+    public var text: String
+    public var placeholder: String
+    public var multiline: Bool
+    public var size: Double
+    public var focus: Bool
+}
+
+/// A press on something a tab drew: where, and how far along a drag is.
+public struct Press {
+    public enum Phase { case down, drag, up }
+    public var action: Action
+    public var phase: Phase
+    public var x: Double
+    public var y: Double
+    /// The region as it was drawn.
+    public var rect: Rect
+    public var clicks: Int
+
+    /// How far along the region the pointer is, 0 at its left edge to 1 at its right.
+    public var fraction: Double { rect.w > 0 ? clamp((x - rect.x) / rect.w, 0, 1) : 0 }
+}
+
+public final class Painter {
+    public let ctx: CGContext
+    public let theme: Theme
+    /// False for pictures drawn without a window: text fields are then drawn as text.
+    public let live: Bool
+    public var hits = HitMap()
+    public var fields: [FieldRequest] = []
+    public var hovered: Action?
+    public var pressed: Action?
+    /// Seconds since the last frame while something moves, else 0.
+    public var dt = 0.0
+    /// Set by a tab that is still moving (a scroll gliding): it is drawn again soon.
+    public private(set) var wantsFrame = false
+    /// What every overflow check compares against, when one is set.
+    public var bounds: Rect?
+    /// Drawn things that went outside `bounds`: the drawing tests fail on these.
+    public private(set) var overflow: [String] = []
+
+    public init(ctx: CGContext, theme: Theme, live: Bool) {
+        self.ctx = ctx
+        self.theme = theme
+        self.live = live
+    }
+
+    public func requestFrame() {
+        wantsFrame = true
+    }
+
+    // MARK: Colours
+
+    public var text: RGBA { theme.text }
+    public var subtext: RGBA { theme.subtext }
+    public var accent: RGBA { theme.accent }
+    /// The text colour, faint: for cards and highlights on any theme.
+    public func veil(_ alpha: Double) -> RGBA {
+        RGBA(theme.text.r, theme.text.g, theme.text.b, UInt8(clamp(alpha * 255, 0, 255)))
+    }
+    /// What is written on the accent colour.
+    public var onAccent: RGBA { theme.accent.luminance > 0.55 ? RGBA(0x10, 0x10, 0x12) : .white }
+    public static let red = RGBA(0xFF, 0x5A, 0x52)
+    public static let green = RGBA(0x4C, 0xD9, 0x64)
+    public static let orange = RGBA(0xFF, 0x9F, 0x0A)
+
+    // MARK: Shapes
+
+    private func path(_ r: Rect, _ radius: Double) -> CGPath {
+        let rad = max(0, min(radius, r.w / 2, r.h / 2))
+        return CGPath(roundedRect: r.cg, cornerWidth: rad, cornerHeight: rad, transform: nil)
+    }
+
+    public func fill(_ r: Rect, _ color: RGBA, radius: Double = 0) {
+        guard !r.isEmpty, color.a > 0 else { return }
+        ctx.setFillColor(color.cg)
+        if radius <= 0 { ctx.fill(r.cg) } else {
+            ctx.addPath(path(r, radius))
+            ctx.fillPath()
+        }
+    }
+
+    public func stroke(_ r: Rect, _ color: RGBA, radius: Double = 0, width: Double = 1) {
+        guard !r.isEmpty, color.a > 0 else { return }
+        ctx.setStrokeColor(color.cg)
+        ctx.setLineWidth(width)
+        ctx.addPath(path(r.inset(width / 2), max(0, radius - width / 2)))
+        ctx.strokePath()
+    }
+
+    public func line(_ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double, _ color: RGBA, width: Double = 1) {
+        ctx.setStrokeColor(color.cg)
+        ctx.setLineWidth(width)
+        ctx.setLineCap(.round)
+        ctx.move(to: CGPoint(x: x1, y: y1))
+        ctx.addLine(to: CGPoint(x: x2, y: y2))
+        ctx.strokePath()
+    }
+
+    /// A line through `points`, for graphs.
+    public func polyline(_ points: [(x: Double, y: Double)], _ color: RGBA, width: Double = 1.5, fillBelow: Double? = nil) {
+        guard points.count > 1 else { return }
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: points[0].x, y: points[0].y))
+        for pt in points.dropFirst() { p.addLine(to: CGPoint(x: pt.x, y: pt.y)) }
+        if let base = fillBelow {
+            let area = p.mutableCopy()!
+            area.addLine(to: CGPoint(x: points[points.count - 1].x, y: base))
+            area.addLine(to: CGPoint(x: points[0].x, y: base))
+            area.closeSubpath()
+            ctx.addPath(area)
+            ctx.setFillColor(color.alpha(0.18).cg)
+            ctx.fillPath()
+        }
+        ctx.addPath(p)
+        ctx.setStrokeColor(color.cg)
+        ctx.setLineWidth(width)
+        ctx.setLineJoin(.round)
+        ctx.setLineCap(.round)
+        ctx.strokePath()
+    }
+
+    public func circle(_ cx: Double, _ cy: Double, _ radius: Double, _ color: RGBA) {
+        ctx.setFillColor(color.cg)
+        ctx.fillEllipse(in: CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2))
+    }
+
+    /// Part of a ring, clockwise from the top; `value` is 0 to 1.
+    public func ring(_ cx: Double, _ cy: Double, _ radius: Double, value: Double, _ color: RGBA, width: Double = 4) {
+        ctx.setLineWidth(width)
+        ctx.setLineCap(.round)
+        ctx.setStrokeColor(veil(0.12).cg)
+        ctx.addEllipse(in: CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2))
+        ctx.strokePath()
+        let v = clamp(value, 0, 1)
+        guard v > 0 else { return }
+        ctx.setStrokeColor(color.cg)
+        ctx.addArc(center: CGPoint(x: cx, y: cy), radius: radius, startAngle: -.pi / 2,
+                   endAngle: -.pi / 2 + 2 * .pi * v, clockwise: false)
+        ctx.strokePath()
+    }
+
+    /// Everything drawn in `body` stays inside `r`.
+    public func clip(_ r: Rect, radius: Double = 0, _ body: () -> Void) {
+        ctx.saveGState()
+        ctx.addPath(path(r, radius))
+        ctx.clip()
+        hits.pushClip(r)
+        body()
+        hits.popClip()
+        ctx.restoreGState()
+    }
+
+    // MARK: Text
+
+    public static func font(_ size: Double, _ weight: NSFont.Weight = .regular, mono: Bool = false, digits: Bool = false) -> NSFont {
+        if mono { return NSFont.monospacedSystemFont(ofSize: size, weight: weight) }
+        if digits { return NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight) }
+        return NSFont.systemFont(ofSize: size, weight: weight)
+    }
+
+    public static func lineHeight(_ size: Double, _ weight: NSFont.Weight = .regular) -> Double {
+        let f = font(size, weight)
+        return Double(ceil(f.ascender - f.descender + f.leading))
+    }
+
+    private func attributed(_ s: String, _ size: Double, _ weight: NSFont.Weight, _ color: RGBA, _ align: TextAlign,
+                            _ lines: Int, _ mono: Bool, _ digits: Bool) -> NSAttributedString {
+        let para = NSMutableParagraphStyle()
+        para.alignment = align == .left ? .left : align == .centre ? .center : .right
+        para.lineBreakMode = lines == 1 ? .byTruncatingTail : .byWordWrapping
+        return NSAttributedString(string: s, attributes: [
+            .font: Painter.font(size, weight, mono: mono, digits: digits),
+            .foregroundColor: color.ns,
+            .paragraphStyle: para,
+        ])
+    }
+
+    /// How much room `s` takes when it may be `width` wide.
+    public func measure(_ s: String, size: Double = 13, weight: NSFont.Weight = .regular, width: Double = 10_000,
+                        lines: Int = 1, mono: Bool = false, digits: Bool = false) -> (w: Double, h: Double) {
+        let a = attributed(s, size, weight, theme.text, .left, lines, mono, digits)
+        let lh = Painter.lineHeight(size, weight)
+        let b = a.boundingRect(with: CGSize(width: width, height: lh * Double(lines) + 1),
+                               options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+        return (min(width, Double(ceil(b.width))), min(lh * Double(lines), max(lh, Double(ceil(b.height)))))
+    }
+
+    /// Draws `s` inside `r`, centred vertically; too long a text ends in "…".
+    /// Gives back the width it took.
+    @discardableResult
+    public func text(_ s: String, in r: Rect, size: Double = 13, weight: NSFont.Weight = .regular, color: RGBA? = nil,
+                     align: TextAlign = .left, lines: Int = 1, mono: Bool = false, digits: Bool = false,
+                     top: Bool = false) -> Double {
+        guard !s.isEmpty, r.w > 1, r.h > 1 else { return 0 }
+        note(r, "text \"\(s.prefix(24))\"")
+        let a = attributed(s, size, weight, color ?? theme.text, align, lines, mono, digits)
+        let lh = Painter.lineHeight(size, weight)
+        let most = min(max(lh, r.h), lh * Double(lines))
+        let b = a.boundingRect(with: CGSize(width: r.w, height: most + 1),
+                               options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+        let h = min(most, max(lh, Double(ceil(b.height))))
+        let y = top ? r.y : r.y + (r.h - h) / 2
+        withGraphics {
+            a.draw(with: CGRect(x: r.x, y: y.rounded(), width: r.w, height: h),
+                   options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+        }
+        return min(r.w, Double(ceil(b.width)))
+    }
+
+    private func withGraphics(_ body: () -> Void) {
+        let old = NSGraphicsContext.current
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
+        body()
+        NSGraphicsContext.current = old
+    }
+
+    // MARK: Pictures
+
+    private static var symbols: [String: NSImage] = [:]
+
+    /// The first of `names` this macOS has, at `size` points.
+    public static func symbolImage(_ names: [String], size: Double, weight: NSFont.Weight = .regular) -> NSImage? {
+        let key = "\(names.joined(separator: ","))|\(size)|\(weight.rawValue)"
+        if let cached = symbols[key] { return cached }
+        let cfg = NSImage.SymbolConfiguration(pointSize: CGFloat(size), weight: weight)
+        for name in names {
+            if let img = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(cfg) {
+                symbols[key] = img
+                return img
+            }
+        }
+        return nil
+    }
+
+    /// An SF Symbol in one colour, in the middle of `r`.
+    public func symbol(_ names: [String], in r: Rect, size: Double? = nil, color: RGBA? = nil,
+                       weight: NSFont.Weight = .regular) {
+        let pt = size ?? min(r.w, r.h) * 0.62
+        guard let img = Painter.symbolImage(names, size: pt, weight: weight) else {
+            circle(r.midX, r.midY, min(r.w, r.h) / 6, color ?? theme.text)
+            return
+        }
+        var s = img.size
+        let fit = min(1, r.w / max(1, Double(s.width)), r.h / max(1, Double(s.height)))
+        s = CGSize(width: Double(s.width) * fit, height: Double(s.height) * fit)
+        let target = CGRect(x: (r.midX - Double(s.width) / 2).rounded(), y: (r.midY - Double(s.height) / 2).rounded(),
+                            width: s.width, height: s.height)
+        ctx.saveGState()
+        ctx.beginTransparencyLayer(in: target, auxiliaryInfo: nil)
+        withGraphics {
+            img.draw(in: target, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        }
+        ctx.setBlendMode(.sourceIn)
+        ctx.setFillColor((color ?? theme.text).cg)
+        ctx.fill(target)
+        ctx.endTransparencyLayer()
+        ctx.restoreGState()
+    }
+
+    public func symbol(_ name: String, in r: Rect, size: Double? = nil, color: RGBA? = nil, weight: NSFont.Weight = .regular) {
+        symbol([name], in: r, size: size, color: color, weight: weight)
+    }
+
+    /// A picture filling `r` (cut to fit) or, with `fit`, shown whole inside it.
+    public func image(_ img: NSImage, in r: Rect, radius: Double = 0, fit: Bool = false, alpha: Double = 1) {
+        guard !r.isEmpty, img.size.width > 0, img.size.height > 0 else { return }
+        let iw = Double(img.size.width), ih = Double(img.size.height)
+        let scale = fit ? min(r.w / iw, r.h / ih) : max(r.w / iw, r.h / ih)
+        let target = CGRect(x: r.midX - iw * scale / 2, y: r.midY - ih * scale / 2, width: iw * scale, height: ih * scale)
+        ctx.saveGState()
+        ctx.addPath(path(r, radius))
+        ctx.clip()
+        ctx.interpolationQuality = .high
+        withGraphics {
+            img.draw(in: target, from: .zero, operation: .sourceOver, fraction: CGFloat(alpha), respectFlipped: true, hints: nil)
+        }
+        ctx.restoreGState()
+    }
+
+    // MARK: Clicks
+
+    /// Says that a click in `r` means `action`, and lights `r` up while the
+    /// pointer is on it. Call it before drawing what is in `r`.
+    public func hit(_ r: Rect, _ action: Action, hover: Bool = true, radius: Double = 8, draggable: Bool = false) {
+        hits.add(HitRegion(rect: r, action: action, hover: hover, radius: radius, draggable: draggable))
+        guard hover else { return }
+        if pressed == action { fill(r, veil(0.16), radius: radius) } else if hovered == action { fill(r, veil(0.09), radius: radius) }
+    }
+
+    // MARK: Controls
+
+    public func card(_ r: Rect, radius: Double = 12) {
+        fill(r, veil(0.06), radius: radius)
+    }
+
+    public func divider(_ r: Rect) {
+        fill(r, veil(0.10))
+    }
+
+    public func button(_ title: String, in r: Rect, _ action: Action, style: ButtonStyle = .soft, symbol name: String? = nil,
+                       size: Double = 12, enabled: Bool = true) {
+        let radius = min(r.h / 2, 10)
+        switch style {
+        case .plain: break
+        case .soft: fill(r, veil(enabled ? 0.10 : 0.05), radius: radius)
+        case .accent: fill(r, enabled ? accent : accent.alpha(0.35), radius: radius)
+        }
+        if enabled { hit(r, action, radius: radius) }
+        let ink = style == .accent ? onAccent : (enabled ? text : subtext)
+        var label = r.inset(dx: 8, dy: 0)
+        if let name = name {
+            let tw = measure(title, size: size, weight: .medium).w
+            let iconW = size + 4
+            let total = min(label.w, iconW + (title.isEmpty ? 0 : 4 + tw))
+            let start = label.x + (label.w - total) / 2
+            symbol(name, in: Rect(x: start, y: r.y, w: iconW, h: r.h), size: size, color: ink, weight: .medium)
+            label = Rect(x: start + iconW + 4, y: r.y, w: max(0, total - iconW - 4), h: r.h)
+            text(title, in: label, size: size, weight: .medium, color: ink)
+        } else {
+            text(title, in: label, size: size, weight: .medium, color: ink, align: .centre)
+        }
+    }
+
+    /// A round button with only a picture; `active` fills it with the accent.
+    public func iconButton(_ names: [String], in r: Rect, _ action: Action, active: Bool = false, size: Double? = nil,
+                           color: RGBA? = nil, enabled: Bool = true) {
+        let radius = min(r.w, r.h) / 2
+        if active { fill(r, accent, radius: radius) }
+        if enabled { hit(r, action, radius: radius) }
+        let ink = active ? onAccent : (color ?? (enabled ? text : subtext.alpha(0.5)))
+        symbol(names, in: r, size: size ?? min(r.w, r.h) * 0.5, color: ink, weight: .medium)
+    }
+
+    public func iconButton(_ name: String, in r: Rect, _ action: Action, active: Bool = false, size: Double? = nil,
+                           color: RGBA? = nil, enabled: Bool = true) {
+        iconButton([name], in: r, action, active: active, size: size, color: color, enabled: enabled)
+    }
+
+    /// A small pill to choose one of several; gives back its width.
+    @discardableResult
+    public func chip(_ title: String, x: Double, y: Double, h: Double = 24, _ action: Action, selected: Bool) -> Double {
+        let w = measure(title, size: 11.5, weight: .medium).w + 20
+        let r = Rect(x: x, y: y, w: w, h: h)
+        fill(r, selected ? accent : veil(0.08), radius: h / 2)
+        hit(r, action, radius: h / 2)
+        text(title, in: r, size: 11.5, weight: .medium, color: selected ? onAccent : text, align: .centre)
+        return w
+    }
+
+    /// A switch, 36 by 20, at the right end of `r`.
+    public func toggle(in r: Rect, on: Bool, _ action: Action, enabled: Bool = true) {
+        let track = Rect(x: r.maxX - 36, y: r.midY - 10, w: 36, h: 20)
+        fill(track, on ? accent.alpha(enabled ? 1 : 0.4) : veil(0.18), radius: 10)
+        circle(on ? track.maxX - 10 : track.x + 10, track.midY, 8, .white)
+        if enabled { hit(r, action, hover: false) }
+    }
+
+    public func progress(in r: Rect, value: Double, color: RGBA? = nil) {
+        fill(r, veil(0.14), radius: r.h / 2)
+        let v = clamp(value, 0, 1)
+        if v > 0 { fill(Rect(x: r.x, y: r.y, w: max(r.h, r.w * v), h: r.h), color ?? accent, radius: r.h / 2) }
+    }
+
+    /// A bar to drag. `r` is where it can be pressed; the bar is thinner.
+    public func slider(in r: Rect, value: Double, _ action: Action, color: RGBA? = nil, knob: Bool = true) {
+        hit(r, action, hover: false)
+        let v = clamp(value, 0, 1)
+        let bar = Rect(x: r.x, y: r.midY - 3, w: r.w, h: 6)
+        progress(in: bar, value: v, color: color)
+        if knob { circle(r.x + max(4, min(r.w - 4, r.w * v)), r.midY, 7, .white) }
+    }
+
+    /// What a tab shows when it has nothing: a picture, a line, and a smaller one.
+    public func empty(_ symbolName: String, _ title: String, _ subtitle: String = "", in r: Rect) {
+        let sub = subtitle.isEmpty ? 0.0 : measure(subtitle, size: 11.5, width: r.w - 40, lines: 2).h + 4
+        let total = 34 + 8 + 18 + sub
+        var y = r.y + max(0, (r.h - total) / 2)
+        symbol(symbolName, in: Rect(x: r.x, y: y, w: r.w, h: 34), size: 26, color: subtext)
+        y += 42
+        text(title, in: Rect(x: r.x + 20, y: y, w: r.w - 40, h: 18), size: 13, weight: .medium, align: .centre)
+        if !subtitle.isEmpty {
+            text(subtitle, in: Rect(x: r.x + 20, y: y + 22, w: r.w - 40, h: sub), size: 11.5, color: subtext,
+                 align: .centre, lines: 2)
+        }
+    }
+
+    /// A list that scrolls. `body` draws all of it, moved up by the offset it
+    /// is given; what is outside `r` is cut off, clicks too.
+    public func scroll(in r: Rect, contentHeight: Double, _ scroll: inout Scroll, _ body: (Double) -> Void) {
+        scroll.fit(content: contentHeight, view: r.h)
+        if dt > 0 { scroll.step(dt) }
+        if scroll.moving { requestFrame() }
+        let offset = scroll.offset
+        hits.add(HitRegion(rect: r, action: Action("scroll"), hover: false))
+        let checks = bounds
+        bounds = nil
+        clip(r) { body(offset) }
+        bounds = checks
+        guard scroll.limit > 0 else { return }
+        // A thin bar at the right says where in the list this is.
+        let barH = max(18, r.h * r.h / contentHeight)
+        let barY = r.y + (r.h - barH) * (offset / scroll.limit)
+        fill(Rect(x: r.maxX - 3, y: barY, w: 3, h: barH), veil(0.22), radius: 1.5)
+    }
+
+    /// A place to type. Live, the view puts a real text field there (with the
+    /// keyboard, selection and undo macOS gives it); in a picture, the text.
+    public func field(_ id: String, in r: Rect, text value: String, placeholder: String = "", multiline: Bool = false,
+                      size: Double = 13, focus: Bool = false) {
+        note(r, "field \(id)")
+        fields.append(FieldRequest(id: id, rect: r, text: value, placeholder: placeholder, multiline: multiline,
+                                   size: size, focus: focus))
+        guard !live else { return }
+        if value.isEmpty {
+            text(placeholder, in: r, size: size, color: subtext, lines: multiline ? 20 : 1, top: multiline)
+        } else {
+            text(value, in: r, size: size, lines: multiline ? 20 : 1, top: multiline)
+        }
+    }
+
+    // MARK: Checks for the drawing tests
+
+    private func note(_ r: Rect, _ what: String) {
+        guard let b = bounds, !b.holds(r, slack: 1) else { return }
+        overflow.append("\(what) at \(Int(r.x)),\(Int(r.y)) \(Int(r.w))×\(Int(r.h)) leaves \(Int(b.w))×\(Int(b.h))")
+    }
+
+    // MARK: Pictures without a window
+
+    /// Draws into a picture of `width` by `height` points at `scale`.
+    public static func picture(width: Double, height: Double, scale: Double = 2, theme: Theme,
+                               _ draw: (Painter) -> Void) -> (image: CGImage?, painter: Painter?) {
+        let pw = Int((width * scale).rounded()), ph = Int((height * scale).rounded())
+        guard pw > 0, ph > 0, let ctx = CGContext(
+            data: nil, width: pw, height: ph, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return (nil, nil) }
+        ctx.translateBy(x: 0, y: CGFloat(ph))
+        ctx.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
+        let p = Painter(ctx: ctx, theme: theme, live: false)
+        draw(p)
+        return (ctx.makeImage(), p)
+    }
+
+    /// A picture as PNG data.
+    public static func png(_ image: CGImage) -> Data? {
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, image, nil)
+        return CGImageDestinationFinalize(dest) ? data as Data : nil
+    }
+}

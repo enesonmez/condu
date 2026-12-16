@@ -1,0 +1,834 @@
+// The island: which screen it is on, whether it is hidden, closed or open,
+// how it moves between sizes, and what is drawn in it. One of these exists,
+// on the main thread. The rules it follows are in ConduCore (Placement,
+// PresenceRules, PopupQueue); this is where they meet AppKit.
+
+import AppKit
+import ConduCore
+
+public final class IslandController: NSObject, PanelHost, CanvasOwner {
+    public let store: ConfigStore
+    public let services: Services
+    public var gate: FileGate { store.gate }
+    public var config: Config { store.config }
+    public private(set) var theme = Theme()
+
+    let window = IslandWindow()
+    let canvas = IslandCanvas(frame: .zero)
+    private let blur = NSVisualEffectView()
+
+    // Where and how large.
+    private var nsScreen: NSScreen?
+    public private(set) var screen = ScreenInfo(id: "", width: 1440, height: 900)
+    public private(set) var size = SizeClass.idle
+    public private(set) var layout: IslandLayout
+    /// The window's rectangle on the screen, from its top left.
+    private var windowRect = Rect.zero
+    private var anim = ShapeAnim()
+    private var ticker: Timer?
+    private var lastFrame = 0.0
+    private var frameDt = 0.0
+
+    // What is going on.
+    public private(set) var isOpen = false
+    public private(set) var paused = false
+    public private(set) var fullscreen = false
+    /// Tests say whether an app is fullscreen instead of looking.
+    var fullscreenOverride: Bool?
+    private var popups = PopupQueue()
+    private var popupTimer: Timer?
+    private var pointerInside = false
+    private var dwell = HoverDwell()
+    private var openTimer: Timer?
+    private var closeTimer: Timer?
+    private var clockTimer: Timer?
+    private var followTimer: Timer?
+    private var outsideClicks: Any?
+    private var focusNext: String?
+    private var focusedField: String?
+    private var draggingIn = false
+    private var wallpaperTheme: Theme?
+    private var needsRelayout = false
+
+    // The tabs.
+    private var panels: [PanelID: Panel] = [:]
+    public private(set) var active = PanelID.music {
+        didSet { if active != oldValue, started { kept.save(IslandState(tab: active.rawValue)) } }
+    }
+    private var tabScroll = 0.0
+    private var started = false
+    private var kept: Kept<IslandState> { Kept("state.json", gate: gate) }
+    /// Tests take what would be opened (links, apps, files) instead of opening it.
+    var openHook: ((URL) -> Void)?
+
+    public init(store: ConfigStore, services: Services = Services()) {
+        self.store = store
+        self.services = services
+        layout = Placement.layout(screen, store.config.island, .idle)
+        super.init()
+
+        canvas.owner = self
+        canvas.autoresizingMask = [.width, .height]
+        blur.material = .hudWindow
+        blur.blendingMode = .behindWindow
+        blur.state = .active
+        blur.wantsLayer = true
+        blur.layer?.masksToBounds = true
+        let root = NSView(frame: window.contentLayoutRect)
+        root.wantsLayer = true
+        root.autoresizesSubviews = true
+        root.addSubview(blur)
+        canvas.frame = root.bounds
+        root.addSubview(canvas)
+        window.contentView = root
+
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(environmentChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        nc.addObserver(self, selector: #selector(resignedKey), name: NSWindow.didResignKeyNotification, object: window)
+        let ws = NSWorkspace.shared.notificationCenter
+        ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(appearanceChanged), name: NSNotification.Name("AppleColorPreferencesChangedNotification"), object: nil)
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        DistributedNotificationCenter.default().removeObserver(self)
+    }
+
+    // MARK: Starting and stopping
+
+    public func start() {
+        let last = PanelID(rawValue: kept.load(IslandState()).tab)
+        active = last.flatMap { config.panelOrder.contains($0) ? $0 : nil } ?? config.panelOrder.first ?? .music
+        started = true
+        syncPanels()
+        pickScreen()
+        refreshTheme()
+        relayout(animated: false)
+        scheduleClock()
+        scheduleFollow()
+    }
+
+    public func shutdown() {
+        for p in panels.values {
+            if isOpen, p.id == active { p.closed() }
+            p.stop()
+        }
+        panels.removeAll()
+        [ticker, popupTimer, openTimer, closeTimer, clockTimer, followTimer].forEach { $0?.invalidate() }
+        if let m = outsideClicks { NSEvent.removeMonitor(m) }
+        window.orderOut(nil)
+    }
+
+    /// Makes the tabs that are switched on and drops the ones switched off.
+    private func syncPanels() {
+        let wanted = config.panelOrder
+        for (id, p) in panels where !wanted.contains(id) {
+            if isOpen, id == active { p.closed() }
+            p.stop()
+            panels[id] = nil
+        }
+        for id in wanted where panels[id] == nil {
+            let p = PanelFactory.make(id, self)
+            panels[id] = p
+            p.start()
+        }
+        if !wanted.contains(active) { active = wanted.first ?? .music }
+    }
+
+    public func panel(_ id: PanelID) -> Panel? { panels[id] }
+
+    public func configChanged() {
+        I18nLoader.apply(config)
+        syncPanels()
+        panels.values.forEach { $0.configChanged() }
+        pickScreen()
+        refreshTheme()
+        scheduleFollow()
+        relayout(animated: true)
+    }
+
+    // MARK: Screen, theme, presence
+
+    @objc private func environmentChanged() {
+        // Windows are still moving when the notice comes: look once they have settled.
+        guard !needsRelayout else { return }
+        needsRelayout = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            guard let self = self else { return }
+            self.needsRelayout = false
+            self.pickScreen()
+            self.relayout(animated: true)
+        }
+    }
+
+    @objc private func appearanceChanged() {
+        refreshTheme()
+        canvas.needsDisplay = true
+    }
+
+    private func pickScreen() {
+        let all = Screens.all()
+        let pointer = Screens.underPointer().map(Screens.id)
+        let chosen = Placement.pickScreen(all.map(\.1), mode: config.general.follow, fixed: config.general.fixedScreen,
+                                          pointerOn: pointer)
+        guard let info = chosen, let ns = all.first(where: { $0.1.id == info.id })?.0 else { return }
+        let notchChanged = info.hasNotch != screen.hasNotch
+        nsScreen = ns
+        screen = info
+        fullscreen = fullscreenOverride ?? Screens.isFullscreen(ns)
+        if notchChanged { refreshTheme() }
+    }
+
+    /// With several screens and "follow", looks now and then which one the pointer is on.
+    private func scheduleFollow() {
+        followTimer?.invalidate()
+        followTimer = nil
+        guard config.general.follow == .follow, NSScreen.screens.count > 1 else { return }
+        followTimer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: true) { [weak self] _ in
+            guard let self = self, !self.isOpen, let under = Screens.underPointer(), Screens.id(under) != self.screen.id
+            else { return }
+            self.pickScreen()
+            self.relayout(animated: false)
+        }
+    }
+
+    public func setWallpaperTheme(_ t: Theme?) {
+        wallpaperTheme = t
+        refreshTheme()
+        canvas.needsDisplay = true
+    }
+
+    private func refreshTheme() {
+        var accent: RGBA?
+        if #available(macOS 10.14, *) { accent = RGBA(NSColor.controlAccentColor) }
+        theme = config.resolvedTheme(notch: screen.hasNotch && Placement.hangs(config.island), wallpaper: wallpaperTheme,
+                                     systemAccent: accent)
+        canvas.setColours(theme)
+        blur.material = theme.isLight ? .popover : .hudWindow
+        blur.appearance = NSAppearance(named: theme.isLight ? .aqua : .darkAqua)
+        window.appearance = NSAppearance(named: theme.isLight ? .aqua : .darkAqua)
+    }
+
+    private var live: Bool { panels.values.contains { $0.isLive } }
+
+    private var presence: Presence {
+        PresenceRules.presence(fullscreen: fullscreen, paused: paused, cfg: config.island)
+    }
+
+    private var busy: Bool { isOpen || presence == .hidden }
+
+    /// The size the island should have now.
+    private func wantedSize() -> SizeClass {
+        if isOpen { return .expanded }
+        if let p = popups.current { return p.size }
+        return PresenceRules.restSize(live: live, idle: config.island.idle, musicLine: config.island.musicLine,
+                                      musicTitle: config.island.musicTitle)
+    }
+
+    private var unseen: Bool {
+        PresenceRules.unseen(size, live: live, idle: config.island.idle)
+    }
+
+    // MARK: Layout and movement
+
+    public func relayout(animated: Bool) {
+        guard let ns = nsScreen else { return }
+        guard presence == .normal else {
+            ticker?.invalidate()
+            ticker = nil
+            window.orderOut(nil)
+            return
+        }
+        let newSize = wantedSize()
+        let newLayout = Placement.layout(screen, config.island, newSize)
+        let moved = newLayout != layout || newSize != size || !window.isVisible
+        size = newSize
+        layout = newLayout
+        guard moved else {
+            canvas.needsDisplay = true
+            return
+        }
+        canvas.resetPointer()
+
+        // A thin line is hard to hit: its window is a little larger than what is drawn.
+        var target = layout.rect
+        if size == .slim { target = PresenceRules.catchZone(layout.rect) }
+        let goal = ShapeAnim.Shape(rect: layout.rect, radius: layout.radius, shoulder: layout.shoulder)
+        if animated, window.isVisible {
+            anim.go(to: goal)
+            windowRect = windowRect.union(target).union(anim.current.rect)
+        } else {
+            anim.jump(to: goal)
+            windowRect = target
+        }
+        window.setFrame(Screens.appKit(windowRect, on: ns), display: false)
+        applyShape()
+        if !window.isVisible { window.orderFrontRegardless() }
+        canvas.needsDisplay = true
+        if !anim.settled { startTicker() } else { settle() }
+    }
+
+    private func startTicker() {
+        guard ticker == nil else { return }
+        lastFrame = ProcessInfo.processInfo.systemUptime
+        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in self?.tick() }
+        RunLoop.main.add(t, forMode: .common)
+        ticker = t
+    }
+
+    private func tick() {
+        let now = ProcessInfo.processInfo.systemUptime
+        let dt = min(0.05, now - lastFrame)
+        lastFrame = now
+        var moving = false
+        if !anim.settled {
+            anim.step(dt)
+            applyShape()
+            moving = true
+            if anim.settled { settle() }
+        }
+        frameDt = dt
+        canvas.display()
+        frameDt = 0
+        if !moving, !contentMoving {
+            ticker?.invalidate()
+            ticker = nil
+        }
+    }
+
+    /// Whether the tab asked for another frame at its last draw.
+    private var contentMoving = false
+
+    /// The movement is over: the window shrinks to the island.
+    private func settle() {
+        guard let ns = nsScreen else { return }
+        var target = layout.rect
+        if size == .slim { target = PresenceRules.catchZone(layout.rect) }
+        windowRect = target
+        window.setFrame(Screens.appKit(windowRect, on: ns), display: false)
+        applyShape()
+        canvas.needsDisplay = true
+        // The window moved under a pointer that stood still: nobody said whether it is inside.
+        let inside = NSMouseInRect(NSEvent.mouseLocation, window.frame, false)
+        if inside != pointerInside, e2ePointer == nil { pointer(inside: inside) }
+    }
+
+    /// Puts the glass and the canvas where the shape is now.
+    private func applyShape() {
+        let cur = anim.current
+        let local = cur.rect.offset(dx: -windowRect.x, dy: -windowRect.y)
+        canvas.origin = CGPoint(x: layout.rect.x - windowRect.x, y: layout.rect.y - windowRect.y)
+        let glass = theme.backdrop == .glass && !unseen
+        blur.isHidden = !glass
+        guard glass, let root = window.contentView else { return }
+        // The glass is the body without the shoulders; AppKit counts from the bottom here.
+        let body = Rect(x: local.x + cur.shoulder, y: local.y, w: local.w - 2 * cur.shoulder, h: local.h)
+        blur.frame = NSRect(x: body.x, y: Double(root.bounds.height) - body.y - body.h, width: body.w, height: body.h)
+        blur.layer?.cornerRadius = CGFloat(cur.radius)
+        blur.layer?.maskedCorners = layout.hanging
+            ? [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+            : [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
+    }
+
+    // MARK: Drawing
+
+    func draw(_ ctx: CGContext, canvas: IslandCanvas) {
+        guard !unseen else {
+            canvas.hits = HitMap()
+            canvas.setFields([])
+            return
+        }
+        let cur = anim.current
+        let local = cur.rect.offset(dx: -windowRect.x, dy: -windowRect.y)
+        let shape = IslandShape.path(local, radius: cur.radius, shoulder: cur.shoulder, hanging: layout.hanging)
+        ctx.addPath(shape)
+        ctx.setFillColor(theme.tint.cg)
+        ctx.fillPath()
+
+        ctx.saveGState()
+        ctx.addPath(shape)
+        ctx.clip()
+        ctx.translateBy(x: canvas.origin.x, y: canvas.origin.y)
+        // What is in it comes in as the island reaches its size.
+        let goal = layout.rect
+        let progress = anim.settled ? 1 : clamp(1 - abs(goal.h - cur.rect.h) / max(1, abs(goal.h - anim.from.rect.h)), 0, 1)
+        ctx.setAlpha(CGFloat(size == .expanded || size == .popup ? progress * progress : 1))
+
+        let p = Painter(ctx: ctx, theme: theme, live: true)
+        p.hovered = canvas.hovered
+        p.pressed = canvas.pressedAction
+        p.dt = frameDt
+        drawContent(p)
+        ctx.restoreGState()
+
+        canvas.hits = p.hits
+        var fields = p.fields
+        if let f = focusNext, let i = fields.firstIndex(where: { $0.id == f }) {
+            fields[i].focus = true
+            focusNext = nil
+        }
+        canvas.setFields(isOpen ? fields : [])
+        contentMoving = p.wantsFrame
+        if p.wantsFrame { startTicker() }
+    }
+
+    /// Everything in the island, in its own coordinates. Also used for pictures.
+    func drawContent(_ p: Painter) {
+        switch size {
+        case .expanded: drawOpen(p)
+        case .level, .popup: if let popup = popups.current { PopupDrawing.draw(p, popup, layout, notch: hasNotchLayout) }
+        case .slim: break
+        case .idle, .collapsed, .music: drawClosed(p)
+        }
+    }
+
+    private var hasNotchLayout: Bool { screen.hasNotch && layout.hanging }
+
+    static let tabRowH = 34.0
+
+    private func drawOpen(_ p: Painter) {
+        let c = layout.content
+        let order = config.panelOrder
+        let row = Rect(x: c.x + 10, y: c.y + 4, w: c.w - 20, h: IslandController.tabRowH - 4)
+        Tabs.draw(p, row, order, active: active, badges: Dictionary(uniqueKeysWithValues: order.map { ($0, panels[$0]?.badge ?? 0) }))
+        let body = Rect(x: c.x + 14, y: c.y + IslandController.tabRowH + 4, w: c.w - 28,
+                        h: c.h - IslandController.tabRowH - 4 - 12)
+        p.bounds = body
+        panels[active]?.draw(p, body)
+        p.bounds = nil
+    }
+
+    private func drawClosed(_ p: Painter) {
+        p.hit(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), Action("island.open"), hover: false)
+        if let livePanel = config.panelOrder.compactMap({ panels[$0] }).first(where: { $0.isLive }),
+           livePanel.drawClosed(p, layout) {
+            return
+        }
+        guard size == .idle else { return }
+        let now = Now.date
+        let time = ClockText.time(now), day = ClockText.day(now)
+        let badge = panels.values.reduce(0) { $0 + $1.badge }
+        if hasNotchLayout {
+            p.text(day, in: layout.leftEar.inset(dx: 4, dy: 0), size: 11.5, weight: .medium, color: p.subtext, align: .centre)
+            if badge > 0 {
+                let (dot, rest) = layout.rightEar.inset(dx: 4, dy: 0).cutRight(18)
+                p.text(time, in: rest, size: 11.5, weight: .semibold, align: .centre, digits: true)
+                PopupDrawing.badge(p, badge, in: dot)
+            } else {
+                p.text(time, in: layout.rightEar.inset(dx: 4, dy: 0), size: 11.5, weight: .semibold, align: .centre, digits: true)
+            }
+        } else {
+            let body = layout.body.inset(dx: 12, dy: 0)
+            let label = badge > 0 ? body.cutRight(18).1 : body
+            let tw = p.measure(time, size: 12, weight: .semibold, digits: true).w
+            let dw = p.measure(day, size: 12, weight: .medium).w
+            let total = min(label.w, tw + 8 + dw)
+            let x = label.x + (label.w - total) / 2
+            p.text(time, in: Rect(x: x, y: label.y, w: tw + 1, h: label.h), size: 12, weight: .semibold, digits: true)
+            p.text(day, in: Rect(x: x + tw + 8, y: label.y, w: max(0, total - tw - 8), h: label.h), size: 12, weight: .medium,
+                   color: p.subtext)
+            if badge > 0 { PopupDrawing.badge(p, badge, in: body.cutRight(18).0) }
+        }
+    }
+
+    /// The closed island shows the time: draw it again when the minute turns.
+    private func scheduleClock() {
+        clockTimer?.invalidate()
+        let now = Now.date
+        let next = 60 - now.timeIntervalSince1970.truncatingRemainder(dividingBy: 60) + 0.05
+        clockTimer = Timer.scheduledTimer(withTimeInterval: next, repeats: false) { [weak self] _ in
+            guard let self = self else { return }
+            if !self.isOpen, self.size == .idle, self.window.isVisible { self.canvas.needsDisplay = true }
+            self.scheduleClock()
+        }
+        clockTimer?.tolerance = 0.5
+    }
+
+    // MARK: Opening and closing
+
+    public func expand(_ tab: PanelID? = nil, keyboard: Bool = false) {
+        if let tab = tab, config.panelOrder.contains(tab), tab != active {
+            if isOpen { panels[active]?.closed() }
+            active = tab
+            if isOpen { panels[active]?.opened() }
+        }
+        closeTimer?.invalidate()
+        guard !isOpen else {
+            canvas.needsDisplay = true
+            return
+        }
+        guard presence == .normal else { return }
+        isOpen = true
+        popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: true)
+        popupTimer?.invalidate()
+        panels[active]?.opened()
+        relayout(animated: true)
+        if keyboard { window.makeKey() }
+        // A click anywhere else closes it.
+        if outsideClicks == nil {
+            outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+                guard let self = self, self.isOpen, !self.draggingIn else { return }
+                self.collapse()
+            }
+        }
+    }
+
+    public func collapse() {
+        closeTimer?.invalidate()
+        openTimer?.invalidate()
+        guard isOpen else { return }
+        isOpen = false
+        draggingIn = false
+        panels[active]?.closed()
+        canvas.removeFields()
+        focusedField = nil
+        if window.isKeyWindow { window.resignKey() }
+        if let m = outsideClicks {
+            NSEvent.removeMonitor(m)
+            outsideClicks = nil
+        }
+        // A pointer still on it must leave before it opens again.
+        if pointerInside { dwell.blockUntilLeave() }
+        relayout(animated: true)
+        advancePopups()
+    }
+
+    public func toggle(_ tab: PanelID) {
+        if isOpen, active == tab { collapse() } else { expand(tab, keyboard: true) }
+    }
+
+    @objc private func resignedKey() {
+        // The keyboard went to another app: whatever held the island open is over.
+        guard isOpen, !pointerInside, !draggingIn else { return }
+        scheduleClose()
+    }
+
+    private var holdsOpen: Bool {
+        canvas.hasKeyboard || draggingIn || (panels[active]?.holdsOpen ?? false)
+    }
+
+    private func scheduleClose() {
+        closeTimer?.invalidate()
+        closeTimer = Timer.scheduledTimer(withTimeInterval: Double(config.island.collapseDelayMs) / 1000, repeats: false) { [weak self] _ in
+            guard let self = self, self.isOpen, !self.pointerInside else { return }
+            if self.holdsOpen {
+                // Look again later: the field may have given the keyboard back.
+                self.scheduleClose()
+                return
+            }
+            self.collapse()
+        }
+    }
+
+    public func setPaused(_ p: Bool) {
+        guard paused != p else { return }
+        paused = p
+        if p, isOpen { collapse() }
+        relayout(animated: false)
+    }
+
+    // MARK: CanvasOwner
+
+    /// Tests say where the pointer is instead of moving it.
+    var e2ePointer: Bool?
+
+    func pointer(inside: Bool) {
+        pointerInside = inside
+        openTimer?.invalidate()
+        if inside {
+            closeTimer?.invalidate()
+            guard !isOpen else { return }
+            let delay = config.island.hoverDelayMs
+            if dwell.update(inside: true, nowMs: Now.uptimeMs, delayMs: delay) {
+                expand()
+                return
+            }
+            openTimer = Timer.scheduledTimer(withTimeInterval: Double(delay) / 1000 + 0.01, repeats: false) { [weak self] _ in
+                guard let self = self, self.pointerInside, !self.isOpen else { return }
+                if self.dwell.update(inside: true, nowMs: Now.uptimeMs, delayMs: delay) { self.expand() }
+            }
+        } else {
+            _ = dwell.update(inside: false, nowMs: Now.uptimeMs, delayMs: 0)
+            if isOpen { scheduleClose() }
+        }
+    }
+
+    func pressed(_ press: Press) {
+        let a = press.action
+        switch a.id {
+        case "island.open":
+            if press.phase == .up { expand() }
+        case "tab":
+            if press.phase == .up, let id = PanelID(rawValue: a.arg) { switchTo(id) }
+        case "popup":
+            guard press.phase == .up else { return }
+            let action = popups.current?.action
+            popups.dismiss()
+            popupTimer?.invalidate()
+            if let action = action { perform(action) } else { relayout(animated: true) }
+        default:
+            panels[active]?.press(press)
+        }
+        canvas.needsDisplay = true
+    }
+
+    /// Something a popup was about, clicked: "tab:calendar" opens that tab.
+    private func perform(_ action: Action) {
+        if action.id == "tab", let id = PanelID(rawValue: action.arg) { expand(id) } else {
+            expand()
+            panels[active]?.act(action)
+        }
+    }
+
+    func clickedNothing() {
+        if !isOpen, presence == .normal { expand() } else if isOpen, canvas.hasKeyboard { window.makeFirstResponder(canvas) }
+    }
+
+    func scrolled(dy: Double, x: Double, y: Double) {
+        guard isOpen else { return }
+        let c = layout.content
+        if y < c.y + IslandController.tabRowH {
+            // Over the tab row the wheel goes through the tabs.
+            let order = config.panelOrder
+            guard abs(dy) > 2, let i = order.firstIndex(of: active) else { return }
+            tabScroll += dy
+            if abs(tabScroll) > 30 {
+                let next = clamp(i + (tabScroll < 0 ? 1 : -1), 0, order.count - 1)
+                tabScroll = 0
+                if order[next] != active { switchTo(order[next]) }
+            }
+            return
+        }
+        panels[active]?.scrolled(dy: dy, x: x, y: y)
+    }
+
+    func key(_ key: Key) -> Bool {
+        guard isOpen else { return false }
+        if panels[active]?.key(key) == true {
+            canvas.needsDisplay = true
+            return true
+        }
+        if key == .escape {
+            collapse()
+            return true
+        }
+        return false
+    }
+
+    func fieldChanged(_ id: String, _ text: String) {
+        panels[active]?.fieldChanged(id, text)
+        canvas.needsDisplay = true
+    }
+
+    func fieldCommitted(_ id: String, _ text: String) {
+        panels[active]?.fieldCommitted(id, text)
+        canvas.needsDisplay = true
+    }
+
+    func fieldFocus(changed id: String?) {
+        focusedField = id
+    }
+
+    func dragEntered(_ urls: [URL]) -> Bool {
+        // Files held over the island open it on the tab that takes them.
+        let order = config.panelOrder
+        let taker = ([active] + order).first { panels[$0]?.accepts(urls) == true }
+        guard let tab = taker else { return false }
+        draggingIn = true
+        expand(tab)
+        return true
+    }
+
+    func dragExited() {
+        draggingIn = false
+        if isOpen, !pointerInside { scheduleClose() }
+    }
+
+    func dropped(_ urls: [URL], on action: Action?) {
+        draggingIn = false
+        panels[active]?.dropped(urls, on: action)
+        canvas.needsDisplay = true
+    }
+
+    func dragItems(_ action: Action) -> [NSPasteboardWriting] {
+        panels[active]?.dragItems(action) ?? []
+    }
+
+    func dragOperations(_ action: Action) -> NSDragOperation {
+        panels[active]?.dragOperations(action) ?? .copy
+    }
+
+    func dragEnded(_ action: Action, operation: NSDragOperation) {
+        panels[active]?.dragEnded(action, operation: operation)
+        canvas.needsDisplay = true
+    }
+
+    // MARK: PanelHost
+
+    public func redraw() {
+        if Thread.isMainThread { canvas.needsDisplay = true } else {
+            DispatchQueue.main.async { [weak self] in self?.canvas.needsDisplay = true }
+        }
+    }
+
+    public func show(_ popup: Popup) {
+        let work = { [weak self] in
+            guard let self = self else { return }
+            if self.popups.push(popup, nowMs: Now.uptimeMs, busy: self.busy) {
+                self.relayout(animated: true)
+                self.schedulePopup()
+            }
+        }
+        if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
+    }
+
+    private func schedulePopup() {
+        popupTimer?.invalidate()
+        guard let left = popups.msLeft(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs) else { return }
+        popupTimer = Timer.scheduledTimer(withTimeInterval: Double(left) / 1000 + 0.02, repeats: false) { [weak self] _ in
+            self?.advancePopups()
+        }
+    }
+
+    /// The clock was moved (by a test): whatever waits for a time looks again.
+    func timeJumped() {
+        advancePopups()
+        scheduleClock()
+        canvas.needsDisplay = true
+    }
+
+    /// Lets a popup end, or one that waited begin.
+    private func advancePopups() {
+        if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy) { relayout(animated: true) }
+        schedulePopup()
+    }
+
+    public func open(_ url: URL) {
+        if let hook = openHook {
+            hook(url)
+            return
+        }
+        NSWorkspace.shared.open(url)
+    }
+
+    public func setConfig(table: String, key: String, value: String) {
+        store.set(table: table, key: key, value: value)
+    }
+
+    public func switchTo(_ panel: PanelID) {
+        guard config.panelOrder.contains(panel) else { return }
+        if !isOpen {
+            expand(panel)
+            return
+        }
+        guard panel != active else { return }
+        panels[active]?.closed()
+        canvas.removeFields()
+        canvas.resetPointer()
+        active = panel
+        panels[active]?.opened()
+        canvas.needsDisplay = true
+    }
+
+    public func focus(_ field: String) {
+        focusNext = field
+        window.makeKey()
+        canvas.needsDisplay = true
+    }
+
+    public func liveChanged() {
+        let work = { [weak self] in
+            guard let self = self else { return }
+            if !self.isOpen { self.relayout(animated: true) }
+        }
+        if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
+    }
+
+    // MARK: For the tests
+
+    /// A picture of what is in the island now, without its window.
+    func snapshot(scale: Double = 2) -> CGImage? {
+        Painter.picture(width: layout.rect.w, height: layout.rect.h, scale: scale, theme: theme) { p in
+            let shape = IslandShape.path(Rect(x: 0, y: 0, w: self.layout.rect.w, h: self.layout.rect.h),
+                                         radius: self.layout.radius, shoulder: self.layout.shoulder, hanging: self.layout.hanging)
+            p.ctx.addPath(shape)
+            p.ctx.setFillColor(self.theme.tint.alpha(self.theme.backdrop == .glass ? 1.6 : 1).cg)
+            p.ctx.fillPath()
+            p.ctx.addPath(shape)
+            p.ctx.clip()
+            self.drawContent(p)
+        }.image
+    }
+
+    var animating: Bool { !anim.settled }
+    var popup: Popup? { popups.current }
+    var windowRectOnScreen: Rect { windowRect }
+    func finishAnimation() {
+        guard !anim.settled else { return }
+        anim.jump(to: anim.goal)
+        settle()
+        canvas.display()
+    }
+}
+
+/// The island's shape on its way from one size to the next.
+struct ShapeAnim {
+    struct Shape: Equatable {
+        var rect = Rect.zero
+        var radius = 0.0
+        var shoulder = 0.0
+    }
+
+    private var x = Spring(0), y = Spring(0), w = Spring(0), h = Spring(0), radius = Spring(0), shoulder = Spring(0)
+    private(set) var from = Shape()
+    private(set) var goal = Shape()
+
+    var current: Shape {
+        Shape(rect: Rect(x: x.value, y: y.value, w: max(1, w.value), h: max(1, h.value)), radius: max(0, radius.value),
+              shoulder: max(0, shoulder.value))
+    }
+
+    var settled: Bool {
+        x.settled && y.settled && w.settled && h.settled && radius.settled && shoulder.settled
+    }
+
+    mutating func jump(to s: Shape) {
+        from = s
+        goal = s
+        x.jump(to: s.rect.x)
+        y.jump(to: s.rect.y)
+        w.jump(to: s.rect.w)
+        h.jump(to: s.rect.h)
+        radius.jump(to: s.radius)
+        shoulder.jump(to: s.shoulder)
+    }
+
+    mutating func go(to s: Shape) {
+        from = current
+        goal = s
+        x.target = s.rect.x
+        y.target = s.rect.y
+        w.target = s.rect.w
+        h.target = s.rect.h
+        radius.target = s.radius
+        shoulder.target = s.shoulder
+    }
+
+    mutating func step(_ dt: Double) {
+        x.step(dt)
+        y.step(dt)
+        w.step(dt)
+        h.step(dt)
+        radius.step(dt)
+        shoulder.step(dt)
+    }
+}
+
+/// What the island remembers between starts.
+struct IslandState: Codable {
+    var tab = ""
+}

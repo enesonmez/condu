@@ -1,0 +1,40 @@
+#!/bin/sh
+# Condu must never be able to touch the system's files. This looks through
+# the source and the built program for the ways an app could: asking for an
+# administrator, private frameworks, changing other apps' settings, or
+# writing a file without going through FileGate.
+set -eu
+cd "$(dirname "$0")/.."
+FAIL=0
+SRC=Sources
+
+deny() { # deny <what it is> <pattern> [files to leave out]
+  FOUND=$(grep -rnE "$2" "$SRC" --include='*.swift' | grep -v '// allowed:' | grep -vE "${3:-^$}" || true)
+  if [ -n "$FOUND" ]; then
+    echo "FAIL: $1" >&2
+    echo "$FOUND" >&2
+    FAIL=1
+  fi
+}
+
+deny "asks for an administrator" 'AuthorizationExecuteWithPrivileges|AuthorizationCreate|SMJobBless|SMAppService\.daemon|with administrator privileges|"sudo"|/usr/bin/sudo'
+deny "uses a private framework" 'PrivateFrameworks|dlopen\(|dlsym\(|NSClassFromString|_CGS|CGSSetConnection|MRMediaRemote|CBBlueLightClient|DisplayServices|CoreBrightness'
+deny "changes another app's settings" 'defaults write|CFPreferencesSetValue|CFPreferencesSetAppValue|UserDefaults\(suiteName'
+deny "installs something for the whole Mac" '/Library/LaunchDaemons|/Library/LaunchAgents/|/etc/|kextload|systemextensionsctl|csrutil|spctl|tccutil'
+deny "writes a file without FileGate" '\.write\(to(File)?:|createFile\(atPath|createDirectory\(at|removeItem\(at|moveItem\(at|copyItem\(at|replaceItem|FileHandle\(forWritingTo|FileHandle\(forUpdating|fopen\(|trashItem|setAttributes' 'Sources/ConduCore/FileGate\.swift'
+deny "runs a program that isn't on the list" 'Process\(\)|NSTask|posix_spawn|system\(' 'Sources/ConduKit/System/Run\.swift'
+
+BIN=build/Condu.app/Contents/MacOS/Condu
+if [ -f "$BIN" ]; then
+  if strings -a "$BIN" | grep -qE 'PrivateFrameworks|AuthorizationExecuteWithPrivileges|SMJobBless'; then
+    echo "FAIL: the built program names a private framework or an administrator call" >&2
+    FAIL=1
+  fi
+  if codesign -d --entitlements :- "$BIN" 2>/dev/null | grep -qE 'cs\.disable-library-validation|cs\.allow-unsigned-executable-memory|get-task-allow|files\.all'; then
+    echo "FAIL: the app asks for an entitlement it must not have" >&2
+    FAIL=1
+  fi
+fi
+
+[ "$FAIL" = 0 ] || exit 1
+echo "forbidden: nothing found"

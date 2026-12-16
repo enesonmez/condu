@@ -1,0 +1,251 @@
+// What the Settings window shows: pages of rows, each bound to one key of
+// config.toml. Pure data; the window (ConduKit) only draws it.
+
+import Foundation
+
+public enum SettingValue: Equatable {
+    case bool(Bool)
+    case string(String)
+    case number(Double)
+
+    /// As it is written in config.toml.
+    public var literal: String {
+        switch self {
+        case .bool(let b): return ConfigEdit.literal(b)
+        case .string(let s): return ConfigEdit.literal(s)
+        case .number(let n): return ConfigEdit.literal(n)
+        }
+    }
+}
+
+public struct SettingChoice: Equatable {
+    public let value: String
+    public let label: String
+    public init(_ value: String, _ label: String) {
+        self.value = value
+        self.label = label
+    }
+}
+
+public enum SettingControl: Equatable {
+    case toggle
+    case choice([SettingChoice])
+    case slider(min: Double, max: Double, step: Double, unit: String)
+    case text(placeholder: String)
+    /// Something to do rather than to set; the row's key names it.
+    case button(title: String)
+    /// Words only.
+    case info
+}
+
+public struct SettingRow: Equatable {
+    public let table: String
+    public let key: String
+    /// English; shown through `tr`.
+    public let label: String
+    public let detail: String
+    public let control: SettingControl
+
+    public var id: String { table.isEmpty ? key : "\(table).\(key)" }
+
+    public init(_ table: String, _ key: String, _ label: String, _ detail: String = "", _ control: SettingControl) {
+        self.table = table
+        self.key = key
+        self.label = label
+        self.detail = detail
+        self.control = control
+    }
+}
+
+public struct SettingsPage: Equatable {
+    public let id: String
+    public let title: String
+    public let symbol: String
+    public let rows: [SettingRow]
+}
+
+public enum SettingsModel {
+    /// Tables that are not in config.toml: their rows are handled by the app.
+    public static let tabsTable = "tabs"
+    public static let actionTable = "action"
+
+    public static func pages() -> [SettingsPage] {
+        let languages = [SettingChoice("system", "Same as the Mac")] + Lang.allCases.map { SettingChoice($0.rawValue, $0.nativeName) }
+        let themes = [SettingChoice(Theme.autoName, "Automatic")] + Theme.builtins().map {
+            SettingChoice($0.name, $0.name.prefix(1).uppercased() + $0.name.dropFirst())
+        }
+        return [
+            SettingsPage(id: "general", title: "General", symbol: "gearshape", rows: [
+                SettingRow("general", "language", "Language", "", .choice(languages)),
+                SettingRow("general", "start_at_login", "Start when I log in", "", .toggle),
+                SettingRow("general", "show_menu_icon", "Show the menu bar icon",
+                           "Without it, open Condu again from Applications to get to Settings.", .toggle),
+                SettingRow("general", "follow", "Screen", "With several screens: where the island goes.", .choice([
+                    SettingChoice("follow", "Where the pointer is"), SettingChoice("primary", "The main screen"),
+                ])),
+                SettingRow("general", "updates", "Look for updates", "Only once an address for updates is set.", .toggle),
+            ]),
+            SettingsPage(id: "appearance", title: "Appearance", symbol: "paintbrush", rows: [
+                SettingRow("", "theme", "Colours", "Automatic is black on a notch, so the two are one, and glass elsewhere.",
+                           .choice(themes)),
+                SettingRow("general", "system_accent", "Use the Mac's accent colour", "", .toggle),
+                SettingRow("island", "opacity", "Opacity", "How much of what is behind shows through.",
+                           .slider(min: 20, max: 100, step: 5, unit: "%")),
+                SettingRow("island", "shape", "Shape", "", .choice([
+                    SettingChoice("auto", "Automatic"), SettingChoice("hanging", "Hanging from the edge"),
+                    SettingChoice("floating", "Floating"),
+                ])),
+                SettingRow("island", "idle", "When nothing is going on", "", .choice([
+                    SettingChoice("clock", "Clock"), SettingChoice("line", "Thin line"), SettingChoice("pill", "Empty pill"),
+                    SettingChoice("hidden", "Hidden"),
+                ])),
+                SettingRow("island", "hide_in_fullscreen", "Hide for fullscreen apps", "", .toggle),
+                SettingRow("island", "music_title", "Show the song's title on the closed island", "", .toggle),
+                SettingRow("island", "music_line", "Stay a thin line while music plays", "", .toggle),
+                SettingRow("island", "expanded_w", "Width when open", "", .slider(min: 520, max: 900, step: 10, unit: "pt")),
+                SettingRow("island", "expanded_h", "Height when open", "", .slider(min: 220, max: 420, step: 10, unit: "pt")),
+                SettingRow("island", "hover_delay_ms", "Opens after", "How long the pointer has to rest on it.",
+                           .slider(min: 0, max: 1000, step: 50, unit: "ms")),
+                SettingRow("island", "collapse_delay_ms", "Closes after", "", .slider(min: 100, max: 2000, step: 50, unit: "ms")),
+            ]),
+            SettingsPage(id: "tabs", title: "Tabs", symbol: "square.grid.2x2", rows: PanelID.allCases.map {
+                SettingRow(tabsTable, $0.rawValue, $0.title, "", .toggle)
+            }),
+            SettingsPage(id: "popups", title: "Popups", symbol: "bubble.left", rows: [
+                SettingRow("popups", "volume", "Volume", "", .toggle),
+                SettingRow("popups", "take_volume_keys", "Show it instead of the Mac's own volume popup",
+                           "Needs Accessibility: Condu then answers the volume keys itself.", .toggle),
+                SettingRow("popups", "mic", "Microphone", "", .toggle),
+                SettingRow("popups", "caps_lock", "Caps Lock", "", .toggle),
+                SettingRow("popups", "bluetooth", "A Bluetooth device connects", "", .toggle),
+                SettingRow("popups", "bluetooth_gone", "A Bluetooth device goes away", "", .toggle),
+                SettingRow("popups", "wifi", "A Wi-Fi network is joined or left", "", .toggle),
+                SettingRow("popups", "power", "The charger is plugged in or pulled", "", .toggle),
+                SettingRow("popups", "notifications", "New notifications", "", .toggle),
+                SettingRow("popups", "duration_ms", "Stay for", "", .slider(min: 500, max: 5000, step: 250, unit: "ms")),
+            ]),
+            SettingsPage(id: "music", title: "Music", symbol: "music.note", rows: [
+                SettingRow("music", "player", "Player", "", .choice([
+                    SettingChoice("auto", "Whichever plays"), SettingChoice("music", "Music"), SettingChoice("spotify", "Spotify"),
+                ])),
+                SettingRow("music", "lyrics", "Synced lyrics", "Asks LRCLIB with the song's title and artist.", .toggle),
+            ]),
+            SettingsPage(id: "calendar", title: "Calendar", symbol: "calendar", rows: [
+                SettingRow("calendar", "event_reminders", "Say so ten minutes before an event", "", .toggle),
+                SettingRow("calendar", "first_weekday", "Week starts on", "", .choice([
+                    SettingChoice("0", "As the region says"), SettingChoice("2", "Monday"), SettingChoice("1", "Sunday"),
+                    SettingChoice("7", "Saturday"),
+                ])),
+                SettingRow(actionTable, "calendars", "Your calendars", "Google Calendar, Outlook or Todoist, by their secret link.",
+                           .button(title: "Manage…")),
+            ]),
+            SettingsPage(id: "clipboard", title: "Clipboard", symbol: "doc.on.clipboard", rows: [
+                SettingRow("clipboard", "enabled", "Keep what I copy", "", .toggle),
+                SettingRow("clipboard", "max_items", "Keep at most", "", .slider(min: 20, max: 500, step: 20, unit: "")),
+                SettingRow("clipboard", "keep_private", "Keep copies from password managers too",
+                           "They are encrypted for your account. Off: they are left out.", .toggle),
+            ]),
+            SettingsPage(id: "search", title: "Search", symbol: "magnifyingglass", rows: [
+                SettingRow("search", "hotkey", "Key", "Such as alt+space or cmd+shift+k; empty for none.", .text(placeholder: "alt+space")),
+                SettingRow("search", "files", "Find files too", "", .toggle),
+                SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4")),
+            ]),
+            SettingsPage(id: "widgets", title: "Widgets", symbol: "cloud.sun", rows: [
+                SettingRow("widgets", "place", "Place for the weather", "Only this goes to Open-Meteo.", .text(placeholder: "Istanbul")),
+                SettingRow("widgets", "unit", "Temperature", "", .choice([
+                    SettingChoice("auto", "As the region says"), SettingChoice("celsius", "°C"), SettingChoice("fahrenheit", "°F"),
+                ])),
+                SettingRow("wallpapers", "daily", "A new wallpaper every day", "", .toggle),
+            ]),
+            SettingsPage(id: "notifications", title: "Notifications", symbol: "bell", rows: [
+                SettingRow("notifications", "system", "Show the Mac's notifications",
+                           "Reads what Notification Centre holds. Needs Full Disk Access.", .toggle),
+                SettingRow(actionTable, "open-full-disk-access", "Full Disk Access", "", .button(title: "Open System Settings…")),
+            ]),
+            SettingsPage(id: "about", title: "Data & about", symbol: "info.circle", rows: [
+                SettingRow(actionTable, "version", "Condu", "", .info),
+                SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",
+                           .button(title: "Show in Finder")),
+                SettingRow(actionTable, "open-config", "config.toml", "Every setting, as text.", .button(title: "Open")),
+                SettingRow(actionTable, "check-update", "Updates", "", .button(title: "Look now")),
+                SettingRow(actionTable, "open-accessibility", "Accessibility", "For the volume keys.",
+                           .button(title: "Open System Settings…")),
+                SettingRow(actionTable, "open-automation", "Automation", "For Music, Spotify and dark mode.",
+                           .button(title: "Open System Settings…")),
+            ]),
+        ]
+    }
+
+    public static func row(_ id: String) -> SettingRow? {
+        for page in pages() { if let r = page.rows.first(where: { $0.id == id }) { return r } }
+        return nil
+    }
+
+    /// Every setting's value, by row id, as the config has it now.
+    public static func values(_ c: Config) -> [String: SettingValue] {
+        var v: [String: SettingValue] = [
+            "theme": .string(c.theme),
+            "general.language": .string(c.general.language),
+            "general.start_at_login": .bool(c.general.startAtLogin),
+            "general.show_menu_icon": .bool(c.general.showMenuIcon),
+            "general.follow": .string(c.general.follow.rawValue),
+            "general.updates": .bool(c.general.updates),
+            "general.system_accent": .bool(c.general.systemAccent),
+            "island.opacity": .number(c.island.opacity ?? c.resolvedTheme(notch: false).opacity),
+            "island.shape": .string(c.island.shape.rawValue),
+            "island.idle": .string(c.island.idle.rawValue),
+            "island.hide_in_fullscreen": .bool(c.island.hideInFullscreen),
+            "island.music_title": .bool(c.island.musicTitle),
+            "island.music_line": .bool(c.island.musicLine),
+            "island.expanded_w": .number(c.island.expandedW),
+            "island.expanded_h": .number(c.island.expandedH),
+            "island.hover_delay_ms": .number(Double(c.island.hoverDelayMs)),
+            "island.collapse_delay_ms": .number(Double(c.island.collapseDelayMs)),
+            "popups.volume": .bool(c.popups.volume),
+            "popups.take_volume_keys": .bool(c.popups.takeVolumeKeys),
+            "popups.mic": .bool(c.popups.mic),
+            "popups.caps_lock": .bool(c.popups.capsLock),
+            "popups.bluetooth": .bool(c.popups.bluetooth),
+            "popups.bluetooth_gone": .bool(c.popups.bluetoothGone),
+            "popups.wifi": .bool(c.popups.wifi),
+            "popups.power": .bool(c.popups.power),
+            "popups.notifications": .bool(c.popups.notifications),
+            "popups.duration_ms": .number(Double(c.popups.durationMs)),
+            "music.player": .string(c.music.player),
+            "music.lyrics": .bool(c.music.lyrics),
+            "calendar.event_reminders": .bool(c.calendar.eventReminders),
+            "calendar.first_weekday": .string(String(c.calendar.firstWeekday)),
+            "clipboard.enabled": .bool(c.clipboard.enabled),
+            "clipboard.max_items": .number(Double(c.clipboard.maxItems)),
+            "clipboard.keep_private": .bool(c.clipboard.keepPrivate),
+            "search.hotkey": .string(c.search.hotkey),
+            "search.files": .bool(c.search.files),
+            "screenshots.hotkey": .string(c.screenshots.hotkey),
+            "widgets.place": .string(c.widgets.place),
+            "widgets.unit": .string(c.widgets.unit.rawValue),
+            "wallpapers.daily": .bool(c.wallpapers.daily),
+            "notifications.system": .bool(c.notifications.system),
+        ]
+        let shown = c.panelOrder
+        for id in PanelID.allCases { v["\(tabsTable).\(id.rawValue)"] = .bool(shown.contains(id)) }
+        return v
+    }
+
+    /// What to write for `row` set to `value`: the table, the key and the TOML.
+    /// Nil for rows that are not a key of config.toml.
+    public static func edit(_ row: SettingRow, _ value: SettingValue, config: Config) -> (table: String, key: String, literal: String)? {
+        if row.table == actionTable { return nil }
+        if row.table == tabsTable {
+            guard case .bool(let on) = value, let id = PanelID(rawValue: row.key) else { return nil }
+            var list = config.panels
+            if on { if !list.contains(id.rawValue) { list = PanelID.with(list, adding: id) } } else {
+                list.removeAll { $0 == id.rawValue }
+            }
+            return ("", "panels", ConfigEdit.literal(list))
+        }
+        // The week's first day is a number in the file and a choice in the window.
+        if row.id == "calendar.first_weekday", case .string(let s) = value { return (row.table, row.key, String(Int(s) ?? 0)) }
+        if case .slider = row.control, case .number(let n) = value { return (row.table, row.key, ConfigEdit.literal(n.rounded())) }
+        return (row.table, row.key, value.literal)
+    }
+}

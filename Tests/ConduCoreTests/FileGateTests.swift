@@ -1,0 +1,198 @@
+import Foundation
+import Testing
+@testable import ConduCore
+
+/// A gate over folders of its own in the temporary folder.
+func testGate(_ name: String = UUID().uuidString) -> (FileGate, URL) {
+    let root = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-tests/\(name)")
+    try? FileManager.default.removeItem(at: root)
+    try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    let gate = FileGate(dataDir: root.appendingPathComponent("data"), tempDir: root.appendingPathComponent("tmp"),
+                        home: root.appendingPathComponent("home"))
+    return (gate, root)
+}
+
+/// A gate for a home where homes are, to ask what it would allow. Nothing is written there.
+func homeGate() -> FileGate {
+    let (gate, _) = testGate()
+    return FileGate(dataDir: gate.dataDir, tempDir: gate.tempDir, home: URL(fileURLWithPath: "/Users/condu-nobody"))
+}
+
+@Suite struct FileGateTests {
+    @Test func itsOwnFoldersAreAllowed() {
+        let (gate, _) = testGate()
+        #expect(gate.allows(gate.dataDir.appendingPathComponent("notes.json")))
+        #expect(gate.allows(gate.dataDir.appendingPathComponent("clipboard/a/b.png")))
+        #expect(gate.allows(gate.tempDir.appendingPathComponent("x.tmp")))
+        #expect(gate.allows(gate.launchAgent))
+    }
+
+    @Test func systemPlacesAreRefusedWhateverElseIsAllowed() {
+        let (gate, _) = testGate()
+        let system = [
+            "/System/Library/CoreServices/x", "/Library/Preferences/com.apple.x.plist", "/usr/local/bin/x", "/bin/x",
+            "/sbin/x", "/etc/hosts", "/private/etc/hosts", "/private/var/db/x", "/var/root/x", "/opt/homebrew/x",
+            "/Applications/Safari.app/Contents/x", "/dev/null", "/",
+        ]
+        for path in system {
+            #expect(!gate.allows(URL(fileURLWithPath: path)), "\(path)")
+            // Not even when somebody picked it as a place for results.
+            gate.grant(URL(fileURLWithPath: path).deletingLastPathComponent())
+            #expect(!gate.allows(URL(fileURLWithPath: path)), "\(path), though picked")
+        }
+    }
+
+    @Test func otherAppsSettingsInTheLibraryAreRefused() {
+        let gate = homeGate()
+        let library = gate.home.appendingPathComponent("Library")
+        gate.grant(gate.home)
+        for path in ["Preferences/com.apple.dock.plist", "LaunchAgents/other.plist", "Application Support/Other/x",
+                     "Group Containers/group.com.apple.usernoted/db2/db"] {
+            #expect(!gate.allows(library.appendingPathComponent(path)), "\(path)")
+        }
+        #expect(!gate.allows(gate.home), "the home folder itself is not a file to write")
+        #expect(gate.allows(gate.home.appendingPathComponent("Desktop/shot.png")), "but what is in it, once picked")
+    }
+
+    @Test func aFolderTheUserPickedIsAllowedAndOnlyThat() {
+        let gate = homeGate()
+        let docs = gate.home.appendingPathComponent("Documents")
+        #expect(!gate.allows(docs.appendingPathComponent("report.pdf")), "nothing is allowed unasked")
+        gate.grant(docs)
+        #expect(gate.allows(docs.appendingPathComponent("report.pdf")))
+        #expect(gate.allows(docs.appendingPathComponent("sub/report.pdf")))
+        #expect(!gate.allows(gate.home.appendingPathComponent("Desktop/report.pdf")))
+        #expect(!gate.allows(gate.home.appendingPathComponent("Documents2/report.pdf")), "not a folder that only starts alike")
+    }
+
+    @Test func aLinkOutOfTheDataFolderDoesNotOpenTheGate() throws {
+        let (gate, root) = testGate()
+        try FileManager.default.createDirectory(at: gate.dataDir, withIntermediateDirectories: true)
+        let outside = root.appendingPathComponent("home/Library/Preferences")
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        let link = gate.dataDir.appendingPathComponent("escape")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: outside)
+        #expect(!gate.allows(link.appendingPathComponent("com.apple.dock.plist")))
+        #expect(throws: FileGateError.self) { try gate.write("x", to: link.appendingPathComponent("a.plist")) }
+        #expect(!FileManager.default.fileExists(atPath: outside.appendingPathComponent("a.plist").path))
+    }
+
+    @Test func dotsInAPathDoNotLeadOut() {
+        let (gate, _) = testGate()
+        let sneaky = URL(fileURLWithPath: gate.dataDir.path + "/../home/Library/Preferences/x.plist")
+        #expect(!gate.allows(sneaky))
+    }
+
+    @Test func itsOwnBundleIsOnlyAllowedWhileUpdating() {
+        let (gate, root) = testGate()
+        let app = root.appendingPathComponent("home/Applications/Condu.app")
+        #expect(!gate.allows(app.appendingPathComponent("Contents/MacOS/Condu")))
+        gate.grantOwnBundle(app)
+        #expect(gate.allows(app.appendingPathComponent("Contents/MacOS/Condu")))
+        #expect(gate.allows(URL(fileURLWithPath: app.path + ".new")))
+        gate.grantOwnBundle(nil)
+        #expect(!gate.allows(app.appendingPathComponent("Contents/MacOS/Condu")))
+    }
+
+    @Test func writingMovingAndRemovingGoThroughTheGate() throws {
+        let (gate, _) = testGate()
+        let a = gate.dataDir.appendingPathComponent("sub/a.txt")
+        try gate.write("hello", to: a)
+        #expect(try String(contentsOf: a, encoding: .utf8) == "hello")
+        let b = gate.dataDir.appendingPathComponent("b.txt")
+        try gate.move(a, to: b)
+        #expect(!FileManager.default.fileExists(atPath: a.path))
+        try gate.remove(b)
+        #expect(!FileManager.default.fileExists(atPath: b.path))
+        try gate.remove(b)
+        #expect(throws: FileGateError.self) { try gate.move(b, to: URL(fileURLWithPath: "/usr/local/x")) }
+        #expect(throws: FileGateError.self) { try gate.remove(URL(fileURLWithPath: "/etc/hosts")) }
+        #expect(throws: FileGateError.self) { try gate.makeDirectory(URL(fileURLWithPath: "/Library/Condu")) }
+    }
+
+    @Test func aFreeNameNeverTakesOneThatIsThere() throws {
+        let (gate, _) = testGate()
+        try gate.write("1", to: gate.dataDir.appendingPathComponent("report.pdf"))
+        try gate.write("2", to: gate.dataDir.appendingPathComponent("report 2.pdf"))
+        #expect(FileGate.freeName(in: gate.dataDir, base: "report", ext: "pdf").lastPathComponent == "report 3.pdf")
+        #expect(FileGate.freeName(in: gate.dataDir, base: "new", ext: "").lastPathComponent == "new")
+    }
+}
+
+@Suite struct KeptTests {
+    struct Note: Codable, Equatable {
+        var text: String
+    }
+
+    @Test func whatIsSavedComesBack() {
+        let (gate, _) = testGate()
+        let kept = Kept<[Note]>("notes.json", gate: gate)
+        #expect(kept.load([]) == [])
+        #expect(kept.save([Note(text: "milk"), Note(text: "çay")]))
+        #expect(kept.load([]) == [Note(text: "milk"), Note(text: "çay")])
+        kept.delete()
+        #expect(kept.load([]) == [])
+    }
+
+    @Test func aBrokenFileIsPutAsideNotLost() throws {
+        let (gate, _) = testGate()
+        let kept = Kept<[Note]>("notes.json", gate: gate)
+        try gate.write("{ not json", to: kept.url)
+        #expect(kept.load([Note(text: "fallback")]) == [Note(text: "fallback")])
+        let bad = kept.url.appendingPathExtension("bad")
+        #expect(try String(contentsOf: bad, encoding: .utf8) == "{ not json")
+        #expect(!FileManager.default.fileExists(atPath: kept.url.path))
+    }
+}
+
+@Suite struct I18nTests {
+    @Test func aFileIsReadLineByLine() {
+        let t = I18n.parse("# comment\nNotes\tNotlar\nNo tab here\n{} min\t{} dk\r\nEmpty\t\n")
+        #expect(t == ["Notes": "Notlar", "{} min": "{} dk"])
+    }
+
+    @Test func valuesFillTheirPlacesInAnyOrder() {
+        #expect(I18n.fill("{} of {}", ["3", "10"]) == "3 of 10")
+        #expect(I18n.fill("{1} içinden {0}", ["3", "10"]) == "10 içinden 3")
+        #expect(I18n.fill("no places", ["3"]) == "no places")
+        #expect(I18n.fill("{} and {}", ["one"]) == "one and ")
+        #expect(I18n.fill("a {brace} stays", []) == "a {brace} stays")
+    }
+
+    @Test func textWithoutATranslationShowsInEnglish() {
+        let i = I18n()
+        i.use(.tr, entries: ["Notes": "Notlar"])
+        #expect(i.text("Notes") == "Notlar")
+        #expect(i.text("Something new") == "Something new")
+    }
+
+    @Test func theMacsLanguageIsMatched() {
+        #expect(Lang.matching(["tr-TR", "en-US"]) == .tr)
+        #expect(Lang.matching(["pt-PT"]) == .ptBR)
+        #expect(Lang.matching(["zh-Hans-CN"]) == .zhCN)
+        #expect(Lang.matching(["zh-Hant-TW", "ja-JP"]) == .ja)
+        #expect(Lang.matching(["sv-SE"]) == .en)
+        #expect(Lang.matching([]) == .en)
+        #expect(Lang.from(code: "PT-br") == .ptBR)
+        #expect(Lang.allCases.count == 12)
+    }
+}
+
+@Suite struct DataFolder {
+    let home = URL(fileURLWithPath: "/Users/condu-nobody")
+
+    @Test func theUsualPlaceAndTemporaryFoldersAreFine() {
+        #expect(FileGate.canHoldData(home.appendingPathComponent("Library/Application Support/Condu"), home: home))
+        #expect(FileGate.canHoldData(URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-x/d"), home: home))
+        #expect(FileGate.canHoldData(URL(fileURLWithPath: "/private/tmp/condu-x"), home: home))
+        #expect(FileGate.canHoldData(home.appendingPathComponent("Documents/condu-data"), home: home))
+    }
+
+    @Test func systemPlacesAndOtherAppsFoldersAreNot() {
+        for path in ["/", "/System/Library/x", "/Library/Preferences", "/usr/local/condu", "/etc", "/private/etc/x", "/private/var/db/x",
+                     "/Applications/Condu.app/data", "/private/tmp", "/Users/condu-nobody", "/Users/condu-nobody/Library/Preferences",
+                     "/Users/condu-nobody/Library/Application Support/Other"] {
+            #expect(!FileGate.canHoldData(URL(fileURLWithPath: path), home: home), "\(path)")
+        }
+    }
+}
