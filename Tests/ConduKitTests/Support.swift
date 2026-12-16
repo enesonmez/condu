@@ -132,3 +132,36 @@ enum Draw {
         return true
     }
 }
+
+/// The clock the app reads, set to a moment of the test's choosing.
+enum TestClock {
+    /// A Monday, 14:05 on the wall, in whatever zone the Mac is in.
+    static let monday = Day(year: 2026, month: 12, day: 7)
+
+    static func set(_ day: Day = monday, hour: Int = 14, minute: Int = 5) {
+        let wanted = WallClock.date(minutes: day.number * 1440 + hour * 60 + minute)
+        Now.offset = wanted.timeIntervalSince(Date())
+    }
+
+    static func advance(minutes: Double) {
+        Now.offset += minutes * 60
+        NotificationCenter.default.post(name: ControlServer.clockMoved, object: nil)
+    }
+
+    static func reset() {
+        Now.offset = 0
+    }
+
+    static var now: Int { WallClock.minutes() }
+}
+
+extension FakeHost {
+    /// Puts a file into the data folder as the app would have left it.
+    func keep<T: Codable>(_ name: String, _ value: T) {
+        Kept<T>(name, gate: gate).save(value)
+    }
+
+    func kept<T: Codable>(_ name: String, _ fallback: T) -> T {
+        Kept<T>(name, gate: gate).load(fallback)
+    }
+}

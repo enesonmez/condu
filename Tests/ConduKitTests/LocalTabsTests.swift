@@ -1,0 +1,325 @@
+import AppKit
+import Testing
+@testable import ConduCore
+@testable import ConduKit
+
+@Suite struct NotesTab {
+    static let some = [
+        Note(id: 1, text: "Shopping\nmilk, eggs, coffee beans\nsomething for the cat", atMs: 1_796_000_000_000),
+        Note(id: 2, text: "Ideas for the garden\n- a bench under the apple tree\n- herbs by the kitchen door", atMs: 1_796_100_000_000),
+        Note(id: 3, text: "Wi-Fi at the cabin: ask Jo", atMs: 1_796_200_000_000),
+        Note(id: 4, text: "A very long first line that will not fit into the narrow list at the left side of the tab at all", atMs: 1_796_300_000_000),
+    ]
+
+    @Test func drawsWithNothingAndWithNotes() {
+        let empty = FakeHost()
+        let blank = NotesPanel(host: empty)
+        blank.opened()
+        Draw.panel(blank, "notes/empty")
+
+        let host = FakeHost()
+        host.keep("notes.json", Self.some)
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        let p = Draw.panel(panel, "notes/some")
+        Draw.panel(panel, "notes/some-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "notes/some-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        #expect(p?.fields.map(\.id) == ["note.4"], "the last written note is open")
+        #expect(p?.hits.region(for: Action("note.open", "1")) != nil)
+    }
+
+    @Test func whatIsWrittenIsSavedByItself() {
+        let host = FakeHost()
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        let p = Draw.panel(panel, "notes/new")
+        let field = p?.fields.first?.id ?? ""
+        #expect(field.hasPrefix("note."))
+        panel.fieldChanged(field, "Call the plumber\nbefore Friday")
+        panel.closed()
+        let kept: [Note] = host.kept("notes.json", [])
+        #expect(kept.map(\.text) == ["Call the plumber\nbefore Friday"])
+
+        // The next start shows it again.
+        let again = NotesPanel(host: host)
+        again.opened()
+        #expect(again.debugState()["count"] as? Int == 1)
+    }
+
+    @Test func aBlankNoteIsNeverKeptAndOnlyOneExists() {
+        let host = FakeHost()
+        host.keep("notes.json", Self.some)
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        panel.act(Action("note.new"))
+        panel.act(Action("note.new"))
+        let p = Draw.panel(panel, "notes/blank-open")
+        #expect(p?.hits.regions.filter { $0.action.id == "note.open" }.count == 5)
+        #expect(host.focused.last?.hasPrefix("note.") == true)
+        panel.act(Action("note.open", "2"))
+        panel.closed()
+        let kept: [Note] = host.kept("notes.json", Self.some)
+        #expect(kept.count == 4)
+    }
+
+    @Test func deletingTakesTheOpenNoteAway() {
+        let host = FakeHost()
+        host.keep("notes.json", Self.some)
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        let p = Draw.panel(panel, "notes/before-delete")
+        #expect(Draw.click(panel, p, "note.delete"))
+        let kept: [Note] = host.kept("notes.json", [])
+        #expect(kept.map(\.id) == [3, 2, 1])
+    }
+
+    @Test func theNoteBeingWrittenInGoesToTheTop() {
+        let host = FakeHost()
+        host.keep("notes.json", Self.some)
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        panel.act(Action("note.open", "1"))
+        panel.fieldChanged("note.1", "Shopping\nmilk, eggs, coffee beans, bread")
+        panel.closed()
+        let kept: [Note] = host.kept("notes.json", [])
+        #expect(kept.first?.id == 1)
+    }
+
+    @Test func aBrokenFileIsPutAsideNotLost() throws {
+        let host = FakeHost()
+        let url = host.gate.dataDir.appendingPathComponent("notes.json")
+        try Data("{ this is not what Condu wrote".utf8).write(to: url)
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        #expect(panel.debugState()["count"] as? Int == 0)
+        #expect(FileManager.default.fileExists(atPath: url.path + ".bad"))
+    }
+}
+
+@Suite struct TodoTab {
+    init() { TestClock.set() }
+
+    func filled() -> (FakeHost, TodoPanel) {
+        let host = FakeHost()
+        let panel = TodoPanel(host: host)
+        panel.opened()
+        for line in ["pay rent friday", "buy milk", "report tomorrow 9:30", "water the plants", "book the train to Izmir in 3 days",
+                     "a task with a great many words that goes on and on until it can no longer fit into its row 6pm"] {
+            panel.fieldCommitted("todo.new", line)
+        }
+        return (host, panel)
+    }
+
+    @Test func drawsEmptyAndFull() {
+        let host = FakeHost()
+        let empty = TodoPanel(host: host)
+        empty.opened()
+        Draw.panel(empty, "todo/empty")
+        let (full, panel) = filled()
+        panel.fieldChanged("todo.new", "call the bank at 4pm")
+        Draw.panel(panel, "todo/some")
+        Draw.panel(panel, "todo/some-narrow", w: Draw.narrow.w)
+        #expect(full.popups.isEmpty)
+        TestClock.reset()
+    }
+
+    @Test func aDayInTheWordsBecomesTheDate() {
+        let (host, panel) = filled()
+        let kept: [Todo] = host.kept("todos.json", [])
+        #expect(kept.count == 6)
+        #expect(kept.first { $0.text == "Pay rent" }?.due.map { WallClock.day(of: $0) } == Day(year: 2026, month: 12, day: 11))
+        #expect(kept.first { $0.text == "buy milk" }?.due == nil)
+        #expect(panel.debugState()["dated"] as? Int == 4)
+        TestClock.reset()
+    }
+
+    @Test func tickingFoldsItAwayUnderDone() {
+        let (host, panel) = filled()
+        var p = Draw.panel(panel, "todo/before-tick")
+        let milk = (host.kept("todos.json", [Todo]())).first { $0.text == "buy milk" }!.id
+        #expect(Draw.click(panel, p, "todo.toggle:\(milk)"))
+        #expect(panel.debugState()["done"] as? Int == 1)
+        p = Draw.panel(panel, "todo/one-done")
+        #expect(p?.hits.region(for: Action("todo.toggle", String(milk))) == nil, "folded away")
+        #expect(Draw.click(panel, p, "todo.fold"))
+        Draw.panel(panel, "todo/done-shown-top")
+        panel.scrolled(dy: -300, x: 0, y: 0)
+        p = Draw.panel(panel, "todo/done-shown")
+        #expect(p?.hits.region(for: Action("todo.toggle", String(milk))) != nil)
+        #expect(Draw.click(panel, p, "todo.clear"))
+        #expect(panel.debugState()["done"] as? Int == 0)
+        #expect((host.kept("todos.json", [Todo]())).count == 5)
+        TestClock.reset()
+    }
+
+    @Test func aTaskPastItsTimeIsStillThereAfterARestart() {
+        let (host, first) = filled()
+        first.closed()
+        TestClock.advance(minutes: 3 * 24 * 60)
+        let panel = TodoPanel(host: host)
+        panel.opened()
+        Draw.panel(panel, "todo/overdue")
+        #expect(panel.debugState()["open"] as? Int == 6)
+        TestClock.reset()
+    }
+
+    @Test func manyTasksScrollWithoutLeavingTheTab() {
+        let host = FakeHost()
+        host.keep("todos.json", (1...60).map { Todo(id: $0, text: "Task number \($0)", due: $0 % 3 == 0 ? TestClock.now + $0 * 60 : nil, addedMs: $0) })
+        let panel = TodoPanel(host: host)
+        panel.opened()
+        Draw.panel(panel, "todo/many-top")
+        panel.scrolled(dy: -400, x: 0, y: 0)
+        let p = Draw.panel(panel, "todo/many")
+        #expect(p?.hits.region(for: Action("todo.toggle", "60")) == nil, "the newest is at the top, scrolled away")
+        TestClock.reset()
+    }
+
+    @Test func nothingIsAddedForAnEmptyLineOrPastTheMost() {
+        let host = FakeHost()
+        host.keep("todos.json", (1...Todos.most).map { Todo(id: $0, text: "t\($0)", addedMs: $0) })
+        let panel = TodoPanel(host: host)
+        panel.opened()
+        panel.fieldCommitted("todo.new", "   ")
+        panel.fieldCommitted("todo.new", "one more")
+        #expect(panel.debugState()["open"] as? Int == Todos.most)
+        Draw.panel(panel, "todo/full")
+        TestClock.reset()
+    }
+}
+
+@Suite struct CalendarTab {
+    init() { TestClock.set() }
+
+    @Test func drawsTheMonthAndTheDay() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.opened()
+        Draw.panel(panel, "calendar/empty")
+        for line in ["call mum 6pm", "dentist on friday at 10", "stand-up tomorrow 9:30", "Mira's birthday 12 dec"] {
+            panel.fieldCommitted("cal.new", line)
+        }
+        panel.act(Action("cal.today"))
+        panel.fieldCommitted("cal.new", "pick up the parcel from the post office before it closes at 5pm")
+        let p = Draw.panel(panel, "calendar/some")
+        Draw.panel(panel, "calendar/some-narrow", w: Draw.narrow.w)
+        #expect(panel.debugState()["reminders"] as? Int == 5)
+        #expect(panel.debugState()["onPicked"] as? Int == 2)
+        #expect(p?.hits.region(for: Action("cal.pick", String(TestClock.monday.number + 4))) != nil)
+        TestClock.reset()
+    }
+
+    @Test func aLineWithoutATimeSaysWhatIsMissing() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.opened()
+        panel.fieldCommitted("cal.new", "call mum")
+        #expect(panel.debugState()["problem"] as? Bool == true)
+        #expect(panel.debugState()["reminders"] as? Int == 0)
+        Draw.panel(panel, "calendar/no-time")
+        panel.fieldCommitted("cal.new", "stretch today 9am")
+        #expect(panel.debugState()["problem"] as? Bool == true)
+        panel.fieldCommitted("cal.new", "call mum 6pm")
+        #expect(panel.debugState()["problem"] as? Bool == false)
+        TestClock.reset()
+    }
+
+    @Test func aPickedDayIsTheDayForWhatIsWritten() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.opened()
+        let friday = TestClock.monday.adding(4)
+        let p = Draw.panel(panel, "calendar/pick")
+        #expect(Draw.click(panel, p, "cal.pick:\(friday.number)"))
+        panel.fieldCommitted("cal.new", "call mum 6pm")
+        let kept: [Reminder] = host.kept("reminders.json", [])
+        #expect(kept.map(\.day) == [friday])
+        #expect(panel.debugState()["picked"] as? String == friday.description)
+        TestClock.reset()
+    }
+
+    @Test func monthsTurnAndTodayComesBack() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.opened()
+        for _ in 0..<3 { panel.act(Action("cal.next")) }
+        #expect(panel.debugState()["month"] as? String == "2027-03")
+        let p = Draw.panel(panel, "calendar/march")
+        #expect(Draw.click(panel, p, "cal.today"))
+        #expect(panel.debugState()["month"] as? String == "2026-12")
+        for _ in 0..<14 { panel.act(Action("cal.prev")) }
+        #expect(panel.debugState()["month"] as? String == "2025-10")
+        Draw.panel(panel, "calendar/back")
+        #expect(panel.key(.right) && panel.key(.down))
+        #expect(panel.debugState()["picked"] as? String == TestClock.monday.adding(8).description)
+        TestClock.reset()
+    }
+
+    @Test func theIslandSaysAReminderWhenItsTimeComesAndOnlyOnce() {
+        let host = FakeHost()
+        host.isOpen = false
+        let panel = CalendarPanel(host: host)
+        panel.start()
+        panel.opened()
+        panel.fieldCommitted("cal.new", "tea in 10 minutes")
+        panel.closed()
+        #expect(panel.debugState()["armed"] as? Bool == true)
+        TestClock.advance(minutes: 9)
+        #expect(host.popups.isEmpty)
+        TestClock.advance(minutes: 1.2)
+        #expect(host.popups.map(\.title) == ["Tea"])
+        #expect(host.popups.first?.canWait == true)
+        #expect(host.popups.first?.action == Action("tab", "calendar"))
+        #expect(panel.badge == 1)
+        TestClock.advance(minutes: 5)
+        #expect(host.popups.count == 1)
+        // Looking at the tab takes the count away.
+        panel.opened()
+        #expect(panel.badge == 0)
+        Draw.panel(panel, "calendar/said")
+        panel.stop()
+        TestClock.reset()
+    }
+
+    @Test func oneMissedWhileCondulWasOffIsSaidAtTheStart() {
+        let host = FakeHost()
+        host.keep("reminders.json", [Reminder(what: "Take the bread out", at: TestClock.now - 30)])
+        let panel = CalendarPanel(host: host)
+        panel.start()
+        #expect(host.popups.map(\.title) == ["Take the bread out"])
+        #expect(host.popups.first?.body.isEmpty == false)
+        let kept: [Reminder] = host.kept("reminders.json", [])
+        #expect(kept.first?.said == true)
+        panel.stop()
+        TestClock.reset()
+    }
+
+    @Test func deletingAReminderStopsItFromBeingSaid() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.start()
+        panel.opened()
+        panel.fieldCommitted("cal.new", "tea in 10 minutes")
+        let p = Draw.panel(panel, "calendar/one")
+        #expect(Draw.click(panel, p, "cal.delete:0"))
+        #expect(panel.debugState()["armed"] as? Bool == false)
+        TestClock.advance(minutes: 30)
+        #expect(host.popups.isEmpty)
+        panel.stop()
+        TestClock.reset()
+    }
+
+    @Test func eventsOfFollowedCalendarsShowOnTheirDay() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.entries = { day in
+            day == TestClock.monday ? [DayEntry(title: "Design review", at: day.number * 1440 + 16 * 60, calendar: "Work"),
+                                       DayEntry(title: "Public holiday", at: nil)] : []
+        }
+        panel.entryDays = { $0 == Month(year: 2026, month: 12) ? [7, 24, 25] : [] }
+        panel.opened()
+        panel.fieldCommitted("cal.new", "call mum 6pm")
+        Draw.panel(panel, "calendar/with-events")
+        TestClock.reset()
+    }
+}

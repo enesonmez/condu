@@ -1,0 +1,100 @@
+// Reminders: said once when their time comes (or as soon as the app runs
+// again after it), and kept a week longer so the calendar still shows them.
+// Pure: the list only; the waiting is done by the Calendar tab.
+
+import Foundation
+
+public struct Reminder: Codable, Equatable {
+    public var what: String
+    /// Minutes of local time since 1970.
+    public var at: Int
+    /// The island has said it.
+    public var said: Bool
+    /// The user has looked at the Calendar tab since.
+    public var seen: Bool
+
+    public init(what: String, at: Int, said: Bool = false, seen: Bool = false) {
+        self.what = what
+        self.at = at
+        self.said = said
+        self.seen = seen
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        what = try c.decode(String.self, forKey: .what)
+        at = try c.decode(Int.self, forKey: .at)
+        said = try c.decodeIfPresent(Bool.self, forKey: .said) ?? false
+        seen = try c.decodeIfPresent(Bool.self, forKey: .seen) ?? false
+    }
+
+    public var day: Day { WallClock.day(of: at) }
+}
+
+public struct ReminderList: Equatable {
+    public static let most = 200
+    /// Those that were said stay in the calendar this long.
+    static let keep = 7 * WallClock.dayMin
+
+    /// By time, the first one first.
+    public private(set) var list: [Reminder]
+
+    public init(_ list: [Reminder] = [], now: Int) {
+        self.list = ReminderList.withoutOld(list, now: now).sorted { $0.at < $1.at }
+    }
+
+    static func withoutOld(_ list: [Reminder], now: Int) -> [Reminder] {
+        list.filter { !($0.at <= now - keep) }
+    }
+
+    /// Those of a day, the first one first.
+    public func on(_ d: Day) -> [Reminder] {
+        list.filter { $0.day == d }
+    }
+
+    /// Days in `month` that have one.
+    public func days(in month: Month) -> Set<Int> {
+        Set(list.filter { Month(of: $0.day) == month }.map { $0.day.day })
+    }
+
+    /// The next one to come.
+    public var next: Reminder? { list.first { !$0.said } }
+
+    /// The ones still to come, the first one first.
+    public var coming: [Reminder] { list.filter { !$0.said } }
+
+    /// Said, but the user may not have been there.
+    public var unseen: Int { list.filter { $0.said && !$0.seen }.count }
+
+    /// False when there are too many already.
+    @discardableResult
+    public mutating func add(_ what: String, at: Int) -> Bool {
+        guard list.count < ReminderList.most else { return false }
+        let place = list.firstIndex { $0.at > at } ?? list.count
+        list.insert(Reminder(what: what, at: at), at: place)
+        return true
+    }
+
+    @discardableResult
+    public mutating func remove(at: Int, what: String) -> Bool {
+        guard let i = list.firstIndex(where: { $0.at == at && $0.what == what }) else { return false }
+        list.remove(at: i)
+        return true
+    }
+
+    /// The user looked; true when that changed something.
+    @discardableResult
+    public mutating func see() -> Bool {
+        guard unseen > 0 else { return false }
+        for i in list.indices where list[i].said { list[i].seen = true }
+        return true
+    }
+
+    /// Those whose time has come, each only once.
+    public mutating func takeDue(now: Int) -> [Reminder] {
+        let due = list.filter { !$0.said && $0.at <= now }
+        list = ReminderList.withoutOld(list, now: now)
+        for i in list.indices where list[i].at <= now { list[i].said = true }
+        return due
+    }
+}

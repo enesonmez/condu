@@ -76,6 +76,11 @@ public struct Scroll: Equatable {
         spring.step(dt)
     }
 
+    /// Goes to where it is heading at once (pictures don't glide).
+    public mutating func settle() {
+        spring.jump(to: spring.target)
+    }
+
     /// Scrolls just far enough that `row` (top, height) is in a view `view` high.
     public mutating func reveal(top: Double, height: Double, view: Double) {
         if top < spring.target { spring.target = max(0, top) } else if top + height > spring.target + view {

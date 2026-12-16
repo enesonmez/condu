@@ -1,0 +1,138 @@
+// Small things several tabs share: dates as the user's language writes them,
+// and work that waits a moment so it is done once, not at every keystroke.
+
+import AppKit
+import ConduCore
+
+public enum DateText {
+    /// The language Condu speaks, as a region for names of days and months.
+    static var locale: Locale { Locale(identifier: I18n.shared.lang.rawValue.replacingOccurrences(of: "-", with: "_")) }
+
+    /// Whether the Mac's clock counts to twelve.
+    public static var twelveHour: Bool = {
+        DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: Locale.current)?.contains("a") ?? false
+    }()
+
+    private static func symbols() -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = locale
+        return f
+    }
+
+    /// "18:00" or "6:00 PM", of minutes of local time.
+    public static func time(_ minutes: Int) -> String {
+        WallClock.text(minuteOfDay: WallClock.minuteOfDay(minutes), twelveHour: twelveHour)
+    }
+
+    /// `weekday`: 0 Monday … 6 Sunday.
+    public static func weekdayShort(_ weekday: Int) -> String {
+        let s = symbols().shortStandaloneWeekdaySymbols ?? []
+        let i = (weekday + 1) % 7   // Foundation starts on Sunday
+        return i < s.count ? s[i] : ""
+    }
+
+    public static func weekdayLong(_ weekday: Int) -> String {
+        let s = symbols().standaloneWeekdaySymbols ?? []
+        let i = (weekday + 1) % 7
+        return i < s.count ? s[i] : ""
+    }
+
+    public static func monthName(_ month: Int, short: Bool = false) -> String {
+        let f = symbols()
+        let s = (short ? f.shortStandaloneMonthSymbols : f.standaloneMonthSymbols) ?? []
+        return (1...12).contains(month) && month <= s.count ? s[month - 1] : ""
+    }
+
+    /// "16 December".
+    public static func dayMonth(_ d: Day, short: Bool = false) -> String {
+        "\(d.day) \(monthName(d.month, short: short))"
+    }
+
+    /// "Today", "Tomorrow", "Yesterday", or the weekday and date.
+    public static func dayName(_ d: Day, today: Day) -> String {
+        switch d.number - today.number {
+        case 0: return tr("Today")
+        case 1: return tr("Tomorrow")
+        case -1: return tr("Yesterday")
+        default: return "\(weekdayShort(d.weekday)) \(dayMonth(d, short: true))"
+        }
+    }
+
+    /// When something is due, short: "18:00" today, "Tomorrow 9:00", "Fri 9:00" this week, "12 Dec" later.
+    public static func due(_ at: Int, now: Int) -> String {
+        let day = WallClock.day(of: at), today = WallClock.day(of: now)
+        switch day.number - today.number {
+        case 0: return time(at)
+        case 1: return "\(tr("Tomorrow")) \(time(at))"
+        case -1: return "\(tr("Yesterday")) \(time(at))"
+        case 2...6: return "\(weekdayShort(day.weekday)) \(time(at))"
+        default: return dayMonth(day, short: true)
+        }
+    }
+
+    /// The week's first day as 0 Monday … 6 Sunday. `setting`: 0 as the
+    /// region says, else 1 Sunday … 7 Saturday (as macOS counts).
+    public static func firstWeekday(_ setting: Int) -> Int {
+        let mac = (1...7).contains(setting) ? setting : Calendar.current.firstWeekday
+        return (mac + 5) % 7
+    }
+
+    public static var nowMs: Int { Int(Now.date.timeIntervalSince1970 * 1000) }
+}
+
+/// Does `work` once, a moment after the last call: for saving while typing.
+public final class Debounce {
+    private var timer: Timer?
+    private var work: (() -> Void)?
+    private let delay: TimeInterval
+
+    public init(_ delay: TimeInterval = 0.4) {
+        self.delay = delay
+    }
+
+    public func schedule(_ work: @escaping () -> Void) {
+        self.work = work
+        timer?.invalidate()
+        let t = Timer(timeInterval: delay, repeats: false) { [weak self] _ in self?.flush() }
+        t.tolerance = delay / 4
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
+
+    /// Does what waits now.
+    public func flush() {
+        timer?.invalidate()
+        timer = nil
+        let w = work
+        work = nil
+        w?()
+    }
+
+    public var waiting: Bool { work != nil }
+}
+
+public extension Painter {
+    /// Text with a line through it (a task that is done). Gives back its width.
+    @discardableResult
+    func struck(_ s: String, in r: Rect, size: Double = 13, color: RGBA? = nil) -> Double {
+        let w = text(s, in: r, size: size, color: color)
+        if w > 0 { line(r.x, r.midY + 0.5, r.x + min(w, r.w), r.midY + 0.5, color ?? subtext, width: 1) }
+        return w
+    }
+
+    /// A small label with a faint background; gives back its width. Not clickable.
+    @discardableResult
+    func tag(_ s: String, rightEdge x: Double, midY: Double, color: RGBA? = nil) -> Double {
+        let w = measure(s, size: 10.5, weight: .medium, digits: true).w + 12
+        let r = Rect(x: x - w, y: midY - 9, w: w, h: 18)
+        let ink = color ?? subtext
+        fill(r, ink.alpha(0.14), radius: 9)
+        text(s, in: r, size: 10.5, weight: .medium, color: ink, align: .centre, digits: true)
+        return w
+    }
+
+    /// A small heading above a list.
+    func heading(_ s: String, in r: Rect) {
+        text(s.uppercased(), in: r, size: 10, weight: .semibold, color: subtext)
+    }
+}
