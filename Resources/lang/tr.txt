@@ -699,3 +699,83 @@ Frequent	Sık kullanılanlar
 Pinned	Sabitlenenler
 Tray icons	Tepsi simgeleri
 Hidden	Gizli
+
+# Condu: texts that are new in the Mac version.
+A Dynamic Island for the Mac. Free and open source.	Mac için bir Dynamic Island. Ücretsiz ve açık kaynak.
+Add a task, such as “pay rent friday”	Bir görev ekle, örneğin “pay rent friday”
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Bir saat ekle: “6pm”, “tomorrow 9:30” ya da “in 10 min” gibi.
+Apps, settings, files, or a sum	Uygulamalar, ayarlar, dosyalar ya da bir hesap
+Choose which ones in Settings.	Hangilerinin görüneceğini Ayarlar'dan seç.
+Clipboard history is off	Pano geçmişi kapalı
+Close what is open on it and try again.	Üzerinde açık olanları kapatıp yeniden dene.
+Coming in a later version	Sonraki bir sürümde geliyor
+Condu Settings	Condu Ayarları
+Copied	Kopyalandı
+Done	Bitti
+Drag files onto the island. They wait here until you drag them out again.	Dosyaları adaya sürükle. Yeniden dışarı sürükleyene kadar burada beklerler.
+Go on	Sürdür
+No assistants shown	Gösterilen asistan yok
+No drives found	Sürücü bulunamadı
+No notes yet	Henüz not yok
+Nothing found	Hiçbir şey bulunamadı
+Nothing on the shelf	Raf boş
+Nothing you copy is kept.	Kopyaladıkların saklanmıyor.
+Opened lately	Son açılanlar
+Pause	Duraklat
+Pause the island	Adayı duraklat
+Picture	Resim
+Pictures	Resimler
+Press + to write one.	Yazmak için + düğmesine bas.
+Private	Gizli
+Quit Condu	Condu'dan Çık
+Reset	Sıfırla
+Restart Condu	Condu'yu Yeniden Başlat
+Return copies it	Return kopyalar
+Search the web	Web'de ara
+Search this Mac	Bu Mac'te ara
+Settings…	Ayarlar…
+Show the island again	Adayı yeniden göster
+That is as many reminders as fit.	Daha fazla hatırlatıcı sığmıyor.
+That is as many tasks as fit.	Daha fazla görev sığmıyor.
+That time is over.	O saat geçti.
+Time is up	Süre doldu
+Turn it on	Aç
+Was due {}	Vadesi {} idi
+What you copy shows up here.	Kopyaladıkların burada görünür.
+What you open from here is listed next time.	Buradan açtıkların bir dahaki sefere listelenir.
+Write a task above and press Return.	Yukarıya bir görev yaz ve Return'e bas.
+Write something. It is saved by itself.	Bir şeyler yaz. Kendiliğinden kaydedilir.
+Your {} timer has ended.	{} süreli zamanlayıcın bitti.
+and {} more	ve {} tane daha
+config.toml has lines Condu doesn't understand:	config.toml içinde Condu'nun anlamadığı satırlar var:
+d	g
+done	tamamlandı
+h	sa
+{} free of {}	{0} boş / {1}
+{} is in use	{} kullanımda
+Network	Ağ
+Focus	Odak
+Screen Time	Ekran Süresi
+Software Update	Yazılım Güncelleme
+Control Centre	Denetim Merkezi
+Desktop & Dock	Masaüstü ve Dock
+Displays	Ekranlar
+Screen Saver	Ekran Koruyucu
+Battery	Pil
+Lock Screen	Kilitli Ekran
+Touch ID & Password	Touch ID ve Parola
+Users & Groups	Kullanıcılar ve Gruplar
+Passwords	Parolalar
+Internet Accounts	İnternet Hesapları
+Keyboard	Klavye
+Trackpad	İzleme Dörtgeni
+Printers & Scanners	Yazıcılar ve Tarayıcılar
+Privacy & Security	Gizlilik ve Güvenlik
+Login Items	Giriş Öğeleri
+Sharing	Paylaşma
+Date & Time	Tarih ve Saat
+Language & Region	Dil ve Bölge
+Game Centre	Game Center
+Wallet & Apple Pay	Cüzdan ve Apple Pay
+The Search key doesn't work	Arama tuşu çalışmıyor
+{} is taken by another app, or is no key combination. Choose another in config.toml.	{} başka bir uygulamada kullanılıyor ya da bir tuş birleşimi değil. config.toml içinden başkasını seç.

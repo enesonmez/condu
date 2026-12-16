@@ -128,6 +128,11 @@ ve Ayarlar penceresinde kullanılır.
   liste olarak verilir, ilk bulunan çizilir: `["bell.fill", "bell"]`.
 - Marka simgeleri `Resources/brands/` içindedir (kaynak projeden, lisansları
   `LICENSE.txt` dosyasında). Yeni marka simgesi eklenirken lisansı da eklenir.
+  Bu SVG'ler kendi küçük okuyucumuzla çizilir (`SVGIcon`): yalnızca yol, daire,
+  dikdörtgen, düz renk ve geçiş okunur. Daha fazlasını kullanan bir dosya
+  eklenmeden önce yalınlaştırılır; `p.brand(ad, in:)` çizemezse `false` döner
+  ve sekme yerine bir SF Symbol çizer.
+- Dosya ve uygulama simgeleri sistemden alınır; pakete simge eklenmez.
 
 ### Davranış
 
@@ -180,6 +185,10 @@ ve Ayarlar penceresinde kullanılır.
 - Belgelerde kişi adı, e-posta, kullanıcı adı ya da kişisel klasör yolu olmaz.
   Sınama makinesi yalnızca "MacBook Air M2 (Mac14,2), macOS 26.3.1" diye anılır.
 - Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir.
+- README'nin görselleri elle alınmaz: çizim testlerinin uydurma içerikle çizdiği
+  görsellerden `make pictures` ile kopyalanır (`scripts/pictures.sh` hangisinin
+  hangi ada gittiğini söyler). Görsellerde gerçek kişi, dosya ya da ağ adı
+  olmaz.
 - Düz Türkçe: kısa cümleler, etken çatı, pazarlama dili yok.
 - Bir karar değişirse ilgili ADR (`docs/adr/`) silinmez; yenisi yazılır ve
   eskisinin durumu "yerini … aldı" diye güncellenir.

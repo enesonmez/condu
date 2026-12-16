@@ -39,6 +39,7 @@ An Apple Silicon Mac and Apple's Command Line Tools are enough
 make app      # build/Condu.app
 make test     # unit + drawing tests
 make shots    # draws the pictures into build/shots
+make pictures # shots, then copies the README's pictures into docs/pictures
 make e2e      # starts the app and drives it end to end
 make gates    # size, compatibility, forbidden APIs
 make all      # all of the above
@@ -55,7 +56,8 @@ in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md) (in Turkish).
 - [ ] The logic is in pure functions in `ConduCore`, with a unit test.
 - [ ] If it touches the interface, it has a drawing test: at the usual and the
       narrow width, with long values; nothing overflows. The `make shots`
-      pictures were looked at.
+      pictures were looked at. If a picture the README shows changed,
+      `make pictures` was run.
 - [ ] If it touches behaviour, it has an end-to-end scenario.
 - [ ] `make all` is green.
 - [ ] Every API newer than macOS 11 is guarded with `#available`, and older
@@ -65,9 +67,14 @@ in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md) (in Turkish).
 - [ ] A new setting is in `Config.swift` and `SettingsModel.swift`.
 - [ ] If something new goes online, a row was added to the "What goes online"
       table in the README and to [PRIVACY.md](PRIVACY.md).
+- [ ] If something new is kept, or read from outside Condu's own folder, it
+      is in the README's "Your data" table, in [PRIVACY.md](PRIVACY.md) and
+      in [SECURITY.md](SECURITY.md).
 - [ ] The README describes as working only what really works; `CHANGELOG.md`
       is up to date.
-- [ ] No one's real data is in the tests, the pictures or the logs.
+- [ ] No one's real data is in the tests, the pictures or the logs. A test
+      that needs the clipboard uses one of its own (`CONDU_PASTEBOARD`), never
+      the user's, and never the user's Keychain.
 
 ## Style
 

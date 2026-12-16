@@ -29,7 +29,7 @@ uyarlamasının da aynı çizgide kalması gerekiyor:
 
 Olumlu:
 
-- Paket küçük kalır: sistem çerçeveleri pakete girmez (bugün yaklaşık 1,8 MB).
+- Paket küçük kalır: sistem çerçeveleri pakete girmez (Faz 2 sonunda yaklaşık 2,1 MB).
 - Mantık AppKit'ten ayrı olduğu için pencere açmadan sınanır; çizim de pencere
   açmadan görsele yapılıp taşma denetlenir.
 - Dağıtım hedefi derleyici tarafından zorlanır: `#available` olmadan yeni API

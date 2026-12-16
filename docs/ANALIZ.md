@@ -147,16 +147,16 @@ olmadığını değil. Bugünkü durum için [ROADMAP.md](ROADMAP.md).
 |---|---|---|
 | Ada kabuğu, temalar (11 takım + duvar kağıdı rengi + sistem vurgusu + opaklık), boşta modları, sekme satırı | `NSVisualEffectView` + yay animasyonu + `Painter` | Tam. Faz 1'de yapıldı; duvar kağıdından renk alma henüz yok. Plan `CASpringAnimation` diyordu; kodda yay kendi `Spring` türüyle hesaplanıyor |
 | Müzik, eşzamanlı sözler (LRCLIB) | Apple Music ve Spotify: AppleScript + dağıtık bildirimler | Tarayıcıda çalanı göremez (public API sınırı) |
-| Arama (⌥Space) | Uygulamalar, Sistem Ayarları sayfaları, dosyalar (`NSMetadataQuery`), hesap, son 10, web'de ara | Tam |
-| AI, Notlar, Todo, Takvim + hatırlatıcılar, ICS takvimleri | Aynı mantık; saat dilimleri Foundation'dan | Tam |
-| Widget'lar (hava, diskler, sayaç) | Open-Meteo, bağlı birimler (Finder'da açılır) | Tam |
+| Arama (⌥Space) | Uygulamalar, Sistem Ayarları sayfaları, dosyalar (`NSMetadataQuery`), hesap, son 10, web'de ara; kısayol Carbon `RegisterEventHotKey` ile | Tam. Faz 2'de yapıldı |
+| AI, Notlar, Todo, Takvim + hatırlatıcılar, ICS takvimleri | Aynı mantık; saat dilimleri Foundation'dan | Tam. ICS dışında hepsi Faz 2'de yapıldı; logolar için küçük bir SVG okuyucu yazıldı (macOS 11–12 SVG okumaz) |
+| Widget'lar (hava, diskler, sayaç) | Open-Meteo, bağlı birimler (Finder'da açılır) | Tam. Diskler ve sayaç Faz 2'de yapıldı; hava durumu Faz 3 |
 | Duvar kağıtları | Bing/Wallhaven/Picsum; `NSWorkspace.setDesktopImageURL` | Tam |
 | Araçlar: ekran görüntüsü | `/usr/sbin/screencapture` (macOS'in kendi seçim arayüzü) | Tam |
 | Araçlar: dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString` (Word/RTF/ODT/metin; Office gerekmez); Excel/PowerPoint için LibreOffice varsa | MP3 kodlama macOS'te yok → gri |
-| Dosya rafı | Sürükle-bırak, yalnızca yol tutulur, kopyala/taşı | Tam |
+| Dosya rafı | Sürükle-bırak, yalnızca yol tutulur, kopyala/taşı | Tam. Faz 2'de yapıldı |
 | Görev yöneticisi | `host_statistics`, libproc; sonlandırma `NSRunningApplication` ile, onaylı, önce kibarca; yalnızca kullanıcının kendi uygulamaları | Tam |
 | Ekran süresi | Öne gelen uygulama bildirimi (yoklama yok), 14 gün | Tam |
-| Pano | `NSPasteboard.changeCount` (tek yoklama; macOS'te bildirim yok), 200 öğe, gizli tipler mühürlü | Tam |
+| Pano | `NSPasteboard.changeCount` (tek yoklama; macOS'te bildirim yok), 200 öğe; gizli tipler varsayılan olarak hiç alınmaz, istenirse mühürlenerek saklanır | Tam. Faz 2'de yapıldı |
 | Bildirimler | Kendi bildirimleri + Bildirim Merkezi veritabanı salt-okunur (Tam Disk Erişimi) | "Kapat" yalnızca adadan kaldırır; biçim belgelenmemiş, okunamazsa sekme bunu söyler |
 | Hızlı Kontroller | Ses, çıkış aygıtı, mikrofon (CoreAudio); Wi-Fi aç/kapa + ağ listesi (CoreWLAN); Bluetooth aygıtları bağla/ayır (IOBluetooth); karanlık mod (System Events); pil | Bluetooth gücü, Night Shift, Odak, parlaklık seviyesi: public API yok → Sistem Ayarları sayfası açılır; parlaklık yalnızca adım düğmeleri |
 | Pop-up'lar + tuş yakalama | Ses/sessiz tuşları `CGEventTap` ile yakalanır, macOS göstergesi yerine adada gösterilir; Caps Lock, Bluetooth, Wi-Fi, hatırlatıcı, bildirim | Parlaklık tuşları macOS'e bırakılır |

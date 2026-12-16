@@ -6,12 +6,15 @@ version has been released yet.
 
 ## [Unreleased]
 
-The version number in the code is 0.1.0. Phase 0 and Phase 1 are finished.
-Phase 2 is in progress: three tabs are committed (`9c43d83`); AI, Search, File
-shelf, Clipboard and Widgets are being written and are not listed here yet.
-The seven tabs of the later phases show "Coming in a later version".
+The version number in the code is 0.1.0. Phases 0, 1 and 2 are finished; Phase
+3 (Network) is next. Eight of the fifteen tabs work; the seven tabs of the
+later phases show "Coming in a later version".
 
-### Added: Phase 2, Local tabs (in progress, not through the phase gate yet)
+### Added: Phase 2, Local tabs
+
+At the phase gate: 194 unit and drawing tests and 30 end-to-end tests passed,
+none skipped; 2,049 KB in files (2,128 KB on disk) of the 10,240 KB allowed;
+arm64 only, macOS 11.0 and later; the forbidden-API scan found nothing.
 
 - **Notes:** a list on the left, the open note on the right; what is typed is
   saved by itself (`notes.json`). An empty note is not kept; at most 100
@@ -26,9 +29,65 @@ The seven tabs of the later phases show "Coming in a later version".
   island says it once, open or closed; one that was missed while the app was
   not running is said the next time it starts. Those that were said stay in
   the calendar for another week (`reminders.json`, at most 200).
+- **Search:** apps (by the name macOS shows in the user's language and by
+  their file's name), pages of System Settings, files by name from the Mac's
+  own index (the home folder without its Library; `[search] files = false`
+  switches that off) and sums ("12*7+3"; Return copies the answer). With
+  nothing typed, the last 10 things opened from it (`search.json`). Return
+  opens, ⌘Return shows a file in Finder. "Search the web for …" opens the
+  browser, only when picked.
+- **⌥Space** opens Search from any app, with the keyboard in its field. It is
+  registered with macOS' hot key service and needs no permission; `[search]
+  hotkey` changes it, and an empty value switches it off. If macOS refuses
+  the combination, the island says so once.
+- **AI:** 14 assistants as tiles that open their site in the browser, with
+  their logos; `[ai] show` picks which, `[[ai.apps]]` adds the user's own apps
+  and sites; at most 21 tiles.
+- **File shelf:** files dragged onto the island wait in the tab until they are
+  dragged out again, as a copy or a move; a click shows a file in Finder. Only
+  the paths are kept (`shelf.json`, at most 60).
+- **Clipboard:** a history of copied text, links, pictures and files, to copy
+  back, pin, search or drag out (`clipboard.json`, pictures in `clipboard/`).
+  On by default (`[clipboard] enabled`); at most `max_items` (200) entries and
+  `max_images_mb` (200) of pictures. What was on the clipboard before Condu
+  started is not taken. What a password manager marks as private is not kept;
+  with `keep_private = true` it is kept sealed (AES-GCM, the key in the login
+  Keychain), shown as dots and never searched.
+- **Widgets:** the mounted drives with how full they are (a click opens one in
+  Finder; an eject button for those that can be ejected) and a timer from 1 to
+  1440 minutes with presets of 5, 15, 25 and 45. The timer goes on while the
+  island is closed, which shows the time left; it survives a restart
+  (`timer.json`) and ends with the system sound "Glass" and a pop-up.
+- A small SVG reader of our own for the logos in `Resources/brands`, because
+  macOS 11 and 12 cannot read SVG.
+- Files dragged over the island open the tab that takes them; a tab can name
+  the field that gets the keyboard when it is opened.
 - Shared helpers: `DateText` (day and month names by language), `Debounce`,
   `WallClock` (minutes of local time).
-- Unit, drawing and end-to-end tests for these tabs.
+- `FileGate.writePrivate`: a file only the user may read (0600).
+- Unit, drawing and end-to-end tests for all eight tabs. The end-to-end tests
+  watch a clipboard of their own (`CONDU_PASTEBOARD`), never the user's.
+- `make pictures` (`scripts/pictures.sh`): copies chosen drawing-test pictures
+  into `docs/pictures/`; the README shows them.
+- Turkish translations of the texts that are new in Condu (the block at the end
+  of `Resources/lang/tr.txt`), and a drawing test that draws every built tab
+  in Turkish at both widths.
+- The island says so once when macOS refuses the Search key.
+- The first set of documents.
+
+### Fixed
+
+Found by the tests while Phase 2 was written:
+
+- SVG attributes with a digit in their name (`x1`, `x2`) were not read, so
+  gradients in the logos came out flat.
+- On a Mac whose language is not English, an app was found in Search only by
+  its translated name, not by its file's name.
+- Opening the Clipboard tab while the history was switched off still took the
+  last copy.
+- The Clipboard tab's chips did not fit the narrowest island in languages with
+  longer words, and the last ones were left out. They now give up padding
+  first, and "Pinned" is a pin.
 
 ### Added: Phase 0, Foundation
 
@@ -97,9 +156,14 @@ The seven tabs of the later phases show "Coming in a later version".
   Phase 4.
 - The scripts for the `make measure` and `make package` targets are not
   written yet; Phase 6.
-- Translations of the new texts that are specific to Condu are missing; they
-  show in English.
-- Reminder sentences are read in English only.
-- The Calendar tab is ready to show calendars followed by link, but the part
-  that fetches them does not exist; Phase 3.
+- The new texts that are specific to Condu are translated into Turkish only;
+  in the other ten languages they show in English.
+- Reminder sentences and the dates in tasks are read in English only.
+- The Calendar tab is ready to show calendars followed by link, and the
+  Widgets tab has a place for a weather tile, but the parts that fetch them do
+  not exist; Phase 3.
+- Dragging out of the shelf and the clipboard list, dropping files from
+  Finder and the ⌥Space key itself have only been driven through the control
+  socket, not tried by hand.
+- Memory and processor use have not been measured.
 - The app has only been run on a MacBook Air M2 (Mac14,2), macOS 26.3.1.

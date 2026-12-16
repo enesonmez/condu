@@ -57,6 +57,11 @@ Olumsuz:
 - `sandbox-exec` Apple tarafından kullanımdan kaldırılmış sayılır; ileride
   çalışmayabilir. O durumda üçüncü katman kanıt sağlamaz ve bu açıkça yazılır.
 - Sandbox'sız uygulama Mac App Store'da dağıtılamaz.
+- `FileGate` yalnızca dosya işlemlerini kapsar. Uygulamanın kendi klasörü
+  dışında bıraktığı tek kalıcı iz dosya değildir ve kapıdan geçmez: pano
+  geçmişinde gizli kopyaları saklamak istenirse oturum Anahtar Zinciri'ne
+  eklenen tek kayıt (Faz 2). Bu kayıt [SECURITY.md](../../SECURITY.md) içinde
+  ayrıca yazılıdır.
 
 ## Değerlendirilen seçenekler
 

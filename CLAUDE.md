@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 1.8 MB (it was 1.6 MB at the end of Phase 1). Do not add
+   the app is about 2.1 MB (2,049 KB in files at the end of Phase 2). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -62,6 +62,7 @@ make build     # debug build
 make app       # build/Condu.app: release build, arm64, ad hoc signed
 make test      # unit tests + drawing tests (ConduCoreTests, ConduKitTests)
 make shots     # runs the drawing tests, writes the pictures under build/shots
+make pictures  # shots, then copies the pictures the README shows into docs/pictures
 make e2e       # builds the app, starts it and drives it end to end (E2ETests)
 make gates     # size + compatibility + forbidden API scan
 make all       # app, test, e2e, gates
@@ -83,7 +84,12 @@ make clean
 - Environment variables: `CONDU_LOG=1` writes debug output to stderr;
   `CONDU_LANG=tr` forces the language; `CONDU_SHOTS=<folder>` is where the
   drawing tests write their PNGs; `CONDU_APP=<path>` is the bundle E2E drives;
-  `CONDU_RESOURCES=<folder>` changes the resource folder.
+  `CONDU_RESOURCES=<folder>` changes the resource folder;
+  `CONDU_PASTEBOARD=<name>` makes the app watch a clipboard of that name
+  instead of the user's (E2E sets it).
+- `scripts/pictures.sh` names which drawing-test picture becomes which file in
+  `docs/pictures/`. A picture the README shows is added there, not copied by
+  hand.
 - `.build/`, `build/` and `dist/` are not in git.
 
 ## Structure
@@ -113,6 +119,9 @@ make clean
 | `FileGate.swift`, `Kept.swift` | The only write gate; atomic JSON files in the data folder, and `Log` |
 | `Calendar/` | `Dates` (day, month, `WallClock`), `Words` (parsing "call mum 6pm"), `Reminders` (the list of reminders) |
 | `NotesTodos.swift` | The model of notes and tasks, their order and their limits |
+| `Calc.swift` | Sums typed into Search |
+| `SearchLogic.swift` | `SearchResult`, `SearchRank` (scoring and order), `SearchRecents`, `SettingsPages` (macOS' Settings pages and their addresses) |
+| `ShelfClip.swift` | `Shelf`, `ClipItem` and `ClipStore` (clipboard history and its limits), `Countdown` (the timer) |
 | `I18n.swift` | Languages, `tr`, `trf` |
 | `Version.swift` | The version (the build script reads it from here) |
 
@@ -122,10 +131,10 @@ make clean
 |---|---|
 | `App/` | `ConduApp` (the app, the menu bar icon), `ConfigStore`, `AppServices`, `ControlServer` |
 | `Island/` | `IslandController` (the island), `IslandCanvas` (the window and the view), `IslandParts` (tab row, pop-up drawing, clock) |
-| `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`) |
-| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here (`NotesPanel`, `TodoPanel`, `CalendarPanel`) |
+| `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`); `SVGIcon` (a small SVG reader for `Resources/brands`, because `NSImage` reads SVG only from macOS 13) |
+| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel`, `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` |
 | `Settings/` | The Settings window |
-| `System/` | The macOS adapters: `Screens`, `LoginItem`; later `Run` and others |
+| `System/` | The macOS adapters: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `MacVolumes`, `Chime`); later `Run` and others |
 
 Every file starts with a header comment that says what it is for and why it is
 the way it is. Read that first. The design in detail:
@@ -159,8 +168,9 @@ the way it is. Read that first. The design in detail:
 2. Add a line to the dictionary in `PanelRegistry.registerAll()`:
    `.notes: { NotesPanel(host: $0) }`. A tab that is not registered becomes a
    `ComingPanel` that says "Coming in a later version". For examples, look at
-   `NotesPanel.swift` (the plainest), `TodoPanel.swift` and
-   `CalendarPanel.swift`.
+   `NotesPanel.swift` (the plainest), `CalendarPanel.swift` (work that goes on
+   while the island is closed), `SearchPanel.swift` (background results, keys)
+   and `ShelfPanel.swift` (files dragged in and out).
 3. Draw with `Painter` inside `draw(_ p: Painter, _ r: Rect)`: `text`,
    `symbol`, `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`,
    `slider`, `progress`, `empty`, `scroll`, `image`. Coordinates are in
@@ -181,8 +191,13 @@ the way it is. Read that first. The design in detail:
 7. Everything that opens onto macOS is an adapter and is taken through
    `host.services`: `host.services.get("audio") { CoreAudioAdapter() }`. An
    adapter stands behind a protocol; tests put a fake one into
-   `services.slots["audio"]`. A tab does not call things like `NSWorkspace` or
-   `NSPasteboard` directly.
+   `services.slots["audio"]`. The ones there are today: `searchSources`,
+   `files`, `pasteboard`, `sealer(gate)`, `volumes`, `chime`. A tab does not call things
+   like `NSPasteboard` directly, and opens or shows a file only through
+   `host.open(url)` and `host.reveal(url)`. Whether a path exists and what
+   its icon is come from `host.services.files` (`FileLook`); drives coming and
+   going from `volumes.watch`. (The one direct call left is the Calendar tab
+   listening for the Mac waking up.)
 8. Stored data is read and written with `Kept<T>("notes.json", gate:
    host.gate)`. While the user types, save after a short pause with
    `Debounce`, not on every key; in `closed()` and `stop()` write what is
@@ -193,7 +208,12 @@ the way it is. Read that first. The design in detail:
 9. If it shows something in the closed island (like music), `isLive` and
    `drawClosed`; if it shows a count, `badge`; so that the island stays open
    while a field has the keyboard, `holdsOpen`. Work that must go on while the
-   island is closed (reminders, screen time) lives in `start()` and `stop()`.
+   island is closed (reminders, the timer, watching the clipboard) lives in
+   `start()` and `stop()`. `keyboardField` names the field that takes the
+   keyboard when the tab is opened by its key or by a click on its tab.
+   Files dragged onto the island go to the tab whose `accepts(_:)` says yes
+   (`dropped(_:on:)`); a region made with `p.hit(…, draggable: true)` can be
+   dragged out (`dragItems`, `dragOperations`, `dragEnded`).
 10. `debugState()` gives the summary E2E will look at: counts and names, never
     content.
 11. Add a drawing test and an E2E scenario (below), and update the README.
@@ -228,11 +248,13 @@ or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`).
   shows in English.
 - A translation may move `{}` within the sentence, or change the order with
   `{0}`, `{1}`.
-- When you add new English text, add a line to all 11 language files.
+- When you add new English text, add a line to all 11 language files (until
+  Phase 6, at least to `tr.txt`; say in the CHANGELOG what is missing).
 - Texts that come from macOS, from apps and from files, and the product name,
   are not translated.
-- The files were taken from the source project; most of the new texts specific
-  to Condu have no translation yet. The key consistency test (is every `tr`
+- The files were taken from the source project. The new texts specific to
+  Condu are translated into Turkish (the block at the end of `tr.txt`); the
+  other ten files get them in Phase 6. The key consistency test (is every `tr`
   key in the code present in the files) will be added in Phase 6.
 
 ## What tests are expected
@@ -275,6 +297,8 @@ A phase closes only when all of these hold:
 - [ ] `make gates` is clean: size ≤ 10 MB, `minos 11.0`, arm64 only, no
       forbidden API
 - [ ] The `make shots` pictures were looked at (usual and narrow width)
+- [ ] `make pictures` was run, so the pictures in `docs/pictures/` are the
+      current ones
 - [ ] README.md describes what really works up to that point; later phases are
       under "Coming next"
 - [ ] `CHANGELOG.md`, `docs/ROADMAP.md` and the documents that changed are up
@@ -334,20 +358,42 @@ A phase closes only when all of these hold:
 - While E2E runs, the island opens and closes at the top of the screen; the
   user's own Condu and its data are not touched (a separate folder through
   `--data-dir`).
+- A key that works in every app (`Hotkeys`) is not registered when the app
+  runs with `--e2e`: the tests' copy takes no key from the user's apps. E2E
+  asks for what the key does through the control socket instead.
+- With `--data-dir`, the clipboard's sealing key is a 0600 file `seal.key` in
+  that folder; only the app with its usual data folder uses the login
+  Keychain. A test never touches the user's Keychain or clipboard.
+- A tab that is live while the island is closed and is not Music (the timer)
+  keeps the closed island at the "collapsed" size; only Music gets the wider
+  one with room for a title.
+- `SVGIcon` reads paths, circles and rectangles filled with a colour or a
+  gradient, and nothing else. A new file in `Resources/brands` that uses more
+  of SVG has to be simplified; `everyBrandPictureThatComesWithTheAppIsRead`
+  tells.
+- An app in Search is found by the name macOS shows in the user's language
+  and by its file's name; test both.
 - The source project is a read-only reference; it is not built and not run. No
   code or layout is taken from other notch apps.
 
 ## Status
 
-Version 0.1.0, not released. Phase 0 (Foundation) and Phase 1 (Island shell)
-are finished; Phase 2 (Local tabs) is in progress. All 15 tabs are in the tab
-row. Notes, Todo and Calendar (with reminders) are written and committed
-(`9c43d83`). AI, Search, File shelf, Clipboard and Widgets are being written
-in the working copy and are not committed yet; the tables in this document do
-not include them. The 7 tabs of the later phases are `ComingPanel`. The phases
-and their gates: [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.1.0, not released. Phase 0 (Foundation), Phase 1 (Island shell) and
+Phase 2 (Local tabs) are finished; Phase 3 (Network) is next and
+has not been started. All 15 tabs are in the tab row. Eight are real: Notes,
+Todo, Calendar (with reminders), Search, AI, File shelf, Clipboard and Widgets
+(drives and a timer). The other 7 are `ComingPanel`: Music, Wallpapers, Tools,
+Task Manager, Screen time, Notifications, Quick Controls. The app contains no
+network code. The phases and their gates: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+At the Phase 2 gate: 194 unit and drawing tests and 30 end-to-end tests
+passed, none skipped and none waiting for a permission; 2,049 KB in files,
+2,128 KB on disk.
 
 What is not proven: the app has only been run on a MacBook Air M2 (Mac14,2),
 macOS 26.3.1. macOS 11–15, Macs without a notch and external screens are
 covered only by compile-time checks, `check-compat.sh` and placement tests
-with fixed data.
+with fixed data. The tabs have been driven through the control socket, not by
+hand: dragging out of the shelf and the clipboard list into another app,
+dropping files from Finder, and the ⌥Space key itself have not been tried with
+a real mouse and keyboard. Memory and processor use have not been measured.

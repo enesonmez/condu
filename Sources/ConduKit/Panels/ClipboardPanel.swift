@@ -152,14 +152,29 @@ final class ClipboardPanel: Panel {
             return
         }
         let (head, body) = r.cutTop(26)
-        let searchW = min(130.0, head.w * 0.27)
+        // The chips keep their words in every language: the search field and
+        // their padding give way first. "Pinned" is a pin, which needs no word.
+        let tabs = ClipStore.Tab.allCases
+        let words = tabs.map { $0 == .pinned ? 12.0 : p.measure(title($0), size: 11.5, weight: .medium).w }
+        let text = words.reduce(0, +), n = Double(tabs.count)
+        let searchW = clamp(head.w - 30 - text - n * 20 - (n - 1) * 4 - 8, 84, 130)
         let (tools, tabsArea) = head.cutRight(searchW + 30)
+        let room = tabsArea.w - 6
+        let gap = text + n * 20 + (n - 1) * 4 > room ? 2.0 : 4.0
+        let pad = clamp((room - text - (n - 1) * gap) / n, 6, 20)
         var x = tabsArea.x
-        for t in ClipStore.Tab.allCases {
-            let w = p.measure(title(t), size: 11.5, weight: .medium).w + 20
-            if x + w > tabsArea.maxX { break }
-            p.chip(title(t), x: x, y: head.y + 1, h: 24, Action("clip.tab", t.rawValue), selected: t == tab)
-            x += w + 4
+        for (i, t) in tabs.enumerated() {
+            let chip = Rect(x: x, y: head.y + 1, w: words[i] + pad, h: 24)
+            x += chip.w + gap
+            guard chip.maxX <= tabsArea.maxX else { break }
+            let on = t == tab
+            p.fill(chip, on ? p.accent : p.veil(0.08), radius: 12)
+            p.hit(chip, Action("clip.tab", t.rawValue), radius: 12)
+            if t == .pinned {
+                p.symbol(["pin.fill", "pin"], in: chip, size: 10, color: on ? p.onAccent : p.text)
+            } else {
+                p.text(title(t), in: chip, size: 11.5, weight: .medium, color: on ? p.onAccent : p.text, align: .centre)
+            }
         }
         let (clearArea, searchArea) = tools.cutRight(26)
         p.card(searchArea.inset(dx: 0, dy: 1), radius: 9)
