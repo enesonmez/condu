@@ -67,7 +67,7 @@ import Testing
     }
 }
 
-/// The sentences PixelPerch's own tests read, with the same answers.
+/// The sentences the source project's own tests read, with the same answers.
 @Suite struct ReminderWordsTests {
     /// A Monday, 14:05.
     static let today = Day(year: 2026, month: 12, day: 7)

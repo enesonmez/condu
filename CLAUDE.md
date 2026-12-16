@@ -1,307 +1,353 @@
-# Condu: kod ajanları ve katkıda bulunanlar için notlar
+# Condu: notes for coding agents and contributors
 
-Condu, Windows için yazılmış [PixelPerch](https://github.com/Rover1218/PixelPerch)
-uygulamasının (MIT) Apple Silicon Mac'lere resmi olmayan uyarlamasıdır: ekranın
-tepesinde duran, üzerine gelince açılan ve sekmeler sunan bir "ada". Yerel bir
-macOS uygulamasıdır; Swift ve AppKit ile yazılır, üçüncü taraf bağımlılığı yoktur.
+Condu is an unofficial adaptation, for Apple Silicon Macs, of an app written
+for Windows (MIT; which one, and what was taken from it, is in
+[docs/ANALIZ.md](docs/ANALIZ.md)): an "island" that sits at the top of the
+screen, opens when the pointer rests on it and offers tabs. It is a native
+macOS app, written in Swift and AppKit, with no third-party dependencies. The
+source project's name appears only in `LICENSE`, the README's Licence section,
+`Info.plist` and `docs/ANALIZ.md`; everywhere else it is called "the source
+project".
 
-[README](README.md) uygulamanın ne yaptığını kullanıcıya anlatır (İngilizce). Bu
-dosya nasıl çalıştığını ve nelere dikkat edileceğini anlatır. Doğru kalsın:
-burada anlatılan bir şeyi değiştirirsen burayı da değiştir.
+The [README](README.md) tells the user what the app does. This file tells how
+it works and what to watch out for. Keep it true: if you change something that
+is described here, change it here too.
 
-## Pazarlık dışı kurallar
+## Rules that are not up for negotiation
 
-Bunlar kullanıcının koyduğu kurallardır. Bir özelliği bunlardan birini çiğnemeden
-yapamıyorsan özelliği yapma; durumu yaz.
+These are the rules the user set. If you cannot build a feature without
+breaking one of them, do not build the feature; write down the situation.
 
-1. **Boyut ≤ 10 MB.** `scripts/check-size.sh` 10240 KB sınırını denetler.
-   Bugün uygulama yaklaşık 1,8 MB (Faz 1 sonunda 1,6 MB idi). Büyük kaynak dosyası, gömülü çerçeve, kütüphane
-   ekleme.
-2. **Yalnızca public API.** Private framework, `dlopen`, `NSClassFromString`,
-   belgelenmemiş çağrı yok. Public karşılığı olmayan kutucuk Sistem Ayarları'nın
-   ilgili sayfasını açar (`SystemSettings.open`).
-3. **Sistem dosyalarına dokunulmaz.** Yönetici yetkisi, `sudo`, ayrıcalıklı
-   yardımcı, sistem uzantısı yok. Başka uygulamaların ayarına yazılmaz
-   (`defaults write`, `CFPreferencesSet…` yok).
-4. **Her dosya yazması `FileGate` üzerinden.** `FileManager` ile ya da
-   `Data.write` ile doğrudan yazma, taşıma, silme yok. Tek istisna
-   `Sources/ConduCore/FileGate.swift` dosyasının kendisidir.
-5. **Süreç başlatma yalnızca `Sources/ConduKit/System/Run.swift` üzerinden.**
-   Bu dosya henüz yok; ilk gereken özellikle birlikte yazılacak. Başka hiçbir
-   yerde `Process()`, `NSTask`, `posix_spawn`, `system()` kullanılmaz.
-6. **Dock özelliği yok.** macOS Dock'u değiştirilmez, gizlenmez, taklit edilmez.
-   Kaynaktaki dock, Jump List, tepsi simgeleri ve Win+1–9 kapsam dışıdır.
-7. **Dağıtım hedefi macOS 11.0, yalnızca arm64.** Daha yeni her API
-   `#available` ile korunur ve eski sürüm için bir yol bırakılır.
-8. **`async/await` yok.** Dil modu Swift 5. Eşzamanlılık kütüphanesi macOS 11'de
-   bulunmaz; `scripts/check-compat.sh` ikilinin ona bağlanmadığını denetler.
-   Arka plan işi `DispatchQueue` ile yapılır.
-9. **SwiftUI yok, üçüncü taraf bağımlılık yok.** `Package.swift` içinde
-   `dependencies` bulunmaz.
-10. **Varsayılanlar temkinli.** Otomatik başlatma ve güncelleme denetimi kapalı
-    gelir. Güncelleme adresi verilene kadar güncelleme hiç çalışmaz.
-11. **Commit'ler yereldir.** Uzak depoya hiçbir şey gönderilmez (`git push` yok).
+1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
+   the app is about 1.8 MB (it was 1.6 MB at the end of Phase 1). Do not add
+   large resource files, embedded frameworks or libraries.
+2. **Public APIs only.** No private frameworks, no `dlopen`, no
+   `NSClassFromString`, no undocumented calls. A tile with no public
+   counterpart opens the matching page of System Settings
+   (`SystemSettings.open`).
+3. **System files are not touched.** No administrator rights, no `sudo`, no
+   privileged helper, no system extension. Nothing is written to other apps'
+   settings (no `defaults write`, no `CFPreferencesSet…`).
+4. **Every file write goes through `FileGate`.** No writing, moving or
+   deleting directly with `FileManager` or `Data.write`. The only exception is
+   `Sources/ConduCore/FileGate.swift` itself.
+5. **Processes are started only through `Sources/ConduKit/System/Run.swift`.**
+   This file does not exist yet; it will be written with the first feature
+   that needs it. Nowhere else are `Process()`, `NSTask`, `posix_spawn` or
+   `system()` used.
+6. **No Dock feature.** The macOS Dock is not changed, hidden or imitated. The
+   source's dock, Jump Lists, tray icons and Win+1–9 are out of scope.
+7. **The deployment target is macOS 11.0, arm64 only.** Every newer API is
+   guarded with `#available`, and a path is left for the older versions.
+8. **No `async/await`.** The language mode is Swift 5. The concurrency library
+   does not exist on macOS 11; `scripts/check-compat.sh` checks that the
+   binary does not link to it. Background work is done with `DispatchQueue`.
+9. **No SwiftUI, no third-party dependencies.** `Package.swift` has no
+   `dependencies`.
+10. **Defaults are cautious.** Start at login and the update check come
+    switched off. Until an update address is given, updating never runs.
+11. **Commits are local.** Nothing is sent to a remote repository (no
+    `git push`).
 
-2–5. kuralları `scripts/check-forbidden.sh` kaynakta ve derlenmiş ikilide arar.
-Bir satır gerçekten gerekli ve zararsızsa sonuna `// allowed: <neden>` yazılır;
-bunu keyfi kullanma.
+`scripts/check-forbidden.sh` looks for rules 2–5 in the source and in the
+built binary. If a line is truly needed and harmless, `// allowed: <reason>`
+is written at its end; do not use this at will.
 
-## Komutlar
+## Commands
 
-Yalnızca Command Line Tools yeter, Xcode gerekmez.
+The Command Line Tools alone are enough; Xcode is not needed.
 
 ```sh
-make build     # hata ayıklama derlemesi
-make app       # build/Condu.app: sürüm derlemesi, arm64, geçici (ad hoc) imzalı
-make test      # birim testleri + çizim testleri (ConduCoreTests, ConduKitTests)
-make shots     # çizim testlerini koşar, görselleri build/shots altına yazar
-make e2e       # uygulamayı derler, başlatır ve uçtan uca sürer (E2ETests)
-make gates     # boyut + uyumluluk + yasaklı API taraması
+make build     # debug build
+make app       # build/Condu.app: release build, arm64, ad hoc signed
+make test      # unit tests + drawing tests (ConduCoreTests, ConduKitTests)
+make shots     # runs the drawing tests, writes the pictures under build/shots
+make e2e       # builds the app, starts it and drives it end to end (E2ETests)
+make gates     # size + compatibility + forbidden API scan
 make all       # app, test, e2e, gates
 make clean
 ```
 
-- Testler Swift Testing ile yazılır (`import Testing`, `@Test`, `#expect`).
-  Command Line Tools'ta bu çerçevenin yolu elle verilmelidir; `scripts/test.sh`
-  bunu yapar. `swift test` komutunu doğrudan çağırma, `make` hedeflerini kullan.
-- Testler tek tek koşar (`--no-parallel`): çizim testleri AppKit kullanır, E2E
-  testleri de aynı ekran köşesini paylaşır.
-- `Makefile` içinde `make measure` ve `make package` hedefleri var, ama
-  `scripts/measure.sh` ve `scripts/package.sh` henüz yazılmadı (Faz 6).
-- `scripts/make-icon.swift` yalnızca simge değişince çalıştırılır.
-- Swift Testing, `#expect(...)` içinde `mutating` çağrıya izin vermez; çağrıyı
-  bir üst satırda yapıp sonucu sına. `scripts/hoist-mutating.py` bunu bir test
-  dosyasında toplu yapan yardımcıdır.
-- Ortam değişkenleri: `CONDU_LOG=1` hata ayıklama çıktısını stderr'e yazar;
-  `CONDU_LANG=tr` dili zorlar; `CONDU_SHOTS=<klasör>` çizim testlerinin PNG
-  yazacağı yer; `CONDU_APP=<yol>` E2E'nin süreceği paket; `CONDU_RESOURCES=<klasör>`
-  kaynak klasörünü değiştirir.
-- `.build/`, `build/`, `dist/` git'te yoktur.
+- Tests are written with Swift Testing (`import Testing`, `@Test`, `#expect`).
+  With the Command Line Tools the path to this framework has to be given by
+  hand; `scripts/test.sh` does that. Do not call `swift test` directly, use
+  the `make` targets.
+- Tests run one at a time (`--no-parallel`): the drawing tests use AppKit, and
+  the E2E tests share the same corner of the screen.
+- The `Makefile` has `make measure` and `make package` targets, but
+  `scripts/measure.sh` and `scripts/package.sh` are not written yet (Phase 6).
+- `scripts/make-icon.swift` is run only when the icon changes.
+- Swift Testing does not allow a `mutating` call inside `#expect(...)`; make
+  the call on the line above and test the result. `scripts/hoist-mutating.py`
+  is a helper that does this for a whole test file.
+- Environment variables: `CONDU_LOG=1` writes debug output to stderr;
+  `CONDU_LANG=tr` forces the language; `CONDU_SHOTS=<folder>` is where the
+  drawing tests write their PNGs; `CONDU_APP=<path>` is the bundle E2E drives;
+  `CONDU_RESOURCES=<folder>` changes the resource folder.
+- `.build/`, `build/` and `dist/` are not in git.
 
-## Yapı
+## Structure
 
-| Hedef | Ne içerir |
+| Target | What it holds |
 |---|---|
-| `ConduCore` | Saf mantık. AppKit yok; her kuralı ekransız sınanabilir. |
-| `ConduKit` | AppKit arayüzü ve macOS'e açılan ince bağdaştırıcılar. |
-| `Condu` | Yalnızca `main.swift`: `ConduApp.main()` çağrısı. |
-| `ConduCoreTests` | Birim testleri. |
-| `ConduKitTests` | Pencere açmadan çizim testleri (`Support.swift`: `FakeHost`, `Draw`). |
-| `E2ETests` | Derlenmiş `.app`'i başlatıp denetim soketiyle süren testler (`Harness.swift`). |
+| `ConduCore` | Pure logic. No AppKit; every rule can be tested without a screen. |
+| `ConduKit` | The AppKit interface and the thin adapters that open onto macOS. |
+| `Condu` | Only `main.swift`: the call to `ConduApp.main()`. |
+| `ConduCoreTests` | Unit tests. |
+| `ConduKitTests` | Drawing tests that open no window (`Support.swift`: `FakeHost`, `Draw`). |
+| `E2ETests` | Tests that start the built `.app` and drive it over the control socket (`Harness.swift`). |
 
 `Sources/ConduCore/`:
 
-| Dosya | İş |
+| File | Job |
 |---|---|
-| `Placement.swift` | Adanın ekrandaki yeri ve her durumdaki boyutu (`ScreenInfo` → `IslandLayout`) |
-| `Presence.swift` | Gizli mi, kapalıyken hangi boyutta, imleç ne kadar beklemeli |
-| `Motion.swift` | `Spring`, `Scroll`, `Now` (testlerin ileri sardığı saat) |
-| `Geometry.swift` | `Rect` (sol üst köşeden, nokta cinsinden) |
+| `Placement.swift` | Where the island is on screen and its size in every state (`ScreenInfo` → `IslandLayout`) |
+| `Presence.swift` | Is it hidden, what size is it when closed, how long must the pointer wait |
+| `Motion.swift` | `Spring`, `Scroll`, `Now` (the clock the tests move forward) |
+| `Geometry.swift` | `Rect` (from the top left corner, in points) |
 | `Hit.swift` | `Action`, `HitRegion`, `HitMap` |
 | `Popups.swift` | `Popup`, `PopupQueue`, `LaunchOptions` |
-| `Config.swift`, `TOML.swift`, `ConfigEdit.swift` | Ayar tipleri ve okuma; TOML alt kümesi; tek anahtar düzenleme |
-| `SettingsModel.swift` | Ayarlar penceresinin sayfaları ve satırları (saf veri) |
-| `Theme.swift`, `PanelID.swift` | Renk takımları; sekmelerin adları, başlıkları, simgeleri |
-| `FileGate.swift`, `Kept.swift` | Tek yazma kapısı; veri klasöründe atomik JSON dosyaları ve `Log` |
-| `Calendar/` | `Dates` (gün, ay, `WallClock`), `Words` ("call mum 6pm" ayrıştırma), `Reminders` (hatırlatıcı listesi) |
-| `NotesTodos.swift` | Notların ve görevlerin modeli, sıralaması, sınırları |
-| `I18n.swift` | Diller, `tr`, `trf` |
-| `Version.swift` | Sürüm (derleme betiği buradan okur) |
+| `Config.swift`, `TOML.swift`, `ConfigEdit.swift` | Setting types and reading them; the TOML subset; single-key editing |
+| `SettingsModel.swift` | The pages and rows of the Settings window (pure data) |
+| `Theme.swift`, `PanelID.swift` | Colour sets; the tabs' names, titles and symbols |
+| `FileGate.swift`, `Kept.swift` | The only write gate; atomic JSON files in the data folder, and `Log` |
+| `Calendar/` | `Dates` (day, month, `WallClock`), `Words` (parsing "call mum 6pm"), `Reminders` (the list of reminders) |
+| `NotesTodos.swift` | The model of notes and tasks, their order and their limits |
+| `I18n.swift` | Languages, `tr`, `trf` |
+| `Version.swift` | The version (the build script reads it from here) |
 
 `Sources/ConduKit/`:
 
-| Klasör | İş |
+| Folder | Job |
 |---|---|
-| `App/` | `ConduApp` (uygulama, menü çubuğu simgesi), `ConfigStore`, `AppServices`, `ControlServer` |
-| `Island/` | `IslandController` (ada), `IslandCanvas` (pencere ve görünüm), `IslandParts` (sekme satırı, pop-up çizimi, saat) |
+| `App/` | `ConduApp` (the app, the menu bar icon), `ConfigStore`, `AppServices`, `ControlServer` |
+| `Island/` | `IslandController` (the island), `IslandCanvas` (the window and the view), `IslandParts` (tab row, pop-up drawing, clock) |
 | `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`) |
-| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; her sekme buraya (`NotesPanel`, `TodoPanel`, `CalendarPanel`) |
-| `Settings/` | Ayarlar penceresi |
-| `System/` | macOS bağdaştırıcıları: `Screens`, `LoginItem`; ileride `Run` ve diğerleri |
+| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here (`NotesPanel`, `TodoPanel`, `CalendarPanel`) |
+| `Settings/` | The Settings window |
+| `System/` | The macOS adapters: `Screens`, `LoginItem`; later `Run` and others |
 
-Her dosya ne işe yaradığını ve neden öyle olduğunu anlatan bir başlık yorumuyla
-başlar. Önce onu oku. Ayrıntılı tasarım: [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md).
+Every file starts with a header comment that says what it is for and why it is
+the way it is. Read that first. The design in detail:
+[docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md) (in Turkish).
 
-## Nasıl çalışır (kısaca)
+## How it works (in short)
 
-- **Tek UI iş parçacığı.** `ConduApp` ayarları, adayı, Ayarlar penceresini ve
-  menü çubuğu simgesini tutar. Yavaş her iş arka kuyrukta yapılır, sonuç ana
-  kuyruğa döner. `host.redraw()`, `host.show(_:)` ve `host.liveChanged()` her iş
-  parçacığından çağrılabilir. Ana iş parçacığını bekletme.
-- **Ada** etkinleşmeyen, kenarlıksız bir `NSPanel`'dir; menü çubuğunun üstünde ve
-  tüm Space'lerde durur. Yeri ve boyutu `Placement` hesaplar; girdi ekrandan
-  ölçülür (`Screens.info`), model adı hiçbir yerde geçmez.
-- **Çizim** yalnızca bir şey değiştiğinde yapılır. Sekme çizerken neyin
-  tıklanabildiğini de söyler; tıklama o listeyle eşleştirilir. Hareket sürerken
-  60 Hz'lik bir zamanlayıcı çalışır, hareket bitince durur.
-- **Kapalı sekme hiçbir şeye mal olmaz.** Sekmenin ihtiyacı `opened()` içinde
-  başlar, `closed()` içinde durur.
-- **Ayarlar** `config.toml` dosyasıdır; düzenlemeler anında etkili olur. Ayarlar
-  penceresi metinde yalnızca tek anahtarı değiştirir, yorumlar ve sıra kalır.
+- **One UI thread.** `ConduApp` holds the settings, the island, the Settings
+  window and the menu bar icon. Anything slow is done on a background queue
+  and the result comes back to the main queue. `host.redraw()`,
+  `host.show(_:)` and `host.liveChanged()` can be called from any thread. Do
+  not make the main thread wait.
+- **The island** is a borderless `NSPanel` that does not activate; it sits
+  above the menu bar and on all Spaces. `Placement` works out where it is and
+  how big; the input is measured from the screen (`Screens.info`), and no
+  model name appears anywhere.
+- **Drawing** happens only when something has changed. While a tab draws, it
+  also says what can be clicked; a click is matched against that list. While
+  something moves, a 60 Hz timer runs; when the movement ends, it stops.
+- **A closed tab costs nothing.** What a tab needs starts in `opened()` and
+  stops in `closed()`.
+- **The settings** are the `config.toml` file; edits take effect at once. The
+  Settings window changes only the one key in the text; comments and order
+  stay.
 
-## Sekme (panel) nasıl yazılır
+## How to write a tab (panel)
 
-1. `Sources/ConduKit/Panels/` altında `Panel` alt sınıfı yaz. Karmaşık sekme
-   kendi alt klasörünü alabilir. Mantığı (ayrıştırma, sıralama, hesap) saf
-   fonksiyonlar olarak `ConduCore`'a koy ve orada sına.
-2. `PanelRegistry.registerAll()` içindeki sözlüğe bir satır ekle:
-   `.notes: { NotesPanel(host: $0) }`. Kayıtlı olmayan sekme "Coming in a later
-   version" yazan `ComingPanel` olur. Örnek olarak `NotesPanel.swift` (en
-   yalını), `TodoPanel.swift` ve `CalendarPanel.swift` dosyalarına bak.
-3. `draw(_ p: Painter, _ r: Rect)` içinde `Painter` ile çiz: `text`, `symbol`,
-   `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`, `slider`,
-   `progress`, `empty`, `scroll`, `image`. Koordinatlar nokta cinsindendir,
-   başlangıç sol üsttedir. Yalnızca sana verilen `r` içine çiz.
-4. Tıklanabilir her şey bir isabet bölgesidir: `p.hit(rect, Action("delete",
-   "note-42"))`. `hit` çağrısını o bölgenin içeriğini çizmeden önce yap (vurgu
-   altta kalsın). `button`, `chip`, `toggle` gibi hazır denetimler bunu kendisi
-   yapar. Tıklama `act(_ action:)` içine düşer; sürükleme gerekiyorsa
-   `press(_:)` geçersiz kılınır (`Press.phase`, `Press.fraction`). `"tab"`,
-   `"popup"`, `"scroll"` ve `"island.open"` kimlikleri adanındır, kullanma.
-5. Metin alanı: `p.field("title", in: rect, text: value, placeholder: tr("…"))`.
-   Canlıda görünüm oraya gerçek bir `NSTextField`/`NSTextView` koyar; görselde
-   metin çizilir. Değişiklik `fieldChanged`, Enter `fieldCommitted` ile gelir.
-   Klavyeyi vermek için `host.focus("title")`.
-6. Kayan liste: `p.scroll(in:contentHeight:&scroll) { offset in … }`.
-7. macOS'e açılan her şey bir bağdaştırıcıdır ve `host.services` üzerinden
-   alınır: `host.services.get("audio") { CoreAudioAdapter() }`. Bağdaştırıcı bir
-   protokolün arkasında durur; testler `services.slots["audio"]` içine sahtesini
-   koyar. Sekme `NSWorkspace`, `NSPasteboard` gibi şeyleri doğrudan çağırmaz.
-8. Saklanan veri `Kept<T>("notes.json", gate: host.gate)` ile okunur ve yazılır.
-   Yazarken her tuşta değil, `Debounce` ile kısa bir aradan sonra kaydet;
-   `closed()` ve `stop()` içinde bekleyeni hemen yaz (`flush`). Bağlantı açmak
-   için `host.open(url)` (E2E bunu yakalar). Zaman için `Now.date`,
-   `Now.uptimeMs` ve `WallClock` kullan, `Date()` değil: testler saati ileri
-   sarar. Tarih ve saat metinleri `DateText` ile yazılır
-   (`Sources/ConduKit/UI/Helpers.swift`).
-9. Kapalı adada bir şey gösterecekse (müzik gibi) `isLive` ve `drawClosed`;
-   sayaç gösterecekse `badge`; alan klavyedeyken ada açık kalsın diye `holdsOpen`.
-   Ada kapalıyken de sürmesi gereken iş (hatırlatıcı, ekran süresi) `start()` ve
-   `stop()` içindedir.
-10. `debugState()` E2E'nin bakacağı özeti verir: sayılar ve adlar, asla içerik.
-11. Çizim testi ve E2E senaryosu ekle (aşağıda), README'yi güncelle.
+1. Write a `Panel` subclass under `Sources/ConduKit/Panels/`. A complicated
+   tab may have its own subfolder. Put the logic (parsing, ordering,
+   arithmetic) into `ConduCore` as pure functions and test it there.
+2. Add a line to the dictionary in `PanelRegistry.registerAll()`:
+   `.notes: { NotesPanel(host: $0) }`. A tab that is not registered becomes a
+   `ComingPanel` that says "Coming in a later version". For examples, look at
+   `NotesPanel.swift` (the plainest), `TodoPanel.swift` and
+   `CalendarPanel.swift`.
+3. Draw with `Painter` inside `draw(_ p: Painter, _ r: Rect)`: `text`,
+   `symbol`, `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`,
+   `slider`, `progress`, `empty`, `scroll`, `image`. Coordinates are in
+   points, with the origin at the top left. Draw only inside the `r` you are
+   given.
+4. Everything that can be clicked is a hit region: `p.hit(rect,
+   Action("delete", "note-42"))`. Call `hit` before drawing that region's
+   content (so the highlight stays underneath). Ready-made controls such as
+   `button`, `chip` and `toggle` do this themselves. The click lands in
+   `act(_ action:)`; if dragging is needed, override `press(_:)`
+   (`Press.phase`, `Press.fraction`). The ids `"tab"`, `"popup"`, `"scroll"`
+   and `"island.open"` belong to the island; do not use them.
+5. A text field: `p.field("title", in: rect, text: value, placeholder:
+   tr("…"))`. Live, the view puts a real `NSTextField`/`NSTextView` there; in
+   a picture the text is drawn. A change comes through `fieldChanged`, Enter
+   through `fieldCommitted`. To give it the keyboard, `host.focus("title")`.
+6. A scrolling list: `p.scroll(in:contentHeight:&scroll) { offset in … }`.
+7. Everything that opens onto macOS is an adapter and is taken through
+   `host.services`: `host.services.get("audio") { CoreAudioAdapter() }`. An
+   adapter stands behind a protocol; tests put a fake one into
+   `services.slots["audio"]`. A tab does not call things like `NSWorkspace` or
+   `NSPasteboard` directly.
+8. Stored data is read and written with `Kept<T>("notes.json", gate:
+   host.gate)`. While the user types, save after a short pause with
+   `Debounce`, not on every key; in `closed()` and `stop()` write what is
+   pending at once (`flush`). To open a link use `host.open(url)` (E2E catches
+   this). For time use `Now.date`, `Now.uptimeMs` and `WallClock`, not
+   `Date()`: the tests move the clock forward. Date and time texts are written
+   with `DateText` (`Sources/ConduKit/UI/Helpers.swift`).
+9. If it shows something in the closed island (like music), `isLive` and
+   `drawClosed`; if it shows a count, `badge`; so that the island stays open
+   while a field has the keyboard, `holdsOpen`. Work that must go on while the
+   island is closed (reminders, screen time) lives in `start()` and `stop()`.
+10. `debugState()` gives the summary E2E will look at: counts and names, never
+    content.
+11. Add a drawing test and an E2E scenario (below), and update the README.
 
-Yeni bir sekme türü eklenecekse (`PanelID`'de olmayan): `PanelID`'ye durum, başlık
-ve simgeler; kendi `panels` listesi olan kullanıcılara bir kez eklensin diye
-`Config.laterPanels` ve `PanelID.listVersion`.
+If a new kind of tab is to be added (one that is not in `PanelID`): a case, a
+title and symbols in `PanelID`; and `Config.laterPanels` and
+`PanelID.listVersion`, so that it is added once for users who have their own
+`panels` list.
 
-## Ayar nasıl eklenir
+## How to add a setting
 
-1. `Config.swift`: ilgili yapıya alan ve varsayılan; `Config.parse` içinde
-   okuma (aralığıyla birlikte). Bilinmeyen anahtar ve yanlış değer raporlanır,
-   varsayılan kullanılır.
-2. `SettingsModel.swift`: `pages()` içinde satır (`SettingRow`), `values()`
-   içinde değeri. Satırın kimliği `tablo.anahtar` biçimindedir.
-3. `ShellLogicTests` içindeki `everyRowHasItsOwnIdAndAValue` ve
-   `everyEditIsAcceptedByTheConfig` yeni satırı kendiliğinden kapsar; yeşil
-   kalmalı.
-4. Kullanıcıya görünen etiket `tr` ile gösterildiği için dil dosyalarına satır
-   ekle (aşağıda).
+1. `Config.swift`: a field and a default in the matching struct; reading it
+   (together with its range) in `Config.parse`. An unknown key or a wrong
+   value is reported and the default is used.
+2. `SettingsModel.swift`: a row (`SettingRow`) in `pages()`, its value in
+   `values()`. The row's id has the form `table.key`.
+3. `everyRowHasItsOwnIdAndAValue` and `everyEditIsAcceptedByTheConfig` in
+   `ShellLogicTests` cover the new row by themselves; they must stay green.
+4. The label the user sees is shown with `tr`, so add a line to the language
+   files (below).
 
-Dosyadaki bir anahtarı koddan değiştirmek için `host.setConfig(table:key:value:)`
-ya da `ConfigStore.set`; değer TOML olarak verilir (`ConfigEdit.literal`).
+To change a key in the file from code, use `host.setConfig(table:key:value:)`
+or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`).
 
-## Çeviri (i18n)
+## Translation (i18n)
 
-- Anahtar İngilizce metnin kendisidir: `tr("Quit Condu")`,
-  `trf("{} items", count)`. Her zaman dize sabitiyle çağır; değişken geçirme.
-- Dosyalar `Resources/lang/<kod>.txt`: satır başına `İngilizce metin<TAB>çeviri`.
-  `#` ile başlayan satır yorumdur. Çevirisi olmayan metin İngilizce görünür.
-- Çeviri `{}` yerini cümle içinde taşıyabilir ya da `{0}`, `{1}` ile sırayı
-  değiştirebilir.
-- Yeni İngilizce metin eklediğinde 11 dil dosyasının hepsine satır ekle.
-- macOS'ten, uygulamalardan, dosyalardan gelen metinler ve ürün adı çevrilmez.
-- Dosyalar kaynak projeden alındı; Condu'ya özgü yeni metinlerin çoğunun çevirisi
-  henüz yok. Anahtar tutarlılığı testi (koddaki her `tr` anahtarı dosyalarda var
-  mı) Faz 6'da eklenecek.
+- The key is the English text itself: `tr("Quit Condu")`,
+  `trf("{} items", count)`. Always call it with a string literal; do not pass
+  a variable.
+- The files are `Resources/lang/<code>.txt`: one `English text<TAB>translation`
+  per line. A line that starts with `#` is a comment. Text with no translation
+  shows in English.
+- A translation may move `{}` within the sentence, or change the order with
+  `{0}`, `{1}`.
+- When you add new English text, add a line to all 11 language files.
+- Texts that come from macOS, from apps and from files, and the product name,
+  are not translated.
+- The files were taken from the source project; most of the new texts specific
+  to Condu have no translation yet. The key consistency test (is every `tr`
+  key in the code present in the files) will be added in Phase 6.
 
-## Test beklentileri
+## What tests are expected
 
-Her özellik üç düzeyde sınanır; biri eksikse özellik bitmiş sayılmaz.
+Every feature is tested at three levels; if one is missing, the feature does
+not count as finished.
 
-- **Birim** (`Tests/ConduCoreTests`): mantık saf fonksiyonlarda, testi orada.
-  Test adı davranışı anlatan bir cümledir (`aReminderIsNotPushedAsideByTheVolume`).
-- **Çizim** (`Tests/ConduKitTests`): `Draw.panel(panel, "ad")` sekmeyi pencere
-  açmadan çizer; boş çıktı ve taşma (`Painter.overflow`) testi düşürür. Her sekme
-  olağan genişlikte (`Draw.usual`, 508) ve en darda (`Draw.narrow`, 468), uzun
-  değerlerle ve uydurma içerikle çizilir. `make shots` görselleri yazar; onlara
-  gözle de bak. `FakeHost` adanın yerine geçer (`keep`/`kept` ile veri klasörüne
-  dosya koyar ve okur), `TestClock` saati istenen ana kurar ve ileri sarar,
-  `Draw.click` çizilen bölgeye basar.
-- **Uçtan uca** (`Tests/E2ETests`): `Condu()` gerçek uygulamayı kendi geçici veri
-  klasörüyle başlatır; `app.open("notes")`, `app.click("…")`, `app.type(…)`,
-  `app.panel("notes")`, `app.shot()` ile sürülür. Komutlar tıklamanın ve
-  klavyenin geçtiği aynı koddan geçer.
+- **Unit** (`Tests/ConduCoreTests`): the logic is in pure functions and its
+  test is there. A test's name is a sentence that describes the behaviour
+  (`aReminderIsNotPushedAsideByTheVolume`).
+- **Drawing** (`Tests/ConduKitTests`): `Draw.panel(panel, "name")` draws the
+  tab without opening a window; empty output and overflow
+  (`Painter.overflow`) fail the test. Every tab is drawn at the usual width
+  (`Draw.usual`, 508) and at the narrowest (`Draw.narrow`, 468), with long
+  values and made-up content. `make shots` writes the pictures; look at them
+  with your own eyes too. `FakeHost` stands in for the island (`keep`/`kept`
+  put a file into the data folder and read it), `TestClock` sets the clock to
+  the wanted moment and moves it forward, `Draw.click` presses on the drawn
+  region.
+- **End to end** (`Tests/E2ETests`): `Condu()` starts the real app with its
+  own temporary data folder; it is driven with `app.open("notes")`,
+  `app.click("…")`, `app.type(…)`, `app.panel("notes")` and `app.shot()`. The
+  commands go through the same code a click and the keyboard go through.
 
-Canlı test kuralları: ses seviyesi ve duvar kağıdı kısa süre değiştirilip geri
-konur; Wi-Fi, Bluetooth ve karanlık mod testlerde asla değiştirilmez (sahte
-bağdaştırıcıyla sınanır). İzin gerektiren test yalnızca kullanıcı izni verdiyse
-koşar; yoksa "izin bekliyor" diye raporlanır, geçti sayılmaz. Testlere, görsellere
-ve günlüklere kimsenin gerçek verisi (pano, pencere başlığı, ağ adı, dosya adı)
-girmez. Ayrıntı: [docs/TEST-PLANI.md](docs/TEST-PLANI.md).
+Rules for live tests: the volume and the wallpaper are changed for a short
+time and put back; Wi-Fi, Bluetooth and dark mode are never changed in tests
+(they are tested with a fake adapter). A test that needs a permission runs
+only if the user has given that permission; otherwise it is reported as
+"waiting for permission", not counted as passed. No one's real data (the
+clipboard, window titles, network names, file names) goes into tests, pictures
+or logs. Details: [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
 
-## Faz kapısı
+## The phase gate
 
-Bir faz ancak şunların hepsi sağlanınca kapanır:
+A phase closes only when all of these hold:
 
-- [ ] `make test` yeşil (birim + çizim)
-- [ ] `make e2e` yeşil; atlanan ve "izin bekliyor" olanlar tek tek yazıldı
-- [ ] `make gates` temiz: boyut ≤ 10 MB, `minos 11.0`, yalnızca arm64, yasaklı API yok
-- [ ] `make shots` görsellerine bakıldı (olağan ve dar genişlik)
-- [ ] README.md o ana kadar gerçekten çalışanı anlatıyor; sonraki fazlar "Coming next" altında
-- [ ] `CHANGELOG.md`, `docs/ROADMAP.md` ve değişen dokümanlar güncel
-- [ ] Yerel commit atıldı; push yok
+- [ ] `make test` is green (unit + drawing)
+- [ ] `make e2e` is green; the skipped ones and those "waiting for permission"
+      are written down one by one
+- [ ] `make gates` is clean: size ≤ 10 MB, `minos 11.0`, arm64 only, no
+      forbidden API
+- [ ] The `make shots` pictures were looked at (usual and narrow width)
+- [ ] README.md describes what really works up to that point; later phases are
+      under "Coming next"
+- [ ] `CHANGELOG.md`, `docs/ROADMAP.md` and the documents that changed are up
+      to date
+- [ ] A local commit was made; no push
 
-## Commit kuralları
+## Commit rules
 
-- Yalnızca yerel commit. Hiçbir zaman push etme.
-- İleti İngilizce ve emir kipinde: `Add the notes tab`, `Fix the island's place
-  on a hidden menu bar`. İlk satır kısa; gerekirse boş satırdan sonra neden.
-- Faz kapanışı tek commit olabilir: `Phase 2: local tabs`.
-- Commit'e `build/`, `.build/`, kişisel veri ya da anahtar girmez.
+- Local commits only. Never push.
+- The message is in English and in the imperative: `Add the notes tab`, `Fix
+  the island's place on a hidden menu bar`. The first line is short; if
+  needed, the reason follows after a blank line.
+- Closing a phase can be a single commit: `Phase 2: local tabs`.
+- `build/`, `.build/`, personal data and keys do not go into a commit.
 
-## Doküman dili
+## Document language
 
-- `README.md` İngilizce. Diğer bütün dokümanlar Türkçe; dosya adları olduğu gibi
-  kalır.
-- Kod adları, komutlar, ayar anahtarları ve kod içi yorumlar İngilizce.
-- Kullanıcıya görünen metnin kaynağı İngilizce'dir ve `tr` ile çevrilir.
-- Dokümanlara kişi adı, e-posta, kullanıcı adı ya da ev klasörü yolu yazılmaz.
-  Test makinesi yalnızca "MacBook Air M2 (Mac14,2), macOS 26.3.1" diye anılır.
-- Yalnızca kodda bugün var olan şey "çalışıyor" diye yazılır; gerisi "planlanan".
+- **In English:** `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`,
+  `CHANGELOG.md`, `CLAUDE.md`, `AGENTS.md` and `docs/ROADMAP.md`: the pages
+  someone who comes from outside reads first.
+- **In Turkish:** the internal design notes: `docs/ANALIZ.md`,
+  `docs/TEKNIK-TASARIM.md`, `docs/TEST-PLANI.md`, `docs/STIL-REHBERI.md`,
+  `docs/footprint.md` and everything under `docs/adr/`. Their file names stay
+  as they are. An English page that links to one of them says "(in Turkish)".
+- A new document follows the same split: English if it is at the top of the
+  repository or meant for people outside, Turkish if it is an internal design
+  note under `docs/`. No document is kept in two languages.
+- Code names, commands, setting keys and comments in the code are in English.
+- The source of the text the user sees is English, and it is translated with
+  `tr`.
+- No person's name, e-mail address, user name or home folder path is written
+  into the documents. The test machine is only ever called "MacBook Air M2
+  (Mac14,2), macOS 26.3.1".
+- Only what exists in the code today is described as "working"; the rest is
+  "planned".
 
-## Dikkat edilecekler
+## Things to watch out for
 
-- `Painter.text` metni dikdörtgeninde dikey ortalar. Metne yalnızca gereken
-  satır yüksekliğini ver, ya da `top: true` kullan.
-- Asılı adanın içeriği `expanded_w` değerinden dardır: omuzlar iki yandan 12'şer
-  nokta alır, sekme gövdesi ayrıca 14'er nokta içeridedir.
-- Çentikli ekranda açık adanın üstündeki `topInset` kadar yer çentiğin altındadır;
-  oraya hiçbir şey çizilmez. `layout.content` bunu zaten dışarıda bırakır.
-- Ada açıkken, gizliyken ya da duraklatılmışken gelen pop-up atılır. Mutlaka
-  görülmesi gereken `canWait: true` der, sonra gösterilir.
-- Metin alanları çizim sırasında değil, çizimden sonra yerleştirilir
-  (`IslandCanvas.setFields`). Çizim içinde görünüm ekleme ya da kaldırma.
-- `ConfigStore` dosyayı değil klasörü izler: düzenleyiciler yeni dosya yazıp
-  eskisinin üstüne taşır. Değişiklik 0,2 sn bekletilerek okunur.
-- `ConfigStore.set`, dosyadaki sorun sayısını artıracak bir değeri yazmaz.
-- Geçici imzalı uygulama her yeniden derlemede macOS izinlerini yitirebilir;
-  izinli testlerden önce izni yeniden vermek gerekebilir.
-- E2E çalışırken ada ekranın tepesinde açılıp kapanır; kullanıcının kendi
-  Condu'suna ve verisine dokunulmaz (`--data-dir` ile ayrı klasör).
-- Kaynak proje yalnızca okunur başvurudur; derlenmez, çalıştırılmaz. Başka çentik
-  uygulamalarından kod ya da düzen alınmaz.
+- `Painter.text` centres the text vertically in its rectangle. Give the text
+  only the line height it needs, or use `top: true`.
+- The content of the hanging island is narrower than `expanded_w`: the
+  shoulders take 12 points on each side, and the tab's body is inset by
+  another 14 points on each side.
+- On a screen with a notch, the `topInset` at the top of the open island is
+  under the notch; nothing is drawn there. `layout.content` already leaves it
+  out.
+- A pop-up that arrives while the island is open, hidden or paused is dropped.
+  One that must be seen says `canWait: true` and is shown later.
+- Text fields are placed after drawing, not during it
+  (`IslandCanvas.setFields`). Do not add or remove views while drawing.
+- `ConfigStore` watches the folder, not the file: editors write a new file and
+  move it over the old one. A change is read after a 0.2 s wait.
+- `ConfigStore.set` does not write a value that would raise the number of
+  problems in the file.
+- An ad hoc signed app may lose its macOS permissions at every rebuild; the
+  permission may have to be given again before tests that need it.
+- While E2E runs, the island opens and closes at the top of the screen; the
+  user's own Condu and its data are not touched (a separate folder through
+  `--data-dir`).
+- The source project is a read-only reference; it is not built and not run. No
+  code or layout is taken from other notch apps.
 
-## Durum
+## Status
 
-Sürüm 0.1.0, yayımlanmadı. Faz 0 (Temel) ve Faz 1 (Ada kabuğu) bitti; Faz 2
-(Yerel sekmeler) sürüyor. 15 sekmenin hepsi sekme satırında var. Notlar, Todo ve
-Takvim (hatırlatıcılarla) yazıldı ve commit edildi (`9c43d83`). AI, Arama, Raf,
-Pano ve Widget'lar çalışma kopyasında yazılıyor, henüz commit edilmedi; bu
-belgedeki tablolar onları içermez. Sonraki fazların 7 sekmesi `ComingPanel`.
-Fazlar ve kapıları: [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.1.0, not released. Phase 0 (Foundation) and Phase 1 (Island shell)
+are finished; Phase 2 (Local tabs) is in progress. All 15 tabs are in the tab
+row. Notes, Todo and Calendar (with reminders) are written and committed
+(`9c43d83`). AI, Search, File shelf, Clipboard and Widgets are being written
+in the working copy and are not committed yet; the tables in this document do
+not include them. The 7 tabs of the later phases are `ComingPanel`. The phases
+and their gates: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Kanıtlanmayanlar: uygulama yalnızca MacBook Air M2 (Mac14,2), macOS 26.3.1
-üzerinde çalıştırıldı. macOS 11–15, çentiksiz Mac'ler ve harici ekranlar yalnızca
-derleme zamanı denetimi, `check-compat.sh` ve sabit verili yerleşim testleriyle
-kapsanıyor.
+What is not proven: the app has only been run on a MacBook Air M2 (Mac14,2),
+macOS 26.3.1. macOS 11–15, Macs without a notch and external screens are
+covered only by compile-time checks, `check-compat.sh` and placement tests
+with fixed data.

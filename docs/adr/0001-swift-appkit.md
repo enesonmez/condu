@@ -4,7 +4,7 @@ Durum: kabul edildi (Faz 0)
 
 ## Bağlam
 
-Kaynak proje (PixelPerch) Rust ile ve doğrudan Win32 üzerine yazılmış; küçük
+Kaynak proje Rust ile ve doğrudan Win32 üzerine yazılmış; küçük
 (indirilen dosya yaklaşık 3 MB) ve hafif olması temel özelliği. macOS
 uyarlamasının da aynı çizgide kalması gerekiyor:
 

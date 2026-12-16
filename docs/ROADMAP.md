@@ -1,141 +1,153 @@
-# Yol haritası
+# Roadmap
 
-Condu yedi fazda yazılıyor. Bir faz, aşağıdaki kapıdan geçmeden bitmiş sayılmaz
-ve bir sonraki faza geçilmez. Bu sayfa her faz sonunda güncellenir; durum
-bilgisi commit `9c43d83` itibarıyladır.
+Condu is being written in seven phases. A phase does not count as finished,
+and the next one does not start, until it has passed the gate below. This page
+is updated at the end of every phase; the status is as of commit `9c43d83`.
 
-## Faz kapısı
+## The phase gate
 
-Her faz şu koşulların hepsini sağlayınca kapanır:
+A phase closes when all of these hold:
 
-1. `make test` yeşil (birim ve çizim testleri).
-2. `make e2e` yeşil (gerçek uygulama, geçici veri klasörüyle). İzin gerektirdiği
-   için koşamayan test "izin bekliyor" diye yazılır, geçti sayılmaz.
-3. `make gates` temiz: paket ≤ 10 MB (10 240 KB), `minos 11.0` ve yalnızca arm64,
-   private framework bağlantısı yok, yasaklı API taraması boş.
-4. `README.md` o faz itibarıyla çalışanı anlatıyor; diğer belgeler güncel.
-5. Yerel commit atıldı. Hiçbir yere push edilmez.
+1. `make test` is green (unit and drawing tests).
+2. `make e2e` is green (the real app, with a temporary data folder). A test
+   that cannot run because it needs a permission is written down as "waiting
+   for permission", not counted as passed.
+3. `make gates` is clean: the bundle is ≤ 10 MB (10 240 KB), `minos 11.0` and
+   arm64 only, no link to a private framework, and the forbidden API scan is
+   empty.
+4. `README.md` describes what works as of that phase; the other documents are
+   up to date.
+5. A local commit was made. Nothing is pushed anywhere.
 
-## Durum özeti
+## Status in brief
 
-| Faz | Ad | Durum |
+| Phase | Name | Status |
 |---|---|---|
-| 0 | Temel | bitti |
-| 1 | Ada kabuğu | bitti |
-| 2 | Yerel sekmeler | sürüyor (8 sekmeden 3'ü commit edildi) |
-| 3 | Ağ | başlamadı |
-| 4 | Sistem sekmeleri | başlamadı |
-| 5 | Araçlar | başlamadı |
-| 6 | Tamamlama | başlamadı |
+| 0 | Foundation | finished |
+| 1 | Island shell | finished |
+| 2 | Local tabs | in progress (3 of 8 tabs committed) |
+| 3 | Network | not started |
+| 4 | System tabs | not started |
+| 5 | Tools | not started |
+| 6 | Completion | not started |
 
-## Faz 0: Temel (bitti)
+## Phase 0: Foundation (finished)
 
-Proje iskeleti (`Package.swift`, `Makefile`, betikler), `ConduCore` temelleri:
-`config.toml` okuma ve tek anahtar düzenleme, `Kept` (atomik JSON), `FileGate`
-(tek yazma kapısı), çeviri (`I18n`, 11 dil dosyası), temalar, üç kapı betiği
-(`check-size.sh`, `check-compat.sh`, `check-forbidden.sh`).
+The project skeleton (`Package.swift`, `Makefile`, scripts) and the basics of
+`ConduCore`: reading `config.toml` and single-key editing, `Kept` (atomic
+JSON), `FileGate` (the only write gate), translation (`I18n`, 11 language
+files), themes, and the three gate scripts (`check-size.sh`,
+`check-compat.sh`, `check-forbidden.sh`).
 
-Eksik kalan: plan belge setinin ilk sürümünü bu faza koyuyordu; belgeler Faz 2
-sırasında yazıldı.
+What was left out: the plan put the first version of the document set in this
+phase; the documents were written during Phase 2.
 
-## Faz 1: Ada kabuğu (bitti)
+## Phase 1: Island shell (finished)
 
-Yerleşim (çentikli, çentiksiz ve harici ekran; ölçüler çalışma anında ekrandan
-okunur), ada penceresi, yay animasyonu, görünürlük kuralları (tam ekran, kilit,
-duraklatma), `Painter` ve isabet bölgeleri, 15 sekmeli sekme satırı, metin
-alanları, 11 tema, pop-up kuyruğu, menü çubuğu simgesi, Ayarlar penceresi
-iskeleti, `--e2e` denetim soketi ve E2E altyapısı (15 senaryo).
+Placement (screens with a notch, without one, and external ones; the
+measurements are read from the screen at run time), the island window, the
+spring animation, the visibility rules (full screen, lock, pause), `Painter`
+and hit regions, the tab row with 15 tabs, text fields, 11 themes, the pop-up
+queue, the menu bar icon, the skeleton of the Settings window, the `--e2e`
+control socket and the E2E groundwork (15 scenarios).
 
-Bu fazdan sonraya kalanlar: duvar kağıdından renk alan tema (kod var, bağlanmadı;
-Faz 3), Condu'ya özgü metinlerin çevirileri (Faz 6), otomatik başlatmanın
-sınanması (Faz 6).
+Left for later from this phase: the theme that takes its colours from the
+wallpaper (the code exists but is not wired up; Phase 3), translations of the
+texts that are specific to Condu (Phase 6), testing start at login (Phase 6).
 
-## Faz 2: Yerel sekmeler (sürüyor)
+## Phase 2: Local tabs (in progress)
 
-Yalnızca bu Mac'e ihtiyaç duyan, ağa çıkmayan sekmeler.
+The tabs that need only this Mac and do not go online.
 
-| Sekme | Durum |
+| Tab | Status |
 |---|---|
-| Notlar | commit edildi; birim, çizim ve E2E testleri var |
-| Todo | commit edildi; birim, çizim ve E2E testleri var |
-| Takvim + hatırlatıcılar | commit edildi; birim, çizim ve E2E testleri var |
-| AI | yazılıyor (commit edilmedi) |
-| Arama (⌥Space) | yazılıyor (commit edilmedi) |
-| Dosya rafı | yazılıyor (commit edilmedi) |
-| Pano | yazılıyor (commit edilmedi) |
-| Widget'lar (sürücüler, sayaç) | yazılıyor (commit edilmedi) |
+| Notes | committed; has unit, drawing and E2E tests |
+| Todo | committed; has unit, drawing and E2E tests |
+| Calendar + reminders | committed; has unit, drawing and E2E tests |
+| AI | being written (not committed) |
+| Search (⌥Space) | being written (not committed) |
+| File shelf | being written (not committed) |
+| Clipboard | being written (not committed) |
+| Widgets (drives, timer) | being written (not committed) |
 
-"Yazılıyor" satırları çalışma kopyasındaki dosyalara bakılarak yazıldı; bu
-sekmelerin testlerinin geçtiği doğrulanmadı ve belgelerde "çalışıyor" diye
-anlatılmıyorlar.
+The "being written" rows were written by looking at the files in the working
+copy; it was not verified that these tabs' tests pass, and the documents do
+not describe them as working.
 
-Kapı için ek koşullar: not, görev ve hatırlatıcı yeniden başlatmada kalır;
-hatırlatıcı pop-up'ı saat ileri sarılarak sınanır; pano testi önceki panoyu geri
-koyar; raf yalnızca dosyaların yerini tutar, dosyaya dokunmaz.
+Extra conditions for the gate: notes, tasks and reminders survive a restart;
+the reminder pop-up is tested by moving the clock forward; the clipboard test
+puts the previous clipboard back; the shelf only keeps where files are and
+does not touch the files.
 
-## Faz 3: Ağ
+## Phase 3: Network
 
-- Bağlantıyla takip edilen takvimler (ICS, yinelenen etkinlikler dahil); Takvim
-  sekmesindeki yer hazır.
-- Duvar kağıtları sekmesi ve duvar kağıdından renk alan tema.
-- Hava durumu.
-- Şarkı sözleri (Müzik sekmesiyle birlikte Faz 4'te görünür).
+- Calendars followed by link (ICS, repeating events included); their place in
+  the Calendar tab is ready.
+- The Wallpapers tab and the theme that takes its colours from the wallpaper.
+- Weather.
+- Lyrics (they appear in Phase 4, together with the Music tab).
 
-Kurallar: çerezsiz ve önbelleksiz `URLSession`; her bağlantı
-[PRIVACY.md](../PRIVACY.md) içindeki tabloya yazılır; testler yalnızca yerel
-sahte sunucuya bağlanır.
+Rules: a `URLSession` with no cookies and no cache; every connection is
+written into the table in [PRIVACY.md](../PRIVACY.md); the tests connect only
+to a local fake server.
 
-## Faz 4: Sistem sekmeleri
+## Phase 4: System tabs
 
-- Müzik (çalan parça, denetimler).
-- Hızlı Kontroller: ses, parlaklık adımları, Wi-Fi, Bluetooth cihazları, karanlık
-  mod. Public API'si olmayan ayarlar (Bluetooth gücü, Night Shift, Odak,
-  parlaklık düzeyi) için ilgili Sistem Ayarları sayfası açılır.
-- Ses ve parlaklık pop-up'ları, ses tuşlarını yakalama (Erişilebilirlik izniyle).
-- Görev yöneticisi: yalnızca kullanıcının kendi uygulamaları, onaylı ve önce
-  kibarca kapatmayı deneyen "End app".
-- Ekran süresi.
-- Bildirimler (salt okunur, Tam Disk Erişimi izniyle).
+- Music (the playing track, controls).
+- Quick Controls: volume, brightness steps, Wi-Fi, Bluetooth devices, dark
+  mode. For settings with no public API (Bluetooth power, Night Shift, Focus,
+  the brightness level) the matching System Settings page is opened.
+- The volume and brightness pop-ups, catching the volume keys (with the
+  Accessibility permission).
+- Task manager: the user's own apps only, with an "End app" that asks first
+  and tries to close politely first.
+- Screen time.
+- Notifications (read-only, with the Full Disk Access permission).
 
-Kurallar: Wi-Fi, Bluetooth ve karanlık mod testlerde gerçekten değiştirilmez,
-sahte bağdaştırıcıyla sınanır. Ses ve duvar kağıdı testleri gerçek ayarı kısa
-süre değiştirip geri koyar. İzin gerektiren testler izin verilmediyse "izin
-bekliyor" diye raporlanır.
+Rules: Wi-Fi, Bluetooth and dark mode are never really changed in tests; they
+are tested with a fake adapter. The volume and wallpaper tests change the real
+setting for a short time and put it back. Tests that need a permission are
+reported as "waiting for permission" if it was not given.
 
-## Faz 5: Araçlar
+## Phase 5: Tools
 
-- Ekran görüntüsü (Ekran Kaydı izniyle).
-- Dönüştürücüler (görsel, belge). Asıl dosya değişmez ve hiçbir dosyanın üzerine
-  yazılmaz; `FileGate` yalnızca kullanıcının seçtiği klasöre izin verir.
+- Screenshots (with the Screen Recording permission).
+- Converters (pictures, documents). The original file does not change and no
+  file is ever overwritten; `FileGate` allows only the folder the user picked.
 
-## Faz 6: Tamamlama
+## Phase 6: Completion
 
-- Bütün ayar sayfaları ve Condu'ya özgü metinlerin 11 dile çevirisi; koddaki her
-  anahtarın dil dosyalarında olduğunu sınayan test.
-- Otomatik başlatmanın sınanması (varsayılan kapalı).
-- Güncelleme denetimi (varsayılan kapalı; adres ayarlanana kadar akış kapalı).
-- Paketleme (`scripts/package.sh`: `.zip`, `.dmg`).
-- Ayak izi ölçümü (`scripts/measure.sh` → [footprint.md](footprint.md)).
-- Yazma çiti: uygulama `sandbox-exec` altında, veri klasörü dışına yazamayacak
-  biçimde uçtan uca koşturulur. Araç yoksa test "atlandı" sayılır, "geçti" değil.
-- 60 saniyelik dayanıklılık senaryosu, belge görselleri, son belge turu.
+- All the settings pages, and the translation of the texts specific to Condu
+  into the 11 languages; a test that every key in the code is in the language
+  files.
+- Testing start at login (off by default).
+- The update check (off by default; the flow stays off until an address is
+  set).
+- Packaging (`scripts/package.sh`: `.zip`, `.dmg`).
+- Measuring the footprint (`scripts/measure.sh` → [footprint.md](footprint.md)).
+- The write fence: the app is run end to end under `sandbox-exec`, so that it
+  cannot write outside the data folder. If the tool is missing, the test
+  counts as "skipped", not "passed".
+- A 60-second endurance scenario, the pictures for the documents, a last pass
+  over the documents.
 
-## Kapsam dışı
+## Out of scope
 
-Aşağıdakiler yapılmayacak; nedenleri [ANALIZ.md](ANALIZ.md) ve
-[adr/](adr/) içinde:
+The following will not be done; the reasons are in [ANALIZ.md](ANALIZ.md) and
+[adr/](adr/) (both in Turkish):
 
-- Dock'u değiştirmek ya da gizlemek ([ADR 0003](adr/0003-dock-yok.md)).
-- Private framework, yönetici yetkisi, ayrıcalıklı yardımcı, `defaults write`
-  ([ADR 0002](adr/0002-yalnizca-public-api.md)).
-- Intel Mac desteği (yalnızca arm64).
+- Changing or hiding the Dock ([ADR 0003](adr/0003-dock-yok.md)).
+- Private frameworks, administrator rights, a privileged helper,
+  `defaults write` ([ADR 0002](adr/0002-yalnizca-public-api.md)).
+- Support for Intel Macs (arm64 only).
 
-## 1.0'dan sonrası için fikirler
+## Ideas for after 1.0
 
-Hiçbiri planlanmış değil; yalnızca not.
+None of these is planned; they are only notes.
 
-- Hatırlatıcı cümlelerini İngilizce dışındaki dillerde de okumak.
-- macOS 11–15 üzerinde sanal makineyle gerçek çalıştırma ve sonuçların
-  [TEST-PLANI.md](TEST-PLANI.md) içindeki denetim listesine işlenmesi.
-- Çentiksiz Mac ve harici ekranda gerçek ölçüm.
-- Developer ID imzası ve noterleştirme (bugün geçici imza kullanılıyor).
+- Reading reminder sentences in languages other than English.
+- Really running on macOS 11–15 in a virtual machine and recording the results
+  in the checklist in [TEST-PLANI.md](TEST-PLANI.md) (in Turkish).
+- Real measurements on a Mac without a notch and on an external screen.
+- A Developer ID signature and notarisation (today an ad hoc signature is
+  used).
