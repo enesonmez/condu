@@ -103,10 +103,28 @@ public struct VolumeInfo: Equatable {
 public protocol VolumeSource: AnyObject {
     func volumes() -> [VolumeInfo]
     func eject(_ path: String, _ done: @escaping (Bool) -> Void)
+    /// Calls `changed` on the main thread when a drive comes or goes, until `unwatch`.
+    func watch(_ changed: @escaping () -> Void)
+    func unwatch()
 }
 
 public final class MacVolumes: VolumeSource {
+    private var observers: [NSObjectProtocol] = []
+
     public init() {}
+
+    public func watch(_ changed: @escaping () -> Void) {
+        unwatch()
+        let ws = NSWorkspace.shared.notificationCenter
+        observers = [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification].map {
+            ws.addObserver(forName: $0, object: nil, queue: .main) { _ in changed() }
+        }
+    }
+
+    public func unwatch() {
+        observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        observers = []
+    }
 
     public func volumes() -> [VolumeInfo] {
         let keys: [URLResourceKey] = [.volumeNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey,

@@ -5,15 +5,19 @@
 import AppKit
 import ConduCore
 
-public protocol SearchSources: AnyObject {
+/// What a tab may ask about a file: is it there, and how the Finder shows it.
+public protocol FileLook: AnyObject {
+    func exists(_ path: String) -> Bool
+    func isFolder(_ path: String) -> Bool
+    func icon(_ path: String) -> NSImage?
+}
+
+public protocol SearchSources: FileLook {
     /// The apps, read in the background; `done` is called on the main thread.
     func apps(_ done: @escaping ([SearchResult]) -> Void)
     /// Files whose name has `query` in it, newest first; an earlier question that is still open is dropped.
     func files(_ query: String, _ done: @escaping ([String]) -> Void)
     func cancelFiles()
-    func exists(_ path: String) -> Bool
-    func isFolder(_ path: String) -> Bool
-    func icon(_ path: String) -> NSImage?
 }
 
 public final class MacSearchSources: NSObject, SearchSources {
@@ -207,5 +211,6 @@ public final class MacPasteboard: Clipboard {
 
 public extension Services {
     var searchSources: SearchSources { self.get("search") { MacSearchSources() as SearchSources } }
+    var files: FileLook { searchSources }
     var pasteboard: Clipboard { self.get("pasteboard") { MacPasteboard() as Clipboard } }
 }

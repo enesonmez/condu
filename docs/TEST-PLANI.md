@@ -1,14 +1,25 @@
 # Test planı
 
 Bu belge Condu'nun nasıl sınandığını, bugün hangi testlerin olduğunu, hangilerinin
-planlandığını ve neyin **sınanamadığını** anlatır. Sayılar commit `9c43d83`
-itibarıyladır.
+planlandığını ve neyin **sınanamadığını** anlatır. Sayılar Faz 2'yi kapatan
+commit itibarıyladır.
+
+Faz 2 kapısındaki son koşu (MacBook Air M2 (Mac14,2), macOS 26.3.1):
+
+| Komut | Sonuç |
+|---|---|
+| `make test` | 34 takımda 194 test geçti (birim + çizim) |
+| `make shots` | 11 takımda 52 test (çizim testleri, görseller yazılarak) |
+| `make e2e` | 3 takımda 30 test geçti (15 kabuk, 6 Notlar/Todo/Takvim, 9 yeni sekmeler) |
+| `make gates` | boyut 2049 KB dosyalarda, 2128 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 38 public kitaplık; yasaklı API taraması: bir şey bulunmadı |
+
+Atlanan test yok, "izin bekliyor" durumunda test yok.
 
 ## 1. Düzeyler
 
 | Düzey | Hedef | Komut | Ne sınar |
 |---|---|---|---|
-| Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık: yerleşim, ayarlar, `FileGate`, takvim, cümle okuma, not ve görev kuralları |
+| Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık: yerleşim, ayarlar, `FileGate`, takvim, cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç |
 | Çizim | `Tests/ConduKitTests` | `make test`, `make shots` | Sekmeler ve ada, pencere açmadan görsele çizilir; boş çıktı ve taşma hatadır; davranış sahte ev sahibiyle sınanır |
 | Uçtan uca | `Tests/E2ETests` | `make e2e` | Paketlenmiş gerçek `Condu.app`, geçici veri klasörüyle başlatılır ve denetim soketiyle sürülür |
 | Kapılar | `scripts/check-*.sh` | `make gates` | Boyut, uyumluluk, yasaklı API |
@@ -19,7 +30,9 @@ Tools kurulu bir Mac'te çalışırlar; `scripts/test.sh` gerekli çerçeve yoll
 kendisi ekler. Testler tek tek koşar (`--no-parallel`): çizim testleri AppKit
 kullanır, uçtan uca testlerde de uygulamalar ekranda aynı yere konar.
 
-`make all` sırasıyla `app`, `test`, `e2e`, `gates` çalıştırır.
+`make all` sırasıyla `app`, `test`, `e2e`, `gates` çalıştırır. `make pictures`
+önce `make shots` koşar, sonra `scripts/pictures.sh` ile README'nin gösterdiği
+görselleri `docs/pictures/` altına kopyalar.
 
 ## 2. Birim testleri
 
@@ -32,9 +45,9 @@ Bugün olanlar (`@Test` işlevi sayısıyla):
 | `FileGateTests.swift` | 17 | İzin verilen ve reddedilen yollar, `Kept` ve `.bad` dosyası, çeviri dosyaları, veri klasörünün yeri |
 | `ShellLogicTests.swift` | 19 | Pop-up kuyruğu, başlatma seçenekleri, Ayarlar modeli |
 | `CalendarTests.swift` | 28 | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, not ve görev kuralları |
+| `SearchClipTests.swift` | 28 | Hesap (7), arama sıralaması ve son açılanlar (10), raf (2), pano deposu (6), sayaç (3) |
 
-Commit edilmemiş, yazılmakta olan: `SearchClipTests.swift` (27; hesap, arama
-sıralaması, raf, pano deposu, sayaç).
+Toplam 142.
 
 Kurallar:
 
@@ -42,7 +55,7 @@ Kurallar:
   `ScreenInfo` verilir.
 - Saat testte kurulur (`Now.offset`); test gerçek saate bağlı olmaz.
 - Kaynak projeden taşınan mantığın testleri de taşınır (hatırlatıcı cümleleri
-  taşındı; ICS, RRULE ve hesap kendi fazlarında).
+  ve hesap taşındı; ICS ve RRULE Faz 3'te).
 
 ## 3. Çizim testleri
 
@@ -53,17 +66,51 @@ taşmıyor (`Painter.overflow`). Her sekme şu durumlarda çizilir:
 - olağan genişlik (508) ve en dar genişlik (468),
 - boş durum, birkaç öğe, çok öğe (kaydırma),
 - uzun değerler (kesilmesi gereken başlıklar),
-- uygun olan yerde açık tema (bugün yalnızca Notlar'da).
+- uygun olan yerde açık tema (bugün yalnızca Notlar'da),
+- sekmenin her durumu (örneğin Pano: kapalı, boş, dolu; sayaç: duruyor,
+  çalışıyor, duraklatılmış, bitmiş; kapalı adada çentikli ve çentiksiz).
 
 Davranış da bu düzeyde sınanır: `FakeHost` adanın yerine geçer (geçici veri
 klasörü, gösterilen pop-up'ların listesi), `Draw.click` çizilen bölgeye basar,
-`TestClock` saati istenen ana kurar ve ileri sarar.
+`TestClock` saati istenen ana kurar ve ileri sarar. macOS'e açılan her şeyin
+yerine sahtesi konur (`services.slots`): `FakeSources` (uydurma uygulamalar ve
+dosya yolları), `FakeBoard` (testin kendi panosu), `FakeVolumes` (uydurma
+sürücüler; çıkarma başarısız da olabilir). Mühürleme geçici klasördeki anahtar
+dosyasıyla çalışır; Anahtar Zinciri'ne dokunulmaz.
 
-Bugün olanlar: `ShellShots.swift` (4; sekme satırı, yer tutucu, 11 tema,
-pop-up'lar) ve `LocalTabsTests.swift` (20; Notlar 6, Todo 6, Takvim 8).
+Bugün olanlar (toplam 51):
+
+| Dosya | Sayı | Takımlar |
+|---|---|---|
+| `ShellShots.swift` | 4 | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
+| `LocalTabsTests.swift` | 20 | Notlar 6, Todo 6, Takvim 8 |
+| `MoreTabsTests.swift` | 28 | Arama 7, AI 4, SVG görselleri 3, Raf 4, Pano 6, Widget'lar 3, Türkçe 1 |
+
+`MoreTabsTests` içinde davranış olarak sınananlar:
+
+- **Arama:** oklar gezdirir, Return açar; ⌘Return dosyayı Finder'da gösterir;
+  ayar sayfaları, web satırı ve hesap yanıtı; dosya araması kapalıyken ya da
+  hesap yazılmışken dosya sorulmaz; artık olmayan şey son açılanlardan düşer;
+  kısayol metinleri okunur ve gösterilir ("alt+space" → "⌥Space").
+- **Türkçe:** sekiz sekmenin hepsi Türkçe metinle olağan ve dar genişlikte
+  çizilir (taşma testi düşürür); bir ayar sayfası Türkçe adıyla bulunur
+  ("ekran" → Ekranlar). Bu test, Pano sekmesindeki çiplerin dar genişlikte
+  kesildiğini buldu.
+- **AI:** yalnızca istenenler ve kullanıcının kendi ekledikleri; en çok 21 ve
+  hiç yokken boş durum; koddaki her yardımcının logosu var.
+- **SVG:** yollar SVG'nin yazdığı gibi okunur; bir görsel kendi renkleriyle
+  çizilir; uygulamayla gelen her marka görseli okunur.
+- **Raf:** aynı dosya iki kez girmez, çıkarılabilir; dışarı sürükleme kopyalar
+  ya da taşır; yok olan dosya raftan düşer.
+- **Pano:** başlangıçta panoda olan alınmaz, aynı şey iki kez alınmaz; parola
+  yöneticisinin kopyası saklanmaz; istenirse mühürlenerek saklanır (dosyada düz
+  metin yok); geri kopyalama, iğneleme, silme; üst sınır ve resimlerin
+  kapatılması.
+- **Widget'lar:** sürücüler ve sayacın her durumu; çalışan sayaç yeniden
+  başlatmadan sonra sürer; sürücü açılır ve çıkarılır.
 
 `make shots` aynı testleri `CONDU_SHOTS` ile koşturur ve görselleri
-`build/shots/` altına yazar. Görsellere gözle de bakılır: hizalama, okunurluk
+`build/shots/` altına yazar; README'dekiler buradan seçilir (`make pictures`). Görsellere gözle de bakılır: hizalama, okunurluk
 ve tema renkleri testin göremeyeceği şeylerdir. Görseller uydurma içerikle
 çizilir; gerçek kullanıcı verisi kullanılmaz.
 
@@ -84,7 +131,18 @@ Condu.app/Contents/MacOS/Condu --data-dir <geçici klasör> --e2e <unix soketi>
   `type("cal.new", "tea in 10 minutes", commit: true)`, `send("close")`,
   `send("clock", ["advance": 600.0])`, `state()`, `panel("calendar")`, `shot()`,
   `restart()`.
-- Bağlantı açma istekleri yakalanır; test tarayıcı açmaz.
+- Bağlantı açma istekleri yakalanır; test tarayıcı açmaz. Finder'da gösterme
+  ve ses çalma da yalnızca kaydedilir (`opened()`).
+- Uygulama testin kendi adlandırılmış panosunu izler (`CONDU_PASTEBOARD`);
+  kullanıcının panosu okunmaz ve değişmez.
+- `--e2e` ile başlayan uygulama genel kısayolu kaydetmez; kısayolun yaptığı iş
+  `send("service", ["hotkey": "search"])` ile çağrılır.
+- Mühür anahtarı test klasöründeki `seal.key` dosyasıdır; kullanıcının Anahtar
+  Zinciri'ne dokunulmaz.
+- Yeni sekmelerin senaryoları dosya aramasını kapatır (`[search] files =
+  false`): kullanıcının hiçbir dosya adı okunmaz. Arama senaryosu bu Mac'teki
+  uygulamaların adlarını okur (Hesap Makinesi'ni bulmak için); başka bir şey
+  okumaz.
 
 ### Bugünkü senaryolar
 
@@ -118,11 +176,25 @@ Yerel sekmeler (`LocalTabsE2E.swift`, 6):
 5. Ada açıkken zamanı gelen hatırlatıcı, ada kapanana kadar bekler.
 6. Takvim aylar ve günler arasında gezer.
 
+Yeni sekmeler (`MoreTabsE2E.swift`, 9):
+
+1. Arama bir uygulamayı bulur (dosyasının adıyla da), açar ve hatırlar;
+   yeniden başlatmadan sonra yazmadan önerir.
+2. Arama bir hesabı yanıtlar ve bir Sistem Ayarları sayfasını bulur.
+3. Arama kısayolu Arama'yı klavye alanındayken açar; aynı kısayol kapatır.
+4. Bir yardımcı açılır (yalnızca adres kaydedilir); liste ayarları izler
+   (`[ai] show`, `[[ai.apps]]`).
+5. Kapalı adanın üzerine bırakılan dosyalar adayı Raf sekmesinde açar, rafta
+   bekler ve yeniden başlatmada kalır.
+6. Kopyalanan şey saklanır ve geri kopyalanabilir.
+7. Gizli kopyalar, saklanmaları istendiğinde mühürlenir.
+8. Pano geçmişi kapatılıp açılabilir.
+9. Sayaç kapalı adada sürer ve bitince söyler (saat ileri sarılarak).
+
 ### Planlanan senaryolar
 
 | Faz | Senaryo |
 |---|---|
-| 2 | Pano yakalama (test önceki panoyu geri koyar), raf, arama, AI kutucukları |
 | 3 | Yerel sahte sunucuyla ICS, hava durumu, duvar kağıtları, şarkı sözleri |
 | 4 | Sahte bağdaştırıcıyla Hızlı Kontroller; ses düzeyi (kısa süre değiştirilir, geri konur) |
 | 5 | Dönüştürücüler: asıl dosya değişmez, hiçbir dosyanın üzerine yazılmaz |
@@ -148,7 +220,11 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
   ve test düşse bile geri koyar.
 - Wi-Fi, Bluetooth ve karanlık mod testlerde **hiç** değiştirilmez; anahtarlama
   sahte bağdaştırıcıyla sınanır.
-- Pano testi önceki panoyu geri koyar.
+- Pano testleri kullanıcının panosuna hiç dokunmaz: kendi adlandırılmış
+  panolarını kullanırlar.
+- Testler kullanıcının Anahtar Zinciri'ne yazmaz ve ondan okumaz.
+- Testler kullanıcının dosya adlarını aramaz (dosya araması kapalı ya da sahte
+  kaynakla).
 - Testler ağa çıkmaz; ağ gereken her şey yerel sahte sunucuyla sınanır.
 - "End app" testi yalnızca testin kendi başlattığı bir süreci sonlandırır.
 
@@ -166,7 +242,19 @@ Kaydı).
 
 Bugün uygulama hiçbir izin istemiyor; bu sınıfta test yok.
 
-## 8. Dürüst sınırlar
+## 8. Testlerin bulduğu hatalar
+
+Faz 2 yazılırken testlerin yakaladığı ve düzeltilen hatalar; her biri için
+test duruyor:
+
+| Hata | Yakalayan test |
+|---|---|
+| Adında rakam olan SVG öznitelikleri (`x1`, `x2`) okunmuyordu; geçişler düz renk çıkıyordu | `SVGPictures.aPictureIsDrawnInItsColours` |
+| İngilizce olmayan macOS'te uygulama yalnızca çevrilmiş adıyla bulunuyordu | `anAppIsFoundByItsNameInTheUsersLanguageAndByItsFile`, E2E `searchFindsAnAppOpensItAndRemembersIt` |
+| Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
+| Pano sekmesinin çipleri uzun sözcüklü dillerde dar genişliğe sığmıyor, son ikisi hiç çizilmiyordu | `TabsInTurkish.everyBuiltTabFitsInTurkish` |
+
+## 9. Dürüst sınırlar
 
 - Condu yalnızca **MacBook Air M2 (Mac14,2), macOS 26.3.1** üzerinde
   çalıştırıldı.
@@ -177,13 +265,29 @@ Bugün uygulama hiçbir izin istemiyor; bu sınıfta test yok.
   kanıtlamaz.
 - **Diğer Mac'ler ve harici ekranlar: kanıtlanmadı.** Yerleşim yalnızca mantık
   düzeyinde, sabit verilerle sınanır.
+- **Gerçek fare ve klavye: henüz denenmedi.** Sekmeler denetim soketiyle
+  sürüldü; komutlar tıklamanın ve klavyenin geçtiği aynı koddan geçer, ama şu
+  üç şeyi soket gerçekten yapamaz ve elle denenmedi: raftan ya da pano
+  listesinden başka bir uygulamaya sürükleyip bırakmak (AppKit sürükleme
+  oturumu), Finder'dan adaya dosya sürüklemek (testte `drop` komutu yolları
+  doğrudan verir) ve ⌥Space'e gerçekten basmak (test kopyası kısayolu
+  kaydetmez; `RegisterEventHotKey` çağrısı hiçbir testte çalışmaz).
+- **Anahtar Zinciri yolu sınanmadı.** Mühürleme testleri anahtarı dosyadan
+  okur. Olağan veri klasöründe anahtarın Anahtar Zinciri'ne yazılıp okunması
+  ve geçici imzalı uygulama yeniden derlenince bu kaydın okunup okunamadığı
+  denenmedi.
+- **Gerçek dosya araması sınanmadı.** `NSMetadataQuery` hiçbir testte
+  çalışmaz (sahte kaynak ya da kapalı ayar); bilerek, kullanıcının dosya
+  adları okunmasın diye.
+- Gerçek sürücü çıkarma ve gerçek ses çalma sınanmadı (sahte kaynak; ses
+  yalnızca kaydedilir).
 - Otomatik başlatma (`SMAppService`, eski sürümlerde LaunchAgent) yazıldı ama
   sınanmadı.
 - Yazma çiti testi henüz yok. Yazıldığında `sandbox-exec` bulunamazsa
   "atlandı" sayılacak.
 - Bellek ve CPU ölçülmedi ([footprint.md](footprint.md)).
 
-## 9. Elle denetim listeleri
+## 10. Elle denetim listeleri
 
 Aşağıdaki listeler henüz **hiç uygulanmadı**. Uygulayan kişi sonucu, makine ve
 macOS sürümüyle birlikte bu dosyaya işler.
@@ -199,6 +303,14 @@ Her sürüm için (11, 12, 13, 14, 15):
 - [ ] 11 temanın hepsi okunur; bulanıklık görünüyor.
 - [ ] Not yazılıyor, yeniden başlatmada duruyor.
 - [ ] Hatırlatıcı zamanı gelince söyleniyor.
+- [ ] AI sekmesindeki 14 logo çiziliyor (macOS 11–12'de sistemin SVG desteği
+      yok; kendi okuyucumuz çalışmalı).
+- [ ] Arama: uygulamalar, dosyalar ve Sistem Ayarları sayfaları bulunuyor; bir
+      ayar sayfası doğru yeri açıyor (12 ve öncesinde eski adresler, 13 ve
+      sonrasında yeniler).
+- [ ] ⌥Space Arama'yı açıyor ve klavye alana geçiyor.
+- [ ] Pano geçmişi kopyalananı alıyor; sayaç kapalı adada sürüyor ve bitince
+      ses çalıyor.
 - [ ] `config.toml` düzenlenince değişiklik uygulanıyor.
 - [ ] Ayarlar penceresi açılıyor, bir ayar değişince dosyaya yazılıyor.
 - [ ] Tam ekran bir uygulamada ada gizleniyor.
@@ -224,3 +336,28 @@ Her sürüm için (11, 12, 13, 14, 15):
 - [ ] Gerçek fareyle açma, sekme değiştirme (tıklama ve kaydırma), kapatma.
 - [ ] Gerçek klavyeyle yazma; Türkçe karakterler ve emoji klavyesi.
 - [ ] O fazda gelen her özelliğin bir kez gerçek kullanımı ve ekran görüntüsü.
+
+Faz 2 kapısında bu tur denendi ama yapılamadı: ekranı süren araç, Dock'ta
+görünmeyen ve Applications klasöründe olmayan Condu'yu hedef alamadı (uygulama
+listesinde çıkmadı). Yapılabilen tek şey uygulamayı test kanalı olmadan,
+gerçek kipte başlatıp çökmeden çalıştığını görmekti. Aşağıdakiler bekliyor:
+
+Faz 2 için bekleyenler (hiçbiri yapılmadı):
+
+- [ ] Başka bir uygulamadayken ⌥Space: Arama açılıyor, yazılan alana gidiyor,
+      aynı tuş kapatıyor. Başka bir uygulama bu bileşimi tutuyorsa ne oluyor.
+- [ ] Finder'dan adaya dosya sürükleme: ada Raf'ta açılıyor, dosya rafa
+      giriyor.
+- [ ] Raftan Finder'a sürükleme, "Copy" kipinde (dosya kopyalanıyor, rafta
+      kalıyor) ve "Move" kipinde (dosya taşınıyor, raftan düşüyor).
+- [ ] Pano listesinden bir metni, bir bağlantıyı, bir resmi ve bir dosyayı
+      başka bir uygulamaya sürükleme.
+- [ ] Gerçek dosya araması: ev klasöründeki bir dosya adıyla bulunuyor,
+      `~/Library` altındakiler çıkmıyor; ⌘Return Finder'da gösteriyor.
+- [ ] Bir parola yöneticisinden kopyalama: varsayılan ayarda listeye girmiyor;
+      `keep_private` açıkken noktalarla giriyor, Anahtar Zinciri'nde "Condu
+      clipboard key" oluşuyor, geri kopyalanabiliyor; uygulama yeniden
+      derlendikten sonra da okunabiliyor mu.
+- [ ] Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
+      söylemesi.
+- [ ] Sayaç bitince "Glass" sesinin çalması.

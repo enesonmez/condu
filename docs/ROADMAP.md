@@ -2,7 +2,8 @@
 
 Condu is being written in seven phases. A phase does not count as finished,
 and the next one does not start, until it has passed the gate below. This page
-is updated at the end of every phase; the status is as of commit `9c43d83`.
+is updated at the end of every phase; the status is as of the commit that closes
+Phase 2.
 
 ## The phase gate
 
@@ -25,8 +26,8 @@ A phase closes when all of these hold:
 |---|---|---|
 | 0 | Foundation | finished |
 | 1 | Island shell | finished |
-| 2 | Local tabs | in progress (3 of 8 tabs committed) |
-| 3 | Network | not started |
+| 2 | Local tabs | finished |
+| 3 | Network | next, not started |
 | 4 | System tabs | not started |
 | 5 | Tools | not started |
 | 6 | Completion | not started |
@@ -55,36 +56,60 @@ Left for later from this phase: the theme that takes its colours from the
 wallpaper (the code exists but is not wired up; Phase 3), translations of the
 texts that are specific to Condu (Phase 6), testing start at login (Phase 6).
 
-## Phase 2: Local tabs (in progress)
+## Phase 2: Local tabs (finished)
 
-The tabs that need only this Mac and do not go online.
+The tabs that need only this Mac and do not go online. Eight of the fifteen
+tabs are real now; the other seven show the placeholder.
 
-| Tab | Status |
+| Tab | What it has |
 |---|---|
-| Notes | committed; has unit, drawing and E2E tests |
-| Todo | committed; has unit, drawing and E2E tests |
-| Calendar + reminders | committed; has unit, drawing and E2E tests |
-| AI | being written (not committed) |
-| Search (⌥Space) | being written (not committed) |
-| File shelf | being written (not committed) |
-| Clipboard | being written (not committed) |
-| Widgets (drives, timer) | being written (not committed) |
+| Notes | notes saved by themselves |
+| Todo | tasks, with dates read from the words |
+| Calendar + reminders | month view; reminders said by the island, also after being missed |
+| Search (⌥Space) | apps, System Settings pages, files by name, sums, the last 10 opened |
+| AI | 14 assistants and the user's own apps and sites |
+| File shelf | files dropped on the island, dragged out as a copy or a move |
+| Clipboard | history of text, links, pictures and files; private copies skipped, or sealed |
+| Widgets | drives and a timer that goes on while the island is closed |
 
-The "being written" rows were written by looking at the files in the working
-copy; it was not verified that these tabs' tests pass, and the documents do
-not describe them as working.
+The gate, as measured on the MacBook Air M2 (Mac14,2), macOS 26.3.1:
 
-Extra conditions for the gate: notes, tasks and reminders survive a restart;
-the reminder pop-up is tested by moving the clock forward; the clipboard test
-puts the previous clipboard back; the shelf only keeps where files are and
-does not touch the files.
+- [x] `make test`: 194 tests in 34 suites passed (unit and drawing).
+- [x] `make shots`: 52 tests in 11 suites; the pictures were looked at.
+- [x] `make e2e`: 30 tests in 3 suites passed (15 shell, 6 Notes/Todo/Calendar,
+      9 for the five newer tabs). None skipped, none waiting for a permission.
+- [x] `make gates`: size 2,049 KB in files, 2,128 KB on disk (limit 10,240);
+      arm64 only, macOS 11.0 and later, 38 public libraries; forbidden-API
+      scan: nothing found.
+- [x] README and the other documents describe this state; `make pictures`
+      filled `docs/pictures/`.
+- [x] Local commit "Phase 2: local tabs"; nothing pushed.
 
-## Phase 3: Network
+The extra conditions of this phase: notes, tasks, reminders, the shelf, the
+clipboard history and a running timer survive a restart; the reminder and the
+timer pop-ups are tested by moving the clock forward; the clipboard tests
+watch a clipboard of their own, so the user's is neither read nor changed; the
+shelf only keeps where files are and does not touch the files; file search is
+switched off in the end-to-end tests, so no file name of the user's is read.
+
+Left for later from this phase:
+
+- Trying by hand what the control socket cannot do for real: dragging out of
+  the shelf and the clipboard list into another app, dropping files from
+  Finder onto the island, pressing ⌥Space itself. The tests' copy of the app
+  does not register the key.
+- The weather tile of the Widgets tab (Phase 3; the tab has a place for it).
+- Translations of the new texts (Phase 6).
+- Memory and processor measurements (Phase 6).
+
+## Phase 3: Network (next)
+
+Not started. The app contains no network code yet.
 
 - Calendars followed by link (ICS, repeating events included); their place in
   the Calendar tab is ready.
 - The Wallpapers tab and the theme that takes its colours from the wallpaper.
-- Weather.
+- Weather, as a tile in the Widgets tab.
 - Lyrics (they appear in Phase 4, together with the Music tab).
 
 Rules: a `URLSession` with no cookies and no cache; every connection is
@@ -128,8 +153,7 @@ reported as "waiting for permission" if it was not given.
 - The write fence: the app is run end to end under `sandbox-exec`, so that it
   cannot write outside the data folder. If the tool is missing, the test
   counts as "skipped", not "passed".
-- A 60-second endurance scenario, the pictures for the documents, a last pass
-  over the documents.
+- A 60-second endurance scenario and a last pass over the documents.
 
 ## Out of scope
 

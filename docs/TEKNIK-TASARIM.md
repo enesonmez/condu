@@ -1,9 +1,9 @@
 # Teknik tasarım
 
-Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0–1'in tamamı ve
-Faz 2'nin yazılmış üç sekmesi (commit `9c43d83` itibarıyla). Henüz yazılmamış
-kısımlar "Planlanan" başlığı altında ayrı durur. Kod değişince bu belge de
-değişmelidir.
+Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1 ve 2'nin
+tamamı (Faz 2'yi kapatan commit itibarıyla; ada kabuğu ve sekiz sekme). Henüz
+yazılmamış kısımlar "Planlanan" başlığı altında ayrı durur. Kod değişince bu
+belge de değişmelidir.
 
 ## 1. Genel bakış
 
@@ -13,7 +13,7 @@ etkinleştirme politikası `.accessory`); ekranın tepesinde bir pencere, menü
 
 | Hedef | İçerik | Bağımlı olduğu |
 |---|---|---|
-| `ConduCore` | Saf mantık: yerleşim, görünürlük, hareket, ayarlar, TOML, isabet testi, pop-up kuyruğu, tema, i18n, `FileGate`, `Kept` | yalnızca Foundation |
+| `ConduCore` | Saf mantık: yerleşim, görünürlük, hareket, ayarlar, TOML, isabet testi, pop-up kuyruğu, tema, i18n, `FileGate`, `Kept`; takvim ve cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç | yalnızca Foundation |
 | `ConduKit` | Ada penceresi, `Painter`, sekme altyapısı, Ayarlar penceresi, macOS bağdaştırıcıları, denetim sunucusu | `ConduCore`, AppKit |
 | `Condu` | `main.swift`: `ConduApp.main()` | `ConduKit` |
 
@@ -23,7 +23,9 @@ durur; `ConduKit` bu kararları AppKit'e taşıyan ince katmandır.
 `Package.swift`: araç sürümü 5.9, `platforms: [.macOS(.v11)]`, bağımlılık yok.
 `ConduKit` ileride gerekecek sistem çerçevelerine şimdiden bağlanır (CoreAudio,
 CoreWLAN, IOBluetooth, IOKit, Carbon, ServiceManagement, AVFoundation, PDFKit,
-CryptoKit, Security, `sqlite3`); hepsi macOS'in kendi parçasıdır.
+CryptoKit, Security, `sqlite3`); hepsi macOS'in kendi parçasıdır. Bunlardan
+bugün kullanılanlar: Carbon (genel kısayol), CryptoKit ve Security (pano
+mühürleme), ServiceManagement (otomatik başlatma).
 
 ## 2. İş parçacığı modeli
 
@@ -147,6 +149,9 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 - `restSize`: kapalı adanın boyutu. Canlı bir şey yoksa `idle` ayarına göre
   `slim` (line, hidden), `idle` (clock) ya da `collapsed` (pill). Canlı bir şey
   (müzik) varsa `music_line` → `slim`, `music_title` → `music`, yoksa `collapsed`.
+  Canlı olan sekme müzik değilse (bugün: çalışan sayaç) başlığa yer gerekmez;
+  kapalı ada `collapsed` boyutunda kalır ve sekmenin `drawClosed` çizimini
+  gösterir.
 - `unseen`: `idle = "hidden"` iken hiçbir şey çizilmez, ama pencere ince çizginin
   yerinde durur; oraya gelen imleç adayı açar.
 
@@ -163,6 +168,20 @@ durmasını bekler. Ada kapandıktan sonra imleç hâlâ üzerindeyse, bir kez d
 kapanır; bir metin alanı klavyedeyse, dosya sürükleniyorsa ya da sekme
 `holdsOpen` diyorsa açık kalır. Ada açıkken başka yere yapılan tıklama (genel
 fare olayı izleyicisi) onu hemen kapatır; izleyici yalnızca ada açıkken kuruludur.
+
+**Dosya sürükleme.** Ada penceresi dosya adreslerini kabul eder
+(`registerForDraggedTypes([.fileURL])`). Üzerine dosya sürüklenince ada açılır
+ve dosyaları alan sekme öne gelir: önce açık sekmeye, sonra sıradaki sekmelere
+`accepts(urls)` sorulur (bugün yalnızca Raf evet der). Bırakılınca
+`dropped(urls, on:)` çağrılır. Dışarı sürükleme, `p.hit(…, draggable: true)` ile
+çizilmiş bir bölgeden başlar; sekme `dragItems` ile ne verileceğini,
+`dragOperations` ile kopya mı taşıma mı olduğunu söyler, `dragEnded` sonucu
+bildirir.
+
+**Klavye.** Sekme `keyboardField` ile bir alan adı veriyorsa, sekme kendi
+tuşuyla açıldığında ya da sekme satırında tıklandığında klavye o alana geçer
+(bugün yalnızca Arama). Ada kendiliğinden öne gelmez; klavyeyi yalnızca bir
+alan odaklanınca alır.
 
 ## 7. Hareket
 
@@ -292,7 +311,10 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
   `save`, `delete`. Yazma atomiktir. Çözülemeyen dosya `.bad` uzantısıyla kenara
   alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
   dosyalar: `state.json` (son açık sekme), `notes.json`, `todos.json`,
-  `reminders.json`.
+  `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`.
+  `Kept` dışında yazılanlar da `FileGate`'ten geçer: panodaki resimler
+  (`clipboard/<parmak izi>.png`) ve, yalnızca `--data-dir` verildiğinde,
+  mühür anahtarı (`seal.key`, `writePrivate` ile `0600`).
 - **`Log.debug`** dosyaya yazmaz. `CONDU_LOG` verilmişse stderr'e yazar. İçine
   kullanıcıya ait içerik konmaz.
 
@@ -354,13 +376,19 @@ JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; 
 
 Komutlar yeni bir yol açmaz: tıklama, çizilen bölgeler arasında aranır ve gerçek
 tıklamanın gittiği `pressed` fonksiyonuna gider; metin gerçek alana yazılır.
-Test kipinde `host.open(url)` bağlantıyı açmak yerine kaydeder.
+Test kipinde `host.open(url)` bağlantıyı açmak yerine kaydeder; `host.reveal`
+("reveal <yol>") ve çalınacak ses ("sound <ad>") de yalnızca kaydedilir ve
+`opened` komutuyla okunur. `service` komutu `{"hotkey": "search"}` ile genel
+kısayolun yaptığı işi çağırır: `--e2e` ile başlayan uygulama gerçek kısayolu
+kaydetmez (`AppServices.syncHotkeys`), böylece test kopyası kullanıcının
+uygulamalarından tuş almaz. E2E ayrıca `CONDU_PASTEBOARD` ile uygulamaya kendi
+adlandırılmış panosunu verir; kullanıcının panosu okunmaz ve değişmez.
 
 ## 17. Sekme yaşam döngüsü
 
 `Panel` (`Panels/Panel.swift`) taban sınıftır; `PanelHost` sekmenin adadan
 isteyebildikleridir (ayarlar, kapı, tema, hizmetler, yeniden çiz, kapat, pop-up,
-bağlantı aç, ayar yaz, sekme değiştir, alana odaklan).
+bağlantı aç, Finder'da göster, ayar yaz, sekme değiştir, alana odaklan).
 
 | Çağrı | Ne zaman |
 |---|---|
@@ -370,19 +398,36 @@ bağlantı aç, ayar yaz, sekme değiştir, alana odaklan).
 | `press` → `act` | sekmenin çizdiği bir bölgeye basıldığında |
 | `fieldChanged` / `fieldCommitted` | metin alanı değişince / Enter'da |
 | `key`, `scrolled` | tuş, tekerlek |
-| `accepts` / `dropped`, `dragItems` / `dragEnded` | dosya bırakma ve dışarı sürükleme |
+| `accepts` / `dropped`, `dragItems` / `dragOperations` / `dragEnded` | dosya bırakma ve dışarı sürükleme |
 | `isLive` / `drawClosed`, `badge`, `holdsOpen` | kapalı adada gösterim, sayaç, açık tutma |
+| `keyboardField` | sekme tuşla ya da tıklamayla açılınca klavyeyi alacak alan |
 | `configChanged()` | ayarlar değişince |
 | `debugState()` | E2E için özet: sayılar ve adlar, içerik değil |
 
 `PanelFactory.makers` sekme kimliğinden sınıfa gider; kayıt
 `PanelRegistry.registerAll()` içindedir. Kaydı olmayan sekme `ComingPanel` olur.
-Commit `9c43d83` itibarıyla kayıtlı sekmeler: `notes`, `todo`, `calendar`
-(çalışma kopyasında `ai`, `search`, `shelf`, `clipboard`, `widgets` de
-ekleniyor; bu belge onları henüz anlatmaz). `Services` bağdaştırıcıların tutulduğu sözlüktür:
-`get(anahtar) { gerçeği kur }`; testler önceden sahtesini koyar.
+Kayıtlı sekmeler (8): `notes`, `todo`, `calendar`, `search`, `ai`, `shelf`,
+`clipboard`, `widgets`. Kalan 7 sekme (`music`, `wallpapers`, `tools`,
+`taskmgr`, `screentime`, `notifications`, `controls`) `ComingPanel`'dir.
+Ayarlarda kapatılan sekme durdurulur ve bırakılır (`syncPanels`): `stop()`
+çağrılır, zamanlayıcıları ve izleyicileri kalmaz.
 
-## 18. Yazılmış sekmeler (Faz 2, faz henüz kapanmadı)
+`Services` bağdaştırıcıların tutulduğu sözlüktür:
+`get(anahtar) { gerçeği kur }`; testler önceden sahtesini koyar. Bugünkü
+bağdaştırıcılar:
+
+| Erişim | Protokol → gerçeği | macOS tarafı |
+|---|---|---|
+| `services.searchSources` | `SearchSources` → `MacSearchSources` | uygulama klasörleri, `NSMetadataQuery`, dosya simgeleri |
+| `services.pasteboard` | `Clipboard` → `MacPasteboard` | `NSPasteboard` (genel pano ya da `CONDU_PASTEBOARD`) |
+| `services.sealer(gate)` | `Sealer` → `KeychainSeal` | CryptoKit AES-GCM; anahtar Anahtar Zinciri'nde ya da `seal.key` |
+| `services.volumes` | `VolumeSource` → `MacVolumes` | bağlı birimlerin kaynak değerleri; `NSWorkspace.unmountAndEjectDevice` |
+| `services.chime` | `Chime` | `NSSound` |
+
+Genel kısayollar (`System/Hotkeys.swift`) bir hizmet değil, tek bir paylaşılan
+nesnedir ve `AppServices` tarafından yönetilir.
+
+## 18. Sekmeler (Faz 2)
 
 ### Zaman modeli
 
@@ -439,18 +484,145 @@ Sınırlar: 300 görev, görev başına 300 karakter.
 - Bağlantıyla takip edilen takvimler için sekmede yer hazır (`entries`,
   `entryDays`, `onOpen`), ama onları dolduran kısım Faz 3'tedir.
 
+### Arama
+
+`SearchPanel` + `SearchRank`, `SearchRecents`, `SettingsPages`
+(`ConduCore/SearchLogic.swift`) + `Calc` + `SearchSources`.
+
+- **Kaynaklar.** Uygulamalar, sekme açılınca arka planda uygulama
+  klasörlerinden okunur (`/Applications`, `/System/Applications`, bunların
+  `Utilities` klasörleri, `/System/Library/CoreServices/Applications`,
+  `~/Applications`; bir düzey derine kadar) ve 120 sn bellekte tutulur. Sistem
+  Ayarları sayfaları koddaki sabit bir listedir (`SettingsPages.all`); her
+  sayfanın macOS 13 ve sonrası için bir, öncesi için bir adresi vardır. Dosyalar
+  Mac'in kendi dizininden sorulur (`NSMetadataQuery`, ada göre, ev klasörü
+  kapsamı, en yeni önce); `~/Library` altı, uygulama içleri ve gizli yollar
+  atılır; en çok 60 yol alınır. Dosya sorgusu en az 2 harf yazılınca, son tuştan
+  0,12 sn sonra başlar; yazılan bir hesapsa ya da `[search] files = false` ise
+  hiç başlamaz. Yeni soru eskisini iptal eder; sekme kapanınca sorgu durur.
+- **Sıralama** (`SearchRank.score`, küçük olan iyi): adın tamamı 0, adın başı
+  10, her sözcüğün bir sözcük başıyla eşleşmesi 20, baş harfler 30, üç ve daha
+  çok harfte içinde geçme 50. Uygulama hem macOS'in kullanıcının dilinde
+  gösterdiği adla hem dosyasının adıyla aranır. Ayar sayfası İngilizce adı,
+  çevirisi ve halk arasındaki adlarıyla aranır. Eşit puanda uygulama önce gelir
+  (sayfa +2, dosya +4). Aynı adlı dosyalardan en çok 2'si gösterilir. En çok 14
+  sonuç; sonuncusu her zaman "Search the web for …" satırıdır.
+- **Hesap** (`Calc`): kurallar kaynak projeninkiyle aynıdır. `+ - * / ^ %`,
+  parantez, üs sağdan bağlanır, `x` yalnızca iki sayı arasında çarpıdır. Tek
+  başına bir sayı ya da tarih ("12/12/2024") hesap değildir; sonucu olmayan
+  hesap (1/0) yanıt vermez. Yanıt ilk satırdır; Return onu panoya koyar.
+- **Açma.** Return seçili sonucu açar (`host.open`), ⌘Return dosyayı Finder'da
+  gösterir (`host.reveal`); ok tuşları ve Tab seçimi gezdirir. Web satırı
+  `https://www.google.com/search?q=…` adresini tarayıcıda açar; Condu'nun
+  kendisi ağa çıkmaz. Bir şey açılınca ada kapanır.
+- **Son açılanlar** (`search.json`): buradan açılan son 10 şey; hesap yanıtları
+  ve web aramaları tutulmaz. Sekme açılırken artık var olmayanlar düşer. Hiçbir
+  şey yazılmamışken bu liste gösterilir.
+- **Genel kısayol** (`System/Hotkeys.swift`): Carbon `RegisterEventHotKey`; izin
+  gerektirmez, uygulama yalnızca kendi bileşimine basıldığını öğrenir.
+  `[search] hotkey` ("alt+space" varsayılan) `Hotkeys.parse` ile okunur; en az
+  bir değiştirici tuş şarttır; boş değer kısayolu kaldırır. Arama sekmesi
+  kapalıysa kısayol kaydedilmez. Bileşimi başka bir uygulama tutuyorsa macOS
+  kaydı reddeder; bu yalnızca hata ayıklama günlüğüne yazılır, kullanıcıya bir
+  şey gösterilmez. Ayar değişince kayıt yenilenir.
+- `debugState` dosya ve klasör adlarını vermez; yalnızca türünü söyler.
+
+### AI
+
+`AIPanel` + `AILinks`. Koddaki 14 yardımcının (ad, logo, adres) ve kullanıcının
+`[[ai.apps]]` ile eklediklerinin kutucukları; en çok 21 (yedişerden üç sıra).
+`[ai] show` boşsa hepsi, değilse yalnızca adı geçenler gösterilir. Kullanıcının
+kutucuğu bir web adresi (`http(s)://`) ya da var olan bir `.app` yoludur;
+açılamayacak olan gösterilmez. Kutucuk yalnızca `host.open` çağırır; sekme
+hiçbir şey göndermez ve hiçbir şey saklamaz.
+
+Logolar `Resources/brands/*.svg` dosyalarıdır ve `SVGIcon` ile çizilir
+(`UI/SVGIcon.swift`): `NSImage` SVG'yi ancak macOS 13'ten itibaren okuduğu için
+küçük bir okuyucu projede yazıldı. Yalnızca bu dosyaların kullandığı kadarını
+okur: yollar (yaylar dahil), daire, dikdörtgen, düz renk ya da doğrusal/dairesel
+geçiş, dönüşüm, saydamlık. Rengi olmayan (tek renkli) logo temanın yazı rengiyle
+çizilir. Okunan logo bellekte tutulur.
+
+### Dosya rafı
+
+`ShelfPanel` + `Shelf` (`ConduCore/ShelfClip.swift`). Adaya bırakılan
+dosyaların **yolları** tutulur (`shelf.json`, en çok 60, en yeni önce, aynı yol
+iki kez girmez); dosyaların kendisine dokunulmaz. Sekme açılırken artık yerinde
+olmayanlar düşer. Tıklama dosyayı Finder'da gösterir. Dışarı sürükleme "Copy"
+ya da "Move" kipindedir (kip de dosyada saklanır): Condu yalnızca dosya adresini
+verir ve hangi işleme izin verdiğini söyler; kopyalamayı ya da taşımayı
+bırakılan uygulama yapar. Taşıma gerçekleştiyse dosya raftan düşer, kopyada
+kalır.
+
+### Pano
+
+`ClipboardPanel` + `ClipStore`, `ClipItem` + `Clipboard` (`MacPasteboard`) +
+`Sealer` (`KeychainSeal`).
+
+- **İzleme.** macOS pano değişince bildirim vermez; `start()` içinde 0,7 sn'lik
+  bir zamanlayıcı `changeCount` sayacına bakar (tolerans 0,3 sn). Zamanlayıcı
+  kurulurken sayaç not edilir: o anda panoda olan şey alınmaz.
+  `[clipboard] enabled = false` iken zamanlayıcı yoktur ve hiçbir şey alınmaz.
+- **Ne alınır.** Sırayla: dosya adresleri (yalnızca yolları), metin (en çok
+  100 000 karakter; tek bir bağlantıysa tür "link"), PNG ya da TIFF resim (PNG'ye
+  çevrilir, 24 MB'tan büyüğü alınmaz, `max_images_mb = 0` ise hiç alınmaz).
+  "Geçici" ya da "kendiliğinden üretilmiş" diye işaretli kopyalar hiç alınmaz.
+- **Gizli kopyalar.** `org.nspasteboard.ConcealedType` (ve 1Password'ün kendi
+  türü) taşıyan kopya, `keep_private` kapalıyken hiç saklanmaz. Açıkken metin
+  diske yazılmadan önce mühürlenir (aşağıda), listede noktalarla gösterilir,
+  aramaya girmez, dışarı sürüklenemez; geri kopyalanırken yine "gizli" diye
+  işaretlenir ve ikinci kez alınmaz.
+- **Depo** (`ClipStore`, `clipboard.json`): en yeni önce. Aynı şey yeniden
+  kopyalanırsa ikinci kez eklenmez, başa taşınır (iğnesi korunur). İğnelenmemiş
+  kayıtlar `max_items` (varsayılan 200) ile, resimler toplam `max_images_mb`
+  (varsayılan 200) ile sınırlanır; en eski iğnesizler önce gider. Resimler
+  `clipboard/<SHA-256'nın ilk 10 baytı>.png` olarak durur; listede kalmayan
+  resmin dosyası silinir.
+- **Sekme.** Tür çipleri (All, Text, Links, Pictures, Files, Pinned), arama
+  alanı, iğneleme, tek tek silme, iğnesizleri topluca temizleme. Satıra
+  tıklamak onu panoya geri koyar, adayı kapatır ve "Copied" der.
+- **Mühür** (`System/Seal.swift`): CryptoKit AES-GCM, 256 bit anahtar. Olağan
+  veri klasöründe anahtar oturum Anahtar Zinciri'nde genel parola olarak durur
+  (hizmet `dev.condu.mac`, hesap `clipboard-key`, ilk kilit açılışından sonra
+  erişilebilir, yalnızca bu cihazda) ve ilk mühürlemede oluşturulur.
+  `--data-dir` ile başka bir veri klasörü verildiğinde anahtar o klasörde
+  `0600` kipli `seal.key` dosyasıdır; böylece testler kullanıcının Anahtar
+  Zinciri'ne dokunmaz. Anahtar Zinciri yolu hiçbir testte çalışmadı.
+
+Mühürlenmeyen her şey (olağan metin, bağlantılar, yollar, resimler) veri
+klasöründe düz dosyadır.
+
+### Widget'lar
+
+`WidgetsPanel` + `Countdown` (`ConduCore/ShelfClip.swift`) + `VolumeSource`
+(`MacVolumes`) + `Chime`.
+
+- **Sürücüler.** Sekme açılınca bağlı birimler okunur (ad, toplam ve boş alan,
+  çıkarılabilir mi); birim takılıp çıkarılınca liste yenilenir
+  (`NSWorkspace` bildirimleri, yalnızca sekme açıkken). Tıklama birimi Finder'da
+  açar. Çıkarılabilir birimde çıkarma düğmesi vardır; macOS reddederse ada
+  "… is in use" der. Doluluk %75'i geçince turuncu, %90'ı geçince kırmızı
+  çizilir.
+- **Sayaç.** `Countdown`: `idle`, `running`, `paused`, `ended`; 1 dakikadan 24
+  saate; hazır süreler 5, 15, 25, 45 dakika; artı ve eksi birer dakika. Zamanlar
+  duvar saatinin milisaniyeleridir, bu yüzden Mac uyurken de ilerler ve
+  yeniden başlatmadan sonra kaldığı yerden sürer (`timer.json`). Çalışırken
+  saniyede bir zamanlayıcı vardır, çalışmıyorken hiçbiri. Sekme `isLive` der;
+  kapalı ada kalan süreyi gösterir. Bitince "Glass" sistem sesi çalınır ve
+  bekleyebilen bir pop-up gösterilir; tıklanınca sekme açılır.
+- **Hava durumu yeri.** `WidgetTile` protokolü, Faz 3'te gelecek hava durumu
+  kutucuğunun bağlanacağı yerdir (`weather`). Bugün boştur; sekme sürücüleri ve
+  sayacı iki sütunda çizer. Hava durumu kodu yoktur.
+
 ## 19. Planlanan bağdaştırıcılar
 
-Hiçbiri henüz yazılmadı. Her biri bir protokolün arkasında duracak ve
-`host.services` üzerinden alınacak. Hepsi public API'dir.
+Aşağıdakilerin hiçbiri henüz yazılmadı (yazılmış olanlar bölüm 17'deki
+tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
+üzerinden alınacak. Hepsi public API'dir.
 
 | Özellik | macOS tarafı | Faz |
 |---|---|---|
-| Arama | `NSMetadataQuery` (dosyalar), uygulama klasörleri, Sistem Ayarları sayfa adresleri | 2 |
-| Genel kısayollar | Carbon `RegisterEventHotKey` | 2 |
-| Pano | `NSPasteboard.changeCount` (tek yoklama; macOS değişiklik bildirimi vermez) | 2 |
-| Sürücüler | bağlı birimlerin `URLResourceValues` değerleri; Finder'da açma | 2 |
-| Şifreleme | CryptoKit AES-GCM; anahtar Anahtar Zinciri'nde (Security) | 2–3 |
+| Takvim bağlantılarının mühürlenmesi | bugünkü `Sealer` (CryptoKit AES-GCM) | 3 |
 | Ağ istekleri | çerezsiz, önbelleksiz `URLSession` | 3 |
 | Duvar kağıdı | `NSWorkspace.setDesktopImageURL` | 3 |
 | Müzik | AppleScript (Music, Spotify) + dağıtık bildirimler | 4 |
@@ -480,7 +652,9 @@ Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
 
 - **Derleyici zorlar.** Dağıtım hedefi 11.0 olduğu için daha yeni bir API
   `#available` olmadan derlenmez. Bugünkü korumalar: çentik ölçümü (12.0),
-  `SMAppService` (13.0).
+  `SMAppService` (13.0), Sistem Ayarları sayfalarının yeni adresleri (13.0).
+  SVG okumak için sistemin 13.0'da gelen desteği yerine kendi okuyucumuz
+  kullanılır, böylece logolar her sürümde aynı yoldan çizilir.
 - **`check-compat.sh` doğrular:** ikili yalnızca arm64; `minos` 11.0; private
   framework bağlantısı yok; bağlanan her şey `/System/Library/Frameworks/` ya da
   `/usr/lib/` altında; `libswift_Concurrency` yok.

@@ -94,21 +94,15 @@ final class WidgetsPanel: Panel {
         load()
         drives = host.services.volumes.volumes()
         weather?.opened()
-        let ws = NSWorkspace.shared.notificationCenter
-        let again: (Notification) -> Void = { [weak self] _ in
+        host.services.volumes.watch { [weak self] in
             guard let self = self else { return }
             self.drives = self.host.services.volumes.volumes()
             self.host.redraw()
         }
-        observers += [ws.addObserver(forName: NSWorkspace.didMountNotification, object: nil, queue: .main, using: again),
-                      ws.addObserver(forName: NSWorkspace.didUnmountNotification, object: nil, queue: .main, using: again)]
     }
 
     override func closed() {
-        let ws = NSWorkspace.shared.notificationCenter
-        // The first observer is the clock's and stays.
-        for o in observers.dropFirst() { ws.removeObserver(o) }
-        observers = Array(observers.prefix(1))
+        host.services.volumes.unwatch()
         weather?.closed()
     }
 
@@ -198,13 +192,16 @@ final class WidgetsPanel: Panel {
         case .idle, .ended:
             p.button(tr("Start"), in: buttons.inset(dx: 0, dy: 1), Action("timer.start"), style: .accent, symbol: "play.fill")
         case .running, .paused:
-            let cols = buttons.inset(dx: 0, dy: 1).columns(2, gap: 6)
+            // The first button has a symbol too: it gets the larger share.
+            let row = buttons.inset(dx: 0, dy: 1)
+            let (first, rest) = row.cutLeft((row.w - 6) * 0.58)
+            let second = rest.cutLeft(6).1
             if countdown.state == .running {
-                p.button(tr("Pause"), in: cols[0], Action("timer.pause"), symbol: "pause.fill")
+                p.button(tr("Pause"), in: first, Action("timer.pause"), symbol: "pause.fill", size: 11.5)
             } else {
-                p.button(tr("Go on"), in: cols[0], Action("timer.start"), style: .accent, symbol: "play.fill")
+                p.button(tr("Go on"), in: first, Action("timer.start"), style: .accent, symbol: "play.fill", size: 11.5)
             }
-            p.button(tr("Reset"), in: cols[1], Action("timer.reset"))
+            p.button(tr("Reset"), in: second, Action("timer.reset"), size: 11.5)
         }
     }
 

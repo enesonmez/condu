@@ -35,9 +35,16 @@ public enum AppServices {
         let wanted = ["search": cfg.panelOrder.contains(.search) ? cfg.search.hotkey : ""]
         for (name, combo) in wanted where hotkeys[name] != combo {
             hotkeys[name] = combo
-            Hotkeys.shared.set(name, combo) { [weak app] in
+            let works = Hotkeys.shared.set(name, combo) { [weak app] in
                 guard let app = app else { return }
                 hotkey(name, app)
+            }
+            // Said once, and kept until it can be seen: otherwise the key would just do nothing.
+            if !works {
+                app.island.show(Popup(kind: .message, symbols: ["keyboard"], title: tr("The Search key doesn't work"),
+                                      body: trf("{} is taken by another app, or is no key combination. Choose another in config.toml.",
+                                                Hotkeys.shown(combo).isEmpty ? combo : Hotkeys.shown(combo)),
+                                      canWait: true, key: "hotkey"))
             }
         }
     }

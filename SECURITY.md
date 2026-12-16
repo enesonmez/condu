@@ -45,7 +45,7 @@ data folder does not open the gate.
 
 | Place | What for |
 |---|---|
-| The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data |
+| The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data (notes, tasks, reminders, search history, shelf, clipboard history and its pictures, timer) |
 | The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files |
 | Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 11–12 |
 
@@ -74,6 +74,9 @@ More rules:
 - For a copy only the destination is checked; the source is only read.
 - `freeName` never gives a name that exists ("report.pdf", "report 2.pdf"…):
   no file is ever overwritten.
+- `writePrivate` writes like `write` and then makes the file readable by the
+  user only (mode `0600`). Its one use is the sealing key of a data folder
+  given with `--data-dir` (see "Secret data").
 - `--data-dir` does not accept just anywhere: system folders, anything under
   `/private` (apart from subfolders of the temporary folders), the home folder
   itself and any other place under `~/Library` cannot be the data folder. If
@@ -122,7 +125,35 @@ appears in the data folder apart from the expected files.
 - Because of the ad hoc signature, macOS may reset the permissions that were
   given every time the app is rebuilt.
 
-## System changes that are allowed
+## What the app changes outside its own folder today
+
+Nothing is written to disk outside the data folder. These are the things the
+eight tabs of Phase 2 do beyond it, all with public APIs, all at user level,
+and each only when the user does what the last column says:
+
+| What | How | When |
+|---|---|---|
+| Puts something on the clipboard | `NSPasteboard` | a click on an entry of the Clipboard tab; Return on a sum in Search |
+| Opens an app, a file, a folder, a System Settings page or a web address | `NSWorkspace.open` | a click or Return on a result or a tile |
+| Shows a file in Finder | `NSWorkspace.activateFileViewerSelecting` | ⌘Return in Search; a click on a file on the shelf |
+| Ejects a drive | `NSWorkspace.unmountAndEjectDevice` | the eject button next to a drive that can be ejected; if macOS refuses, the island says the drive is in use |
+| Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list |
+| Registers one key combination for itself | Carbon `RegisterEventHotKey` | at start, if the Search tab is switched on and `[search] hotkey` is not empty (⌥Space by default) |
+| Plays the system sound "Glass" | `NSSound` | a timer ends |
+| Adds one item to the login Keychain | `SecItemAdd` | only with `[clipboard] keep_private = true`, the first time a private copy is kept (see "Secret data") |
+
+About dragging out with "Move": Condu only offers the file and says that a
+move is allowed. The app the file is dropped on (Finder, usually) does the
+moving; Condu itself never moves, copies or deletes a file of the user's. The
+shelf keeps paths, not files.
+
+About the key: the hot key service tells Condu that its own combination was
+pressed and nothing else. No other key is seen, no event tap is installed and
+no permission is needed. If macOS refuses the registration (another app
+holds the combination, or the setting is no combination), Condu's key does
+nothing and the island says so once.
+
+## System changes that are allowed (later phases)
 
 The user has allowed the following. All of them are at user level, are done
 with public APIs and come in the phase shown; **today none of them is in the
@@ -147,7 +178,9 @@ among the things that are not allowed, and is not done.
 ## macOS permissions
 
 All are optional. Without a permission, only that feature is greyed out and
-says why. Today the app asks for no permission.
+says why. Today the app asks for no permission: nothing the eight tabs do
+(reading the clipboard, asking the Mac's index for file names, the hot key,
+drag and drop, the Keychain item) brings up a prompt from macOS.
 
 | Permission | Which feature | Phase |
 |---|---|---|
@@ -170,11 +203,36 @@ It does not write, it only reads:
   the island). Where or what was clicked is not used; keystrokes are not
   listened to.
 - The Mac's accent colour and preferred languages.
+- **The names of the apps** in the Applications folders (`/Applications`,
+  `/System/Applications`, their `Utilities`,
+  `/System/Library/CoreServices/Applications`, the user's own
+  `~/Applications`), one folder deep, when the Search tab is opened.
+- **File names and paths from the Mac's own index** (Spotlight's, through
+  `NSMetadataQuery`), for what is typed into Search: by name only, within the
+  home folder, at most 60 results. Paths under `~/Library`, inside an app and
+  hidden ones are thrown away. Nothing is read from inside a file. Switched
+  off with `[search] files = false`.
+- **The icon** of an app or file that is shown (Search, the shelf, a tile of
+  the user's own in the AI tab), and whether a path still exists.
+- **The clipboard**, while the history is on: its change counter every 0.7
+  seconds, and its content when the counter moved. What was there before Condu
+  started is not taken. Copies marked with `org.nspasteboard.ConcealedType`
+  (and 1Password's own type) are dropped unless `keep_private` is on; those
+  marked transient or auto-generated are always dropped.
+- **The mounted drives**: their names, sizes and free space, while the Widgets
+  tab is open.
+- **The paths of files dragged onto the island** (not their content).
+
+What of this is kept, and where, is in [PRIVACY.md](PRIVACY.md).
 
 ## Network
 
 **Today the app makes no network connection;** there is no network call in the
-code.
+code. Two things hand an address to the user's browser, which then connects as
+it always does: "Search the web for …" in Search
+(`https://www.google.com/search?q=` and the words typed) and a tile in the AI
+tab (that assistant's site). Both happen only on a click, and Condu sends
+nothing itself.
 
 Everything that is planned (each is for a feature the user switches on; no
 cookies and no cache are kept):
@@ -205,11 +263,40 @@ The tests drive the app over a local Unix socket
   rights. The summary the tabs give to the tests (`debugState`) holds counts
   and names, not content.
 
-## Secret data (planned)
+## Secret data
 
-Calendar links and (if the user switches it on) clipboard copies that come
-from password managers will be encrypted with CryptoKit AES-GCM; the key will
-be kept in the login Keychain. Today the app holds no such data.
+**The clipboard history is not secret data to Condu.** `clipboard.json` and
+the pictures in `clipboard/` are ordinary files in the data folder, with the
+user's usual file permissions and without encryption. Anything that can read
+the user's home folder can read them. That is why copies a password manager
+marks as private are not kept at all by default, and why the history has one
+switch that turns it off.
+
+**Private copies, only if the user asks.** With `[clipboard] keep_private =
+true`, text that a password manager marked as private is sealed before it
+reaches the disk (`Sources/ConduKit/System/Seal.swift`):
+
+- CryptoKit AES-GCM with a 256-bit key made on this Mac.
+- The key is a generic password in the login Keychain (service `dev.condu.mac`,
+  account `clipboard-key`, label "Condu clipboard key"), readable after the
+  first unlock and bound to this device. It is made the first time something
+  is sealed; before that there is no Keychain item.
+- A sealed entry is shown as dots, is never searched and cannot be dragged
+  out. Copying it back puts the text on the clipboard marked as concealed
+  again, and Condu does not take it a second time.
+- If the key cannot be read, the entry cannot be opened; it is not shown in
+  the clear and nothing else is affected.
+- With a data folder of its own (`--data-dir`, which the tests use) the key is
+  a `0600` file `seal.key` in that folder instead, so a test never touches the
+  user's Keychain. The sealing in such a folder protects nothing against
+  someone who can read the folder; it exists so the same code can be tested.
+
+Not proven: the Keychain path itself has not been run by any test (they all
+use `--data-dir` or a temporary folder), and what macOS does with that item
+when an ad hoc signed app is rebuilt has not been tried.
+
+**Planned:** the secret links of followed calendars (Phase 3) will be sealed
+the same way.
 
 ## Updates (planned, Phase 6)
 

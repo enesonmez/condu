@@ -9,8 +9,10 @@ final class FakeSources: SearchSources {
     var appList = ["Safari", "Notes", "Numbers", "Calculator", "Visual Studio Code", "Activity Monitor", "System Settings"].map {
         SearchResult(kind: .app, name: $0, target: "/Applications/\($0).app")
     }
-    var fileList = ["/Users/sam/Documents/Notes from the trip.txt", "/Users/sam/Desktop/notes.pdf",
-                    "/Users/sam/Documents/Work/Reports/2026/Quarterly notes and numbers for the whole team.xlsx", "/Users/sam/Pictures/Notebook"]
+    /// Under the home folder, so the list shows "~/Documents" as it would for the user.
+    static let home = NSHomeDirectory()
+    var fileList = ["\(home)/Documents/Notes from the trip.txt", "\(home)/Desktop/notes.pdf",
+                    "\(home)/Documents/Work/Reports/2026/Quarterly notes and numbers for the whole team.xlsx", "\(home)/Pictures/Notebook"]
     var gone = Set<String>()
     var asked: [String] = []
 
@@ -45,7 +47,10 @@ final class FakeVolumes: VolumeSource {
     ]
     var ejected: [String] = []
     var ejectWorks = true
+    var changed: (() -> Void)?
     func volumes() -> [VolumeInfo] { list }
+    func watch(_ changed: @escaping () -> Void) { self.changed = changed }
+    func unwatch() { changed = nil }
     func eject(_ path: String, _ done: @escaping (Bool) -> Void) {
         ejected.append(path)
         if ejectWorks { list.removeAll { $0.path == path } }
@@ -440,9 +445,9 @@ extension FakeHost {
             PasteboardContent(text: "Dear Ms Okafor,\n\nthank you for the offer.\n   We would like to accept."),
             PasteboardContent(text: "https://example.org/articles/2026/a-very-long-address-that-does-not-fit-in-one-line-of-the-list?ref=newsletter"),
             PasteboardContent(png: Self.png(320, 200, .systemTeal)),
-            PasteboardContent(files: ["/Users/sam/Documents/Invoice 0042.pdf", "/Users/sam/Documents/Invoice 0043.pdf", "/Users/sam/Documents/terms.txt"]),
+            PasteboardContent(files: ["Invoice 0042.pdf", "Invoice 0043.pdf", "terms.txt"].map { "\(FakeSources.home)/Documents/\($0)" }),
             PasteboardContent(text: "42 Rue de la Paix"),
-            PasteboardContent(files: ["/Users/sam/Desktop/sketch.png"]),
+            PasteboardContent(files: ["\(FakeSources.home)/Desktop/sketch.png"]),
         ]
         for t in things {
             board.copy(t)
@@ -698,5 +703,59 @@ extension FakeHost {
         panel.opened()
         Draw.panel(panel, "widgets/no-drives")
         panel.stop()
+    }
+}
+
+/// The tabs in another language: longer words must still fit.
+@Suite struct TabsInTurkish {
+    @Test func everyBuiltTabFitsInTurkish() {
+        I18n.shared.use(.tr, folder: AppResources.url("lang"))
+        defer {
+            I18n.shared.use(.en, folder: nil)
+            TestClock.reset()
+        }
+        #expect(tr("Nothing on the shelf") == "Raf boş", "the Turkish file is read")
+        TestClock.set()
+        let host = FakeHost()
+        host.fakeSources()
+        let board = host.fakeBoard()
+        host.fakeVolumes()
+        host.keep("notes.json", NotesTab.some)
+
+        let clip = ClipboardPanel(host: host)
+        clip.start()
+        for text in ["Sevgili Bayan Okafor, teklifiniz için teşekkürler.", "https://example.org/sayfa"] {
+            board.copy(PasteboardContent(text: text))
+            clip.look()
+        }
+        board.copy(PasteboardContent(files: ["\(FakeSources.home)/Documents/fatura.pdf", "\(FakeSources.home)/Documents/ek.pdf"]))
+        clip.look()
+
+        let search = SearchPanel(host: host)
+        let widgets = WidgetsPanel(host: host)
+        widgets.start()
+        let off = FakeHost(config: "[clipboard]\nenabled = false\n")
+        // Hosts are kept here: a tab doesn't keep its host alive.
+        let none = FakeHost(config: "[ai]\nshow = [\"none\"]\n")
+        let panels: [(String, Panel)] = [
+            ("notes", NotesPanel(host: host)), ("todo", TodoPanel(host: host)), ("calendar", CalendarPanel(host: host)),
+            ("search", search), ("ai", AIPanel(host: none)), ("shelf", ShelfPanel(host: host)),
+            ("clipboard", clip), ("clipboard-off", ClipboardPanel(host: off)), ("widgets", widgets),
+        ]
+        for (name, panel) in panels {
+            panel.opened()
+            Draw.panel(panel, "tr/\(name)")
+            Draw.panel(panel, "tr/\(name)-narrow", w: Draw.narrow.w)
+        }
+        search.fieldChanged("search.q", "ekran")
+        search.later.flush()
+        Draw.panel(search, "tr/search-results-narrow", w: Draw.narrow.w)
+        #expect((search.debugState()["results"] as? [String])?.contains("page:Displays") == true, "found by its Turkish name, Ekranlar")
+        widgets.act(Action("timer.start"))
+        Draw.panel(widgets, "tr/widgets-running-narrow", w: Draw.narrow.w)
+        widgets.act(Action("timer.pause"))
+        Draw.panel(widgets, "tr/widgets-paused-narrow", w: Draw.narrow.w)
+        widgets.stop()
+        clip.stop()
     }
 }

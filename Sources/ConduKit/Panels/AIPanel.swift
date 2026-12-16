@@ -65,18 +65,13 @@ public enum AILinks {
 }
 
 final class AIPanel: Panel {
-    private var icons: [String: NSImage] = [:]
-
     init(host: PanelHost) {
         super.init(id: .ai, host: host)
     }
 
     private var tiles: [AITile] {
-        AILinks.tiles(host.config.ai) { FileManager.default.fileExists(atPath: $0) }
-    }
-
-    override func closed() {
-        icons.removeAll()
+        let files = host.services.files
+        return AILinks.tiles(host.config.ai) { files.exists($0) }
     }
 
     override func draw(_ p: Painter, _ r: Rect) {
@@ -100,8 +95,9 @@ final class AIPanel: Panel {
             case .brand(let name):
                 if !p.brand(name, in: icon) { p.symbol("sparkles", in: icon, size: side * 0.7, color: p.accent) }
             case .app(let path):
-                if icons[path] == nil { icons[path] = NSWorkspace.shared.icon(forFile: path) }
-                if let img = icons[path] { p.image(img, in: icon, fit: true) }
+                if let img = host.services.files.icon(path) { p.image(img, in: icon, fit: true) } else {
+                    p.symbol(["app.fill", "app"], in: icon, size: side * 0.75, color: p.subtext)
+                }
             case .site:
                 p.symbol("globe", in: icon, size: side * 0.75, color: p.subtext)
             }

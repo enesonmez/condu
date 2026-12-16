@@ -8,7 +8,6 @@ import ConduCore
 final class ShelfPanel: Panel {
     private var shelf = Shelf()
     private var loaded = false
-    private var icons: [String: NSImage] = [:]
     private var kept: Kept<Shelf> { Kept("shelf.json", gate: host.gate) }
 
     init(host: PanelHost) {
@@ -24,11 +23,8 @@ final class ShelfPanel: Panel {
     override func opened() {
         load()
         // A file that was moved or deleted elsewhere is no longer on the shelf.
-        if shelf.dropMissing(exists: { FileManager.default.fileExists(atPath: $0) }) { kept.save(shelf) }
-    }
-
-    override func closed() {
-        icons.removeAll()
+        let files = host.services.files
+        if shelf.dropMissing(exists: { files.exists($0) }) { kept.save(shelf) }
     }
 
     override func draw(_ p: Painter, _ r: Rect) {
@@ -62,9 +58,10 @@ final class ShelfPanel: Panel {
                     .inset(dx: 3, dy: 3)
                 guard cell.maxY > area.y, cell.y < area.maxY else { continue }
                 p.hit(cell, Action("shelf.item", String(i)), radius: 10, draggable: true)
-                if icons[path] == nil { icons[path] = NSWorkspace.shared.icon(forFile: path) }
                 let icon = Rect(x: cell.midX - 18, y: cell.y + 6, w: 36, h: 36)
-                if let img = icons[path] { p.image(img, in: icon, fit: true) }
+                if let img = host.services.files.icon(path) { p.image(img, in: icon, fit: true) } else {
+                    p.symbol("doc", in: icon, size: 22, color: p.subtext)
+                }
                 p.text((path as NSString).lastPathComponent, in: Rect(x: cell.x + 4, y: icon.maxY + 4, w: cell.w - 8, h: 26), size: 10.5,
                        align: .centre, lines: 2)
                 p.iconButton("xmark", in: Rect(x: cell.maxX - 20, y: cell.y + 2, w: 18, h: 18), Action("shelf.remove", String(i)), size: 7.5,
@@ -79,7 +76,6 @@ final class ShelfPanel: Panel {
             shelf.move = action.arg == "move"
         case "shelf.clear":
             shelf.paths.removeAll()
-            icons.removeAll()
         case "shelf.remove":
             guard let i = Int(action.arg), shelf.paths.indices.contains(i) else { return }
             shelf.paths.remove(at: i)
