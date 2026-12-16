@@ -1,0 +1,52 @@
+# Condu: the commands everybody needs. `make help` lists them.
+.PHONY: help build app test shots e2e gates size compat forbidden measure package clean all
+
+help:
+	@echo "make build      debug build"
+	@echo "make app        build/Condu.app (release, signed ad hoc)"
+	@echo "make test       unit and drawing tests"
+	@echo "make shots      draws every tab into build/shots"
+	@echo "make e2e        starts the built app and drives it end to end"
+	@echo "make gates      size, compatibility and forbidden-API checks"
+	@echo "make measure    memory and processor use of the idle app"
+	@echo "make package    dist/Condu.zip and dist/Condu.dmg"
+	@echo "make all        app, test, e2e, gates"
+
+build:
+	swift build
+
+app:
+	sh scripts/build-app.sh
+
+# One test at a time: the drawing tests use AppKit, which is not made for several threads at once.
+test:
+	sh scripts/test.sh --no-parallel --filter 'ConduCoreTests|ConduKitTests'
+
+shots:
+	rm -rf build/shots
+	CONDU_SHOTS=$(CURDIR)/build/shots sh scripts/test.sh --no-parallel --filter 'ConduKitTests'
+
+e2e: app
+	sh scripts/e2e.sh
+
+size:
+	sh scripts/check-size.sh
+
+compat:
+	sh scripts/check-compat.sh
+
+forbidden:
+	sh scripts/check-forbidden.sh
+
+gates: size compat forbidden
+
+measure:
+	sh scripts/measure.sh
+
+package: app
+	sh scripts/package.sh
+
+all: app test e2e gates
+
+clean:
+	rm -rf .build build dist

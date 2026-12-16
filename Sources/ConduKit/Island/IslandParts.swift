@@ -1,0 +1,142 @@
+// Smaller pieces of the island: the row of tabs, how a popup is drawn, the
+// closed island's clock, and where the app's own files are.
+
+import AppKit
+import ConduCore
+
+enum Tabs {
+    /// The row of tabs at the top of the open island: a picture for each, the
+    /// open one filled in. They share the width when there are many.
+    static func draw(_ p: Painter, _ row: Rect, _ order: [PanelID], active: PanelID, badges: [PanelID: Int]) {
+        guard !order.isEmpty else { return }
+        let cell = min(34.0, row.w / Double(order.count))
+        let total = cell * Double(order.count)
+        var x = row.x + (row.w - total) / 2
+        for id in order {
+            let r = Rect(x: x, y: row.y, w: cell, h: row.h).inset(dx: 2, dy: 1)
+            let on = id == active
+            if on { p.fill(r, p.veil(0.14), radius: 9) }
+            p.hit(r, Action("tab", id.rawValue), radius: 9)
+            p.symbol(id.symbols, in: r, size: 14, color: on ? p.accent : p.subtext, weight: on ? .semibold : .regular)
+            if let n = badges[id], n > 0 { p.circle(r.maxX - 6, r.y + 6, 3, Painter.red) }
+            x += cell
+        }
+    }
+}
+
+enum PopupDrawing {
+    static func draw(_ p: Painter, _ popup: Popup, _ layout: IslandLayout, notch: Bool) {
+        let whole = Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h)
+        p.hit(whole, Action("popup"), hover: false)
+        switch popup.kind {
+        case .level(let value):
+            if notch {
+                p.symbol(popup.symbols, in: layout.leftEar.inset(dx: 8, dy: 0), size: 15)
+                p.progress(in: layout.rightEar.inset(dx: 14, dy: 0).centred(w: layout.rightEar.w - 28, h: 5), value: value)
+            } else {
+                let body = layout.body.inset(dx: 14, dy: 0)
+                let (icon, rest) = body.cutLeft(24)
+                p.symbol(popup.symbols, in: icon, size: 15)
+                let (pct, bar) = rest.cutRight(40)
+                p.progress(in: bar.inset(dx: 8, dy: 0).centred(w: bar.w - 16, h: 5), value: value)
+                p.text("\(Int((value * 100).rounded()))%", in: pct, size: 11.5, weight: .medium, color: p.subtext, align: .right,
+                       digits: true)
+            }
+        case .word:
+            if notch {
+                p.symbol(popup.symbols, in: layout.leftEar.inset(dx: 8, dy: 0), size: 15)
+                p.text(popup.title, in: layout.rightEar.inset(dx: 6, dy: 0), size: 11.5, weight: .medium, align: .centre)
+            } else {
+                let body = layout.body.inset(dx: 14, dy: 0)
+                let (icon, rest) = body.cutLeft(24)
+                p.symbol(popup.symbols, in: icon, size: 15)
+                p.text(popup.title, in: rest.inset(dx: 6, dy: 0), size: 12, weight: .medium)
+            }
+        case .message:
+            let c = layout.content.inset(dx: 14, dy: 8)
+            let (icon, rest) = c.cutLeft(36)
+            p.fill(icon.centred(w: 34, h: 34), p.veil(0.10), radius: 10)
+            p.symbol(popup.symbols, in: icon.centred(w: 34, h: 34), size: 16, color: p.accent)
+            let words = rest.inset(dx: 10, dy: 0)
+            if popup.body.isEmpty {
+                p.text(popup.title, in: words, size: 13, weight: .semibold, lines: 2)
+            } else {
+                let (top, bottom) = words.cutTop(words.h / 2)
+                p.text(popup.title, in: top, size: 13, weight: .semibold)
+                p.text(popup.body, in: bottom, size: 11.5, color: p.subtext)
+            }
+        }
+    }
+
+    /// A small red count; more than nine is "9+".
+    static func badge(_ p: Painter, _ count: Int, in r: Rect) {
+        let d = min(16.0, r.h - 4)
+        let box = r.centred(w: d, h: d)
+        p.fill(box, Painter.red, radius: d / 2)
+        p.text(count > 9 ? "9+" : "\(count)", in: box, size: 9.5, weight: .bold, color: .white, align: .centre, digits: true)
+    }
+}
+
+/// The time and the day as the Mac's region writes them.
+public enum ClockText {
+    private static let timeFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.timeStyle = .short
+        f.dateStyle = .none
+        return f
+    }()
+
+    private static let dayFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.setLocalizedDateFormatFromTemplate("EEE d")
+        return f
+    }()
+
+    public static func time(_ date: Date) -> String {
+        // "16:43", or "4:43" where the region counts to twelve: no room for "PM" beside a notch.
+        timeFormat.string(from: date).replacingOccurrences(of: " AM", with: "").replacingOccurrences(of: " PM", with: "")
+            .replacingOccurrences(of: "\u{202F}AM", with: "").replacingOccurrences(of: "\u{202F}PM", with: "")
+    }
+
+    public static func day(_ date: Date) -> String {
+        dayFormat.string(from: date)
+    }
+}
+
+/// Where the files that come with the app are: in the bundle, or beside the
+/// source while developing and testing.
+public enum AppResources {
+    public static let folder: URL? = {
+        let fm = FileManager.default
+        if let override = ProcessInfo.processInfo.environment["CONDU_RESOURCES"] {
+            return URL(fileURLWithPath: override, isDirectory: true)
+        }
+        if let bundled = Bundle.main.resourceURL, fm.fileExists(atPath: bundled.appendingPathComponent("lang").path) {
+            return bundled
+        }
+        // …/Sources/ConduKit/Island/IslandParts.swift → the repository's Resources.
+        var dir = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { dir.deleteLastPathComponent() }
+        let dev = dir.appendingPathComponent("Resources", isDirectory: true)
+        return fm.fileExists(atPath: dev.path) ? dev : nil
+    }()
+
+    public static func url(_ path: String) -> URL? {
+        folder?.appendingPathComponent(path)
+    }
+}
+
+public enum I18nLoader {
+    /// Switches to the language the settings say, or the Mac's own.
+    public static func apply(_ config: Config) {
+        var wanted = config.general.language
+        // Tests and screenshots pick the language without a settings file.
+        if wanted == "system", let forced = ProcessInfo.processInfo.environment["CONDU_LANG"], !forced.isEmpty { wanted = forced }
+        let lang = wanted == "system" ? Lang.matching(Locale.preferredLanguages) : (Lang.from(code: wanted) ?? .en)
+        guard lang != I18n.shared.lang || wanted != last else { return }
+        last = wanted
+        I18n.shared.use(lang, folder: AppResources.url("lang"))
+    }
+
+    private static var last = ""
+}

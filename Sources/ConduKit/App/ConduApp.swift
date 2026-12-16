@@ -1,0 +1,202 @@
+// The app: reads how it was started, opens the data folder, and owns the
+// island, the menu bar icon and the Settings window.
+
+import AppKit
+import ConduCore
+
+public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    public static let shared = ConduApp()
+
+    public private(set) var options = LaunchOptions()
+    public private(set) var store: ConfigStore!
+    public private(set) var island: IslandController!
+    public private(set) var settings: SettingsController!
+    private var statusItem: NSStatusItem?
+    private var control: ControlServer?
+    /// Things to do when the app quits (stopping watchers, restoring what was changed).
+    public var atExit: [() -> Void] = []
+
+    /// Starts the app; returns when it quits.
+    public static func main() {
+        let options = LaunchOptions.parse(Array(CommandLine.arguments.dropFirst()))
+        if options.showVersion {
+            print("Condu \(conduVersion)")
+            return
+        }
+        if options.showHelp || !options.unknown.isEmpty {
+            for u in options.unknown { FileHandle.standardError.write(Data("unknown argument: \(u)\n".utf8)) }
+            print(LaunchOptions.help)
+            exit(options.unknown.isEmpty ? 0 : 2)
+        }
+        shared.options = options
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        app.delegate = shared
+        app.run()
+    }
+
+    public func applicationDidFinishLaunching(_ notification: Notification) {
+        // One Condu per data folder: a second start of the normal one only opens Settings there.
+        if options.dataDir == nil, options.e2eSocket == nil, let id = Bundle.main.bundleIdentifier {
+            let me = ProcessInfo.processInfo.processIdentifier
+            if NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: { $0.processIdentifier != me }) {
+                DistributedNotificationCenter.default().postNotificationName(
+                    ConduApp.showSettings, object: nil, userInfo: nil, deliverImmediately: true)
+                NSApp.terminate(nil)
+                return
+            }
+        }
+
+        let dataDir = options.dataDir.map { URL(fileURLWithPath: $0, isDirectory: true) } ?? FileGate.defaultDataDir()
+        guard FileGate.canHoldData(dataDir) else {
+            FileHandle.standardError.write(Data("Condu doesn't keep its data in \(dataDir.path)\n".utf8))
+            exit(2)
+        }
+        FileGate.open(dataDir: dataDir)
+        try? FileGate.shared.makeDirectory(FileGate.shared.dataDir)
+        try? FileGate.shared.makeDirectory(FileGate.shared.tempDir)
+
+        store = ConfigStore(gate: .shared)
+        I18nLoader.apply(store.config)
+        PanelRegistry.registerAll()
+
+        island = IslandController(store: store)
+        settings = SettingsController(store: store)
+        settings.onAction = { [weak self] in self?.settingsAction($0) }
+        settings.onLoginItem = { LoginItem.set($0) }
+
+        store.onChange = { [weak self] in
+            guard let self = self else { return }
+            self.island.configChanged()
+            self.settings.refresh()
+            self.syncStatusItem()
+        }
+        store.watch()
+        island.start()
+        syncStatusItem()
+        AppServices.start(self)
+
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(openSettings), name: ConduApp.showSettings, object: nil)
+        if let socket = options.e2eSocket {
+            control = ControlServer(path: socket, app: self)
+            control?.start()
+        }
+        if options.openSettings { settings.show() }
+    }
+
+    static let showSettings = NSNotification.Name("dev.condu.mac.showSettings")
+
+    public func applicationWillTerminate(_ notification: Notification) {
+        atExit.forEach { $0() }
+        island?.shutdown()
+        store?.stop()
+        control?.stop()
+    }
+
+    /// Opening the app again while it runs (from Applications) is the way to
+    /// Settings when the menu bar icon is switched off.
+    public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settings.show()
+        return false
+    }
+
+    // MARK: The menu bar icon
+
+    private func syncStatusItem() {
+        let wanted = store.config.general.showMenuIcon
+        if wanted, statusItem == nil {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            let image = Painter.symbolImage(["capsule.tophalf.filled", "capsule.fill", "capsule"], size: 14, weight: .medium)
+            image?.isTemplate = true
+            item.button?.image = image
+            item.button?.toolTip = "Condu"
+            let menu = NSMenu()
+            menu.delegate = self
+            item.menu = menu
+            statusItem = item
+        } else if !wanted, let item = statusItem {
+            NSStatusBar.system.removeStatusItem(item)
+            statusItem = nil
+        }
+    }
+
+    public func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        func add(_ title: String, _ action: Selector, key: String = "") {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            item.target = self
+            menu.addItem(item)
+        }
+        add(tr("Settings…"), #selector(openSettings), key: ",")
+        add(island.paused ? tr("Show the island again") : tr("Pause the island"), #selector(togglePause))
+        menu.addItem(.separator())
+        add(tr("Restart Condu"), #selector(restart))
+        add(tr("Quit Condu"), #selector(quit), key: "q")
+    }
+
+    @objc public func openSettings() {
+        settings.show()
+    }
+
+    @objc private func togglePause() {
+        island.setPaused(!island.paused)
+    }
+
+    @objc private func restart() {
+        let url = Bundle.main.bundleURL
+        guard url.pathExtension == "app" else { return }
+        let cfg = NSWorkspace.OpenConfiguration()
+        cfg.createsNewApplicationInstance = true
+        if let dir = options.dataDir { cfg.arguments = ["--data-dir", dir] }
+        // The new one starts once this one is gone: it would find itself running otherwise.
+        island.shutdown()
+        store.stop()
+        NSWorkspace.shared.openApplication(at: url, configuration: cfg) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+    }
+
+    @objc private func quit() {
+        NSApp.terminate(nil)
+    }
+
+    // MARK: Things Settings asks for
+
+    private func settingsAction(_ key: String) {
+        switch key {
+        case "open-data": NSWorkspace.shared.activateFileViewerSelecting([store.url])
+        case "open-config": NSWorkspace.shared.open(store.url)
+        case "open-full-disk-access": SystemSettings.open(.fullDiskAccess)
+        case "open-accessibility": SystemSettings.open(.accessibility)
+        case "open-automation": SystemSettings.open(.automation)
+        default: AppServices.settingsAction(key, self)
+        }
+    }
+}
+
+/// Pages of macOS' own Settings, opened by their address. Nothing is changed there for the user.
+public enum SystemSettings {
+    public enum Page: String {
+        case fullDiskAccess = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
+        case accessibility = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+        case automation = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
+        case screenRecording = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+        case location = "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"
+        case bluetooth = "x-apple.systempreferences:com.apple.preferences.Bluetooth"
+        case network = "x-apple.systempreferences:com.apple.preference.network"
+        case wifi = "x-apple.systempreferences:com.apple.wifi-settings-extension"
+        case displays = "x-apple.systempreferences:com.apple.preference.displays"
+        case sound = "x-apple.systempreferences:com.apple.preference.sound"
+        case focus = "x-apple.systempreferences:com.apple.preference.notifications?focus"
+        case notifications = "x-apple.systempreferences:com.apple.preference.notifications"
+        case battery = "x-apple.systempreferences:com.apple.preference.battery"
+        case accessibilityPane = "x-apple.systempreferences:com.apple.preference.universalaccess"
+        case general = "x-apple.systempreferences:com.apple.preference.general"
+        case loginItems = "x-apple.systempreferences:com.apple.LoginItems-Settings.extension"
+    }
+
+    public static func open(_ page: Page) {
+        if let url = URL(string: page.rawValue) { NSWorkspace.shared.open(url) }
+    }
+}

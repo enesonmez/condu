@@ -1,0 +1,185 @@
+// The island itself, end to end: where it sits on this Mac, opening and
+// closing, tabs, popups, settings and what it leaves on disk.
+
+import Foundation
+import ImageIO
+import Testing
+
+@Suite(.serialized) struct ShellE2E {
+    @Test func startsAndSitsAtTheTopCentreOfTheScreen() throws {
+        let app = try Condu()
+        let s = try app.state()
+        let screen = s.dict("screen")
+        let rect = s.doubles("rect")
+        #expect(s.bool("visible"))
+        #expect(!s.bool("open"))
+        #expect(rect[1] == 0, "hangs from the top edge")
+        let centre = rect[0] + rect[2] / 2
+        if screen.number("notchWidth") > 0 {
+            // On a notch the island is the notch made wider: same height, centred on it.
+            let notchCentre = screen.number("notchX") + screen.number("notchWidth") / 2
+            #expect(abs(centre - notchCentre) <= 1)
+            #expect(rect[3] == screen.number("notchHeight"))
+            #expect(rect[2] > screen.number("notchWidth"))
+            #expect(s.dict("theme").string("tint") == "#000000", "black, to melt into the notch")
+        } else {
+            #expect(abs(centre - screen.number("width") / 2) <= 1)
+            #expect(rect[3] <= screen.number("menuBarHeight") + 1)
+        }
+        // The window is on that screen, at its very top.
+        let w = s.doubles("window")
+        #expect(abs(w[2] - rect[2]) < 0.5 && abs(w[3] - rect[3]) < 0.5)
+    }
+
+    @Test func pointerOpensItAndLeavingClosesIt() throws {
+        let app = try Condu(config: "[island]\nhover_delay_ms = 60\ncollapse_delay_ms = 120\n")
+        try app.send("hover", ["inside": true])
+        #expect(try app.wait { $0.bool("open") && !$0.bool("animating") })
+        let open = try app.state()
+        #expect(open.doubles("rect")[2] >= 520)
+        #expect(open.doubles("rect")[3] > 200)
+        #expect(open.strings("hits").contains("tab:notes"))
+        try app.send("hover", ["inside": false])
+        #expect(try app.wait { !$0.bool("open") && !$0.bool("animating") })
+        #expect(try app.state().doubles("rect")[3] < 60)
+    }
+
+    @Test func aShortVisitDoesNotOpenIt() throws {
+        let app = try Condu(config: "[island]\nhover_delay_ms = 600\n")
+        try app.send("hover", ["inside": true])
+        usleep(150_000)
+        try app.send("hover", ["inside": false])
+        usleep(700_000)
+        #expect(!(try app.state().bool("open")))
+    }
+
+    @Test func everyTabOpensAndDrawsSomething() throws {
+        let app = try Condu()
+        let tabs = try app.state().strings("tabs")
+        #expect(tabs.count == 15)
+        for tab in tabs {
+            let s = try app.open(tab)
+            #expect(s.string("tab") == tab)
+            #expect(s.bool("open"))
+            #expect(pictureHasContent(try app.shot()), "\(tab) drew nothing")
+        }
+        // And by clicking the tab row, as a person would.
+        let s = try app.click("tab:notes")
+        #expect(s.string("tab") == "notes")
+    }
+
+    @Test func theLastTabIsRememberedOverARestart() throws {
+        let app = try Condu()
+        try app.open("todo")
+        try app.send("close")
+        try app.restart()
+        try app.send("hover", ["inside": true])
+        #expect(try app.wait { $0.bool("open") })
+        #expect(try app.state().string("tab") == "todo")
+    }
+
+    @Test func editingConfigTomlTakesEffectAtOnce() throws {
+        let app = try Condu(config: "theme = \"black\"\n")
+        #expect(try app.state().dict("theme").string("tint") == "#000000")
+        try app.writeConfig("theme = \"light\"\npanels = [\"notes\", \"todo\"]\n[island]\nexpanded_w = 640\n")
+        #expect(try app.wait { $0.strings("tabs") == ["notes", "todo"] })
+        let s = try app.open("notes")
+        #expect(s.doubles("rect")[2] >= 640)
+        #expect(s.dict("theme").string("tint") != "#000000")
+        // A tab that is switched off can't be opened.
+        #expect(try app.ask("open", ["tab": "music"])["ok"] as? Bool == false)
+    }
+
+    @Test func aBrokenConfigIsReportedAndTheRestStillApplies() throws {
+        let app = try Condu(config: "theme = \"ocean\"\nnonsense = 3\n[island]\nexpanded_w = 99999\n")
+        let c = try app.send("config")
+        let problems = c.strings("problems")
+        #expect(problems.contains { $0.contains("nonsense") })
+        #expect(problems.contains { $0.contains("expanded_w") })
+        #expect(c.dict("values").string("theme") == "ocean")
+        #expect(try app.open("notes").doubles("rect")[2] <= 1470)
+    }
+
+    @Test func settingsWriteOneKeyAndKeepTheComments() throws {
+        let text = "# my own notes about this file\ntheme = \"black\"  # dark, please\n\n[island]\n# how wide\nexpanded_w = 600\n"
+        let app = try Condu(config: text)
+        #expect(try app.send("setting", ["id": "theme", "value": "forest"]).bool("written"))
+        #expect(try app.wait { $0.dict("theme").string("tint") != "#000000" })
+        let after = try app.readConfig()
+        #expect(after.contains("# my own notes about this file"))
+        #expect(after.contains("theme = \"forest\"  # dark, please"))
+        #expect(after.contains("# how wide\nexpanded_w = 600"))
+        // A value the config would refuse is not written.
+        #expect(try app.ask("setting", ["id": "theme", "value": "no-such-theme"])["written"] as? Bool != true)
+        #expect(try app.readConfig() == after)
+    }
+
+    @Test func theSettingsWindowOpensOnEveryPage() throws {
+        let app = try Condu()
+        for page in ["general", "appearance", "tabs", "popups", "about"] {
+            #expect(try app.send("settings", ["open": true, "page": page]).bool("visible"))
+        }
+        #expect(!(try app.send("settings", ["open": false]).bool("visible")))
+    }
+
+    @Test func aPopupShowsAndGoesAway() throws {
+        let app = try Condu()
+        let closed = try app.state().doubles("rect")
+        let s = try app.send("popup", ["kind": "message", "title": "Stand-up", "body": "in 5 minutes"])
+        #expect(s.dict("popup").string("title") == "Stand-up")
+        #expect(s.doubles("rect")[3] > closed[3])
+        #expect(pictureHasContent(try app.shot()))
+        // Popups time out by the clock, which the test moves.
+        try app.send("clock", ["advance": 30.0])
+        #expect(try app.wait { $0["popup"] == nil })
+        #expect(try app.state().doubles("rect")[3] == closed[3])
+    }
+
+    @Test func itHidesForAFullscreenAppAndComesBack() throws {
+        let app = try Condu()
+        #expect(!(try app.send("fullscreen", ["on": true]).bool("visible")))
+        #expect(try app.send("fullscreen", ["on": false]).bool("visible"))
+    }
+
+    @Test func pausingHidesItUntilShownAgain() throws {
+        let app = try Condu()
+        #expect(!(try app.send("pause", ["on": true]).bool("visible")))
+        #expect(try app.send("pause", ["on": false]).bool("visible"))
+    }
+
+    @Test func itSpeaksTheLanguageSetInConfig() throws {
+        let app = try Condu(config: "[general]\nlanguage = \"tr\"\n")
+        #expect(try app.state().string("language") == "tr")
+        try app.writeConfig("[general]\nlanguage = \"de\"\n")
+        #expect(try app.wait { $0.string("language") == "de" })
+    }
+
+    @Test func onlyItsOwnFilesAppearInTheDataFolder() throws {
+        let app = try Condu()
+        try app.open("notes")
+        try app.send("close")
+        let allowed: Set<String> = ["config.toml", "s", "state.json", "shot.png"]
+        for f in app.dataFiles() { #expect(allowed.contains(f), "unexpected file \(f)") }
+    }
+
+    @Test func aSecondStartWithUnknownArgumentsSaysSoAndQuits() throws {
+        let p = Process()
+        p.executableURL = Condu.binary
+        p.arguments = ["--definitely-not-an-option"]
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        try p.run()
+        p.waitUntilExit()
+        #expect(p.terminationStatus == 2)
+
+        let v = Process()
+        let pipe = Pipe()
+        v.executableURL = Condu.binary
+        v.arguments = ["--version"]
+        v.standardOutput = pipe
+        try v.run()
+        v.waitUntilExit()
+        let out = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        #expect(out.hasPrefix("Condu "))
+    }
+}

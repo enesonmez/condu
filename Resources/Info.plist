@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Condu</string>
+	<key>CFBundleDisplayName</key>
+	<string>Condu</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.condu.mac</string>
+	<key>CFBundleExecutable</key>
+	<string>Condu</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>__VERSION__</string>
+	<key>CFBundleVersion</key>
+	<string>__VERSION__</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string><string>de</string><string>es</string><string>fr</string><string>hi</string><string>ja</string>
+		<string>ko</string><string>pt-BR</string><string>ru</string><string>tr</string><string>vi</string><string>zh-Hans</string>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>LSArchitecturePriority</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>LSUIElement</key>
+	<true/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT licence. A macOS adaptation of PixelPerch by Rover1218.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Condu asks Music and Spotify what is playing, and switches dark mode when you press its tile.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>macOS counts the names of Wi-Fi networks as your location. Condu only shows them in Quick Controls.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>macOS counts the names of Wi-Fi networks as your location. Condu only shows them in Quick Controls.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Condu lists your Bluetooth devices in Quick Controls and says when one connects.</string>
+</dict>
+</plist>

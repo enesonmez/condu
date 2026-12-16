@@ -1,0 +1,207 @@
+// Pure island geometry: where the island sits on a screen and how large it is
+// in each state.
+//
+// Nothing here names a Mac model. A screen says what it has (a notch of some
+// size, a menu bar of some height) and the island fits itself to that, so a
+// Mac that comes out next year is placed as well as the ones there are now:
+//
+//   - A screen with a notch (MacBook Pro 14"/16" from 2021, MacBook Air from
+//     M2): the closed island is the notch, made wider. What it shows sits in
+//     the two "ears" beside the notch, never under it. Opened, it grows
+//     downwards out of the notch.
+//   - A screen without one (MacBook Air/Pro 13" M1, iMac, Mac mini, Mac
+//     Studio, Mac Pro, every external display): a pill hanging from the
+//     middle of the top edge, as tall as the menu bar.
+
+import Foundation
+
+/// What a screen is like. Lengths are points; `notchX` counts from the screen's left edge.
+public struct ScreenInfo: Equatable {
+    public var id: String
+    public var width: Double
+    public var height: Double
+    public var notchX: Double
+    public var notchWidth: Double
+    public var notchHeight: Double
+    public var menuBarHeight: Double
+    public var scale: Double
+    public var isBuiltin: Bool
+    public var isPrimary: Bool
+
+    public init(id: String, width: Double, height: Double, notchX: Double = 0, notchWidth: Double = 0,
+                notchHeight: Double = 0, menuBarHeight: Double = 24, scale: Double = 2, isBuiltin: Bool = false,
+                isPrimary: Bool = true) {
+        self.id = id
+        self.width = width
+        self.height = height
+        self.notchX = notchX
+        self.notchWidth = notchWidth
+        self.notchHeight = notchHeight
+        self.menuBarHeight = menuBarHeight
+        self.scale = scale
+        self.isBuiltin = isBuiltin
+        self.isPrimary = isPrimary
+    }
+
+    public var hasNotch: Bool { notchWidth > 0 && notchHeight > 0 }
+
+    /// The line the island is centred on: the notch's middle, else the screen's.
+    public var centreX: Double { hasNotch ? notchX + notchWidth / 2 : width / 2 }
+}
+
+/// Which size the island is showing.
+public enum SizeClass: String, CaseIterable {
+    /// A thin line at the very top edge; on a notch, the notch itself.
+    case slim
+    /// Closed with nothing going on: just the time and the day.
+    case idle
+    case collapsed
+    /// Closed while music plays, wider for the song's title and artist.
+    case music
+    /// A brief small popup: an icon with a level or one word.
+    case level
+    /// A brief popup with two lines of text (a notification).
+    case popup
+    case expanded
+
+    public var isPopup: Bool { self == .level || self == .popup }
+    public var isClosed: Bool { self == .slim || self == .idle || self == .collapsed || self == .music }
+}
+
+/// Where the island is and what room it has, for one size on one screen.
+public struct IslandLayout: Equatable {
+    /// On the screen, origin at the screen's top left. Includes the shoulders.
+    public var rect: Rect
+    /// The width of each curved piece where a hanging island meets the top edge.
+    public var shoulder: Double
+    public var radius: Double
+    /// Height at the top that the notch covers: nothing is drawn there.
+    public var topInset: Double
+    /// Room beside the notch (or the two halves of a pill), in the island's own coordinates.
+    public var leftEar: Rect
+    public var rightEar: Rect
+    /// Whether the island hangs from the edge (square on top) or floats (round all over).
+    public var hanging: Bool
+
+    /// The island without its shoulders, in its own coordinates.
+    public var body: Rect { Rect(x: shoulder, y: 0, w: rect.w - 2 * shoulder, h: rect.h) }
+
+    /// Where a tab draws: the body below the notch.
+    public var content: Rect { Rect(x: shoulder, y: topInset, w: rect.w - 2 * shoulder, h: rect.h - topInset) }
+}
+
+public enum Placement {
+    public static let shoulder = 12.0
+    public static let openWidthMin = 520.0
+    public static let slimHMin = 2.0
+    public static let slimHMax = 12.0
+    static let levelSize = (w: 230.0, h: 38.0)
+    static let popupSize = (w: 380.0, h: 60.0)
+    static let idleWidth = 148.0
+    static let idleHeight = 30.0
+    public static let musicTitleW = 150.0
+    /// Room for the time or the day beside a notch.
+    static let notchIdleEar = 62.0
+    /// Room for a cover or an equaliser beside a notch.
+    static let notchEar = 40.0
+    static let notchLevelEar = 92.0
+    /// Edge of the screen the open island keeps free on each side.
+    static let screenMargin = 8.0
+
+    public static func hangs(_ cfg: IslandConfig) -> Bool { cfg.shape != .floating }
+
+    public static func shoulder(_ cfg: IslandConfig, _ size: SizeClass) -> Double {
+        hangs(cfg) && size != .slim ? shoulder : 0
+    }
+
+    /// The height of the closed island: the notch's, the menu bar's, or the configured one.
+    public static func closedHeight(_ screen: ScreenInfo, _ cfg: IslandConfig) -> Double {
+        guard hangs(cfg) else { return cfg.collapsedH }
+        if screen.hasNotch { return screen.notchHeight }
+        // A hidden menu bar says 0: then the configured height, kept modest.
+        return screen.menuBarHeight >= 20 ? min(screen.menuBarHeight, 40) : min(cfg.collapsedH, 30)
+    }
+
+    /// Width and height for a size, shoulders included.
+    public static func size(_ screen: ScreenInfo, _ cfg: IslandConfig, _ size: SizeClass) -> (w: Double, h: Double) {
+        let s = shoulder(cfg, size)
+        let closedH = closedHeight(screen, cfg)
+        let notch = screen.hasNotch && hangs(cfg)
+        let openW = max(cfg.expandedW, openWidthMin)
+        let most = max(openWidthMin, screen.width - 2 * screenMargin)
+        var w: Double, h: Double
+        switch size {
+        case .slim:
+            if notch { (w, h) = (screen.notchWidth, screen.notchHeight) } else { (w, h) = (cfg.slimW, clamp(cfg.slimH, slimHMin, slimHMax)) }
+        case .idle:
+            if notch { (w, h) = (screen.notchWidth + 2 * notchIdleEar + 2 * s, closedH) } else { (w, h) = (min(idleWidth + 2 * s, cfg.collapsedW), min(idleHeight, closedH)) }
+        case .collapsed:
+            if notch { (w, h) = (screen.notchWidth + 2 * notchEar + 2 * s, closedH) } else { (w, h) = (cfg.collapsedW, closedH) }
+        case .music:
+            if notch { (w, h) = (screen.notchWidth + 2 * (notchEar + musicTitleW / 2) + 2 * s, closedH) } else { (w, h) = (min(cfg.collapsedW + musicTitleW, openW), closedH) }
+        case .level:
+            if notch { (w, h) = (screen.notchWidth + 2 * notchLevelEar + 2 * s, closedH) } else { (w, h) = (min(levelSize.w + 2 * s, openW), max(levelSize.h, closedH)) }
+        case .popup:
+            let top = notch ? screen.notchHeight : 0
+            (w, h) = (min(max(popupSize.w + 2 * s, notch ? screen.notchWidth + 2 * notchEar + 2 * s : 0), openW), top + popupSize.h)
+        case .expanded:
+            (w, h) = (openW, (notch ? screen.notchHeight : 0) + cfg.expandedH)
+        }
+        return (min(w, most), min(h, max(40, screen.height - 2 * screenMargin)))
+    }
+
+    public static func layout(_ screen: ScreenInfo, _ cfg: IslandConfig, _ size: SizeClass) -> IslandLayout {
+        let (w, h) = Placement.size(screen, cfg, size)
+        let hanging = hangs(cfg)
+        let s = shoulder(cfg, size)
+        let notch = screen.hasNotch && hanging
+
+        // Hanging: flush with the top edge. Floating: below the menu bar (or the notch).
+        var top = 0.0
+        if !hanging, size != .slim { top = max(screen.menuBarHeight, screen.notchHeight) + cfg.topOffset }
+        // Centred on the notch, but never off the screen.
+        var left = (screen.centreX - w / 2).rounded()
+        left = clamp(left, 0, max(0, screen.width - w))
+        let rect = Rect(x: left, y: top, w: w, h: h)
+
+        let bodyH = h - (size.isClosed || size == .level ? 0 : (notch ? screen.notchHeight : 0))
+        let r = size.isClosed ? cfg.radiusCollapsed : cfg.radiusExpanded
+        let radius = max(0, min(r, bodyH / 2, (w - 2 * s) / 2))
+
+        let topInset = notch && !size.isClosed && size != .level ? screen.notchHeight : 0
+        let earH = notch ? screen.notchHeight : h
+        var leftEar: Rect, rightEar: Rect
+        if notch {
+            // The notch's edges in the island's own coordinates.
+            let nl = screen.notchX - left, nr = nl + screen.notchWidth
+            leftEar = Rect(x: s, y: 0, w: max(0, nl - s), h: earH)
+            rightEar = Rect(x: nr, y: 0, w: max(0, w - s - nr), h: earH)
+        } else {
+            let half = (w - 2 * s) / 2
+            leftEar = Rect(x: s, y: 0, w: half, h: earH)
+            rightEar = Rect(x: s + half, y: 0, w: half, h: earH)
+        }
+        return IslandLayout(rect: rect, shoulder: s, radius: radius, topInset: topInset, leftEar: leftEar,
+                            rightEar: rightEar, hanging: hanging)
+    }
+
+    /// The rectangle that holds the island at every size: where its window may ever be.
+    public static func frame(_ screen: ScreenInfo, _ cfg: IslandConfig) -> Rect {
+        SizeClass.allCases.map { layout(screen, cfg, $0).rect }.reduce(nil) { $0?.union($1) ?? $1 } ?? .zero
+    }
+
+    /// Which screen the island goes on.
+    ///
+    /// - follow: the screen the pointer is on;
+    /// - primary: the main screen;
+    /// - fixed: the screen named in `fixed`, else the main one.
+    public static func pickScreen(_ screens: [ScreenInfo], mode: FollowMode, fixed: String?, pointerOn: String?) -> ScreenInfo? {
+        guard !screens.isEmpty else { return nil }
+        let primary = screens.first(where: \.isPrimary) ?? screens[0]
+        switch mode {
+        case .primary: return primary
+        case .fixed: return screens.first(where: { $0.id == fixed }) ?? primary
+        case .follow: return screens.first(where: { $0.id == pointerOn }) ?? primary
+        }
+    }
+}
