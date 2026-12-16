@@ -1,5 +1,5 @@
 # Condu: the commands everybody needs. `make help` lists them.
-.PHONY: help build app test shots e2e gates size compat forbidden measure package clean all
+.PHONY: pictures help build app test shots e2e gates size compat forbidden measure package clean all
 
 help:
 	@echo "make build      debug build"
@@ -25,6 +25,10 @@ test:
 shots:
 	rm -rf build/shots
 	CONDU_SHOTS=$(CURDIR)/build/shots sh scripts/test.sh --no-parallel --filter 'ConduKitTests'
+
+# The README's pictures, from the drawing tests.
+pictures: shots
+	sh scripts/pictures.sh
 
 e2e: app
 	sh scripts/e2e.sh

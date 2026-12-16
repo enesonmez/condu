@@ -28,6 +28,9 @@ final class Condu {
 
     static var binary: URL { bundle.appendingPathComponent("Contents/MacOS/Condu") }
 
+    /// The name of the clipboard this run's Condu watches instead of the user's.
+    let boardName = "dev.condu.e2e.\(UUID().uuidString.prefix(8).lowercased())"
+
     var socket: String { data.appendingPathComponent("s").path }
     var configURL: URL { data.appendingPathComponent("config.toml") }
 
@@ -65,6 +68,8 @@ final class Condu {
         var env = ProcessInfo.processInfo.environment
         // The app speaks English in tests unless a test says otherwise.
         env["CONDU_LANG"] = "en"
+        // A clipboard of the test's own: the user's is neither read nor changed.
+        env["CONDU_PASTEBOARD"] = boardName
         for (k, v) in extraEnv { env[k] = v }
         p.environment = env
         p.standardOutput = FileHandle.nullDevice

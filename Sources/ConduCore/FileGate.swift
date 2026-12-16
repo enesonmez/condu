@@ -78,7 +78,7 @@ public final class FileGate {
     }
 
     /// The path with links followed, also when the last parts don't exist yet.
-    static func resolved(_ url: URL) -> URL {
+    public static func resolved(_ url: URL) -> URL {
         var missing: [String] = []
         var existing = url.standardizedFileURL
         let fm = FileManager.default
@@ -152,6 +152,12 @@ public final class FileGate {
         try check(url)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url, options: .atomic)
+    }
+
+    /// As `write`, and only the user may read it (a key).
+    public func writePrivate(_ data: Data, to url: URL) throws {
+        try write(data, to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
 
     public func write(_ text: String, to url: URL) throws {

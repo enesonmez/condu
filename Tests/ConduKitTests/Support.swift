@@ -16,6 +16,7 @@ final class FakeHost: PanelHost {
     var collapses = 0
     var popups: [Popup] = []
     var opened: [URL] = []
+    var revealed: [URL] = []
     var sets: [String] = []
     var switched: [PanelID] = []
     var focused: [String] = []
@@ -40,6 +41,7 @@ final class FakeHost: PanelHost {
     func collapse() { collapses += 1; isOpen = false }
     func show(_ popup: Popup) { popups.append(popup) }
     func open(_ url: URL) { opened.append(url) }
+    func reveal(_ url: URL) { revealed.append(url) }
     func setConfig(table: String, key: String, value: String) {
         sets.append("\(table).\(key)=\(value)")
         // As the real one does: the text is edited and read again.

@@ -108,6 +108,13 @@ public final class Debounce {
         w?()
     }
 
+    /// Forgets what waits.
+    public func cancel() {
+        timer?.invalidate()
+        timer = nil
+        work = nil
+    }
+
     public var waiting: Bool { work != nil }
 }
 

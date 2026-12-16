@@ -68,6 +68,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         store.onChange = { [weak self] in
             guard let self = self else { return }
             self.island.configChanged()
+            AppServices.configChanged(self)
             self.settings.refresh()
             self.syncStatusItem()
         }
@@ -89,6 +90,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     public func applicationWillTerminate(_ notification: Notification) {
         atExit.forEach { $0() }
+        AppServices.stop()
         island?.shutdown()
         store?.stop()
         control?.stop()

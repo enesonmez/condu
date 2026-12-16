@@ -25,7 +25,9 @@ final class ControlServer {
     private var opened: [String] = []
 
     func start() {
-        app.island.openHook = { [weak self] url in self?.opened.append(url.absoluteString) }
+        app.island.openHook = { [weak self] what in self?.opened.append(what) }
+        // Tests make no noise: a sound is only written down.
+        app.island.services.chime.play = { [weak self] name in self?.opened.append("sound " + name) }
         let url = URL(fileURLWithPath: path)
         // The socket is a file: it goes where Condu may write, or nowhere.
         guard FileGate.shared.allows(url) else {
