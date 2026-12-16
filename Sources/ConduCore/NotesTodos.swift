@@ -1,0 +1,110 @@
+// The Notes tab's notes and the Todo tab's tasks (pure).
+
+import Foundation
+
+public struct Note: Codable, Equatable {
+    /// Stays the same while the note lives; the text field is named after it.
+    public var id: Int
+    public var text: String
+    /// When it was last written in (ms since 1970).
+    public var atMs: Int
+
+    public init(id: Int, text: String, atMs: Int) {
+        self.id = id
+        self.text = text
+        self.atMs = atMs
+    }
+
+    public var isBlank: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// Its first line with something in it.
+    public var title: String {
+        for line in text.split(whereSeparator: \.isNewline) {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if !t.isEmpty { return t }
+        }
+        return tr("New note")
+    }
+
+    /// The line after the title, for the list.
+    public var preview: String {
+        var seenTitle = false
+        for line in text.split(whereSeparator: \.isNewline) {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if t.isEmpty { continue }
+            if seenTitle { return t }
+            seenTitle = true
+        }
+        return ""
+    }
+}
+
+public enum Notes {
+    /// The most notes there are.
+    public static let most = 100
+
+    /// Without the blank ones, the last written in first.
+    public static func tidied(_ notes: [Note]) -> [Note] {
+        notes.filter { !$0.isBlank }.sorted { $0.atMs > $1.atMs }
+    }
+
+    public static func nextID(_ notes: [Note]) -> Int {
+        (notes.map(\.id).max() ?? 0) + 1
+    }
+}
+
+public struct Todo: Codable, Equatable {
+    public var id: Int
+    public var text: String
+    /// Minutes of local time since 1970, as in the calendar's reminders.
+    public var due: Int?
+    public var done: Bool
+    public var addedMs: Int
+
+    public init(id: Int, text: String, due: Int? = nil, done: Bool = false, addedMs: Int) {
+        self.id = id
+        self.text = text
+        self.due = due
+        self.done = done
+        self.addedMs = addedMs
+    }
+}
+
+public enum Todos {
+    /// The most tasks there are; more are not taken.
+    public static let most = 300
+
+    /// What to do and when; nil when nothing is typed. A time that can't be
+    /// read, or is over, leaves the words as they are, without a day.
+    public static func parse(_ text: String, now: Int) -> (what: String, due: Int?)? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty { return nil }
+        switch ReminderWords.read(text, picked: WallClock.day(of: now), now: now) {
+        case .success(let r): return (r.what, r.at)
+        case .failure: return (text, nil)
+        }
+    }
+
+    /// Open tasks first: those with a day by their time, then the newest.
+    /// Done ones after, the newest first.
+    public static func ordered(_ list: [Todo]) -> [Todo] {
+        list.sorted { a, b in
+            if a.done != b.done { return !a.done }
+            let au = a.done || a.due == nil, bu = b.done || b.due == nil
+            if au != bu { return !au }
+            let ad = a.done ? 0 : (a.due ?? 0), bd = b.done ? 0 : (b.due ?? 0)
+            if ad != bd { return ad < bd }
+            return a.addedMs > b.addedMs
+        }
+    }
+
+    /// Still open, and its time is over.
+    public static func overdue(_ t: Todo, now: Int) -> Bool {
+        guard let due = t.due else { return false }
+        return !t.done && due < now
+    }
+
+    public static func nextID(_ list: [Todo]) -> Int {
+        (list.map(\.id).max() ?? 0) + 1
+    }
+}

@@ -440,6 +440,7 @@ public final class Painter {
     /// is given; what is outside `r` is cut off, clicks too.
     public func scroll(in r: Rect, contentHeight: Double, _ scroll: inout Scroll, _ body: (Double) -> Void) {
         scroll.fit(content: contentHeight, view: r.h)
+        if !live { scroll.settle() }
         if dt > 0 { scroll.step(dt) }
         if scroll.moving { requestFrame() }
         let offset = scroll.offset
