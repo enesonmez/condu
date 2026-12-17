@@ -37,6 +37,12 @@ final class FakeHost: PanelHost {
         services.slots["net"] = NoNet() as NetSource
         services.slots["desktop"] = MemoryDesktop() as Desktop
         services.slots["work"] = Work.inline
+        // Nor does any test read this Mac or touch one of its switches, unless it asks for the real thing by name.
+        services.slots["usage"] = ScriptedUsage() as UsageSource
+        services.slots["processes"] = ScriptedProcesses() as ProcessSource
+        services.slots["notices"] = ScriptedNotices() as NoticeSource
+        services.slots["music"] = ScriptedMusic() as MusicSource
+        services.scriptControls()
     }
 
     deinit {

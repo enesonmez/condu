@@ -24,6 +24,13 @@ copy clipboard/all clipboard
 copy weather/report widgets
 copy wallpapers/chosen wallpapers
 copy widgets/closed-notch timer-closed
+copy music/lyrics music
+copy music/closed-notch music-closed
+copy controls/tiles controls
+copy controls/wifi controls-wifi
+copy taskmgr/by-cpu taskmgr
+copy screentime/today screentime
+copy notifications/some notifications
 copy popups/notch-2 popup
 copy themes/light theme-light
 copy themes/ocean theme-ocean

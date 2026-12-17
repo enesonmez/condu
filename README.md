@@ -8,16 +8,17 @@
 
 ![macOS 11+](https://img.shields.io/badge/macOS-11%2B-000000)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-555555)
-![Size: about 2.5 MB](https://img.shields.io/badge/size-2.5%20MB-brightgreen)
+![Size: about 2.9 MB](https://img.shields.io/badge/size-2.9%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 > **Condu is an unofficial macOS adaptation** of a Dynamic Island app for
 > Windows 11; [Licence](#licence) says which one and what comes from it. The
 > name is Turkish "kondu" (it perched) plus "conduct".
 >
-> **It is early.** The island and nine of its fifteen tabs work; the rest is
-> being built one phase at a time. [Status](#status) says exactly what works
-> today.
+> **It is early.** The island and fourteen of its fifteen tabs work; the last
+> tab and the finishing are being built one phase at a time. Much of what
+> talks to macOS has only been tried against stand-ins so far.
+> [Status](#status) says exactly what works and what is proven.
 
 </div>
 
@@ -30,19 +31,23 @@ at it and it opens downwards into a row of tabs.
 <img src="docs/pictures/calendar.png" width="520" alt="The open island with the Calendar tab: the picked day with the events of two followed calendars at the left, the month at the right">
 </div>
 
-- **Light.** The whole app is about 2.5 MB today and may never be larger than
+- **Light.** The whole app is about 2.9 MB today and may never be larger than
   10 MB: every build is checked against that limit. No frameworks are bundled
   and there are no third-party dependencies.
 - **Private.** No account and no tracking. What it keeps stays in one folder in
   your Library. It asks nothing of the internet until you ask for something
   that lives there: a calendar you follow, the weather for a place you typed,
-  wallpapers. [What goes online](#what-goes-online) is the whole list.
+  wallpapers, lyrics. [What goes online](#what-goes-online) is the whole list.
 - **Out of the way.** It hides for fullscreen apps, never comes to the front
   over the app you work in, and can hide completely until you point at it.
 - **Keeps its hands off the system.** No administrator password, no helper
   tools, no private frameworks, no changes to other apps' settings. Every file
   it writes goes through one gate that refuses anything outside its own
-  folders. See [SECURITY.md](SECURITY.md).
+  folders. What it switches on your Mac (the volume, dark mode, Wi-Fi) is what
+  you press, done the way any app may; where macOS offers no public way, the
+  tile opens System Settings instead. Every macOS permission is optional and
+  none is asked for out of the blue. See [Permissions](#permissions) and
+  [SECURITY.md](SECURITY.md).
 
 ## Contents
 
@@ -55,38 +60,55 @@ at it and it opens downwards into a row of tabs.
 
 ## Status
 
-Version 0.1.0, not released. Phases 0 to 3 of 7 are done; phase 4 (tabs that
-talk to macOS) is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.1.0, not released. Phases 0 to 4 of 7 are done; phase 5 (tools) is
+next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Phase 3 closed on 17 December 2026, on the one Mac named below. Today there
-are 327 unit and drawing tests and 39 end-to-end tests, and all of them pass.
-Six run only when asked for by hand. Five of those ask the real services on
-the internet; the sixth changes the real desktop picture and puts it back.
-All six were run that day and passed (see "Not proven yet" for what the sixth
-does not cover). The app is 2,448 KB (2,524 KB on disk) of the 10,240 KB it
-may be.
+Phase 4 closed on 17 December 2026, on the one Mac named below. Today there
+are 395 unit and drawing tests and 46 end-to-end tests, and all of them pass.
+Seven run only when asked for by hand: five ask the real services on the
+internet, one changes the real desktop picture and puts it back, and one moves
+the real volume by a quarter of a key's step and puts it back. The volume one
+was run that day and passed; the other six were last run earlier the same
+day, when phase 3 closed, and were not run again. The app is 2,913 KB
+(2,992 KB on disk) of the 10,240 KB it may be.
+
+**Read this before you rely on phase 4.** In the tests, everything that talks
+to macOS is replaced by a stand-in that only does what the test tells it, so
+that no test reads your notifications, asks your music player, flips a switch
+of your Mac or takes a key from you. That keeps the tests honest about the
+tabs and harmless to run, and it also means that most of what needs a
+permission has **not been tried against the real thing yet**. "Not proven yet"
+below lists it.
 
 **Works today**
 
 - **The island** itself: placed by measuring the screen, opening and closing,
   colours, shapes, several screens, popups, settings, a live `config.toml`, a
   menu bar icon, 12 languages. See [The island](#the-island).
-- **Nine tabs:** Notes, Todo, Calendar (reminders, and your Google, Outlook or
-  Todoist calendars by their link), Search, AI, File shelf, Clipboard, Widgets
-  (weather, drives and a timer) and Wallpapers. See [The tabs](#the-tabs).
+- **Fourteen tabs:** Music, Search, AI, Calendar (reminders, and your Google,
+  Outlook or Todoist calendars by their link), Todo, Notes, Widgets (weather,
+  drives and a timer), Wallpapers, File shelf, Task Manager, Screen time,
+  Clipboard, Notifications and Quick Controls. See [The tabs](#the-tabs).
+- **Popups from your Mac:** the volume, the microphone, the charger, Caps
+  Lock, a Bluetooth device, a Wi-Fi network, a new notification.
 - **Colours from your desktop:** the "Wallpaper" colour set takes its tint and
   accent from the desktop's picture.
-- **One key that works in every app:** ⌥Space opens Search.
+- **Keys that work in every app:** ⌥Space opens Search. The volume keys show
+  their level in the island; with macOS' Accessibility permission, without
+  macOS' own popup beside it.
 
 **Not there yet**
 
-- Six tabs still say "Coming in a later version": Music, Tools, Task Manager,
-  Screen time, Notifications and Quick Controls. See
-  [Coming next](#coming-next).
-- Synced lyrics are fetched and read already, but nothing shows them until the
-  Music tab exists.
-- The Settings window already lists the switches of later phases; those are
-  saved but do nothing yet.
+- One tab still says "Coming in a later version": Tools (screenshots and
+  converting files). See [Coming next](#coming-next).
+- What plays in a browser is not shown, there is no graphics processor in the
+  Task Manager, and Bluetooth, Night Shift, Focus and the brightness cannot be
+  switched from the island: macOS has no public way for any of them. The
+  tiles open System Settings instead. See [Questions](#questions).
+- Joining a Wi-Fi network from the list is not offered; the list only shows
+  what is in range.
+- A few switches of later phases (the screenshot key, looking for updates)
+  are in the Settings window already; they are saved but do nothing yet.
 - Texts that are new in Condu are translated into Turkish only so far; in the
   other ten languages they still show in English.
 - The reminder line and the dates in a task are read in English only ("call mum
@@ -99,9 +121,29 @@ may be.
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15, on a Mac without a notch or with an
   external display.
+- **Phase 4 against the real Mac.** These were driven with stand-ins and
+  drawn by the drawing tests, and never tried for real, because each needs a
+  permission only you can give or would change your Mac:
+  - asking Music or Spotify (Automation): the place in the song, the cover,
+    seeking and the buttons; and whether the notices those players send still
+    carry what Condu expects on this macOS;
+  - switching dark mode through System Events (Automation);
+  - the volume keys and Caps Lock (Accessibility);
+  - reading the real Notification Centre (Full Disk Access). Its file has no
+    documented layout and was not seen on macOS 26: Condu reads it the way
+    earlier macOS versions laid it out and says "can't read" when that does
+    not fit;
+  - the Bluetooth list, connecting and disconnecting a device; looking for
+    Wi-Fi networks, their names (Location) and switching Wi-Fi;
+  - really ending an app from the Task Manager.
+- What *was* run against the real Mac, read only: measuring processors,
+  memory, disks, network and processes; the calls that say which app is in
+  front and how long nobody touched the Mac; reading the volume, the sound
+  outputs, the microphone, the battery, whether Wi-Fi is on and light or
+  dark. And one change: the real volume moved by a quarter of a step and back.
 - The tabs have been driven through the app's test channel, which goes through
   the same code as the mouse and the keyboard, but not by hand yet. That
-  matters most for three things the channel cannot do for real: dragging a file
+  matters most for things the channel cannot do for real: dragging a file
   out of the shelf or out of the clipboard list into another app, dragging
   files from Finder onto the island, and pressing ⌥Space itself (the tests'
   copy of the app does not register the key, so it takes none from you).
@@ -156,12 +198,29 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   fixed one.
 - **Fullscreen.** The island hides while an app has the screen to itself. That
   can be switched off in **Settings, Appearance**.
-- **Popups.** The island shows a word or a two-line message for a moment, one
-  at a time, and keeps the ones that must be seen until it is free. Today a
-  reminder, an event that is ten minutes away, a timer that ended and "Copied"
-  use them; volume and the like come with phase 4.
+- **Popups.** The island shows a level, a word or a two-line message for a
+  moment, one at a time, and keeps the ones that must be seen until it is
+  free. Condu's own: a reminder, an event that is ten minutes away, a timer
+  that ended, "Copied". From your Mac: the volume and mute as a level; the
+  microphone muted or on, the charger going in or out (with the battery's
+  percent) and Caps Lock as one word; a Bluetooth device connecting, a Wi-Fi
+  network joined or left and a new notification as two lines (a click opens
+  the tab). **Settings, Popups** switches each one; a Wi-Fi network and a
+  Bluetooth device going away are off at first. Caps Lock needs macOS'
+  Accessibility permission, Bluetooth shows only once you have opened the
+  Bluetooth list in Quick Controls, and notifications only once you switched
+  them on in their tab; see [Permissions](#permissions). The brightness keys
+  are left to macOS.
 
   <img src="docs/pictures/popup.png" width="404" alt="A reminder shown by the closed island">
+
+- **The volume keys.** Without a permission the island shows the level
+  whenever it changes, next to macOS' own popup. If you add Condu under
+  System Settings, Privacy & Security, Accessibility, Condu answers the
+  volume and mute keys itself (a sixteenth per press as a Mac does, a quarter
+  of that with ⇧⌥; louder takes mute away), and macOS' own popup no longer
+  shows as well. `take_volume_keys = false` under `[popups]` leaves the keys
+  to macOS even then.
 
 - **Settings.** A normal Mac window, opened from the menu bar icon. Every
   change is written straight into `config.toml`, one key at a time, so your
@@ -205,11 +264,15 @@ accent = "#BEA6FF"
 
 ## The tabs
 
-These nine work today. The pictures are drawn by the app's own drawing tests
-with made-up content (`make pictures`).
+These fourteen work today. The pictures are drawn by the app's own drawing
+tests with made-up content (`make pictures`): no song, network, app or
+notification in them is anybody's. For what each tab has and has not been
+tried against, see [Status](#status).
 
 | | |
 |---|---|
+| <img src="docs/pictures/music.png" width="420" alt="The Music tab: a song's cover, title and artist, the buttons, the player's volume, a seek line and two lines of lyrics"> | **Music.** What plays in Apple's Music or in Spotify: the cover, title and artist, which player, a seek line with the time passed and the time left, previous, play or pause and next, and the player's own volume. With `lyrics = true` under `[music]` (off at first) the line being sung shows with the next one under it, from [LRCLIB](https://lrclib.net). The title and artist come from the notice each player sends to every app, which needs no permission; the cover, the exact place in the song and the buttons are asked of the player itself, and for that macOS asks you once per player (Automation). Say no and the tab still shows the song and says how to allow the rest. A player is never started from here, and is only asked once you have opened this tab. `player` under `[music]` picks Music or Spotify when both have something; at first the one that plays is shown. |
+| <img src="docs/pictures/music-closed.png" width="420" alt="The closed island while a song plays: the cover at the left of the notch, three bars at the right"> | **While something plays, the closed island shows it:** the cover at the left of the notch and three moving bars at the right; on a screen without a notch the cover, the title and the bars in the pill. At first the closed island keeps its usual small size. `music_title = true` under `[island]` ("Show the song's title on the closed island" in Settings) makes it wider while music plays, which is what this picture shows; `music_line = true` keeps it a thin line instead. |
 | <img src="docs/pictures/notes.png" width="420" alt="The Notes tab"> | **Notes.** The notes at the left, the open one at the right. Whatever you write is saved by itself; a note is called by its first line. At most 100 notes. |
 | <img src="docs/pictures/todo.png" width="420" alt="The Todo tab"> | **Todo.** Write a task and press Return. A day or time in the words ("pay rent friday") becomes its date; overdue ones turn red, done ones fold away under "3 done". |
 | <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so when the time comes, open or closed. One that was due while Condu was off is said at the next start. The events of the calendars you follow show on their day in their calendar's colour, all-day ones first, mixed with your reminders by time; ten minutes before one begins the island says so, once (**Settings, Calendar** switches that off). Under a day there are up to three dots: one for a reminder, then one for each calendar. The arrow keys walk through the days. |
@@ -222,29 +285,24 @@ with made-up content (`make pictures`).
 | <img src="docs/pictures/widgets.png" width="420" alt="The Widgets tab"> | **Widgets.** Three tiles. **Weather:** click "Town or city", type a place and press Return; until then nothing is asked. It shows the temperature now, the sky in words and what it feels like, today's low and high and the next three days. A click on the temperature switches °C and °F. From [Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30 minutes. **Drives:** how full they are (a click opens one in Finder, the eject button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45 a click away. |
 | <img src="docs/pictures/timer-closed.png" width="283" alt="The closed island showing a running timer"> | **The timer goes on while the island is closed**, which then shows the time left. It survives a restart, and when it ends the Mac plays a short sound and the island says so. |
 | <img src="docs/pictures/wallpapers.png" width="420" alt="The Wallpapers tab: nine sections as chips and the section's pictures as cards"> | **Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and Minimal (from Wallhaven: only pictures marked safe for work, at least as large as your screen), Today (Bing's picture of the day and the days before it) and Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it to your screen and puts it on every screen; the card on your desktop has a ring and a tick. **Yours**, always the second card, puts your own wallpaper back: Condu only remembers where it is and never copies or changes the file. The round arrow at the right makes the section on view give a new picture every day, also while the island is closed. Nothing is fetched before you open this tab for the first time. |
+| <img src="docs/pictures/taskmgr.png" width="420" alt="The Task Manager tab: four small graphs and a list of apps with their memory and processor use"> | **Task Manager.** Four small graphs of the last 60 readings: processors, memory, disks and network. Under them the apps that use the most, by processor or by memory (click the column's name), each app with all its helpers counted as one row, and a "Find an app" box. The Mac is measured once a second while this tab is open and not at all otherwise. The × ends an app: it asks "End" or "Cancel" first, End asks the app to quit the way its own Quit does (so it can still ask you to save), and only if it is still there three seconds later "Force end" is offered, which takes one more click. Only your own apps that sit in the Dock can be ended, never Finder, the Dock or Condu itself, and never a bare program. |
+| <img src="docs/pictures/screentime.png" width="420" alt="The Screen time tab: today's total, seven bars for the last seven days and a list of apps"> | **Screen time.** How long each app was in front today, on a day you pick from the seven bars, or over the last 7 days, and how long it ran behind the others ("+… background"). Counted while the tab is switched on, with the island open or closed; time the Mac slept or nobody was there (two minutes without keys or mouse, unless a video or a call keeps the screen on) is not counted. Kept for 14 days as names of apps and minutes, nothing else. The bin forgets everything, on the second click. **Settings, Tabs** switches the counting off with the tab. |
+| <img src="docs/pictures/notifications.png" width="420" alt="The Notifications tab: notifications grouped by app, each with a bell and a close button"> | **Notifications.** What Notification Centre holds, grouped by app, newest first. The bell beside an app mutes its popups in the island, × takes one off this list, "Clear all" asks once more. Nothing here changes Notification Centre itself: it is only read. **Off until you switch it on** in the tab, because reading it needs Full Disk Access, which only you can give in System Settings; the tab has a button that opens that page. New ones pop up in the island once, and the closed island counts the unread ones. Condu's own reminders, event notes and ended timers are listed here too, under "Condu", with or without that permission. |
+| <img src="docs/pictures/controls.png" width="420" alt="The Quick Controls tab: eight tiles at the left, the volume and the sound outputs at the right"> | **Quick Controls.** Eight tiles and the sound. **Wi-Fi** and **Bluetooth** open their lists; **Dark mode** and **Microphone** (mute) are switches; **Night Shift**, **Focus**, **Display** and **Battery** (which shows the percent and "charging") open their page of System Settings, because macOS has no public way to switch them. At the right the volume with a mute button, and the sound outputs: a click makes one the output in use. Dark mode is switched through System Events, for which macOS asks you once (Automation); if it says no, the tab says so and shows nothing as done. Your Mac is read while this tab is open and not otherwise. |
+| <img src="docs/pictures/controls-wifi.png" width="420" alt="The Wi-Fi list in Quick Controls: the joined network first, then the others in range, a switch at the top right"> | **The Wi-Fi and Bluetooth lists.** Wi-Fi: the switch, and the networks in range, the joined one first, each name once, looked for again every 8 seconds while the list is open. macOS tells an app the names of networks only with the Location permission: without it the list says so, and "Allow…" makes macOS ask. Joining a network is not offered; "More Wi-Fi settings" opens macOS' own page. Bluetooth: your paired devices with Connect and Disconnect. macOS may ask for Bluetooth the first time you open that list, and Condu does not touch Bluetooth before. Bluetooth itself cannot be switched on or off from here. |
 
 ## Coming next
 
-None of this works yet. It is listed so you can see where Condu is going; each
-phase ends only when its tests pass, and this README is updated then.
+Phase 4 (tabs that talk to macOS) is done and described above: Music with
+lyrics, Quick Controls, Task Manager, Screen time, Notifications and the
+popups from your Mac. What remains open from it is trying it against the real
+thing; see [Status](#status).
 
-### Phase 4: tabs that talk to macOS (next)
+None of what follows works yet. It is listed so you can see where Condu is
+going; each phase ends only when its tests pass, and this README is updated
+then.
 
-| Tab | What it will do |
-|---|---|
-| **Music** | What Music or Spotify plays, with a seek bar. Not what plays in a browser: macOS has no public way to ask. |
-| **Synced lyrics** | In the Music tab, from LRCLIB. Off at first. The fetching and the reading of the timed lines are built and tested already; what is missing is the tab that shows them. |
-| **Quick Controls** | Volume, output device, microphone, Wi-Fi and its networks, Bluetooth devices, dark mode, battery. |
-| **Popups** | Volume, mute, Caps Lock, Bluetooth, Wi-Fi and notifications in the island for a moment. |
-| **Task Manager** | What your Mac is doing, and a button to quit an app: after you confirm, politely first, and only your own apps. |
-| **Screen time** | How long each app was in front, for at most 14 days. Names and minutes only. |
-| **Notifications** | What Notification Centre holds, read only. |
-
-Where macOS has no public way to switch something (Bluetooth on and off, Night
-Shift, Focus, the brightness level), the tile will open that page of System
-Settings instead of using a private one.
-
-### Phase 5: tools
+### Phase 5: tools (next)
 
 | Feature | What it will do |
 |---|---|
@@ -278,6 +336,9 @@ and processor use.
 | Esc, in "Your calendars" | Goes back to the calendar |
 | Return, in the weather's place field | Takes the place and asks for its weather |
 | Esc, in the weather's place field | Leaves the field; the place stays as it was |
+| Esc, in the Wi-Fi or Bluetooth list | Goes back to the tiles |
+| Volume up, volume down and mute, in any app | Show the level in the island. With macOS' Accessibility permission Condu answers the keys itself and macOS' own popup stays away; without it macOS answers them as always and the island shows the level beside macOS' popup |
+| ⇧⌥ with a volume key (with that permission) | A quarter of a step |
 | Esc | Closes the island |
 
 ⌥Space is registered with macOS' own hot key service, which needs no
@@ -287,27 +348,59 @@ key. Change it with `hotkey` under `[search]` in `config.toml`
 set it to `""` for none. If macOS refuses the combination (another app holds
 it, or it is no combination at all), the island says so once; pick another one.
 
+The volume keys are different: to answer them Condu has to be handed them
+before macOS acts, and macOS allows that only to an app you added under
+Privacy & Security, Accessibility. Condu never asks for that; it only looks
+whether it was given: when it starts, when the Mac wakes, when a setting
+changes, and for a few minutes after you pressed the button in **Settings,
+Data & about** that opens that page. What it is
+handed then, and what it does not see, is under [Permissions](#permissions).
+The key itself has not been tried on a real keyboard yet; see
+[Status](#status).
+
 Still to come:
 
 | Key | What it will do | Phase |
 |---|---|---|
 | ⌃⇧4 | Screenshot | 5 |
-| Volume and mute keys | Show the level in the island instead of macOS' own popup | 4 |
 
 ## Permissions
 
-Condu itself asks for no permission today. Search asks the Mac's own index for
-file names in your home folder, the clipboard history reads what you copy, the
-shelf and the clipboard list hand files to the app you drag them into, and
-the Wallpapers tab changes the desktop picture the way any app may; none of
-that needs a permission.
+**Every permission is optional, and Condu never brings up a permission
+question on its own.** Each belongs to one feature. Without it that feature
+says so and says how to allow it; everything else works. Most of the app needs
+none: Search asks the Mac's own index for file names in your home folder, the
+clipboard history reads what you copy, the shelf and the clipboard list hand
+files to the app you drag them into, the Wallpapers tab changes the desktop
+picture the way any app may, the Task Manager measures the Mac, Screen time
+is told which app is in front, and the volume, the sound outputs, the
+microphone, the battery and whether Wi-Fi is on can be read and set by any
+app.
 
-One question can come from macOS: with the **Wallpaper** colour set, Condu
-reads your desktop's picture to take its colours. If that picture is in your
-Desktop, Documents or Downloads folder, in iCloud Drive or on another drive,
-macOS asks whether Condu may read that folder. Say no and the set looks like
-"Glass"; nothing else changes. The Wallpapers tab avoids the question: it draws no
-card for a wallpaper of yours that is in one of those places.
+| macOS permission | What it is for | When the question comes | Without it |
+|---|---|---|---|
+| **Automation**, for Music and for Spotify | the exact place in the song, the cover, the player's volume, and the buttons (play, next, seek) | macOS asks, once for each player, the first time you open the Music tab while that player runs | the tab shows title, artist and album from the player's own notices and says how to allow the rest; the buttons change nothing |
+| **Automation**, for System Events | switching dark mode | macOS asks the first time you press the Dark mode tile | the tile says macOS did not let it; nothing is shown as switched |
+| **Accessibility** | answering the volume and mute keys in place of macOS, and the Caps Lock popup | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Data & about** has a button that opens the page), Condu notices within a few seconds when you got there by that button, otherwise the next time it starts or wakes | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup |
+| **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
+| **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works |
+| **Bluetooth** | listing your paired devices, connecting and disconnecting one, the popup when one connects | macOS may ask the first time you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that | the list says that Bluetooth can't be asked; "More Bluetooth settings" opens macOS' own page |
+| Screen Recording | screenshots | not used yet (phase 5) | |
+
+What Accessibility hands to Condu, since that permission is a broad one: two
+kinds of events and no others. The top-row media keys, of which Condu acts on
+volume up, volume down and mute and lets every other one pass. And the moment
+a modifier key changes (Shift, Control, Option, Command, Caps Lock), of which
+it looks at Caps Lock only. Letters, digits and whatever you type are never
+handed to Condu. This is on only while a popup that needs it is switched on
+(`volume` with `take_volume_keys`, or `caps_lock`, under `[popups]`).
+
+One more question can come from macOS. With the **Wallpaper** colour set,
+Condu reads your desktop's picture to take its colours. If that picture is in your Desktop, Documents or
+Downloads folder, in iCloud Drive or on another drive, macOS asks whether
+Condu may read that folder. Say no and the set looks like "Glass"; nothing
+else changes. The Wallpapers tab avoids the question: it draws no card for a
+wallpaper of yours that is in one of those places.
 
 One thing is stored outside Condu's folder, and only if you ask for it: a
 sealing key in your login Keychain, named "Condu clipboard key". It is made
@@ -316,19 +409,10 @@ the first time something has to be sealed, which is when you follow a calendar
 (`keep_private`, off at first) and such a copy is made. Until then there is
 no Keychain item.
 
-Later, each permission belongs to one optional feature. Without it that feature
-is greyed out and says why; everything else works.
-
-| macOS permission | What for | Phase |
-|---|---|---|
-| Accessibility | answering the volume keys itself, so the level shows in the island | 4 |
-| Automation (Music, Spotify, System Events) | asking what plays; switching dark mode when you press its tile | 4 |
-| Full Disk Access | reading Notification Centre, read only | 4 |
-| Location | the names of Wi-Fi networks (macOS counts those as your location) | 4 |
-| Bluetooth | listing your devices and saying when one connects | 4 |
-| Screen Recording | screenshots | 5 |
-
-Condu never asks for an administrator password, for any feature.
+You can take any permission back under System Settings, Privacy & Security.
+Condu never asks for an administrator password, for any feature. None of the
+permission questions has been seen on the test Mac yet: the features behind
+them were tested with stand-ins. See [Status](#status).
 
 ## What goes online
 
@@ -342,14 +426,22 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Type a place into the weather tile | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com` once for where the place is, then `api.open-meteo.com`): when you open the Widgets tab, at most every 30 minutes | the place's name, then its position rounded to two decimals |
 | Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
 | Switch "a new wallpaper every day" on | the same service, for the chosen section: looked at when Condu starts, every hour and when the day changes; the day's picture goes up once | the same |
+| Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when Music or Spotify starts another song while the Music tab is switched on, with the island open or closed; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice | the song's title, artist, album and length |
+| Open the Music tab while Spotify plays | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once per song, and only after you have used the Music tab and allowed Condu to ask Spotify | a request for that picture; nothing else |
 
 How every one of these requests is made: over https only, and a redirect is
 followed only to https; no cookies, no cache on disk, no stored sign-in, never
 a name or password; an answer that is larger than expected is refused (10 MB
-for a calendar, 40 MB for a picture, 4 MB for a card); 20 seconds of patience.
+for a calendar, 40 MB for a picture, 4 MB for a card, 3 MB for a song's
+cover); 20 seconds of patience.
 A request names the app (`User-Agent: Condu/0.1.0`) and says
 `Accept-Language: en` rather than the list of languages your Mac prefers.
 As with any request, the service sees your internet address.
+
+The cover of a song in Apple's Music does not come from the internet: Music
+hands it over itself. Asking Music or Spotify what plays, and everything else
+phase 4 added (Quick Controls, the Task Manager, Screen time, Notifications),
+stays on your Mac.
 
 Three things open your browser, which then goes online as it always does, and
 only when you click them:
@@ -364,7 +456,6 @@ Still to come, and not in the app's reach today:
 
 | Service | When | What it will get |
 |---|---|---|
-| [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first). The code that asks is built, but nothing calls it until the Music tab of phase 4 exists | the song's title, artist, album and length |
 | The update address | only once the project has one and "Look for updates" is on (off at first) | a request for the newest version |
 
 The whole [privacy page](PRIVACY.md) is short, too.
@@ -391,11 +482,19 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 | The small cards of the pictures listed | `wallpapers/small/` |
 | The pictures Condu put on your desktop, cut to your screen (the 12 newest, and whatever a screen shows) | `wallpapers/<picture>_<width>x<height>.jpg` |
 | Where your own wallpaper is and how it was fitted (never the file itself); the last picture put up by "every day" | `wallpapers/kept.json` |
+| Screen time, for 14 days: each app's name, where the app is (for its icon) and how long it was in front and behind | `screentime.json` |
+| That you have used the Music tab, and which players answered when asked (so they may be asked again when their song changes); nothing about any song | `music.json` |
+| That you have opened the Bluetooth list (so Bluetooth may be asked): `{"bluetooth": true}`, nothing about any device | `controls.json` |
 
 That is all there is today. The events of the calendars you follow are kept in
 memory only (from 62 days back to 400 days ahead) and are fetched again at the
-next start; the weather is not kept either. Each tab's file is added to this table when the
-tab is built. A file Condu can't read is put aside with `.bad` at the end of
+next start; the weather is not kept either. **Nothing of a notification is
+ever written to disk:** the list in the Notifications tab (at most 200) is in
+memory and gone when Condu quits. The same goes for what plays, its cover and
+its lyrics, for what the Task Manager measures, and for the names of Wi-Fi
+networks and Bluetooth devices. Screen time keeps nothing of what you did in
+an app: no window, no title, nothing typed. Each tab's file is added to this
+table when the tab is built. A file Condu can't read is put aside with `.bad` at the end of
 its name instead of being overwritten.
 
 **About the clipboard history.** These files are ordinary files in your
@@ -428,6 +527,29 @@ idle = "clock"            # clock, line, pill or hidden
 shape = "auto"            # auto, hanging or floating
 expanded_w = 560
 hover_delay_ms = 250
+
+[popups]
+volume = true
+take_volume_keys = true   # answer the volume keys itself; only with Accessibility
+mic = true
+caps_lock = true          # only with Accessibility
+power = true              # the charger going in or out
+bluetooth = true          # a device connects; only once you used the Bluetooth list
+bluetooth_gone = false
+wifi = false
+notifications = true      # only with [notifications] system = true
+duration_ms = 1500        # 300 to 10000
+
+[music]
+player = "auto"           # auto (the one that plays), music or spotify
+lyrics = false            # true: ask LRCLIB for the lines of the song that plays
+
+[notifications]
+system = false            # true: read Notification Centre (needs Full Disk Access)
+mute = []                 # apps whose notifications don't pop up, by name
+
+[taskmgr]
+sort = "cpu"              # cpu or memory
 
 [search]
 hotkey = "alt+space"      # "" for none
@@ -465,7 +587,8 @@ quit Condu, delete `Condu.app` and delete that folder. If you ever followed a
 calendar or kept private copies, also delete "Condu clipboard key" in Keychain
 Access. A wallpaper Condu put up is a file in that folder: put your own back
 first (the card "Yours", or System Settings), or the desktop is left pointing
-at a file that is gone.
+at a file that is gone. If you gave Condu a permission, take it out of that
+list under System Settings, Privacy & Security.
 
 ## Questions
 
@@ -493,6 +616,53 @@ Condu does not read the file to put it back, it only tells macOS where it is.
 changes only the Space in front and does not tell an app what the other Spaces
 show. The tick in the tab and the "Wallpaper" colours go by the Space in
 front.
+
+**Why doesn't it show what plays in my browser?** macOS has no public way to
+ask "what is playing on this Mac". Condu listens to the two players that
+announce it themselves, Apple's Music and Spotify, and asks those two. A
+video or a song in a browser tab is invisible to it, and it will not use a
+private framework to change that.
+
+**Why is there no graphics processor in the Task Manager?** macOS documents no
+call that says how busy it is. Rather than read numbers from places nobody
+documents, the tile is left out.
+
+**Why can't it switch Bluetooth, Night Shift or Focus, or set the
+brightness?** For the same reason: there is no public way for an app to do
+it. Those tiles open the right page of System Settings. Wi-Fi, dark mode, the
+volume, the sound output and the microphone do have one and are switched in
+place.
+
+**Does Screen time watch what I do?** It is told by macOS which app came to
+the front, and counts the time until the next one. It keeps each app's name,
+where the app is (to show its icon) and milliseconds, for 14 days, in
+`screentime.json` on your Mac. It never looks at a window, a title, an address
+or anything you type, and nothing of it leaves your Mac. Switch the tab off
+under **Settings, Tabs** and it stops counting; the bin in the tab forgets
+what was counted.
+
+**Why are notifications off, and why Full Disk Access?** macOS gives apps no
+way to list another app's notifications. They are in a file of macOS' own,
+which Condu can open for reading only if you add it under Full Disk Access.
+That is a lot to give for one tab, so the tab stays off until you switch it
+on, Condu opens that file read-only and never writes to it, and nothing read
+from it is kept on disk or logged. The file has no documented layout: on a
+macOS that keeps it differently the tab says it can't read it. This has not
+been tried against a real Notification Centre yet.
+
+**Can it end an app that hangs?** Only one of your own apps that sits in the
+Dock, and only after you say so twice: "End" first asks the app to quit as its
+own Quit would, and "Force end" is offered only when it is still there three
+seconds later. No administrator rights are used, so nothing that belongs to
+the system or to another user can be ended.
+
+**I allowed Accessibility and the volume keys still show macOS' popup.** Condu
+looks for that permission when it starts, when the Mac wakes and when a
+setting changes, and for a few minutes after you opened the page with the
+button in **Settings, Data & about**. If you got there another way, choose
+**Restart Condu** in the menu bar icon's menu. An app you built yourself may
+also lose the permission at every rebuild; then remove it from the list and
+add it again.
 
 **Is this an official port?** No. It is an adaptation by other people, built
 from scratch in Swift to do the same things the Mac way. The original's author
@@ -532,8 +702,10 @@ open build/Condu.app
 
 `make all` runs app, tests, end-to-end tests and gates in one go. The
 end-to-end tests start a copy of the app with a data folder of its own, so they
-never touch your settings; the island will flicker at the top of your screen
-while they run.
+never touch your settings, and with stand-ins for the internet, the desktop
+and everything of macOS that phase 4 talks to, so they ask no player, read
+no notification and switch nothing on your Mac. The island will flicker at
+the top of your screen while they run.
 
 How the code is put together is in [CLAUDE.md](CLAUDE.md), for people as well
 as for coding agents. The design notes in [docs/](docs) are in Turkish; the

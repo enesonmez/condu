@@ -1,0 +1,212 @@
+// The short popups that come from the Mac itself: the volume and the
+// microphone (Core Audio tells when they change), the charger going in or
+// out, Wi-Fi joined or left, a Bluetooth device coming or going, and, with
+// the Accessibility permission, the volume keys and Caps Lock.
+//
+// With that permission and `take_volume_keys`, Condu answers the volume
+// keys itself, so macOS' own popup doesn't show as well. Without it nothing
+// is taken from macOS: the level still shows here when it changes.
+// Each source is listened to only while its popup is switched on.
+
+import AppKit
+import ConduCore
+
+final class SystemPopups {
+    private let services: Services
+    private let gate: FileGate
+    private let show: (Popup) -> Void
+    private var config = PopupsConfig()
+    private var tokens: [String: Int] = [:]
+    private var lastLevel: Double?
+    private var lastMuted = false
+    private var lastMic: Bool?
+    private var lastBattery: Battery?
+    private var lastWifi: (on: Bool?, name: String?) = (nil, nil)
+    private var lastDevices: [BluetoothDevice] = []
+    private var keys = false
+    private var observer: NSObjectProtocol?
+
+    init(services: Services, gate: FileGate, show: @escaping (Popup) -> Void) {
+        self.services = services
+        self.gate = gate
+        self.show = show
+        observer = NotificationCenter.default.addObserver(forName: ControlsPanel.usedBluetooth, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self else { return }
+            self.follow(self.config)
+        }
+    }
+
+    deinit {
+        if let o = observer { NotificationCenter.default.removeObserver(o) }
+    }
+
+    /// What is listened to now, for the tests to look at.
+    var listening: [String] { tokens.keys.sorted() + (keys ? ["keys"] : []) }
+
+    /// Follows the settings: listens to what has its popup switched on, and to nothing else.
+    func follow(_ c: PopupsConfig) {
+        config = c
+        want("audio", c.volume || c.mic) {
+            self.lastLevel = self.services.audio.volume
+            self.lastMuted = self.services.audio.muted
+            self.lastMic = self.services.audio.micMuted
+            return self.services.audio.watch { [weak self] change in self?.sound(change) }
+        } stop: { self.services.audio.unwatch($0) }
+        want("power", c.power) {
+            self.lastBattery = self.services.power.battery()
+            return self.services.power.watch { [weak self] _ in self?.power() }
+        } stop: { self.services.power.unwatch($0) }
+        want("wifi", c.wifi) {
+            self.lastWifi = (self.services.wifi.on, self.services.wifi.name)
+            return self.services.wifi.watch { [weak self] _ in self?.wifi() }
+        } stop: { self.services.wifi.unwatch($0) }
+        // Bluetooth only once the user has used its list in Quick Controls: asking is what makes macOS ask.
+        let used = Kept<ControlsPanel.Kept>("controls.json", gate: gate).load(ControlsPanel.Kept()).bluetooth
+        want("bluetooth", (c.bluetooth || c.bluetoothGone) && used) {
+            self.lastDevices = self.services.bluetooth.devices()
+            return self.services.bluetooth.watch { [weak self] _ in self?.bluetooth() }
+        } stop: { self.services.bluetooth.unwatch($0) }
+        // The keys: only with the permission, which is never asked for from here.
+        let wantKeys = (c.volume && c.takeVolumeKeys) || c.capsLock
+        if wantKeys, !keys {
+            keys = services.keys.start { [weak self] key in self?.key(key) ?? false }
+        } else if !wantKeys, keys {
+            services.keys.stop()
+            keys = false
+        }
+    }
+
+    func stop() {
+        trust?.invalidate()
+        trust = nil
+        follow(PopupsConfig.none)
+    }
+
+    private var trust: Timer?
+
+    /// The user was sent to System Settings to allow the keys: looks every
+    /// few seconds, for five minutes at most, whether that has happened, so
+    /// the keys work without Condu being started again. Otherwise the
+    /// permission is looked at only when Condu starts, wakes or its settings change.
+    func expectTrust() {
+        trust?.invalidate()
+        guard !keys else { return }
+        var looks = 0
+        let t = Timer(timeInterval: 3, repeats: true) { [weak self] timer in
+            guard let self = self else { return timer.invalidate() }
+            looks += 1
+            self.follow(self.config)
+            if self.keys || looks >= 100 {
+                timer.invalidate()
+                self.trust = nil
+            }
+        }
+        t.tolerance = 1
+        RunLoop.main.add(t, forMode: .common)
+        trust = t
+    }
+
+    /// Looks again at what is allowed (the Mac woke; a setting changed).
+    func again() {
+        follow(config)
+    }
+
+    private func want(_ name: String, _ on: Bool, start: () -> Int, stop: (Int) -> Void) {
+        if on, tokens[name] == nil { tokens[name] = start() } else if !on, let t = tokens[name] {
+            stop(t)
+            tokens[name] = nil
+        }
+    }
+
+    private func sound(_ change: AudioChange) {
+        let audio = services.audio
+        switch change {
+        case .volume, .device:
+            let level = audio.volume, muted = audio.muted
+            defer {
+                lastLevel = level
+                lastMuted = muted
+            }
+            // Another output has another level: that is no change the user made.
+            guard change == .volume, config.volume, let l = level, l != lastLevel || muted != lastMuted else { return }
+            show(ControlsLogic.volumePopup(l, muted: muted))
+        case .mic:
+            let muted = audio.micMuted
+            defer { lastMic = muted }
+            guard config.mic, let m = muted, let before = lastMic, m != before else { return }
+            show(ControlsLogic.micPopup(muted: m))
+        }
+    }
+
+    /// A key on the top row. True: taken, macOS doesn't act on it.
+    private func key(_ key: KeyEvent) -> Bool {
+        let audio = services.audio
+        switch key {
+        case .capsLock(let on):
+            if config.capsLock { show(ControlsLogic.capsPopup(on: on)) }
+            return false
+        case .volumeUp(let fine), .volumeDown(let fine):
+            // An output without a level of its own is macOS' to answer.
+            guard config.volume, config.takeVolumeKeys, let level = audio.volume else { return false }
+            let up: Bool
+            if case .volumeUp = key { up = true } else { up = false }
+            let next = ControlsLogic.stepped(level, up: up, fine: fine)
+            if audio.muted, up { audio.setMuted(false) }
+            audio.setVolume(next)
+            lastLevel = next
+            lastMuted = audio.muted
+            show(ControlsLogic.volumePopup(next, muted: audio.muted))
+            return true
+        case .mute:
+            guard config.volume, config.takeVolumeKeys, let level = audio.volume else { return false }
+            let muted = !audio.muted
+            audio.setMuted(muted)
+            lastMuted = muted
+            show(ControlsLogic.volumePopup(level, muted: muted))
+            return true
+        }
+    }
+
+    private func power() {
+        let now = services.power.battery()
+        defer { lastBattery = now }
+        if config.power, ControlsLogic.powerChanged(lastBattery, now), let b = now { show(ControlsLogic.powerPopup(b)) }
+    }
+
+    private func wifi() {
+        let now = (on: services.wifi.on, name: services.wifi.name)
+        defer { lastWifi = now }
+        guard config.wifi else { return }
+        let was = lastWifi.on == true && lastWifi.name != nil, isNow = now.on == true && now.name != nil
+        if isNow, !was || now.name != lastWifi.name { show(ControlsLogic.wifiPopup(now.name, connected: true)) } else if was, !isNow {
+            show(ControlsLogic.wifiPopup(lastWifi.name, connected: false))
+        }
+    }
+
+    private func bluetooth() {
+        let now = services.bluetooth.devices()
+        defer { lastDevices = now }
+        for change in ControlsLogic.bluetoothChanges(lastDevices, now) {
+            if change.connected ? config.bluetooth : config.bluetoothGone {
+                show(ControlsLogic.bluetoothPopup(change.device.name, connected: change.connected, battery: change.device.battery))
+            }
+        }
+    }
+}
+
+extension PopupsConfig {
+    /// Every popup switched off.
+    static var none: PopupsConfig {
+        var c = PopupsConfig()
+        c.volume = false
+        c.mic = false
+        c.capsLock = false
+        c.bluetooth = false
+        c.bluetoothGone = false
+        c.notifications = false
+        c.wifi = false
+        c.power = false
+        c.takeVolumeKeys = false
+        return c
+    }
+}

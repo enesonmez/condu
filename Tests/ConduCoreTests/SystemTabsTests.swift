@@ -305,3 +305,229 @@ private func app(_ name: String) -> FrontApp {
         #expect(Notices.fallbackName("com.example.photos") == "Photos")
     }
 }
+
+@Suite struct MusicLogicTests {
+    private func track(_ player: MusicPlayer = .music, playing: Bool = true, at: Int = 0, pos: Int = 0, length: Int = 200_000, title: String = "June") -> Track {
+        var t = Track(player: player)
+        t.title = title
+        t.artist = "Ada"
+        t.album = "Months"
+        t.durationMs = length
+        t.positionMs = pos
+        t.playing = playing
+        t.updatedAtMs = at
+        return t
+    }
+
+    @Test func playbackMovesOnWhilePlayingAndStandsStillWhilePaused() {
+        #expect(MusicLogic.position(track(at: 1000, pos: 5000), nowMs: 4000) == 8000)
+        #expect(MusicLogic.position(track(playing: false, at: 1000, pos: 5000), nowMs: 4000) == 5000)
+        #expect(MusicLogic.position(track(at: 0, pos: 199_000), nowMs: 60_000) == 200_000, "never past the end")
+        #expect(MusicLogic.position(track(at: 5000, pos: 100), nowMs: 1000) == 100, "a clock that went back counts as no time")
+        #expect(MusicLogic.position(track(at: 0, pos: 100, length: 0), nowMs: 500) == 600)
+    }
+
+    @Test func aLateReportDoesNotMakeTheTimeTickBack() {
+        #expect(MusicLogic.steady(lastShown: 10_000, estimate: 9200, playing: true) == 10_000)
+        #expect(MusicLogic.steady(lastShown: 10_000, estimate: 5000, playing: true) == 5000, "a real seek moves at once")
+        #expect(MusicLogic.steady(lastShown: 10_000, estimate: 9200, playing: false) == 9200)
+        #expect(MusicLogic.steady(lastShown: nil, estimate: 9200, playing: true) == 9200)
+        #expect(MusicLogic.steady(lastShown: 10_000, estimate: 12_000, playing: true) == 12_000)
+    }
+
+    @Test func timesAreWrittenAsOnAPlayer() {
+        #expect(MusicLogic.timeText(0) == "0:00")
+        #expect(MusicLogic.timeText(185_900) == "3:05")
+        #expect(MusicLogic.timeText(3_729_000) == "1:02:09")
+        #expect(MusicLogic.timeText(-5) == "0:00")
+        #expect(MusicLogic.leftMs(duration: 200_000, shown: 185_900) == 15_000)
+        #expect(MusicLogic.leftMs(duration: 200_000, shown: 250_000) == 0)
+    }
+
+    @Test func thePlayerTheUserChoseIsShownElseTheOneThatPlays() {
+        let m = track(.music, playing: false, at: 900), s = track(.spotify, playing: true, at: 100)
+        #expect(MusicLogic.pick([m, s], preferred: "auto")?.player == .spotify)
+        #expect(MusicLogic.pick([m, s], preferred: "music")?.player == .music)
+        #expect(MusicLogic.pick([s], preferred: "music")?.player == .spotify, "not open: the usual rule picks")
+        let p1 = track(.music, playing: false, at: 900), p2 = track(.spotify, playing: false, at: 100)
+        #expect(MusicLogic.pick([p1, p2], preferred: "auto")?.player == .music, "both paused: the one heard from last")
+        #expect(MusicLogic.pick([], preferred: "auto") == nil)
+    }
+
+    @Test func aPlayersNoticeIsRead() {
+        let music = MusicLogic.read(notice: ["Player State": "Playing", "Name": "June", "Artist": "Ada", "Album": "Months", "Total Time": 200_000], from: .music, nowMs: 50)
+        #expect(music?.title == "June" && music?.artist == "Ada" && music?.durationMs == 200_000 && music?.playing == true && music?.updatedAtMs == 50)
+        let spotify = MusicLogic.read(notice: ["Player State": "Paused", "Name": "July", "Artist": "Ada", "Duration": 180_000, "Playback Position": 12.5],
+                                      from: .spotify, nowMs: 50)
+        #expect(spotify?.playing == false && spotify?.positionMs == 12_500 && spotify?.durationMs == 180_000)
+        #expect(MusicLogic.read(notice: ["Player State": "Stopped", "Name": "June"], from: .music, nowMs: 0) == nil)
+        #expect(MusicLogic.read(notice: [:], from: .music, nowMs: 0) == nil)
+        #expect(MusicLogic.read(notice: ["Player State": "Playing"], from: .music, nowMs: 0) == nil, "nothing to name")
+    }
+
+    @Test func aPlayersOwnAnswerIsReadWhateverTheMacsNumbersLookLike() {
+        let music = MusicLogic.read(answer: ["playing", 12.5, 200.0, 60, "June", "Ada", "Months"], from: .music, nowMs: 9)
+        #expect(music?.positionMs == 12_500 && music?.durationMs == 200_000 && music?.volume == 60 && music?.playing == true)
+        // Where a comma is the decimal sign, a number may come as words.
+        let comma = MusicLogic.read(answer: ["paused", "12,5", "200,0", "60", "June", "Ada", "Months"], from: .music, nowMs: 9)
+        #expect(comma?.positionMs == 12_500 && comma?.playing == false)
+        let spotify = MusicLogic.read(answer: ["playing", 3.0, 180_000, 100, "July", "Ada", "Months", "https://i.scdn.co/image/abc"], from: .spotify, nowMs: 9)
+        #expect(spotify?.durationMs == 180_000 && spotify?.artAddress == "https://i.scdn.co/image/abc")
+        #expect(MusicLogic.read(answer: ["playing", 3.0, 180_000, 100, "July", "Ada", "Months", "http://elsewhere/x"], from: .spotify, nowMs: 9)?.artAddress == "")
+        #expect(MusicLogic.read(answer: ["stopped"], from: .music, nowMs: 0) == nil)
+        #expect(MusicLogic.read(answer: [], from: .music, nowMs: 0) == nil)
+    }
+
+    @Test func aNoticeAboutTheSameSongKeepsWhatWasKnownOfIt() {
+        var old = track(at: 0, pos: 30_000)
+        old.volume = 70
+        old.artAddress = "https://i.scdn.co/image/abc"
+        let fresh = track(playing: false, at: 10_000, pos: 0)
+        let merged = MusicLogic.merged(fresh, over: old, nowMs: 10_000)
+        #expect(merged.positionMs == 40_000, "Music's notice doesn't say where it is: carried on from before")
+        #expect(merged.volume == 70 && merged.artAddress == "https://i.scdn.co/image/abc" && merged.playing == false)
+        let other = MusicLogic.merged(track(title: "July"), over: old, nowMs: 10_000)
+        #expect(other.positionMs == 0 && other.volume == nil, "another song starts from nothing")
+    }
+
+    @Test func aButtonShowsItsEffectAtOnce() {
+        let t = track(at: 0, pos: 10_000)
+        #expect(MusicLogic.after(.playPause, t, nowMs: 2000).playing == false)
+        #expect(MusicLogic.after(.playPause, t, nowMs: 2000).positionMs == 12_000)
+        #expect(MusicLogic.after(.seek(90), t, nowMs: 2000).positionMs == 90_000)
+        #expect(MusicLogic.after(.seek(9000), t, nowMs: 2000).positionMs == 200_000)
+        #expect(MusicLogic.after(.volume(140), t, nowMs: 2000).volume == 100)
+        #expect(MusicLogic.after(.previous, t, nowMs: 2000).positionMs == 0, "back starts the song again")
+        #expect(MusicLogic.after(.previous, track(at: 0, pos: 500), nowMs: 1000).positionMs == 1500)
+    }
+
+    @Test func whatIsSaidToAPlayerNamesItByItsIdentifierAndNeverWaitsLong() {
+        for player in MusicPlayer.allCases {
+            let ask = MusicLogic.askScript(player)
+            #expect(ask.contains("application id \"\(player.bundleID)\"") && ask.contains("with timeout of 2 seconds"))
+            for c in [MusicCommand.playPause, .next, .previous, .seek(12.34), .volume(250)] {
+                let s = MusicLogic.script(c, for: player)
+                #expect(s.contains("application id \"\(player.bundleID)\"") && s.contains("with timeout of 2 seconds"))
+            }
+        }
+        #expect(MusicLogic.script(.seek(12.34), for: .music).contains("set player position to 12.3"))
+        #expect(MusicLogic.script(.volume(250), for: .spotify).contains("set sound volume to 100"))
+        #expect(MusicLogic.askScript(.spotify).contains("artwork url"))
+        #expect(!MusicLogic.askScript(.music).contains("artwork url"))
+    }
+
+    @Test func aCoverIsFetchedOnlyFromSpotifysOwnPictureHosts() {
+        #expect(MusicLogic.artAllowed("https://i.scdn.co/image/ab67616d0000b273"))
+        #expect(MusicLogic.artAllowed("https://image-cdn-ak.spotifycdn.com/image/x"))
+        for bad in ["http://i.scdn.co/image/x", "https://example.com/i.scdn.co/x", "https://scdn.co.evil.example/x", "file:///x", ""] {
+            #expect(!MusicLogic.artAllowed(bad), "\(bad)")
+        }
+    }
+
+    @Test func theBarsMoveWhilePlayingAndRestWhilePaused() {
+        #expect(MusicLogic.bars(phase: nil) == [0.55, 0.55, 0.55])
+        for phase in stride(from: 0.0, to: 7, by: 0.3) {
+            #expect(MusicLogic.bars(phase: phase).allSatisfy { $0 >= 0.25 && $0 <= 1 })
+        }
+        #expect(MusicLogic.bars(phase: 0.4) != MusicLogic.bars(phase: 1.1))
+    }
+}
+
+@Suite struct ControlsLogicTests {
+    @Test func theTilesSayWhatTheMacSays() {
+        var s = ControlsState()
+        var tiles = ControlsLogic.tiles(s)
+        #expect(tiles.map(\.id) == ControlTileID.allCases)
+        #expect(tiles.allSatisfy { !$0.on })
+        #expect(tiles.first { $0.id == .wifi }?.label == "Wi-Fi")
+        #expect(tiles.first { $0.id == .mic }?.kind == .settings, "no microphone: nothing to switch")
+        #expect(tiles.first { $0.id == .battery }?.detail == "No battery")
+        s.wifiOn = true
+        s.wifiName = "Harbour Guest"
+        s.bluetoothOn = true
+        s.bluetoothConnected = ["Headphones"]
+        s.dark = true
+        s.micMuted = false
+        s.battery = Battery(percent: 64, charging: true, pluggedIn: true)
+        tiles = ControlsLogic.tiles(s)
+        let wifi = tiles.first { $0.id == .wifi }
+        #expect(wifi?.label == "Harbour Guest" && wifi?.plain == true && wifi?.on == true && wifi?.kind == .list)
+        #expect(tiles.first { $0.id == .bluetooth }?.label == "Headphones")
+        #expect(tiles.first { $0.id == .dark }?.on == true)
+        #expect(tiles.first { $0.id == .mic }?.on == true)
+        #expect(tiles.first { $0.id == .battery }?.detail == "64% · charging")
+        // What macOS has no public switch for opens its page of System Settings.
+        for id in [ControlTileID.nightShift, .focus, .display, .battery] { #expect(tiles.first { $0.id == id }?.kind == .settings) }
+        s.wifiOn = false
+        s.bluetoothConnected = ["Headphones", "Keyboard"]
+        s.micMuted = true
+        tiles = ControlsLogic.tiles(s)
+        #expect(tiles.first { $0.id == .wifi }?.label == "Wi-Fi", "off: no network's name")
+        #expect(tiles.first { $0.id == .wifi }?.detail == "Off")
+        #expect(tiles.first { $0.id == .bluetooth }?.label == "Bluetooth" && tiles.first { $0.id == .bluetooth }?.detail == "2")
+        #expect(tiles.first { $0.id == .mic }?.on == false)
+    }
+
+    @Test func sixteenPressesOfAVolumeKeyGoFromSilentToFull() {
+        var level = 0.0
+        for _ in 0..<16 { level = ControlsLogic.stepped(level, up: true) }
+        #expect(level == 1)
+        #expect(ControlsLogic.stepped(1, up: true) == 1)
+        #expect(ControlsLogic.stepped(0, up: false) == 0)
+        #expect(ControlsLogic.stepped(0.5, up: false) == 0.4375)
+        // A level set by a slider lands on a whole step with the next press.
+        #expect(ControlsLogic.stepped(0.53, up: true) == 0.5625)
+        #expect(ControlsLogic.stepped(0.5, up: true, fine: true) == 0.515625)
+        #expect(ControlsLogic.percent(0.4375) == "44%")
+        #expect(ControlsLogic.speaker(0.5, muted: true) == ["speaker.slash.fill"])
+        #expect(ControlsLogic.speaker(0, muted: false) == ["speaker.slash.fill"])
+        #expect(ControlsLogic.speaker(0.2, muted: false).first == "speaker.wave.1.fill")
+        #expect(ControlsLogic.speaker(0.9, muted: false).first == "speaker.wave.3.fill")
+    }
+
+    @Test func networksAreListedOnceEachTheConnectedOneFirst() {
+        let found = [WifiNetwork(name: "Cafe", signal: -70, secured: false), WifiNetwork(name: "Harbour Guest", signal: -80, secured: true),
+                     WifiNetwork(name: "Cafe", signal: -50, secured: false), WifiNetwork(name: "", signal: -30, secured: true),
+                     WifiNetwork(name: "Library", signal: -60, secured: true)]
+        let list = ControlsLogic.networks(found, connectedTo: "Harbour Guest")
+        #expect(list.map(\.name) == ["Harbour Guest", "Cafe", "Library"])
+        #expect(list[0].connected && !list[1].connected)
+        #expect(list[1].signal == -50, "its strongest")
+        #expect(ControlsLogic.networks(found, connectedTo: nil).first?.name == "Cafe")
+        #expect(ControlsLogic.bars(-40) == 3 && ControlsLogic.bars(-70) == 2 && ControlsLogic.bars(-88) == 1)
+    }
+
+    @Test func devicesAreListedConnectedOnesFirst() {
+        let list = ControlsLogic.devices([BluetoothDevice(id: "1", name: "keyboard", connected: false), BluetoothDevice(id: "2", name: "Headphones", connected: true),
+                                          BluetoothDevice(id: "3", name: "", connected: true), BluetoothDevice(id: "4", name: "Earbuds", connected: false)])
+        #expect(list.map(\.name) == ["Headphones", "Earbuds", "keyboard"])
+    }
+
+    @Test func thePopupsSayItInOneWord() {
+        let v = ControlsLogic.volumePopup(0.4375, muted: false)
+        #expect(v.kind == .level(0.4375) && v.body == "44%" && v.key == "volume")
+        #expect(ControlsLogic.volumePopup(0.4375, muted: true).kind == .level(0))
+        #expect(ControlsLogic.volumePopup(0.4375, muted: true).body == "Muted")
+        #expect(ControlsLogic.micPopup(muted: true).title == "Muted" && ControlsLogic.micPopup(muted: false).title == "On")
+        #expect(ControlsLogic.capsPopup(on: true).title == "On" && ControlsLogic.capsPopup(on: true).body == "Caps Lock")
+        let bt = ControlsLogic.bluetoothPopup("Headphones", connected: true, battery: 80)
+        #expect(bt.title == "Headphones" && bt.body == "Connected · 80%" && bt.kind == .message)
+        #expect(ControlsLogic.bluetoothPopup("Headphones", connected: false, battery: nil).body == "Disconnected")
+        #expect(ControlsLogic.wifiPopup("Harbour Guest", connected: true).title == "Harbour Guest")
+        #expect(ControlsLogic.wifiPopup(nil, connected: false).title == "Wi-Fi")
+        #expect(ControlsLogic.powerPopup(Battery(percent: 64, charging: true, pluggedIn: true)).title == "64%")
+    }
+
+    @Test func onlyTheChargerGoingInOrOutAndDevicesComingOrGoingAreNews() {
+        let a = Battery(percent: 64, charging: false, pluggedIn: false)
+        #expect(ControlsLogic.powerChanged(a, Battery(percent: 64, charging: true, pluggedIn: true)))
+        #expect(!ControlsLogic.powerChanged(a, Battery(percent: 63, charging: false, pluggedIn: false)), "a percent less is no news")
+        #expect(!ControlsLogic.powerChanged(nil, a), "the first reading is no news")
+        let before = [BluetoothDevice(id: "1", name: "Headphones", connected: true), BluetoothDevice(id: "2", name: "Keyboard", connected: false)]
+        let now = [BluetoothDevice(id: "1", name: "Headphones", connected: false), BluetoothDevice(id: "2", name: "Keyboard", connected: true)]
+        let changes = ControlsLogic.bluetoothChanges(before, now)
+        #expect(changes.map { $0.device.name } == ["Keyboard", "Headphones"])
+        #expect(changes.map { $0.connected } == [true, false])
+        #expect(ControlsLogic.bluetoothChanges(before, before).isEmpty)
+    }
+}

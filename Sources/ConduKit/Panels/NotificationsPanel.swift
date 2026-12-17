@@ -51,10 +51,7 @@ final class NotificationsPanel: Panel {
     /// Follows the setting: the centre is read only while "show the Mac's notifications" is on.
     private func follow() {
         if system {
-            source.watch { [weak self] in
-                guard let self = self else { return }
-                self.settle.schedule { [weak self] in self?.read() }
-            }
+            listen()
             read()
         } else {
             source.unwatch()
@@ -62,6 +59,13 @@ final class NotificationsPanel: Panel {
             problem = nil
             primed = false
             _ = store.sync([])
+        }
+    }
+
+    private func listen() {
+        source.watch { [weak self] in
+            guard let self = self else { return }
+            self.settle.schedule { [weak self] in self?.read() }
         }
     }
 
@@ -99,6 +103,8 @@ final class NotificationsPanel: Panel {
             problem = why
             _ = store.sync([])
         case .success(let list):
+            // Readable now and not before (access was given meanwhile): its changes are listened to from here on.
+            if problem != nil { listen() }
             problem = nil
             let fresh = store.sync(list)
             let news = Notices.popups(fresh, muted: host.config.notifications.mute, primed: primed)
@@ -252,7 +258,7 @@ final class NotificationsPanel: Panel {
             // Off until asked for: reading the centre is what makes macOS ask for access.
             let (button, text) = r.cutBottom(40)
             p.empty("bell", tr("Show your Mac's notifications here?"),
-                    tr("Condu reads Notification Centre and changes nothing in it. macOS asks for Full Disk Access first."), in: text)
+                    tr("Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings."), in: text)
             let label = tr("Switch on")
             let w = p.measure(label, size: 12, weight: .medium).w + 28
             p.button(label, in: Rect(x: r.midX - w / 2, y: button.y + 4, w: w, h: 28), Action("notice.enable"), style: .accent)

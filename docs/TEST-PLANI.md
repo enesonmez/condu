@@ -1,34 +1,39 @@
 # Test planı
 
 Bu belge Condu'nun nasıl sınandığını, bugün hangi testlerin olduğunu, hangilerinin
-planlandığını ve neyin **sınanamadığını** anlatır. Sayılar Faz 3'ü kapatan
+planlandığını ve neyin **sınanamadığını** anlatır. Sayılar Faz 4'ü kapatan
 commit itibarıyladır.
 
-Faz 3 kapısındaki son koşu (17 Aralık 2026, MacBook Air M2 (Mac14,2),
+Faz 4 kapısındaki son koşu (17 Aralık 2026, MacBook Air M2 (Mac14,2),
 macOS 26.3.1):
 
 | Komut | Sonuç |
 |---|---|
-| `make test` | 51 takımda 324 test geçti (birim + çizim); 5'i istenmedikçe atlanır. Kapıdan sonraki düzeltmeyle 327 |
-| `make shots` | 18 takımda 80 test (çizim testleri, görseller yazılarak); aynı 5'i atlanır. Görsellere bakıldı: olağan ve en dar genişlik, açık tema, Türkçe |
-| `make e2e` | 4 takımda 39 test geçti (15 kabuk, 6 Notlar/Todo/Takvim, 9 Faz 2'nin diğer sekmeleri, 9 Faz 3); 1'i istenmedikçe atlanır |
-| `make gates` | boyut 2446 KB dosyalarda, 2524 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 39 public kitaplık; yasaklı API taraması: bir şey bulunmadı |
-| `make pictures` | `docs/pictures/` içinde 16 dosya |
+| `make test` | 63 takımda 395 test geçti (birim + çizim); 6'sı istenmedikçe atlanır |
+| `make shots` | 25 takımda 109 test (çizim testleri, görseller yazılarak); aynı 6'sı atlanır. Görsellere bakıldı: olağan ve en dar genişlik, açık tema, Türkçe |
+| `make e2e` | 6 takımda 46 test geçti (15 kabuk, 6 Notlar/Todo/Takvim, 9 Faz 2'nin diğer sekmeleri, 9 Faz 3, 7 Faz 4); 1'i istenmedikçe atlanır |
+| `make gates` | boyut 2913 KB dosyalarda, 2992 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 43 public kitaplık; yasaklı API taraması: bir şey bulunmadı |
+| `make pictures` | `docs/pictures/` içinde 23 dosya |
 
-"İzin bekliyor" durumunda test yok. İstenmedikçe atlanan altı test şunlardır
-(ayrıntısı bölüm 6'da):
+"İzin bekliyor" durumunda test yok. Bunun nedeni izinlerin verilmiş olması
+değil: izin isteyen her yol betikli (sahte) bağdaştırıcıyla sürülür, gerçek
+macOS'e hiç gidilmez. Dolayısıyla o yollar **gerçeğine karşı kanıtlanmış
+değildir**; hangileri olduğu bölüm 9'da tek tek yazılıdır.
 
-| Test | Nerede | Nasıl açılır | Kapıda |
+İstenmedikçe atlanan yedi test şunlardır (ayrıntısı bölüm 6'da):
+
+| Test | Nerede | Nasıl açılır | Faz 4 kapısında |
 |---|---|---|---|
-| Gerçek hizmetlere soran 4 test (`LiveNet`) | `make test` | `CONDU_LIVE_NET=1` | o gün elle bir kez koşuldu, geçti |
-| Gerçek uygulamanın gerçek hizmetlere sorduğu 1 test (`theRealServicesAnswerTheRealApp`) | `make e2e` | `CONDU_LIVE_NET=1` | o gün elle bir kez koşuldu, geçti |
-| Gerçek masaüstünü değiştirip geri koyan 1 test (`aPictureGoesUpAndTheUsersOwnComesBack`) | `make test` | `CONDU_LIVE_DESKTOP=1` | kapıda koşulmadı; aynı gün, aşağıdaki düzeltmeden sonra bir kez koşuldu, geçti |
+| Gerçek hizmetlere soran 4 test (`LiveNet`) | `make test` | `CONDU_LIVE_NET=1` | koşulmadı; en son aynı gün, Faz 3'te elle koşuldu ve geçti |
+| Gerçek uygulamanın gerçek hizmetlere sorduğu 1 test (`theRealServicesAnswerTheRealApp`) | `make e2e` | `CONDU_LIVE_NET=1` | koşulmadı; en son aynı gün, Faz 3'te elle koşuldu ve geçti |
+| Gerçek masaüstünü değiştirip geri koyan 1 test (`aPictureGoesUpAndTheUsersOwnComesBack`) | `make test` | `CONDU_LIVE_DESKTOP=1` | koşulmadı; en son aynı gün, Faz 3'teki düzeltmeden sonra koşuldu ve geçti |
+| Gerçek ses düzeyini çeyrek adım oynatıp geri koyan 1 test (`theRealVolumeFollowsAndComesBack`, `LiveAudio`) | `make test` | `CONDU_LIVE_AUDIO=1` | o gün elle bir kez koşuldu, geçti |
 
 ## 1. Düzeyler
 
 | Düzey | Hedef | Komut | Ne sınar |
 |---|---|---|---|
-| Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık: yerleşim, ayarlar, `FileGate`, takvim, cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç; takvim dosyası okuma, tekrar kuralları, saat dilimleri, ağ kuralları, hava durumu, duvar kağıdı kuralları, resimden renk, şarkı sözleri |
+| Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık: yerleşim, ayarlar, `FileGate`, takvim, cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç; takvim dosyası okuma, tekrar kuralları, saat dilimleri, ağ kuralları, hava durumu, duvar kağıdı kuralları, resimden renk, şarkı sözleri; Faz 4 ile ekran süresi sayımı, görev yöneticisi hesapları ve uygulama sonlandırma adımları, bildirim listesi ve kayıt okuma, müzik mantığı ve AppleScript metinleri, Hızlı Kontroller kutucukları, ses adımları ve pop-up sözcükleri |
 | Çizim | `Tests/ConduKitTests` | `make test`, `make shots` | Sekmeler ve ada, pencere açmadan görsele çizilir; boş çıktı ve taşma hatadır; davranış sahte ev sahibiyle sınanır |
 | Uçtan uca | `Tests/E2ETests` | `make e2e` | Paketlenmiş gerçek `Condu.app`, geçici veri klasörüyle başlatılır ve denetim soketiyle sürülür |
 | Kapılar | `scripts/check-*.sh` | `make gates` | Boyut, uyumluluk, yasaklı API |
@@ -56,9 +61,38 @@ Bugün olanlar (`@Test` işlevi sayısıyla):
 | `CalendarTests.swift` | 28 | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, not ve görev kuralları |
 | `SearchClipTests.swift` | 28 | Hesap (7), arama sıralaması ve son açılanlar (10), raf (2), pano deposu (6), sayaç (3) |
 | `FeedsTests.swift` | 42 | Tekrar kuralları (`RepeatRuleTests`), saat dilimi adları (`ZonesTests`), takvim dosyası okuma (`ICSTests`), takip edilen takvimlerin kuralları (`FeedsTests`) |
-| `NetLogicTests.swift` | 59 | Ağ kuralları (`NetRulesTests`), hava durumu (`WeatherTests`), duvar kağıdı kaynakları (`WallSourcesTests`), masaüstü ve saklama kuralları (`WallDeskTests`), resimden renk (`WallColoursTests`), şarkı sözleri (`LyricsTests`) |
+| `NetLogicTests.swift` | 62 | Ağ kuralları (`NetRulesTests`), hava durumu (`WeatherTests`), duvar kağıdı kaynakları (`WallSourcesTests`), masaüstü ve saklama kuralları (`WallDeskTests`), resimden renk (`WallColoursTests`), şarkı sözleri (`LyricsTests`) |
+| `SystemTabsTests.swift` | 40 | Ekran süresi (`ScreenLogTests`, 9), görev yöneticisi (`TaskLogicTests`, 8), bildirimler (`NoticesTests`, 6), müzik (`MusicLogicTests`, 11), Hızlı Kontroller ve pop-up'lar (`ControlsLogicTests`, 6) |
 
-Toplam 243.
+Toplam 286.
+
+Faz 4'ün birim testlerinin sınadıkları, takım takım:
+
+- **Ekran süresi:** süreler güne ve haftaya göre toplanır; arkada geçen süre
+  ayrı tutulur; en eski günler ve onların uygulamaları unutulur; bir süre
+  yanlış tarihle çalışan Mac hiçbir şey yitirmez; son bakıştan beri geçen süre
+  o sırada önde olan uygulamaya yazılır; uyku ve boş sandalye sayılmaz; arkada
+  çalışanlar yalnızca arada bir sorulur.
+- **Görev yöneticisi:** pay işlemci sayısına bölünür; bir uygulamanın
+  yardımcıları onunla sayılır; başka bir sürece verilmiş aynı süreç numarası
+  aynı süreç değildir; sıralama, ada göre bulma, kısa yazım; grafik ilk
+  okumadan itibaren kutusunu doldurur; **bir uygulamadan önce çıkması istenir
+  ve yalnızca ikinci bir "evet"ten sonra zorlanır** (`EndState`).
+- **Bildirimler:** bir bildirim yalnızca bir kez yenidir; uygulamaya göre,
+  en yeni önce gruplanır; kapatılan listeden çıkar ve dışarıda kalır; merkez
+  yeniden okununca Condu'nun kendi bildirimleri kalır; yalnızca ilk bakıştan
+  sonra gelenler ve sessize alınmamış uygulamalarınkiler pop-up olur;
+  merkezin bir kaydı başlığı, alt başlığı ve metniyle okunur.
+- **Müzik:** çalarken konum ilerler, duraklatılınca durur; geç gelen bir
+  bildirim saati geri oynatmaz; kullanıcının seçtiği çalar, yoksa çalan
+  gösterilir; çaların bildirimi ve kendi yanıtı okunur (Mac'in sayı biçimi
+  ne olursa olsun); düğme etkisini hemen gösterir; **çalara söylenen metin
+  onu kimliğiyle anar ve uzun beklemez**; kapak yalnızca Spotify'ın kendi
+  resim sunucularından alınır.
+- **Hızlı Kontroller:** kutucuklar Mac'in söylediğini söyler; ses tuşuna on
+  altı basış sessizden tam sese gider; ağlar birer kez, bağlı olan önce
+  listelenir; pop-up'lar tek sözcükle söyler; yalnızca şarj aletinin takılıp
+  çıkması ve aygıtların gelip gitmesi haberdir.
 
 Tekrar kuralları (RRULE) üç yoldan sınandı:
 
@@ -112,15 +146,78 @@ Yanıt gereken test `services.slots["net"]` içine `FakeNet` koyar
 (`NetTabsTests.swift`): adrese göre yanıt verir ve sorulan her adresi
 hatırlar; bu yüzden test neyin **sorulmadığını** da söyleyebilir.
 
-Bugün olanlar (toplam 80; 5'i istenmedikçe atlanır):
+Bugün olanlar (toplam 109; 6'sı istenmedikçe atlanır):
 
 | Dosya | Sayı | Takımlar |
 |---|---|---|
 | `ShellShots.swift` | 4 | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
 | `LocalTabsTests.swift` | 20 | Notlar 6, Todo 6, Takvim 8 |
 | `MoreTabsTests.swift` | 28 | Arama 7, AI 4, SVG görselleri 3, Raf 4, Pano 6, Widget'lar 3, Türkçe 1 |
-| `NetTabsTests.swift` | 20 | Takip edilen takvimler 7, hava durumu 4, Duvar Kağıtları 7, resim araçları 2 |
-| `LiveTests.swift` | 8 | Ağ bağdaştırıcısı 3 (her zaman koşar), gerçek hizmetler 4 ve gerçek masaüstü 1 (istenince) |
+| `NetTabsTests.swift` | 21 | Takip edilen takvimler, hava durumu, Duvar Kağıtları, resim araçları |
+| `SystemTabsTests.swift` | 27 | Ekran süresi 4, Görev Yöneticisi 4, Bildirimler 4, Müzik 7, Hızlı Kontroller 5, Mac'ten gelen pop-up'lar 3 |
+| `LiveTests.swift` | 9 | Ağ bağdaştırıcısı 3 (her zaman koşar), gerçek hizmetler 4, gerçek masaüstü 1 ve gerçek ses düzeyi 1 (istenince) |
+
+### Faz 4: betikli bağdaştırıcılar
+
+Faz 4'ün sekmeleri macOS'e bir bağdaştırıcının arkasından ulaşır ve her
+bağdaştırıcının aynı dosyada duran **betikli** bir ikizi vardır: yalnızca
+testin söylediğini yanıtlar, kendisinden ne istendiğini hatırlar, gerçek
+Mac'e hiç dokunmaz.
+
+| Betikli bağdaştırıcı | Yerine geçtiği | Test ona ne söyler, ondan ne okur |
+|---|---|---|
+| `ScriptedMusic` | `MacMusic` | hangi çalar çalışıyor, sorulunca ne yanıt veriyor (parça, "bir şey çalmıyor", "izin yok"), kapak; `say` ile çaların bildirimi. Okunan: `asked` (kime soruldu), `sent` (hangi düğme söylendi) |
+| `ScriptedControls` (+ `ScriptedBluetooth`, `ScriptedPower`) | `MacAudio`, `MacWifi`, `MacBluetooth`, `MacPower`, `MacAppearance`, `MacKeys` | ses düzeyi, sessiz, çıkışlar, mikrofon, Wi-Fi açık mı ve adı, menzildeki ağlar, adlara izin var mı, eşleşmiş aygıtlar, pil, koyu mu, Erişilebilirlik verilmiş mi; "macOS izin vermedi" durumları (`refusesPower`, `refusesConnect`, `refusesDark`); `press` ile tuş. Okunan: `did` (Mac'ten sırayla ne istendi) |
+| `ScriptedProcesses` | `MacProcesses` | sırayla verilecek ölçümler, hangi uygulama sonlandırılabilir, hangisi inatçı. Okunan: `quits`, `forced` |
+| `ScriptedUsage` | `MacUsage` | önde hangi uygulama var, neler çalışıyor, kaç ms'dir dokunulmadı, ekranı açık tutan bir şey var mı; `say` ile "öne geldi / gitti / döndü" |
+| `ScriptedNotices` | `MacNotices` | merkezin "içeriği" ya da sorun (`needsAccess`, `unreadable`); `say` ile "dosya değişti". Okunan: `reads` (kaç kez okundu) |
+
+`FakeHost` bunların hepsini kendiliğinden koyar; ne yanıt vereceklerini söylemek
+isteyen test `host.fakeMusic()`, `host.fakeUsage()`, `host.fakeProcesses()`,
+`host.fakeNotices()` ya da `host.services.scriptControls()` ile kendisininkini
+alır. Böylece bunu unutan bir test de gerçek Mac'e ulaşmaz; aşağıda sayılan
+birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak okur.
+
+`SystemTabsTests` içinde davranış olarak sınananlar:
+
+- **Ekran süresi:** bugün, bir gün ve hafta çizilir; öndeki uygulama ada
+  kapalıyken sayılır ve dosyada yalnızca adlar ve süreler durur; çöp kutusu
+  her şeyi ancak ikinci tıklamada unutur.
+- **Görev Yöneticisi:** grafikler ve liste, belleğe ya da işlemciye göre;
+  uygulamadan çıkması istenir ve yalnızca ikinci "evet"ten sonra zorlanır;
+  kullanıcının kendi uygulaması olmayan şey buradan asla sonlandırılmaz.
+- **Bildirimler:** kullanıcı açana kadar merkez hiç okunmaz; başlangıçta
+  orada olan haber değildir ve dosya her yazışta yeniden okunmaz; yeni
+  bildirim ada kapalıyken pop-up olur, uygulaması sessize alınmışsa olmaz;
+  merkezin veritabanı değiştirilmeden okunur (aşağıda).
+- **Müzik:** sekme bir kez bile açılmadan çalara hiçbir şey sorulmaz; parça
+  kapağı, ilerleme çizgisi ve düğmeleriyle çizilir; sözler açıkken söylenen
+  satır görünür, kapalıyken hiç istenmez; Otomasyon izni yokken sekme nasıl
+  izin verileceğini söyler; Spotify'ın kapağı kendi resim sunucusundan gelir
+  ve seçilen çalar gösterilir; kapalı ada çalanı gösterir.
+- **Hızlı Kontroller:** kutucuklar ve ses yalnızca sekme açıkken okunur; bir
+  kısmı olmayan Mac (pilsiz, mikrofonsuz, Wi-Fi'siz) yine çizilir; Wi-Fi
+  listesi menzildeki ağları gösterir ve Wi-Fi'yi açıp kapatır; Bluetooth
+  ancak listesi açıldıktan sonra sorulur ve aygıtlar oradan bağlanır.
+- **Mac'ten gelen pop-up'lar** (`SystemPopupsTests`): ses yalnızca değişince
+  gösterilir; ses tuşları yalnızca izin **ve** ayar varken alınır; şarj
+  aleti, Wi-Fi ve Bluetooth gelip gidince söyler.
+
+Faz 4'ün çizimleri de olağan ve en dar genişlikte, açık temada ve Türkçe
+çizilir.
+
+### Gerçek Mac'i okuyan testler (her `make test` koşusunda)
+
+Dört test betikli bağdaştırıcı yerine gerçeğini kullanır. Hepsi **yalnızca
+okur**, yalnızca sayılara ve aralıklara bakar, okuduğunu yazdırmaz ve
+saklamaz; hiçbiri izin istemez ve hiçbir şeyi değiştirmez.
+
+| Test | Gerçekten çalışan | Baktığı |
+|---|---|---|
+| `theRealMacCanBeMeasured` | `MacProcesses.sample()` iki kez, 0,25 sn arayla | saat ilerledi, işlemci sayaçları arttı, bellek 1 GB'tan büyük ve kullanılan ≤ toplam, 10'dan çok süreç ve testin kendisi aralarında, paylar 0–100 arası. Var olmayan bir uygulama ve Finder "sonlandırılamaz" çıkar; hiçbir şey sonlandırılmaz |
+| `theRealMacSaysWhatIsInFrontWithoutBeingAskedInALoop` | `MacUsage`'ın çağrıları | yalnızca yanıt verdikleri; ne yanıt verdikleri (öndeki uygulamanın adı) bakılmaz |
+| `theRealSwitchesCanBeReadWithoutTouchingThem` | `MacAudio` (düzey, sessiz, mikrofon, çıkışlar, dinleyici ekle/çıkar), `MacPower`, `MacWifi().on`, `MacAppearance().dark`, `MacKeys().trusted` | düzey 0–1 arası, en çok bir varsayılan çıkış, yüzde 0–100; Erişilebilirlik verilmemişse tuş dinlemesinin **başlamadığı**. Bluetooth'a hiç dokunulmaz |
+| `theCentresDatabaseIsReadWithoutBeingChanged` | `MacNotices`, ama **testin kendi oluşturduğu** bir veritabanına karşı | beklenen düzendeki kayıtlar okunur, sözcüksüz kayıtlar atılır, dosya okunduktan sonra bayt bayt aynıdır; olmayan dosya "erişim gerek", başka bir veritabanı "okunamıyor" der. Kullanıcının gerçek Bildirim Merkezi'ne bakılmaz |
 
 `NetTabsTests` içinde davranış olarak sınananlar:
 
@@ -143,7 +240,7 @@ Bugün olanlar (toplam 80; 5'i istenmedikçe atlanır):
 Faz 3'ün çizimleri kendi testlerinin içinde Türkçe ve açık temayla da çizilir
 (takvim listesi, hava durumu, Duvar Kağıtları; olağan ve dar genişlik).
 
-`LiveTests` içinde her koşuda çalışan üç test: `URLNet` https dışında hiçbir
+`LiveTests` içinde her koşuda çalışan üç test (Faz 3'ten): `URLNet` https dışında hiçbir
 şeyi sormaz ve ana iş parçacığında istek yapmaz (teste hiçbir istek ağa
 çıkmaz); şarkı sözleri parça başına bir kez sorulur (sahte ağla); gerçek
 masaüstü ne gösterdiğini söyler (yalnızca okur, değiştirmez; okunan yol
@@ -220,6 +317,18 @@ Condu.app/Contents/MacOS/Condu --data-dir <geçici klasör> --e2e <unix soketi>
   tutulur, gerçek duvar kağıdına dokunulmaz. Test, `service` komutuyla
   (`{"desktop": …}`) neyin gösterildiğini ve neyin konduğunu okur, masaüstünün
   resmini değiştirmiş gibi yapar ya da "macOS kabul etmedi" durumunu kurar.
+- **macOS yerine betikli bağdaştırıcılar (Faz 4).** `--e2e` ile başlayan
+  uygulamada `AppServices.adapters` Faz 4'ün bütün bağdaştırıcılarının yerine
+  betikli olanı koyar: `ScriptedUsage`, `ScriptedProcesses`,
+  `ScriptedNotices`, `ScriptedMusic` ve `scriptControls()` ile ses, Wi-Fi,
+  Bluetooth, pil, açık/koyu ve tuşlar. Hiçbir uçtan uca test önde hangi
+  uygulamanın olduğunu, nelerin çalıştığını ya da Bildirim Merkezi'nde ne
+  olduğunu okumaz; hiçbir çalara sormaz; hiçbir anahtarı okumaz ya da
+  çevirmez; hiçbir tuşu almaz; hiçbir uygulamayı sonlandırmaz. Test, `service`
+  komutuyla (`{"usage": …}`, `{"processes": …}`, `{"notices": …}`,
+  `{"music": …}`, `{"controls": …}`) bağdaştırıcıya ne yanıt vereceğini söyler
+  ve ondan ne istendiğini geri okur (`asked`, `sent`, `did`, `quits`,
+  `forced`, `reads`, `listening`).
 
 ### Bugünkü senaryolar
 
@@ -283,15 +392,35 @@ Ağ (`NetE2E.swift`, 9; biri istenmedikçe atlanır):
 8. Ada renklerini masaüstünün resminden alır.
 9. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
 
-Şarkı sözlerinin uçtan uca senaryosu yoktur: onları isteyen sekme (Müzik)
-Faz 4'tedir. Sözlerin okunması ve istenmesi birim ve çizim düzeyinde sınandı.
+Sistem sekmeleri (`SystemTabsE2E.swift`, 3):
+
+1. Ekran süresi öndeki uygulamayı sayar ve yalnızca adları ve süreleri
+   saklar (saat ileri sarılarak; `screentime.json` içine bakılarak).
+2. Görev Yöneticisi yalnızca açıkken ölçer ve bir uygulamayı ancak iki kez
+   sorulduktan sonra sonlandırır (betikli süreçler; inatçı uygulamada "Force
+   end").
+3. Bildirimler açılana kadar kapalıdır; açılınca listelenir ve söylenir.
+
+Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`, 4):
+
+1. Çalan şey kapalı adada görünür ve çalara ancak sekme açıldıktan sonra
+   sorulur; düğmeler çalara söylenir ve hemen görünür; sekme kapalıyken
+   hiçbir şey tıklamaz; yeniden başlatmada "soruldu" işareti hatırlanır ve
+   `music.json` içinde parçaya dair hiçbir şey yoktur.
+2. Otomasyon izni yokken Müzik sekmesi nasıl izin verileceğini söyler.
+3. Hızlı Kontroller Mac'i açıkken okur ve basılanı çevirir (betikli Mac'in
+   `did` listesinden okunur).
+4. Mac'in kendi değişiklikleri pop-up olur ve ses tuşları yalnızca izin
+   varken alınır.
+
+Şarkı sözlerinin uçtan uca senaryosu **yoktur**: sözlerin istenmesi ve
+söylenen satırın gösterilmesi birim ve çizim düzeyinde sınandı (sahte ağla),
+derlenmiş uygulamada sahte sunucuyla sürülmedi.
 
 ### Planlanan senaryolar
 
 | Faz | Senaryo |
 |---|---|
-| 4 | Müzik sekmesiyle birlikte şarkı sözleri (sahte sunucuyla) |
-| 4 | Sahte bağdaştırıcıyla Hızlı Kontroller; ses düzeyi (kısa süre değiştirilir, geri konur) |
 | 5 | Dönüştürücüler: asıl dosya değişmez, hiçbir dosyanın üzerine yazılmaz |
 | 6 | Güncelleme (sahte sunucu), yazma çiti (`sandbox-exec`), 60 saniyelik dayanıklılık |
 
@@ -311,13 +440,22 @@ Planlanan: `scripts/measure.sh` (boşta bellek ve CPU) ve `scripts/package.sh`.
 Testler kullanıcının Mac'inde koşar, o yüzden:
 
 - Hiçbir test kullanıcının veri klasörüne, belgelerine ya da ayarlarına yazmaz.
-- Ses düzeyi testleri (Faz 4) gerçek ayarı kısa süre değiştirir ve test düşse
-  bile geri koyar.
+- Gerçek ses düzeyini değiştiren tek test (`theRealVolumeFollowsAndComesBack`)
+  yalnızca `CONDU_LIVE_AUDIO=1` ile koşar: düzeyi bir tuş adımının çeyreği
+  kadar (1/64) oynatır ve eski yerine koyar; sessiz durumuna ve kullanılan
+  çıkışa dokunmaz. Diğer bütün testlerde ses betikli bağdaştırıcıdadır.
 - Gerçek masaüstünü değiştiren tek test (`aPictureGoesUpAndTheUsersOwnComesBack`)
   yalnızca `CONDU_LIVE_DESKTOP=1` ile koşar: bir resim koyar ve kullanıcının
   kendi resmini geri koyar. Diğer bütün testlerde masaüstü yalnızca hatırlanır.
 - Wi-Fi, Bluetooth ve karanlık mod testlerde **hiç** değiştirilmez; anahtarlama
-  sahte bağdaştırıcıyla sınanır.
+  betikli bağdaştırıcıyla sınanır. Aynı biçimde hiçbir testte bir çalara
+  (Music, Spotify) soru sorulmaz ya da komut verilmez, hiçbir tuş macOS'ten
+  alınmaz (olay dinleyicisi kurulmaz) ve kullanıcının Bildirim Merkezi
+  okunmaz.
+- Hiçbir test izin sorusu çıkarmaz: Konum, Bluetooth, Otomasyon sorularını
+  tetikleyen çağrılar (`requestWhenInUseAuthorization`, IOBluetooth,
+  `NSAppleScript`) hiçbir testte çalışmaz; Erişilebilirlik yalnızca
+  `AXIsProcessTrusted()` ile okunur.
 - Pano testleri kullanıcının panosuna hiç dokunmaz: kendi adlandırılmış
   panolarını kullanırlar.
 - Testler kullanıcının Anahtar Zinciri'ne yazmaz ve ondan okumaz.
@@ -328,19 +466,43 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
   beş test yalnızca `CONDU_LIVE_NET=1` ile koşar ve yalnızca uydurma bir
   kullanıcı için gönderilecek şeyleri gönderir: "London" ve uydurma bir yer
   adı, tek bir tanınmış şarkı, herkese açık bir tatil takvimi.
-- "End app" testi yalnızca testin kendi başlattığı bir süreci sonlandırır.
+- Hiçbir test gerçek bir uygulamayı sonlandırmaz. Sonlandırma akışı betikli
+  süreçlerle sınanır; gerçek `MacProcesses` ile yalnızca var olmayan bir
+  uygulamanın ve Finder'ın "sonlandırılamaz" çıktığı denetlenir. (Plan, testin
+  kendi başlattığı bir süreci sonlandırmayı öngörüyordu; uygulama süreç
+  başlatmadığı ve test de başlatmadığı için bu yapılmadı.)
 
 ### Gerçek hizmetlere soran testler
 
 Sahte bir sunucu, gerçek hizmetin bugün nasıl yanıt verdiğini bilemez; bunu
-yalnızca gerçeğine sormak gösterir. Bu yüzden altı test vardır ve hiçbiri
+yalnızca gerçeğine sormak gösterir. Bu yüzden yedi test vardır ve hiçbiri
 kendiliğinden koşmaz:
 
 ```sh
 CONDU_LIVE_NET=1 make test       # LiveNet takımı: 4 test
 CONDU_LIVE_NET=1 make e2e        # theRealServicesAnswerTheRealApp: 1 test
 CONDU_LIVE_DESKTOP=1 make test   # gerçek masaüstü: 1 test
+CONDU_LIVE_AUDIO=1 make test     # LiveAudio: gerçek ses düzeyi, 1 test
 ```
+
+### Gerçek ses düzeyi testi (Faz 4)
+
+`CONDU_LIVE_AUDIO=1` ile koşan `theRealVolumeFollowsAndComesBack`, gerçek
+`MacAudio` üzerinden bir ses tuşunun Condu aracılığıyla yapacağını yapar:
+
+1. Kullanılan çıkışın düzeyini okur (çıkışın kendi düzeyi yoksa test durur).
+2. Core Audio'ya bir dinleyici ekler.
+3. Düzeyi ince adımla (1/64; düzey 0,9'un altındaysa yukarı, değilse aşağı)
+   oynatır, 0,3 sn bekler ve Mac'in yeni düzeyi söylediğini denetler.
+4. Düzeyi eski değerine geri koyar ve yerine döndüğünü denetler.
+
+Sessiz durumuna ve kullanılan çıkışa dokunmaz; izin gerektirmez. Faz 4
+kapısında (17 Aralık 2026) elle bir kez koşuldu ve geçti: gerçek düzey
+%31'den %33'e gitti ve geri geldi, Core Audio'nun dinleyicisi çalıştı.
+
+Aynı gün koşulan başka canlı test yoktur: `CONDU_LIVE_NET=1` ve
+`CONDU_LIVE_DESKTOP=1` testleri en son Faz 3'te koşuldu (aşağıda) ve Faz 4
+kapısında yeniden koşulmadı.
 
 Faz 3 kapısında (17 Aralık 2026) `CONDU_LIVE_NET=1` ile elle bir kez koşulanlar,
 hepsi geçti:
@@ -376,17 +538,38 @@ eski haline getirip getirmediği.
 
 ## 7. İzin gerektiren testler
 
-Şu özelliklerin testleri (hepsi Faz 4–5) yalnızca kullanıcı izni verdiyse koşar:
-ses tuşlarını yakalama (Erişilebilirlik), müzik denetimi (Otomasyon),
-bildirimler (Tam Disk Erişimi), Wi-Fi adları (Konum), ekran görüntüsü (Ekran
-Kaydı).
+Faz 4 ile uygulama beş izni kullanabilir: Otomasyon (Music, Spotify, System
+Events), Erişilebilirlik (ses tuşları, Caps Lock), Tam Disk Erişimi
+(Bildirimler), Konum (Wi-Fi adları), Bluetooth. Ekran Kaydı Faz 5'tedir.
+
+Kurallar değişmedi:
 
 - İzni test kendisi veremez ve vermeye çalışmaz.
-- İzin yoksa test **"izin bekliyor"** diye raporlanır. Bu "geçti" değildir ve faz
-  raporunda ayrı sayılır.
+- İzin gerektiren bir test, izin yoksa **"izin bekliyor"** diye raporlanır. Bu
+  "geçti" değildir ve faz raporunda ayrı sayılır.
 - Uygulama geçici imzalıdır; her yeniden derlemede macOS izinleri sıfırlayabilir.
 
-Bugün uygulama hiçbir izin istemiyor; bu sınıfta test yok.
+**Bugün bu sınıfta test yok,** ve bunun ne anlama geldiği açık yazılmalı:
+izin isteyen yolların hiçbiri gerçek macOS'e karşı koşan bir testle
+sınanmıyor. Hepsi betikli bağdaştırıcıyla sürülüyor; "izin yok" durumu da
+betikle kuruluyor (`notAllowed`, `needsAccess`, `names = false`,
+`isTrusted = false`, `refusesDark`). Böylece hem "izin varken" hem "izin
+yokken" sekmenin ne yaptığı sınanıyor, ama gerçek bağdaştırıcının
+(`MacMusic.ask`, `MacAppearance.setDark`, `MacKeys.start`, `MacNotices`'in
+gerçek dosyası, `MacBluetooth`, `MacWifi.networks`) kendisi sınanmıyor.
+
+Neden böyle bırakıldı:
+
+- İzinleri yalnızca kullanıcı verebilir; Tam Disk Erişimi ve Erişilebilirlik
+  için macOS soru bile sormaz.
+- Bu yolların bir kısmı kullanıcının Mac'ini değiştirir (karanlık mod, Wi-Fi,
+  bir aygıtın bağlantısı, bir uygulamayı sonlandırmak) ya da kullanıcının
+  verisini okur (bildirimler, çalan parça, ağ adları); bölüm 6'daki kurallar
+  bunu testlerde yasaklar.
+
+Gerçeğine karşı denemenin yolu bölüm 10'daki elle denetim listesidir. İzin
+verilmiş bir Mac'te koşacak "izin bekliyor" raporlu canlı testler yazılmadı;
+yazılırsa `CONDU_LIVE_…` biçiminde, istenince koşan testler olarak eklenir.
 
 ## 8. Testlerin bulduğu hatalar
 
@@ -431,11 +614,13 @@ test duruyor:
   sınanmadı.
 - Yazma çiti testi henüz yok. Yazıldığında `sandbox-exec` bulunamazsa
   "atlandı" sayılacak.
-- **Gerçek masaüstü: denenmedi.** `NSWorkspace.setDesktopImageURL` çağrısı
-  hiçbir testte çalışmadı (yukarıda). Bilinen sınırlar da sınanmadı, yalnızca
-  yazıldı: macOS yalnızca öndeki Space'in resmini değiştirir ve diğer
-  Space'lerin ne gösterdiğini uygulamaya söylemez; dinamik ya da hareketli bir
-  sistem duvar kağıdı public API ile tam eski haline dönmeyebilir.
+- **Gerçek masaüstü: sıradan bir resim dosyasıyla denendi, dinamik duvar
+  kağıdıyla denenmedi.** `NSWorkspace.setDesktopImageURL` çağrısı uygulamada
+  elle ve canlı testte bir kez çalıştı (yukarıda, bölüm 6). Bilinen sınırlar
+  sınanmadı, yalnızca yazıldı: macOS yalnızca öndeki Space'in resmini
+  değiştirir ve diğer Space'lerin ne gösterdiğini uygulamaya söylemez; dinamik
+  ya da havadan çekim bir sistem duvar kağıdı public API ile tam eski haline
+  dönmeyebilir.
 - **Takvim bağlantısının Anahtar Zinciri'yle mühürlenmesi sınanmadı.** Testler
   anahtar dosyasını kullanır.
 - **Gerçek Outlook ve Todoist bağlantıları denenmedi.** Herkese açık bir Google
@@ -446,7 +631,36 @@ test duruyor:
 - "wallpaper" temasında macOS'in klasör izni sorusu hiçbir testte çıkmaz
   (hatırlanan masaüstü, testin kendi klasöründeki resim).
 - Faz 3'ün sekmeleri de öncekiler gibi denetim soketiyle sürüldü, elle değil.
-- Bellek ve CPU ölçülmedi ([footprint.md](footprint.md)).
+- **Faz 4: izin isteyen ve Mac'i değiştiren yollar gerçeğine karşı
+  denenmedi.** Aşağıdakilerin hepsi yalnızca betikli bağdaştırıcılarla ve
+  çizim testleriyle sürüldü:
+  - Music ya da Spotify'a AppleScript ile sormak (Otomasyon): parçadaki yer,
+    kapak, ileri sarma, düğmeler. Çaların gönderdiği bildirimlerin bu
+    macOS'te hâlâ beklenen alanları taşıyıp taşımadığı da görülmedi.
+  - System Events üzerinden karanlık modu değiştirmek (Otomasyon).
+  - Ses tuşları ve Caps Lock'un olay dinleyicisiyle alınması
+    (Erişilebilirlik).
+  - Gerçek Bildirim Merkezi veritabanını okumak (Tam Disk Erişimi). Dosyanın
+    düzeni macOS'in kendisinindir ve belgelenmemiştir; macOS 26'daki düzeni
+    **görülmedi**. Okuyucu önceki macOS sürümlerinden bilinen düzeni izler,
+    uymazsa "okunamıyor" der. Test yalnızca kendi kurduğu, o düzendeki bir
+    veritabanını okur.
+  - IOBluetooth: aygıt listesi, bağlama, ayırma. CoreWLAN: ağ taraması ve
+    Wi-Fi'yi açıp kapatma; Konum izniyle ağ adları.
+  - Görev Yöneticisi'nden gerçek bir uygulamayı sonlandırmak.
+  - macOS'in izin sorularının kendisi: hiçbiri test Mac'inde görülmedi.
+- **Faz 4'te gerçek Mac'e karşı koşanlar** (yalnızca okuma, biri dışında):
+  işlemci, bellek, disk, ağ ve süreçlerin ölçülmesi; önde hangi uygulamanın
+  olduğunu ve ne kadardır dokunulmadığını söyleyen çağrılar; ses düzeyinin,
+  çıkışların, mikrofonun, pilin, Wi-Fi'nin açık olup olmadığının ve
+  açık/koyu ayarının okunması; ve tek değişiklik olarak gerçek ses düzeyinin
+  çeyrek adım oynatılıp geri konması.
+- Şarkı sözleri derlenmiş uygulamada uçtan uca sürülmedi (birim ve çizim
+  düzeyinde sınandı; LRCLIB'in kendisi Faz 3'te canlı soruldu).
+- Faz 4'ün sekmeleri de denetim soketiyle sürüldü, elle değil.
+- Bellek ve CPU ölçülmedi ([footprint.md](footprint.md)). Ekran süresinin 15
+  saniyede bir bakışının ve Görev Yöneticisi'nin açıkken saniyede bir
+  ölçümünün maliyeti de ölçülmedi.
 
 ## 10. Elle denetim listeleri
 
@@ -564,3 +778,116 @@ Faz 3 için bekleyenler (hiçbiri yapılmadı):
       hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir
       sonraki Space değişiminde ya da uyanışta güncelleniyor.
 - [ ] Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
+
+Faz 4 için bekleyenler (hiçbiri yapılmadı). Her izin için iki durum
+denenmeli: izin **verilmeden** (özellik ne diyor, nasıl izin verileceğini
+söylüyor mu, başka hiçbir şey bozuluyor mu) ve izin **verildikten** sonra.
+
+Müzik (Otomasyon: Music, Spotify):
+
+- [ ] Sekme hiç açılmamışken Music'te bir parça başlatılıyor: kapalı ada
+      kapağın yerinde nota ve üç çubuk gösteriyor; **macOS hiçbir soru
+      sormuyor**.
+- [ ] Sekme ilk kez açılınca macOS Otomasyon sorusunu soruyor (yalnızca
+      çalışan çalar için). "Hayır": sekme başlığı ve sanatçıyı gösteriyor,
+      nasıl izin verileceğini söylüyor, "Open System Settings…" doğru sayfayı
+      açıyor; düğmeler ekranda hiçbir şeyi değiştirmiyor.
+- [ ] "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
+      önceki, sonraki, ilerleme çizgisini sürükleme ve çaların sesi çalışıyor;
+      süre geri geri gitmiyor.
+- [ ] Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor.
+- [ ] İkisi birden çalarken `[music] player` ayarı hangisinin gösterildiğini
+      belirliyor.
+- [ ] Çalar kapalıyken sekme onu **başlatmıyor**; çalar kapatılınca kapalı ada
+      saate dönüyor.
+- [ ] `[music] lyrics = true`: söylenen satır ve altındaki görünüyor; sözü
+      olmayan parçada "No lyrics for this track"; ayar kapalıyken LRCLIB'e
+      istek çıkmıyor.
+- [ ] `[island] music_title` ve `music_line` kapalı adanın boyutunu
+      değiştiriyor; çentiksiz ekranda başlık hapın içinde.
+- [ ] Tarayıcıda çalan bir şey sekmede görünmüyor (beklenen).
+
+Hızlı Kontroller:
+
+- [ ] Ses çizgisi, sessiz düğmesi ve yüzde gerçek sesi izliyor; çıkış
+      listesinden bir çıkışa tıklamak kullanılan çıkışı değiştiriyor; kendi
+      düzeyi olmayan bir çıkışta "Not adjustable on this output".
+- [ ] Mikrofon kutucuğu mikrofonu sessize alıyor ve geri açıyor.
+- [ ] Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
+      "Allow…" macOS'in Konum sorusunu çıkarıyor; izinden sonra menzildeki
+      ağlar geliyor, bağlı olan başta; 8 saniyede bir yenileniyor; üstteki
+      anahtar Wi-Fi'yi gerçekten kapatıp açıyor; "More Wi-Fi settings" doğru
+      sayfayı açıyor.
+- [ ] Bluetooth: kutucuğa ilk basışa kadar macOS Bluetooth sorusu çıkmıyor;
+      basınca (soruyorsa) soruyor; eşleşmiş aygıtlar listeleniyor; "Connect"
+      ve "Disconnect" çalışıyor, kapalı ya da uzaktaki aygıtta sekme söylüyor;
+      Bluetooth kapalıyken liste bunu söylüyor.
+- [ ] Karanlık mod (Otomasyon: System Events): ilk basışta macOS soruyor;
+      "hayır"da sekme söylüyor ve kutucuk değişmiyor; "evet"te Mac gerçekten
+      koyu/açık oluyor ve kutucuk izliyor.
+- [ ] Night Shift, Focus, Display ve Battery kutucukları doğru Sistem Ayarları
+      sayfasını açıyor (macOS 12 ve öncesinde de).
+- [ ] Pilsiz bir Mac'te pil kutucuğu "Power / No battery" diyor.
+
+Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
+
+- [ ] İzin **yokken** ses tuşuna basınca macOS'in kendi göstergesi çıkıyor ve
+      ada da düzeyi gösteriyor; Condu hiçbir soru çıkarmıyor.
+- [ ] Condu, Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'e
+      eklendikten sonra (sayfa Ayarlar'daki düğmeyle açıldıysa birkaç saniye içinde, değilse yeniden başlatınca): ses tuşlarına Condu yanıt veriyor,
+      macOS'in göstergesi **çıkmıyor**; bir basış 1/16, ⇧⌥ ile 1/64; sessizken
+      "yukarı" sesi açıyor; sessiz tuşu çalışıyor.
+- [ ] Parlaklık, klavye ışığı ve çal/duraklat tuşları eskisi gibi çalışıyor
+      (Condu onları almıyor).
+- [ ] Caps Lock açılıp kapanınca tek sözcüklük pop-up; yazı yazarken hiçbir
+      gecikme ya da kayıp tuş yok.
+- [ ] `[popups] take_volume_keys = false`: tuşlar yine macOS'in; `volume =
+      false` ve `caps_lock = false`: Condu hiçbir tuşu dinlemiyor.
+- [ ] Kendi düzeyi olmayan bir çıkışta (bazı ekran hoparlörleri) tuşlar
+      macOS'e bırakılıyor.
+- [ ] Şarj aleti takılıp çıkarılınca, mikrofon sessize alınınca pop-up;
+      `[popups] wifi = true` iken ağa katılınca ve ayrılınca; Bluetooth
+      listesi kullanıldıktan sonra bir aygıt bağlanınca.
+- [ ] Uygulama yeniden derlendikten sonra Erişilebilirlik izni duruyor mu.
+
+Görev Yöneticisi:
+
+- [ ] Dört grafik ve liste Etkinlik İzleyici ile aşağı yukarı örtüşüyor; bir
+      tarayıcı ve yardımcıları tek satır.
+- [ ] Sekme kapalıyken ölçüm yok (Etkinlik İzleyici'de Condu'nun işlemci payı
+      düşüyor).
+- [ ] Kaydedilmemiş belgesi olan bir uygulamada × → "End": uygulama kaydetmeyi
+      soruyor, zorlanmıyor; 3 saniye sonra "Force end" çıkıyor ve ancak
+      basılınca zorluyor; "Cancel" her adımda vazgeçiyor.
+- [ ] Finder, Dock, Condu ve çıplak programlarda × yok.
+
+Ekran süresi:
+
+- [ ] Uygulamalar arasında geçince süreler doğru uygulamaya yazılıyor; ekran
+      kapanınca, Mac uyuyunca ve 2 dakika dokunulmayınca sayım duruyor; video
+      oynarken sürüyor.
+- [ ] `screentime.json` içinde yalnızca uygulama adları, uygulama yolları ve
+      milisaniyeler var; pencere başlığı yok.
+- [ ] 7 günlük çubuklar ve bir güne tıklama; çöp kutusu ikinci tıklamada her
+      şeyi unutuyor; sekme Ayarlar'da kapatılınca sayım duruyor.
+
+Bildirimler (Tam Disk Erişimi):
+
+- [ ] Yeni kurulumda sekme "Show your Mac's notifications here?" diyor ve
+      **hiçbir şey okunmuyor**, macOS hiçbir şey sormuyor.
+- [ ] "Switch on"dan sonra, izin yokken: sekme Tam Disk Erişimi gerektiğini
+      söylüyor, düğme doğru sayfayı açıyor; Condu'nun kendi hatırlatıcıları
+      yine listeleniyor.
+- [ ] İzin verildikten sonra **bu macOS'te** (26) liste geliyor mu, yoksa
+      "This macOS keeps its notifications in a way Condu can't read" mı
+      diyor. Sonuç, macOS sürümüyle birlikte buraya yazılmalı.
+- [ ] Geliyorsa: uygulamaya göre gruplu, en yeni önce, doğru simgelerle; yeni
+      bir bildirim ada kapalıyken bir kez pop-up oluyor ve sayaç artıyor;
+      sessize alınan uygulamanınki olmuyor.
+- [ ] × ve "Clear all" yalnızca Condu'nun listesini kısaltıyor; macOS'in
+      Bildirim Merkezi **değişmiyor**.
+- [ ] Veri klasöründe bildirimlere dair hiçbir dosya yok; `CONDU_LOG=1`
+      çıktısında bildirim metni yok.
+- [ ] Okuma sırasında merkezin klasöründe (`db`, `db-wal`, `db-shm`) Condu
+      kaynaklı bir değişiklik oluyor mu (salt-okunur açılış yine de `-shm`
+      dosyasını kullanabilir; gözlenmedi).

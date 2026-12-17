@@ -20,6 +20,10 @@ public enum AppServices {
         services.slots["usage"] = ScriptedUsage() as UsageSource
         services.slots["processes"] = ScriptedProcesses() as ProcessSource
         services.slots["notices"] = ScriptedNotices() as NoticeSource
+        // And no player is asked or told anything.
+        services.slots["music"] = ScriptedMusic() as MusicSource
+        // No switch of this Mac is read or touched, and no key is taken.
+        services.scriptControls()
         return services
     }
 
@@ -29,6 +33,7 @@ public enum AppServices {
         let look: (Notification) -> Void = { [weak app] _ in
             guard let app = app else { return }
             syncWallpaperTheme(app)
+            popups?.again()
         }
         observers = [
             NotificationCenter.default.addObserver(forName: WallpaperJobs.desktopChanged, object: nil, queue: .main, using: look),
@@ -37,14 +42,22 @@ public enum AppServices {
             NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main, using: look),
         ]
         syncWallpaperTheme(app)
+        popups = SystemPopups(services: app.island.services, gate: app.store.gate) { [weak app] in app?.island.show($0) }
+        popups?.follow(app.store.config.popups)
     }
 
     static func configChanged(_ app: ConduApp) {
         syncHotkeys(app)
         syncWallpaperTheme(app)
+        popups?.follow(app.store.config.popups)
     }
 
+    /// The popups that come from the Mac itself (volume, charger, Wi-Fi…).
+    private static var popups: SystemPopups?
+
     static func stop() {
+        popups?.stop()
+        popups = nil
         Hotkeys.shared.removeAll()
         for o in observers {
             NotificationCenter.default.removeObserver(o)
@@ -115,6 +128,11 @@ public enum AppServices {
                                       canWait: true, key: "hotkey"))
             }
         }
+    }
+
+    /// The user pressed the button that opens the Accessibility page: the keys may be allowed in a moment.
+    static func accessibilityMayChange() {
+        popups?.expectTrust()
     }
 
     /// A button in Settings that the app itself doesn't know.
@@ -191,6 +209,70 @@ public enum AppServices {
             }
             if told["say"] as? Bool == true { source.say() }
             return ["ok": true, "reads": source.reads, "watched": source.watched]
+        }
+        if let told = args["controls"] as? [String: Any], let mac = app.island.services.slots["scripted.controls"] as? ScriptedControls {
+            if let v = told["volume"] as? Double { mac.level = v }
+            if let v = told["muted"] as? Bool { mac.isMuted = v }
+            if let v = told["micMuted"] as? Bool { mac.mic = v }
+            if let v = told["trusted"] as? Bool { mac.isTrusted = v }
+            if let v = told["wifiName"] as? String { mac.wifiName = v.isEmpty ? nil : v }
+            if let v = told["wifiOn"] as? Bool { mac.wifiOn = v }
+            if let v = told["names"] as? Bool { mac.names = v }
+            if let v = told["refusesDark"] as? Bool { mac.refusesDark = v }
+            if let list = told["networks"] as? [[String: Any]] {
+                mac.found = list.map { WifiNetwork(name: $0["name"] as? String ?? "", signal: $0["signal"] as? Int ?? -60, secured: $0["secured"] as? Bool ?? true) }
+            }
+            if let list = told["devices"] as? [[String: Any]] {
+                mac.paired = list.map { BluetoothDevice(id: $0["id"] as? String ?? "", name: $0["name"] as? String ?? "", connected: $0["connected"] as? Bool ?? false) }
+            }
+            if let list = told["outputs"] as? [String] {
+                mac.devices_ = list.enumerated().map { AudioDevice(id: UInt32($0.offset + 1), name: $0.element, isDefault: $0.offset == 0) }
+            }
+            if let b = told["battery"] as? [String: Any] {
+                mac.power = Battery(percent: b["percent"] as? Int ?? 50, charging: b["pluggedIn"] as? Bool ?? false, pluggedIn: b["pluggedIn"] as? Bool ?? false)
+            }
+            var took: Bool?
+            switch told["say"] as? String {
+            case "volume"?: mac.say(.volume)
+            case "mic"?: mac.say(.mic)
+            case "wifi"?: mac.sayWifi()
+            case "bluetooth"?: mac.sayBluetooth()
+            case "power"?: mac.sayPower()
+            case "key up"?: took = mac.press(.volumeUp(fine: false))
+            case "key down"?: took = mac.press(.volumeDown(fine: false))
+            case "key mute"?: took = mac.press(.mute)
+            case "caps on"?: took = mac.press(.capsLock(true))
+            default: break
+            }
+            if told["follow"] as? Bool == true { popups?.follow(app.store.config.popups) }
+            app.island.finishAnimation()
+            var out: [String: Any] = ["ok": true, "did": mac.did, "listening": popups?.listening ?? [], "keys": mac.listensToKeys]
+            if let t = took { out["took"] = t }
+            if let p = app.island.popup { out["popup"] = ["title": p.title, "body": p.body] }
+            return out
+        }
+        if let told = args["music"] as? [String: Any], let source = app.island.services.music as? ScriptedMusic {
+            if let names = told["running"] as? [String] { source.players = Set(names.compactMap(MusicPlayer.init(rawValue:))) }
+            for player in MusicPlayer.allCases {
+                if (told["notAllowed"] as? [String])?.contains(player.rawValue) == true { source.answers[player] = .notAllowed }
+                guard let t = told[player.rawValue] as? [String: Any] else { continue }
+                var track = Track(player: player)
+                track.title = t["title"] as? String ?? ""
+                track.artist = t["artist"] as? String ?? ""
+                track.album = t["album"] as? String ?? ""
+                track.durationMs = t["durationMs"] as? Int ?? 0
+                track.positionMs = t["positionMs"] as? Int ?? 0
+                track.playing = t["playing"] as? Bool ?? true
+                track.volume = t["volume"] as? Int
+                source.answers[player] = .track(track)
+            }
+            if let say = told["say"] as? [String: Any], let player = (say["player"] as? String).flatMap(MusicPlayer.init(rawValue:)) {
+                var info = say
+                info["player"] = nil
+                source.say(player, info)
+                app.island.finishAnimation()
+            }
+            return ["ok": true, "sent": source.sent, "asked": source.asked.map { $0.rawValue }, "watched": source.watched]
         }
         // The remembered desktop: what it shows, and what was put on it.
         if let desk = app.island.services.desktop as? MemoryDesktop, args["desktop"] != nil {

@@ -785,3 +785,35 @@ No calendars yet	Henüz takvim yok
 No new picture every day	Günlük yeni resim kapatıldı
 Only read: Condu never changes your calendar.	Yalnızca okunur: Condu takviminizi asla değiştirmez.
 macOS didn't take the picture	macOS resmi kabul etmedi
+Allow Condu in System Settings, Privacy & Security. It only reads.	Sistem Ayarları, Gizlilik ve Güvenlik bölümünden Condu'ya izin verin. Yalnızca okur.
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Kapak resmi, şarkıdaki konum ve düğmeler için Sistem Ayarları, Gizlilik ve Güvenlik, Otomasyon bölümünden Condu'nun {} uygulamasını denetlemesine izin verin.
+Allow it in System Settings, Privacy & Security, Automation.	Sistem Ayarları, Gizlilik ve Güvenlik, Otomasyon bölümünden izin verin.
+Allow…	İzin ver…
+Bluetooth can't be asked on this Mac	Bu Mac'te Bluetooth sorgulanamıyor
+Charger connected	Şarj aleti takılı
+Condu may not ask {} what plays	Condu, {} uygulamasına ne çaldığını soramıyor
+Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu, Bildirim Merkezi'ni okur ve içinde hiçbir şeyi değiştirmez. Bunun için Sistem Ayarları'ndan vereceğiniz Tam Disk Erişimi gerekir.
+Dark mode	Koyu mod
+It counts them as your location. Allow Location for Condu to list them.	macOS bunları konumunuz sayar. Listelemek için Condu'ya Konum izni verin.
+It is switched on and off in System Settings.	Sistem Ayarları'ndan açılıp kapatılır.
+It stays on your Mac. Off in Settings, Tabs.	Mac'inizde kalır. Ayarlar, Sekmeler bölümünden kapatılır.
+Night Shift	Night Shift
+No Wi-Fi on this Mac	Bu Mac'te Wi-Fi yok
+No battery	Pil yok
+No microphone	Mikrofon yok
+Not adjustable on this output	Bu çıkışta ayarlanamıyor
+On battery	Pilde
+Open System Settings…	Sistem Ayarları'nı aç…
+Power	Güç
+Show your Mac's notifications here?	Mac'inizin bildirimleri burada gösterilsin mi?
+Start something in Music or Spotify and it shows up here	Müzik veya Spotify'da bir şey başlatın, burada görünür
+Switch on	Aç
+This macOS keeps its notifications in a way Condu can't read	Bu macOS sürümü bildirimlerini Condu'nun okuyamadığı bir biçimde tutuyor
+What Condu itself says still shows here.	Condu'nun kendi söyledikleri yine burada görünür.
+Your Mac's notifications need Full Disk Access	Mac'inizin bildirimleri için Tam Disk Erişimi gerekiyor
+charging	şarj oluyor
+macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS, Condu'nun Wi-Fi'yi değiştirmesine izin vermedi. macOS'in kendi Wi-Fi ayarlarını kullanın.
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS, Condu'nun bunu değiştirmesine izin vermedi. Gizlilik ve Güvenlik, Otomasyon bölümünden Condu için System Events'e izin verin.
+macOS doesn't tell the names of networks	macOS ağların adlarını bildirmiyor
+{} didn't connect. Is it switched on and near?	{} bağlanmadı. Açık ve yakında mı?
+{} didn't disconnect.	{} bağlantısı kesilemedi.

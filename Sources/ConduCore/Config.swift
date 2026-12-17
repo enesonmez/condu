@@ -52,6 +52,8 @@ public struct IslandConfig: Equatable {
 }
 
 public struct PopupsConfig: Equatable {
+    public init() {}
+
     public var volume = true
     public var mic = true
     public var capsLock = true

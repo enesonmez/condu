@@ -152,3 +152,27 @@ struct LiveDesktop {
         #expect(WallDesk.settled({ $0.map(\.path) == before.map(\.path) }, now: { desk.slots() }, pause: wait))
     }
 }
+
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["CONDU_LIVE_AUDIO"] == "1", "set CONDU_LIVE_AUDIO=1 to move the real volume a step and back"))
+struct LiveAudio {
+    /// Moves the real volume by a quarter of a key's step and puts it back,
+    /// as a volume key would through Condu. Mute and the output in use are
+    /// left alone.
+    @Test func theRealVolumeFollowsAndComesBack() throws {
+        let audio = MacAudio()
+        let before = try #require(audio.volume, "this output has a level of its own")
+        var heard = 0
+        let token = audio.watch { change in if change == .volume { heard += 1 } }
+        defer { audio.unwatch(token) }
+        let up = before < 0.9
+        let moved = ControlsLogic.stepped(before, up: up, fine: true)
+        audio.setVolume(moved)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        let now = try #require(audio.volume)
+        #expect(abs(now - moved) < 0.02, "asked for \(moved), the Mac says \(now)")
+        audio.setVolume(before)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        #expect(abs((audio.volume ?? -1) - before) < 0.02, "back where it was")
+        print("the real volume moved from \(ControlsLogic.percent(before)) to \(ControlsLogic.percent(now)) and back; Core Audio said so \(heard) time(s)")
+    }
+}

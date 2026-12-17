@@ -1,0 +1,423 @@
+// The Music tab: what plays in Music or Spotify, with its cover, a seek
+// line, play, pause, next and previous, the player's own volume and, when
+// switched on, the line of the lyrics being sung. While something plays the
+// closed island shows it.
+//
+// What a player's notices say (name, artist, album) needs nothing. The
+// cover, the exact place in the song and the buttons need macOS' Automation
+// permission for that player. A player is first asked when the user opens
+// this tab or presses one of its buttons, so macOS' question never comes
+// out of nowhere; one that has answered is then asked again by itself when
+// its song changes.
+
+import AppKit
+import ConduCore
+
+final class MusicPanel: Panel {
+    private struct Kept: Codable, Equatable {
+        /// The user has used the tab.
+        var asked = false
+        /// The players that answered when asked: these may be asked again on their own notices.
+        var allowed: [String] = []
+
+        init() {}
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            asked = try c.decodeIfPresent(Bool.self, forKey: .asked) ?? false
+            allowed = try c.decodeIfPresent([String].self, forKey: .allowed) ?? []
+        }
+    }
+
+    private var tracks: [MusicPlayer: Track] = [:]
+    private var kept = Kept()
+    private var loaded = false
+    /// macOS said Condu may not ask this player.
+    private var refused: Set<MusicPlayer> = []
+    private var cover: (key: String, image: NSImage)?
+    private var lyrics: [String: [LyricLine]] = [:]
+    private var lyricsOrder: [String] = []
+    private var lastShown: Int?
+    private var dragging: Double?
+    private var open = false
+    private var timer: Timer?
+    private var source: MusicSource { host.services.music }
+    private var file: ConduCore.Kept<Kept> { ConduCore.Kept("music.json", gate: host.gate) }
+
+    init(host: PanelHost) {
+        super.init(id: .music, host: host)
+    }
+
+    private var nowMs: Int { Int(Now.uptimeMs) }
+    private var shown: Track? { MusicLogic.pick(Array(tracks.values), preferred: host.config.music.player) }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        kept = file.load(Kept())
+    }
+
+    // MARK: Listening, with the island closed too
+
+    override func start() {
+        load()
+        source.watch { [weak self] player, info in self?.heard(player, info) }
+    }
+
+    override func stop() {
+        source.unwatch()
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func heard(_ player: MusicPlayer, _ info: [String: Any]) {
+        let wasLive = isLive
+        let before = shown?.key
+        if let t = MusicLogic.read(notice: info, from: player, nowMs: nowMs) {
+            let old = tracks[player]
+            tracks[player] = MusicLogic.merged(t, over: old, nowMs: nowMs)
+            // Another song: its cover and its exact place are the player's to tell, if it answered before.
+            if old?.key != t.key, kept.allowed.contains(player.rawValue) { refresh(player) }
+        } else {
+            tracks[player] = nil
+        }
+        changed(from: before, wasLive: wasLive)
+    }
+
+    /// What follows from another song, or from playing starting or stopping.
+    private func changed(from before: String?, wasLive: Bool) {
+        if shown?.key != before {
+            lastShown = nil
+            dragging = nil
+            if cover?.key != shown?.key { cover = nil }
+            wantLyrics()
+        }
+        if isLive != wasLive { host.liveChanged() }
+        pace()
+        host.redraw()
+    }
+
+    /// Asks a player itself: its place in the song, its volume, the cover.
+    private func refresh(_ player: MusicPlayer) {
+        guard source.running(player) else {
+            tracks[player] = nil
+            return
+        }
+        switch source.ask(player) {
+        case .track(let t):
+            answered(player, true)
+            tracks[player] = t
+            fetchCover(t)
+        case .nothing:
+            answered(player, true)
+            tracks[player] = nil
+        case .notRunning:
+            tracks[player] = nil
+        case .notAllowed:
+            answered(player, false)
+        }
+    }
+
+    /// Remembers whether a player lets itself be asked.
+    private func answered(_ player: MusicPlayer, _ yes: Bool) {
+        if yes { refused.remove(player) } else { refused.insert(player) }
+        let had = kept.allowed.contains(player.rawValue)
+        guard had != yes else { return }
+        if yes { kept.allowed.append(player.rawValue) } else { kept.allowed.removeAll { $0 == player.rawValue } }
+        file.save(kept)
+    }
+
+    private func fetchCover(_ t: Track) {
+        guard cover?.key != t.key else { return }
+        switch t.player {
+        case .music:
+            if let data = source.cover(), let image = NSImage(data: data) { cover = (t.key, image) }
+        case .spotify:
+            guard MusicLogic.artAllowed(t.artAddress) else { return }
+            let address = t.artAddress, key = t.key
+            let net = host.services.net, work = host.services.work
+            work.run { [weak self] in
+                let image = net.bytes(address, most: 3 * 1024 * 1024).flatMap { NSImage(data: $0) }
+                work.main {
+                    guard let self = self, let image = image, self.shown?.key == key else { return }
+                    self.cover = (key, image)
+                    self.host.redraw()
+                }
+            }
+        }
+    }
+
+    private func wantLyrics() {
+        guard host.config.music.lyrics, let t = shown, !t.title.isEmpty, lyrics[t.key] == nil else { return }
+        let key = t.key
+        host.services.lyrics.fetch(t.query) { [weak self] lines in
+            guard let self = self else { return }
+            if self.lyrics[key] == nil { self.lyricsOrder.append(key) }
+            self.lyrics[key] = lines
+            while self.lyricsOrder.count > 20 { self.lyrics[self.lyricsOrder.removeFirst()] = nil }
+            if self.open { self.host.redraw() }
+        }
+    }
+
+    override func configChanged() {
+        wantLyrics()
+        host.redraw()
+    }
+
+    // MARK: The closed island
+
+    override var isLive: Bool { shown?.playing == true }
+
+    override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
+        guard let t = shown, t.playing else { return false }
+        let bars = MusicLogic.bars(phase: Double(nowMs % 6000) / 1000)
+        func drawBars(_ r: Rect) {
+            let w = 3.0, gap = 2.5, h = min(14, r.h - 8)
+            let x = r.midX - (3 * w + 2 * gap) / 2
+            for (i, b) in bars.enumerated() {
+                p.fill(Rect(x: x + Double(i) * (w + gap), y: r.midY + h / 2 - h * b, w: w, h: h * b), p.accent, radius: 1.5)
+            }
+        }
+        func drawArt(_ r: Rect) {
+            let side = min(r.w, r.h) - 8
+            let spot = r.centred(w: side, h: side)
+            if let c = cover, c.key == t.key { p.image(c.image, in: spot, radius: side * 0.24) } else {
+                p.symbol("music.note", in: spot, size: side * 0.62, color: p.accent)
+            }
+        }
+        if layout.leftEar.w > 0, layout.rightEar.w > 0 {
+            drawArt(layout.leftEar)
+            drawBars(layout.rightEar)
+        } else {
+            let body = layout.body.inset(dx: 8, dy: 0)
+            let (art, rest) = body.cutLeft(body.h)
+            let (barsR, words) = rest.cutRight(26)
+            drawArt(art)
+            drawBars(barsR)
+            p.text(t.artist.isEmpty ? t.title : "\(t.title) · \(t.artist)", in: words.inset(dx: 4, dy: 0), size: 11.5, weight: .medium)
+        }
+        return true
+    }
+
+    // MARK: The tab
+
+    override func opened() {
+        load()
+        open = true
+        if !kept.asked {
+            kept.asked = true
+            file.save(kept)
+        }
+        let before = shown?.key, wasLive = isLive
+        for player in MusicPlayer.allCases { refresh(player) }
+        changed(from: before, wasLive: wasLive)
+    }
+
+    override func closed() {
+        open = false
+        dragging = nil
+        pace()
+    }
+
+    /// The time moves on twice a second while the tab is open and something plays; otherwise nothing ticks.
+    private func pace() {
+        let wanted = open && isLive
+        if wanted, timer == nil {
+            let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.host.redraw() }
+            t.tolerance = 0.1
+            RunLoop.main.add(t, forMode: .common)
+            timer = t
+        } else if !wanted, let t = timer {
+            t.invalidate()
+            timer = nil
+        }
+    }
+
+    override func draw(_ p: Painter, _ r: Rect) {
+        guard let t = shown else {
+            drawNothing(p, r)
+            return
+        }
+        let estimate = MusicLogic.position(t, nowMs: nowMs)
+        let pos = MusicLogic.steady(lastShown: lastShown, estimate: estimate, playing: t.playing)
+        lastShown = pos
+
+        let (top, afterTop) = r.cutTop(88)
+        let (art, rest) = top.cutLeft(88)
+        drawArt(p, art, t)
+        let (controls, titles) = rest.cutRight(min(156, rest.w * 0.42))
+        drawTitles(p, titles.cutLeft(14).1.cutRight(12).1, t)
+        drawControls(p, controls, t)
+
+        let (seek, below) = afterTop.cutTop(12).1.cutTop(22)
+        drawSeek(p, seek, t, pos)
+        drawBelow(p, below.cutTop(8).1, t, pos)
+    }
+
+    private func drawArt(_ p: Painter, _ r: Rect, _ t: Track) {
+        if let c = cover, c.key == t.key {
+            p.image(c.image, in: r, radius: 16)
+            if !t.playing { p.fill(r, RGBA(0, 0, 0, 0x5C), radius: 16) }
+        } else {
+            p.fill(r, p.veil(0.08), radius: 16)
+            p.symbol("music.note", in: r, size: 30, color: p.subtext)
+        }
+    }
+
+    /// Title, artist (in the accent colour), then the player and, while paused, a "Paused" label.
+    private func drawTitles(_ p: Painter, _ r: Rect, _ t: Track) {
+        let block = r.centred(w: r.w, h: 66)
+        let (title, afterTitle) = block.cutTop(22)
+        p.text(t.title.isEmpty ? tr("Unknown title") : t.title, in: title, size: 15.5, weight: .semibold)
+        let (artist, chips) = afterTitle.cutTop(18)
+        p.text(t.artist, in: artist, size: 12.5, color: p.accent)
+        var x = chips.x
+        let y = chips.y + 6
+        for (label, on) in [(t.player == .music ? "Music" : "Spotify", false), (tr("Paused"), true)] where !on || !t.playing {
+            let w = p.measure(label, size: 10, weight: .semibold).w + 14
+            guard x + w <= chips.maxX else { break }
+            let chip = Rect(x: x, y: y, w: w, h: 18)
+            p.fill(chip, on ? p.accent.alpha(0.15) : p.veil(0.08), radius: 9)
+            p.text(label, in: chip, size: 10, weight: .semibold, color: on ? p.accent : p.subtext, align: .centre)
+            x += w + 5
+        }
+    }
+
+    /// Previous, play or pause (a filled circle in the accent) and next; the player's own volume under them.
+    private func drawControls(_ p: Painter, _ r: Rect, _ t: Track) {
+        let cy = r.y + 34
+        let play = Rect(x: r.maxX - 74 - 23, y: cy - 23, w: 46, h: 46)
+        p.fill(play, p.accent, radius: 23)
+        p.hit(play, Action("music.play"), radius: 23)
+        p.symbol(t.playing ? "pause.fill" : "play.fill", in: play, size: 17, color: p.onAccent)
+        p.iconButton("backward.fill", in: Rect(x: play.x - 46, y: cy - 19, w: 38, h: 38), Action("music.prev"), size: 14)
+        p.iconButton("forward.fill", in: Rect(x: play.maxX + 8, y: cy - 19, w: 38, h: 38), Action("music.next"), size: 14)
+        guard let volume = t.volume else { return }
+        let row = Rect(x: play.x - 46, y: r.y + 64, w: 46 + 46 + 46, h: 20)
+        let (icon, bar) = row.cutLeft(20)
+        p.symbol(volume == 0 ? ["speaker.slash.fill"] : ["speaker.wave.2.fill", "speaker.fill"], in: icon, size: 10, color: p.subtext)
+        p.slider(in: bar.cutLeft(4).1.cutRight(8).1, value: Double(volume) / 100, Action("music.volume"), color: p.subtext, knob: false)
+    }
+
+    /// The time that has passed, the line through the song, and what is left.
+    private func drawSeek(_ p: Painter, _ r: Rect, _ t: Track, _ pos: Int) {
+        let shownPos = dragging.map { Int($0 * Double(t.durationMs)) } ?? pos
+        let (leftR, rest) = r.cutLeft(44)
+        let (rightR, bar) = rest.cutRight(48)
+        p.text(MusicLogic.timeText(shownPos), in: leftR, size: 10.5, color: p.subtext, digits: true)
+        if t.durationMs > 0 {
+            p.text("-" + MusicLogic.timeText(MusicLogic.leftMs(duration: t.durationMs, shown: shownPos)), in: rightR, size: 10.5, color: p.subtext,
+                   align: .right, digits: true)
+            p.slider(in: bar.inset(dx: 6, dy: 0), value: Double(shownPos) / Double(t.durationMs), Action("music.seek"))
+        } else {
+            p.progress(in: Rect(x: bar.x + 6, y: bar.midY - 3, w: bar.w - 12, h: 6), value: 0)
+        }
+    }
+
+    /// Under the seek line: how to allow the player, or the lyrics.
+    private func drawBelow(_ p: Painter, _ r: Rect, _ t: Track, _ pos: Int) {
+        if refused.contains(t.player) {
+            let words = trf("Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.",
+                            t.player.appName)
+            let (button, text) = r.cutRight(min(150, r.w * 0.34))
+            p.text(words, in: text.cutRight(8).1, size: 10.5, color: Painter.orange, lines: 3, top: true)
+            p.button(tr("Open System Settings…"), in: button.cutTop(26).0, Action("music.allow"), size: 10.5)
+            return
+        }
+        guard host.config.music.lyrics, r.h >= 30 else { return }
+        guard let lines = lyrics[t.key] else { return }
+        guard !lines.isEmpty else {
+            p.text(tr("No lyrics for this track"), in: r.cutTop(20).0, size: 11.5, color: p.subtext, align: .centre)
+            return
+        }
+        let (now, next) = r.cutTop(22)
+        if let i = Lyrics.currentLine(lines, at: pos) {
+            p.text(lines[i].text.isEmpty ? "♪" : lines[i].text, in: now, size: 13.5, weight: .semibold, align: .centre)
+            if i + 1 < lines.count { p.text(lines[i + 1].text, in: next.cutTop(18).0, size: 11.5, color: p.subtext, align: .centre) }
+        } else if let first = lines.first {
+            p.text("♪", in: now, size: 13.5, weight: .semibold, color: p.subtext, align: .centre)
+            p.text(first.text, in: next.cutTop(18).0, size: 11.5, color: p.subtext, align: .centre)
+        }
+    }
+
+    private func drawNothing(_ p: Painter, _ r: Rect) {
+        if let player = MusicPlayer.allCases.first(where: { refused.contains($0) }) {
+            let (button, text) = r.cutBottom(40)
+            p.empty("lock", trf("Condu may not ask {} what plays", player.appName),
+                    tr("Allow it in System Settings, Privacy & Security, Automation."), in: text)
+            let label = tr("Open System Settings…")
+            let w = p.measure(label, size: 12, weight: .medium).w + 28
+            p.button(label, in: Rect(x: r.midX - w / 2, y: button.y + 4, w: w, h: 28), Action("music.allow"), style: .accent)
+            return
+        }
+        p.empty("music.note", tr("Nothing playing"), tr("Start something in Music or Spotify and it shows up here"), in: r)
+    }
+
+    // MARK: What happens
+
+    private func send(_ command: MusicCommand) {
+        guard let t = shown else { return }
+        if !kept.asked {
+            kept.asked = true
+            file.save(kept)
+        }
+        let wasLive = isLive
+        guard source.send(command, to: t.player) else {
+            // Not taken: asked again, which also tells whether Condu is allowed at all.
+            refresh(t.player)
+            changed(from: t.key, wasLive: wasLive)
+            return
+        }
+        tracks[t.player] = MusicLogic.after(command, t, nowMs: nowMs)
+        lastShown = nil
+        changed(from: t.key, wasLive: wasLive)
+    }
+
+    override func act(_ action: Action) {
+        switch action.id {
+        case "music.play": send(.playPause)
+        case "music.next": send(.next)
+        case "music.prev": send(.previous)
+        case "music.allow":
+            if let url = URL(string: SystemSettings.Page.automation.rawValue) { host.open(url) }
+        default: break
+        }
+    }
+
+    /// The seek line and the volume are dragged: the song moves when the line is let go.
+    override func press(_ press: Press) {
+        switch press.action.id {
+        case "music.seek":
+            guard let t = shown, t.durationMs > 0 else { return }
+            if press.phase == .up {
+                dragging = nil
+                send(.seek(press.fraction * Double(t.durationMs) / 1000))
+            } else {
+                dragging = press.fraction
+                host.redraw()
+            }
+        case "music.volume":
+            if press.phase == .up { send(.volume(Int((press.fraction * 100).rounded()))) }
+        default:
+            super.press(press)
+        }
+    }
+
+    override func debugState() -> [String: Any] {
+        load()
+        var out: [String: Any] = ["playing": isLive, "asked": kept.asked, "players": tracks.count, "refused": refused.count, "cover": cover != nil,
+                                  "ticking": timer != nil]
+        if let t = shown {
+            out["player"] = t.player.rawValue
+            out["title"] = t.title
+            out["positionMs"] = MusicLogic.position(t, nowMs: nowMs)
+            out["durationMs"] = t.durationMs
+            if let v = t.volume { out["volume"] = v }
+            if let lines = lyrics[t.key] {
+                out["lyrics"] = lines.count
+                if let i = Lyrics.currentLine(lines, at: MusicLogic.position(t, nowMs: nowMs)) { out["line"] = i }
+            }
+        }
+        return out
+    }
+}

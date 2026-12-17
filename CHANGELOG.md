@@ -6,9 +6,140 @@ version has been released yet.
 
 ## [Unreleased]
 
-The version number in the code is 0.1.0. Phases 0, 1, 2 and 3 are finished;
-Phase 4 (System tabs) is next. Nine of the fifteen tabs work; the six tabs of
-the later phases show "Coming in a later version".
+The version number in the code is 0.1.0. Phases 0, 1, 2, 3 and 4 are
+finished; Phase 5 (Tools) is next. Fourteen of the fifteen tabs work; the one
+tab of the later phase, Tools, shows "Coming in a later version".
+
+### Added: Phase 4, System tabs
+
+At the phase gate (2026-12-17): `make test` 395 tests in 63 suites,
+`make shots` 109 tests in 25 suites and `make e2e` 46 tests in 6 suites
+passed, none waiting for a permission. Seven tests are skipped unless asked
+for: four that ask the real services, one that changes the real desktop and
+one that moves the real volume in `make test`, and one in `make e2e` where
+the built app asks the real services. The volume one was run by hand that day
+and passed; the other six were last run earlier the same day, in Phase 3.
+2,913 KB in files (2,992 KB on disk) of the 10,240 KB allowed; arm64 only,
+macOS 11.0 and later, 43 public libraries; the forbidden-API scan found
+nothing.
+
+Everything of this phase that talks to macOS stands behind an adapter, and
+in the tests each adapter is a scripted one. So the tabs are tested, and what
+needs a permission or would change the Mac is **not proven against the real
+thing**; "Known gaps" lists it. No permission is asked for on the app's own
+initiative, and no process is started: AppleScript runs inside the app.
+
+- **Music** (new tab): what plays in Apple's Music or in Spotify, with the
+  cover, title, artist, the player's name, a seek line with the time passed
+  and the time left, previous, play or pause and next, and the player's own
+  volume. While something plays the closed island shows the cover and three
+  bars (on a screen without a notch also the title). Two public ways are
+  used: the notice each player sends to every app when what plays changes
+  (`com.apple.Music.playerInfo`, `com.spotify.client.PlaybackStateChanged`),
+  which needs no permission, and AppleScript for the exact place in the song,
+  the cover, the volume and the buttons, which needs macOS' Automation
+  permission once per player. A player is asked only once the user has opened
+  the tab or pressed one of its buttons (remembered, with which players answered, in
+  `music.json`), and nothing is ever said to a player that is not running.
+  Without the permission the tab shows what the notices say and has a button
+  that opens System Settings; a button that cannot reach the player changes
+  nothing on screen. `[music] player = "auto" | "music" | "spotify"`.
+- **Synced lyrics have their place:** with `[music] lyrics = true` (off by
+  default) the line being sung shows with the next one under it, from LRCLIB.
+- Spotify's cover is fetched through `Net` from the address Spotify gives,
+  only from its own picture hosts (`i.scdn.co`, `*.scdn.co`,
+  `*.spotifycdn.com`), at most 3 MB. Music's cover comes from Music itself.
+- **Quick Controls** (new tab): eight tiles. Wi-Fi opens the networks in
+  range (each name once, the joined one first, "Secured" or "Open network",
+  looked for every 8 seconds while the list is open) with the on/off switch
+  in its header; Bluetooth opens the paired devices with Connect and
+  Disconnect; Dark mode and Microphone are switches; Night Shift, Focus,
+  Display and Battery (percent, "charging") open their page of System
+  Settings, because macOS has no public way to switch them. A volume slider
+  with mute and percent, and the sound outputs: a click makes one the output
+  in use. Network names need the Location permission; without it the list
+  says so and "Allow…" makes macOS ask. Bluetooth is not touched until its
+  list is opened for the first time (`{"bluetooth": true}` in
+  `controls.json`). Dark mode goes through System Events (Automation); if
+  macOS says no, the tab says so. The Mac is read only while the tab is open.
+- **Popups from the Mac** (`SystemPopups`): the volume and mute as a level,
+  the microphone muted or on, the charger going in or out with the battery's
+  percent, Caps Lock, a Wi-Fi network joined or left (`[popups] wifi`, off by
+  default), a Bluetooth device connecting (and with `bluetooth_gone`
+  disconnecting; only once the Bluetooth list was used). Each source is
+  listened to only while its popup is switched on.
+- **The volume keys:** with macOS' Accessibility permission and `[popups]
+  take_volume_keys = true` (the default) Condu answers the volume and mute
+  keys itself (a sixteenth per press, a quarter of that with ⇧⌥; louder takes
+  mute away), so macOS' own popup does not show as well. Without the
+  permission nothing is taken from macOS and the level still shows when it
+  changes. The permission is only looked at, never asked for; Settings →
+  Data & about has a button that opens the page. Caps Lock popups need the
+  same permission. An output without a level of its own and the brightness
+  keys are left to macOS.
+- **Task Manager** (new tab): four graphs of the last 60 readings (CPU, RAM,
+  DISK, NET) and the apps that use the most, an app with all its processes as
+  one row, sorted by processor or memory (`[taskmgr] sort`, a click on the
+  column's name), with a "Find an app" box. Measured once a second only while
+  the tab is open, with Mach host statistics, libproc, I/O Kit's disk
+  counters and the interfaces' byte counters; programs of other users are
+  left out. There is no GPU tile: macOS documents no call for it.
+- **Ending an app** from the Task Manager: only apps of the user's own that
+  sit in the Dock, never Condu, Finder, the Dock, the login window or
+  SystemUIServer, never a bare program. × asks "End / Cancel"; End asks the
+  app to quit as its own Quit would (`NSRunningApplication.terminate()`); if
+  it is still there after 3 seconds "Force end" is offered and needs one more
+  click (`forceTerminate()`). No signals and no administrator rights.
+- **Screen time** (new tab): how long each app was in front today, on a day
+  or over the last 7 days (bars for the seven days), and how long it ran
+  behind the others; at most 30 apps listed. Counted while the tab is
+  switched on, with the island open or closed, from macOS' own notices (an
+  app comes to the front, the Mac sleeps or wakes, the screen goes off) and
+  a look every 15 seconds while the screen is on. A span over 40 seconds
+  counts as sleep, and nobody is "there" after 2 minutes without keys or
+  mouse unless something keeps the screen on. Kept for 14 days in
+  `screentime.json`: names of apps, where each app is and milliseconds,
+  written at most once a minute. The bin forgets everything, on the second
+  click.
+- **Notifications** (new tab): what Notification Centre holds, grouped by
+  app, newest first, with a bell per app that mutes its popups
+  (`[notifications] mute`), × to take one off the list and "Clear all" that
+  asks once more. The centre's database is opened read-only and never
+  changed; at most 200 records; read again when the file changes and when
+  the tab is opened. Needs Full Disk Access, which only the user can give;
+  without it, or when the file is not laid out as expected, the tab says so.
+  New notifications pop up once (`[popups] notifications`), not those of
+  muted apps and not what was already there; the closed island counts unread
+  ones (up to 9). Condu's own reminders, event notes and ended timers are
+  listed under "Condu". Nothing of a notification is written to disk or to
+  the log.
+- Adapters behind `host.services`: `music`, `audio`, `wifi`, `bluetooth`,
+  `power`, `appearance`, `keys`, `processes`, `usage`, `notices`, each with a
+  scripted twin for tests. Sources with several listeners give a token back
+  from `watch`. `ScreenTime`, `TaskLogic`, `Notices`, `MusicLogic` and
+  `ControlsLogic` in `ConduCore`.
+- Tests: `SystemTabsTests` (unit, and drawing with scripted adapters),
+  `SystemTabsE2E` and `MusicControlsE2E`. With `--e2e` every one of these
+  adapters is scripted, and the `service` control command tells it what to
+  answer. `CONDU_LIVE_AUDIO=1` runs the one test that moves the real volume
+  by a quarter of a key's step and puts it back. On every `make test` the
+  real Mac is read, read only: it is measured twice, the calls of Screen
+  time answer, and the sound devices, battery, Wi-Fi power and light or dark
+  are read; `MacNotices` is run against a database the test makes itself.
+  `FakeHost` now keeps the config text it was started with when a tab sets
+  one more key.
+- 32 new texts in Turkish (the block at the end of `Resources/lang/tr.txt`).
+- New pictures in `docs/pictures/`: `music.png`, `music-closed.png`,
+  `controls.png`, `controls-wifi.png`, `taskmgr.png`, `screentime.png` and
+  `notifications.png`.
+
+### Changed
+
+- **`[notifications] system` is now `false` by default** (it was `true`,
+  while nothing read it). The Notifications tab offers "Show your Mac's
+  notifications here?" with a "Switch on" button: reading the centre needs
+  Full Disk Access, and nothing that leads to a permission starts by itself.
+  A `config.toml` that says `system = true` keeps doing so.
 
 ### Fixed
 
@@ -269,6 +400,26 @@ Found by the tests while Phase 2 was written:
 
 ### Known gaps
 
+- **Phase 4 was not tried against the real thing** where that needs a
+  permission only the user can give, or would change the user's Mac. Driven
+  with scripted adapters and drawing tests only: asking Music or Spotify by
+  AppleScript (the place in the song, the cover, seeking, the buttons), and
+  whether the players' notices still carry the expected fields on this
+  macOS; switching dark mode through System Events; the volume keys and Caps
+  Lock through the event tap; the Bluetooth list, connecting and
+  disconnecting; looking for Wi-Fi networks, their names with Location and
+  the Wi-Fi switch; really ending an app.
+- The real Notification Centre database was never read: its layout is
+  macOS' own and undocumented, and on macOS 26 it was not seen. The reader
+  follows the layout known from earlier versions and says "can't read"
+  otherwise.
+- What plays in a browser is not shown; the Task Manager has no GPU;
+  Bluetooth, Night Shift, Focus and the brightness cannot be switched; a
+  Bluetooth device's battery is not shown. macOS has no public way for any
+  of them. Joining a Wi-Fi network is not offered.
+- After Accessibility is given, Condu takes the volume keys within a few
+  seconds only if the user got to that page by the button in Settings;
+  otherwise at its next start or when the Mac wakes.
 - Putting a picture on the real desktop and the user's own back
   (`CONDU_LIVE_DESKTOP=1`) was not run at the phase gate; it was run after
   the fix above, with an ordinary picture file on the desktop. The test Mac's
@@ -277,23 +428,24 @@ Found by the tests while Phase 2 was written:
 - macOS changes only the Space in front and does not tell an app what other
   Spaces show; a dynamic or animated system wallpaper may not come back
   exactly as it was.
-- Synced lyrics have no place to show yet; the Music tab is Phase 4.
 - Sealing a calendar's link with the login Keychain was not run by any test
   (they use the key file). Real Outlook and Todoist links were not tried.
 - The picture services are other people's; their addresses, limits and
   answers can change.
-- The new tabs of Phase 3, like the earlier ones, were driven through the
-  control socket, not by hand.
-- The system sources that trigger pop-ups (volume, Caps Lock…) do not exist;
-  Phase 4.
+- The new tabs of Phase 3 and Phase 4, like the earlier ones, were driven
+  through the control socket, not by hand.
+- One tab is a placeholder: Tools (screenshots, converting files); Phase 5.
 - The scripts for the `make measure` and `make package` targets are not
   written yet; Phase 6.
-- The new texts that are specific to Condu, the six of Phase 3 among them,
-  are translated into Turkish only; in the other ten languages they show in
-  English.
+- The new texts that are specific to Condu, the six of Phase 3 and the 32
+  of Phase 4 among them, are translated into Turkish only; in the other ten
+  languages they show in English.
 - Reminder sentences and the dates in tasks are read in English only.
 - Dragging out of the shelf and the clipboard list, dropping files from
   Finder and the ⌥Space key itself have only been driven through the control
   socket, not tried by hand.
-- Memory and processor use have not been measured.
+- Memory and processor use have not been measured. (One look at a normal
+  start of the built app at the Phase 4 gate: 12 seconds without a crash, no
+  network connection, about 50 MB of memory. An observation, not a
+  measurement.)
 - The app has only been run on a MacBook Air M2 (Mac14,2), macOS 26.3.1.

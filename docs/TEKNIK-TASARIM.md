@@ -1,10 +1,14 @@
 # Teknik tasarım
 
-Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1, 2 ve
-3'ün tamamı (Faz 3'ü kapatan commit itibarıyla; ada kabuğu, dokuz sekme ve
-internetten gelenler). Henüz yazılmamış kısımlar "Planlanan" başlığı altında
-ayrı durur. Kod değişince bu
-belge de değişmelidir.
+Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1, 2, 3 ve
+4'ün tamamı (Faz 4'ü kapatan commit itibarıyla; ada kabuğu, on dört sekme,
+internetten gelenler ve macOS ile konuşan sekmeler). Henüz yazılmamış kısımlar
+"Planlanan" başlığı altında ayrı durur. Kod değişince bu belge de
+değişmelidir.
+
+Faz 4'ün tasarımı bölüm 20'dedir. Orada anlatılan gerçek bağdaştırıcıların
+izin isteyen kısımları yalnızca betikli ikizleriyle sınandı; gerçek macOS'e
+karşı çalıştırılmadı (bölüm 20'nin sonu ve [TEST-PLANI.md](TEST-PLANI.md)).
 
 ## 1. Genel bakış
 
@@ -14,7 +18,7 @@ etkinleştirme politikası `.accessory`); ekranın tepesinde bir pencere, menü
 
 | Hedef | İçerik | Bağımlı olduğu |
 |---|---|---|
-| `ConduCore` | Saf mantık: yerleşim, görünürlük, hareket, ayarlar, TOML, isabet testi, pop-up kuyruğu, tema, i18n, `FileGate`, `Kept`; takvim ve cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç; takvim dosyası okuma, tekrar kuralları, saat dilimleri, ağ kuralları, hava durumu, duvar kağıdı kuralları, şarkı sözleri | yalnızca Foundation |
+| `ConduCore` | Saf mantık: yerleşim, görünürlük, hareket, ayarlar, TOML, isabet testi, pop-up kuyruğu, tema, i18n, `FileGate`, `Kept`; takvim ve cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç; takvim dosyası okuma, tekrar kuralları, saat dilimleri, ağ kuralları, hava durumu, duvar kağıdı kuralları, şarkı sözleri; müzik mantığı ve AppleScript metinleri, Hızlı Kontroller mantığı ve pop-up sözcükleri, görev yöneticisi hesapları ve sonlandırma adımları, ekran süresi sayımı, bildirim listesi | yalnızca Foundation |
 | `ConduKit` | Ada penceresi, `Painter`, sekme altyapısı, Ayarlar penceresi, macOS ve internet bağdaştırıcıları, denetim sunucusu | `ConduCore`, AppKit |
 | `Condu` | `main.swift`: `ConduApp.main()` | `ConduKit` |
 
@@ -28,7 +32,12 @@ CryptoKit, Security, `sqlite3`); hepsi macOS'in kendi parçasıdır. Bunlardan
 bugün kullanılanlar: Carbon (genel kısayol), CryptoKit ve Security (mühürleme:
 gizli pano kopyaları ve takvim bağlantıları), ServiceManagement (otomatik
 başlatma). Faz 3 ile iki sistem çerçevesi daha kullanılır oldu: ağ istekleri
-için Foundation'ın `URLSession`'ı ve resim kesmek için ImageIO.
+için Foundation'ın `URLSession`'ı ve resim kesmek için ImageIO. Faz 4 ile
+kullanılır olanlar: CoreAudio (ses), CoreWLAN (Wi-Fi), CoreLocation (yalnızca
+ağ adları için izin sormak), IOBluetooth (aygıtlar), IOKit (pil, disk
+sayaçları, ekranı açık tutan şeyler), `sqlite3` (Bildirim Merkezi,
+salt-okunur), Core Graphics'in olay dinleyicisi (ses tuşları) ve
+Foundation'ın `NSAppleScript`'i. AVFoundation ve PDFKit hâlâ Faz 5'i bekler.
 
 ## 2. İş parçacığı modeli
 
@@ -36,8 +45,11 @@ için Foundation'ın `URLSession`'ı ve resim kesmek için ImageIO.
   çizim, ayar okuma.
 - Zamanlayıcılar `Timer`, dosya izleme ve denetim soketi `DispatchSource`
   (kuyruk `.main`) ile yapılır.
-- Yavaş iş (ağ, resim okuma ve kesme, disk taraması; ileride AppleScript) arka
-  `DispatchQueue`'da yapılır ve sonucu ana kuyruğa döner. Faz 3'ten beri bunun
+- Yavaş iş (ağ, resim okuma ve kesme, disk taraması; Faz 4 ile Mac'in
+  ölçülmesi, ağ taraması, Bluetooth bağlama, Bildirim Merkezi'nin okunması)
+  arka `DispatchQueue`'da yapılır ve sonucu ana kuyruğa döner. Tek istisna
+  AppleScript'tir: `NSAppleScript` ana iş parçacığında çalışmak zorundadır;
+  bu yüzden her betiğin içinde kısa bir zaman aşımı vardır (bölüm 20). Faz 3'ten beri bunun
   tek yolu `Work`'tür (bölüm 19): `work.run` arka planda, `work.inTurn` sırayla
   tek tek, `work.main` ana kuyruğa dönüş. `PanelHost.redraw()`, `show(_:)` ve
   `liveChanged()` her iş parçacığından çağrılabilir; kendileri ana kuyruğa
@@ -71,10 +83,13 @@ kadar gereken her şey doğrudan geri çağrılarla çözüldü.
    bağdaştırıcılarını `AppServices.adapters(options)`'tan alır: olağan
    başlatmada boş bir `Services` (gerçekleri ilk istendiğinde kurulur),
    `--e2e` ile başlatmada ağ yerine sahte sunucu ya da `NoNet`, masaüstü yerine
-   `MemoryDesktop`.
-6. `AppServices.start`: genel kısayolu kaydeder ve masaüstü resminden renk
+   `MemoryDesktop` ve Faz 4'ün bütün bağdaştırıcıları yerine betikli olanları
+   (bölüm 20).
+6. `AppServices.start`: genel kısayolu kaydeder, masaüstü resminden renk
    almayı kurar (Condu'nun "masaüstü değişti" bildirimi, etkin Space değişimi
-   ve uyanma dinlenir; yalnızca `theme = "wallpaper"` iken bir şey yapılır).
+   ve uyanma dinlenir; yalnızca `theme = "wallpaper"` iken bir şey yapılır) ve
+   Mac'ten gelen pop-up'ları başlatır (`SystemPopups`, bölüm 20); ayar
+   değişince `AppServices.configChanged` üçünü de yeniden uyarlar.
 7. `--e2e` verildiyse `ControlServer` açılır. `--settings` verildiyse Ayarlar.
 
 Çıkışta: `atExit` kapanışları, `island.shutdown()`, `store.stop()`,
@@ -266,8 +281,16 @@ söyler.
   `tab:calendar` o sekmeyi açar).
 
 Bugün pop-up'ı hatırlatıcı, takip edilen bir takvimin yaklaşan etkinliği,
-biten sayaç, "Copied" ve reddedilen arama kısayolu tetikler; sistem kaynakları
-(ses, Caps Lock…) Faz 4'te gelir.
+biten sayaç, "Copied" ve reddedilen arama kısayolu tetikler; Faz 4 ile Mac'in
+kendi değişiklikleri de (ses, mikrofon, şarj aleti, Caps Lock, Wi-Fi,
+Bluetooth: `SystemPopups`) ve yeni bildirimler (`NotificationsPanel`).
+
+`word` türünde tek sözcüğe yer vardır ve yalnızca **başlık** çizilir: başlık
+durumdur ("Muted", "On", "64%"), gövde neyin durumu olduğunu adlandırır
+("Microphone", "Caps Lock") ve çizilmez. Görülmesi gereken, Condu'nun kendi
+iletileri (`message` türü ve `canWait`) gösterilirken `IslandController.said`
+bildirimi de yayımlanır; Bildirimler sekmesi bunları "Condu" başlığı altında
+tutar.
 
 ## 10. Ayarlar: `config.toml`
 
@@ -300,10 +323,15 @@ Tablolar: üst düzey (`theme`, `panels`, `panels_version`), `[general]`,
 `popups.duration_ms`; Faz 2'nin sekmeleri için `[search]` (`hotkey`, `files`),
 `[clipboard]`, `[ai]` ve `calendar.first_weekday`; Faz 3 ile
 `calendar.event_reminders`, `[widgets]` içinden `place`, `unit`, `latitude` ve
-`longitude`, `[wallpapers]` içinden `daily` ve `section`. `music.lyrics`
-okunur ve şarkı sözü kodu ona bakacak biçimde yazıldı, ama onu soran sekme
-henüz yoktur. Diğerleri okunur ve doğrulanır ama kullanan özellik henüz
-yoktur.
+`longitude`, `[wallpapers]` içinden `daily` ve `section`; Faz 4 ile `[popups]`'ın tamamı
+(`volume`, `take_volume_keys`, `mic`, `caps_lock`, `bluetooth`,
+`bluetooth_gone`, `wifi`, `power`, `notifications`), `[music]` (`player`,
+`lyrics`), `[notifications]` (`system`, `mute`), `[taskmgr]` (`sort`) ve
+`[island]` içinden `music_title` ile `music_line`. Kalanlar (`[screenshots]`,
+`[update]`) okunur ve doğrulanır ama kullanan özellik henüz yoktur.
+
+Faz 4'te bir varsayılan değişti: `[notifications] system` artık `false`
+(önce `true` idi ve onu okuyan bir şey yoktu). Nedeni bölüm 20'de.
 
 ## 11. Temalar
 
@@ -336,7 +364,10 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
   alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
   dosyalar: `state.json` (son açık sekme), `notes.json`, `todos.json`,
   `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`,
-  `calendars.json` (takip edilen takvimler; bağlantı mühürlü).
+  `calendars.json` (takip edilen takvimler; bağlantı mühürlü); Faz 4 ile
+  `screentime.json` (uygulama adları, yolları ve milisaniyeler), `music.json`
+  (yalnızca `{"asked": true, "allowed": ["music"]}` (sekmenin kullanıldığı ve hangi çaların yanıt verdiği)) ve `controls.json` (yalnızca
+  `{"bluetooth": true}`).
   `Kept` dışında yazılanlar da `FileGate`'ten geçer: panodaki resimler
   (`clipboard/<parmak izi>.png`), `wallpapers/` klasöründekiler
   (`list-<bölüm>.json`, `kept.json`, `small/<resim>.jpg`,
@@ -345,6 +376,8 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
 - **`Log.debug`** dosyaya yazmaz. `CONDU_LOG` verilmişse stderr'e yazar. İçine
   kullanıcıya ait içerik konmaz; istenen adres de konmaz (takvim bağlantısı
   gizlidir, takvim günlükte o çalıştırma için verilmiş bir numarayla anılır).
+  Bildirimlerin, çalan parçanın, ağ ve aygıt adlarının hiçbiri günlüğe
+  yazılmaz.
 
 ## 13. Çeviri
 
@@ -416,6 +449,20 @@ etmedi" durumu). Test kipinde uygulamanın ağı sahte sunucudur (`CONDU_NET`) y
 da hiçtir, masaüstü yalnızca hatırlanır (bölüm 19). E2E ayrıca `CONDU_PASTEBOARD` ile uygulamaya kendi
 adlandırılmış panosunu verir; kullanıcının panosu okunmaz ve değişmez.
 
+Faz 4 ile `service` komutu betikli bağdaştırıcılara ne yanıt vereceklerini de
+söyler ve onlardan ne istendiğini geri verir (`AppServices.e2e`):
+
+| Anahtar | Ne söylenir | Ne döner |
+|---|---|---|
+| `usage` | önde hangi uygulama (`front`), neler çalışıyor (`running`), `idleMs`; `say`: `front`, `away`, `back` | `watched` |
+| `processes` | uygulamalar (yol, işlemci ms'si, bellek MB'ı; 600 ölçüm üretilir), `endable`, `stubborn` | `quits`, `forced` |
+| `notices` | `list` (uygulama, başlık, metin) ya da `problem` (`needsAccess`, `unreadable`); `say` | `reads`, `watched` |
+| `music` | çalışan çalarlar (`running`), çaların yanıtı, `notAllowed`; `say` ile çaların bildirimi | `sent`, `asked`, `watched` |
+| `controls` | ses, sessiz, mikrofon, Wi-Fi, ağlar, aygıtlar, çıkışlar, pil, `trusted`, `refusesDark`; `say`: `volume`, `mic`, `wifi`, `bluetooth`, `power`, `key up`, `key down`, `key mute`, `caps on` | `did`, `listening`, `keys`, `took`, gösterilen pop-up |
+
+Saat ileri sarılınca `ControlServer.clockMoved` yayımlanır; Ekran süresi
+sekmesi bunu dinleyip bir bakış daha yapar.
+
 ## 17. Sekme yaşam döngüsü
 
 `Panel` (`Panels/Panel.swift`) taban sınıftır; `PanelHost` sekmenin adadan
@@ -438,10 +485,10 @@ bağlantı aç, Finder'da göster, ayar yaz, sekme değiştir, alana odaklan).
 
 `PanelFactory.makers` sekme kimliğinden sınıfa gider; kayıt
 `PanelRegistry.registerAll()` içindedir. Kaydı olmayan sekme `ComingPanel` olur.
-Kayıtlı sekmeler (9): `notes`, `todo`, `calendar`, `search`, `ai`, `shelf`,
-`clipboard`, `wallpapers`, `widgets` (kayıt sırasında `WeatherTile` ona
-bağlanır). Kalan 6 sekme (`music`, `tools`, `taskmgr`, `screentime`,
-`notifications`, `controls`) `ComingPanel`'dir.
+Kayıtlı sekmeler (14): `music`, `notes`, `todo`, `calendar`, `ai`, `search`,
+`shelf`, `clipboard`, `wallpapers`, `screentime`, `taskmgr`, `notifications`,
+`controls`, `widgets` (kayıt sırasında `WeatherTile` ona bağlanır). Kalan tek
+sekme (`tools`) `ComingPanel`'dir.
 Ayarlarda kapatılan sekme durdurulur ve bırakılır (`syncPanels`): `stop()`
 çağrılır, zamanlayıcıları ve izleyicileri kalmaz.
 
@@ -459,8 +506,21 @@ bağdaştırıcılar:
 | `services.net` | `NetSource` → `URLNet` (testte `NoNet`, `FakeNet`) | çerezsiz, önbelleksiz `URLSession` |
 | `services.work` | `Work` (testte `Work.inline`) | `DispatchQueue` |
 | `services.desktop` | `Desktop` → `MacDesktop` (testte `MemoryDesktop`) | `NSWorkspace.desktopImageURL`, `setDesktopImageURL` |
-| `services.lyrics` | `LyricsSource` | `net` ve `work` üzerinden LRCLIB; bugün çağıran yok |
+| `services.lyrics` | `LyricsSource` | `net` ve `work` üzerinden LRCLIB; Müzik sekmesi çağırır |
+| `services.music` | `MusicSource` → `MacMusic` (testte `ScriptedMusic`) | çalarların dağıtık bildirimleri; `NSAppleScript` |
+| `services.audio` | `AudioSource` → `MacAudio` | Core Audio: ana ses düzeyi, sessiz, varsayılan çıkış ve giriş, dinleyiciler |
+| `services.wifi` | `WifiSource` → `MacWifi` | CoreWLAN: güç, ağ adı, tarama; CoreLocation yalnızca adlar için izin sormak |
+| `services.bluetooth` | `BluetoothSource` → `MacBluetooth` | IOBluetooth: eşleşmiş aygıtlar, bağla, ayır, bağlanma/ayrılma bildirimleri |
+| `services.power` | `PowerSource` → `MacPower` | I/O Kit güç kaynakları |
+| `services.appearance` | `AppearanceSource` → `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanını okur; System Events ile değiştirir |
+| `services.keys` | `KeySource` → `MacKeys` | `CGEventTap`; `AXIsProcessTrusted()` |
+| `services.processes` | `ProcessSource` → `MacProcesses` (testte `ScriptedProcesses`) | Mach host istatistikleri, libproc, I/O Kit disk sayaçları, `getifaddrs`; `NSRunningApplication` |
+| `services.usage` | `UsageSource` → `MacUsage` (testte `ScriptedUsage`) | `NSWorkspace` bildirimleri, öndeki uygulama, boşta süre, güç iddiaları |
+| `services.notices` | `NoticeSource` → `MacNotices` (testte `ScriptedNotices`) | SQLite3 ile salt-okunur veritabanı; dosya sistemi izleyicisi |
 
+Ses, Wi-Fi, Bluetooth, pil, açık/koyu ve tuşların testteki ikizi tek bir
+nesnedir: `ScriptedControls` (`services.scriptControls()` altısını birden
+koyar).
 Genel kısayollar (`System/Hotkeys.swift`) bir hizmet değil, tek bir paylaşılan
 nesnedir ve `AppServices` tarafından yönetilir.
 
@@ -659,10 +719,11 @@ klasöründe düz dosyadır.
 ## 19. Faz 3: internetten gelenler
 
 Faz 3 ile uygulamada ağ kodu vardır. Kural değişmedi: kullanıcı istemeden
-hiçbir şey sorulmaz. İstek yalnızca şu dört şeyden biri olunca çıkar: bir
+hiçbir şey sorulmaz. İstek yalnızca şunlardan biri olunca çıkar: bir
 takvim bağlantısı yapıştırıldı, hava durumu için bir yer yazıldı, Duvar
-Kağıtları sekmesi açıldı (ya da "her gün yeni duvar kağıdı" açıldı), ya da
-(Faz 4'te) şarkı sözleri açıldı. Karar ve elenen seçenekler:
+Kağıtları sekmesi açıldı (ya da "her gün yeni duvar kağıdı" açıldı), şarkı
+sözleri açıldı, ya da (Faz 4) Spotify çalarken Müzik sekmesi kullanıldı
+(kapak resmi). Karar ve elenen seçenekler:
 [ADR 0006](adr/0006-ag-istekleri.md).
 
 ### Ağ: `Net` ve `NetRules`
@@ -701,7 +762,9 @@ bekletir) ve yanlış giden her şeyde `nil` döner. Kurallar saf koddur
 Sorulan sunucular: `geocoding-api.open-meteo.com`, `api.open-meteo.com`,
 `wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`, `www.bing.com`,
 `picsum.photos`, kullanıcının yapıştırdığı her takvim bağlantısının sunucusu;
-kodda olup bugün çağrılmayan: `lrclib.net`.
+Faz 4 ile `lrclib.net` (yalnızca `[music] lyrics = true` iken) ve Spotify'ın
+kendi resim sunucuları (`i.scdn.co`, `*.scdn.co`, `*.spotifycdn.com`; kapak,
+en çok 3 MB).
 
 ### Yavaş iş: `Work`
 
@@ -883,15 +946,16 @@ değişince. Başka yerden yapılan değişiklik bunların bir sonrakinde görü
 Resim macOS'in koruduğu bir klasördeyse bu temada macOS klasör için izin
 sorabilir.
 
-### Şarkı sözleri (Faz 4'ü bekliyor)
+### Şarkı sözleri
 
 `Lyrics` (`ConduCore/Lyrics.swift`) zaman damgalı satırları okur, hangi satırın
 söylendiğini bulur ve LRCLIB'e ne sorulacağını kurar (şarkının adı, sanatçı,
 albüm, süre). `LyricsSource` (`System/LyricsSource.swift`) bunu arka planda
 sorar ve son 30 parçanın yanıtını bellekte tutar; bulunamayan parça başka
-zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulacak
-(varsayılan kapalı). Bugün bunu çağıran hiçbir şey yoktur: Müzik sekmesi Faz
-4'tedir, o yüzden ekranda hiçbir şey görünmez.
+zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulur
+(varsayılan kapalı). Faz 4'ten beri bunu Müzik sekmesi çağırır (bölüm 20):
+gösterilen parça değişince sözler istenir, sekme açıkken söylenen satır ve
+altındaki çizilir.
 
 ### Kaynak projeden bilinçli sapmalar
 
@@ -920,7 +984,391 @@ zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulacak
 - **`--e2e` kipinde internet 127.0.0.1'deki sahte sunucudur, masaüstü yalnızca
   hatırlanır.** Test, kullanıcının ağına ve duvar kağıdına dokunmaz.
 
-## 20. Planlanan bağdaştırıcılar
+## 20. Faz 4: macOS ile konuşan sekmeler
+
+Faz 4 altı şeyi gerçek yaptı: Müzik, Hızlı Kontroller, Görev Yöneticisi, Ekran
+süresi, Bildirimler ve Mac'ten gelen kısa pop-up'lar. Hepsi public API
+kullanır, hiçbiri süreç başlatmaz, hiçbiri yönetici istemez. Karar ve elenen
+seçenekler: [ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md).
+
+### İzin kuralları
+
+- **Her izin isteğe bağlıdır.** İzni olmayan özellik gösterebildiğini gösterir
+  ve gerisi için nasıl izin verileceğini söyler; Sistem Ayarları'nın ilgili
+  sayfasını açan bir düğmesi vardır. Uygulamanın geri kalanı etkilenmez.
+- **Condu kendiliğinden izin sorusu çıkarmaz.** macOS'in sorusunu doğuran
+  çağrı, ancak kullanıcı o sorunun ait olduğu şeyi yaptıktan sonra yapılır:
+
+| İzin | Ne için | Soruyu doğuran çağrı ne zaman yapılır |
+|---|---|---|
+| Otomasyon (Music, Spotify) | parçadaki yer, kapak, çaların sesi, düğmeler | Müzik sekmesi ilk kez açılınca ya da bir düğmesine basılınca; yalnızca o çalar çalışıyorsa |
+| Otomasyon (System Events) | karanlık mod | Dark mode kutucuğuna basılınca |
+| Erişilebilirlik | ses ve sessiz tuşlarını almak, Caps Lock pop-up'ı | hiç: yalnızca `AXIsProcessTrusted()` ile bakılır, istenmez. Kullanıcı Condu'yu Sistem Ayarları'nda kendisi ekler (Ayarlar → Data & about'ta sayfayı açan düğme) |
+| Tam Disk Erişimi | Bildirim Merkezi'ni okumak | hiç: macOS bunun için soru sormaz. Kullanıcı sekmede "Switch on" der ve Condu'yu kendisi ekler |
+| Konum | Wi-Fi ağ adları | Wi-Fi listesinde "Allow…" düğmesine basılınca (`requestWhenInUseAuthorization`). Konumun kendisi hiç istenmez |
+| Bluetooth | eşleşmiş aygıtlar, bağlama, ayırma | Bluetooth listesi ilk kez açılınca; o ana kadar IOBluetooth'a dokunulmaz |
+
+- Kullanıcının "o şeyi yaptığı" tek bir işaret olarak hatırlanır, başka bir
+  şey değil: `music.json` içinde `{"asked": true, "allowed": ["music"]}` (sekmenin kullanıldığı ve hangi çaların yanıt verdiği), `controls.json` içinde
+  `{"bluetooth": true}`.
+- "İzin yok" yanıtı tahmin edilmez, okunur: AppleScript'te macOS'in -1743
+  hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
+  `trusted`, bildirimlerde `NoticeProblem.needsAccess`.
+- Ekran Kaydı izni hâlâ gerekmez (Faz 5).
+
+### Birkaç dinleyicili kaynaklar: `Watchers`
+
+Ses, Wi-Fi, Bluetooth ve pili hem Hızlı Kontroller sekmesi (açıkken) hem
+`SystemPopups` (pop-up'ı açık olduğu sürece) dinler. Bu dört bağdaştırıcının
+`watch` çağrısı bir jeton döndürür, `unwatch` o jetonu alır; `Watchers<Event>`
+dinleyicileri tutar. macOS, en az bir dinleyici varken dinlenir; sonuncusu
+gidince dinleme kapanır (Core Audio dinleyici blokları, CoreWLAN olay izleme,
+IOBluetooth bildirim kayıtları, I/O Kit'in güç kaynağı run loop kaynağı
+kaldırılır). Tek dinleyicisi olan kaynaklar (`music`, `usage`, `notices`)
+jetonsuz, düz `watch`/`unwatch` kullanır.
+
+### Müzik
+
+`MusicPanel` + `MusicLogic`, `Track` (`ConduCore/MusicLogic.swift`) +
+`MusicSource` (`MacMusic`, `System/MusicSource.swift`) + `LyricsSource`.
+
+İki public yol kullanılır, başkası değil:
+
+1. **Çaların herkese gönderdiği bildirim.** Music `com.apple.Music.playerInfo`,
+   Spotify `com.spotify.client.PlaybackStateChanged` adlı dağıtık bildirimi,
+   çalan şey değişince bütün uygulamalara gönderir. İçinde ad, sanatçı, albüm,
+   durum ve süre gelir (Spotify'da konum da). İzin gerekmez, hiçbir şey
+   sorulmaz. Sekme bunu `start()` içinde, ada kapalıyken de dinler; çalar
+   kapatılınca (`NSWorkspace.didTerminateApplicationNotification`) "durdu"
+   sayılır.
+2. **AppleScript** (`NSAppleScript`, uygulamanın içinde; süreç başlatılmaz).
+   Bildirimin söylemediği şeyler için (parçadaki tam yer, kapak, çaların sesi)
+   ve düğmeler için (çal/duraklat, önceki, sonraki, ileri sarma, ses). macOS
+   her çalar için bir kez Otomasyon sorusu sorar.
+
+Kurallar:
+
+- **Çalara ancak kullanıcı sekmeyi kullandıktan sonra sorulur.** Sekme ilk
+  açıldığında ya da bir düğmesine basıldığında `asked` işareti yazılır; ondan
+  önce yalnızca bildirimler kullanılır. İşaret yazıldıktan sonra parça
+  değişince çalara yeniden sorulur (`refresh`).
+- **Çalışmayan çalara hiçbir şey söylenmez.** `tell application` çalışmayan
+  uygulamayı başlatırdı; her betikten önce `running(player)` bakılır.
+- Betik metinleri `MusicLogic` içindedir (`askScript`, `script`, `artScript`)
+  ve çaları paket kimliğiyle anar. İçlerine giren tek değişkenler ileri sarma
+  saniyesi ve 0–100 arası sestir. Her betik `with timeout of 2 seconds` ile
+  sarılıdır: `NSAppleScript` ana iş parçacığında çalışmak zorundadır, yanıt
+  vermeyen bir çalar arayüzü uzun süre tutamaz.
+- **İzin yoksa** (-1743) çalar `refused` kümesine girer: sekme bildirimlerin
+  söylediğini göstermeye devam eder, altında nasıl izin verileceğini yazar ve
+  Otomasyon sayfasını açan düğmeyi çizer. Çalara ulaşamayan bir düğme ekranda
+  hiçbir şeyi değiştirmez (`send` başarısızsa `refresh` ile yeniden sorulur).
+- **Hangi çalar gösterilir** (`MusicLogic.pick`): `[music] player` `music` ya
+  da `spotify` ise ve o çaların bir şeyi varsa o; `auto` ise çalan, yoksa en
+  son duyulan.
+- **Konum** (`MusicLogic.position`, `steady`): çalarken son bilinen konuma
+  geçen süre eklenir, duraklatılınca durur, parçanın sonunu aşmaz. Geç gelen
+  bir bildirim gösterilen süreyi en çok 1,5 sn geriye çekebilecekken çekmez;
+  gerçek bir ileri sarma hemen uygulanır. Sekme açık ve bir şey çalıyorken
+  saniyede iki kez yeniden çizilir; başka zaman zamanlayıcı yoktur.
+- **Düğme etkisini hemen gösterir** (`MusicLogic.after`); çaların kendi
+  bildirimi sonra gelir ve üzerine yazar.
+- **Kapak.** Music'te AppleScript ile resmin baytları olarak gelir. Spotify
+  bir adres verir; adres `NetRules.allowed`'dan geçer ve yalnızca Spotify'ın
+  kendi resim sunucularındaysa (`MusicLogic.artAllowed`: `i.scdn.co`,
+  `*.scdn.co`, `*.spotifycdn.com`) `Net` ile, en çok 3 MB olarak getirilir.
+  Kapak yalnızca bellekte durur.
+- **Sözler.** `[music] lyrics = true` iken gösterilen parça değişince
+  `LyricsSource`'tan istenir; sekme son 20 parçanınkini tutar. Söylenen satır
+  ve bir sonraki çizilir; sözü olmayan parçada "No lyrics for this track".
+- **Kapalı ada** (`isLive`, `drawClosed`): bir şey çalarken çentiğin solundaki
+  kulakta kapak (kapak yoksa nota), sağındakinde üç çubuk; çentiksiz ekranda
+  hapın içinde kapak, başlık ve çubuklar. Kapalı adanın boyutu `restSize`
+  kuralıdır (bölüm 6): varsayılanda `collapsed`, `[island] music_title` ile
+  geniş `music`, `music_line` ile ince çizgi.
+- Saklanan: `music.json` içinde yalnızca `{"asked": true, "allowed": ["music"]}` (sekmenin kullanıldığı ve hangi çaların yanıt verdiği). Parçaya dair
+  hiçbir şey diske yazılmaz.
+- Tarayıcıda çalan şey görülmez: macOS'te "şu an çalan" için public bir yol
+  yoktur.
+
+### Hızlı Kontroller
+
+`ControlsPanel` + `ControlsLogic` (`ConduCore/ControlsLogic.swift`) +
+`System/Controls.swift` içindeki altı bağdaştırıcı.
+
+| Bağdaştırıcı | API | Okur | Değiştirir |
+|---|---|---|---|
+| `MacAudio` | Core Audio (`AudioObjectGetPropertyData` / `SetPropertyData`, dinleyici blokları) | kullanılan çıkışın ana ses düzeyi (`'vmvc'`) ve sessiz durumu, ses çıkışları ve adları, varsayılan girişin sessiz durumu | düzey, sessiz, varsayılan çıkış, mikrofonun sessiz durumu |
+| `MacWifi` | CoreWLAN (`CWWiFiClient`, `CWInterface`); CoreLocation yalnızca izin durumu ve sorusu için | güç, bağlı ağın adı, menzildeki ağlar (`scanForNetworks`; arka planda) | güç (`setPower`) |
+| `MacBluetooth` | IOBluetooth | denetleyicinin gücü, eşleşmiş aygıtlar (ad, adres, bağlı mı), bağlanma/ayrılma bildirimleri | aygıt bağlantısı (`openConnection`, `closeConnection`; arka planda) |
+| `MacPower` | I/O Kit güç kaynakları (`IOPSCopyPowerSourcesInfo`) | yerleşik pilin yüzdesi, şarj oluyor mu, şarj aleti takılı mı | (hiçbir şey) |
+| `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanı (okuma); System Events'e AppleScript (3 sn zaman aşımı) | koyu mu | açık/koyu |
+| `MacKeys` | `AXIsProcessTrusted()`, `CGEvent.tapCreate` | izin var mı; üst sıradaki medya tuşları ve Caps Lock | ses/sessiz tuşunu macOS'ten alır |
+
+Sekme:
+
+- **Sekiz kutucuk** (`ControlsLogic.tiles`), üç türde: `toggle` (tıklama
+  çevirir: Dark mode, Microphone), `list` (sekmenin içinde liste açar: Wi-Fi,
+  Bluetooth), `settings` (macOS'te public bir anahtarı yok, Sistem
+  Ayarları'nın sayfasını açar: Night Shift, Focus, Display, Battery). Pil
+  kutucuğu yüzdeyi ve "charging" durumunu gösterir; pilsiz Mac'te "Power / No
+  battery" der. Mikrofonu olmayan Mac'te mikrofon kutucuğu Ses ayarlarını açar.
+- **Ses:** sessiz düğmesi, kaydırıcı ve yüzde; kendi düzeyi olmayan çıkışta
+  "Not adjustable on this output". Altında çıkış listesi; tıklama kullanılan
+  çıkışı değiştirir.
+- **Wi-Fi listesi:** başlığında aç/kapa anahtarı. Menzildeki ağlar liste
+  açılınca ve açık kaldıkça 8 saniyede bir arka planda aranır
+  (`ControlsLogic.listEvery`); her ad bir kez (en güçlüsü), bağlı olan başta,
+  "Secured" ya da "Open network". macOS ağ adlarını yalnızca Konum izniyle
+  verir: izin yokken liste bunu söyler ve "Allow…" macOS'e sordurur. Ağa
+  katılma yoktur (parola gerekir); "More Wi-Fi settings" macOS'in sayfasını
+  açar. macOS anahtarı çevirtmezse sekme bunu söyler.
+- **Bluetooth listesi:** eşleşmiş aygıtlar, bağlılar başta, "Connect" /
+  "Disconnect" (arka planda; olmazsa sekme söyler). Bluetooth'un kendisi
+  public API ile açılıp kapatılamaz: liste bunu söyler, "More Bluetooth
+  settings" sayfayı açar. Aygıt pili gösterilmez (public API yok; `battery`
+  alanı modelde durur ama `MacBluetooth` doldurmaz).
+- **Karanlık mod:** macOS reddederse sekme bunu, nasıl izin verileceğiyle
+  birlikte söyler ve kutucuk değişmez.
+- **Yalnızca açıkken.** `opened()` dinlemeyi kurar ve okur, `closed()`
+  dinlemeyi kaldırır ve listeleri boşaltır. Kapalıyken sekme hiçbir şeyi
+  dinlemez.
+
+### Mac'ten gelen pop-up'lar ve ses tuşları: `SystemPopups`
+
+`App/SystemPopups.swift`; `AppServices.start` kurar, ayar değişince
+`follow(config.popups)` çağrılır. Bir sekme değildir: Hızlı Kontroller sekmesi
+kapalı olsa da çalışır.
+
+- **Her kaynak yalnızca pop-up'ı açıkken dinlenir** (`want`): ses ve mikrofon
+  (`volume` ya da `mic`), pil (`power`), Wi-Fi (`wifi`, varsayılan kapalı),
+  Bluetooth (`bluetooth` ya da `bluetooth_gone`; **ve** kullanıcı Bluetooth
+  listesini bir kez kullanmışsa; `ControlsPanel.usedBluetooth` bildirimi
+  gelince yeniden bakılır).
+- **Ne haberdir.** Ses: düzey ya da sessiz durumu gerçekten değiştiyse (başka
+  bir çıkışa geçmek haber değildir). Mikrofon: sessiz durumu değiştiyse. Pil:
+  yalnızca şarj aleti takılıp çıkınca (`ControlsLogic.powerChanged`). Wi-Fi:
+  bir ağa katılınca ya da ayrılınca. Bluetooth: iki bakış arasında bağlanan
+  ve (ayarı açıksa) ayrılan aygıtlar (`bluetoothChanges`).
+- **Biçim.** Ses `level` türündedir; mikrofon, Caps Lock ve şarj tek
+  sözcüklüktür (`word`); Wi-Fi ve Bluetooth iki satırlıktır (`message`) ve
+  tıklanınca Hızlı Kontroller'i açar. Hiçbiri `canWait` değildir: ada
+  açıkken gelen atılır.
+- **Ses tuşları.** `(volume ve take_volume_keys) ya da caps_lock` açıksa
+  `services.keys.start` denenir; `MacKeys` yalnızca `AXIsProcessTrusted()`
+  doğruysa bir olay dinleyicisi kurar, değilse hiçbir şey yapmaz ve hiçbir
+  soru çıkarmaz. İzne başlangıçta, Mac uyanınca ve ayar değişince bakılır;
+  ayrıca kullanıcı Ayarlar'daki düğmeyle Erişilebilirlik sayfasını açtıysa beş
+  dakika boyunca üç saniyede bir bakılır (`SystemPopups.expectTrust`), böylece
+  izin verilince yeniden başlatmak gerekmez.
+- **Dinleyicinin gördüğü.** Maske iki olay türüdür: üst sıradaki medya
+  tuşlarının gönderdiği sistem olayı ve değiştirici tuş bayraklarının
+  değişimi. Olağan tuş basışları maskede yoktur; yazılan hiçbir şey Condu'ya
+  gelmez. Medya tuşlarından yalnızca ses açma, kısma ve sessiz ele alınır,
+  diğerleri dokunulmadan geçer; bayrak değişimlerinden yalnızca Caps Lock'a
+  bakılır ve olay her zaman geçirilir.
+- **Tuşa yanıt.** Basış bir adımdır: 1/16, ⇧⌥ ile 1/64
+  (`ControlsLogic.stepped`; düzey tam adımlara oturur). Sessizken "yukarı"
+  sesi açar. Condu düzeyi kendisi değiştirdiyse tuş macOS'ten alınır (macOS'in
+  kendi göstergesi çıkmaz); kendi düzeyi olmayan çıkışta ya da ayar kapalıyken
+  tuş macOS'e bırakılır. Tuşun bırakılışı basılışıyla aynı kaderi paylaşır.
+- **İzin yokken** hiçbir şey macOS'ten alınmaz; düzey, Core Audio değiştiğini
+  söyleyince yine adada gösterilir (macOS'in göstergesiyle birlikte).
+- Parlaklık tuşları macOS'e bırakılır.
+
+### Görev Yöneticisi
+
+`TaskPanel` + `TaskLogic`, `History`, `EndState` (`ConduCore/TaskLogic.swift`)
++ `ProcessSource` (`MacProcesses`, `System/Processes.swift`).
+
+- **Ölçüm yalnızca sekme açıkken.** `opened()` hemen bir kez, 0,3 sn sonra bir
+  kez daha, sonra saniyede bir ölçer (arka planda; bir ölçüm sürerken yenisi
+  başlamaz). `closed()` zamanlayıcıyı kaldırır ve tutulan her şeyi bırakır:
+  satırlar, önceki örnek, simgeler, grafikler.
+- **Çağrılar:** işlemci ve bellek için Mach host istatistikleri
+  (`host_statistics`, `host_statistics64`); süreçler için libproc
+  (`proc_listallpids`, `proc_pid_rusage`, `proc_pidpath`); disk baytları için
+  I/O Kit'in blok depolama istatistikleri; ağ baytları için arayüzlerin
+  sayaçları (`getifaddrs`). Başka kullanıcının programı yönetici yetkisi
+  olmadan okunamaz ve listeye girmez.
+- **Dört grafik** (CPU %, RAM %, DISK ve NET bayt/sn), her biri son 60 okuma
+  (`History`; ilk okuma bütün geçmişi doldurur, grafik baştan kutusunu
+  kaplar). **GPU kutucuğu yoktur:** macOS bunun için belgelenmiş bir çağrı
+  vermez; belgelenmemiş kayıt anahtarlarından okumak yerine kutucuk bırakıldı.
+- **Satırlar** (`TaskLogic.group`): bir programın yolundaki en dıştaki `.app`
+  klasörü o programın uygulamasıdır; bir tarayıcı ve yardımcıları tek satır
+  olur. `.app` içinde olmayan program çıplak bir satırdır. İşlemci payı iki
+  örnek arasındaki işlemci süresinden, bütün çekirdeklere bölünerek hesaplanır;
+  süreç kimliği (numara + başlangıç zamanı) yeniden kullanılan numaraları
+  ayırır. En çok 60 satır.
+- **Sıra ve arama:** işlemciye ya da belleğe göre (`[taskmgr] sort`; sütun
+  adına tıklama ayarı yazar); "Find an app" kutusu adın başını, bir sözcüğün
+  başını, içinde geçmeyi ya da harflerin sırasını eşleştirir.
+- **Uygulama sonlandırma** bir durum makinesidir (`EndState`):
+
+| Durum | Olay | Sonraki durum | Ne yapılır |
+|---|---|---|---|
+| `idle` | × (`request`) | `confirm` | hiçbir şey; "End / Cancel" sorulur |
+| `confirm` | "End" (`confirm`) | `closing` | `NSRunningApplication.terminate()`: uygulamanın kendi "Çık"ı gibi; uygulama kaydetmeyi sorabilir |
+| `closing` | 3 sn geçti (`tick`) ve hâlâ çalışıyor | `offerForce` | hiçbir şey; "Force end / Cancel" sunulur |
+| `offerForce` | "Force end" (`force`) | `closing` | `forceTerminate()` |
+| `closing`, `offerForce` | uygulama gitti (`allExited`) | `done`, sonra `idle` | |
+| herhangi | "Cancel" | `idle` | |
+
+  × yalnızca sonlandırılabilir satırda çizilir: kullanıcının kendi, Dock'ta
+  yeri olan uygulaması (`activationPolicy == .regular`); Condu'nun kendisi,
+  Finder, Dock, loginwindow ve SystemUIServer asla; çıplak program asla.
+  Düğmeye basıldığı anda bir kez daha bakılır (`canEnd`). Sinyal gönderilmez,
+  `kill` kullanılmaz, yönetici yoktur. Akış sürerken ada açık kalır
+  (`holdsOpen`); adımlar her ölçümle ilerler.
+
+### Ekran süresi
+
+`ScreenTimePanel` + `ScreenLog`, `ScreenCounter` (`ConduCore/ScreenTime.swift`)
++ `UsageSource` (`MacUsage`, `System/Usage.swift`).
+
+- **Olaya dayalı.** macOS başka bir uygulama öne geldiğinde, Mac uyuyup
+  uyandığında, ekran kapanıp açıldığında ve oturum el değiştirdiğinde haber
+  verir (`NSWorkspace` bildirimleri). Bunların arasında, ekran açıkken, 15
+  saniyede bir bakılır (`ScreenTime.every`, tolerans 3 sn); ekran kapalıyken
+  zamanlayıcı yoktur.
+- **Bir bakış** (`ScreenCounter.look`): son bakıştan bu yana geçen süre, o
+  sırada önde olan uygulamaya yazılır. 40 saniyeden uzun aralık uyku sayılır
+  ve kimseye yazılmaz. 2 dakikadır tuşa ve fareye dokunulmamışsa kimse "orada"
+  değildir; ekranı açık tutan bir şey (video, görüşme: I/O Kit güç
+  iddialarından `PreventUserIdleDisplaySleep`) varsa yine sayılır.
+- **Arkada geçen süre:** her dördüncü bakışta Dock'ta yeri olan çalışan
+  uygulamaların adları da sorulur; bilinen (daha önce önde olmuş) uygulamalar
+  öndeki değilken "arkada" süresi alır.
+- **Okunan:** öndeki uygulamanın adı ve paketinin yolu (simgesi için),
+  çalışan uygulamaların adları, boşta geçen saniye, bir sayı. Pencere, başlık,
+  belge ya da yazılan hiçbir şey okunmaz. Condu'nun kendisi, oturum penceresi
+  ve ekran koruyucu uygulama sayılmaz.
+- **Saklama** (`screentime.json`, `Kept<ScreenLog>`): gün ve uygulama başına
+  önde ve arkada milisaniye, uygulama başına yol. 14 gün; fazlası olunca
+  bugüne en uzak günler düşer (yanlış tarihle açılan bir Mac hepsini
+  yitirmesin diye "en eski" değil "en uzak"). Diske en çok dakikada bir, ekran
+  kapanınca ve Condu çıkarken yazılır.
+- **Ne zaman sayar:** sekme açık konumdayken (`start()`/`stop()`), ada açık
+  ya da kapalı. Sekme yeni bir ayar dosyasındaki listededir, yani varsayılanda
+  sayar; Ayarlar'da sekmeyi kapatmak sayımı durdurur.
+- **Sekme:** bugün, seçilen gün ya da son 7 gün; yedi günün çubukları (tıklama
+  günü seçer); en çok 30 uygulama, her biri "+… background" ile. Çöp kutusu
+  3 saniye içindeki ikinci tıklamada her şeyi unutur.
+
+### Bildirimler
+
+`NotificationsPanel` + `NoticeStore`, `Notices` (`ConduCore/Notices.swift`) +
+`NoticeSource` (`MacNotices`, `System/NoticeSource.swift`).
+
+- **Varsayılan kapalı** (`[notifications] system = false`). Sekme "Show your
+  Mac's notifications here?" diye sorar; "Switch on" ayarı yazar. Neden:
+  merkezi okumak macOS'in koruduğu bir dosyaya dokunmaktır ve Tam Disk
+  Erişimi ister; izin gerektiren hiçbir şey kendiliğinden başlamaz. Ayar
+  kapalıyken dosyaya hiç bakılmaz.
+- **Dosya:** yeni macOS'te
+  `~/Library/Group Containers/group.com.apple.usernoted/db2/db`, eskilerinde
+  kullanıcının kendi geçici klasöründe
+  `…/com.apple.notificationcenter/db2/db` (`confstr(_CS_DARWIN_USER_DIR)`).
+  Var olan ilki kullanılır.
+- **Salt-okunur.** `sqlite3_open_v2(…, SQLITE_OPEN_READONLY, …)`; tek bir
+  sabit `SELECT` en yeni 200 kaydı (`record` ile `app` birleşimi) getirir.
+  Hiçbir yazma ifadesi yoktur; merkezdeki hiçbir şey kapatılmaz ya da
+  işaretlenmez. Her kaydın verisi bir özellik listesidir; `Notices.read`
+  ondan başlığı, alt başlığı ve metni (`req` altında `titl`, `subt`, `body`)
+  alır; sözcüğü olmayan kayıt atılır.
+- **Düzen belgelenmemiştir.** Dosya okunamıyorsa `needsAccess`, sorgu
+  beklenen tabloları bulamıyorsa `unreadable` döner; sekme ikincisinde "This
+  macOS keeps its notifications in a way Condu can't read" der. Tahmin
+  yürütülmez. Okuyucu önceki macOS sürümlerinden bilinen düzeni izler;
+  macOS 26'daki düzen görülmedi.
+- **Yeniden okuma:** dosyanın yanındaki `-wal` dosyası bir dosya sistemi
+  izleyicisiyle (`DispatchSource`, veri taşımaz) izlenir; son değişiklikten
+  0,6 sn sonra yeniden okunur (`Notices.settle`). Sekme açılınca da okunur.
+  Okuma arka plandadır; bir okuma sürerken gelen istek sıraya girer. İzin
+  sonradan verilirse ilk başarılı okumada izleme yeniden kurulur.
+- **Liste** (`NoticeStore`): uygulamaya göre gruplu, en yeni önce. × bir
+  bildirimi bu listeden çıkarır ve merkez onu tuttuğu sürece geri getirmez;
+  "Clear all" 3 saniye içinde ikinci kez basılınca hepsini çıkarır. Merkezin
+  kendisi değişmez. Merkezin artık tutmadığı bildirim listeden de düşer.
+- **Pop-up ve sayaç:** ilk okumada orada olanlar haber değildir (`primed`).
+  Sonra gelenlerden, sessize alınmamış uygulamalarınkilerin en yenisi bir kez
+  pop-up olur (`[popups] notifications`; bir patlamada birden çok pop-up
+  çıkmaz). Zil, uygulamayı `[notifications] mute` listesine ekler ya da
+  çıkarır. Kapalı ada okunmamışları sayar (en çok 9); sekme açılınca sıfırlanır.
+- **Condu'nun kendi bildirimleri:** `IslandController.said` ile gelen
+  hatırlatıcı, yaklaşan etkinlik ve biten sayaç "Condu" başlığı altında aynı
+  listede durur (eksi numaralarla), ayar kapalıyken de. Sessize alınamazlar.
+- **Saklanan:** hiçbir şey. Liste yalnızca bellektedir; bildirimlerden hiçbir
+  şey diske ya da günlüğe yazılmaz, `debugState()` yalnızca sayıları verir.
+
+### Testte: betikli bağdaştırıcılar
+
+Her gerçek bağdaştırıcının aynı dosyada betikli bir ikizi vardır:
+`ScriptedMusic`, `ScriptedControls` (ses, Wi-Fi, açık/koyu, tuşlar; Bluetooth
+ve pil için `ScriptedBluetooth`, `ScriptedPower` sarmalayıcıları),
+`ScriptedProcesses`, `ScriptedUsage`, `ScriptedNotices`. Yalnızca testin
+söylediğini yanıtlar ve kendilerinden ne istendiğini hatırlarlar.
+
+- Çizim testleri bunları `services.slots` içine kendileri koyar
+  (`host.fakeMusic()` ve benzerleri; `FakeHost` kendiliğinden koymaz).
+- `--e2e` ile başlayan uygulamada `AppServices.adapters` hepsini koyar; test
+  `service` komutuyla ne yanıt vereceklerini söyler (bölüm 16). Hiçbir uçtan
+  uca test önde hangi uygulamanın olduğunu, nelerin çalıştığını ya da
+  Bildirim Merkezi'ni okumaz, bir çalara sormaz, bir anahtarı okumaz ya da
+  çevirmez, bir tuşu almaz, bir uygulamayı sonlandırmaz.
+
+### Gerçeğine karşı çalıştırılmayanlar
+
+Bu bölümde anlatılan gerçek bağdaştırıcıların aşağıdaki kısımları **hiçbir
+zaman gerçek macOS'e karşı çalışmadı**; yalnızca betikli ikizleri ve çizim
+testleri vardır. Nedeni: ya yalnızca kullanıcının verebileceği bir izin ister
+ya da kullanıcının Mac'ini değiştirir.
+
+- `MacMusic.ask`, `send`, `cover` (AppleScript, Otomasyon); çalarların
+  bildirimlerinin bu macOS'te beklenen alanları taşıyıp taşımadığı.
+- `MacAppearance.setDark` (System Events).
+- `MacKeys.start` ve dinleyicinin kendisi (Erişilebilirlik). İzin yokken
+  başlamadığı sınandı.
+- `MacNotices`'in gerçek dosyası (Tam Disk Erişimi). Okuyucu testin kendi
+  kurduğu veritabanına karşı çalıştı. Ayrıca bakılmayan bir ayrıntı: yazma
+  öncesi günlük (WAL) kipindeki bir veritabanında SQLite'ın salt-okunur
+  okuyucusu kilitleri için yandaki `-shm` dosyasını kullanabilir; gerçek
+  merkezde bunun olup olmadığı gözlenmedi.
+- `MacBluetooth` (liste, bağlama, ayırma, bildirimler); `MacWifi.networks`,
+  `setPower`, `askForNames`.
+- `MacProcesses.quit` ve `force` (gerçek bir uygulamayı sonlandırmak).
+
+Gerçek Mac'e karşı çalışanlar: `MacProcesses.sample` (iki ölçüm);
+`MacUsage`'ın çağrıları; `MacAudio`'nun okuması ve dinleyicisi, `MacPower`,
+`MacWifi().on`, `MacAppearance().dark`, `MacKeys().trusted`; ve istenince koşan
+tek testle `MacAudio.setVolume` (gerçek düzey çeyrek adım oynatılıp geri
+kondu). Ayrıntı [TEST-PLANI.md](TEST-PLANI.md) içindedir.
+
+### Kaynak projeden bilinçli sapmalar
+
+- **Müzik yalnızca Apple'ın Music'i ve Spotify'dır.** Kaynak, Windows'un medya
+  oturumunun bildirdiği her şeyi gösterir (tarayıcılar dahil). macOS'te sistem
+  genelinde "şu an çalan" için public bir yol yoktur. Ayrıca çalara ancak
+  kullanıcı sekmeyi kullandıktan sonra sorulur.
+- **Public anahtarı olmayan kutucuklar Sistem Ayarları'nı açar.** Parlaklık
+  kaydırıcısı, Night Shift / Odak / uçak modu / erişim noktası / yakın
+  paylaşım anahtarları, uygulama başına ses, bir Wi-Fi ağına katılma ve
+  yayınlama / yansıtma listeleri yoktur. (Plan parlaklık için adım düğmeleri
+  öngörüyordu; public bir yol olmadığı için onlar da yazılmadı.)
+- **Görev Yöneticisi'nde GPU kutucuğu yoktur;** satırlar süreç adı değil
+  uygulamadır (`.app` klasörüne göre); sonlandırma kullanıcının kendi, Dock'ta
+  yeri olan uygulamalarıyla sınırlıdır ve önce uygulamanın kendi "Çık"ını
+  dener.
+- **Ekran süresi olaya dayalıdır,** arada 15 saniyelik bir bakışla. Kaynak 5
+  saniyelik bir döngü kullanır.
+- **Bildirimler merkezin veritabanından salt-okunur okunur** (Tam Disk
+  Erişimi); kaynak Windows'un dinleyici API'sini kullanır. Açılana kadar
+  kapalıdır; "kapat" yalnızca bu listeden çıkarır; kaydırarak kapatma yoktur.
+- **Ses tuşları yalnızca Erişilebilirlik izniyle alınır;** parlaklık macOS'e
+  bırakılır. Kaynak tuşları yutar ve Windows'un kendi göstergesini gizler.
+
+## 21. Planlanan bağdaştırıcılar
 
 Aşağıdakilerin hiçbiri henüz yazılmadı (yazılmış olanlar bölüm 17'deki
 tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
@@ -928,28 +1376,20 @@ tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
 
 | Özellik | macOS tarafı | Faz |
 |---|---|---|
-| Müzik | AppleScript (Music, Spotify) + dağıtık bildirimler; şarkı sözleri için bugünkü `LyricsSource` | 4 |
-| Ses | CoreAudio (seviye, çıkış aygıtı, mikrofon) | 4 |
-| Wi-Fi | CoreWLAN (aç/kapa, ağ listesi; adlar için Konum izni) | 4 |
-| Bluetooth | IOBluetooth (aygıt listesi, bağla/ayır) | 4 |
-| Karanlık mod | System Events'e Apple Event | 4 |
-| Ses tuşları | `CGEventTap` (Erişilebilirlik izni) | 4 |
-| Görev yöneticisi | `host_statistics`, libproc, `NSRunningApplication` | 4 |
-| Ekran süresi | `NSWorkspace.didActivateApplicationNotification` (yoklama yok) | 4 |
-| Bildirimler | Bildirim Merkezi veritabanı, SQLite3 ile salt-okunur | 4 |
 | Ekran görüntüsü | `/usr/sbin/screencapture`, `Run.swift` üzerinden | 5 |
 | Dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString`; varsa LibreOffice | 5 |
 | Güncelleme | CryptoKit P-256 imza doğrulama | 6 |
 
-Süreç başlatan her şey (`screencapture`, `osascript` gerekiyorsa, LibreOffice)
-tek dosyadan, `Sources/ConduKit/System/Run.swift` içindeki izin listesinden
-geçecek.
+Süreç başlatan her şey (`screencapture`, LibreOffice) tek dosyadan,
+`Sources/ConduKit/System/Run.swift` içindeki izin listesinden geçecek. Bu
+dosya hâlâ yoktur: Faz 4 hiçbir süreç başlatmadı (AppleScript, `osascript`
+yerine uygulamanın içinde `NSAppleScript` ile çalışır).
 
 Oturum açılışında başlatma bağdaştırıcısı (`System/LoginItem.swift`) yazıldı:
 macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate` üzerinden yazılan
 kullanıcı LaunchAgent'ı. Henüz sınanmadı.
 
-## 21. Uyumluluk stratejisi
+## 22. Uyumluluk stratejisi
 
 Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
 
@@ -971,11 +1411,19 @@ Faz 3'ün kullandığı API'lerin hepsi macOS 11'de vardır (`URLSession`,
 `NSWorkspace`'in masaüstü çağrıları, ImageIO, CryptoKit); bu fazda yeni bir
 `#available` koruması gerekmedi.
 
+Faz 4'ün kullandıkları da macOS 11'de vardır (Core Audio, CoreWLAN,
+IOBluetooth, I/O Kit, libproc, `CGEventTap`, `NSAppleScript`, SQLite3,
+`NSRunningApplication`); yeni bir sürüm koruması gerekmedi. `check-compat.sh`
+kapıda "43 public kitaplık" dedi (Faz 3'te 39). Sürüme bağlı olan iki şey
+koda değil macOS'e aittir ve denenmedi: Bildirim Merkezi veritabanının yeri
+ve düzeni (iki yer denenir, düzen uymazsa sekme söyler) ve Sistem
+Ayarları'nın gizlilik sayfalarının adresleri.
+
 **Kanıtlanmayan:** uygulama yalnızca MacBook Air M2 (Mac14,2), macOS 26.3.1
 üzerinde çalıştırıldı. macOS 11–15'te ve başka modellerde gerçek çalıştırma
 yapılmadı; denetim listesi [TEST-PLANI.md](TEST-PLANI.md) içindedir.
 
-## 22. Derleme ve paketleme
+## 23. Derleme ve paketleme
 
 `scripts/build-app.sh`:
 
