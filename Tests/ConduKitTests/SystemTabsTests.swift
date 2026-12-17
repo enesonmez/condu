@@ -810,6 +810,54 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func theNextSongShowsWithItsCoverWithoutTheTabBeingOpenedAgain() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        #expect(panel.debugState()["cover"] as? Bool == true)
+        // The player's notice doesn't come (it was held back by macOS): the button looks by itself.
+        panel.act(Action("music.next"))
+        #expect(!panel.lookForChange(), "the player still names the song before")
+        #expect(panel.debugState()["title"] as? String == "Paper Boats")
+        source.answers[.music] = .track(MusicTab.playing(title: "Low Tide", pos: 0))
+        source.art = landscapeJPEG(300, 300, hue: 20, seed: 9)
+        #expect(panel.lookForChange())
+        #expect(panel.debugState()["title"] as? String == "Low Tide" && panel.debugState()["cover"] as? Bool == true)
+        Draw.panel(panel, "music/next-song")
+        // The notice comes, but asked at once the player still gives the old song: the notice is believed.
+        let asked = source.asked.count
+        source.say(.music, ["Player State": "Playing", "Name": "Lighthouse", "Artist": "The Lanterns", "Album": "Low Tide", "Total Time": 200_000])
+        #expect(source.asked.count == asked + 1)
+        #expect(panel.debugState()["title"] as? String == "Lighthouse" && panel.debugState()["cover"] as? Bool == false, "never the cover of another song")
+        source.answers[.music] = .track(MusicTab.playing(title: "Lighthouse", pos: 800))
+        #expect(panel.lookForChange())
+        #expect(panel.debugState()["cover"] as? Bool == true)
+        panel.stop()
+        #expect(source.surprises == 0)
+    }
+
+    /// The real listener, with a notice name of the test's own. macOS holds
+    /// notices back from an app that was in front once; that is set by hand here.
+    @Test func aPlayersNoticeArrivesAlsoWhenCondusTurnInFrontIsOver() {
+        let centre = DistributedNotificationCenter.default()
+        let name = "dev.condu.test.\(UUID().uuidString)"
+        let was = centre.suspended
+        centre.suspended = true
+        defer { centre.suspended = was }
+        let music = MacMusic(notices: [.spotify: name])
+        var heard: [(MusicPlayer, String)] = []
+        music.watch { heard.append(($0, $1["Name"] as? String ?? "")) }
+        centre.postNotificationName(NSNotification.Name(name), object: nil, userInfo: ["Name": "Made Up"], deliverImmediately: false)
+        let until = Date().addingTimeInterval(2)
+        while heard.isEmpty, Date() < until { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        #expect(heard.count == 1 && heard.first?.0 == .spotify && heard.first?.1 == "Made Up")
+        music.unwatch()
+    }
+
     @Test func withoutTheAutomationPermissionTheTabSaysHowToAllowIt() {
         TestClock.set()
         defer { TestClock.reset() }

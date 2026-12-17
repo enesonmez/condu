@@ -78,7 +78,8 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         AppServices.start(self)
 
         DistributedNotificationCenter.default().addObserver(
-            self, selector: #selector(openSettings), name: ConduApp.showSettings, object: nil)
+            self, selector: #selector(openSettings), name: ConduApp.showSettings, object: nil,
+            suspensionBehavior: .deliverImmediately)
         if let socket = options.e2eSocket {
             control = ControlServer(path: socket, app: self)
             control?.start()
