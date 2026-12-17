@@ -436,6 +436,11 @@ A phase closes only when all of these hold:
 - The source project is a read-only reference; it is not built and not run. No
   code or layout is taken from other notch apps.
 
+- macOS says "done" at once when a desktop picture is put up and goes on
+  reporting the old one for a moment (about 0.13 s). Never read the desktop
+  back right after a change: wait with `WallDesk.settled`. A fake that
+  answers faster than the real thing hides this, so `MemoryDesktop` has `lag`.
+
 ## Status
 
 Version 0.1.0, not released. Phase 0 (Foundation), Phase 1 (Island shell),
@@ -455,12 +460,14 @@ on), or, from Phase 4, switches lyrics on. The phases and their gates:
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 At the Phase 3 gate (2026-12-17): `make test` 324 tests in 51 suites and
-`make e2e` 39 tests in 4 suites passed; none waiting for a permission. Six
-tests are skipped unless asked for: five in `make test` (four that ask the
-real services, one that changes the real desktop) and one in `make e2e` (the
-real services asked by the real app). The five that ask the real services
-were run once by hand that day and passed. The one that changes the real
-desktop was not run. Size: 2,446 KB in files, 2,524 KB on disk.
+`make e2e` 39 tests in 4 suites passed; none waiting for a permission. Size:
+2,446 KB in files, 2,524 KB on disk. Since the fix that followed the same day
+(the desktop reports a new picture a moment late; see "Things to watch out
+for"): 327 tests in 51 suites, 2,448 KB in files. Six tests are skipped
+unless asked for: five in `make test` (four that ask the real services, one
+that changes the real desktop) and one in `make e2e` (the real services asked
+by the real app). All six were run once by hand that day and passed; the
+desktop one after the fix, with an ordinary picture file on the desktop.
 
 What is not proven: the app has only been run on a MacBook Air M2 (Mac14,2),
 macOS 26.3.1. macOS 11–15, Macs without a notch and external screens are
@@ -468,10 +475,10 @@ covered only by compile-time checks, `check-compat.sh` and placement tests
 with fixed data. The tabs have been driven through the control socket, not by
 hand: dragging out of the shelf and the clipboard list into another app,
 dropping files from Finder, and the ⌥Space key itself have not been tried with
-a real mouse and keyboard. Putting a picture on the real desktop and the
-user's own back has only been run against the remembered desktop: the test
-Mac shows a system picture that may be a dynamic one, and whether that comes
-back exactly through the public API is not known. Sealing a calendar's link
+a real mouse and keyboard. Putting a picture on the real desktop was done by
+hand in the app and by the one live test, but what came back each time was an
+ordinary picture file: "Yours" with a dynamic or aerial system wallpaper (the
+test Mac's own is an aerial one) has not been tried. Sealing a calendar's link
 with the login Keychain has not been run by any test (they use the key file).
 Real Outlook and Todoist links have not been tried; a public Google calendar
 was read. The picture services belong to other people and can change.

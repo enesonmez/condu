@@ -10,6 +10,24 @@ The version number in the code is 0.1.0. Phases 0, 1, 2 and 3 are finished;
 Phase 4 (System tabs) is next. Nine of the fifteen tabs work; the six tabs of
 the later phases show "Coming in a later version".
 
+### Fixed
+
+- The Wallpapers tab said "macOS didn't take the picture" although the
+  desktop had changed (found by hand on the test Mac, the day Phase 3 closed).
+  macOS answers "done" at once when a picture is put up and goes on reporting
+  the old one for a moment: about 0.13 s where it was measured. The tab read
+  the desktop back immediately. It now waits until the desktop reports the
+  new picture, looking every 0.05 s for at most 5 seconds (`WallDesk.settled`),
+  for a picture going up and for the user's own coming back alike, and only
+  then moves the ring, tidies old pictures and takes the island's colours.
+  The remembered desktop of the tests can now report late too
+  (`MemoryDesktop.lag`), which is how the tests would have caught it.
+- With that fix the one test that changes the real desktop
+  (`CONDU_LIVE_DESKTOP=1`) was run once and passed: the desktop reported the
+  new picture at the second look, and the picture before it came back. The
+  desktop showed an ordinary picture file at the time; "Yours" with a dynamic
+  or aerial wallpaper is still untried.
+
 ### Added: Phase 3, Network
 
 At the phase gate (2026-12-17): `make test` 324 tests in 51 suites and
@@ -252,10 +270,10 @@ Found by the tests while Phase 2 was written:
 ### Known gaps
 
 - Putting a picture on the real desktop and the user's own back
-  (`CONDU_LIVE_DESKTOP=1`) was not run: the test Mac shows a system picture
-  that may be a dynamic one, and whether that comes back exactly through the
-  public API is not known. It has only been run against the remembered
-  desktop.
+  (`CONDU_LIVE_DESKTOP=1`) was not run at the phase gate; it was run after
+  the fix above, with an ordinary picture file on the desktop. The test Mac's
+  own wallpaper is an aerial system one, and whether that comes back exactly
+  through the public API has not been tried.
 - macOS changes only the Space in front and does not tell an app what other
   Spaces show; a dynamic or animated system wallpaper may not come back
   exactly as it was.

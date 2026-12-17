@@ -9,7 +9,7 @@ macOS 26.3.1):
 
 | Komut | Sonuç |
 |---|---|
-| `make test` | 51 takımda 324 test geçti (birim + çizim); 5'i istenmedikçe atlanır |
+| `make test` | 51 takımda 324 test geçti (birim + çizim); 5'i istenmedikçe atlanır. Kapıdan sonraki düzeltmeyle 327 |
 | `make shots` | 18 takımda 80 test (çizim testleri, görseller yazılarak); aynı 5'i atlanır. Görsellere bakıldı: olağan ve en dar genişlik, açık tema, Türkçe |
 | `make e2e` | 4 takımda 39 test geçti (15 kabuk, 6 Notlar/Todo/Takvim, 9 Faz 2'nin diğer sekmeleri, 9 Faz 3); 1'i istenmedikçe atlanır |
 | `make gates` | boyut 2446 KB dosyalarda, 2524 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 39 public kitaplık; yasaklı API taraması: bir şey bulunmadı |
@@ -22,7 +22,7 @@ macOS 26.3.1):
 |---|---|---|---|
 | Gerçek hizmetlere soran 4 test (`LiveNet`) | `make test` | `CONDU_LIVE_NET=1` | o gün elle bir kez koşuldu, geçti |
 | Gerçek uygulamanın gerçek hizmetlere sorduğu 1 test (`theRealServicesAnswerTheRealApp`) | `make e2e` | `CONDU_LIVE_NET=1` | o gün elle bir kez koşuldu, geçti |
-| Gerçek masaüstünü değiştirip geri koyan 1 test (`aPictureGoesUpAndTheUsersOwnComesBack`) | `make test` | `CONDU_LIVE_DESKTOP=1` | **koşulmadı** |
+| Gerçek masaüstünü değiştirip geri koyan 1 test (`aPictureGoesUpAndTheUsersOwnComesBack`) | `make test` | `CONDU_LIVE_DESKTOP=1` | kapıda koşulmadı; aynı gün, aşağıdaki düzeltmeden sonra bir kez koşuldu, geçti |
 
 ## 1. Düzeyler
 
@@ -353,12 +353,26 @@ hepsi geçti:
 - Uçtan uca: derlenmiş uygulama Open-Meteo'ya ve Bing'e kendisi sordu
   (`CONDU_NET=live`; masaüstü yine hatırlanan masaüstüydü).
 
-**Koşulmayan:** `CONDU_LIVE_DESKTOP=1`. Bu test gerçek masaüstüne bir resim
-koyar ve kullanıcının kendi resmini geri koyar. Test Mac'inin masaüstünde
-dinamik olabilecek bir sistem resmi var; public API'nin onu tam eski haline
-getirip getirmediği bilinmiyor. Kullanıcının duvar kağıdını bozma riski
-alınmadı. Sonuç: resmi gerçek masaüstüne koyma ve geri alma yalnızca
-hatırlanan masaüstüyle sınandı.
+**Kapıda koşulmayan:** `CONDU_LIVE_DESKTOP=1`. Bu test gerçek masaüstüne bir
+resim koyar ve öncekini geri koyar. Kapı sırasında test Mac'inin masaüstünde
+dinamik olabilecek bir sistem resmi vardı; public API'nin onu tam eski haline
+getirip getirmediği bilinmediği için risk alınmadı.
+
+**Kapıdan sonra, aynı gün.** Uygulama elle denenince bir hata çıktı: resim
+masaüstüne konuyor, ama sekme "macOS didn't take the picture" diyordu. Ölçüm:
+`setDesktopImageURL` hemen döner, `desktopImageURL` ise eski dosyayı yaklaşık
+0,13 saniye daha bildirir (macOS 26.3.1; görünüşü değiştirmeyen özdeş bir
+kopyayla ölçüldü). Sekme masaüstünü hemen geri okuyordu. Düzeltme:
+`WallDesk.settled` masaüstü yeni resmi bildirene kadar 0,05 saniyede bir, en
+çok 5 saniye bakar. Testlerin bunu yakalayamamasının nedeni hatırlanan
+masaüstünün hiç gecikmemesiydi; artık gecikebiliyor (`MemoryDesktop.lag`) ve
+birim, çizim ve uçtan uca testler gecikmeli masaüstüyle de koşuyor.
+
+Düzeltmeden sonra `CONDU_LIVE_DESKTOP=1` bir kez koşuldu ve geçti: gerçek
+masaüstü yeni resmi ikinci bakışta bildirdi, önceki resim geri geldi. O sırada
+masaüstünde sıradan bir resim dosyası vardı. **Hâlâ denenmeyen:** "Seninki"
+kartının dinamik ya da havadan çekim (aerial) bir sistem duvar kağıdını tam
+eski haline getirip getirmediği.
 
 ## 7. İzin gerektiren testler
 

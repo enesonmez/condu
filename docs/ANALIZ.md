@@ -181,7 +181,7 @@ ayrılır (tasarımın kendisi [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) bölüm 19
 | Kullanıcının kendi duvar kağıdı | dosya kopyalanır | yalnızca yolu ve ekrana oturtma biçimi hatırlanır: sistem duvar kağıtları büyüktür ve Condu gerekmeyen kullanıcı dosyasını okumaz, kopyalamaz |
 | Duvar kağıdı kartları | yana kayan iki sıra | aşağı yukarı kayan üç sütun |
 | "Her gün" | etiketli bir anahtar | yuvarlak ok düğmesi (dokuz çip yer bırakmıyor) |
-| Resim konduktan sonra | bekleme döngüsü | döngü yok: `NSWorkspace` hemen yanıt verir, ekranlara sonra bir kez bakılır |
+| Resim konduktan sonra | masaüstü yeni resmi bildirene kadar bekler (en çok 10 sn) | aynısı, en çok 5 sn: macOS da eski resmi bir an daha bildirir (ölçülen yaklaşık 0,13 sn) |
 | Eski resimlerin temizliği | Windows'a sanal masaüstlerinin ne gösterdiği sorulur | en yeni 12 resim tutulur, çünkü macOS diğer Space'lerin ne gösterdiğini söylemez |
 | Saat dilimleri | Windows ile gelen ICU | Foundation ve Windows adları için koddaki tablo |
 | Etkinlikten önceki not | saate 20 saniyede bir bakılır | sıradaki etkinlik için tek bir zamanlayıcı |

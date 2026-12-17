@@ -388,6 +388,37 @@ private func json(_ text: String) -> Any? {
         #expect(WallDesk.ownSlots(kept, now: [slot("x", "A")]) == [own])
     }
 
+    @Test func aChangeCountsOnlyOnceTheDesktopReportsIt() {
+        // As measured on macOS 26: the old path for a moment, then the new one.
+        var asked = 0, paused = 0
+        let slow: () -> [DeskSlot] = {
+            asked += 1
+            return [self.slot(asked < 4 ? "/p/old.jpg" : "/p/new.jpg")]
+        }
+        #expect(WallDesk.settled({ WallDesk.allShow($0, "/p/new.jpg") }, now: slow, pause: { paused += 1 }))
+        #expect(asked == 4)
+        #expect(paused == 3)
+        // One that never comes is given up after the tries allowed, without a last useless wait.
+        asked = 0
+        paused = 0
+        let never = WallDesk.settled({ WallDesk.allShow($0, "/p/new.jpg") }, now: { asked += 1; return [self.slot("")] }, tries: 5, pause: { paused += 1 })
+        #expect(!never)
+        #expect(asked == 5 && paused == 4)
+        #expect(!WallDesk.allShow([], "/p/new.jpg"))
+        #expect(!WallDesk.allShow([slot("/p/new.jpg"), slot("/p/old.jpg", "B")], "/p/new.jpg"), "every screen, not just one")
+        #expect(WallDesk.settleStep * Double(WallDesk.settleTries) == 5)
+    }
+
+    @Test func theUsersOwnIsBackWhenItShowsOrAtLeastNothingOfOursDoes() {
+        let f = WallDeskTests.folder
+        let wanted = [slot("/System/Library/Desktop Pictures/Hills.heic")]
+        #expect(!WallDesk.ownIsBack([slot("\(f)/ps-7_1920x1080.jpg")], wanted: wanted, folder: f), "ours is still reported")
+        #expect(WallDesk.ownIsBack(wanted, wanted: wanted, folder: f))
+        // macOS may report a system wallpaper under another name than it was given: ours is gone, that is enough.
+        #expect(WallDesk.ownIsBack([slot("/System/Library/Desktop Pictures/.thumbnails/Hills.heic")], wanted: wanted, folder: f))
+        #expect(!WallDesk.ownIsBack([], wanted: wanted, folder: f))
+    }
+
     @Test func cardsNoSectionListsAnyMoreCanGo() {
         let listed = [WallPicture(id: "ps-1", title: ""), WallPicture(id: "wh-abcd12-jpg", title: "")]
         #expect(WallDesk.cardsToGo(["ps-1.jpg", "ps-2.jpg", "wh-abcd12-jpg.jpg", "ps-9.part"], listed: listed) == ["ps-2.jpg"])

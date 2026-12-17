@@ -156,6 +156,8 @@ public final class Work {
     public var run: (@escaping () -> Void) -> Void = { job in Work.queue.async(execute: job) }
     public var inTurn: (@escaping () -> Void) -> Void = { job in Work.line.async(execute: job) }
     public var main: (@escaping () -> Void) -> Void = { job in DispatchQueue.main.async(execute: job) }
+    /// Waits this many seconds, in the middle of slow work (never on the main thread).
+    public var pause: (TimeInterval) -> Void = { Thread.sleep(forTimeInterval: $0) }
 
     /// Set by tests: nothing is sent to another thread, not even to the main one.
     private var onTheSpot = false
@@ -168,6 +170,7 @@ public final class Work {
         w.run = { $0() }
         w.inTurn = { $0() }
         w.main = { $0() }
+        w.pause = { _ in }
         w.onTheSpot = true
         return w
     }

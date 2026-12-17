@@ -58,12 +58,13 @@ at it and it opens downwards into a row of tabs.
 Version 0.1.0, not released. Phases 0 to 3 of 7 are done; phase 4 (tabs that
 talk to macOS) is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Phase 3 closed on 17 December 2026 with 324 unit and drawing tests and 39
-end-to-end tests, on the one Mac named below; every test that ran passed. Six
-of them run only when asked for by hand. Five of those ask the real services
-on the internet, and passed when run that day. The sixth changes the real
-desktop picture and puts it back, and has not been run (see "Not proven
-yet"). The app is 2,446 KB (2,524 KB on disk) of the 10,240 KB it may be.
+Phase 3 closed on 17 December 2026, on the one Mac named below. Today there
+are 327 unit and drawing tests and 39 end-to-end tests, and all of them pass.
+Six run only when asked for by hand. Five of those ask the real services on
+the internet; the sixth changes the real desktop picture and puts it back.
+All six were run that day and passed (see "Not proven yet" for what the sixth
+does not cover). The app is 2,448 KB (2,524 KB on disk) of the 10,240 KB it
+may be.
 
 **Works today**
 
@@ -104,13 +105,13 @@ yet"). The app is 2,446 KB (2,524 KB on disk) of the 10,240 KB it may be.
   out of the shelf or out of the clipboard list into another app, dragging
   files from Finder onto the island, and pressing ⌥Space itself (the tests'
   copy of the app does not register the key, so it takes none from you).
-- **Putting a picture on a real desktop, and yours back, has not been run.**
-  The tests do it with a desktop that is only remembered. The one test that
-  uses the real desktop was left out on purpose: the test Mac shows a system
-  picture that may be a dynamic one, and whether macOS gives that back exactly
-  through the public call is not known. Until that is tried, treat changing a
-  real desktop as untested, and "Yours" with a dynamic or animated wallpaper
-  most of all.
+- **"Yours" has not been tried with a dynamic or animated wallpaper.**
+  Putting a picture on a real desktop works: it was done by hand in the app on
+  the test Mac, and the one test that uses the real desktop puts a picture up
+  and the one before it back. But in both cases what came back was an
+  ordinary picture file. The test Mac's own wallpaper is one of macOS' aerial
+  ones, and whether macOS gives that back exactly as it was through the
+  public call has not been tried.
 - Sealing a calendar's link with the login Keychain has not been run by a
   test; the tests seal with a key file in their own folder.
 - A public Google calendar was read for real. Outlook and Todoist links were

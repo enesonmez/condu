@@ -833,10 +833,13 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 - **Tıklama.** Tam resim getirilir (en çok 40 MB; JPEG ya da PNG gibi
   başlamıyorsa reddedilir), ortasından en büyük ekranın piksel boyutuna tam
   kesilir, JPEG olarak yeniden yazılır (`PictureTools.cut`) ve
-  `NSWorkspace.setDesktopImageURL` ile her ekrana konur. Çağrıdan sonra bekleme
-  döngüsü yoktur: `NSWorkspace` hemen yanıt verir; ekranların ne gösterdiğine
-  bir kez bakılır, beklenen dosya değilse "macOS didn't take the picture"
-  denir. Bu sırada yapılan birkaç tıklamadan sonuncusu geçerlidir
+  `NSWorkspace.setDesktopImageURL` ile her ekrana konur. Çağrı hemen döner,
+  ama macOS eski resmi bir süre daha bildirir (ölçülen: yaklaşık 0,13 sn). Bu
+  yüzden değişiklik ancak masaüstü yeni dosyayı bildirince sayılır:
+  `WallDesk.settled` 0,05 saniyede bir, en çok 5 saniye bakar (ana iş
+  parçacığında değil; `work.pause`). Süre dolarsa "macOS didn't take the
+  picture" denir. Kullanıcının kendi resmine dönüş de aynı biçimde bekler
+  (`WallDesk.ownIsBack`). Bu sırada yapılan birkaç tıklamadan sonuncusu geçerlidir
   (`WallChanges`). Masaüstündeki kartta halka ve onay işareti, konmakta olanda
   "Changing…" vardır.
 - **Kullanıcının kendi duvar kağıdı.** İlk değişiklikten önce her ekran için
@@ -902,8 +905,9 @@ zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulacak
   kayan iki sıradır.
 - **"Her gün" etiketli bir anahtar değil, yuvarlak ok düğmesidir.** Dokuz çip
   yer bırakmıyor.
-- **Resim konduktan sonra bekleme döngüsü yoktur.** `NSWorkspace` hemen yanıt
-  verir; ekranların ne gösterdiğine sonra bir kez bakılır.
+- **Resim konduktan sonra bekleme, kaynaktaki gibi vardır.** İlk sürümde
+  "macOS hemen bildirir" varsayımıyla kaldırılmıştı; yanlıştı (elle denemede
+  çıktı, ölçüldü). Kaynak 10 saniyeye kadar bekler, Condu 5 saniyeye kadar.
 - **Temizlik en yeni 12 resmi tutar.** Kaynak Windows'a sanal masaüstlerinin ne
   gösterdiğini sorar; macOS diğer Space'lerin ne gösterdiğini söylemez.
 - **Saat dilimleri Foundation'dan, Windows adları kendi tablomuzdan gelir.**
