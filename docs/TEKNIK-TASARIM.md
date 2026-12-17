@@ -686,7 +686,19 @@ kalır.
   erişilebilir, yalnızca bu cihazda) ve ilk mühürlemede oluşturulur.
   `--data-dir` ile başka bir veri klasörü verildiğinde anahtar o klasörde
   `0600` kipli `seal.key` dosyasıdır; böylece testler kullanıcının Anahtar
-  Zinciri'ne dokunmaz. Anahtar Zinciri yolu hiçbir testte çalışmadı.
+  Zinciri'ne dokunmaz.
+- **Anahtarın sessiz okunması.** Uygulama geçici imzalı olduğu için macOS
+  anahtarı onu oluşturan derlemeye bağlar; yeniden derlenen ya da güncellenen
+  Condu başka bir uygulama sayılır ve macOS parola sorar. `seal` ve `open` buna
+  hiç yol açmaz: okuma süresince `SecKeychainSetUserInteractionAllowed(false)`
+  geçerlidir, sorulması gereken yerde nil döner ve `asks` doğru olur.
+  (`kSecUseAuthenticationUIFail` ve etkileşimsiz `LAContext` oturum Anahtar
+  Zinciri'nde pencereyi engellemiyor; macOS 26'da denendi.) Yalnızca `unlock()`
+  macOS'in sormasına izin verir: arka planda ve yalnızca kullanıcının
+  tıklamasından sonra (Takvim'de "Unlock…", bağlantı yapıştırma, gizli bir
+  kopyaya tıklama). Eski "Condu clipboard key" adı, anahtar okunmadan yeni
+  adıyla değiştirilir. Testler: `SealTests.swift`, kendi Anahtar Zinciri
+  dosyasıyla.
 
 Mühürlenmeyen her şey (olağan metin, bağlantılar, yollar, resimler) veri
 klasöründe düz dosyadır.
@@ -808,8 +820,10 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
 - **Saklama.** `calendars.json` (`Kept<[KeptFeed]>`): ad, renk sırası ve
   **mühürlü** bağlantı. Mühür panodaki gizli kopyalarınkiyle aynıdır
   (`services.sealer`, AES-GCM; anahtar Anahtar Zinciri'nde ya da `--data-dir`
-  ile `seal.key`). Mühürlenemeyen bağlantı dosyaya girmez; açılamayan kayıt
-  takip edilmez ama dosyada kalır. En çok 8 takvim, altı renkten biri.
+  ile `seal.key`). Mühürlenemeyen bağlantı takip edilmez ve sekme nedenini
+  söyler; açılamayan kayıt takip edilmez ama dosyada ve listede (kilitle)
+  kalır. Anahtar için macOS'in sorması gerekiyorsa (`CalendarFeeds.lock`)
+  sekmede rozet ve "Unlock…" düğmeli bir kart görünür. En çok 8 takvim, altı renkten biri.
 - **Okuma.** Açılışta bir kez ve sonra her 30 dakikada (`Feeds.every`; tek
   atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur). Etkinlikler
   yalnızca bellekte durur: bugünden 62 gün geriye, 400 gün ileriye. Yanıt

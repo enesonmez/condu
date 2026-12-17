@@ -817,3 +817,12 @@ macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & 
 macOS doesn't tell the names of networks	macOS ağların adlarını bildirmiyor
 {} didn't connect. Is it switched on and near?	{} bağlanmadı. Açık ve yakında mı?
 {} didn't disconnect.	{} bağlantısı kesilemedi.
+Answer macOS' question…	macOS'in sorusunu yanıtlayın…
+Private copies aren't kept until macOS lets Condu use its key.	macOS, Condu'nun anahtarını kullanmasına izin verene kadar gizli kopyalar saklanmaz.
+The link can't be kept without Condu's key: press Paste link again and allow it.	Bağlantı, Condu'nun anahtarı olmadan saklanamaz. Yeniden yapıştırıp izin verin.
+The private copy stays sealed	Gizli kopya kilitli kaldı
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Bağlantıları açmak için macOS, Mac'inizin parolasını sorar. Her Zaman İzin Ver'i seçin.
+Unlock…	Kilidi aç…
+Your calendars are locked	Takvimleriniz kilitli
+macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS anahtarı Condu'ya vermedi. Hiçbir şey kaybolmadı: yeniden deneyebilirsiniz.
+macOS didn't let Condu use its key.	macOS, Condu'nun anahtarını kullanmasına izin vermedi.

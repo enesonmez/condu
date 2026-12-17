@@ -16,8 +16,20 @@ final class CalendarFeeds {
     private var soon: Timer?
     private var noted = Set<Feeds.Noted>()
     private var fetching = false
-    /// Calendars whose link couldn't be opened this time (the Keychain said no): written back as they were, not lost.
-    private var unopened: [KeptFeed] = []
+    /// Calendars whose link couldn't be opened this time: written back as they were, not lost.
+    private(set) var unopened: [KeptFeed] = []
+    /// Where the key stands that opens those links.
+    enum Lock {
+        /// It is there, or no calendar waits for it.
+        case open
+        /// macOS would ask for the user's password first. It is let to only after the button was pressed (`unlock`).
+        case asks
+        /// The question is on the screen.
+        case asking
+        /// The user said no.
+        case refused
+    }
+    private(set) var lock = Lock.open
     private var kept: Kept<[KeptFeed]> { Kept("calendars.json", gate: host.gate) }
     private var sealer: Sealer { host.services.sealer(host.gate) }
 
@@ -34,15 +46,66 @@ final class CalendarFeeds {
     func load() {
         guard !loaded else { return }
         loaded = true
+        unopened = kept.load([])
+        open()
+    }
+
+    /// Follows the kept calendars whose link can be opened without macOS
+    /// asking; true when there was one. The others (no key just now, or
+    /// another Mac's file) wait in `unopened`.
+    @discardableResult
+    private func open() -> Bool {
+        guard !unopened.isEmpty else {
+            lock = .open
+            return false
+        }
         let sealer = self.sealer
-        for k in kept.load([]) {
-            // One whose link can't be opened (another Mac's file, or no key just now) is not followed.
-            if let link = sealer.open(k.link) {
-                state.feeds.append(Feed(id: newID(), name: k.name, link: link, colourIndex: k.colour))
-            } else {
-                unopened.append(k)
+        let before = state.feeds.count
+        unopened = unopened.filter { k in
+            guard let link = sealer.open(k.link) else { return true }
+            state.feeds.append(Feed(id: newID(), name: k.name, link: link, colourIndex: k.colour))
+            return false
+        }
+        if unopened.isEmpty || !sealer.asks { lock = .open } else if lock == .open { lock = .asks }
+        return state.feeds.count > before
+    }
+
+    /// Looks again without asking: the key may have been unlocked elsewhere (a private copy in the Clipboard tab).
+    func look() {
+        load()
+        guard !unopened.isEmpty, lock != .asking else { return }
+        if open() { fetchAll() }
+        host.liveChanged()
+    }
+
+    /// The user pressed the button: macOS may ask now. Its window waits for
+    /// the answer, so this is done in the background.
+    func unlock() {
+        load()
+        guard lock == .asks || lock == .refused else { return }
+        lock = .asking
+        let sealer = self.sealer
+        let work = host.services.work
+        work.run { [weak self] in
+            let got = sealer.unlock()
+            work.main {
+                guard let self = self else { return }
+                self.lock = got ? .open : .refused
+                if got, self.open() { self.fetchAll() }
+                self.host.liveChanged()
+                self.host.redraw()
             }
         }
+    }
+
+    /// Forgets calendar `i` of those that couldn't be opened.
+    func forget(_ i: Int) {
+        load()
+        guard unopened.indices.contains(i), lock != .asking else { return }
+        unopened.remove(at: i)
+        if unopened.isEmpty { lock = .open }
+        save()
+        host.liveChanged()
     }
 
     private func save() {
@@ -166,22 +229,28 @@ final class CalendarFeeds {
         }
         // One at a time.
         guard state.check != .checking else { return }
-        if let why = state.noRoom(for: link) {
+        if let why = noRoom(for: link) {
             state.check = why
             return
         }
         state.check = .checking
         let reader = self.reader
+        let sealer = self.sealer
         let work = host.services.work
         work.run { [weak self] in
             let found = reader.read(link)
+            // Its link is kept sealed. Pasting it was the user's doing, so macOS may ask for the key here.
+            let key = (try? found.get()) == nil || sealer.unlock()
             work.main {
                 guard let self = self else { return }
                 // Asked again: the list may have changed while it was read.
                 switch found {
                 case .failure(let why): self.state.check = why.check
+                case .success where !key: self.state.check = .noKey
                 case .success(let got):
-                    if let why = self.state.noRoom(for: link) {
+                    // With the key here, those that waited for it are followed too.
+                    let more = self.open()
+                    if let why = self.noRoom(for: link) {
                         self.state.check = why
                     } else {
                         let name = got.name ?? Feeds.nameFromLink(link)
@@ -193,10 +262,19 @@ final class CalendarFeeds {
                         self.schedule()
                         self.check()
                     }
+                    if more {
+                        self.fetchAll()
+                        self.host.liveChanged()
+                    }
                 }
                 self.host.redraw()
             }
         }
+    }
+
+    /// Those that wait for the key count too.
+    private func noRoom(for link: String) -> FeedCheck? {
+        state.noRoom(for: link) ?? (state.feeds.count + unopened.count >= Feeds.mostFeeds ? .tooMany : nil)
     }
 
     /// Stops following calendar `i`; its link is forgotten.
@@ -224,7 +302,18 @@ final class CalendarFeeds {
         case .notCalendar: return (tr("That link gives a web page, not a calendar: copy the secret (iCal) address."), false)
         case .noAnswer: return (tr("The link didn't answer: check the internet connection, or copy it again."), false)
         case .already: return (tr("That calendar is here already."), nil)
+        case .noKey: return (tr("The link can't be kept without Condu's key: press Paste link again and allow it."), false)
         case .tooMany: return (tr("Up to 8 calendars can be followed."), false)
+        }
+    }
+
+    /// What to say about the key while calendars wait for it; nil when none does.
+    var lockWords: String? {
+        switch lock {
+        case .open: return nil
+        case .asks: return tr("macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.")
+        case .asking: return tr("Answer macOS' question…")
+        case .refused: return tr("macOS didn't give Condu the key. Nothing is lost: you can try again.")
         }
     }
 

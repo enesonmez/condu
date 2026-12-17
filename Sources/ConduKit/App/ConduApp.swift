@@ -60,7 +60,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         I18nLoader.apply(store.config)
         PanelRegistry.registerAll()
 
-        island = IslandController(store: store, services: AppServices.adapters(options))
+        island = IslandController(store: store, services: AppServices.adapters(options, gate: store.gate))
         settings = SettingsController(store: store)
         settings.onAction = { [weak self] in self?.settingsAction($0) }
         settings.onLoginItem = { LoginItem.set($0) }

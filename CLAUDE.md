@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 2.9 MB (2,913 KB in files at the end of Phase 4). Do not add
+   the app is about 2.9 MB (2,933 KB in files after Phase 4). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -159,7 +159,7 @@ make clean
 | `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`); `SVGIcon` (a small SVG reader for `Resources/brands`, because `NSImage` reads SVG only from macOS 13) |
 | `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time), `MusicPanel`, `ControlsPanel`, `TaskPanel`, `ScreenTimePanel`, `NotificationsPanel` |
 | `Settings/` | The Settings window |
-| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; since Phase 4 `MusicSource` (`MacMusic`: the players' notices and AppleScript; `ScriptedMusic`), `Controls` (`AudioSource`, `WifiSource`, `BluetoothSource`, `PowerSource`, `AppearanceSource`, `KeySource` with their `Mac…` classes, `Watchers`, `ScriptedControls`), `Processes` (`ProcessSource`, `MacProcesses`, `ScriptedProcesses`), `Usage` (`UsageSource`, `MacUsage`, `ScriptedUsage`), `NoticeSource` (`NoticeSource`, `MacNotices`, `ScriptedNotices`); later `Run` and others |
+| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `ScriptedSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; since Phase 4 `MusicSource` (`MacMusic`: the players' notices and AppleScript; `ScriptedMusic`), `Controls` (`AudioSource`, `WifiSource`, `BluetoothSource`, `PowerSource`, `AppearanceSource`, `KeySource` with their `Mac…` classes, `Watchers`, `ScriptedControls`), `Processes` (`ProcessSource`, `MacProcesses`, `ScriptedProcesses`), `Usage` (`UsageSource`, `MacUsage`, `ScriptedUsage`), `NoticeSource` (`NoticeSource`, `MacNotices`, `ScriptedNotices`); later `Run` and others |
 
 Every file starts with a header comment that says what it is for and why it is
 the way it is. Read that first. The design in detail:
@@ -448,6 +448,16 @@ A phase closes only when all of these hold:
   the links of followed calendars) is a 0600 file `seal.key` in that folder;
   only the app with its usual data folder uses the login Keychain. A test
   never touches the user's Keychain or clipboard.
+- macOS ties the Keychain key to the build that made it (ad hoc signature), so
+  after every rebuild it would ask for the user's password. `seal` and `open`
+  never let it: they give nil, and `sealer.asks` says why. Only
+  `sealer.unlock()` lets macOS ask; call it in `work.run` (it waits for the
+  answer) and only after the user's click. `kSecUseAuthenticationUIFail` and
+  an `LAContext` without interaction do **not** stop that window for the login
+  Keychain (tried on macOS 26); `SecKeychainSetUserInteractionAllowed` does.
+  Tests use `ScriptedSeal` (`host.fakeSeal(locked:)`; in E2E `CONDU_SEAL=locked`
+  and the `service` command `seal`), and `SealTests.swift` runs the real one
+  on a Keychain file of its own.
 - A request is never made on the main thread: `URLNet` refuses one and gives
   nil. Take the adapters (`net`, `work`, `desktop`) on the main thread first
   and carry them into the background: the `Services` dictionary has no lock.
@@ -606,7 +616,8 @@ a real mouse and keyboard. Putting a picture on the real desktop was done by
 hand in the app and by the one live test, but what came back each time was an
 ordinary picture file: "Yours" with a dynamic or aerial system wallpaper (the
 test Mac's own is an aerial one) has not been tried. Sealing a calendar's link
-with the login Keychain has not been run by any test (they use the key file).
+with the login Keychain was seen by hand; what follows when the user answers
+macOS' window after "Unlock…" was only tried with a stand-in.
 Real Outlook and Todoist links have not been tried; a public Google calendar
 was read. The picture services belong to other people and can change.
 Memory and processor use have not been measured; one look at a normal start

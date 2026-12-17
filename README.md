@@ -64,13 +64,13 @@ Version 0.1.0, not released. Phases 0 to 4 of 7 are done; phase 5 (tools) is
 next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 4 closed on 17 December 2026, on the one Mac named below. Today there
-are 395 unit and drawing tests and 46 end-to-end tests, and all of them pass.
+are 403 unit and drawing tests and 47 end-to-end tests, and all of them pass.
 Seven run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, and one moves
 the real volume by a quarter of a key's step and puts it back. The volume one
 was run that day and passed; the other six were last run earlier the same
-day, when phase 3 closed, and were not run again. The app is 2,913 KB
-(2,992 KB on disk) of the 10,240 KB it may be.
+day, when phase 3 closed, and were not run again. The app is 2,933 KB
+(3,012 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phase 4.** In the tests, everything that talks
 to macOS is replaced by a stand-in that only does what the test tells it, so
@@ -154,8 +154,11 @@ below lists it.
   ordinary picture file. The test Mac's own wallpaper is one of macOS' aerial
   ones, and whether macOS gives that back exactly as it was through the
   public call has not been tried.
-- Sealing a calendar's link with the login Keychain has not been run by a
-  test; the tests seal with a key file in their own folder.
+- **The answer to the Keychain question.** A calendar's link was sealed with
+  the login Keychain by hand, and macOS asked for the password again after the
+  app was rebuilt. That Condu no longer makes macOS ask at the start is tested
+  with a throwaway Keychain; what happens after you press **Unlock…** and
+  answer was only tried with a stand-in.
 - A public Google calendar was read for real. Outlook and Todoist links were
   not tried with real accounts; their quirks (Outlook's own names for time
   zones, for one) are covered by made-up files.
@@ -385,6 +388,7 @@ app.
 | **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, the popup when one connects | macOS may ask the first time you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that | the list says that Bluetooth can't be asked; "More Bluetooth settings" opens macOS' own page |
+| **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
 | Screen Recording | screenshots | not used yet (phase 5) | |
 
 What Accessibility hands to Condu, since that permission is a broad one: two
@@ -403,11 +407,21 @@ else changes. The Wallpapers tab avoids the question: it draws no card for a
 wallpaper of yours that is in one of those places.
 
 One thing is stored outside Condu's folder, and only if you ask for it: a
-sealing key in your login Keychain, named "Condu clipboard key". It is made
+sealing key in your login Keychain, named "Condu key for calendar links and private copies"
+("Condu clipboard key" before it was renamed). It is made
 the first time something has to be sealed, which is when you follow a calendar
 (its link is sealed) or when **Keep copies from password managers too** is on
 (`keep_private`, off at first) and such a copy is made. Until then there is
 no Keychain item.
+
+macOS lets the copy of Condu that made the key use it, and takes an updated or
+newly built one for another app. Your calendars are then **locked**: the
+Calendar tab has a badge and a card with an **Unlock…** button, and only when
+you press that (or paste another link, or click a private copy in the
+Clipboard tab) does macOS ask whether Condu may use the key. Its window wants
+the password of your login Keychain, usually your Mac's; you give it to macOS,
+Condu does not see it. "Always Allow" lasts until the next update. "Deny"
+loses nothing: the calendars stay locked until you try again.
 
 You can take any permission back under System Settings, Privacy & Security.
 Condu never asks for an administrator password, for any feature. None of the
@@ -584,8 +598,8 @@ target = "https://example.com/"          # or the path of an app: "/Applications
 
 To remove Condu completely: switch off "Start when I log in" if you had it on,
 quit Condu, delete `Condu.app` and delete that folder. If you ever followed a
-calendar or kept private copies, also delete "Condu clipboard key" in Keychain
-Access. A wallpaper Condu put up is a file in that folder: put your own back
+calendar or kept private copies, also delete
+"Condu key for calendar links and private copies" in Keychain Access. A wallpaper Condu put up is a file in that folder: put your own back
 first (the card "Yours", or System Settings), or the desktop is left pointing
 at a file that is gone. If you gave Condu a permission, take it out of that
 list under System Settings, Privacy & Security.

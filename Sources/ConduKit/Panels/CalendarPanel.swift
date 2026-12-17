@@ -98,7 +98,8 @@ final class CalendarPanel: Panel {
         timer = t
     }
 
-    override var badge: Int { reminders.unseen }
+    /// (Locked calendars count as one: they can't say their events until the user has looked.)
+    override var badge: Int { reminders.unseen + (feeds.lock == .open ? 0 : 1) }
 
     /// (The note before events may have been switched on or off.)
     override func configChanged() {
@@ -112,6 +113,7 @@ final class CalendarPanel: Panel {
         draft = ""
         problem = ""
         if reminders.see() { save() }
+        feeds.look()
         // (The list of calendars stays up until "Done": the user goes to the
         // browser for the link in between, and the island closes meanwhile.)
         scroll.jump(to: 0)
@@ -164,6 +166,11 @@ final class CalendarPanel: Panel {
         p.field("cal.new", in: fieldArea.inset(dx: 6, dy: 3), text: draft, placeholder: tr("call mum 6pm"))
 
         var list = afterLine.cutTop(6).1
+        if feeds.lock != .open {
+            let (strip, above) = list.cutBottom(lockH(p, list.w))
+            drawLock(p, strip)
+            list = above.cutBottom(6).1
+        }
         if !problem.isEmpty {
             let (note, below) = list.cutTop(28)
             p.text(problem, in: note.inset(dx: 4, dy: 0), size: 10.5, color: Painter.orange, lines: 2)
@@ -200,6 +207,27 @@ final class CalendarPanel: Panel {
                 }
             }
         }
+    }
+
+    /// How tall the card about the locked calendars is.
+    private func lockH(_ p: Painter, _ w: Double) -> Double {
+        let words = feeds.lockWords ?? ""
+        return 6 + 16 + min(54, p.measure(words, size: 10, width: w - 16, lines: 4).h + 2) + 5 + 22 + 7
+    }
+
+    /// The followed calendars wait for their key: why, and the button that lets macOS ask.
+    private func drawLock(_ p: Painter, _ r: Rect) {
+        p.card(r)
+        let inner = Rect(x: r.x + 8, y: r.y + 6, w: r.w - 16, h: r.h - 13)
+        let (button, upper) = inner.cutBottom(22)
+        let (title, words) = upper.cutBottom(5).1.cutTop(16)
+        let (sign, titleR) = title.cutLeft(16)
+        p.symbol("lock.fill", in: sign.centred(w: 12, h: 12), size: 10, color: Painter.orange)
+        p.text(tr("Your calendars are locked"), in: titleR, size: 11.5, weight: .semibold)
+        p.text(feeds.lockWords ?? "", in: words, size: 10, color: p.subtext, lines: 4, top: true)
+        let label = tr("Unlock…")
+        let w = min(button.w, p.measure(label, size: 11.5, weight: .medium).w + 24)
+        p.button(label, in: button.cutLeft(w).0, Action("cal.unlock"), style: .accent, size: 11.5, enabled: feeds.lock != .asking)
     }
 
     private enum DayRow {
@@ -271,17 +299,23 @@ final class CalendarPanel: Panel {
         // The calendars, and what the last link came to.
         p.card(listR)
         let inner = listR.inset(dx: 8, dy: 6)
-        let (note, rowsR) = inner.cutBottom(54)
-        let (said, good) = feeds.words
+        // What the last link came to is said first; after that, that the key is wanted.
+        let locked = feeds.lock != .open && feeds.state.check == .idle
+        if locked {
+            let h = lockH(p, listR.w)
+            drawLock(p, listR.cutBottom(h).0)
+        }
+        let (note, rowsR) = inner.cutBottom(locked ? lockH(p, listR.w) : 54)
+        let (said, good) = locked ? ("", nil) : feeds.words
         p.text(said, in: note.cutTop(4).1, size: 10, weight: good == nil ? .regular : .medium,
                color: good == true ? Painter.green : (good == false ? Painter.orange : p.subtext), lines: 4, top: true)
-        let list = feeds.state.feeds
-        if list.isEmpty {
+        let list = feeds.state.feeds, waiting = feeds.unopened
+        if list.isEmpty, waiting.isEmpty {
             p.text(tr("No calendars yet"), in: rowsR.cutTop(22).0.inset(dx: 2, dy: 0), size: 11.5, color: p.subtext)
             return
         }
         let rowH = 26.0
-        p.scroll(in: rowsR, contentHeight: Double(list.count) * rowH, &scroll) { offset in
+        p.scroll(in: rowsR, contentHeight: Double(list.count + waiting.count) * rowH, &scroll) { offset in
             var y = rowsR.y - offset
             for (i, f) in list.enumerated() {
                 let row = Rect(x: rowsR.x, y: y, w: rowsR.w - 4, h: rowH)
@@ -294,6 +328,16 @@ final class CalendarPanel: Panel {
                 let (countR, nameR) = rest.cutRight(countW)
                 p.text(f.name, in: nameR.cutRight(4).1, size: 11.5, weight: .medium)
                 p.text(count, in: countR, size: 10, color: p.subtext, align: .right, digits: true)
+            }
+            // Those whose link can't be opened: only their name is known.
+            for (i, k) in waiting.enumerated() {
+                let row = Rect(x: rowsR.x, y: y, w: rowsR.w - 4, h: rowH)
+                y += rowH
+                let (sign, words) = row.cutLeft(16)
+                p.symbol("lock.fill", in: sign.centred(w: 12, h: 12).offset(dx: -2, dy: 0), size: 9, color: p.subtext)
+                let (del, rest) = words.cutRight(20)
+                p.iconButton("xmark", in: del.centred(w: 20, h: 20), Action("cal.forget", String(i)), size: 8, color: p.subtext.alpha(0.8))
+                p.text(k.name, in: rest.cutRight(4).1, size: 11.5, weight: .medium, color: p.subtext)
             }
         }
     }
@@ -396,6 +440,10 @@ final class CalendarPanel: Panel {
         case "cal.remove":
             guard let i = Int(action.arg) else { return }
             feeds.remove(i)
+        case "cal.unlock": feeds.unlock()
+        case "cal.forget":
+            guard let i = Int(action.arg) else { return }
+            feeds.forget(i)
         case "cal.next": shown = shown.next
         case "cal.prev": shown = shown.previous
         case "cal.today":
@@ -451,6 +499,7 @@ final class CalendarPanel: Panel {
                 "picked": picked.description, "month": shown.description, "problem": !problem.isEmpty,
                 "onPicked": reminders.on(picked).count, "armed": timer != nil, "calendars": feeds.state.feeds.count,
                 "events": feeds.state.events.count, "eventsOnPicked": feeds.state.on(picked).count, "managing": managing,
+                "waiting": feeds.unopened.count, "lock": "\(feeds.lock)",
                 "check": "\(feeds.state.check)".components(separatedBy: "(").first ?? ""]
     }
 }
