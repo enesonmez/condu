@@ -1346,8 +1346,9 @@ zaman gerçek macOS'e karşı çalışmadı**; yalnızca betikli ikizleri ve çi
 testleri vardır. Nedeni: ya yalnızca kullanıcının verebileceği bir izin ister
 ya da kullanıcının Mac'ini değiştirir.
 
-- `MacMusic.ask`, `send`, `cover` (AppleScript, Otomasyon); çalarların
-  bildirimlerinin bu macOS'te beklenen alanları taşıyıp taşımadığı.
+- `MacMusic.ask`, `send`, `cover` Music ile (AppleScript, Otomasyon) ve
+  Music'in bildirimlerinin bu macOS'te beklenen alanları taşıyıp taşımadığı.
+  Spotify ile elle denendi ve çalışıyor (kapak, süre, düğmeler).
 - `MacAppearance.setDark` (System Events).
 - `MacKeys.start` ve dinleyicinin kendisi (Erişilebilirlik). İzin yokken
   başlamadığı sınandı.

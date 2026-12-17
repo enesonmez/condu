@@ -644,9 +644,10 @@ test duruyor:
 - **Faz 4: izin isteyen ve Mac'i değiştiren yollar gerçeğine karşı
   denenmedi.** Aşağıdakilerin hepsi yalnızca betikli bağdaştırıcılarla ve
   çizim testleriyle sürüldü:
-  - Music ya da Spotify'a AppleScript ile sormak (Otomasyon): parçadaki yer,
-    kapak, ileri sarma, düğmeler. Çaların gönderdiği bildirimlerin bu
-    macOS'te hâlâ beklenen alanları taşıyıp taşımadığı da görülmedi.
+  - Music'e AppleScript ile sormak (Otomasyon) ve gönderdiği bildirimlerin bu
+    macOS'te hâlâ beklenen alanları taşıyıp taşımadığı. Spotify 17 Aralık
+    2026'da elle denendi: kapak, akan süre ve düğmeler çalışıyor; ileri sarma
+    denenmedi.
   - System Events üzerinden karanlık modu değiştirmek (Otomasyon).
   - Ses tuşları ve Caps Lock'un olay dinleyicisiyle alınması
     (Erişilebilirlik).
@@ -808,7 +809,9 @@ Müzik (Otomasyon: Music, Spotify):
 - [ ] "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
       önceki, sonraki, ilerleme çizgisini sürükleme ve çaların sesi çalışıyor;
       süre geri geri gitmiyor.
-- [ ] Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor.
+- [ ] Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor. (Kapak, süre
+      ve düğmeler denendi, 17 Aralık 2026; kalan: ilerleme çizgisini sürükleme
+      ve çaların sesi.)
 - [ ] İkisi birden çalarken `[music] player` ayarı hangisinin gösterildiğini
       belirliyor.
 - [ ] Çalar kapalıyken sekme onu **başlatmıyor**; çalar kapatılınca kapalı ada

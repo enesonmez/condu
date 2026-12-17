@@ -441,10 +441,10 @@ Found by the tests while Phase 2 was written:
 
 - **Phase 4 was not tried against the real thing** where that needs a
   permission only the user can give, or would change the user's Mac. Driven
-  with scripted adapters and drawing tests only: asking Music or Spotify by
-  AppleScript (the place in the song, the cover, seeking, the buttons), and
-  whether the players' notices still carry the expected fields on this
-  macOS; switching dark mode through System Events; the volume keys and Caps
+  with scripted adapters and drawing tests only: asking Apple's Music by
+  AppleScript, and whether its notices still carry the expected fields on this
+  macOS (with Spotify the cover, the running time and the buttons were tried
+  by hand and work; seeking was not tried); switching dark mode through System Events; the volume keys and Caps
   Lock through the event tap; the Bluetooth list, connecting and
   disconnecting; looking for Wi-Fi networks, their names with Location and
   the Wi-Fi switch; really ending an app.
