@@ -9,7 +9,7 @@ public enum AppServices {
     /// tests' Condu never reaches the real internet or the real desktop:
     /// its requests go to the stub the test names (or nowhere), and its
     /// desktop is only remembered.
-    static func adapters(_ options: LaunchOptions) -> Services {
+    static func adapters(_ options: LaunchOptions, gate: FileGate) -> Services {
         let services = Services()
         guard options.e2eSocket != nil else { return services }
         // ("live" is for the one check a person asks for by hand: the real services, asked by the real app.)
@@ -24,6 +24,8 @@ public enum AppServices {
         services.slots["music"] = ScriptedMusic() as MusicSource
         // No switch of this Mac is read or touched, and no key is taken.
         services.scriptControls()
+        // Nor is the user's Keychain: the key is a file, and a test may have macOS "ask" for it.
+        services.slots["seal"] = ScriptedSeal(gate: gate, locked: ProcessInfo.processInfo.environment["CONDU_SEAL"] == "locked") as Sealer
         return services
     }
 
@@ -250,6 +252,12 @@ public enum AppServices {
             if let t = took { out["took"] = t }
             if let p = app.island.popup { out["popup"] = ["title": p.title, "body": p.body] }
             return out
+        }
+        // The key to what is sealed: what the user answers macOS, and how often it asked.
+        if let told = args["seal"] as? [String: Any], let seal = app.island.services.slots["seal"] as? ScriptedSeal {
+            if let locked = told["locked"] as? Bool { seal.locked = locked }
+            if let answer = told["answer"] as? Bool { seal.answer = answer }
+            return ["ok": true, "asked": seal.asked, "locked": seal.locked]
         }
         if let told = args["music"] as? [String: Any], let source = app.island.services.music as? ScriptedMusic {
             if let names = told["running"] as? [String] { source.players = Set(names.compactMap(MusicPlayer.init(rawValue:))) }

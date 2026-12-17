@@ -15,6 +15,10 @@ macOS 26.3.1):
 | `make gates` | boyut 2913 KB dosyalarda, 2992 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 43 public kitaplık; yasaklı API taraması: bir şey bulunmadı |
 | `make pictures` | `docs/pictures/` içinde 23 dosya |
 
+Kapıdan sonra, aynı gün, Anahtar Zinciri düzeltmesiyle: `make test` 66 takımda
+403, `make shots` 28 takımda 117, `make e2e` 6 takımda 47 test geçti; boyut
+2933 KB dosyalarda, 3012 KB diskte; kapılar temiz.
+
 "İzin bekliyor" durumunda test yok. Bunun nedeni izinlerin verilmiş olması
 değil: izin isteyen her yol betikli (sahte) bağdaştırıcıyla sürülür, gerçek
 macOS'e hiç gidilmez. Dolayısıyla o yollar **gerçeğine karşı kanıtlanmış
@@ -132,7 +136,10 @@ klasörü, gösterilen pop-up'ların listesi), `Draw.click` çizilen bölgeye ba
 yerine sahtesi konur (`services.slots`): `FakeSources` (uydurma uygulamalar ve
 dosya yolları), `FakeBoard` (testin kendi panosu), `FakeVolumes` (uydurma
 sürücüler; çıkarma başarısız da olabilir). Mühürleme geçici klasördeki anahtar
-dosyasıyla çalışır; Anahtar Zinciri'ne dokunulmaz.
+dosyasıyla çalışır; kullanıcının Anahtar Zinciri'ne dokunulmaz. Kilitli
+anahtar `host.fakeSeal(locked:)` ile, uçtan uca `CONDU_SEAL=locked` ve `seal`
+servis komutuyla sınanır; gerçek `KeychainSeal` ise `SealTests.swift` içinde
+testin kendi oluşturup sildiği bir Anahtar Zinciri dosyasıyla.
 
 Faz 3'ten beri `FakeHost` her teste üç şeyi kendiliğinden verir, böylece hiçbir
 test yanlışlıkla internete ya da gerçek masaüstüne ulaşamaz:
@@ -601,10 +608,12 @@ test duruyor:
   oturumu), Finder'dan adaya dosya sürüklemek (testte `drop` komutu yolları
   doğrudan verir) ve ⌥Space'e gerçekten basmak (test kopyası kısayolu
   kaydetmez; `RegisterEventHotKey` çağrısı hiçbir testte çalışmaz).
-- **Anahtar Zinciri yolu sınanmadı.** Mühürleme testleri anahtarı dosyadan
-  okur. Olağan veri klasöründe anahtarın Anahtar Zinciri'ne yazılıp okunması
-  ve geçici imzalı uygulama yeniden derlenince bu kaydın okunup okunamadığı
-  denenmedi.
+- **Anahtar Zinciri penceresine verilen yanıt sınanmadı.** Anahtarın
+  oluşturulması, yeniden okunması, başka bir programın anahtarının sorusuz
+  geri çevrilmesi ve ad değişikliği geçici bir Anahtar Zinciri dosyasıyla
+  sınanır. Oturum Anahtar Zinciri'nde yalnızca elle görüldü: takvim bağlantısı
+  mühürlendi, yeniden derlemeden sonra macOS parola sordu. "Unlock…" sonrasında
+  macOS'in penceresine verilen yanıt yalnızca betikli anahtarla denendi.
 - **Gerçek dosya araması sınanmadı.** `NSMetadataQuery` hiçbir testte
   çalışmaz (sahte kaynak ya da kapalı ayar); bilerek, kullanıcının dosya
   adları okunmasın diye.
@@ -621,8 +630,6 @@ test duruyor:
   değiştirir ve diğer Space'lerin ne gösterdiğini uygulamaya söylemez; dinamik
   ya da havadan çekim bir sistem duvar kağıdı public API ile tam eski haline
   dönmeyebilir.
-- **Takvim bağlantısının Anahtar Zinciri'yle mühürlenmesi sınanmadı.** Testler
-  anahtar dosyasını kullanır.
 - **Gerçek Outlook ve Todoist bağlantıları denenmedi.** Herkese açık bir Google
   takvimi canlı okundu; Outlook'un saat dilimi adları ve diğer tuhaflıklar
   uydurma dosyalarla sınanır.
@@ -734,8 +741,9 @@ Faz 2 için bekleyenler (hiçbiri yapılmadı):
       `~/Library` altındakiler çıkmıyor; ⌘Return Finder'da gösteriyor.
 - [ ] Bir parola yöneticisinden kopyalama: varsayılan ayarda listeye girmiyor;
       `keep_private` açıkken noktalarla giriyor, Anahtar Zinciri'nde "Condu
-      clipboard key" oluşuyor, geri kopyalanabiliyor; uygulama yeniden
-      derlendikten sonra da okunabiliyor mu.
+      key for calendar links and private copies" oluşuyor, geri
+      kopyalanabiliyor; uygulama yeniden derlendikten sonra tıklayınca macOS
+      soruyor ve izin verilince okunuyor.
 - [ ] Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
       söylemesi.
 - [ ] Sayaç bitince "Glass" sesinin çalması.
@@ -753,9 +761,11 @@ Faz 3 için bekleyenler (hiçbiri yapılmadı):
       doğru günlerde; başka saat dilimindeki bir etkinlik doğru saatte.
 - [ ] Bir etkinlikten on dakika önce ada söylüyor; ayar kapalıyken söylemiyor.
 - [ ] Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
-      clipboard key" oluşuyor; `calendars.json` içinde bağlantı düz metin
-      değil; uygulama yeniden başlatılınca (ve yeniden derlenince) takvimler
-      geri geliyor.
+      key for calendar links and private copies" oluşuyor; `calendars.json`
+      içinde bağlantı düz metin değil; uygulama yeniden başlatılınca takvimler
+      geri geliyor. Yeniden derlenince açılışta hiçbir pencere çıkmıyor;
+      Takvim'de "Unlock…" ile macOS soruyor, "Always Allow" sonrasında
+      takvimler geliyor, "Deny" sonrasında kilitli kalıyor.
 - [ ] Hava durumu: "Town or city" alanına yazıp Return; Esc alanı bırakıyor;
       sıcaklığa tıklamak °C/°F değiştiriyor; olmayan bir yer adı ve ağ
       kapalıyken ayrı ayrı söyleniyor.

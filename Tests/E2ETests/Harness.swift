@@ -100,8 +100,10 @@ final class Condu {
         process = nil
     }
 
-    func restart() throws {
+    /// `env` is added to what the app was started with.
+    func restart(env: [String: String] = [:]) throws {
         stop()
+        extraEnv.merge(env) { $1 }
         try start()
     }
 

@@ -59,6 +59,8 @@ public enum FeedCheck: Equatable {
     case noAnswer
     case already
     case tooMany
+    /// It could be read, but not kept: the key that seals its link may not be used.
+    case noKey
 }
 
 /// The calendars followed and what was last read from them.

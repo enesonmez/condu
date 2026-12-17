@@ -125,6 +125,40 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         #expect(try String(contentsOf: app.data.appendingPathComponent("calendars.json"), encoding: .utf8).contains("link") == false)
     }
 
+    /// What a newly built Condu finds: macOS would ask before it may use the key.
+    @Test func aLockedCalendarWaitsForTheButtonAndAsksNothingAtTheStart() throws {
+        let stub = try StubServer()
+        defer { stub.stop() }
+        stub.answer { _ in .text(calendarFile("Team", [("Stand-up", inMinutes(14))]), type: "text/calendar") }
+        let app = try Condu(env: ["CONDU_NET": stub.address])
+        defer { app.board.releaseGlobally() }
+        try app.open("calendar")
+        try app.click("cal.manage")
+        app.copy(NetE2E.link)
+        try app.click("cal.paste")
+        #expect(try app.waitPanel("calendar") { $0.string("check") == "found" })
+        stub.forget()
+
+        try app.restart(env: ["CONDU_SEAL": "locked"])
+        try app.open("calendar")
+        var c = try app.panel("calendar")
+        #expect(c["waiting"] as? Int == 1 && c["calendars"] as? Int == 0 && c.string("lock") == "asks")
+        #expect(pictureHasContent(try app.shot()))
+        #expect(try app.send("service", ["seal": ["answer": false]])["asked"] as? Int == 0)
+        #expect(stub.requests.isEmpty)
+        // No, then yes.
+        try app.click("cal.unlock")
+        #expect(try app.waitPanel("calendar") { $0.string("lock") == "refused" })
+        #expect(try String(contentsOf: app.data.appendingPathComponent("calendars.json"), encoding: .utf8).contains("Team"))
+        try app.send("service", ["seal": ["answer": true]])
+        try app.click("cal.unlock")
+        #expect(try app.waitPanel("calendar") { $0["events"] as? Int == 1 })
+        c = try app.panel("calendar")
+        #expect(c["waiting"] as? Int == 0 && c["calendars"] as? Int == 1 && c.string("lock") == "open")
+        #expect(try app.send("service", ["seal": [String: Any]()])["asked"] as? Int == 2)
+        #expect(stub.requests.count == 1)
+    }
+
     @Test func settingsLeadsToTheListOfCalendars() throws {
         let app = try Condu()
         #expect(try app.send("config").dict("values")["calendar.event_reminders"] as? Bool == true)

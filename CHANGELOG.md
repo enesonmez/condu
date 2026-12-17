@@ -143,6 +143,23 @@ initiative, and no process is started: AppleScript runs inside the app.
 
 ### Fixed
 
+- After a rebuild macOS asked for the Keychain password as soon as Condu
+  started, without a word about why, and called the key "Condu clipboard key"
+  although a calendar wanted it (found by hand on the test Mac after Phase 4
+  closed). macOS ties the key to the build that made it. Condu now reads the
+  key without letting macOS ask; when it would have to, the Calendar tab has a
+  badge and a card with an "Unlock…" button, and macOS asks only after that is
+  pressed, after a calendar's link is pasted, or after a private copy is
+  clicked. With private copies switched on the Clipboard tab says when they
+  can't be kept. The key is called "Condu key for calendar links and private
+  copies"; an older one is renamed. Calendars that wait show in the list with
+  a lock and can be removed there.
+- Along with that: a pasted calendar whose link could not be sealed was
+  followed until the next start and then gone. It is now refused, and the tab
+  says why.
+- After these two: `make test` 403 tests in 66 suites, `make shots` 117 in 28,
+  `make e2e` 47 in 6, all passed; 2,933 KB in files. The nine new texts are in
+  Turkish; the other ten languages follow in Phase 6.
 - The Wallpapers tab said "macOS didn't take the picture" although the
   desktop had changed (found by hand on the test Mac, the day Phase 3 closed).
   macOS answers "done" at once when a picture is put up and goes on reporting
@@ -428,8 +445,8 @@ Found by the tests while Phase 2 was written:
 - macOS changes only the Space in front and does not tell an app what other
   Spaces show; a dynamic or animated system wallpaper may not come back
   exactly as it was.
-- Sealing a calendar's link with the login Keychain was not run by any test
-  (they use the key file). Real Outlook and Todoist links were not tried.
+- What follows when the user answers macOS' Keychain window after "Unlock…"
+  was only tried with a stand-in. Real Outlook and Todoist links were not tried.
 - The picture services are other people's; their addresses, limits and
   answers can change.
 - The new tabs of Phase 3 and Phase 4, like the earlier ones, were driven

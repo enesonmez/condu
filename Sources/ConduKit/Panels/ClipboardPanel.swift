@@ -52,6 +52,7 @@ final class ClipboardPanel: Panel {
 
     override func configChanged() {
         watch()
+        if host.isOpen { lookAtKey() }
     }
 
     /// macOS doesn't say when something is copied; its counter is looked at
@@ -116,8 +117,36 @@ final class ClipboardPanel: Panel {
         }
     }
 
+    /// Private copies are asked for, and macOS wants to ask before Condu may use the key that seals them.
+    private var locked = false
+    private var unlocking = false
+
+    private func lookAtKey() {
+        let cfg = host.config.clipboard
+        locked = cfg.enabled && cfg.keepPrivate && sealer.asks
+    }
+
+    /// The user pressed the button, or a private copy: macOS may ask now. Its window waits, so in the background.
+    private func unlock(_ then: @escaping (Bool) -> Void) {
+        guard !unlocking else { return }
+        unlocking = true
+        let sealer = self.sealer
+        let work = host.services.work
+        work.run { [weak self] in
+            let got = sealer.unlock()
+            work.main {
+                guard let self = self else { return }
+                self.unlocking = false
+                self.lookAtKey()
+                then(got)
+                self.host.redraw()
+            }
+        }
+    }
+
     override func opened() {
         load()
+        lookAtKey()
         look()
         query = ""
         scroll.jump(to: 0)
@@ -182,7 +211,19 @@ final class ClipboardPanel: Panel {
         p.iconButton("trash", in: clearArea.centred(w: 22, h: 22), Action("clip.clear"), size: 10.5, color: p.subtext,
                      enabled: store.items.contains { !$0.pinned })
 
-        let list = body.cutTop(6).1
+        var list = body.cutTop(6).1
+        if locked {
+            let (strip, below) = list.cutTop(34)
+            list = below.cutTop(6).1
+            p.card(strip, radius: 10)
+            let label = tr("Unlock…")
+            let w = p.measure(label, size: 11, weight: .medium).w + 20
+            let (right, left) = strip.inset(dx: 8, dy: 0).cutRight(w)
+            p.button(label, in: right.centred(w: w, h: 22), Action("clip.unlock"), style: .accent, size: 11, enabled: !unlocking)
+            let (sign, words) = left.cutRight(8).1.cutLeft(18)
+            p.symbol("lock.fill", in: sign.centred(w: 12, h: 12), size: 10, color: Painter.orange)
+            p.text(tr("Private copies aren't kept until macOS lets Condu use its key."), in: words, size: 10.5, color: p.subtext, lines: 2)
+        }
         let shown = store.shown(tab, query: query)
         guard !shown.isEmpty else {
             if store.items.isEmpty {
@@ -289,8 +330,23 @@ final class ClipboardPanel: Panel {
         case "clip.clear":
             remove(files: store.clear())
             save()
+        case "clip.unlock":
+            unlock { _ in }
         case "clip.copy":
-            guard let id = Int(action.arg), let item = store.item(id), let c = content(item) else { return }
+            guard let id = Int(action.arg), let item = store.item(id) else { return }
+            if item.secret, sealer.asks {
+                unlock { [weak self] got in
+                    guard let self = self else { return }
+                    if got {
+                        self.act(action)
+                    } else {
+                        self.host.show(Popup(kind: .message, symbols: ["lock.fill"], title: tr("The private copy stays sealed"),
+                                             body: tr("macOS didn't let Condu use its key."), canWait: true, key: "clip.locked"))
+                    }
+                }
+                return
+            }
+            guard let c = content(item) else { return }
             board.write(c)
             // A private one is not taken a second time; the others move to the top by being seen again.
             if item.secret { lastCount = board.changeCount } else { look() }
@@ -323,7 +379,7 @@ final class ClipboardPanel: Panel {
         var kinds: [String: Int] = [:]
         for i in store.items { kinds[i.kind.rawValue, default: 0] += 1 }
         return ["count": store.items.count, "kinds": kinds, "pinned": store.items.filter(\.pinned).count,
-                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "shown": store.shown(tab, query: query).count]
+                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "locked": locked, "shown": store.shown(tab, query: query).count]
     }
 }
 

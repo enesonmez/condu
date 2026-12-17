@@ -1,8 +1,15 @@
-// Seals private clipboard text before it touches the disk (AES-GCM). The
-// key is kept in the user's login Keychain, where only this user's session
-// gets at it; another account or another Mac can't read what was sealed.
-// With a data folder of its own (`--data-dir`, tests) the key is a file in
-// that folder instead, so the user's Keychain is never touched by a test.
+// Seals what must not be readable on the disk (AES-GCM): the links of followed
+// calendars and private clipboard text. The key is kept in the user's login
+// Keychain, where only this user's session gets at it; another account or
+// another Mac can't read what was sealed. With a data folder of its own
+// (`--data-dir`, tests) the key is a file in that folder instead, so the
+// user's Keychain is never touched by a test.
+//
+// macOS lets the copy of Condu that made the key read it without a word, but
+// takes a newly built or updated one (ad hoc signed) for another app and asks
+// for the user's password. So the key is only ever read quietly, which fails
+// when macOS would have to ask, and `unlock` alone lets it ask: after the user
+// has pressed the button that says so.
 
 import CryptoKit
 import ConduCore
@@ -10,68 +17,153 @@ import AppKit
 import Security
 
 public protocol Sealer: AnyObject {
+    /// Neither of these two ever makes macOS ask: without the key they give nil.
     func seal(_ text: String) -> String?
     func open(_ sealed: String) -> String?
+    /// There is a key, and macOS would ask the user before Condu may use it.
+    var asks: Bool { get }
+    /// Gets the key, letting macOS ask, and says whether it is there now.
+    /// Waits for the user's answer: never on the main thread.
+    func unlock() -> Bool
 }
 
 public final class KeychainSeal: Sealer {
+    /// What macOS calls the key when it asks.
+    static let label = "Condu key for calendar links and private copies"
+    /// What it was called at first, when only the clipboard used it.
+    static let oldLabel = "Condu clipboard key"
+    static let service = FileGate.bundleID
+    static let account = "clipboard-key"
+
     private let gate: FileGate
-    private var key: SymmetricKey?
-    private static let service = FileGate.bundleID
-    private static let account = "clipboard-key"
+    /// Another Keychain than the user's, for tests.
+    private let keychain: SecKeychain?
+    private var held: SymmetricKey?
+    private let heldLock = NSLock()
+    /// One at a time at the Keychain: whether macOS may ask holds for the whole app.
+    private let door = NSLock()
 
     public init(gate: FileGate) {
         self.gate = gate
+        keychain = nil
+    }
+
+    init(gate: FileGate, keychain: SecKeychain) {
+        self.gate = gate
+        self.keychain = keychain
+    }
+
+    private var key: SymmetricKey? {
+        get { heldLock.lock(); defer { heldLock.unlock() }; return held }
+        set { heldLock.lock(); held = newValue; heldLock.unlock() }
     }
 
     private var usesKeychain: Bool {
-        gate.dataDir.path == FileGate.resolved(FileGate.defaultDataDir()).path
+        keychain != nil || gate.dataDir.path == FileGate.resolved(FileGate.defaultDataDir()).path
     }
 
-    private func loadKey() -> SymmetricKey? {
-        if let k = key { return k }
-        let bytes = usesKeychain ? keychainKey() : fileKey()
-        key = bytes.map { SymmetricKey(data: $0) }
-        return key
+    private enum Found {
+        case key(SymmetricKey), none, refused
     }
 
-    private func fileKey() -> Data? {
+    /// The key as it is now; none is made.
+    private func find(asking: Bool) -> Found {
+        if let k = key { return .key(k) }
+        guard usesKeychain else { return fileKey().map { .key($0) } ?? .refused }
+        // While macOS waits for the user's answer nobody else waits with it.
+        if asking { door.lock() } else if !door.try() { return .refused }
+        defer { door.unlock() }
+        // (The one before may have got it.)
+        if let k = key { return .key(k) }
+        Quiet.allowed(false)
+        defer { Quiet.allowed(true) }
+        rename()
+        var found = read()
+        if asking, case .refused = found {
+            Quiet.allowed(true)
+            found = read()
+        }
+        if case .key(let k) = found { key = k }
+        return found
+    }
+
+    private func fileKey() -> SymmetricKey? {
         let url = gate.dataDir.appendingPathComponent("seal.key")
-        if let have = try? Data(contentsOf: url), have.count == 32 { return have }
-        let fresh = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+        if let have = try? Data(contentsOf: url), have.count == 32 {
+            key = SymmetricKey(data: have)
+            return key
+        }
+        let fresh = SymmetricKey(size: .bits256)
         do {
-            try gate.writePrivate(fresh, to: url)
+            try gate.writePrivate(fresh.withUnsafeBytes { Data($0) }, to: url)
+            key = fresh
             return fresh
         } catch {
             return nil
         }
     }
 
-    private func keychainKey() -> Data? {
-        let find: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: KeychainSeal.service,
-            kSecAttrAccount as String: KeychainSeal.account, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var found: CFTypeRef?
-        if SecItemCopyMatching(find as CFDictionary, &found) == errSecSuccess, let data = found as? Data, data.count == 32 { return data }
-        let fresh = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
-        let add: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: KeychainSeal.service,
-            kSecAttrAccount as String: KeychainSeal.account, kSecValueData as String: fresh,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-            kSecAttrLabel as String: "Condu clipboard key",
-        ]
-        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess ? fresh : nil
+    private var item: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: KeychainSeal.service,
+         kSecAttrAccount as String: KeychainSeal.account]
     }
 
+    private func query(_ more: [String: Any]) -> CFDictionary {
+        var q = item.merging(more) { $1 }
+        if let k = keychain { q[kSecMatchSearchList as String] = [k] }
+        return q as CFDictionary
+    }
+
+    private func read() -> Found {
+        var out: CFTypeRef?
+        let status = SecItemCopyMatching(query([kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]), &out)
+        if status == errSecItemNotFound { return .none }
+        guard status == errSecSuccess, let data = out as? Data, data.count == 32 else { return .refused }
+        return .key(SymmetricKey(data: data))
+    }
+
+    /// Gives a key made by an earlier Condu the name that says what it is for.
+    /// The name may be changed without the key being read.
+    private func rename() {
+        SecItemUpdate(query([kSecAttrLabel as String: KeychainSeal.oldLabel]), [kSecAttrLabel as String: KeychainSeal.label] as CFDictionary)
+    }
+
+    /// The key, made if there is none yet. (macOS doesn't ask about a new one.)
+    private func findOrMake(asking: Bool) -> SymmetricKey? {
+        switch find(asking: asking) {
+        case .key(let k): return k
+        case .refused: return nil
+        case .none: break
+        }
+        door.lock()
+        defer { door.unlock() }
+        if let k = key { return k }
+        let fresh = SymmetricKey(size: .bits256)
+        var add = item
+        add[kSecValueData as String] = fresh.withUnsafeBytes { Data($0) }
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        add[kSecAttrLabel as String] = KeychainSeal.label
+        if let k = keychain { add[kSecUseKeychain as String] = k }
+        guard SecItemAdd(add as CFDictionary, nil) == errSecSuccess else { return nil }
+        key = fresh
+        return fresh
+    }
+
+    public var asks: Bool {
+        if case .refused = find(asking: false) { return true }
+        return false
+    }
+
+    public func unlock() -> Bool { findOrMake(asking: true) != nil }
+
     public func seal(_ text: String) -> String? {
-        guard let key = loadKey(), let box = try? AES.GCM.seal(Data(text.utf8), using: key), let all = box.combined else { return nil }
+        guard let key = findOrMake(asking: false), let box = try? AES.GCM.seal(Data(text.utf8), using: key), let all = box.combined else { return nil }
         return all.base64EncodedString()
     }
 
     public func open(_ sealed: String) -> String? {
-        guard let key = loadKey(), let data = Data(base64Encoded: sealed), let box = try? AES.GCM.SealedBox(combined: data),
-              let plain = try? AES.GCM.open(box, using: key) else { return nil }
+        guard case .key(let key) = find(asking: false), let data = Data(base64Encoded: sealed),
+              let box = try? AES.GCM.SealedBox(combined: data), let plain = try? AES.GCM.open(box, using: key) else { return nil }
         return String(data: plain, encoding: .utf8)
     }
 
@@ -79,6 +171,48 @@ public final class KeychainSeal: Sealer {
     public static func fingerprint(_ data: Data) -> String {
         SHA256.hash(data: data).prefix(10).map { String(format: "%02x", $0) }.joined()
     }
+}
+
+/// Whether macOS may ask the user when this app reads the Keychain. The two
+/// newer ways to say no in the query itself (`kSecUseAuthenticationUI` and an
+/// `LAContext` without interaction) don't hold for the login Keychain: macOS
+/// asked all the same when it was tried (macOS 26). The call is public, but
+/// marked as old; it is reached through a protocol so the build stays without warnings.
+private protocol QuietCall { static func allowed(_ yes: Bool) }
+private enum Quiet {
+    static func allowed(_ yes: Bool) { (Call.self as QuietCall.Type).allowed(yes) }
+
+    private enum Call: QuietCall {
+        @available(macOS, deprecated: 10.10)
+        static func allowed(_ yes: Bool) { SecKeychainSetUserInteractionAllowed(yes) }
+    }
+}
+
+/// Stands in for the key in tests: `locked` is a Mac that would ask, `answer`
+/// what the user then says. Seals with a key file in the test's data folder.
+public final class ScriptedSeal: Sealer {
+    private let real: KeychainSeal
+    public var locked: Bool
+    public var answer = true
+    /// How often macOS would have asked.
+    public private(set) var asked = 0
+
+    public init(gate: FileGate, locked: Bool = false) {
+        real = KeychainSeal(gate: gate)
+        self.locked = locked
+    }
+
+    public var asks: Bool { locked }
+
+    public func unlock() -> Bool {
+        guard locked else { return true }
+        asked += 1
+        if answer { locked = false }
+        return answer
+    }
+
+    public func seal(_ text: String) -> String? { locked ? nil : real.seal(text) }
+    public func open(_ sealed: String) -> String? { locked ? nil : real.open(sealed) }
 }
 
 /// The drives the Mac has mounted.

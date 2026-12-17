@@ -82,8 +82,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - **The link is a secret.** Whoever has it can read that calendar. Condu takes
   it from the clipboard when you press **Paste link**, seals it with AES-GCM
   before it is written, and keeps it in `calendars.json`. The key is in your
-  login Keychain, under the name "Condu clipboard key" (the same key seals
-  private clipboard copies); it is made the first time something is sealed.
+  login Keychain, under the name "Condu key for calendar links and private copies"; it is made the first time something is sealed. After an update
+  macOS asks you before Condu may use it again, and only once you press
+  **Unlock…** in the Calendar tab.
   The link is not shown on screen after it was pasted and is never written to
   the debug output.
 - **Read only.** Condu asks for the calendar file and reads it. It never
@@ -112,7 +113,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - **Keeping private copies is your choice.** With **Keep copies from password
   managers too** on (`keep_private`, off at first) such text is sealed with
   AES-GCM before it is written, shown as dots in the list and never searched.
-  The key is kept in your login Keychain as "Condu clipboard key", so another
+  The key is kept in your login Keychain as "Condu key for calendar links and private copies", so another
   account or another Mac cannot read what was sealed. Until something has to
   be sealed (such a copy, or the link of a calendar you follow), Condu puts
   nothing into your Keychain.
@@ -397,8 +398,7 @@ https only.
   starts with empty settings the next time it opens.
 - To remove the app completely, switch off "Start when I log in" if it is on,
   quit Condu, and delete `Condu.app` and the data folder. If you ever followed
-  a calendar or kept private copies, also delete "Condu clipboard key" in
-  Keychain Access. If a wallpaper from Condu is on your desktop, put your own
+  a calendar or kept private copies, also delete "Condu key for calendar links and private copies" in Keychain Access. If a wallpaper from Condu is on your desktop, put your own
   back first: the picture is a file in the data folder.
 
 ## Questions

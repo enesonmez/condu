@@ -332,7 +332,7 @@ to allow the rest.
 | Screen Recording | screenshots | not used yet (Phase 5) | |
 
 Nothing else the tabs do (reading the clipboard, asking the Mac's index for
-file names, the hot key, drag and drop, the Keychain item, requests to the
+file names, the hot key, drag and drop, making the Keychain item, requests to the
 internet, changing the desktop picture, measuring the Mac, being told which
 app is in front, reading and setting the volume, reading the battery and
 whether Wi-Fi is on) brings up a prompt from macOS. One more prompt can come
@@ -341,7 +341,9 @@ picture, and if that file is in the Desktop, Documents or Downloads folder,
 in iCloud Drive or on another drive, macOS asks the user whether Condu may
 read that folder. If the answer is no, the theme has no colours to take and
 nothing else is affected. The Wallpapers tab does not read a picture of the
-user's that is in one of those places (`WallDesk.readsWithoutAsking`).
+user's that is in one of those places (`WallDesk.readsWithoutAsking`). The
+question about Condu's own Keychain item comes only after a click (see "Secret
+data").
 
 That the user has done the thing a question belongs to is remembered as a
 flag and nothing else: `{"asked": true, "allowed": ["music"]}` (that the tab was used, and which players answered) in `music.json`, `{"bluetooth":
@@ -603,7 +605,7 @@ reaches the disk (`Sources/ConduKit/System/Seal.swift`):
 
 - CryptoKit AES-GCM with a 256-bit key made on this Mac.
 - The key is a generic password in the login Keychain (service `dev.condu.mac`,
-  account `clipboard-key`, label "Condu clipboard key"), readable after the
+  account `clipboard-key`, label "Condu key for calendar links and private copies"), readable after the
   first unlock and bound to this device. It is made the first time something
   is sealed; before that there is no Keychain item.
 - A sealed entry is shown as dots, is never searched and cannot be dragged
@@ -611,15 +613,25 @@ reaches the disk (`Sources/ConduKit/System/Seal.swift`):
   again, and Condu does not take it a second time.
 - If the key cannot be read, the entry cannot be opened; it is not shown in
   the clear and nothing else is affected.
+- macOS ties the key to the very build that made it, because the app is signed
+  ad hoc. An updated or rebuilt Condu is asked about like any other app. Condu
+  reads the key quietly: while it does, macOS' questions are switched off for
+  the app (`SecKeychainSetUserInteractionAllowed`), and where macOS would have
+  to ask, the answer is simply no. Only `Sealer.unlock` lets it ask, and that
+  runs only after the user pressed **Unlock…**, pasted a calendar's link or
+  clicked a private copy. The password goes to macOS' own window; Condu never
+  sees it. If the user says no, what was sealed stays as it is.
 - With a data folder of its own (`--data-dir`, which the tests use) the key is
   a `0600` file `seal.key` in that folder instead, so a test never touches the
   user's Keychain. The sealing in such a folder protects nothing against
   someone who can read the folder; it exists so the same code can be tested.
 
-Not proven: the Keychain path itself has not been run by any test (they all
-use `--data-dir` or a temporary folder), for private copies or for calendar
-links, and what macOS does with that item when an ad hoc signed app is rebuilt
-has not been tried.
+The quiet reading, the making of the key and its renaming are tested against a
+Keychain file made for the test (`SealTests.swift`), including a key that
+belongs to another program. Seen by hand in the login Keychain: a calendar's
+link was sealed, and macOS asked again after a rebuild. Not proven: what
+follows when the user answers macOS' window after **Unlock…**; tests do that
+with a stand-in (`ScriptedSeal`).
 
 **The links of followed calendars, always.** A calendar's secret link lets
 anyone who has it read that calendar. It is sealed with the same key and in
@@ -627,10 +639,11 @@ the same way before `calendars.json` is written; the calendar's name and
 colour beside it are not sealed. The link is not drawn after it was pasted,
 is not in the summary the tests read, and is never logged (a calendar is
 named by a number made for that run). If a link cannot be sealed, that
-calendar is not kept. A calendar whose link cannot be opened (no key just
-now, or a file from another Mac) is not followed. Following a
+calendar is not kept, and the tab says so. A calendar whose link cannot be
+opened (no key just now, or a file from another Mac) is not followed, but
+stays in the file and in the list, with a lock. Following a
 calendar is therefore the other thing that makes the Keychain item, under the
-same label "Condu clipboard key".
+same label.
 
 ## Updates (planned, Phase 6)
 
