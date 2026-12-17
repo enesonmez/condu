@@ -365,9 +365,8 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
   dosyalar: `state.json` (son açık sekme), `notes.json`, `todos.json`,
   `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`,
   `calendars.json` (takip edilen takvimler; bağlantı mühürlü); Faz 4 ile
-  `screentime.json` (uygulama adları, yolları ve milisaniyeler), `music.json`
-  (yalnızca `{"asked": true, "allowed": ["music"]}` (sekmenin kullanıldığı ve hangi çaların yanıt verdiği)) ve `controls.json` (yalnızca
-  `{"bluetooth": true}`).
+  `screentime.json` (uygulama adları, yolları ve milisaniyeler) ve `controls.json`
+  (yalnızca `{"bluetooth": true}`).
   `Kept` dışında yazılanlar da `FileGate`'ten geçer: panodaki resimler
   (`clipboard/<parmak izi>.png`), `wallpapers/` klasöründekiler
   (`list-<bölüm>.json`, `kept.json`, `small/<resim>.jpg`,
@@ -457,7 +456,7 @@ söyler ve onlardan ne istendiğini geri verir (`AppServices.e2e`):
 | `usage` | önde hangi uygulama (`front`), neler çalışıyor (`running`), `idleMs`; `say`: `front`, `away`, `back` | `watched` |
 | `processes` | uygulamalar (yol, işlemci ms'si, bellek MB'ı; 600 ölçüm üretilir), `endable`, `stubborn` | `quits`, `forced` |
 | `notices` | `list` (uygulama, başlık, metin) ya da `problem` (`needsAccess`, `unreadable`); `say` | `reads`, `watched` |
-| `music` | çalışan çalarlar (`running`), çaların yanıtı, `notAllowed`; `say` ile çaların bildirimi | `sent`, `asked`, `watched` |
+| `music` | çalışan çalarlar (`running`), çaların yanıtı, `notAllowed`, `unasked`, kullanıcının yanıtı (`reply`); `say` ile çaların bildirimi | `sent`, `asked`, `requested`, `surprises`, `watched` |
 | `controls` | ses, sessiz, mikrofon, Wi-Fi, ağlar, aygıtlar, çıkışlar, pil, `trusted`, `refusesDark`; `say`: `volume`, `mic`, `wifi`, `bluetooth`, `power`, `key up`, `key down`, `key mute`, `caps on` | `did`, `listening`, `keys`, `took`, gösterilen pop-up |
 
 Saat ileri sarılınca `ControlServer.clockMoved` yayımlanır; Ekran süresi
@@ -1017,18 +1016,22 @@ seçenekler: [ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md).
 
 | İzin | Ne için | Soruyu doğuran çağrı ne zaman yapılır |
 |---|---|---|
-| Otomasyon (Music, Spotify) | parçadaki yer, kapak, çaların sesi, düğmeler | Müzik sekmesi ilk kez açılınca ya da bir düğmesine basılınca; yalnızca o çalar çalışıyorsa |
+| Otomasyon (Music, Spotify) | parçadaki yer, kapak, çaların sesi, düğmeler | Müzik sekmesinde "Allow…" ya da çaların bir düğmesine basılınca; yalnızca o çalar çalışıyorsa. Sekmeyi açmak yetmez: ada son kullanılan sekmede açılır |
 | Otomasyon (System Events) | karanlık mod | Dark mode kutucuğuna basılınca |
 | Erişilebilirlik | ses ve sessiz tuşlarını almak, Caps Lock pop-up'ı | hiç: yalnızca `AXIsProcessTrusted()` ile bakılır, istenmez. Kullanıcı Condu'yu Sistem Ayarları'nda kendisi ekler (Ayarlar → Data & about'ta sayfayı açan düğme) |
 | Tam Disk Erişimi | Bildirim Merkezi'ni okumak | hiç: macOS bunun için soru sormaz. Kullanıcı sekmede "Switch on" der ve Condu'yu kendisi ekler |
 | Konum | Wi-Fi ağ adları | Wi-Fi listesinde "Allow…" düğmesine basılınca (`requestWhenInUseAuthorization`). Konumun kendisi hiç istenmez |
-| Bluetooth | eşleşmiş aygıtlar, bağlama, ayırma | Bluetooth listesi ilk kez açılınca; o ana kadar IOBluetooth'a dokunulmaz |
+| Bluetooth | eşleşmiş aygıtlar, bağlama, ayırma | Bluetooth listesi açılınca; o ana kadar ve macOS'in sorması gerektiği sürece IOBluetooth'a dokunulmaz |
 
-- Kullanıcının "o şeyi yaptığı" tek bir işaret olarak hatırlanır, başka bir
-  şey değil: `music.json` içinde `{"asked": true, "allowed": ["music"]}` (sekmenin kullanıldığı ve hangi çaların yanıt verdiği), `controls.json` içinde
-  `{"bluetooth": true}`.
-- "İzin yok" yanıtı tahmin edilmez, okunur: AppleScript'te macOS'in -1743
-  hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
+- **İznin verildiği hatırlanmaz, her seferinde sorusuz bakılır** (`Permission`:
+  `allowed`, `unasked`, `refused`, `unknown`). macOS izni uygulamanın o
+  derlemesine bağlar; yeniden derleme ya da güncellemeden sonra hatırlanan bir
+  "evet" soruyu ortada neden yokken çıkarırdı. Çalarlar için
+  `AEDeterminePermissionToAutomateTarget` (sormadan), Bluetooth için
+  `CBManager.authorization`. Saklanan tek işaret Bluetooth listesinin
+  kullanıldığıdır (`controls.json` içinde `{"bluetooth": true}`).
+- "İzin yok" yanıtı tahmin edilmez, okunur: çalarlarda `permission` ve
+  AppleScript'te macOS'in -1743 hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
   `trusted`, bildirimlerde `NoticeProblem.needsAccess`.
 - Ekran Kaydı izni hâlâ gerekmez (Faz 5).
 
@@ -1064,10 +1067,13 @@ jetonsuz, düz `watch`/`unwatch` kullanır.
 
 Kurallar:
 
-- **Çalara ancak kullanıcı sekmeyi kullandıktan sonra sorulur.** Sekme ilk
-  açıldığında ya da bir düğmesine basıldığında `asked` işareti yazılır; ondan
-  önce yalnızca bildirimler kullanılır. İşaret yazıldıktan sonra parça
-  değişince çalara yeniden sorulur (`refresh`).
+- **Çalara ancak izin varken sorulur.** `refresh` her seferinde önce
+  `permission(player)` ile bakar. Kimse yanıtlamamışsa (`unasked`) çalar
+  `waiting` kümesine girer: sekme bildirimlerin söylediğini ve bir "Allow…"
+  düğmesini gösterir. macOS'in sorusu yalnızca bu düğmeden ya da çaların bir
+  düğmesinden doğar (`request`, arka planda, çünkü yanıtı bekler); "evet"ten
+  sonra basılan düğme yerine getirilir. İzin varken parça değişince çalara
+  kendiliğinden sorulur.
 - **Çalışmayan çalara hiçbir şey söylenmez.** `tell application` çalışmayan
   uygulamayı başlatırdı; her betikten önce `running(player)` bakılır.
 - Betik metinleri `MusicLogic` içindedir (`askScript`, `script`, `artScript`)
@@ -1102,8 +1108,7 @@ Kurallar:
   hapın içinde kapak, başlık ve çubuklar. Kapalı adanın boyutu `restSize`
   kuralıdır (bölüm 6): varsayılanda `collapsed`, `[island] music_title` ile
   geniş `music`, `music_line` ile ince çizgi.
-- Saklanan: `music.json` içinde yalnızca `{"asked": true, "allowed": ["music"]}` (sekmenin kullanıldığı ve hangi çaların yanıt verdiği). Parçaya dair
-  hiçbir şey diske yazılmaz.
+- Diske hiçbir şey yazılmaz (eski sürümün `music.json` dosyası silinir).
 - Tarayıcıda çalan şey görülmez: macOS'te "şu an çalan" için public bir yol
   yoktur.
 
@@ -1159,8 +1164,8 @@ kapalı olsa da çalışır.
 - **Her kaynak yalnızca pop-up'ı açıkken dinlenir** (`want`): ses ve mikrofon
   (`volume` ya da `mic`), pil (`power`), Wi-Fi (`wifi`, varsayılan kapalı),
   Bluetooth (`bluetooth` ya da `bluetooth_gone`; **ve** kullanıcı Bluetooth
-  listesini bir kez kullanmışsa; `ControlsPanel.usedBluetooth` bildirimi
-  gelince yeniden bakılır).
+  listesini bir kez kullanmışsa ve macOS'in izni varsa;
+  `ControlsPanel.usedBluetooth` bildirimi gelince yeniden bakılır).
 - **Ne haberdir.** Ses: düzey ya da sessiz durumu gerçekten değiştiyse (başka
   bir çıkışa geçmek haber değildir). Mikrofon: sessiz durumu değiştiyse. Pil:
   yalnızca şarj aleti takılıp çıkınca (`ControlsLogic.powerChanged`). Wi-Fi:

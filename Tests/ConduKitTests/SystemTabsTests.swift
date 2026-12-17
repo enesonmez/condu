@@ -640,36 +640,59 @@ extension FakeHost {
         return (panel, source)
     }
 
-    @Test func aPlayerIsNotAskedBeforeTheTabWasEverOpened() {
+    @Test func macOSAsksOnlyAfterTheButtonAndNeverBecauseTheIslandOpened() {
         TestClock.set()
         defer { TestClock.reset() }
         let host = FakeHost()
         host.isOpen = false
         let (panel, source) = made(host)
         source.players = [.music]
+        source.permissions[.music] = .unasked
         source.answers[.music] = .track(MusicTab.playing())
+        // What an earlier Condu kept about the players is cleared away.
+        #expect(!FileManager.default.fileExists(atPath: host.gate.dataDir.appendingPathComponent("music.json").path))
         #expect(source.watched)
         // The player's own notice says what plays: that needs no question and no permission.
         source.say(.music, MusicTab.notice)
         var state = panel.debugState()
         #expect(state["title"] as? String == "Paper Boats" && state["playing"] as? Bool == true)
         #expect(source.asked.isEmpty, "nothing was asked of the player")
-        #expect(state["asked"] as? Bool == false && state["cover"] as? Bool == false)
+        #expect(state["waiting"] as? Int == 1 && state["cover"] as? Bool == false)
         #expect(host.liveChanges == 1, "the closed island shows that something plays")
-        // Opening the tab is the user's go-ahead: now the player is asked for the rest.
+        // Nor does opening the tab: the island opens on the tab used last, whatever the user came for.
         panel.opened()
+        #expect(source.asked.isEmpty && source.requested.isEmpty)
+        var p = Draw.panel(panel, "music/may-i")
+        Draw.panel(panel, "music/may-i-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "music/may-i-light", theme: light)
+        inTurkish {
+            Draw.panel(panel, "tr/music-may-i")
+            Draw.panel(panel, "tr/music-may-i-narrow", w: Draw.narrow.w)
+        }
+        // The button does, and once it is allowed the player is asked for the rest.
+        #expect(Draw.click(panel, p, "music.ask:music"))
         state = panel.debugState()
+        #expect(source.requested == [.music])
         #expect(source.asked == [.music], "and only the one that runs: nothing is said to a player that isn't open")
-        #expect(state["asked"] as? Bool == true && state["cover"] as? Bool == true && state["volume"] as? Int == 70)
+        #expect(state["waiting"] as? Int == 0 && state["cover"] as? Bool == true && state["volume"] as? Int == 70)
         #expect(state["ticking"] as? Bool == true)
-        let kept = (try? String(contentsOf: host.gate.dataDir.appendingPathComponent("music.json"), encoding: .utf8)) ?? ""
-        #expect(kept.contains("asked") && kept.contains("\"music\"") && !kept.contains("Paper"), "that the tab was used and which player answered; nothing of the song")
+        #expect(!FileManager.default.fileExists(atPath: host.gate.dataDir.appendingPathComponent("music.json").path), "nothing is remembered: macOS knows")
         panel.closed()
         #expect(panel.debugState()["ticking"] as? Bool == false, "closed, nothing ticks")
         // From now on a new song is asked about by itself, for its cover.
         source.answers[.music] = .track(MusicTab.playing(title: "Low Tide", pos: 0))
         source.say(.music, ["Player State": "Playing", "Name": "Low Tide", "Artist": "The Lanterns", "Album": "Low Tide", "Total Time": 214_000])
         #expect(source.asked.count == 2)
+        // Condu was rebuilt, and macOS has forgotten: a new song with the island closed asks nothing.
+        source.permissions[.music] = .unasked
+        source.say(.music, MusicTab.notice)
+        #expect(source.asked.count == 2 && source.requested.count == 1 && panel.debugState()["waiting"] as? Int == 1)
+        // One of the player's buttons is as good as "Allow…", and is done once the user has said yes.
+        panel.opened()
+        p = Draw.panel(panel, "music/may-i-again")
+        #expect(Draw.click(panel, p, "music.next"))
+        #expect(source.requested.count == 2 && source.sent == ["music next"])
+        #expect(source.surprises == 0, "macOS never asked out of nowhere")
         // The player stops, or is quit: nothing plays.
         source.say(.music, ["Player State": "Stopped"])
         #expect(panel.debugState()["players"] as? Int == 0)
@@ -793,8 +816,15 @@ extension FakeHost {
         let host = FakeHost()
         let (panel, source) = made(host)
         source.players = [.spotify]
-        source.answers[.spotify] = .notAllowed
+        source.permissions[.spotify] = .unasked
+        source.reply = .refused
         panel.opened()
+        // Nothing heard from it yet: the tab offers to ask.
+        let q = Draw.panel(panel, "music/may-i-nothing")
+        Draw.panel(panel, "music/may-i-nothing-narrow", w: Draw.narrow.w)
+        inTurkish { Draw.panel(panel, "tr/music-may-i-nothing-narrow", w: Draw.narrow.w) }
+        #expect(Draw.click(panel, q, "music.ask:spotify"))
+        #expect(source.requested == [.spotify] && source.asked.isEmpty && source.surprises == 0)
         #expect(panel.debugState()["refused"] as? Int == 1)
         var p = Draw.panel(panel, "music/not-allowed")
         Draw.panel(panel, "music/not-allowed-narrow", w: Draw.narrow.w)
@@ -809,6 +839,11 @@ extension FakeHost {
         #expect(Draw.click(panel, p, "music.play"))
         #expect(source.sent.isEmpty)
         #expect(panel.debugState()["playing"] as? Bool == true, "nothing is shown as done that wasn't")
+        #expect(source.requested.count == 1, "who said no is not asked again")
+        // Quit: nothing left to allow.
+        source.players = []
+        source.say(.spotify, ["Player State": "Stopped"])
+        #expect(panel.debugState()["refused"] as? Int == 0)
         panel.stop()
     }
 
@@ -1064,6 +1099,58 @@ extension FakeHost {
         Draw.panel(panel, "controls/bluetooth-off")
         panel.closed()
         #expect(!mac.bluetoothWatched)
+    }
+
+    @Test func aBluetoothPermissionMacOSHasForgottenIsAskedForOnlyFromTheList() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        // The list was used before; then Condu was rebuilt.
+        host.keep("controls.json", ["bluetooth": true])
+        mac.bluetoothPermission = .unasked
+        let popups = SystemPopups(services: host.services, gate: host.gate) { host.show($0) }
+        popups.follow(Config.parse("").0.popups)
+        panel.opened()
+        mac.sayWifi()
+        #expect(mac.bluetoothQuestions == 0 && !mac.bluetoothWatched && !popups.listening.contains("bluetooth"))
+        Draw.panel(panel, "controls/tiles-bluetooth-unasked")
+        // Its list is opened: macOS asks, and the list waits for the answer.
+        panel.act(Action("ctl.tile", "bluetooth"))
+        #expect(mac.bluetoothQuestions > 0)
+        Draw.panel(panel, "controls/bluetooth-asking")
+        Draw.panel(panel, "controls/bluetooth-asking-narrow", w: Draw.narrow.w)
+        inTurkish { Draw.panel(panel, "tr/controls-bluetooth-asking-narrow", w: Draw.narrow.w) }
+        panel.lookAtBluetooth()
+        #expect(panel.debugState()["devices"] as? Int == 0)
+        mac.bluetoothPermission = .allowed
+        panel.lookAtBluetooth()
+        #expect(panel.debugState()["devices"] as? Int == 3)
+        #expect(popups.listening.contains("bluetooth"), "and devices say when they come and go again")
+        // Taken back in System Settings.
+        mac.bluetoothPermission = .refused
+        panel.opened()
+        panel.act(Action("ctl.tile", "bluetooth"))
+        let p = Draw.panel(panel, "controls/bluetooth-refused")
+        Draw.panel(panel, "controls/bluetooth-refused-narrow", w: Draw.narrow.w)
+        inTurkish { Draw.panel(panel, "tr/controls-bluetooth-refused-narrow", w: Draw.narrow.w) }
+        #expect(Draw.click(panel, p, "ctl.allowBluetooth"))
+        #expect(host.opened.last?.absoluteString == "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth")
+        panel.closed()
+        popups.stop()
+    }
+
+    /// The real calls, which must not bring up a question. (They did not when
+    /// tried; if they did, the test would wait for someone to answer.)
+    @Test func whereThePermissionsStandIsFoundOutWithoutAsking() {
+        let began = Date()
+        let music = MacMusic()
+        for player in MusicPlayer.allCases {
+            let p = music.permission(player)
+            #expect(music.running(player) || p == .unknown)
+        }
+        _ = MacBluetooth().permission
+        #expect(Date().timeIntervalSince(began) < 1.5)
     }
 
     @Test func theRealSwitchesCanBeReadWithoutTouchingThem() {

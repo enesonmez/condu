@@ -70,9 +70,9 @@ Depodaki `docs/pictures/` klasörü (README'nin görselleri, 23 dosya, diskte
 
 ### Veri klasörü
 
-Faz 4 veri klasörüne üç küçük dosya ekledi; boyutları ölçülmedi, yalnızca
+Faz 4 veri klasörüne iki küçük dosya ekledi; boyutları ölçülmedi, yalnızca
 kuralları bellidir: `screentime.json` (en çok 14 gün; gün ve uygulama başına
-iki sayı ve uygulama başına bir yol), `music.json` ve `controls.json` (birer
+iki sayı ve uygulama başına bir yol) ve `controls.json` (bir
 işaret). Bildirimler, çalan parça, kapaklar ve sözler diske yazılmaz.
 
 Faz 3 ile uygulama veri klasörüne resim de yazar (`wallpapers/`). Bunun boyutu

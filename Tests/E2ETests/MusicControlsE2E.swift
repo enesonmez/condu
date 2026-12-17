@@ -13,24 +13,29 @@ import Testing
     static let notice: [String: Any] = ["player": "music", "Player State": "Playing", "Name": "Paper Boats", "Artist": "The Lanterns", "Album": "Low Tide",
                                         "Total Time": 214_000]
 
-    @Test func whatPlaysShowsInTheClosedIslandAndAPlayerIsAskedOnlyOnceTheTabWasOpened() throws {
-        let app = try Condu()
-        try app.send("service", ["music": ["running": ["music"], "music": Self.song]])
+    @Test func whatPlaysShowsInTheClosedIslandAndMacOSAsksOnlyAfterTheButton() throws {
+        let app = try Condu(files: ["music.json": "{\"allowed\":[\"music\"],\"asked\":true}"])
+        #expect(!app.dataFiles().contains("music.json"), "what an earlier Condu remembered is cleared away")
+        try app.send("service", ["music": ["running": ["music"], "music": Self.song, "unasked": ["music"]]])
         // The player's own notice needs no question: the closed island shows that something plays.
         var said = try app.send("service", ["music": ["say": Self.notice]])
         #expect(said.strings("asked").isEmpty, "nothing was asked of the player")
         var m = try app.panel("music")
-        #expect(m.bool("playing") && m.string("title") == "Paper Boats" && !m.bool("asked"))
+        #expect(m.bool("playing") && m.string("title") == "Paper Boats" && m["waiting"] as? Int == 1)
         // (Wider, with room for the title, when `music_title` is on; the plain pill otherwise.)
         #expect(["music", "collapsed"].contains(try app.state().string("size")))
         #expect(pictureHasContent(try app.shot()))
-        // Opening the tab is the go-ahead.
+        // Opening the tab asks nothing yet; the button in it does.
         try app.open("music")
+        #expect(pictureHasContent(try app.shot()))
         said = try app.send("service", ["music": [:] as [String: Any]])
-        #expect(said.strings("asked") == ["music"])
+        #expect(said.strings("asked").isEmpty && said.strings("requested").isEmpty)
+        try app.click("music.ask:music")
+        #expect(try app.waitPanel("music") { $0["waiting"] as? Int == 0 })
+        said = try app.send("service", ["music": [:] as [String: Any]])
+        #expect(said.strings("asked") == ["music"] && said.strings("requested") == ["music"] && said["surprises"] as? Int == 0)
         m = try app.panel("music")
-        #expect(m.bool("asked") && m["volume"] as? Int == 70 && m.bool("ticking"))
-        #expect(app.dataFiles().contains("music.json"))
+        #expect(m["volume"] as? Int == 70 && m.bool("ticking"))
         #expect(pictureHasContent(try app.shot()))
         // The buttons are said to the player, and show at once.
         try app.click("music.play")
@@ -51,10 +56,9 @@ import Testing
         try app.send("service", ["music": ["say": ["player": "music", "Player State": "Stopped"]]])
         #expect(try app.panel("music").bool("playing") == false)
         #expect(try app.wait { $0.string("size") == "idle" })
-        // After a restart the go-ahead is remembered; nothing about the song is kept.
-        try app.restart()
-        #expect(try app.panel("music").bool("asked"))
-        #expect(try String(contentsOf: app.data.appendingPathComponent("music.json"), encoding: .utf8).contains("Paper") == false)
+        // Nothing about the players or the song is kept.
+        app.stop()
+        #expect(!app.dataFiles().contains("music.json"))
     }
 
     @Test func withoutTheAutomationPermissionTheMusicTabSaysHowToAllowIt() throws {
@@ -118,9 +122,30 @@ import Testing
         said = try app.send("service", ["controls": [:] as [String: Any]])
         #expect(said.strings("did").contains("connect aa-01"))
         #expect(said.strings("listening").contains("bluetooth"), "from now on a device coming or going is said")
+        #expect(said["bluetoothQuestions"] as? Int == 0)
         #expect(pictureHasContent(try app.shot()))
         try app.send("close")
         #expect(try app.panel("controls").strings("watching").isEmpty)
+    }
+
+    @Test func bluetoothIsLeftAloneWhileMacOSWouldHaveToAsk() throws {
+        let app = try Condu(files: ["controls.json": "{\"bluetooth\":true}"])
+        var said = try app.send("service", ["controls": Self.mac.merging(["follow": true]) { a, _ in a }])
+        #expect(said.strings("listening").contains("bluetooth"))
+        // macOS has forgotten the permission, as it does when Condu is rebuilt.
+        said = try app.send("service", ["controls": ["bluetoothPermission": "unasked", "follow": true]])
+        #expect(!said.strings("listening").contains("bluetooth"))
+        try app.open("controls")
+        #expect(try app.panel("controls").strings("watching") == ["audio", "wifi", "power"])
+        said = try app.send("service", ["controls": [:] as [String: Any]])
+        #expect(said["bluetoothQuestions"] as? Int == 0)
+        // Its list asks, and fills by itself once that is answered.
+        try app.click("ctl.tile:bluetooth")
+        #expect(pictureHasContent(try app.shot()))
+        said = try app.send("service", ["controls": ["bluetoothPermission": "allowed"]])
+        #expect((said["bluetoothQuestions"] as? Int ?? 0) > 0)
+        #expect(try app.waitPanel("controls") { $0["devices"] as? Int == 1 })
+        #expect(try app.send("service", ["controls": [:] as [String: Any]]).strings("listening").contains("bluetooth"))
     }
 
     @Test func theMacsOwnChangesPopUpAndTheVolumeKeysAreTakenOnlyWithThePermission() throws {

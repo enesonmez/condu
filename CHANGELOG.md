@@ -38,9 +38,8 @@ initiative, and no process is started: AppleScript runs inside the app.
   (`com.apple.Music.playerInfo`, `com.spotify.client.PlaybackStateChanged`),
   which needs no permission, and AppleScript for the exact place in the song,
   the cover, the volume and the buttons, which needs macOS' Automation
-  permission once per player. A player is asked only once the user has opened
-  the tab or pressed one of its buttons (remembered, with which players answered, in
-  `music.json`), and nothing is ever said to a player that is not running.
+  permission once per player. A player is asked only once the user has allowed
+  it (see "Fixed"), and nothing is ever said to a player that is not running.
   Without the permission the tab shows what the notices say and has a button
   that opens System Settings; a button that cannot reach the player changes
   nothing on screen. `[music] player = "auto" | "music" | "spotify"`.
@@ -143,6 +142,25 @@ initiative, and no process is started: AppleScript runs inside the app.
 
 ### Fixed
 
+- macOS' question whether Condu may control Music or Spotify came up without
+  the user having asked for anything (found by hand after Phase 4 closed). Two
+  ways led there: the island opens on the tab used last, so resting the
+  pointer on it "opened the Music tab"; and Condu remembered which players had
+  been allowed, while macOS forgets that when the app is rebuilt, so the next
+  song brought up the question with the island closed. Now the tab shows what
+  the player's notices say, with an "Allow…" button, and macOS asks only when
+  that or one of the player's buttons is pressed; a button is then carried out
+  once the answer is yes. The question no longer holds up the island. Nothing
+  about the players is remembered any more (`music.json` is gone, an old one
+  is deleted).
+- The Bluetooth question had the same fault: once the list had been used,
+  macOS asked at the first start after every rebuild. Condu now leaves
+  Bluetooth alone while macOS would have to ask, and the list waits for the
+  answer, fills by itself, and says how to allow it after a no.
+- After these: `make test` 405 tests in 66 suites, `make shots` 119 in 28,
+  `make e2e` 48 in 6, all passed; 2,939 KB in files, 45 public libraries
+  (CoreBluetooth is new: only its call that says where the permission stands).
+  Six new texts, in Turkish; the other ten languages follow in Phase 6.
 - After a rebuild macOS asked for the Keychain password as soon as Condu
   started, without a word about why, and called the key "Condu clipboard key"
   although a calendar wanted it (found by hand on the test Mac after Phase 4

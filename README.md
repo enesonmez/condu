@@ -64,13 +64,13 @@ Version 0.1.0, not released. Phases 0 to 4 of 7 are done; phase 5 (tools) is
 next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 4 closed on 17 December 2026, on the one Mac named below. Today there
-are 403 unit and drawing tests and 47 end-to-end tests, and all of them pass.
+are 405 unit and drawing tests and 48 end-to-end tests, and all of them pass.
 Seven run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, and one moves
 the real volume by a quarter of a key's step and puts it back. The volume one
 was run that day and passed; the other six were last run earlier the same
-day, when phase 3 closed, and were not run again. The app is 2,933 KB
-(3,012 KB on disk) of the 10,240 KB it may be.
+day, when phase 3 closed, and were not run again. The app is 2,939 KB
+(3,016 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phase 4.** In the tests, everything that talks
 to macOS is replaced by a stand-in that only does what the test tells it, so
@@ -124,9 +124,9 @@ below lists it.
 - **Phase 4 against the real Mac.** These were driven with stand-ins and
   drawn by the drawing tests, and never tried for real, because each needs a
   permission only you can give or would change your Mac:
-  - asking Music or Spotify (Automation): the place in the song, the cover,
-    seeking and the buttons; and whether the notices those players send still
-    carry what Condu expects on this macOS;
+  - what Music and Spotify give back (Automation): both were allowed by hand,
+    but the place in the song, the cover, seeking and the buttons were not
+    looked at one by one;
   - switching dark mode through System Events (Automation);
   - the volume keys and Caps Lock (Accessibility);
   - reading the real Notification Centre (Full Disk Access). Its file has no
@@ -273,7 +273,7 @@ tried against, see [Status](#status).
 
 | | |
 |---|---|
-| <img src="docs/pictures/music.png" width="420" alt="The Music tab: a song's cover, title and artist, the buttons, the player's volume, a seek line and two lines of lyrics"> | **Music.** What plays in Apple's Music or in Spotify: the cover, title and artist, which player, a seek line with the time passed and the time left, previous, play or pause and next, and the player's own volume. With `lyrics = true` under `[music]` (off at first) the line being sung shows with the next one under it, from [LRCLIB](https://lrclib.net). The title and artist come from the notice each player sends to every app, which needs no permission; the cover, the exact place in the song and the buttons are asked of the player itself, and for that macOS asks you once per player (Automation). Say no and the tab still shows the song and says how to allow the rest. A player is never started from here, and is only asked once you have opened this tab. `player` under `[music]` picks Music or Spotify when both have something; at first the one that plays is shown. |
+| <img src="docs/pictures/music.png" width="420" alt="The Music tab: a song's cover, title and artist, the buttons, the player's volume, a seek line and two lines of lyrics"> | **Music.** What plays in Apple's Music or in Spotify: the cover, title and artist, which player, a seek line with the time passed and the time left, previous, play or pause and next, and the player's own volume. With `lyrics = true` under `[music]` (off at first) the line being sung shows with the next one under it, from [LRCLIB](https://lrclib.net). The title and artist come from the notice each player sends to every app, which needs no permission; the cover, the exact place in the song and the buttons are asked of the player itself, and for that macOS asks you once per player (Automation), when you press **Allow…** or one of the buttons. Say no and the tab still shows the song and says how to allow the rest. A player is never started from here. `player` under `[music]` picks Music or Spotify when both have something; at first the one that plays is shown. |
 | <img src="docs/pictures/music-closed.png" width="420" alt="The closed island while a song plays: the cover at the left of the notch, three bars at the right"> | **While something plays, the closed island shows it:** the cover at the left of the notch and three moving bars at the right; on a screen without a notch the cover, the title and the bars in the pill. At first the closed island keeps its usual small size. `music_title = true` under `[island]` ("Show the song's title on the closed island" in Settings) makes it wider while music plays, which is what this picture shows; `music_line = true` keeps it a thin line instead. |
 | <img src="docs/pictures/notes.png" width="420" alt="The Notes tab"> | **Notes.** The notes at the left, the open one at the right. Whatever you write is saved by itself; a note is called by its first line. At most 100 notes. |
 | <img src="docs/pictures/todo.png" width="420" alt="The Todo tab"> | **Todo.** Write a task and press Return. A day or time in the words ("pay rent friday") becomes its date; overdue ones turn red, done ones fold away under "3 done". |
@@ -381,12 +381,12 @@ app.
 
 | macOS permission | What it is for | When the question comes | Without it |
 |---|---|---|---|
-| **Automation**, for Music and for Spotify | the exact place in the song, the cover, the player's volume, and the buttons (play, next, seek) | macOS asks, once for each player, the first time you open the Music tab while that player runs | the tab shows title, artist and album from the player's own notices and says how to allow the rest; the buttons change nothing |
+| **Automation**, for Music and for Spotify | the exact place in the song, the cover, the player's volume, and the buttons (play, next, seek) | macOS asks, once for each player, when you press "Allow…" in the Music tab or one of that player's buttons; opening the tab asks nothing | the tab shows title, artist and album from the player's own notices and says how to allow the rest; the buttons change nothing |
 | **Automation**, for System Events | switching dark mode | macOS asks the first time you press the Dark mode tile | the tile says macOS did not let it; nothing is shown as switched |
 | **Accessibility** | answering the volume and mute keys in place of macOS, and the Caps Lock popup | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Data & about** has a button that opens the page), Condu notices within a few seconds when you got there by that button, otherwise the next time it starts or wakes | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup |
 | **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works |
-| **Bluetooth** | listing your paired devices, connecting and disconnecting one, the popup when one connects | macOS may ask the first time you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that | the list says that Bluetooth can't be asked; "More Bluetooth settings" opens macOS' own page |
+| **Bluetooth** | listing your paired devices, connecting and disconnecting one, the popup when one connects | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings |
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
 | Screen Recording | screenshots | not used yet (phase 5) | |
 
@@ -423,9 +423,11 @@ Condu does not see it. "Always Allow" lasts until the next update. "Deny"
 loses nothing: the calendars stay locked until you try again.
 
 You can take any permission back under System Settings, Privacy & Security.
-Condu never asks for an administrator password, for any feature. None of the
-permission questions has been seen on the test Mac yet: the features behind
-them were tested with stand-ins. See [Status](#status).
+macOS ties a permission to the very copy of the app it was given to, so after
+an update, or when you build Condu yourself, it may have to be given again;
+Condu then waits for your click as it did the first time. Condu never asks for
+an administrator password, for any feature. Most features behind a permission
+were tested with stand-ins only. See [Status](#status).
 
 ## What goes online
 
@@ -440,7 +442,7 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
 | Switch "a new wallpaper every day" on | the same service, for the chosen section: looked at when Condu starts, every hour and when the day changes; the day's picture goes up once | the same |
 | Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when Music or Spotify starts another song while the Music tab is switched on, with the island open or closed; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice | the song's title, artist, album and length |
-| Open the Music tab while Spotify plays | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once per song, and only after you have used the Music tab and allowed Condu to ask Spotify | a request for that picture; nothing else |
+| Open the Music tab while Spotify plays | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once per song, and only after you have allowed Condu to ask Spotify | a request for that picture; nothing else |
 
 How every one of these requests is made: over https only, and a redirect is
 followed only to https; no cookies, no cache on disk, no stored sign-in, never
@@ -496,7 +498,6 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 | The pictures Condu put on your desktop, cut to your screen (the 12 newest, and whatever a screen shows) | `wallpapers/<picture>_<width>x<height>.jpg` |
 | Where your own wallpaper is and how it was fitted (never the file itself); the last picture put up by "every day" | `wallpapers/kept.json` |
 | Screen time, for 14 days: each app's name, where the app is (for its icon) and how long it was in front and behind | `screentime.json` |
-| That you have used the Music tab, and which players answered when asked (so they may be asked again when their song changes); nothing about any song | `music.json` |
 | That you have opened the Bluetooth list (so Bluetooth may be asked): `{"bluetooth": true}`, nothing about any device | `controls.json` |
 
 That is all there is today. The events of the calendars you follow are kept in

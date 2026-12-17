@@ -16,8 +16,9 @@ macOS 26.3.1):
 | `make pictures` | `docs/pictures/` içinde 23 dosya |
 
 Kapıdan sonra, aynı gün, Anahtar Zinciri düzeltmesiyle: `make test` 66 takımda
-403, `make shots` 28 takımda 117, `make e2e` 6 takımda 47 test geçti; boyut
-2933 KB dosyalarda, 3012 KB diskte; kapılar temiz.
+403, `make shots` 28 takımda 117, `make e2e` 6 takımda 47 test geçti. Müzik ve
+Bluetooth izinleri düzeltmesiyle: 405, 119 ve 48; boyut 2939 KB dosyalarda,
+3016 KB diskte, 45 public kitaplık; kapılar temiz.
 
 "İzin bekliyor" durumunda test yok. Bunun nedeni izinlerin verilmiş olması
 değil: izin isteyen her yol betikli (sahte) bağdaştırıcıyla sürülür, gerçek
@@ -197,7 +198,8 @@ birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak oku
   orada olan haber değildir ve dosya her yazışta yeniden okunmaz; yeni
   bildirim ada kapalıyken pop-up olur, uygulaması sessize alınmışsa olmaz;
   merkezin veritabanı değiştirilmeden okunur (aşağıda).
-- **Müzik:** sekme bir kez bile açılmadan çalara hiçbir şey sorulmaz; parça
+- **Müzik:** "Allow…"a ya da çaların bir düğmesine basılmadan macOS soru
+  çıkarmaz (`surprises` 0 kalır), izin unutulunca da; parça
   kapağı, ilerleme çizgisi ve düğmeleriyle çizilir; sözler açıkken söylenen
   satır görünür, kapalıyken hiç istenmez; Otomasyon izni yokken sekme nasıl
   izin verileceğini söyler; Spotify'ın kapağı kendi resim sunucusundan gelir
@@ -408,12 +410,13 @@ Sistem sekmeleri (`SystemTabsE2E.swift`, 3):
    end").
 3. Bildirimler açılana kadar kapalıdır; açılınca listelenir ve söylenir.
 
-Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`, 4):
+Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`, 5):
 
-1. Çalan şey kapalı adada görünür ve çalara ancak sekme açıldıktan sonra
-   sorulur; düğmeler çalara söylenir ve hemen görünür; sekme kapalıyken
-   hiçbir şey tıklamaz; yeniden başlatmada "soruldu" işareti hatırlanır ve
-   `music.json` içinde parçaya dair hiçbir şey yoktur.
+1. Çalan şey kapalı adada görünür; sekmeyi açmak soru çıkarmaz, "Allow…"
+   çıkarır; düğmeler çalara söylenir ve hemen görünür; sekme kapalıyken
+   hiçbir şey tıklamaz; eski `music.json` silinir ve yenisi yazılmaz.
+   (Ayrıca: macOS'in unuttuğu Bluetooth izni açılışta sorulmaz, listesi
+   açılınca sorulur ve liste yanıttan sonra kendiliğinden dolar.)
 2. Otomasyon izni yokken Müzik sekmesi nasıl izin verileceğini söyler.
 3. Hızlı Kontroller Mac'i açıkken okur ve basılanı çevirir (betikli Mac'in
    `did` listesinden okunur).
@@ -798,8 +801,8 @@ Müzik (Otomasyon: Music, Spotify):
 - [ ] Sekme hiç açılmamışken Music'te bir parça başlatılıyor: kapalı ada
       kapağın yerinde nota ve üç çubuk gösteriyor; **macOS hiçbir soru
       sormuyor**.
-- [ ] Sekme ilk kez açılınca macOS Otomasyon sorusunu soruyor (yalnızca
-      çalışan çalar için). "Hayır": sekme başlığı ve sanatçıyı gösteriyor,
+- [ ] Sekmeyi açmak soru çıkarmıyor; "Allow…"a basınca macOS Otomasyon
+      sorusunu soruyor (yalnızca o çalar için). "Hayır": sekme başlığı ve sanatçıyı gösteriyor,
       nasıl izin verileceğini söylüyor, "Open System Settings…" doğru sayfayı
       açıyor; düğmeler ekranda hiçbir şeyi değiştirmiyor.
 - [ ] "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
@@ -828,7 +831,8 @@ Hızlı Kontroller:
       ağlar geliyor, bağlı olan başta; 8 saniyede bir yenileniyor; üstteki
       anahtar Wi-Fi'yi gerçekten kapatıp açıyor; "More Wi-Fi settings" doğru
       sayfayı açıyor.
-- [ ] Bluetooth: kutucuğa ilk basışa kadar macOS Bluetooth sorusu çıkmıyor;
+- [ ] Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
+      da) macOS Bluetooth sorusu çıkmıyor;
       basınca (soruyorsa) soruyor; eşleşmiş aygıtlar listeleniyor; "Connect"
       ve "Disconnect" çalışıyor, kapalı ya da uzaktaki aygıtta sekme söylüyor;
       Bluetooth kapalıyken liste bunu söylüyor.

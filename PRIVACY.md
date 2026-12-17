@@ -58,7 +58,6 @@ later phases. When a feature is added, its row moves from "Planned" to
 | The pictures Condu put on your desktop, cut to your screen's size, as JPEG | `wallpapers/` | the 12 newest stay, and whatever a screen shows is never deleted; older ones are removed |
 | Where your own wallpaper's file is and how it was fitted to the screen, for each screen; the name of the last picture put up by "a new wallpaper every day" | `wallpapers/kept.json` | until you delete it |
 | Screen time: for each day and app, the app's name and the milliseconds it was in front and it ran behind others; and for each app where it is on disk (for its icon) | `screentime.json` | 14 days; or until you press the bin in the tab twice |
-| That you have used the Music tab, and which players answered when asked; nothing about any song | `music.json` | until you delete it |
 | That you have opened the Bluetooth list: `{"bluetooth": true}` and nothing else | `controls.json` | until you delete it |
 | Which apps' notifications should not pop up (their names), if you muted any | `config.toml` (`mute` under `[notifications]`) | until you unmute them |
 
@@ -157,16 +156,18 @@ of Bluetooth devices; the volume, the battery and the other switches.
   tab is switched on, with the island open or closed, and takes from them the
   song's title, artist and album, its length and whether it plays. No
   permission is involved and Condu asks nothing.
-- **A player is asked itself only after you have used the Music tab** (opened
-  it once, or pressed one of its buttons). From then on Condu asks the player
+- **A player is asked itself only after you have allowed it.** macOS puts that
+  question when you press "Allow…" in the Music tab or one of the player's
+  buttons, not when the tab opens. From then on Condu asks the player
   that runs where playback is, how loud it is and for the cover, and tells it
   to play, pause, skip, seek or change its own volume when you press that.
-  This goes through AppleScript, for which macOS asks you once per player
-  (Automation). Say no, and Condu keeps to the notices.
+  This goes through AppleScript; the permission is macOS' "Automation", one
+  for each player. Say no, and Condu keeps to the notices.
 - A player that is not running is never addressed, so Condu never starts
   Music or Spotify.
-- Nothing about any song is kept: `music.json` holds one flag that says you
-  have used the tab.
+- Nothing about any song or player is kept; whether a player may be asked is
+  looked up at macOS each time. (A `music.json` left by an earlier version is
+  deleted.)
 - **With "Synced lyrics" on** (off by default) the title, artist, album and
   length of each song that starts are sent to LRCLIB to get its lines; see
   "What goes online". **With Spotify,** the cover is fetched from the address
@@ -236,7 +237,8 @@ of Bluetooth devices; the volume, the battery and the other switches.
   ask for it only when you press "Allow…" in the Wi-Fi list. Condu never asks
   macOS where you are, and the names are neither kept nor sent.
 - **Bluetooth** is not touched until you open the Bluetooth list for the
-  first time; macOS may ask you then. After that Condu reads the names and
+  first time; macOS asks you then, and only then: if it has forgotten your
+  answer, Condu waits until you open the list again. After that Condu reads the names and
   addresses of your paired devices and whether each is connected, while the
   tab is open and for the "device connected" popup. Only the fact that you
   opened the list is kept (`controls.json`).
@@ -323,7 +325,7 @@ request today's Condu can make:
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour and when the day changes; the day's picture is fetched once | the same |
 | Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when Music or Spotify starts another song, while the Music tab is switched on, with the island open or closed; answers for the last songs stay in memory | the song's title, artist, album and length |
-| Use the Music tab while Spotify plays | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once per song, after you have used the Music tab and allowed Condu to ask Spotify | a request for the cover's picture, at the address Spotify itself gave |
+| Use the Music tab while Spotify plays | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once per song, after you have allowed Condu to ask Spotify | a request for the cover's picture, at the address Spotify itself gave |
 
 With `latitude` and `longitude` given under `[widgets]`, the name is not sent;
 only the position is.

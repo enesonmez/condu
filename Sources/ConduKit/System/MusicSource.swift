@@ -26,7 +26,12 @@ public protocol MusicSource: AnyObject {
     /// Calls `heard` on the main thread with what a player's notice says, until `unwatch`.
     func watch(_ heard: @escaping (MusicPlayer, [String: Any]) -> Void)
     func unwatch()
-    /// Asks the player itself. The first time, macOS asks the user. Main thread.
+    /// Whether Condu may talk to the player. Never makes macOS ask.
+    func permission(_ player: MusicPlayer) -> Permission
+    /// Lets macOS ask the user, if nobody has answered yet, and waits for the
+    /// answer: never on the main thread, and only after the user's click.
+    func request(_ player: MusicPlayer) -> Permission
+    /// Asks the player itself. Only with the permission: without it macOS would ask the user. Main thread.
     func ask(_ player: MusicPlayer) -> MusicAnswer
     /// False when the player didn't take it (not running, not allowed).
     func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool
@@ -39,6 +44,8 @@ public final class MacMusic: MusicSource {
     private var quits: NSObjectProtocol?
     /// macOS' number for "this app may not send Apple events to that one".
     private static let notPermitted = -1743
+    /// And for "the user would have to be asked first".
+    private static let wouldAsk = -1744
 
     public init() {}
 
@@ -68,6 +75,22 @@ public final class MacMusic: MusicSource {
         observers = []
         if let q = quits { NSWorkspace.shared.notificationCenter.removeObserver(q) }
         quits = nil
+    }
+
+    public func permission(_ player: MusicPlayer) -> Permission { look(player, asking: false) }
+    public func request(_ player: MusicPlayer) -> Permission { look(player, asking: true) }
+
+    private func look(_ player: MusicPlayer, asking: Bool) -> Permission {
+        guard running(player) else { return .unknown }
+        let target = NSAppleEventDescriptor(bundleIdentifier: player.bundleID)
+        guard let address = target.aeDesc else { return .unknown }
+        let status = AEDeterminePermissionToAutomateTarget(address, AEEventClass(typeWildCard), AEEventID(typeWildCard), asking)
+        switch Int(status) {
+        case 0: return .allowed
+        case MacMusic.notPermitted: return .refused
+        case MacMusic.wouldAsk: return .unasked
+        default: return .unknown
+        }
     }
 
     /// Runs a script; what it gave back, and macOS' error number (0 for none).
@@ -118,6 +141,14 @@ public final class ScriptedMusic: MusicSource {
     public var art: Data?
     public private(set) var sent: [String] = []
     public private(set) var asked: [MusicPlayer] = []
+    /// What macOS says about each; allowed unless told otherwise.
+    public var permissions: [MusicPlayer: Permission] = [:]
+    /// What the user answers when macOS asks.
+    public var reply = Permission.allowed
+    /// For which player macOS asked the user because it was let to.
+    public private(set) var requested: [MusicPlayer] = []
+    /// How often macOS would have asked out of nowhere: must stay 0.
+    public private(set) var surprises = 0
     private var heard: ((MusicPlayer, [String: Any]) -> Void)?
 
     public init() {}
@@ -127,7 +158,17 @@ public final class ScriptedMusic: MusicSource {
     public func unwatch() { heard = nil }
     public var watched: Bool { heard != nil }
 
+    public func permission(_ player: MusicPlayer) -> Permission { players.contains(player) ? permissions[player] ?? .allowed : .unknown }
+
+    public func request(_ player: MusicPlayer) -> Permission {
+        guard permission(player) == .unasked else { return permission(player) }
+        requested.append(player)
+        permissions[player] = reply
+        return reply
+    }
+
     public func ask(_ player: MusicPlayer) -> MusicAnswer {
+        if permission(player) == .unasked { surprises += 1 }
         asked.append(player)
         guard players.contains(player) else { return .notRunning }
         guard var answer = answers[player] else { return .nothing }
@@ -139,7 +180,8 @@ public final class ScriptedMusic: MusicSource {
     }
 
     public func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool {
-        guard players.contains(player), answers[player] != .notAllowed else { return false }
+        if permission(player) == .unasked { surprises += 1 }
+        guard permission(player) == .allowed, answers[player] != .notAllowed else { return false }
         switch command {
         case .playPause: sent.append("\(player.rawValue) playPause")
         case .next: sent.append("\(player.rawValue) next")

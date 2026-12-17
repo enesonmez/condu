@@ -5,35 +5,24 @@
 //
 // What a player's notices say (name, artist, album) needs nothing. The
 // cover, the exact place in the song and the buttons need macOS' Automation
-// permission for that player. A player is first asked when the user opens
-// this tab or presses one of its buttons, so macOS' question never comes
-// out of nowhere; one that has answered is then asked again by itself when
-// its song changes.
+// permission for that player. Whether it is there is looked up before every
+// time, without macOS asking; its question comes only when the user presses
+// "Allow…" or one of the player's buttons. (Opening the tab is not enough:
+// the island opens on the tab used last, so resting the pointer on it would
+// be. Nor does Condu remember who was allowed: macOS forgets it when Condu
+// is rebuilt.)
 
 import AppKit
 import ConduCore
 
 final class MusicPanel: Panel {
-    private struct Kept: Codable, Equatable {
-        /// The user has used the tab.
-        var asked = false
-        /// The players that answered when asked: these may be asked again on their own notices.
-        var allowed: [String] = []
-
-        init() {}
-
-        init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
-            asked = try c.decodeIfPresent(Bool.self, forKey: .asked) ?? false
-            allowed = try c.decodeIfPresent([String].self, forKey: .allowed) ?? []
-        }
-    }
-
     private var tracks: [MusicPlayer: Track] = [:]
-    private var kept = Kept()
-    private var loaded = false
-    /// macOS said Condu may not ask this player.
+    /// The user said no to Condu talking to this player.
     private var refused: Set<MusicPlayer> = []
+    /// Nobody was asked yet about this one.
+    private var waiting: Set<MusicPlayer> = []
+    /// macOS' question about this one is on the screen.
+    private var asking: MusicPlayer?
     private var cover: (key: String, image: NSImage)?
     private var lyrics: [String: [LyricLine]] = [:]
     private var lyricsOrder: [String] = []
@@ -42,7 +31,6 @@ final class MusicPanel: Panel {
     private var open = false
     private var timer: Timer?
     private var source: MusicSource { host.services.music }
-    private var file: ConduCore.Kept<Kept> { ConduCore.Kept("music.json", gate: host.gate) }
 
     init(host: PanelHost) {
         super.init(id: .music, host: host)
@@ -51,16 +39,11 @@ final class MusicPanel: Panel {
     private var nowMs: Int { Int(Now.uptimeMs) }
     private var shown: Track? { MusicLogic.pick(Array(tracks.values), preferred: host.config.music.player) }
 
-    private func load() {
-        guard !loaded else { return }
-        loaded = true
-        kept = file.load(Kept())
-    }
-
     // MARK: Listening, with the island closed too
 
     override func start() {
-        load()
+        // An earlier Condu remembered here which players had answered.
+        try? host.gate.remove(host.gate.dataDir.appendingPathComponent("music.json"))
         source.watch { [weak self] player, info in self?.heard(player, info) }
     }
 
@@ -76,10 +59,15 @@ final class MusicPanel: Panel {
         if let t = MusicLogic.read(notice: info, from: player, nowMs: nowMs) {
             let old = tracks[player]
             tracks[player] = MusicLogic.merged(t, over: old, nowMs: nowMs)
-            // Another song: its cover and its exact place are the player's to tell, if it answered before.
-            if old?.key != t.key, kept.allowed.contains(player.rawValue) { refresh(player) }
+            // Another song: its cover and its exact place are the player's to tell.
+            if old?.key != t.key { refresh(player) }
         } else {
             tracks[player] = nil
+            // Quit: there is nothing to allow any more.
+            if !source.running(player) {
+                waiting.remove(player)
+                refused.remove(player)
+            }
         }
         changed(from: before, wasLive: wasLive)
     }
@@ -97,34 +85,51 @@ final class MusicPanel: Panel {
         host.redraw()
     }
 
-    /// Asks a player itself: its place in the song, its volume, the cover.
+    /// Asks a player itself, if it may be asked: its place in the song, its volume, the cover.
     private func refresh(_ player: MusicPlayer) {
+        refused.remove(player)
+        waiting.remove(player)
         guard source.running(player) else {
             tracks[player] = nil
             return
         }
+        switch source.permission(player) {
+        case .allowed: break
+        case .unasked:
+            waiting.insert(player)
+            return
+        case .refused:
+            refused.insert(player)
+            return
+        // (It is just starting: its own notice comes when something plays.)
+        case .unknown: return
+        }
         switch source.ask(player) {
         case .track(let t):
-            answered(player, true)
             tracks[player] = t
             fetchCover(t)
-        case .nothing:
-            answered(player, true)
-            tracks[player] = nil
-        case .notRunning:
-            tracks[player] = nil
-        case .notAllowed:
-            answered(player, false)
+        case .nothing, .notRunning: tracks[player] = nil
+        case .notAllowed: refused.insert(player)
         }
     }
 
-    /// Remembers whether a player lets itself be asked.
-    private func answered(_ player: MusicPlayer, _ yes: Bool) {
-        if yes { refused.remove(player) } else { refused.insert(player) }
-        let had = kept.allowed.contains(player.rawValue)
-        guard had != yes else { return }
-        if yes { kept.allowed.append(player.rawValue) } else { kept.allowed.removeAll { $0 == player.rawValue } }
-        file.save(kept)
+    /// The user's click: macOS may ask now. Its window waits for the answer, so in the background.
+    private func allow(_ player: MusicPlayer, _ then: @escaping () -> Void = {}) {
+        guard asking == nil else { return }
+        asking = player
+        let source = self.source, work = host.services.work
+        work.run { [weak self] in
+            let answer = source.request(player)
+            work.main {
+                guard let self = self else { return }
+                self.asking = nil
+                let before = self.shown?.key, wasLive = self.isLive
+                self.refresh(player)
+                self.changed(from: before, wasLive: wasLive)
+                if answer == .allowed { then() }
+            }
+        }
+        host.redraw()
     }
 
     private func fetchCover(_ t: Track) {
@@ -202,12 +207,7 @@ final class MusicPanel: Panel {
     // MARK: The tab
 
     override func opened() {
-        load()
         open = true
-        if !kept.asked {
-            kept.asked = true
-            file.save(kept)
-        }
         let before = shown?.key, wasLive = isLive
         for player in MusicPlayer.allCases { refresh(player) }
         changed(from: before, wasLive: wasLive)
@@ -316,6 +316,16 @@ final class MusicPanel: Panel {
 
     /// Under the seek line: how to allow the player, or the lyrics.
     private func drawBelow(_ p: Painter, _ r: Rect, _ t: Track, _ pos: Int) {
+        if waiting.contains(t.player) {
+            let label = tr("Allow…")
+            let w = p.measure(label, size: 11, weight: .medium).w + 26
+            let (button, text) = r.cutRight(w)
+            p.text(asking == t.player ? tr("Answer macOS' question…")
+                    : trf("For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.", t.player.appName),
+                   in: text.cutRight(10).1, size: 10.5, color: p.subtext, lines: 3, top: true)
+            p.button(label, in: button.cutTop(26).0, Action("music.ask", t.player.rawValue), style: .accent, size: 11, enabled: asking == nil)
+            return
+        }
         if refused.contains(t.player) {
             let words = trf("Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.",
                             t.player.appName)
@@ -341,6 +351,16 @@ final class MusicPanel: Panel {
     }
 
     private func drawNothing(_ p: Painter, _ r: Rect) {
+        if let player = MusicPlayer.allCases.first(where: { waiting.contains($0) }) {
+            let (button, text) = r.cutBottom(40)
+            p.empty("music.note", trf("Show what {} plays?", player.appName),
+                    asking == nil ? tr("macOS asks you once whether Condu may control it.") : tr("Answer macOS' question…"), in: text)
+            let label = tr("Allow…")
+            let w = p.measure(label, size: 12, weight: .medium).w + 28
+            p.button(label, in: Rect(x: r.midX - w / 2, y: button.y + 4, w: w, h: 28), Action("music.ask", player.rawValue), style: .accent,
+                     enabled: asking == nil)
+            return
+        }
         if let player = MusicPlayer.allCases.first(where: { refused.contains($0) }) {
             let (button, text) = r.cutBottom(40)
             p.empty("lock", trf("Condu may not ask {} what plays", player.appName),
@@ -357,9 +377,10 @@ final class MusicPanel: Panel {
 
     private func send(_ command: MusicCommand) {
         guard let t = shown else { return }
-        if !kept.asked {
-            kept.asked = true
-            file.save(kept)
+        // Pressing a button is as good as pressing "Allow…": it is done when the user has said yes.
+        if source.permission(t.player) == .unasked {
+            allow(t.player) { [weak self] in self?.send(command) }
+            return
         }
         let wasLive = isLive
         guard source.send(command, to: t.player) else {
@@ -378,6 +399,8 @@ final class MusicPanel: Panel {
         case "music.play": send(.playPause)
         case "music.next": send(.next)
         case "music.prev": send(.previous)
+        case "music.ask":
+            if let player = MusicPlayer(rawValue: action.arg) { allow(player) }
         case "music.allow":
             if let url = URL(string: SystemSettings.Page.automation.rawValue) { host.open(url) }
         default: break
@@ -404,8 +427,7 @@ final class MusicPanel: Panel {
     }
 
     override func debugState() -> [String: Any] {
-        load()
-        var out: [String: Any] = ["playing": isLive, "asked": kept.asked, "players": tracks.count, "refused": refused.count, "cover": cover != nil,
+        var out: [String: Any] = ["playing": isLive, "players": tracks.count, "refused": refused.count, "waiting": waiting.count, "cover": cover != nil,
                                   "ticking": timer != nil]
         if let t = shown {
             out["player"] = t.player.rawValue

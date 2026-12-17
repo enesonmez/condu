@@ -13,7 +13,7 @@ import ConduCore
 
 final class ControlsPanel: Panel {
     struct Kept: Codable, Equatable {
-        /// The user opened the Bluetooth list once: from then on Bluetooth may be asked (macOS asks the first time).
+        /// The user opened the Bluetooth list once: from then on Bluetooth may be asked, as long as macOS allows it.
         var bluetooth = false
     }
 
@@ -21,7 +21,7 @@ final class ControlsPanel: Panel {
         case none, wifi, bluetooth
     }
 
-    /// Posted when the Bluetooth list was used for the first time.
+    /// Posted when the Bluetooth list was used for the first time, and when macOS has then allowed it.
     static let usedBluetooth = NSNotification.Name("dev.condu.mac.usedBluetooth")
 
     private var state = ControlsState()
@@ -75,6 +75,14 @@ final class ControlsPanel: Panel {
         busy = []
     }
 
+    /// Bluetooth is read once its list was used and macOS allows it; while
+    /// the list is open also when it doesn't yet: that brings up its question.
+    private var readsBluetooth: Bool {
+        guard kept.bluetooth else { return false }
+        let permission = s.bluetooth.permission
+        return permission == .allowed || (permission == .unasked && detail == .bluetooth)
+    }
+
     private func watch() {
         unwatch()
         let again: () -> Void = { [weak self] in
@@ -82,7 +90,7 @@ final class ControlsPanel: Panel {
             self?.host.redraw()
         }
         tokens = [("audio", s.audio.watch { _ in again() }), ("wifi", s.wifi.watch { _ in again() }), ("power", s.power.watch { _ in again() })]
-        if kept.bluetooth { tokens.append(("bluetooth", s.bluetooth.watch { _ in again() })) }
+        if readsBluetooth { tokens.append(("bluetooth", s.bluetooth.watch { _ in again() })) }
     }
 
     private func unwatch() {
@@ -108,8 +116,7 @@ final class ControlsPanel: Panel {
         next.wifiName = s.wifi.name
         next.dark = s.appearance.dark
         next.battery = s.power.battery()
-        // Bluetooth only once the user has opened its list: asking is what makes macOS ask.
-        if kept.bluetooth {
+        if readsBluetooth {
             next.bluetoothOn = s.bluetooth.on
             let all = s.bluetooth.devices()
             next.bluetoothConnected = all.filter { $0.connected }.map { $0.name }
@@ -139,11 +146,35 @@ final class ControlsPanel: Panel {
     private func paceLists() {
         listTimer?.invalidate()
         listTimer = nil
-        guard open, detail == .wifi else { return }
+        guard open else { return }
+        if detail == .bluetooth, s.bluetooth.permission == .unasked {
+            waitForBluetooth()
+            return
+        }
+        guard detail == .wifi else { return }
         let t = Timer(timeInterval: ControlsLogic.listEvery, repeats: true) { [weak self] _ in self?.lookForNetworks() }
         t.tolerance = 1
         RunLoop.main.add(t, forMode: .common)
         listTimer = t
+    }
+
+    /// macOS' question is on the screen: looks every half second whether it was answered.
+    private func waitForBluetooth() {
+        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.lookAtBluetooth() }
+        t.tolerance = 0.2
+        RunLoop.main.add(t, forMode: .common)
+        listTimer = t
+    }
+
+    /// (Internal, for the tests.)
+    func lookAtBluetooth() {
+        guard detail == .bluetooth, s.bluetooth.permission != .unasked else { return }
+        listTimer?.invalidate()
+        listTimer = nil
+        watch()
+        read()
+        NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil)
+        host.redraw()
     }
 
     // MARK: Drawing
@@ -296,6 +327,19 @@ final class ControlsPanel: Panel {
         let (foot, list) = afterHead.cutTop(6).1.cutBottom(28)
         moreButton(p, foot, tr("More Bluetooth settings"))
         let body = list.cutBottom(4).1
+        switch s.bluetooth.permission {
+        case .refused:
+            let (button, text) = body.cutBottom(34)
+            p.empty("lock", tr("Condu may not see your Bluetooth devices"), tr("Allow it in System Settings, Privacy & Security, Bluetooth."), in: text)
+            let label = tr("Open System Settings…")
+            let w = p.measure(label, size: 12, weight: .medium).w + 28
+            p.button(label, in: Rect(x: body.midX - w / 2, y: button.y + 2, w: w, h: 28), Action("ctl.allowBluetooth"), style: .accent)
+            return
+        case .unasked:
+            p.empty("dot.radiowaves.left.and.right", tr("Answer macOS' question…"), tr("Your devices show here when Condu may use Bluetooth."), in: body)
+            return
+        case .allowed, .unknown: break
+        }
         if state.bluetoothOn != true {
             p.empty("dot.radiowaves.left.and.right", state.bluetoothOn == nil ? tr("Bluetooth can't be asked on this Mac") : tr("Bluetooth is off"),
                     tr("It is switched on and off in System Settings."), in: body)
@@ -347,15 +391,18 @@ final class ControlsPanel: Panel {
             lookForNetworks()
             paceLists()
         case .bluetooth:
-            if !kept.bluetooth {
+            detail = .bluetooth
+            let first = !kept.bluetooth
+            if first {
                 kept.bluetooth = true
                 file.save(kept)
-                NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil)
-                watch()
             }
-            detail = .bluetooth
             scroll.jump(to: 0)
+            // (Not listened to before its list was used, nor while macOS hadn't allowed it.)
+            if !tokens.contains(where: { $0.0 == "bluetooth" }) { watch() }
+            if first { NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil) }
             read()
+            paceLists()
         case .dark:
             let want = !state.dark
             if s.appearance.setDark(want) { state.dark = want } else {
@@ -402,6 +449,7 @@ final class ControlsPanel: Panel {
                 say(tr("macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings."))
             }
         case "ctl.names": s.wifi.askForNames()
+        case "ctl.allowBluetooth": openSettings(.bluetoothPrivacy)
         case "ctl.more": openSettings(detail == .bluetooth ? .bluetooth : .wifi)
         case "ctl.bt": link(action.arg)
         default: return
