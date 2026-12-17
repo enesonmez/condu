@@ -14,6 +14,9 @@ public enum PanelRegistry {
             .shelf: { ShelfPanel(host: $0) },
             .clipboard: { ClipboardPanel(host: $0) },
             .wallpapers: { WallpapersPanel(host: $0) },
+            .screentime: { ScreenTimePanel(host: $0) },
+            .taskmgr: { TaskPanel(host: $0) },
+            .notifications: { NotificationsPanel(host: $0) },
             .widgets: {
                 let p = WidgetsPanel(host: $0)
                 p.weather = WeatherTile(host: $0)

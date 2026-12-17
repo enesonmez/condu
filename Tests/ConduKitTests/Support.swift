@@ -30,6 +30,8 @@ final class FakeHost: PanelHost {
         try? gate.makeDirectory(gate.dataDir)
         try? gate.makeDirectory(gate.tempDir)
         config = Config.parse(text).0
+        // What the test started with stays when a tab sets one more key.
+        self.text = text
         self.theme = Theme.builtins().first { $0.name == theme }?.theme ?? Theme()
         // No test reaches the internet or the real desktop, and slow work is done on the spot.
         services.slots["net"] = NoNet() as NetSource

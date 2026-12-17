@@ -24,7 +24,9 @@ final class FakeSources: SearchSources {
     func cancelFiles() {}
     func exists(_ path: String) -> Bool { !gone.contains(path) }
     func isFolder(_ path: String) -> Bool { !path.contains(".") }
-    func icon(_ path: String) -> NSImage? { nil }
+    /// Made-up pictures for apps, when a test wants some.
+    var icons: ((String) -> NSImage?)?
+    func icon(_ path: String) -> NSImage? { icons?(path) }
 }
 
 final class FakeBoard: Clipboard {
