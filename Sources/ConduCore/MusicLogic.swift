@@ -222,10 +222,15 @@ public enum MusicLogic {
         return host == "i.scdn.co" || host.hasSuffix(".scdn.co") || host.hasSuffix(".spotifycdn.com")
     }
 
-    /// The three bars beside a song that plays (heights, 0.25 to 1): moving
-    /// with `phase` while playing, low and still while paused.
-    public static func bars(phase: Double?) -> [Double] {
-        guard let p = phase else { return [0.55, 0.55, 0.55] }
-        return [0, 2.1, 4.2].map { 0.625 + 0.375 * sin(p * 2 + $0) }
+    /// How long the three bars take until they are back where they began, in seconds.
+    public static let barsRound = 2.4
+
+    /// The three bars beside a song that plays (heights, 0.25 to 1) at a
+    /// moment, in seconds; without one, as they stand when nothing may move.
+    /// Each goes up and down a whole number of times a round, so it can repeat without a jump.
+    public static func bars(at seconds: Double?) -> [Double] {
+        guard let s = seconds else { return [0.55, 1, 0.75] }
+        let turn = 2 * Double.pi * s / barsRound
+        return [(3.0, 0.0), (4.0, 2.1), (2.0, 4.2)].map { 0.625 + 0.375 * sin($0.0 * turn + $0.1) }
     }
 }

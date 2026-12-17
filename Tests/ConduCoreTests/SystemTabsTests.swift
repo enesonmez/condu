@@ -424,12 +424,13 @@ private func app(_ name: String) -> FrontApp {
         }
     }
 
-    @Test func theBarsMoveWhilePlayingAndRestWhilePaused() {
-        #expect(MusicLogic.bars(phase: nil) == [0.55, 0.55, 0.55])
+    @Test func theBarsMoveAndRepeatWithoutAJump() {
+        #expect(MusicLogic.bars(at: nil) == [0.55, 1, 0.75])
         for phase in stride(from: 0.0, to: 7, by: 0.3) {
-            #expect(MusicLogic.bars(phase: phase).allSatisfy { $0 >= 0.25 && $0 <= 1 })
+            #expect(MusicLogic.bars(at: phase).allSatisfy { $0 >= 0.25 && $0 <= 1 })
         }
-        #expect(MusicLogic.bars(phase: 0.4) != MusicLogic.bars(phase: 1.1))
+        #expect(MusicLogic.bars(at: 0.4) != MusicLogic.bars(at: 1.1))
+        for (a, b) in zip(MusicLogic.bars(at: 0.2), MusicLogic.bars(at: 0.2 + MusicLogic.barsRound)) { #expect(abs(a - b) < 0.0001) }
     }
 }
 

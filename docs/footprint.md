@@ -87,7 +87,7 @@ Dökümdeki sayılar var olan derlemenin dosyalarından okundu. İndirilecek pak
 
 ## Bellek ve işlemci
 
-**Ölçülmedi;** Faz 4 kapısında da ölçülmedi. `scripts/measure.sh` henüz
+Aşağıdaki çubuklar dışında **ölçülmedi;** Faz 4 kapısında da ölçülmedi. `scripts/measure.sh` henüz
 yazılmadı (Faz 6). Yazıldığında şunları
 ölçecek ve bu sayfaya işleyecek:
 
@@ -96,9 +96,21 @@ yazılmadı (Faz 6). Yazıldığında şunları
 - boşta işlemci kullanımı ve uyanma sayısı,
 - açılma animasyonu sırasında işlemci kullanımı.
 
-O zamana kadar bellek ya da işlemci için hiçbir belgede ölçüm diye sayı verilmez.
+O zamana kadar bunun dışında bellek ya da işlemci için hiçbir belgede ölçüm diye sayı verilmez.
 
-İki gözlem var; ikisi de ölçüm sayılmaz:
+### Kapalı adadaki üç çubuk (18 Aralık 2026)
+
+Bir şey çalarken ve çalmazken işlemci süresi `ps` ile, 6 saniyelik dönüşümlü
+turlarda okundu; çalar betikliydi, ada kapalıydı. Sayılar bir çekirdeğin
+yüzdesidir, farkların ortancasıdır. Makine o sırada kullanımdaydı; pencere
+sunucusunun turları arasında büyük dalgalanma var, bu yüzden kaba okunmalıdır.
+
+| | Condu | Pencere sunucusuna eklenen |
+|---|---|---|
+| Akıcı hareket (denendi, bırakıldı; 8 tur) | %0 | yaklaşık %8 |
+| Adımlı, saniyede 10 (kullanılan; 8 ve 12 tur) | %0 | yaklaşık %2 ve %3 |
+
+İki gözlem daha var; ikisi de ölçüm sayılmaz:
 
 - Faz 2 kapısında uygulama test kanalı olmadan (gerçek kipte, kendi geçici
   veri klasörüyle) başlatıldı; 16 saniye sonra `ps` yaklaşık 44 MB yerleşik
@@ -159,8 +171,8 @@ Bunlar da tasarım kararlarıdır; etkileri ölçülmedi:
   yalnızca listesi açıkken, 8 saniyede bir aranır.
 - Müzik için yoklama yoktur: çalarların kendi gönderdiği bildirim beklenir.
   Sekme açık ve bir şey çalıyorken süre için saniyede iki kez yeniden çizilir;
-  başka zaman zamanlayıcı yoktur. (Kapalı adadaki üç çubuğun hareketinin kare
-  zamanlayıcısını ne kadar çalıştırdığı ölçülmedi.)
+  başka zaman zamanlayıcı yoktur. Kapalı adadaki üç çubuğu macOS'in pencere
+  sunucusu oynatır (ölçümü yukarıda).
 - Mac'ten gelen pop-up'lar için yoklama yoktur: Core Audio, I/O Kit, CoreWLAN
   ve IOBluetooth değişikliği kendileri bildirir; her biri yalnızca pop-up'ı
   açıkken dinlenir.

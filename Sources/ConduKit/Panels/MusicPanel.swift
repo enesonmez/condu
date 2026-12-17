@@ -215,14 +215,6 @@ final class MusicPanel: Panel {
 
     override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
         guard let t = shown, t.playing else { return false }
-        let bars = MusicLogic.bars(phase: Double(nowMs % 6000) / 1000)
-        func drawBars(_ r: Rect) {
-            let w = 3.0, gap = 2.5, h = min(14, r.h - 8)
-            let x = r.midX - (3 * w + 2 * gap) / 2
-            for (i, b) in bars.enumerated() {
-                p.fill(Rect(x: x + Double(i) * (w + gap), y: r.midY + h / 2 - h * b, w: w, h: h * b), p.accent, radius: 1.5)
-            }
-        }
         func drawArt(_ r: Rect) {
             let side = min(r.w, r.h) - 8
             let spot = r.centred(w: side, h: side)
@@ -232,13 +224,13 @@ final class MusicPanel: Panel {
         }
         if layout.leftEar.w > 0, layout.rightEar.w > 0 {
             drawArt(layout.leftEar)
-            drawBars(layout.rightEar)
+            p.rhythm(in: layout.rightEar)
         } else {
             let body = layout.body.inset(dx: 8, dy: 0)
             let (art, rest) = body.cutLeft(body.h)
             let (barsR, words) = rest.cutRight(26)
             drawArt(art)
-            drawBars(barsR)
+            p.rhythm(in: barsR)
             p.text(t.artist.isEmpty ? t.title : "\(t.title) · \(t.artist)", in: words.inset(dx: 4, dy: 0), size: 11.5, weight: .medium)
         }
         return true

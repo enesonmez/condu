@@ -953,6 +953,64 @@ extension FakeHost {
     }
 }
 
+/// The bars beside a song that plays, on layers that move by themselves.
+@Suite struct TheMovingBars {
+    let wanted = RhythmRequest(rect: Rect(x: 30, y: 9, w: 14, h: 14), color: RGBA(0, 200, 180))
+
+    @Test func onAStillIslandTheBarsAreLeftToTheLayers() {
+        let host = FakeHost()
+        var left: RhythmRequest?
+        let empty = Painter.picture(width: 60, height: 32, theme: host.theme) { _ in }
+        let picture = Painter.picture(width: 60, height: 32, theme: host.theme) { p in
+            p.barsMoveAlone = true
+            p.rhythm(in: Rect(x: 7, y: 0, w: 60, h: 32))
+            left = p.rhythm
+        }
+        #expect(left?.rect == wanted.rect, "said where they go")
+        #expect(picture.image.map(Draw.colours) == empty.image.map(Draw.colours), "and not drawn as well")
+        let drawn = Painter.picture(width: 60, height: 32, theme: host.theme) { p in
+            p.rhythm(in: Rect(x: 0, y: 0, w: 60, h: 32))
+            #expect(p.rhythm == nil)
+        }
+        #expect(drawn.image.map(Draw.colours) ?? 0 > 1, "in a picture, and while the island moves, they are drawn")
+    }
+
+    @Test func theLayersStandWhereTheBarsWereDrawnAndGoOnByThemselves() throws {
+        let bars = RhythmBars()
+        #expect(!bars.moving && bars.layer.isHidden)
+        bars.show(wanted, origin: CGPoint(x: 10, y: 4), height: 50)
+        #expect(bars.moving && !bars.layer.isHidden)
+        for (i, bar) in try #require(bars.layer.sublayers).enumerated() {
+            let drawn = wanted.bar(i, height: 1)
+            // Layers count from the bottom: 50 - 4 - what is under it in the island.
+            #expect(bar.frame == CGRect(x: 10 + drawn.x, y: 50 - 4 - drawn.maxY, width: 3, height: 14))
+            let a = try #require(bar.animation(forKey: "rhythm") as? CAKeyframeAnimation)
+            #expect(a.repeatCount == .infinity && !a.isRemovedOnCompletion, "it doesn't end while the song goes on")
+            let heights = try #require(a.values as? [Double])
+            #expect(a.calculationMode == .discrete && a.keyTimes?.count == heights.count + 1 && heights.count == 24, "ten steps a second")
+            #expect(heights.max()! - heights.min()! > 9 && heights.min()! >= 3.5 && heights.max()! <= 14)
+        }
+    }
+
+    @Test func aRedrawDoesNotStartThemAgainAndTheEndOfTheSongStopsThem() throws {
+        let bars = RhythmBars()
+        bars.show(wanted, origin: .zero, height: 32)
+        let first = try #require(bars.layer.sublayers?.first)
+        let began = first.animation(forKey: "rhythm")?.timeOffset
+        usleep(20_000)
+        var other = wanted
+        other.color = RGBA(200, 0, 0)
+        bars.show(other, origin: .zero, height: 32)
+        #expect(first.animation(forKey: "rhythm")?.timeOffset == began, "another colour, the same movement")
+        #expect(first.backgroundColor == other.color.cg)
+        bars.show(nil, origin: .zero, height: 32)
+        #expect(!bars.moving && bars.layer.isHidden && bars.heights.isEmpty)
+        #expect(first.animation(forKey: "rhythm") == nil, "nothing is left running")
+        bars.show(wanted, origin: .zero, height: 32)
+        #expect(bars.moving)
+    }
+}
+
 @Suite struct ControlsTab {
     func made(_ host: FakeHost) -> (ControlsPanel, ScriptedControls) {
         let mac = host.services.scriptControls()

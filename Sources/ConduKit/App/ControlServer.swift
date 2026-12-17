@@ -305,6 +305,7 @@ final class ControlServer {
             "visible": island.window.isVisible,
             "paused": island.paused,
             "animating": island.animating,
+            "bars": ["moving": island.bars.moving, "heights": island.bars.heights],
             "hanging": island.layout.hanging,
             "theme": ["tint": island.theme.tint.hex, "accent": island.theme.accent.hex, "backdrop": island.theme.backdrop.rawValue],
             "screen": ["id": s.id, "width": s.width, "height": s.height, "notchX": s.notchX, "notchWidth": s.notchWidth,
