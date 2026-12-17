@@ -223,7 +223,7 @@ public enum MusicLogic {
     }
 
     /// How long the three bars take until they are back where they began, in seconds.
-    public static let barsRound = 2.4
+    public static let barsRound = 3.6
 
     /// The three bars beside a song that plays (heights, 0.25 to 1) at a
     /// moment, in seconds; without one, as they stand when nothing may move.

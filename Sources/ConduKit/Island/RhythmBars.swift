@@ -56,10 +56,12 @@ final class RhythmBars {
 
     /// One round of bar `i`, over and over. It begins where the clock is, so
     /// it goes on from the bars the island drew while it was still closing.
-    /// They go in steps, ten a second, as on a real equaliser: moving them
-    /// smoothly cost the window server more than twice as much (docs/footprint.md).
+    /// They go in steps, fifteen a second: every step the window server puts
+    /// the screen together again, and moving them smoothly cost it more than
+    /// twice as much (docs/footprint.md). They move slowly enough for each
+    /// step to be small, so the steps hardly show.
     private static func animation(_ i: Int, height: Double) -> CAAnimation {
-        let steps = 24, round = MusicLogic.barsRound
+        let steps = 54, round = MusicLogic.barsRound
         let a = CAKeyframeAnimation(keyPath: "bounds.size.height")
         a.calculationMode = .discrete
         a.values = (0..<steps).map { height * MusicLogic.bars(at: round * Double($0) / Double(steps))[i] }
@@ -69,7 +71,7 @@ final class RhythmBars {
         a.repeatCount = .infinity
         a.isRemovedOnCompletion = false
         a.timeOffset = CACurrentMediaTime().truncatingRemainder(dividingBy: round)
-        if #available(macOS 12.0, *) { a.preferredFrameRateRange = CAFrameRateRange(minimum: 8, maximum: 15, preferred: 10) }
+        if #available(macOS 12.0, *) { a.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 15, preferred: 15) }
         return a
     }
 

@@ -1121,8 +1121,10 @@ Kurallar:
   `CALayer`'a verilir. Bunların yinelenen animasyonunu pencere sunucusu
   oynatır; Condu'da zamanlayıcı da çizim de yoktur. Duraklatınca, ada
   açılınca ya da gizlenince animasyon kaldırılır. "Hareketi azalt" açıksa
-  çubuklar sabit çizilir. Hareket adımlıdır (saniyede 10): akıcı hâli pencere
-  sunucusunu iki kattan çok yoruyordu (`footprint.md`).
+  çubuklar sabit çizilir. Hareket adımlıdır (saniyede 15), ve her adım en çok
+  3 nokta olacak kadar yavaştır (bir tur 3,6 sn): her adımda pencere sunucusu
+  ekranı yeniden birleştirir; akıcı hâli onu iki kattan çok yoruyordu
+  (`footprint.md`).
 - Diske hiçbir şey yazılmaz (eski sürümün `music.json` dosyası silinir).
 - Tarayıcıda çalan şey görülmez: macOS'te "şu an çalan" için public bir yol
   yoktur.

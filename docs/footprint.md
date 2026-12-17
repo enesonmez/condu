@@ -100,15 +100,36 @@ O zamana kadar bunun dışında bellek ya da işlemci için hiçbir belgede öl�
 
 ### Kapalı adadaki üç çubuk (18 Aralık 2026)
 
-Bir şey çalarken ve çalmazken işlemci süresi `ps` ile, 6 saniyelik dönüşümlü
-turlarda okundu; çalar betikliydi, ada kapalıydı. Sayılar bir çekirdeğin
-yüzdesidir, farkların ortancasıdır. Makine o sırada kullanımdaydı; pencere
-sunucusunun turları arasında büyük dalgalanma var, bu yüzden kaba okunmalıdır.
+Bir şey çalarken ve çalmazken işlemci süresi `ps` ile, dönüşümlü turlarda
+okundu; çalar betikliydi, ada kapalıydı. Sayılar bir çekirdeğin yüzdesidir,
+duraklatılmış hâle göre farkların ortancasıdır. Makine o sırada kullanımdaydı;
+pencere sunucusunun turları arasında büyük dalgalanma var, bu yüzden kaba
+okunmalıdır. İkinci ölçümde yedi ayar aynı uygulamada, 13 turda, her tur
+3,5 saniye ve her turda başka sırayla denendi.
 
-| | Condu | Pencere sunucusuna eklenen |
+| Hareket | Condu | Pencere sunucusuna eklenen |
 |---|---|---|
-| Akıcı hareket (denendi, bırakıldı; 8 tur) | %0 | yaklaşık %8 |
-| Adımlı, saniyede 10 (kullanılan; 8 ve 12 tur) | %0 | yaklaşık %2 ve %3 |
+| Adımlı, saniyede 10 (ilk sürüm) | %0 | %3,7 (önceki iki ölçümde yaklaşık %2 ve %3) |
+| Adımlı, saniyede 15 | %0 | %4,0 (aşağıdaki karşılaştırmaya göre gürültü) |
+| Adımlı, saniyede 20 | %0 | %7,1 |
+| Adımlı, saniyede 30 | %0 | %6,0 |
+| Akıcı, saniyede 20 kare | %0 | %10,8 |
+| Akıcı, 30 kare | %0 | %16,3 (önceki ölçümde 24–30 kareyle yaklaşık %8) |
+| Akıcı, 60 kare | %0 | %18,5 |
+
+Saniyede 10 adım elle denendiğinde tutuk bulundu. Tutukluğun büyük kısmı adım
+başına sıçramaydı (en çok 5 nokta). Kullanılan ayar saniyede 15 adım ve daha
+yavaş bir turdur (2,4 yerine 3,6 sn): bir adım en çok 3 noktadır. Bu ayar ilk
+sürümle aynı uygulamada, 16 turda dönüşümlü karşılaştırıldı:
+
+| Hareket | Condu | Pencere sunucusuna eklenen |
+|---|---|---|
+| Adımlı, saniyede 10, tur 2,4 sn (ilk sürüm) | %0 | %4,7 |
+| **Adımlı, saniyede 15, tur 3,6 sn (kullanılan)** | %0 | **%7,4** |
+
+Bir çekirdeğin %7,4'ü, sekiz çekirdekli M2'nin tamamının yaklaşık %1'idir; yalnızca
+bir şey çalarken ve ada kapalıyken harcanır. Enerji ve pil etkisi ölçülmedi.
+Elle bakan kullanıcı 15 adımı seçti.
 
 İki gözlem daha var; ikisi de ölçüm sayılmaz:
 

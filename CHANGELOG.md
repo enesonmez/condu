@@ -147,7 +147,8 @@ initiative, and no process is started: AppleScript runs inside the app.
   They were only drawn while the island itself was moving. They are now layers
   with an animation that repeats, played by macOS, and go on for as long as the
   song does; Condu draws nothing for it. With macOS' "Reduce motion" they stand
-  still. What it costs is in docs/footprint.md (in Turkish).
+  still. They go in fifteen small steps a second: moving them smoothly cost
+  macOS' window server more than twice as much (docs/footprint.md, in Turkish).
 - After this: `make test` 410 tests in 67 suites, `make shots` 124 in 29,
   `make e2e` 49 in 6, all passed; 2,959 KB in files.
 - After "next" or "previous" (and when a song ended by itself) the Music tab
