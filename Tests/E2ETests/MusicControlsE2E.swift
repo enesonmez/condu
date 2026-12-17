@@ -47,6 +47,10 @@ import Testing
         #expect(said.strings("sent") == ["music playPause", "music playPause", "music next", "music seek 107"])
         let pos = (try app.panel("music")["positionMs"] as? NSNumber)?.intValue ?? 0
         #expect(abs(pos - 107_000) < 2500)
+        // Another song shows by itself after "next", also when the player's notice never comes.
+        try app.click("music.next")
+        try app.send("service", ["music": ["music": Self.song.merging(["title": "Low Tide", "positionMs": 107_000]) { _, b in b }]])
+        #expect(try app.waitPanel("music") { $0.string("title") == "Low Tide" })
         // The time moves on by itself; closed, nothing ticks.
         try app.send("clock", ["advance": 20.0])
         #expect(abs(((try app.panel("music")["positionMs"] as? NSNumber)?.intValue ?? 0) - 127_000) < 2500)

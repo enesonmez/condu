@@ -64,13 +64,13 @@ Version 0.1.0, not released. Phases 0 to 4 of 7 are done; phase 5 (tools) is
 next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 4 closed on 17 December 2026, on the one Mac named below. Today there
-are 405 unit and drawing tests and 48 end-to-end tests, and all of them pass.
+are 407 unit and drawing tests and 48 end-to-end tests, and all of them pass.
 Seven run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, and one moves
 the real volume by a quarter of a key's step and puts it back. The volume one
 was run that day and passed; the other six were last run earlier the same
-day, when phase 3 closed, and were not run again. The app is 2,939 KB
-(3,016 KB on disk) of the 10,240 KB it may be.
+day, when phase 3 closed, and were not run again. The app is 2,955 KB
+(3,032 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phase 4.** In the tests, everything that talks
 to macOS is replaced by a stand-in that only does what the test tells it, so

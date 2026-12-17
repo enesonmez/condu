@@ -1067,6 +1067,13 @@ jetonsuz, düz `watch`/`unwatch` kullanır.
 
 Kurallar:
 
+- **Bildirimler bekletilmez** (`suspensionBehavior: .deliverImmediately`).
+  macOS bu bildirimleri, bir kez öne gelip geri çekilmiş bir uygulamadan
+  (Ayarlar penceresi açıldıysa Condu'dan) yeniden öne gelene kadar saklar;
+  sekme o zaman eski parçayı gösterip kalıyordu. Ayrıca "sonraki" ve
+  "önceki"den sonra sekme yarım saniyede bir, en çok dört kez kendisi bakar
+  (`expectChange`); çok erken sorulduğu için hâlâ eski parçayı söyleyen çalara
+  da böyle yeniden sorulur.
 - **Çalara ancak izin varken sorulur.** `refresh` her seferinde önce
   `permission(player)` ile bakar. Kimse yanıtlamamışsa (`unasked`) çalar
   `waiting` kümesine girer: sekme bildirimlerin söylediğini ve bir "Allow…"

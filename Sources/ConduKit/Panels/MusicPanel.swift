@@ -23,6 +23,8 @@ final class MusicPanel: Panel {
     private var waiting: Set<MusicPlayer> = []
     /// macOS' question about this one is on the screen.
     private var asking: MusicPlayer?
+    /// A player that was told to go to another song, the song it had then, and the timer that looks.
+    private var expected: (player: MusicPlayer, key: String, timer: Timer)?
     private var cover: (key: String, image: NSImage)?
     private var lyrics: [String: [LyricLine]] = [:]
     private var lyricsOrder: [String] = []
@@ -49,6 +51,8 @@ final class MusicPanel: Panel {
 
     override func stop() {
         source.unwatch()
+        expected?.timer.invalidate()
+        expected = nil
         timer?.invalidate()
         timer = nil
     }
@@ -60,7 +64,14 @@ final class MusicPanel: Panel {
             let old = tracks[player]
             tracks[player] = MusicLogic.merged(t, over: old, nowMs: nowMs)
             // Another song: its cover and its exact place are the player's to tell.
-            if old?.key != t.key { refresh(player) }
+            if old?.key != t.key {
+                refresh(player)
+                // Asked this early a player may still name the song before: the notice knows better.
+                if let o = old, tracks[player]?.key == o.key {
+                    tracks[player] = t
+                    expectChange(player, from: o.key)
+                }
+            }
         } else {
             tracks[player] = nil
             // Quit: there is nothing to allow any more.
@@ -70,6 +81,35 @@ final class MusicPanel: Panel {
             }
         }
         changed(from: before, wasLive: wasLive)
+    }
+
+    /// Another song is on its way: looks for it a few times, half a second
+    /// apart, so it shows even when the player's notice doesn't come.
+    private func expectChange(_ player: MusicPlayer, from key: String) {
+        expected?.timer.invalidate()
+        var looks = 0
+        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] timer in
+            looks += 1
+            if self?.lookForChange() != false || looks >= 4 {
+                timer.invalidate()
+                self?.expected = nil
+            }
+        }
+        t.tolerance = 0.1
+        RunLoop.main.add(t, forMode: .common)
+        expected = (player, key, t)
+    }
+
+    /// Asks the player once more; true when nothing more is to be expected. (Internal, for the tests.)
+    @discardableResult
+    func lookForChange() -> Bool {
+        guard let e = expected, source.running(e.player), source.permission(e.player) == .allowed else { return true }
+        guard case .track(let t) = source.ask(e.player), t.key != e.key else { return false }
+        let before = shown?.key, wasLive = isLive
+        tracks[e.player] = t
+        fetchCover(t)
+        changed(from: before, wasLive: wasLive)
+        return true
     }
 
     /// What follows from another song, or from playing starting or stopping.
@@ -392,6 +432,7 @@ final class MusicPanel: Panel {
         tracks[t.player] = MusicLogic.after(command, t, nowMs: nowMs)
         lastShown = nil
         changed(from: t.key, wasLive: wasLive)
+        if command == .next || command == .previous { expectChange(t.player, from: t.key) }
     }
 
     override func act(_ action: Action) {

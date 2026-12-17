@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 2.9 MB (2,939 KB in files after Phase 4). Do not add
+   the app is about 2.9 MB (2,955 KB in files after Phase 4). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -530,6 +530,12 @@ A phase closes only when all of these hold:
   Spotify, 3 for System Events), and nothing is said to a player that is not
   running: `tell` would start it. macOS' error -1743 means "not allowed"
   (Automation); the tab then says how to allow it.
+- A notice other apps send (`DistributedNotificationCenter`) is listened to
+  with `suspensionBehavior: .deliverImmediately` and the selector form of
+  `addObserver`. The block form has no such choice, and macOS holds its notices
+  back once the app has been in front and no longer is, which for Condu means
+  from the first time its Settings were opened. A test that never brings the
+  app to the front does not see it; `centre.suspended = true` does the same.
 - `[notifications] system` is false by default (it was true before Phase 4):
   the first read of Notification Centre is what touches a file macOS guards,
   and reading needs Full Disk Access, which only the user can give. The tab

@@ -39,15 +39,25 @@ public protocol MusicSource: AnyObject {
     func cover() -> Data?
 }
 
-public final class MacMusic: MusicSource {
-    private var observers: [NSObjectProtocol] = []
+public final class MacMusic: NSObject, MusicSource {
+    private var heard: ((MusicPlayer, [String: Any]) -> Void)?
+    /// What each player calls its notice; a test uses names of its own.
+    private let notices: [MusicPlayer: String]
     private var quits: NSObjectProtocol?
     /// macOS' number for "this app may not send Apple events to that one".
     private static let notPermitted = -1743
     /// And for "the user would have to be asked first".
     private static let wouldAsk = -1744
 
-    public init() {}
+    public override init() {
+        notices = Dictionary(uniqueKeysWithValues: MusicPlayer.allCases.map { ($0, $0.notice) })
+        super.init()
+    }
+
+    init(notices: [MusicPlayer: String]) {
+        self.notices = notices
+        super.init()
+    }
 
     public func running(_ player: MusicPlayer) -> Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: player.bundleID).isEmpty
@@ -55,13 +65,12 @@ public final class MacMusic: MusicSource {
 
     public func watch(_ heard: @escaping (MusicPlayer, [String: Any]) -> Void) {
         unwatch()
-        let centre = DistributedNotificationCenter.default()
-        observers = MusicPlayer.allCases.map { player in
-            centre.addObserver(forName: NSNotification.Name(player.notice), object: nil, queue: .main) { note in
-                var info: [String: Any] = [:]
-                for (k, v) in note.userInfo ?? [:] { if let key = k as? String { info[key] = v } }
-                heard(player, info)
-            }
+        self.heard = heard
+        // `.deliverImmediately`: macOS holds such notices back from an app that was in front once
+        // (its Settings were opened) and no longer is, until it comes to the front again.
+        for name in notices.values {
+            DistributedNotificationCenter.default().addObserver(self, selector: #selector(noticed(_:)), name: NSNotification.Name(name), object: nil,
+                                                                suspensionBehavior: .deliverImmediately)
         }
         // A player that is quit says nothing more: that counts as "stopped".
         quits = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { note in
@@ -71,10 +80,17 @@ public final class MacMusic: MusicSource {
     }
 
     public func unwatch() {
-        observers.forEach { DistributedNotificationCenter.default().removeObserver($0) }
-        observers = []
+        DistributedNotificationCenter.default().removeObserver(self)
+        heard = nil
         if let q = quits { NSWorkspace.shared.notificationCenter.removeObserver(q) }
         quits = nil
+    }
+
+    @objc private func noticed(_ note: Notification) {
+        guard let player = notices.first(where: { $0.value == note.name.rawValue })?.key else { return }
+        var info: [String: Any] = [:]
+        for (k, v) in note.userInfo ?? [:] { if let key = k as? String { info[key] = v } }
+        heard?(player, info)
     }
 
     public func permission(_ player: MusicPlayer) -> Permission { look(player, asking: false) }

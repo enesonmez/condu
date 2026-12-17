@@ -17,8 +17,8 @@ macOS 26.3.1):
 
 Kapıdan sonra, aynı gün, Anahtar Zinciri düzeltmesiyle: `make test` 66 takımda
 403, `make shots` 28 takımda 117, `make e2e` 6 takımda 47 test geçti. Müzik ve
-Bluetooth izinleri düzeltmesiyle: 405, 119 ve 48; boyut 2939 KB dosyalarda,
-3016 KB diskte, 45 public kitaplık; kapılar temiz.
+Bluetooth izinleri düzeltmesiyle: 405, 119 ve 48; parça değişimi düzeltmesiyle 407, 121 ve 48; boyut 2955 KB
+dosyalarda, 3032 KB diskte, 45 public kitaplık; kapılar temiz.
 
 "İzin bekliyor" durumunda test yok. Bunun nedeni izinlerin verilmiş olması
 değil: izin isteyen her yol betikli (sahte) bağdaştırıcıyla sürülür, gerçek

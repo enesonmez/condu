@@ -142,6 +142,17 @@ initiative, and no process is started: AppleScript runs inside the app.
 
 ### Fixed
 
+- After "next" or "previous" (and when a song ended by itself) the Music tab
+  and the closed island went on showing the song before, with its cover, until
+  the tab was opened again (found by hand with Spotify). macOS holds back the
+  notices other apps send from an app that was in front once and no longer is;
+  opening Condu's Settings was enough. They are now taken at once, as are the
+  two others Condu listens to (the accent colour, "open Settings" from a second
+  start). And after "next" and "previous" the tab looks by itself, every half
+  second for two seconds, so it does not depend on the notice; a player that
+  is asked too early and still names the song before is asked again.
+- After this: `make test` 407 tests in 66 suites, `make shots` 121 in 28,
+  `make e2e` 48 in 6, all passed; 2,955 KB in files.
 - macOS' question whether Condu may control Music or Spotify came up without
   the user having asked for anything (found by hand after Phase 4 closed). Two
   ways led there: the island opens on the tab used last, so resting the

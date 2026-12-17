@@ -89,7 +89,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         DistributedNotificationCenter.default().addObserver(
-            self, selector: #selector(appearanceChanged), name: NSNotification.Name("AppleColorPreferencesChangedNotification"), object: nil)
+            self, selector: #selector(appearanceChanged), name: NSNotification.Name("AppleColorPreferencesChangedNotification"), object: nil,
+            suspensionBehavior: .deliverImmediately)
     }
 
     deinit {
