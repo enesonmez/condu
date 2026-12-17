@@ -154,11 +154,10 @@ below lists it.
   ordinary picture file. The test Mac's own wallpaper is one of macOS' aerial
   ones, and whether macOS gives that back exactly as it was through the
   public call has not been tried.
-- **The answer to the Keychain question.** A calendar's link was sealed with
-  the login Keychain by hand, and macOS asked for the password again after the
-  app was rebuilt. That Condu no longer makes macOS ask at the start is tested
-  with a throwaway Keychain; what happens after you press **Unlock…** and
-  answer was only tried with a stand-in.
+- **Saying "Deny" to the Keychain question.** The rest was done by hand on the
+  test Mac: after a rebuild Condu started without a question, **Unlock…**
+  brought up macOS' window once, and after "Always Allow" the next start
+  needed neither. "Deny" was only tried with a stand-in.
 - A public Google calendar was read for real. Outlook and Todoist links were
   not tried with real accounts; their quirks (Outlook's own names for time
   zones, for one) are covered by made-up files.

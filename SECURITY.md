@@ -630,9 +630,10 @@ The quiet reading and the making of the key are tested against a Keychain
 file made for the test (`SealTests.swift`), including a key that belongs to
 another program. Nothing else is ever done to the item: changing so much as
 its name makes macOS ask. Seen by hand in the login Keychain: a calendar's
-link was sealed, and macOS asked again after a rebuild. Not proven: what
-follows when the user answers macOS' window after **Unlock…**; tests do that
-with a stand-in (`ScriptedSeal`).
+link was sealed; after a rebuild Condu started without a question, **Unlock…**
+brought up macOS' window once, and after "Always Allow" the next start read
+the key without one (macOS' own log says the same). Not proven: "Deny" in that
+window; tests do that with a stand-in (`ScriptedSeal`).
 
 **The links of followed calendars, always.** A calendar's secret link lets
 anyone who has it read that calendar. It is sealed with the same key and in

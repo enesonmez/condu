@@ -608,11 +608,12 @@ test duruyor:
   oturumu), Finder'dan adaya dosya sürüklemek (testte `drop` komutu yolları
   doğrudan verir) ve ⌥Space'e gerçekten basmak (test kopyası kısayolu
   kaydetmez; `RegisterEventHotKey` çağrısı hiçbir testte çalışmaz).
-- **Anahtar Zinciri penceresine verilen yanıt sınanmadı.** Anahtarın
+- **Anahtar Zinciri penceresinde "Deny" sınanmadı.** Anahtarın
   oluşturulması, yeniden okunması, başka bir programın anahtarının sorusuz
   geri çevrilmesi geçici bir Anahtar Zinciri dosyasıyla sınanır. Oturum Anahtar Zinciri'nde yalnızca elle görüldü: takvim bağlantısı
-  mühürlendi, yeniden derlemeden sonra macOS parola sordu. "Unlock…" sonrasında
-  macOS'in penceresine verilen yanıt yalnızca betikli anahtarla denendi.
+  mühürlendi; yeniden derlemeden sonra açılışta pencere çıkmadı, "Unlock…" ile
+  bir kez sordu, "Always Allow" sonrasındaki açılışta ne soru ne kilit vardı.
+  "Deny" yanıtı yalnızca betikli anahtarla denendi.
 - **Gerçek dosya araması sınanmadı.** `NSMetadataQuery` hiçbir testte
   çalışmaz (sahte kaynak ya da kapalı ayar); bilerek, kullanıcının dosya
   adları okunmasın diye.
