@@ -112,11 +112,14 @@ final class WidgetsPanel: Panel {
         load()
         let gap = 8.0
         if let weather = weather {
-            let cols = r.columns(3, gap: gap)
-            p.card(cols[0])
-            weather.draw(p, cols[0].inset(dx: 10, dy: 8))
-            drawDrives(p, cols[1])
-            drawTimer(p, cols[2])
+            // The weather has the most to say; the timer needs room for its ring.
+            let room = r.w - 2 * gap
+            let (first, rest) = r.cutLeft((room * 0.40).rounded())
+            let (second, third) = rest.cutLeft(gap).1.cutLeft((room * 0.26).rounded())
+            p.card(first)
+            weather.draw(p, first.inset(dx: 10, dy: 8))
+            drawDrives(p, second)
+            drawTimer(p, third.cutLeft(gap).1)
         } else {
             let (timer, rest) = r.cutRight(min(190, r.w * 0.4))
             drawDrives(p, rest.cutRight(gap).1)
@@ -151,7 +154,10 @@ final class WidgetsPanel: Panel {
                 let (barR, sizeR) = below.cutTop(9)
                 p.progress(in: Rect(x: barR.x, y: barR.midY - 2, w: barR.w, h: 4), value: d.used,
                            color: d.used > 0.9 ? Painter.red : (d.used > 0.75 ? Painter.orange : nil))
-                p.text(trf("{} free of {}", DateText.bytes(d.free), DateText.bytes(d.total)), in: sizeR, size: 10, color: p.subtext, digits: true)
+                // In a narrow tile only what is left.
+                let whole = trf("{} free of {}", DateText.bytes(d.free), DateText.bytes(d.total))
+                let fits = p.measure(whole, size: 10, digits: true).w <= sizeR.w
+                p.text(fits ? whole : trf("{} free", DateText.bytes(d.free)), in: sizeR, size: 10, color: p.subtext, digits: true)
             }
         }
     }
@@ -169,7 +175,8 @@ final class WidgetsPanel: Panel {
         let (chips, ringArea) = still ? upper.cutBottom(28) : (Rect.zero, upper)
 
         // The ring and the time in it.
-        let radius = max(20, min(ringArea.w, ringArea.h) / 2 - 6)
+        // Beside the ring there is room for the less and more buttons.
+        let radius = max(20, min((ringArea.w - 56) / 2, ringArea.h / 2 - 6))
         p.ring(ringArea.midX, ringArea.midY, radius, value: 1, p.veil(0.12), width: 5)
         if countdown.state != .idle {
             p.ring(ringArea.midX, ringArea.midY, radius, value: countdown.progress(now: now),
@@ -194,14 +201,18 @@ final class WidgetsPanel: Panel {
         case .running, .paused:
             // The first button has a symbol too: it gets the larger share.
             let row = buttons.inset(dx: 0, dy: 1)
-            let (first, rest) = row.cutLeft((row.w - 6) * 0.58)
+            // In a narrow tile the words don't fit in every language: the signs alone do.
+            let wordy = row.w >= 150
+            let (first, rest) = row.cutLeft((row.w - 6) * (wordy ? 0.58 : 0.5))
             let second = rest.cutLeft(6).1
             if countdown.state == .running {
-                p.button(tr("Pause"), in: first, Action("timer.pause"), symbol: "pause.fill", size: 11.5)
+                p.button(wordy ? tr("Pause") : "", in: first, Action("timer.pause"), symbol: "pause.fill", size: 11.5)
             } else {
-                p.button(tr("Go on"), in: first, Action("timer.start"), style: .accent, symbol: "play.fill", size: 11.5)
+                p.button(wordy ? tr("Go on") : "", in: first, Action("timer.start"), style: .accent, symbol: "play.fill", size: 11.5)
             }
-            p.button(tr("Reset"), in: second, Action("timer.reset"), size: 11.5)
+            if wordy { p.button(tr("Reset"), in: second, Action("timer.reset"), size: 11.5) } else {
+                p.button("", in: second, Action("timer.reset"), symbol: "arrow.counterclockwise", size: 11.5)
+            }
         }
     }
 
@@ -260,6 +271,12 @@ final class WidgetsPanel: Panel {
         weather?.configChanged()
     }
 
+    override func key(_ key: Key) -> Bool {
+        weather?.key(key) ?? false
+    }
+
+    override var holdsOpen: Bool { weather?.holdsOpen ?? false }
+
     override func debugState() -> [String: Any] {
         load()
         var out: [String: Any] = ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: nowMs), "totalMs": countdown.totalMs,
@@ -280,5 +297,8 @@ protocol WidgetTile: AnyObject {
     func fieldChanged(_ id: String, _ text: String)
     func fieldCommitted(_ id: String, _ text: String)
     func configChanged()
+    func key(_ key: Key) -> Bool
+    /// The island stays open though the pointer has left (its field has the keyboard).
+    var holdsOpen: Bool { get }
     func debugState() -> [String: Any]
 }

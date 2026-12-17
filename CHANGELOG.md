@@ -6,9 +6,110 @@ version has been released yet.
 
 ## [Unreleased]
 
-The version number in the code is 0.1.0. Phases 0, 1 and 2 are finished; Phase
-3 (Network) is next. Eight of the fifteen tabs work; the seven tabs of the
-later phases show "Coming in a later version".
+The version number in the code is 0.1.0. Phases 0, 1, 2 and 3 are finished;
+Phase 4 (System tabs) is next. Nine of the fifteen tabs work; the six tabs of
+the later phases show "Coming in a later version".
+
+### Added: Phase 3, Network
+
+At the phase gate (2026-12-17): `make test` 324 tests in 51 suites and
+`make e2e` 39 tests in 4 suites passed, none waiting for a permission. Six
+tests are skipped unless asked for: four that ask the real services and one
+that changes the real desktop in `make test`, and one in `make e2e` where the
+built app asks the real services. The five that ask the real services were
+run once by hand that day and passed; the one that changes the real desktop
+was not run. 2,446 KB in files (2,524 KB on disk) of the 10,240 KB allowed;
+arm64 only, macOS 11.0 and later, 39 public libraries; the forbidden-API scan
+found nothing.
+
+The app contains network code from here on. Nothing is asked of the internet
+until the user pastes a calendar's link, types a place for the weather, or
+opens the Wallpapers tab (or switches "a new wallpaper every day" on).
+
+- **Calendars followed by their link**, in the Calendar tab: the list "Your
+  calendars" (the calendar button beside the day's title, or Settings →
+  Calendar → Your calendars → Manage…) with the steps for Google, Outlook and
+  Todoist, a button that opens the service's settings page in the browser and
+  "Paste link". `https://` and `webcal://` links of at most 2048 characters
+  are taken; a link is checked in the background first and the tab says in
+  words what it came to. At most 8 calendars, read only. Events from 62 days
+  back to 400 days ahead are kept in memory and read again every 30 minutes
+  and at the start; a calendar that stops answering keeps the events it had.
+  A file over 10 MB is refused; at most 20,000 events a file and 1,000 times
+  of one repeating event. The link is sealed (AES-GCM) and kept with the
+  calendar's name and colour in `calendars.json`; it never goes into the log.
+- Events show on their day in their calendar's colour, all-day ones first,
+  mixed with reminders by time; up to three dots under a day in the month.
+  Ten minutes before an event that is not all-day the island says so, once
+  (`[calendar] event_reminders`, on by default).
+- **Reading calendar files:** iCalendar with repeating events (RRULE: daily,
+  weekly, monthly, yearly; INTERVAL, COUNT, UNTIL, WKST, BYDAY, BYMONTHDAY,
+  BYYEARDAY, BYMONTH, BYSETPOS), EXDATE, moved occurrences (RECURRENCE-ID)
+  and cancelled events. A rule that repeats more often than daily, or one
+  that cannot be followed, shows the event once. Time zones come from macOS;
+  the Windows names Outlook writes are turned into the usual ones by a table
+  of 140 names. The repeat rules were checked against 16 of RFC 5545's own
+  examples, the source project's cases, and 4,000 made-up rules compared with
+  a second, slow calculation that asks the Mac's own calendar day by day.
+- **Wallpapers** (new tab): nine sections as chips. Calm, Anime, Ghibli,
+  Nature, Space, City and Minimal come from Wallhaven (only pictures marked
+  safe for work, at least as large as the screen), Today from Bing's picture
+  of the day and the days before it, Photos from Unsplash through Picsum. A
+  click fetches the picture, cuts it from its middle to the largest screen's
+  size in pixels, saves it as a JPEG under `wallpapers/` and puts it on every
+  screen through `NSWorkspace`. Of several clicks made meanwhile the last one
+  counts. Of the user's own wallpaper only the place of its file and how it
+  was fitted are remembered (`wallpapers/kept.json`); the card "Yours" puts
+  it back. Of the pictures Condu put up the 12 newest stay, and whatever a
+  screen shows is never deleted. A full picture over 40 MB or a card over
+  4 MB is refused, and so is anything that is not a JPEG or PNG.
+- **A new wallpaper every day:** the round-arrow button in the tab, or
+  Settings → Widgets (`[wallpapers] daily`, `section`). The day's first
+  picture of that section goes up once a day, also with the island closed;
+  the same picture is never put up twice.
+- **Weather** tile in the Widgets tab, from Open-Meteo, once a place is typed
+  (`[widgets] place`): the temperature now, the sky in words, "feels like",
+  today's low and high and the next three days, with small drawn pictures of
+  the sky. Asked when the tab is opened, at most every 30 minutes; after a
+  failure again after 20 seconds. A click on the temperature switches °C and
+  °F (`[widgets] unit`: `auto`, `celsius`, `fahrenheit`). `latitude` and
+  `longitude` skip the lookup of the name. "No place by that name" and "The
+  weather service didn't answer" are told apart. The Widgets tab now has
+  three tiles; a narrow timer tile shows signs instead of words on its
+  buttons.
+- **`theme = "wallpaper"`** takes its colours from the desktop's picture: the
+  hue there is most of gives a dark tint and a readable accent. The picture
+  is looked at when Condu starts, when Condu changes it, when the Space
+  changes and when the Mac wakes.
+- **Synced lyrics, without a place to show them yet:** reading timed lines and
+  asking LRCLIB (`Lyrics`, `LyricsSource`; only with `[music] lyrics = true`,
+  off by default). Nothing calls this until the Music tab of Phase 4.
+- `Net`: the one way the app goes online. A `URLSession` with no cookies, no
+  cache on disk and no stored credentials; https only, redirects only to
+  https; never a name or password; `User-Agent: Condu/0.1.0`; an answer
+  larger than the caller's limit is refused; 20 seconds of patience; never on
+  the main thread; the address is never logged. The rules are `NetRules` in
+  `ConduCore`.
+- `Work`: where slow work is done and how its result comes back; tests make
+  it run on the spot. `Desktop` (`MacDesktop`, and `MemoryDesktop` for tests)
+  and `PictureTools` (cutting a picture to a size, small cards, a picture's
+  colours). `Painter.polygon`.
+- Tests: `FeedsTests` and `NetLogicTests` (unit), `NetTabsTests` and
+  `LiveTests` (drawing and adapters), `NetE2E` with `StubServer`, a small web
+  server on 127.0.0.1 that stands in for the internet. With `--e2e` the app
+  asks only that stub (`CONDU_NET`) or nothing at all, and its desktop is
+  only remembered. `FakeHost` gives every drawing test no internet, a
+  remembered desktop and slow work done on the spot. `CONDU_LIVE_NET=1` and
+  `CONDU_LIVE_DESKTOP=1` run the tests against the real things.
+- Six new texts in Turkish (the block at the end of `Resources/lang/tr.txt`).
+- New pictures in `docs/pictures/`: `calendars.png` and `wallpapers.png`;
+  `calendar.png` and `widgets.png` drawn anew.
+
+### Changed
+
+- The Settings button "Your calendars, Manage…", which did nothing before,
+  opens the list in the Calendar tab.
+- A narrow drives tile in the Widgets tab says only "… free".
 
 ### Added: Phase 2, Local tabs
 
@@ -150,18 +251,29 @@ Found by the tests while Phase 2 was written:
 
 ### Known gaps
 
-- The "Wallpaper" colour set does not take colours from the desktop picture
-  yet; it looks like glass.
+- Putting a picture on the real desktop and the user's own back
+  (`CONDU_LIVE_DESKTOP=1`) was not run: the test Mac shows a system picture
+  that may be a dynamic one, and whether that comes back exactly through the
+  public API is not known. It has only been run against the remembered
+  desktop.
+- macOS changes only the Space in front and does not tell an app what other
+  Spaces show; a dynamic or animated system wallpaper may not come back
+  exactly as it was.
+- Synced lyrics have no place to show yet; the Music tab is Phase 4.
+- Sealing a calendar's link with the login Keychain was not run by any test
+  (they use the key file). Real Outlook and Todoist links were not tried.
+- The picture services are other people's; their addresses, limits and
+  answers can change.
+- The new tabs of Phase 3, like the earlier ones, were driven through the
+  control socket, not by hand.
 - The system sources that trigger pop-ups (volume, Caps Lock…) do not exist;
   Phase 4.
 - The scripts for the `make measure` and `make package` targets are not
   written yet; Phase 6.
-- The new texts that are specific to Condu are translated into Turkish only;
-  in the other ten languages they show in English.
+- The new texts that are specific to Condu, the six of Phase 3 among them,
+  are translated into Turkish only; in the other ten languages they show in
+  English.
 - Reminder sentences and the dates in tasks are read in English only.
-- The Calendar tab is ready to show calendars followed by link, and the
-  Widgets tab has a place for a weather tile, but the parts that fetch them do
-  not exist; Phase 3.
 - Dragging out of the shelf and the clipboard list, dropping files from
   Finder and the ⌥Space key itself have only been driven through the control
   socket, not tried by hand.

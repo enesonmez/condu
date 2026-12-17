@@ -31,6 +31,10 @@ final class FakeHost: PanelHost {
         try? gate.makeDirectory(gate.tempDir)
         config = Config.parse(text).0
         self.theme = Theme.builtins().first { $0.name == theme }?.theme ?? Theme()
+        // No test reaches the internet or the real desktop, and slow work is done on the spot.
+        services.slots["net"] = NoNet() as NetSource
+        services.slots["desktop"] = MemoryDesktop() as Desktop
+        services.slots["work"] = Work.inline
     }
 
     deinit {

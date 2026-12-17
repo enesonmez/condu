@@ -14,13 +14,15 @@ copy() {
 }
 copy notes/some notes
 copy todo/some todo
-copy calendar/some calendar
+copy calendar/with-calendars calendar
+copy calendars/three calendars
 copy search/results search
 copy search/sum search-sum
 copy ai/all ai
 copy shelf/files shelf
 copy clipboard/all clipboard
-copy widgets/running widgets
+copy weather/report widgets
+copy wallpapers/chosen wallpapers
 copy widgets/closed-notch timer-closed
 copy popups/notch-2 popup
 copy themes/light theme-light

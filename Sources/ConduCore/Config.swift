@@ -288,7 +288,7 @@ public struct Config: Equatable {
         }
         top.table("wallpapers") { r in
             c.wallpapers.daily = r.bool("daily", c.wallpapers.daily)
-            c.wallpapers.section = r.string("section", c.wallpapers.section)
+            c.wallpapers.section = r.choice("section", WallSection(rawValue: c.wallpapers.section) ?? .calm).rawValue
         }
         top.table("search") { r in
             c.search.hotkey = r.string("hotkey", c.search.hotkey)

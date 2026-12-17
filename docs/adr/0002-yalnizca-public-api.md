@@ -24,8 +24,8 @@ kırılmayı fark etme şansımız da yok.
 - İzin verilen müdahaleler, kullanıcının kendi hesabındaki ayar anahtarlarıdır:
   ses düzeyi, parlaklık adımları, Wi-Fi, Bluetooth cihazları, karanlık mod, duvar
   kağıdı; ayrıca Erişilebilirlik izniyle ses tuşlarını yakalama ve Tam Disk
-  Erişimi izniyle bildirimleri salt okunur okuma. (Hepsi Faz 3–4'te gelecek;
-  bugün hiçbiri kodda yok.)
+  Erişimi izniyle bildirimleri salt okunur okuma. (Duvar kağıdı Faz 3'te
+  geldi; diğerleri Faz 4'te gelecek, bugün kodda yok.)
 - Public API'si olmayan bir ayar için Condu ayarı kendisi değiştirmez; ilgili
   Sistem Ayarları sayfasını açar.
 - Kural iki betikle denetlenir: `scripts/check-forbidden.sh` kaynakta yasaklı

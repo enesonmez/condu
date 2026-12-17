@@ -1,25 +1,34 @@
 # Test planı
 
 Bu belge Condu'nun nasıl sınandığını, bugün hangi testlerin olduğunu, hangilerinin
-planlandığını ve neyin **sınanamadığını** anlatır. Sayılar Faz 2'yi kapatan
+planlandığını ve neyin **sınanamadığını** anlatır. Sayılar Faz 3'ü kapatan
 commit itibarıyladır.
 
-Faz 2 kapısındaki son koşu (MacBook Air M2 (Mac14,2), macOS 26.3.1):
+Faz 3 kapısındaki son koşu (17 Aralık 2026, MacBook Air M2 (Mac14,2),
+macOS 26.3.1):
 
 | Komut | Sonuç |
 |---|---|
-| `make test` | 34 takımda 194 test geçti (birim + çizim) |
-| `make shots` | 11 takımda 52 test (çizim testleri, görseller yazılarak) |
-| `make e2e` | 3 takımda 30 test geçti (15 kabuk, 6 Notlar/Todo/Takvim, 9 yeni sekmeler) |
-| `make gates` | boyut 2049 KB dosyalarda, 2128 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 38 public kitaplık; yasaklı API taraması: bir şey bulunmadı |
+| `make test` | 51 takımda 324 test geçti (birim + çizim); 5'i istenmedikçe atlanır |
+| `make shots` | 18 takımda 80 test (çizim testleri, görseller yazılarak); aynı 5'i atlanır. Görsellere bakıldı: olağan ve en dar genişlik, açık tema, Türkçe |
+| `make e2e` | 4 takımda 39 test geçti (15 kabuk, 6 Notlar/Todo/Takvim, 9 Faz 2'nin diğer sekmeleri, 9 Faz 3); 1'i istenmedikçe atlanır |
+| `make gates` | boyut 2446 KB dosyalarda, 2524 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 39 public kitaplık; yasaklı API taraması: bir şey bulunmadı |
+| `make pictures` | `docs/pictures/` içinde 16 dosya |
 
-Atlanan test yok, "izin bekliyor" durumunda test yok.
+"İzin bekliyor" durumunda test yok. İstenmedikçe atlanan altı test şunlardır
+(ayrıntısı bölüm 6'da):
+
+| Test | Nerede | Nasıl açılır | Kapıda |
+|---|---|---|---|
+| Gerçek hizmetlere soran 4 test (`LiveNet`) | `make test` | `CONDU_LIVE_NET=1` | o gün elle bir kez koşuldu, geçti |
+| Gerçek uygulamanın gerçek hizmetlere sorduğu 1 test (`theRealServicesAnswerTheRealApp`) | `make e2e` | `CONDU_LIVE_NET=1` | o gün elle bir kez koşuldu, geçti |
+| Gerçek masaüstünü değiştirip geri koyan 1 test (`aPictureGoesUpAndTheUsersOwnComesBack`) | `make test` | `CONDU_LIVE_DESKTOP=1` | **koşulmadı** |
 
 ## 1. Düzeyler
 
 | Düzey | Hedef | Komut | Ne sınar |
 |---|---|---|---|
-| Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık: yerleşim, ayarlar, `FileGate`, takvim, cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç |
+| Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık: yerleşim, ayarlar, `FileGate`, takvim, cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç; takvim dosyası okuma, tekrar kuralları, saat dilimleri, ağ kuralları, hava durumu, duvar kağıdı kuralları, resimden renk, şarkı sözleri |
 | Çizim | `Tests/ConduKitTests` | `make test`, `make shots` | Sekmeler ve ada, pencere açmadan görsele çizilir; boş çıktı ve taşma hatadır; davranış sahte ev sahibiyle sınanır |
 | Uçtan uca | `Tests/E2ETests` | `make e2e` | Paketlenmiş gerçek `Condu.app`, geçici veri klasörüyle başlatılır ve denetim soketiyle sürülür |
 | Kapılar | `scripts/check-*.sh` | `make gates` | Boyut, uyumluluk, yasaklı API |
@@ -46,8 +55,18 @@ Bugün olanlar (`@Test` işlevi sayısıyla):
 | `ShellLogicTests.swift` | 19 | Pop-up kuyruğu, başlatma seçenekleri, Ayarlar modeli |
 | `CalendarTests.swift` | 28 | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, not ve görev kuralları |
 | `SearchClipTests.swift` | 28 | Hesap (7), arama sıralaması ve son açılanlar (10), raf (2), pano deposu (6), sayaç (3) |
+| `FeedsTests.swift` | 42 | Tekrar kuralları (`RepeatRuleTests`), saat dilimi adları (`ZonesTests`), takvim dosyası okuma (`ICSTests`), takip edilen takvimlerin kuralları (`FeedsTests`) |
+| `NetLogicTests.swift` | 59 | Ağ kuralları (`NetRulesTests`), hava durumu (`WeatherTests`), duvar kağıdı kaynakları (`WallSourcesTests`), masaüstü ve saklama kuralları (`WallDeskTests`), resimden renk (`WallColoursTests`), şarkı sözleri (`LyricsTests`) |
 
-Toplam 142.
+Toplam 243.
+
+Tekrar kuralları (RRULE) üç yoldan sınandı:
+
+- RFC 5545'in kendi verdiği örneklerden 16'sı, standardın saydığı günlerle.
+- Kaynak projenin testlerindeki durumlar.
+- Uydurma 4000 kural, ikinci ve yavaş bir hesapla karşılaştırıldı: o hesap
+  Mac'in kendi takvimine (Foundation) her günü tek tek sorar. Kaynak proje
+  aynı karşılaştırmayı bir dış kitaplıkla yapar; Condu'da dış kitaplık yoktur.
 
 Kurallar:
 
@@ -55,7 +74,9 @@ Kurallar:
   `ScreenInfo` verilir.
 - Saat testte kurulur (`Now.offset`); test gerçek saate bağlı olmaz.
 - Kaynak projeden taşınan mantığın testleri de taşınır (hatırlatıcı cümleleri
-  ve hesap taşındı; ICS ve RRULE Faz 3'te).
+  ve hesap Faz 2'de, takvim dosyası ve tekrar kuralları Faz 3'te taşındı).
+- Ağ gerektiren mantık ağsız sınanır: adresi kuran ve yanıtı okuyan işlevler
+  saftır, teste yanıtı test verir (`json: { … }`).
 
 ## 3. Çizim testleri
 
@@ -66,7 +87,8 @@ taşmıyor (`Painter.overflow`). Her sekme şu durumlarda çizilir:
 - olağan genişlik (508) ve en dar genişlik (468),
 - boş durum, birkaç öğe, çok öğe (kaydırma),
 - uzun değerler (kesilmesi gereken başlıklar),
-- uygun olan yerde açık tema (bugün yalnızca Notlar'da),
+- uygun olan yerde açık tema (Notlar'da ve Faz 3'ün takvim listesi, hava
+  durumu ve Duvar Kağıtları çizimlerinde),
 - sekmenin her durumu (örneğin Pano: kapalı, boş, dolu; sayaç: duruyor,
   çalışıyor, duraklatılmış, bitmiş; kapalı adada çentikli ve çentiksiz).
 
@@ -78,13 +100,54 @@ dosya yolları), `FakeBoard` (testin kendi panosu), `FakeVolumes` (uydurma
 sürücüler; çıkarma başarısız da olabilir). Mühürleme geçici klasördeki anahtar
 dosyasıyla çalışır; Anahtar Zinciri'ne dokunulmaz.
 
-Bugün olanlar (toplam 51):
+Faz 3'ten beri `FakeHost` her teste üç şeyi kendiliğinden verir, böylece hiçbir
+test yanlışlıkla internete ya da gerçek masaüstüne ulaşamaz:
+
+- `NoNet`: her isteğe "yanıt yok" der.
+- `MemoryDesktop`: masaüstü yalnızca hatırlanır; neyin konduğu `sets`
+  listesinden okunur, `refuses` ile "macOS kabul etmedi" durumu kurulur.
+- `Work.inline`: yavaş iş, istendiği yerde ve hemen yapılır; test beklemez.
+
+Yanıt gereken test `services.slots["net"]` içine `FakeNet` koyar
+(`NetTabsTests.swift`): adrese göre yanıt verir ve sorulan her adresi
+hatırlar; bu yüzden test neyin **sorulmadığını** da söyleyebilir.
+
+Bugün olanlar (toplam 80; 5'i istenmedikçe atlanır):
 
 | Dosya | Sayı | Takımlar |
 |---|---|---|
 | `ShellShots.swift` | 4 | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
 | `LocalTabsTests.swift` | 20 | Notlar 6, Todo 6, Takvim 8 |
 | `MoreTabsTests.swift` | 28 | Arama 7, AI 4, SVG görselleri 3, Raf 4, Pano 6, Widget'lar 3, Türkçe 1 |
+| `NetTabsTests.swift` | 20 | Takip edilen takvimler 7, hava durumu 4, Duvar Kağıtları 7, resim araçları 2 |
+| `LiveTests.swift` | 8 | Ağ bağdaştırıcısı 3 (her zaman koşar), gerçek hizmetler 4 ve gerçek masaüstü 1 (istenince) |
+
+`NetTabsTests` içinde davranış olarak sınananlar:
+
+- **Takip edilen takvimler:** "Your calendars" listesi her durumda çizilir;
+  yapıştırılan bağlantı önce denetlenir, sonra takip edilir ve dosyada
+  mühürlü durur; takvim olmayan şey açıkça söylenir ve hiçbir şey saklanmaz;
+  en çok sekiz takvim; etkinlikten on dakika önce not gelir ve yalnızca bir
+  kez; kapatılınca gelmez; yanıt vermeyi kesen takvim etkinliklerini korur.
+- **Hava durumu:** yer yazılana kadar hiçbir şey sorulmaz; kimsenin bilmediği
+  bir yer ile yanıt vermeyen hizmet ayrı söylenir; her gökyüzü durumu ve uzun
+  adlar kutucuğa sığar; gökyüzü resimleri gündüz ve gece, koyu ve açık temada
+  çizilir.
+- **Duvar Kağıtları:** sekme açılmadan hiçbir şey sorulmaz; açılınca günün
+  resimleri ve kartları gelir; tıklama resmi ekrana göre kesip masaüstüne
+  koyar; ters giden şey söylenir ve hiçbir şey değişmez; "her gün yeni resim"
+  günde bir kez koyar; eski resimler temizlenir ama masaüstündeki asla.
+- **Resim araçları:** resim ortasından, tam istenen boyuta kesilir; resmin ana
+  rengi adanın temasına dönüşür.
+
+Faz 3'ün çizimleri kendi testlerinin içinde Türkçe ve açık temayla da çizilir
+(takvim listesi, hava durumu, Duvar Kağıtları; olağan ve dar genişlik).
+
+`LiveTests` içinde her koşuda çalışan üç test: `URLNet` https dışında hiçbir
+şeyi sormaz ve ana iş parçacığında istek yapmaz (teste hiçbir istek ağa
+çıkmaz); şarkı sözleri parça başına bir kez sorulur (sahte ağla); gerçek
+masaüstü ne gösterdiğini söyler (yalnızca okur, değiştirmez; okunan yol
+hiçbir yere yazılmaz).
 
 `MoreTabsTests` içinde davranış olarak sınananlar:
 
@@ -92,7 +155,7 @@ Bugün olanlar (toplam 51):
   ayar sayfaları, web satırı ve hesap yanıtı; dosya araması kapalıyken ya da
   hesap yazılmışken dosya sorulmaz; artık olmayan şey son açılanlardan düşer;
   kısayol metinleri okunur ve gösterilir ("alt+space" → "⌥Space").
-- **Türkçe:** sekiz sekmenin hepsi Türkçe metinle olağan ve dar genişlikte
+- **Türkçe:** Faz 2'nin sekiz sekmesi Türkçe metinle olağan ve dar genişlikte
   çizilir (taşma testi düşürür); bir ayar sayfası Türkçe adıyla bulunur
   ("ekran" → Ekranlar). Bu test, Pano sekmesindeki çiplerin dar genişlikte
   kesildiğini buldu.
@@ -143,6 +206,20 @@ Condu.app/Contents/MacOS/Condu --data-dir <geçici klasör> --e2e <unix soketi>
   false`): kullanıcının hiçbir dosya adı okunmaz. Arama senaryosu bu Mac'teki
   uygulamaların adlarını okur (Hesap Makinesi'ni bulmak için); başka bir şey
   okumaz.
+- **İnternet yerine sahte sunucu.** `--e2e` ile başlayan uygulama gerçek
+  internete kendiliğinden hiç ulaşmaz. `CONDU_NET=http://127.0.0.1:<port>`
+  verildiyse her isteği oraya, `/<gerçek sunucu adı>/<yol>?<sorgu>` biçiminde
+  gönderir; verilmediyse her istek "yanıt yok" olur (`NoNet`). Sunucu
+  `Tests/E2ETests/StubServer.swift` içindedir: bu Mac'te, yalnızca 127.0.0.1'i
+  dinleyen küçük bir web sunucusu. Test ne derse onu yanıtlar ve ne
+  sorulduğunu hatırlar; böylece test neyin **sorulmadığını** da söyler.
+  Yönlendirme yalnızca aynı porta izlenir. `CONDU_NET`, `--e2e` olmadan hiç
+  okunmaz.
+- **Masaüstü yalnızca hatırlanır.** `--e2e` ile başlayan uygulamanın masaüstü
+  her zaman `MemoryDesktop`'tır: "ekran şunu gösteriyor" bilgisi bellekte
+  tutulur, gerçek duvar kağıdına dokunulmaz. Test, `service` komutuyla
+  (`{"desktop": …}`) neyin gösterildiğini ve neyin konduğunu okur, masaüstünün
+  resmini değiştirmiş gibi yapar ya da "macOS kabul etmedi" durumunu kurar.
 
 ### Bugünkü senaryolar
 
@@ -191,11 +268,29 @@ Yeni sekmeler (`MoreTabsE2E.swift`, 9):
 8. Pano geçmişi kapatılıp açılabilir.
 9. Sayaç kapalı adada sürer ve bitince söyler (saat ileri sarılarak).
 
+Ağ (`NetE2E.swift`, 9; biri istenmedikçe atlanır):
+
+1. Sahte sunucu verilmeden kimseye hiçbir şey sorulmaz ve sekmeler bunu
+   söyler.
+2. Bir takvim bağlantısıyla takip edilir ve bir etkinlik yaklaşınca ada
+   söyler (saat ileri sarılarak).
+3. Ayarlar'daki düğme takvim listesine götürür.
+4. Takvim olmayan şey reddedilir ve bu Mac'ten hiçbir şey çıkmaz.
+5. Hava durumu yalnızca bir yer yazıldıktan sonra sorulur.
+6. Duvar kağıtları listelenir, ekrana göre kesilir ve (hatırlanan) masaüstüne
+   konur.
+7. Her gün yeni duvar kağıdı, ada kapalıyken konur.
+8. Ada renklerini masaüstünün resminden alır.
+9. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
+
+Şarkı sözlerinin uçtan uca senaryosu yoktur: onları isteyen sekme (Müzik)
+Faz 4'tedir. Sözlerin okunması ve istenmesi birim ve çizim düzeyinde sınandı.
+
 ### Planlanan senaryolar
 
 | Faz | Senaryo |
 |---|---|
-| 3 | Yerel sahte sunucuyla ICS, hava durumu, duvar kağıtları, şarkı sözleri |
+| 4 | Müzik sekmesiyle birlikte şarkı sözleri (sahte sunucuyla) |
 | 4 | Sahte bağdaştırıcıyla Hızlı Kontroller; ses düzeyi (kısa süre değiştirilir, geri konur) |
 | 5 | Dönüştürücüler: asıl dosya değişmez, hiçbir dosyanın üzerine yazılmaz |
 | 6 | Güncelleme (sahte sunucu), yazma çiti (`sandbox-exec`), 60 saniyelik dayanıklılık |
@@ -216,8 +311,11 @@ Planlanan: `scripts/measure.sh` (boşta bellek ve CPU) ve `scripts/package.sh`.
 Testler kullanıcının Mac'inde koşar, o yüzden:
 
 - Hiçbir test kullanıcının veri klasörüne, belgelerine ya da ayarlarına yazmaz.
-- Ses düzeyi ve duvar kağıdı testleri (Faz 3–4) gerçek ayarı kısa süre değiştirir
-  ve test düşse bile geri koyar.
+- Ses düzeyi testleri (Faz 4) gerçek ayarı kısa süre değiştirir ve test düşse
+  bile geri koyar.
+- Gerçek masaüstünü değiştiren tek test (`aPictureGoesUpAndTheUsersOwnComesBack`)
+  yalnızca `CONDU_LIVE_DESKTOP=1` ile koşar: bir resim koyar ve kullanıcının
+  kendi resmini geri koyar. Diğer bütün testlerde masaüstü yalnızca hatırlanır.
 - Wi-Fi, Bluetooth ve karanlık mod testlerde **hiç** değiştirilmez; anahtarlama
   sahte bağdaştırıcıyla sınanır.
 - Pano testleri kullanıcının panosuna hiç dokunmaz: kendi adlandırılmış
@@ -225,8 +323,42 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
 - Testler kullanıcının Anahtar Zinciri'ne yazmaz ve ondan okumaz.
 - Testler kullanıcının dosya adlarını aramaz (dosya araması kapalı ya da sahte
   kaynakla).
-- Testler ağa çıkmaz; ağ gereken her şey yerel sahte sunucuyla sınanır.
+- Testler kendiliğinden ağa çıkmaz; ağ gereken her şey sahte ağla (`FakeNet`)
+  ya da yerel sahte sunucuyla (`StubServer`) sınanır. Gerçek hizmetlere soran
+  beş test yalnızca `CONDU_LIVE_NET=1` ile koşar ve yalnızca uydurma bir
+  kullanıcı için gönderilecek şeyleri gönderir: "London" ve uydurma bir yer
+  adı, tek bir tanınmış şarkı, herkese açık bir tatil takvimi.
 - "End app" testi yalnızca testin kendi başlattığı bir süreci sonlandırır.
+
+### Gerçek hizmetlere soran testler
+
+Sahte bir sunucu, gerçek hizmetin bugün nasıl yanıt verdiğini bilemez; bunu
+yalnızca gerçeğine sormak gösterir. Bu yüzden altı test vardır ve hiçbiri
+kendiliğinden koşmaz:
+
+```sh
+CONDU_LIVE_NET=1 make test       # LiveNet takımı: 4 test
+CONDU_LIVE_NET=1 make e2e        # theRealServicesAnswerTheRealApp: 1 test
+CONDU_LIVE_DESKTOP=1 make test   # gerçek masaüstü: 1 test
+```
+
+Faz 3 kapısında (17 Aralık 2026) `CONDU_LIVE_NET=1` ile elle bir kez koşulanlar,
+hepsi geçti:
+
+- Open-Meteo: "London" için yanıt, uydurma bir ad için "böyle bir yer yok".
+- Dokuz duvar kağıdı bölümünün her biri en az 8 resim ve birer kart verdi; üç
+  hizmetin her birinden bir tam resim 2940×1912'ye kesildi.
+- LRCLIB: tanınmış bir şarkının sözleri.
+- Herkese açık bir Google tatil takvimi okundu.
+- Uçtan uca: derlenmiş uygulama Open-Meteo'ya ve Bing'e kendisi sordu
+  (`CONDU_NET=live`; masaüstü yine hatırlanan masaüstüydü).
+
+**Koşulmayan:** `CONDU_LIVE_DESKTOP=1`. Bu test gerçek masaüstüne bir resim
+koyar ve kullanıcının kendi resmini geri koyar. Test Mac'inin masaüstünde
+dinamik olabilecek bir sistem resmi var; public API'nin onu tam eski haline
+getirip getirmediği bilinmiyor. Kullanıcının duvar kağıdını bozma riski
+alınmadı. Sonuç: resmi gerçek masaüstüne koyma ve geri alma yalnızca
+hatırlanan masaüstüyle sınandı.
 
 ## 7. İzin gerektiren testler
 
@@ -285,6 +417,21 @@ test duruyor:
   sınanmadı.
 - Yazma çiti testi henüz yok. Yazıldığında `sandbox-exec` bulunamazsa
   "atlandı" sayılacak.
+- **Gerçek masaüstü: denenmedi.** `NSWorkspace.setDesktopImageURL` çağrısı
+  hiçbir testte çalışmadı (yukarıda). Bilinen sınırlar da sınanmadı, yalnızca
+  yazıldı: macOS yalnızca öndeki Space'in resmini değiştirir ve diğer
+  Space'lerin ne gösterdiğini uygulamaya söylemez; dinamik ya da hareketli bir
+  sistem duvar kağıdı public API ile tam eski haline dönmeyebilir.
+- **Takvim bağlantısının Anahtar Zinciri'yle mühürlenmesi sınanmadı.** Testler
+  anahtar dosyasını kullanır.
+- **Gerçek Outlook ve Todoist bağlantıları denenmedi.** Herkese açık bir Google
+  takvimi canlı okundu; Outlook'un saat dilimi adları ve diğer tuhaflıklar
+  uydurma dosyalarla sınanır.
+- **Resim hizmetleri başkalarınındır.** Adresleri, sınırları ve yanıtları
+  değişebilir; canlı testler yalnızca koşuldukları günü gösterir.
+- "wallpaper" temasında macOS'in klasör izni sorusu hiçbir testte çıkmaz
+  (hatırlanan masaüstü, testin kendi klasöründeki resim).
+- Faz 3'ün sekmeleri de öncekiler gibi denetim soketiyle sürüldü, elle değil.
 - Bellek ve CPU ölçülmedi ([footprint.md](footprint.md)).
 
 ## 10. Elle denetim listeleri
@@ -311,6 +458,9 @@ Her sürüm için (11, 12, 13, 14, 15):
 - [ ] ⌥Space Arama'yı açıyor ve klavye alana geçiyor.
 - [ ] Pano geçmişi kopyalananı alıyor; sayaç kapalı adada sürüyor ve bitince
       ses çalıyor.
+- [ ] Bir takvim bağlantısı yapıştırılıyor, etkinlikleri kendi gününde
+      görünüyor; hava durumu bir yer yazılınca geliyor; Duvar Kağıtları
+      sekmesinde kartlar çiziliyor ve bir resim masaüstüne konuyor.
 - [ ] `config.toml` düzenlenince değişiklik uygulanıyor.
 - [ ] Ayarlar penceresi açılıyor, bir ayar değişince dosyaya yazılıyor.
 - [ ] Tam ekran bir uygulamada ada gizleniyor.
@@ -361,3 +511,42 @@ Faz 2 için bekleyenler (hiçbiri yapılmadı):
 - [ ] Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
       söylemesi.
 - [ ] Sayaç bitince "Glass" sesinin çalması.
+
+Faz 3 için bekleyenler (hiçbiri yapılmadı):
+
+- [ ] Takvim: sekmedeki düğmeyle "Your calendars" açılıyor; "Open Google"
+      tarayıcıda doğru sayfayı açıyor; ada kapanıp açılınca liste yerinde
+      duruyor; kopyalanan gizli bağlantı "Paste link" ile alınıyor ve kaç
+      etkinlik bulunduğu söyleniyor. Aynısı gerçek bir Outlook ve gerçek bir
+      Todoist bağlantısıyla.
+- [ ] Takvimin herkese açık sayfasının adresi yapıştırılınca "web sayfası"
+      deniyor; aynı bağlantı ikinci kez yapıştırılınca "zaten takip ediliyor".
+- [ ] Etkinlikler kendi gününde, takvimin renginde; tekrar eden bir etkinlik
+      doğru günlerde; başka saat dilimindeki bir etkinlik doğru saatte.
+- [ ] Bir etkinlikten on dakika önce ada söylüyor; ayar kapalıyken söylemiyor.
+- [ ] Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
+      clipboard key" oluşuyor; `calendars.json` içinde bağlantı düz metin
+      değil; uygulama yeniden başlatılınca (ve yeniden derlenince) takvimler
+      geri geliyor.
+- [ ] Hava durumu: "Town or city" alanına yazıp Return; Esc alanı bırakıyor;
+      sıcaklığa tıklamak °C/°F değiştiriyor; olmayan bir yer adı ve ağ
+      kapalıyken ayrı ayrı söyleniyor.
+- [ ] Duvar Kağıtları: dokuz bölümün her birinde kartlar geliyor ve
+      kaydırılıyor; bir karta tıklayınca resim **gerçek masaüstüne** konuyor,
+      kartta halka ve onay işareti çıkıyor; birkaç ekran varsa hepsinde.
+- [ ] "Yours" kullanıcının kendi duvar kağıdını geri koyuyor: düz bir resim
+      dosyasıyla; dinamik bir sistem duvar kağıdıyla (tam eski haline dönüyor
+      mu?); hareketli bir duvar kağıdıyla. Kullanıcının dosyası yerinde ve
+      değişmemiş.
+- [ ] Başka bir Space'te duvar kağıdı değiştirildiğinde ne oluyor; Condu'nun
+      koyduğu 12'den eski bir resmi hâlâ gösteren bir Space resmini yitiriyor
+      mu.
+- [ ] Kullanıcının duvar kağıdı Masaüstü, Belgeler ya da İndirilenler
+      klasöründeyken sekme izin sorusu çıkarmıyor (kart çizilmiyor).
+- [ ] "Her gün yeni duvar kağıdı" açıkken ertesi gün ada kapalıyken yeni resim
+      geliyor; kullanıcı kendi resmini geri koyduysa o gün yeniden konmuyor.
+- [ ] `theme = "wallpaper"`: ada rengini masaüstünün resminden alıyor; resim
+      korunan bir klasördeyken macOS'in sorusu çıkıyor, "hayır" denince başka
+      hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir
+      sonraki Space değişiminde ya da uyanışta güncelleniyor.
+- [ ] Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.

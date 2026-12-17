@@ -14,7 +14,10 @@ comes in later phases.
   through `dlopen`, `dlsym` or `NSClassFromString`.
 - It does not write to other apps' settings (no `defaults write`, no
   `CFPreferencesSet…`). It changes nothing in System Settings on the user's
-  behalf; it only opens the page in question.
+  behalf; it only opens the page in question. The one setting of the Mac it
+  does change is the desktop picture, with the public call macOS has for
+  that, and only when the user clicks a picture or switched "a new wallpaper
+  every day" on (see below).
 - It does not write to `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/etc`,
   `/var`, `/opt`, `/Applications`, or to any part of the user's `~/Library`
   that is not its own.
@@ -22,7 +25,8 @@ comes in later phases.
   other apps' windows.
 - It does not write a log to a file of its own. Debug output goes to stderr,
   only when the `CONDU_LOG` environment variable is set, and carries nothing
-  that belongs to the user (clipboard text, titles, network names).
+  that belongs to the user (clipboard text, titles, network names, a
+  calendar's link or any other address that was asked).
 - It does not update itself (see below).
 
 ## Why not the App Sandbox
@@ -45,7 +49,7 @@ data folder does not open the gate.
 
 | Place | What for |
 |---|---|
-| The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data (notes, tasks, reminders, search history, shelf, clipboard history and its pictures, timer) |
+| The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data (notes, tasks, reminders, search history, shelf, clipboard history and its pictures, timer, the followed calendars, the wallpapers' lists, cards and pictures) |
 | The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files |
 | Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 11–12 |
 
@@ -97,6 +101,7 @@ for the following; if one is found, the gate fails:
 | Installing for the whole Mac | `/Library/LaunchDaemons`, `/Library/LaunchAgents/`, `/etc/`, `kextload`, `systemextensionsctl`, `csrutil`, `spctl`, `tccutil` |
 | Writing files outside `FileGate` | `.write(to:`, `createFile(atPath`, `createDirectory(at`, `removeItem(at`, `moveItem(at`, `copyItem(at`, `replaceItem`, `FileHandle(forWritingTo`, `fopen(`, `trashItem`, `setAttributes` (allowed only inside `FileGate.swift`) |
 | Starting a process that is not on the list | `Process()`, `NSTask`, `posix_spawn`, `system(` (allowed only inside `Sources/ConduKit/System/Run.swift`; that file does not exist yet, so today the app starts no process at all) |
+| Asking the internet outside `Net` | `URLSession`, `URLRequest(`, `NSURLConnection`, `CFHTTP`, `CFStream`, `NWConnection` (allowed only inside `Sources/ConduKit/System/Net.swift`) |
 | In the binary | the strings `PrivateFrameworks`, `AuthorizationExecuteWithPrivileges`, `SMJobBless` |
 | Entitlements in the signature | `cs.disable-library-validation`, `cs.allow-unsigned-executable-memory`, `get-task-allow`, `files.all` |
 
@@ -128,8 +133,8 @@ appears in the data folder apart from the expected files.
 ## What the app changes outside its own folder today
 
 Nothing is written to disk outside the data folder. These are the things the
-eight tabs of Phase 2 do beyond it, all with public APIs, all at user level,
-and each only when the user does what the last column says:
+nine tabs do beyond it, all with public APIs, all at user level, and each only
+when the user does what the last column says:
 
 | What | How | When |
 |---|---|---|
@@ -140,7 +145,21 @@ and each only when the user does what the last column says:
 | Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list |
 | Registers one key combination for itself | Carbon `RegisterEventHotKey` | at start, if the Search tab is switched on and `[search] hotkey` is not empty (⌥Space by default) |
 | Plays the system sound "Glass" | `NSSound` | a timer ends |
-| Adds one item to the login Keychain | `SecItemAdd` | only with `[clipboard] keep_private = true`, the first time a private copy is kept (see "Secret data") |
+| Adds one item to the login Keychain | `SecItemAdd` | the first time something is sealed: when a calendar is followed, or with `[clipboard] keep_private = true` when a private copy is kept (see "Secret data") |
+| Changes the desktop picture, on every screen | `NSWorkspace.setDesktopImageURL` | a click on a card in the Wallpapers tab; once a day if the user switched "a new wallpaper every day" on (`[wallpapers] daily`, off by default) |
+| Asks a service on the internet | `URLSession` (see "Network") | a calendar's link was pasted; a place was typed for the weather; the Wallpapers tab was opened, or "every day" is on |
+
+About the desktop picture: it is changed with the one public call and nothing
+else; no setting of macOS is written and no file of the system's wallpaper
+store is touched. The picture put up is a file in Condu's own `wallpapers/`
+folder. Before the first change Condu remembers, for every screen, the path of
+the user's own picture and how it was fitted (`wallpapers/kept.json`); if
+that cannot be written, nothing is changed. The user's file is never copied,
+moved, changed or deleted, and "Yours" gives macOS that same path again. What
+the public call cannot promise: macOS changes only the Space in front, and a
+dynamic or animated system wallpaper may come back as a still picture. Putting
+a picture up and the user's own back has been run against a remembered
+desktop only, not a real one.
 
 About dragging out with "Move": Condu only offers the file and says that a
 move is allowed. The app the file is dropped on (Finder, usually) does the
@@ -166,7 +185,6 @@ code.**
 | Connecting/disconnecting a Bluetooth device | IOBluetooth | 4 |
 | Dark mode | an Apple Event to System Events (Automation permission) | 4 |
 | Brightness | step buttons only; there is no public API for the level | 4 |
-| Wallpaper | `NSWorkspace.setDesktopImageURL` | 3 |
 | Catching the volume and mute keys | `CGEventTap` (Accessibility permission); the level is shown in the island | 4 |
 | Reading Notification Centre | the database is opened read-only (Full Disk Access) | 4 |
 | Ending an app | `NSRunningApplication`; asks first, closes politely first, the user's own apps only | 4 |
@@ -178,9 +196,16 @@ among the things that are not allowed, and is not done.
 ## macOS permissions
 
 All are optional. Without a permission, only that feature is greyed out and
-says why. Today the app asks for no permission: nothing the eight tabs do
-(reading the clipboard, asking the Mac's index for file names, the hot key,
-drag and drop, the Keychain item) brings up a prompt from macOS.
+says why. Today the app itself asks for no permission: nothing the nine tabs
+do (reading the clipboard, asking the Mac's index for file names, the hot key,
+drag and drop, the Keychain item, requests to the internet, changing the
+desktop picture) brings up a prompt from macOS. One prompt can come from macOS
+on its own: with `theme = "wallpaper"` Condu reads the desktop's picture, and
+if that file is in the Desktop, Documents or Downloads folder, in iCloud Drive
+or on another drive, macOS asks the user whether Condu may read that folder.
+If the answer is no, the theme has no colours to take and nothing else is
+affected. The Wallpapers tab does not read a picture of the user's that is in
+one of those places (`WallDesk.readsWithoutAsking`).
 
 | Permission | Which feature | Phase |
 |---|---|---|
@@ -222,31 +247,124 @@ It does not write, it only reads:
 - **The mounted drives**: their names, sizes and free space, while the Widgets
   tab is open.
 - **The paths of files dragged onto the island** (not their content).
+- **The clipboard's text, once,** when "Paste link" is pressed in "Your
+  calendars", whatever the clipboard history is set to.
+- **What each screen's desktop shows:** the picture file's path and how it is
+  fitted (`NSWorkspace.desktopImageURL`, `desktopImageOptions`), and the size
+  of the largest screen in pixels; when the Wallpapers tab is opened, while
+  "a new wallpaper every day" is on, and while the theme is "wallpaper".
+- **The desktop's picture itself,** in two cases: with `theme = "wallpaper"`
+  it is read, made 64 by 64 pixels and looked at for its main hue (when Condu
+  starts, when Condu changed the picture, when the Space changes, when the Mac
+  wakes); and the Wallpapers tab reads the user's own wallpaper to draw its
+  small card, unless the file is in a folder macOS guards.
 
 What of this is kept, and where, is in [PRIVACY.md](PRIVACY.md).
 
 ## Network
 
-**Today the app makes no network connection;** there is no network call in the
-code. Two things hand an address to the user's browser, which then connects as
-it always does: "Search the web for …" in Search
-(`https://www.google.com/search?q=` and the words typed) and a tile in the AI
-tab (that assistant's site). Both happen only on a click, and Condu sends
-nothing itself.
+The app makes requests to the internet since Phase 3. **Nothing is asked
+until the user does one of these:** pastes a calendar's link, types a place
+for the weather, opens the Wallpapers tab (or switches "a new wallpaper every
+day" on). A fresh install that does none of them makes no connection at all.
+The app never listens on a network port.
 
-Everything that is planned (each is for a feature the user switches on; no
-cookies and no cache are kept):
+### One way out: `Net`
 
-| Endpoint | Feature | Phase |
-|---|---|---|
-| Open-Meteo | weather | 3 |
-| LRCLIB | synced lyrics (off by default) | 3 |
-| Bing, Wallhaven, Picsum | wallpapers | 3 |
-| ICS addresses the user adds | calendars | 3 |
-| The update feed | only if an address is given and "Look for updates" is on | 6 |
+Every request goes through `Sources/ConduKit/System/Net.swift` (`URLNet`); the
+rules it keeps are pure code in `Sources/ConduCore/NetRules.swift` and are
+tested there. No tab uses `URLSession` itself, and there is no third-party
+HTTP library.
 
-Adding an endpoint to the list means adding a row to the "What goes online"
+- **https only.** An address with another scheme, without a host, or with a
+  name or password in it is not asked (`NetRules.allowed`). A `webcal://`
+  calendar link is asked over https.
+- **A redirect is followed only to https** (`NetRules.mayRedirect`).
+- **Nothing is carried between requests.** The session is ephemeral, with the
+  cookie store, the cache and the credential store switched off: no cookie is
+  taken or sent, nothing is cached on disk, no sign-in is kept.
+- **No name or password is ever sent.** A server's request to sign in is
+  cancelled; only the usual check of the server's certificate is done, by
+  macOS.
+- **Condu adds one header of its own:** `User-Agent: Condu/0.1.0`. The other
+  headers are the ones `URLSession` puts on every request (the preferred
+  languages among them); Condu does not change those. The end-to-end tests
+  check that no cookie, no `Authorization` and no `Referer` goes out.
+- **An answer larger than the caller's limit is refused:** before reading,
+  when the server says how long it is; otherwise as soon as it grows past the
+  limit, and what was read is thrown away. The limits: 10 MB for a calendar
+  file, 40 MB for a full picture, 4 MB for a small card, 8 MB for JSON.
+- **Only an answer with a 2xx status counts.** Anything else, no answer within
+  20 seconds, or any error is "nothing" to the caller; `Net` itself never
+  tries again.
+- **Never on the main thread** (a request made there is refused), and **the
+  address is never written to the log**: a calendar's link is a secret.
+
+### Who is asked
+
+| Host | For | Asked when | What is sent |
+|---|---|---|---|
+| the host of each calendar link the user pasted | followed calendars | once to check the link; then at start and every 30 minutes | the link |
+| `geocoding-api.open-meteo.com` | where the weather's place is | once per run, after a place was typed | the place's name |
+| `api.open-meteo.com` | the weather | when the Widgets tab is opened, at most every 30 minutes | the position, rounded to two decimals |
+| `wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc` | seven wallpaper sections: the list, the cards, the full picture | when the section is looked at; a full picture on a click | the section's fixed search words, "safe for work only", the screen's size and shape, a page number |
+| `www.bing.com` | the section Today | the same | the screen's size |
+| `picsum.photos` | the section Photos | the same | the screen's size, a page number |
+
+Nothing the user typed goes to the picture services, and nothing about the
+user or their files goes to any of them.
+
+In the code but not reached today: `lrclib.net` (synced lyrics; `LyricsSource`
+is called by nothing until the Music tab of Phase 4 exists, and then only with
+`[music] lyrics = true`, off by default; it will send the song's title,
+artist, album and length). Planned: the update feed, only if an address is
+given and "Look for updates" is on (Phase 6).
+
+Three things hand an address to the user's browser, which then connects as it
+always does: "Search the web for …" in Search
+(`https://www.google.com/search?q=` and the words typed), a tile in the AI tab
+(that assistant's site) and "Open Google / Outlook / Todoist" in "Your
+calendars" (that service's own settings page). All happen only on a click,
+and Condu sends nothing itself.
+
+Adding a host to the list means adding a row here, to the "What goes online"
 table in the README and to [PRIVACY.md](PRIVACY.md).
+
+### What comes back is not trusted
+
+- **A calendar file** is only read as text. A link is checked before it is
+  kept: what is not a calendar (a web page, for instance) is refused and
+  nothing of it is kept. At most 20,000 events are read from one file, a
+  repeating event is laid out at most 1,000 times, and only events from 62
+  days back to 400 days ahead are held, in memory. An event's text is drawn;
+  it is never opened or run.
+- **A picture's name becomes part of a file name and of an address,** so only
+  plain names are taken (`WallSources.safeID`): one of three known beginnings,
+  ASCII letters, digits, `.`, `_` and `-`, no `..`, at most 120 bytes.
+  Anything else in a service's list is dropped.
+- **A picture must start as a JPEG or a PNG does;** anything else is refused.
+  A full picture is never written as it came: it is decoded, cut to the
+  screen's size and written anew as a JPEG. A small card is written as it
+  came, after the same check and under the 4 MB limit.
+- **Everything is written through `FileGate`,** into `wallpapers/` in the data
+  folder and nowhere else. Nothing fetched is ever run or opened with another
+  app.
+- What remains: pictures from the internet are decoded by macOS' own ImageIO
+  inside the app, as in any app that shows pictures from the web.
+- From Wallhaven only pictures the service marks as safe for work are asked
+  for, and each answer is checked for that mark again. That mark is the
+  service's own; Condu cannot vouch for it.
+
+### In tests
+
+A Condu started with `--e2e` never reaches the internet by itself. Its
+requests go to the address in `CONDU_NET`, which must be `http://127.0.0.1`
+with a port (a small server the test starts); a redirect is followed only
+back to that port. Without `CONDU_NET` every request is answered with
+nothing. The one exception is the value `live`, set by hand for the one check
+that asks the real services. `CONDU_NET` is not read at all without `--e2e`.
+The same copy of the app gets a desktop that is only remembered, so a test
+never changes the real one.
 
 ## The end-to-end control socket
 
@@ -292,11 +410,20 @@ reaches the disk (`Sources/ConduKit/System/Seal.swift`):
   someone who can read the folder; it exists so the same code can be tested.
 
 Not proven: the Keychain path itself has not been run by any test (they all
-use `--data-dir` or a temporary folder), and what macOS does with that item
-when an ad hoc signed app is rebuilt has not been tried.
+use `--data-dir` or a temporary folder), for private copies or for calendar
+links, and what macOS does with that item when an ad hoc signed app is rebuilt
+has not been tried.
 
-**Planned:** the secret links of followed calendars (Phase 3) will be sealed
-the same way.
+**The links of followed calendars, always.** A calendar's secret link lets
+anyone who has it read that calendar. It is sealed with the same key and in
+the same way before `calendars.json` is written; the calendar's name and
+colour beside it are not sealed. The link is not drawn after it was pasted,
+is not in the summary the tests read, and is never logged (a calendar is
+named by a number made for that run). If a link cannot be sealed, that
+calendar is not kept. A calendar whose link cannot be opened (no key just
+now, or a file from another Mac) is not followed. Following a
+calendar is therefore the other thing that makes the Keychain item, under the
+same label "Condu clipboard key".
 
 ## Updates (planned, Phase 6)
 

@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 2.1 MB (2,049 KB in files at the end of Phase 2). Do not add
+   the app is about 2.5 MB (2,446 KB in files at the end of Phase 3). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -50,7 +50,8 @@ breaking one of them, do not build the feature; write down the situation.
     `git push`).
 
 `scripts/check-forbidden.sh` looks for rules 2–5 in the source and in the
-built binary. If a line is truly needed and harmless, `// allowed: <reason>`
+built binary, and for anything that asks the internet outside
+`Sources/ConduKit/System/Net.swift`. If a line is truly needed and harmless, `// allowed: <reason>`
 is written at its end; do not use this at will.
 
 ## Commands
@@ -87,6 +88,17 @@ make clean
   `CONDU_RESOURCES=<folder>` changes the resource folder;
   `CONDU_PASTEBOARD=<name>` makes the app watch a clipboard of that name
   instead of the user's (E2E sets it).
+- The internet and the desktop in tests: `CONDU_NET=<http://127.0.0.1:port>`
+  is read only with `--e2e`; every request of the app then goes to that stub
+  as `/<real host>/<path>?<query>` (`Tests/E2ETests/StubServer.swift`).
+  Without it the tests' Condu answers nothing at all (`NoNet`). The value
+  `live` asks the real services and is only for the check made by hand.
+  `CONDU_LIVE_NET=1` runs the tests that ask the real services (4 in
+  `LiveTests.swift`, 1 in `NetE2E.swift`); `CONDU_LIVE_DESKTOP=1` runs the one
+  test that changes the real desktop and puts it back. Without these the five
+  tests in `make test` and the one in `make e2e` are skipped. With `--e2e` the
+  desktop is always a `MemoryDesktop`: only remembered, the real one is never
+  changed.
 - `scripts/pictures.sh` names which drawing-test picture becomes which file in
   `docs/pictures/`. A picture the README shows is added there, not copied by
   hand.
@@ -117,7 +129,11 @@ make clean
 | `SettingsModel.swift` | The pages and rows of the Settings window (pure data) |
 | `Theme.swift`, `PanelID.swift` | Colour sets; the tabs' names, titles and symbols |
 | `FileGate.swift`, `Kept.swift` | The only write gate; atomic JSON files in the data folder, and `Log` |
-| `Calendar/` | `Dates` (day, month, `WallClock`), `Words` (parsing "call mum 6pm"), `Reminders` (the list of reminders) |
+| `Calendar/` | `Dates` (day, month, `WallClock`), `Words` (parsing "call mum 6pm"), `Reminders` (the list of reminders); for followed calendars: `ICS` (reading a calendar file), `Repeat` (RRULE: the days a repeating event falls on), `Zones` (time zones by name, with the table of Windows' names), `Feeds` (which links are taken, the state, what is on a day, the providers' steps) |
+| `NetRules.swift` | What may be asked of the internet: https only, the User-Agent, the size limit, redirects, the stub's address under test |
+| `Weather.swift` | Open-Meteo: the addresses, reading the answers, the units |
+| `Wallpapers.swift` | `WallSources` (sections, the day's list, addresses, `safeID`), `WallDesk` (which picture the desktop shows, the user's own, what may be deleted), `WallChanges` (one change at a time), `WallColours` (a theme from a picture) |
+| `Lyrics.swift` | LRCLIB: reading timed lines, which line is sung, what is asked (the Music tab of Phase 4 will show them) |
 | `NotesTodos.swift` | The model of notes and tasks, their order and their limits |
 | `Calc.swift` | Sums typed into Search |
 | `SearchLogic.swift` | `SearchResult`, `SearchRank` (scoring and order), `SearchRecents`, `SettingsPages` (macOS' Settings pages and their addresses) |
@@ -132,9 +148,9 @@ make clean
 | `App/` | `ConduApp` (the app, the menu bar icon), `ConfigStore`, `AppServices`, `ControlServer` |
 | `Island/` | `IslandController` (the island), `IslandCanvas` (the window and the view), `IslandParts` (tab row, pop-up drawing, clock) |
 | `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`); `SVGIcon` (a small SVG reader for `Resources/brands`, because `NSImage` reads SVG only from macOS 13) |
-| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel`, `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` |
+| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time) |
 | `Settings/` | The Settings window |
-| `System/` | The macOS adapters: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `MacVolumes`, `Chime`); later `Run` and others |
+| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; later `Run` and others |
 
 Every file starts with a header comment that says what it is for and why it is
 the way it is. Read that first. The design in detail:
@@ -170,10 +186,11 @@ the way it is. Read that first. The design in detail:
    `ComingPanel` that says "Coming in a later version". For examples, look at
    `NotesPanel.swift` (the plainest), `CalendarPanel.swift` (work that goes on
    while the island is closed), `SearchPanel.swift` (background results, keys)
-   and `ShelfPanel.swift` (files dragged in and out).
+   `ShelfPanel.swift` (files dragged in and out) and `WallpapersPanel.swift`
+   (things fetched from the internet).
 3. Draw with `Painter` inside `draw(_ p: Painter, _ r: Rect)`: `text`,
    `symbol`, `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`,
-   `slider`, `progress`, `empty`, `scroll`, `image`. Coordinates are in
+   `slider`, `progress`, `empty`, `scroll`, `image`, `polygon`. Coordinates are in
    points, with the origin at the top left. Draw only inside the `r` you are
    given.
 4. Everything that can be clicked is a hit region: `p.hit(rect,
@@ -192,12 +209,25 @@ the way it is. Read that first. The design in detail:
    `host.services`: `host.services.get("audio") { CoreAudioAdapter() }`. An
    adapter stands behind a protocol; tests put a fake one into
    `services.slots["audio"]`. The ones there are today: `searchSources`,
-   `files`, `pasteboard`, `sealer(gate)`, `volumes`, `chime`. A tab does not call things
-   like `NSPasteboard` directly, and opens or shows a file only through
-   `host.open(url)` and `host.reveal(url)`. Whether a path exists and what
-   its icon is come from `host.services.files` (`FileLook`); drives coming and
-   going from `volumes.watch`. (The one direct call left is the Calendar tab
-   listening for the Mac waking up.)
+   `files`, `pasteboard`, `sealer(gate)`, `volumes`, `chime`, `net`, `work`,
+   `desktop`, `lyrics`. A tab does not call things like `NSPasteboard`,
+   `URLSession` or `NSWorkspace`'s desktop calls directly, and opens or shows a
+   file only through `host.open(url)` and `host.reveal(url)`. Whether a path
+   exists and what its icon is come from `host.services.files` (`FileLook`);
+   drives coming and going from `volumes.watch`. (The one direct call left is
+   the Calendar tab listening for the Mac waking up.)
+
+   Slow work (a request, reading or cutting a picture) follows one pattern:
+   take the adapters on the main thread (`let net = host.services.net, work =
+   host.services.work`), do the work in `work.run { … }`, and come back with
+   `work.main { … }`. Jobs that must go one at a time (changing the desktop,
+   deleting files) use `work.inTurn`; the few AppKit calls in the middle of
+   slow work go through `Work.onMain`. A request is `net.bytes(address, most:)`
+   or `net.json(address)`; both give nil for anything that went wrong.
+   `WeatherTile.swift` is the plainest example, `WallpaperJobs.swift` the
+   fullest. What may be asked at all is in `NetRules`; a new host also means a
+   new row in the README's "What goes online", in PRIVACY.md and in
+   SECURITY.md.
 8. Stored data is read and written with `Kept<T>("notes.json", gate:
    host.gate)`. While the user types, save after a short pause with
    `Debounce`, not on every key; in `closed()` and `stop()` write what is
@@ -208,7 +238,8 @@ the way it is. Read that first. The design in detail:
 9. If it shows something in the closed island (like music), `isLive` and
    `drawClosed`; if it shows a count, `badge`; so that the island stays open
    while a field has the keyboard, `holdsOpen`. Work that must go on while the
-   island is closed (reminders, the timer, watching the clipboard) lives in
+   island is closed (reminders, the timer, watching the clipboard, reading
+   the followed calendars again, the day's new wallpaper) lives in
    `start()` and `stop()`. `keyboardField` names the field that takes the
    keyboard when the tab is opened by its key or by a click on its tab.
    Files dragged onto the island go to the tab whose `accepts(_:)` says yes
@@ -253,9 +284,10 @@ or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`).
 - Texts that come from macOS, from apps and from files, and the product name,
   are not translated.
 - The files were taken from the source project. The new texts specific to
-  Condu are translated into Turkish (the block at the end of `tr.txt`); the
-  other ten files get them in Phase 6. The key consistency test (is every `tr`
-  key in the code present in the files) will be added in Phase 6.
+  Condu are translated into Turkish (the block at the end of `tr.txt`; Phase 3
+  added six lines to it); the other ten files get them in Phase 6. The key
+  consistency test (is every `tr` key in the code present in the files) will
+  be added in Phase 6.
 
 ## What tests are expected
 
@@ -273,19 +305,27 @@ not count as finished.
   with your own eyes too. `FakeHost` stands in for the island (`keep`/`kept`
   put a file into the data folder and read it), `TestClock` sets the clock to
   the wanted moment and moves it forward, `Draw.click` presses on the drawn
-  region.
+  region. `FakeHost` gives every test `NoNet`, a `MemoryDesktop` and
+  `Work.inline`; a test that needs answers puts a `FakeNet`
+  (`NetTabsTests.swift`) into `services.slots["net"]`.
 - **End to end** (`Tests/E2ETests`): `Condu()` starts the real app with its
   own temporary data folder; it is driven with `app.open("notes")`,
   `app.click("…")`, `app.type(…)`, `app.panel("notes")` and `app.shot()`. The
-  commands go through the same code a click and the keyboard go through.
+  commands go through the same code a click and the keyboard go through. A
+  feature that goes online is driven against `StubServer` (a small web server
+  on 127.0.0.1 that stands in for the internet and remembers what was asked,
+  so a test can also say what was *not* asked); see `NetE2E.swift`.
 
-Rules for live tests: the volume and the wallpaper are changed for a short
-time and put back; Wi-Fi, Bluetooth and dark mode are never changed in tests
-(they are tested with a fake adapter). A test that needs a permission runs
-only if the user has given that permission; otherwise it is reported as
-"waiting for permission", not counted as passed. No one's real data (the
-clipboard, window titles, network names, file names) goes into tests, pictures
-or logs. Details: [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
+Rules for live tests: no test reaches the internet or changes the real desktop
+unless it is asked for by hand (`CONDU_LIVE_NET=1`, `CONDU_LIVE_DESKTOP=1`);
+those that do send only made-up things and put back what they changed. The
+volume is changed for a short time and put back; Wi-Fi, Bluetooth and dark
+mode are never changed in tests (they are tested with a fake adapter). A test
+that needs a permission runs only if the user has given that permission;
+otherwise it is reported as "waiting for permission", not counted as passed.
+No one's real data (the clipboard, window titles, network names, file names)
+goes into tests, pictures or logs. Details:
+[docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
 
 ## The phase gate
 
@@ -361,9 +401,29 @@ A phase closes only when all of these hold:
 - A key that works in every app (`Hotkeys`) is not registered when the app
   runs with `--e2e`: the tests' copy takes no key from the user's apps. E2E
   asks for what the key does through the control socket instead.
-- With `--data-dir`, the clipboard's sealing key is a 0600 file `seal.key` in
-  that folder; only the app with its usual data folder uses the login
-  Keychain. A test never touches the user's Keychain or clipboard.
+- With `--data-dir`, the sealing key (for private clipboard copies and for
+  the links of followed calendars) is a 0600 file `seal.key` in that folder;
+  only the app with its usual data folder uses the login Keychain. A test
+  never touches the user's Keychain or clipboard.
+- A request is never made on the main thread: `URLNet` refuses one and gives
+  nil. Take the adapters (`net`, `work`, `desktop`) on the main thread first
+  and carry them into the background: the `Services` dictionary has no lock.
+- `FakeHost` gives every drawing test `NoNet`, a `MemoryDesktop` and
+  `Work.inline` (slow work runs on the spot), so no test reaches the internet
+  or the real desktop by accident. With `--e2e` the app gets the same: the
+  stub named by `CONDU_NET` or nothing, and a remembered desktop.
+- A followed calendar's link is a secret. It is sealed before it is written
+  (`calendars.json`) and never goes into the log, a pop-up, `debugState()` or
+  a test's output; `Net` never logs an address at all.
+- `p.measure` measures one line unless told otherwise; for text that may wrap
+  give it `lines:` (and the `width:` it has).
+- The Wallpapers tab holds the cards of the section on view in memory, and
+  drops them when the section changes and when the tab closes; they are read
+  again from `wallpapers/small/`.
+- macOS changes the desktop picture of the Space in front only, and does not
+  tell an app what other Spaces show or when the user changes the picture.
+  That is why the 12 newest pictures are kept and why the "wallpaper" theme
+  looks again only at set moments.
 - A tab that is live while the island is closed and is not Music (the timer)
   keeps the closed island at the "collapsed" size; only Music gets the wider
   one with room for a title.
@@ -378,17 +438,29 @@ A phase closes only when all of these hold:
 
 ## Status
 
-Version 0.1.0, not released. Phase 0 (Foundation), Phase 1 (Island shell) and
-Phase 2 (Local tabs) are finished; Phase 3 (Network) is next and
-has not been started. All 15 tabs are in the tab row. Eight are real: Notes,
-Todo, Calendar (with reminders), Search, AI, File shelf, Clipboard and Widgets
-(drives and a timer). The other 7 are `ComingPanel`: Music, Wallpapers, Tools,
-Task Manager, Screen time, Notifications, Quick Controls. The app contains no
-network code. The phases and their gates: [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.1.0, not released. Phase 0 (Foundation), Phase 1 (Island shell),
+Phase 2 (Local tabs) and Phase 3 (Network) are finished; Phase 4 (System
+tabs) is next and has not been started. All 15 tabs are in the tab row. Nine
+are real: Notes, Todo, Calendar (reminders and calendars followed by their
+link), Search, AI, File shelf, Clipboard, Widgets (weather, drives and a
+timer) and Wallpapers. The other 6 are `ComingPanel`: Music, Tools, Task
+Manager, Screen time, Notifications, Quick Controls. `theme = "wallpaper"`
+takes its colours from the desktop's picture. Synced lyrics are fetched and
+read (`Lyrics`, `LyricsSource`) but shown nowhere until the Music tab exists.
 
-At the Phase 2 gate: 194 unit and drawing tests and 30 end-to-end tests
-passed, none skipped and none waiting for a permission; 2,049 KB in files,
-2,128 KB on disk.
+The app contains network code now (`Net`). Nothing is asked of the internet
+until the user does one of these: pastes a calendar's link, types a place for
+the weather, opens the Wallpapers tab (or switches "a new wallpaper every day"
+on), or, from Phase 4, switches lyrics on. The phases and their gates:
+[docs/ROADMAP.md](docs/ROADMAP.md).
+
+At the Phase 3 gate (2026-12-17): `make test` 324 tests in 51 suites and
+`make e2e` 39 tests in 4 suites passed; none waiting for a permission. Six
+tests are skipped unless asked for: five in `make test` (four that ask the
+real services, one that changes the real desktop) and one in `make e2e` (the
+real services asked by the real app). The five that ask the real services
+were run once by hand that day and passed. The one that changes the real
+desktop was not run. Size: 2,446 KB in files, 2,524 KB on disk.
 
 What is not proven: the app has only been run on a MacBook Air M2 (Mac14,2),
 macOS 26.3.1. macOS 11–15, Macs without a notch and external screens are
@@ -396,4 +468,11 @@ covered only by compile-time checks, `check-compat.sh` and placement tests
 with fixed data. The tabs have been driven through the control socket, not by
 hand: dragging out of the shelf and the clipboard list into another app,
 dropping files from Finder, and the ⌥Space key itself have not been tried with
-a real mouse and keyboard. Memory and processor use have not been measured.
+a real mouse and keyboard. Putting a picture on the real desktop and the
+user's own back has only been run against the remembered desktop: the test
+Mac shows a system picture that may be a dynamic one, and whether that comes
+back exactly through the public API is not known. Sealing a calendar's link
+with the login Keychain has not been run by any test (they use the key file).
+Real Outlook and Todoist links have not been tried; a public Google calendar
+was read. The picture services belong to other people and can change.
+Memory and processor use have not been measured.

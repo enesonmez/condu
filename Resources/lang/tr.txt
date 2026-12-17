@@ -779,3 +779,9 @@ Game Centre	Game Center
 Wallet & Apple Pay	Cüzdan ve Apple Pay
 The Search key doesn't work	Arama tuşu çalışmıyor
 {} is taken by another app, or is no key combination. Choose another in config.toml.	{} başka bir uygulamada kullanılıyor ya da bir tuş birleşimi değil. config.toml içinden başkasını seç.
+A new picture from “{}” every day	Her gün “{}” bölümünden yeni bir resim
+Couldn't remember your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın yeri kaydedilemedi, bu yüzden hiçbir şey değiştirilmedi
+No calendars yet	Henüz takvim yok
+No new picture every day	Günlük yeni resim kapatıldı
+Only read: Condu never changes your calendar.	Yalnızca okunur: Condu takviminizi asla değiştirmez.
+macOS didn't take the picture	macOS resmi kabul etmedi

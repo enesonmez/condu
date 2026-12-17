@@ -312,14 +312,16 @@ import Testing
     @Test func eventsOfFollowedCalendarsShowOnTheirDay() {
         let host = FakeHost()
         let panel = CalendarPanel(host: host)
-        panel.entries = { day in
-            day == TestClock.monday ? [DayEntry(title: "Design review", at: day.number * 1440 + 16 * 60, calendar: "Work"),
-                                       DayEntry(title: "Public holiday", at: nil)] : []
-        }
-        panel.entryDays = { $0 == Month(year: 2026, month: 12) ? [7, 24, 25] : [] }
+        let m = TestClock.monday.number * 1440
+        panel.feeds.pretend(["Work", "Home"], [
+            (0, CalEvent(title: "Design review", start: m + 16 * 60, end: m + 17 * 60, allDay: false)),
+            (1, CalEvent(title: "Public holiday", start: m, end: m + 1440, allDay: true)),
+            (0, CalEvent(title: "Offsite", start: m + 17 * 1440, end: m + 19 * 1440, allDay: true)),
+        ])
         panel.opened()
         panel.fieldCommitted("cal.new", "call mum 6pm")
         Draw.panel(panel, "calendar/with-events")
+        #expect(panel.debugState()["eventsOnPicked"] as? Int == 2)
         TestClock.reset()
     }
 }

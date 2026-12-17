@@ -8,14 +8,14 @@
 
 ![macOS 11+](https://img.shields.io/badge/macOS-11%2B-000000)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-555555)
-![Size: about 2.1 MB](https://img.shields.io/badge/size-2.1%20MB-brightgreen)
+![Size: about 2.5 MB](https://img.shields.io/badge/size-2.5%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 > **Condu is an unofficial macOS adaptation** of a Dynamic Island app for
 > Windows 11; [Licence](#licence) says which one and what comes from it. The
 > name is Turkish "kondu" (it perched) plus "conduct".
 >
-> **It is early.** The island and eight of its fifteen tabs work; the rest is
+> **It is early.** The island and nine of its fifteen tabs work; the rest is
 > being built one phase at a time. [Status](#status) says exactly what works
 > today.
 
@@ -27,14 +27,16 @@ other. On any other screen it is a small pill hanging from the top edge. Point
 at it and it opens downwards into a row of tabs.
 
 <div align="center">
-<img src="docs/pictures/calendar.png" width="520" alt="The open island with the Calendar tab: the picked day and its reminders at the left, the month at the right">
+<img src="docs/pictures/calendar.png" width="520" alt="The open island with the Calendar tab: the picked day with the events of two followed calendars at the left, the month at the right">
 </div>
 
-- **Light.** The whole app is about 2.1 MB today and may never be larger than
+- **Light.** The whole app is about 2.5 MB today and may never be larger than
   10 MB: every build is checked against that limit. No frameworks are bundled
   and there are no third-party dependencies.
 - **Private.** No account and no tracking. What it keeps stays in one folder in
-  your Library. Today the app itself contacts nothing on the internet at all.
+  your Library. It asks nothing of the internet until you ask for something
+  that lives there: a calendar you follow, the weather for a place you typed,
+  wallpapers. [What goes online](#what-goes-online) is the whole list.
 - **Out of the way.** It hides for fullscreen apps, never comes to the front
   over the app you work in, and can hide completely until you point at it.
 - **Keeps its hands off the system.** No administrator password, no helper
@@ -53,27 +55,35 @@ at it and it opens downwards into a row of tabs.
 
 ## Status
 
-Version 0.1.0, not released. Phases 0 to 2 of 7 are done; phase 3 (things from
-the internet) is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.1.0, not released. Phases 0 to 3 of 7 are done; phase 4 (tabs that
+talk to macOS) is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Phase 2 closed with 194 unit and drawing tests and 30 end-to-end tests passing,
-none skipped, on the one Mac named below. The app is 2,049 KB (2,128 KB on
-disk) of the 10,240 KB it may be.
+Phase 3 closed on 17 December 2026 with 324 unit and drawing tests and 39
+end-to-end tests, on the one Mac named below; every test that ran passed. Six
+of them run only when asked for by hand. Five of those ask the real services
+on the internet, and passed when run that day. The sixth changes the real
+desktop picture and puts it back, and has not been run (see "Not proven
+yet"). The app is 2,446 KB (2,524 KB on disk) of the 10,240 KB it may be.
 
 **Works today**
 
 - **The island** itself: placed by measuring the screen, opening and closing,
   colours, shapes, several screens, popups, settings, a live `config.toml`, a
   menu bar icon, 12 languages. See [The island](#the-island).
-- **Eight tabs:** Notes, Todo, Calendar with reminders, Search, AI, File shelf,
-  Clipboard and Widgets (drives and a timer). See [The tabs](#the-tabs).
+- **Nine tabs:** Notes, Todo, Calendar (reminders, and your Google, Outlook or
+  Todoist calendars by their link), Search, AI, File shelf, Clipboard, Widgets
+  (weather, drives and a timer) and Wallpapers. See [The tabs](#the-tabs).
+- **Colours from your desktop:** the "Wallpaper" colour set takes its tint and
+  accent from the desktop's picture.
 - **One key that works in every app:** ⌥Space opens Search.
 
 **Not there yet**
 
-- Seven tabs still say "Coming in a later version": Music, Wallpapers, Tools,
-  Task Manager, Screen time, Notifications and Quick Controls. See
+- Six tabs still say "Coming in a later version": Music, Tools, Task Manager,
+  Screen time, Notifications and Quick Controls. See
   [Coming next](#coming-next).
+- Synced lyrics are fetched and read already, but nothing shows them until the
+  Music tab exists.
 - The Settings window already lists the switches of later phases; those are
   saved but do nothing yet.
 - Texts that are new in Condu are translated into Turkish only so far; in the
@@ -94,9 +104,22 @@ disk) of the 10,240 KB it may be.
   out of the shelf or out of the clipboard list into another app, dragging
   files from Finder onto the island, and pressing ⌥Space itself (the tests'
   copy of the app does not register the key, so it takes none from you).
+- **Putting a picture on a real desktop, and yours back, has not been run.**
+  The tests do it with a desktop that is only remembered. The one test that
+  uses the real desktop was left out on purpose: the test Mac shows a system
+  picture that may be a dynamic one, and whether macOS gives that back exactly
+  through the public call is not known. Until that is tried, treat changing a
+  real desktop as untested, and "Yours" with a dynamic or animated wallpaper
+  most of all.
+- Sealing a calendar's link with the login Keychain has not been run by a
+  test; the tests seal with a key file in their own folder.
+- A public Google calendar was read for real. Outlook and Todoist links were
+  not tried with real accounts; their quirks (Outlook's own names for time
+  zones, for one) are covered by made-up files.
+- The picture services are other people's. Their addresses, limits and
+  answers can change, and a section may then stay empty until Condu is
+  updated.
 - "Start when I log in" is wired to macOS but has not been tested.
-- The "Wallpaper" colour set does not read the desktop picture yet; it looks
-  like "Glass" for now.
 - Memory and processor use have not been measured.
 
 ## Install
@@ -134,8 +157,8 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   can be switched off in **Settings, Appearance**.
 - **Popups.** The island shows a word or a two-line message for a moment, one
   at a time, and keeps the ones that must be seen until it is free. Today a
-  reminder, a timer that ended and "Copied" use them; volume and the like come
-  with phase 4.
+  reminder, an event that is ten minutes away, a timer that ended and "Copied"
+  use them; volume and the like come with phase 4.
 
   <img src="docs/pictures/popup.png" width="404" alt="A reminder shown by the closed island">
 
@@ -154,7 +177,13 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
 **Colours**: **Settings, Appearance** has the sets (Automatic, Wallpaper, Glass,
 Mono, Black, Graphite, Light, Ocean, Forest, Sunset, Rose, Violet), **Opacity**
 (20 to 100 %) and **Use the Mac's accent colour**. Automatic is black on a
-notch and glass elsewhere.
+notch and glass elsewhere. **Wallpaper** looks at your desktop's picture: the
+hue there is most of becomes a dark tint and an accent light enough to read.
+macOS does not tell an app when you change the picture, so Condu looks when it
+starts, when it changes the picture itself, when you switch Spaces and when
+the Mac wakes; a change made elsewhere shows at the next of those moments.
+With this set macOS may ask whether Condu may read the folder your picture is
+in.
 
 | Light | Ocean |
 |---|---|
@@ -175,41 +204,35 @@ accent = "#BEA6FF"
 
 ## The tabs
 
-These eight work today. The pictures are drawn by the app's own drawing tests
+These nine work today. The pictures are drawn by the app's own drawing tests
 with made-up content (`make pictures`).
 
 | | |
 |---|---|
 | <img src="docs/pictures/notes.png" width="420" alt="The Notes tab"> | **Notes.** The notes at the left, the open one at the right. Whatever you write is saved by itself; a note is called by its first line. At most 100 notes. |
 | <img src="docs/pictures/todo.png" width="420" alt="The Todo tab"> | **Todo.** Write a task and press Return. A day or time in the words ("pay rent friday") becomes its date; overdue ones turn red, done ones fold away under "3 done". |
-| <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so when the time comes, open or closed. One that was due while Condu was off is said at the next start. Days with a reminder have a dot; the arrow keys walk through the days. |
+| <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so when the time comes, open or closed. One that was due while Condu was off is said at the next start. The events of the calendars you follow show on their day in their calendar's colour, all-day ones first, mixed with your reminders by time; ten minutes before one begins the island says so, once (**Settings, Calendar** switches that off). Under a day there are up to three dots: one for a reminder, then one for each calendar. The arrow keys walk through the days. |
+| <img src="docs/pictures/calendars.png" width="420" alt="The list “Your calendars” in the Calendar tab"> | **Your calendars.** The small calendar button beside the day's title (or **Settings, Calendar, Your calendars, Manage…**) opens this list. Pick Google, Outlook or Todoist for three steps to its secret link and a button that opens its settings page in your browser; copy the link and press **Paste link**. Condu checks it first and says in words what it found. Up to 8 calendars, read only: Condu never writes to one. They are read again every 30 minutes; one that stops answering keeps the events it had. Repeating events, moved and cancelled ones and time zones are followed. The link is a secret and is kept sealed; see [Your data](#your-data). |
 | <img src="docs/pictures/search.png" width="420" alt="The Search tab with results for “no”"> | **Search** (⌥Space). Apps, pages of System Settings and files by name. Return opens, ⌘Return shows a file in Finder, the arrows move. With nothing typed: the last 10 things you opened from here. Files come from the Mac's own index (Spotlight's), by name only, from your home folder without its Library; `files = false` under `[search]` switches that off. "Search the web for …" is always the last row and opens your browser. |
 | <img src="docs/pictures/search-sum.png" width="420" alt="The Search tab answering a sum"> | **Sums in Search.** Type `12*7+3` or `200*15%` and the answer is the first row; Return copies it. |
 | <img src="docs/pictures/ai.png" width="420" alt="The AI tab"> | **AI.** Fourteen assistants (ChatGPT, Claude, Gemini, Perplexity, Copilot and others) one click away: a tile opens the site in your browser and nothing else. Choose which ones to show with `show` under `[ai]`, and add your own apps or sites with `[[ai.apps]]`; there is room for 21 tiles. |
 | <img src="docs/pictures/shelf.png" width="420" alt="The File shelf tab"> | **File shelf.** Drag files onto the island and they wait here until you drag them out again, into a folder or another app, as a copy or a move. A click shows the file in Finder. Only where the files are is kept; the files stay where they were. At most 60. |
 | <img src="docs/pictures/clipboard.png" width="420" alt="The Clipboard tab"> | **Clipboard.** The text, links, pictures and files you copied while Condu ran: click one to copy it again, pin it, search, or drag it out. What a password manager marks as private is not kept at all. On by default; **Settings, Clipboard** switches it off. More under [Your data](#your-data). |
-| <img src="docs/pictures/widgets.png" width="420" alt="The Widgets tab"> | **Widgets.** Your drives and how full they are (a click opens one in Finder, the eject button ejects it), and a timer from 1 minute to 24 hours with 5, 15, 25 and 45 a click away. |
+| <img src="docs/pictures/widgets.png" width="420" alt="The Widgets tab"> | **Widgets.** Three tiles. **Weather:** click "Town or city", type a place and press Return; until then nothing is asked. It shows the temperature now, the sky in words and what it feels like, today's low and high and the next three days. A click on the temperature switches °C and °F. From [Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30 minutes. **Drives:** how full they are (a click opens one in Finder, the eject button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45 a click away. |
 | <img src="docs/pictures/timer-closed.png" width="283" alt="The closed island showing a running timer"> | **The timer goes on while the island is closed**, which then shows the time left. It survives a restart, and when it ends the Mac plays a short sound and the island says so. |
+| <img src="docs/pictures/wallpapers.png" width="420" alt="The Wallpapers tab: nine sections as chips and the section's pictures as cards"> | **Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and Minimal (from Wallhaven: only pictures marked safe for work, at least as large as your screen), Today (Bing's picture of the day and the days before it) and Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it to your screen and puts it on every screen; the card on your desktop has a ring and a tick. **Yours**, always the second card, puts your own wallpaper back: Condu only remembers where it is and never copies or changes the file. The round arrow at the right makes the section on view give a new picture every day, also while the island is closed. Nothing is fetched before you open this tab for the first time. |
 
 ## Coming next
 
 None of this works yet. It is listed so you can see where Condu is going; each
 phase ends only when its tests pass, and this README is updated then.
 
-### Phase 3: things from the internet (next)
-
-| Feature | What it will do |
-|---|---|
-| **Your calendars** | Google Calendar, Outlook or Todoist in the Calendar tab, by their secret link. Read only. |
-| **Wallpapers** | Sections of pictures from Bing, Wallhaven and Picsum; "Daily" brings a new one every day. |
-| **Weather** | In the Widgets tab, from Open-Meteo, once you typed a place. |
-| **Synced lyrics** | In the Music tab, from LRCLIB. Off at first. |
-
-### Phase 4: tabs that talk to macOS
+### Phase 4: tabs that talk to macOS (next)
 
 | Tab | What it will do |
 |---|---|
 | **Music** | What Music or Spotify plays, with a seek bar. Not what plays in a browser: macOS has no public way to ask. |
+| **Synced lyrics** | In the Music tab, from LRCLIB. Off at first. The fetching and the reading of the timed lines are built and tested already; what is missing is the tab that shows them. |
 | **Quick Controls** | Volume, output device, microphone, Wi-Fi and its networks, Bluetooth devices, dark mode, battery. |
 | **Popups** | Volume, mute, Caps Lock, Bluetooth, Wi-Fi and notifications in the island for a moment. |
 | **Task Manager** | What your Mac is doing, and a button to quit an app: after you confirm, politely first, and only your own apps. |
@@ -251,6 +274,9 @@ and processor use.
 | ⌘Return, in Search | Shows the file in Finder |
 | Return, in Todo and Calendar | Adds the task or the reminder |
 | ← → ↑ ↓, in Calendar | Walk through the days, while the line is empty |
+| Esc, in "Your calendars" | Goes back to the calendar |
+| Return, in the weather's place field | Takes the place and asks for its weather |
+| Esc, in the weather's place field | Leaves the field; the place stays as it was |
 | Esc | Closes the island |
 
 ⌥Space is registered with macOS' own hot key service, which needs no
@@ -269,17 +295,25 @@ Still to come:
 
 ## Permissions
 
-Condu asks for nothing today: no prompt from macOS appears for anything the
-eight tabs do. Search asks the Mac's own index for file names in your home
-folder, the clipboard history reads what you copy, and the shelf and the
-clipboard list hand files to the app you drag them into; none of that needs a
-permission.
+Condu itself asks for no permission today. Search asks the Mac's own index for
+file names in your home folder, the clipboard history reads what you copy, the
+shelf and the clipboard list hand files to the app you drag them into, and
+the Wallpapers tab changes the desktop picture the way any app may; none of
+that needs a permission.
 
-One thing is stored outside Condu's folder, and only if you ask for it: with
-**Keep copies from password managers too** on (`keep_private`, off at first),
-those copies are sealed with a key that Condu puts into your login Keychain as
-"Condu clipboard key". Until you switch that on and such a copy is made, there
-is no Keychain item.
+One question can come from macOS: with the **Wallpaper** colour set, Condu
+reads your desktop's picture to take its colours. If that picture is in your
+Desktop, Documents or Downloads folder, in iCloud Drive or on another drive,
+macOS asks whether Condu may read that folder. Say no and the set looks like
+"Glass"; nothing else changes. The Wallpapers tab avoids the question: it draws no
+card for a wallpaper of yours that is in one of those places.
+
+One thing is stored outside Condu's folder, and only if you ask for it: a
+sealing key in your login Keychain, named "Condu clipboard key". It is made
+the first time something has to be sealed, which is when you follow a calendar
+(its link is sealed) or when **Keep copies from password managers too** is on
+(`keep_private`, off at first) and such a copy is made. Until then there is
+no Keychain item.
 
 Later, each permission belongs to one optional feature. Without it that feature
 is greyed out and says why; everything else works.
@@ -297,24 +331,39 @@ Condu never asks for an administrator password, for any feature.
 
 ## What goes online
 
-Today: **nothing from Condu itself.** The app contains no network code. Two
-things open your browser, which then goes online as it always does, and only
-when you click them:
+**Nothing, until you do one of the things in the first column.** Condu does
+contain network code now, and this table is everything it asks today. There
+is no account and no tracking, and nothing about you or your files is sent.
+
+| What you do | Who is asked, and when | What it gets |
+|---|---|---|
+| Paste a calendar's link into "Your calendars" | that link's own host (Google, Outlook, Todoist, or wherever the link points): once to check it, then at every start and every 30 minutes while Condu runs | the link itself, which is the request; nothing else |
+| Type a place into the weather tile | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com` once for where the place is, then `api.open-meteo.com`): when you open the Widgets tab, at most every 30 minutes | the place's name, then its position rounded to two decimals |
+| Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
+| Switch "a new wallpaper every day" on | the same service, for the chosen section: looked at when Condu starts, every hour and when the day changes; the day's picture goes up once | the same |
+
+How every one of these requests is made: over https only, and a redirect is
+followed only to https; no cookies, no cache on disk, no stored sign-in, never
+a name or password; an answer that is larger than expected is refused (10 MB
+for a calendar, 40 MB for a picture, 4 MB for a card); 20 seconds of patience.
+A request names the app (`User-Agent: Condu/0.1.0`) and says
+`Accept-Language: en` rather than the list of languages your Mac prefers.
+As with any request, the service sees your internet address.
+
+Three things open your browser, which then goes online as it always does, and
+only when you click them:
 
 | What you click | What opens in your browser | What that site gets |
 |---|---|---|
 | "Search the web for …" in Search | `https://www.google.com/search?q=…` | the words you typed |
 | A tile in the AI tab | that assistant's site | a visit; nothing from Condu |
+| "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page, where its link is | a visit; nothing from Condu |
 
-This is the whole list of what later phases will add. There is no account and
-no tracking, and nothing about you or your files is sent.
+Still to come, and not in the app's reach today:
 
-| Service | When | What it gets |
+| Service | When | What it will get |
 |---|---|---|
-| Open-Meteo | in the Widgets tab, once you typed a place | that place |
-| Wallhaven, Picsum, Bing | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
-| LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
-| Your calendar's service | once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
+| [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first). The code that asks is built, but nothing calls it until the Music tab of phase 4 exists | the song's title, artist, album and length |
 | The update address | only once the project has one and "Look for updates" is on (off at first) | a request for the newest version |
 
 The whole [privacy page](PRIVACY.md) is short, too.
@@ -336,8 +385,15 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 | What you copied: text, links and the paths of files (200 at first) | `clipboard.json` |
 | Pictures you copied (200 MB at first) | `clipboard/` |
 | The timer | `timer.json` |
+| The calendars you follow (at most 8): name, colour and the link, sealed | `calendars.json` |
+| Each wallpaper section's list for the day | `wallpapers/list-<section>.json` |
+| The small cards of the pictures listed | `wallpapers/small/` |
+| The pictures Condu put on your desktop, cut to your screen (the 12 newest, and whatever a screen shows) | `wallpapers/<picture>_<width>x<height>.jpg` |
+| Where your own wallpaper is and how it was fitted (never the file itself); the last picture put up by "every day" | `wallpapers/kept.json` |
 
-That is all there is today. Each tab's file is added to this table when the
+That is all there is today. The events of the calendars you follow are kept in
+memory only (from 62 days back to 400 days ahead) and are fetched again at the
+next start; the weather is not kept either. Each tab's file is added to this table when the
 tab is built. A file Condu can't read is put aside with `.bad` at the end of
 its name instead of being overwritten.
 
@@ -376,6 +432,19 @@ hover_delay_ms = 250
 hotkey = "alt+space"      # "" for none
 files = true              # false: apps, settings and sums only
 
+[calendar]
+event_reminders = true    # say so ten minutes before an event of a followed calendar
+
+[widgets]
+place = ""                # town or city for the weather; empty asks nothing
+unit = "auto"             # auto, celsius or fahrenheit
+# latitude = 38.72        # give both to skip looking the name up
+# longitude = -9.14
+
+[wallpapers]
+daily = false             # true: a new wallpaper every day
+section = "calm"          # calm, anime, ghibli, nature, space, city, minimal, today or photos
+
 [clipboard]
 enabled = true
 max_items = 200           # 10 to 2000
@@ -391,10 +460,38 @@ target = "https://example.com/"          # or the path of an app: "/Applications
 ```
 
 To remove Condu completely: switch off "Start when I log in" if you had it on,
-quit Condu, delete `Condu.app` and delete that folder. If you ever kept private
-copies, also delete "Condu clipboard key" in Keychain Access.
+quit Condu, delete `Condu.app` and delete that folder. If you ever followed a
+calendar or kept private copies, also delete "Condu clipboard key" in Keychain
+Access. A wallpaper Condu put up is a file in that folder: put your own back
+first (the card "Yours", or System Settings), or the desktop is left pointing
+at a file that is gone.
 
 ## Questions
+
+**Which calendars work?** Any that gives you a private `https://` or
+`webcal://` link to an iCalendar file. The tab has the steps for Google
+Calendar, Outlook and Todoist. A public Google calendar has been read for
+real; Outlook and Todoist are covered by made-up files only so far. Condu only
+reads: it cannot add or change an event. If it says the link is a web page,
+you probably copied the calendar's public page instead of its secret address.
+
+**Why did my dynamic wallpaper not come back the same?** Condu puts your own
+wallpaper back by giving macOS the file it showed before and how it was
+fitted, which is all the public call offers. A wallpaper that changes with the
+time of day, or an animated one, may come back as a still picture. System
+Settings, Wallpaper sets it again. This has not been tried on a real desktop
+yet; see [Status](#status).
+
+**Why is there no card for my own wallpaper?** If its file is in your Desktop,
+Documents or Downloads folder, in iCloud Drive or on another drive, macOS
+would ask you for permission before Condu could read it, and a small card is
+not worth that question. "Yours" is still there, without a picture on it:
+Condu does not read the file to put it back, it only tells macOS where it is.
+
+**I changed the wallpaper on another Space and Condu did not notice.** macOS
+changes only the Space in front and does not tell an app what the other Spaces
+show. The tick in the tab and the "Wallpaper" colours go by the Space in
+front.
 
 **Is this an official port?** No. It is an adaptation by other people, built
 from scratch in Swift to do the same things the Mac way. The original's author
