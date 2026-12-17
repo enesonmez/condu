@@ -1,8 +1,9 @@
 # Teknik tasarım
 
-Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1 ve 2'nin
-tamamı (Faz 2'yi kapatan commit itibarıyla; ada kabuğu ve sekiz sekme). Henüz
-yazılmamış kısımlar "Planlanan" başlığı altında ayrı durur. Kod değişince bu
+Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1, 2 ve
+3'ün tamamı (Faz 3'ü kapatan commit itibarıyla; ada kabuğu, dokuz sekme ve
+internetten gelenler). Henüz yazılmamış kısımlar "Planlanan" başlığı altında
+ayrı durur. Kod değişince bu
 belge de değişmelidir.
 
 ## 1. Genel bakış
@@ -13,8 +14,8 @@ etkinleştirme politikası `.accessory`); ekranın tepesinde bir pencere, menü
 
 | Hedef | İçerik | Bağımlı olduğu |
 |---|---|---|
-| `ConduCore` | Saf mantık: yerleşim, görünürlük, hareket, ayarlar, TOML, isabet testi, pop-up kuyruğu, tema, i18n, `FileGate`, `Kept`; takvim ve cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç | yalnızca Foundation |
-| `ConduKit` | Ada penceresi, `Painter`, sekme altyapısı, Ayarlar penceresi, macOS bağdaştırıcıları, denetim sunucusu | `ConduCore`, AppKit |
+| `ConduCore` | Saf mantık: yerleşim, görünürlük, hareket, ayarlar, TOML, isabet testi, pop-up kuyruğu, tema, i18n, `FileGate`, `Kept`; takvim ve cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç; takvim dosyası okuma, tekrar kuralları, saat dilimleri, ağ kuralları, hava durumu, duvar kağıdı kuralları, şarkı sözleri | yalnızca Foundation |
+| `ConduKit` | Ada penceresi, `Painter`, sekme altyapısı, Ayarlar penceresi, macOS ve internet bağdaştırıcıları, denetim sunucusu | `ConduCore`, AppKit |
 | `Condu` | `main.swift`: `ConduApp.main()` | `ConduKit` |
 
 Ayrımın amacı: karar veren her şey `ConduCore`'da, ekransız sınanabilir halde
@@ -24,8 +25,10 @@ durur; `ConduKit` bu kararları AppKit'e taşıyan ince katmandır.
 `ConduKit` ileride gerekecek sistem çerçevelerine şimdiden bağlanır (CoreAudio,
 CoreWLAN, IOBluetooth, IOKit, Carbon, ServiceManagement, AVFoundation, PDFKit,
 CryptoKit, Security, `sqlite3`); hepsi macOS'in kendi parçasıdır. Bunlardan
-bugün kullanılanlar: Carbon (genel kısayol), CryptoKit ve Security (pano
-mühürleme), ServiceManagement (otomatik başlatma).
+bugün kullanılanlar: Carbon (genel kısayol), CryptoKit ve Security (mühürleme:
+gizli pano kopyaları ve takvim bağlantıları), ServiceManagement (otomatik
+başlatma). Faz 3 ile iki sistem çerçevesi daha kullanılır oldu: ağ istekleri
+için Foundation'ın `URLSession`'ı ve resim kesmek için ImageIO.
 
 ## 2. İş parçacığı modeli
 
@@ -33,9 +36,15 @@ mühürleme), ServiceManagement (otomatik başlatma).
   çizim, ayar okuma.
 - Zamanlayıcılar `Timer`, dosya izleme ve denetim soketi `DispatchSource`
   (kuyruk `.main`) ile yapılır.
-- Yavaş iş (ağ, disk taraması, AppleScript) arka `DispatchQueue`'da yapılacak ve
-  sonucu ana kuyruğa dönecek. `PanelHost.redraw()`, `show(_:)` ve `liveChanged()`
-  her iş parçacığından çağrılabilir; kendileri ana kuyruğa geçer.
+- Yavaş iş (ağ, resim okuma ve kesme, disk taraması; ileride AppleScript) arka
+  `DispatchQueue`'da yapılır ve sonucu ana kuyruğa döner. Faz 3'ten beri bunun
+  tek yolu `Work`'tür (bölüm 19): `work.run` arka planda, `work.inTurn` sırayla
+  tek tek, `work.main` ana kuyruğa dönüş. `PanelHost.redraw()`, `show(_:)` ve
+  `liveChanged()` her iş parçacığından çağrılabilir; kendileri ana kuyruğa
+  geçer.
+- Ağ isteği ana iş parçacığında yapılamaz: `URLNet` böyle bir isteği reddeder.
+  Bağdaştırıcılar (`net`, `work`, `desktop`) ana iş parçacığında alınır ve arka
+  plana taşınır; `Services` sözlüğü kilitli değildir.
 - `async/await` kullanılmaz: Swift eşzamanlılık kütüphanesi macOS 11'de yoktur ve
   pakete gömülmesi gerekir. `check-compat.sh` ikilinin ona bağlanmadığını denetler.
 - `FileGate` ve `I18n` kilitlidir (`NSLock`); arka iş parçacığından kullanılabilir.
@@ -58,8 +67,14 @@ kadar gereken her şey doğrudan geri çağrılarla çözüldü.
 4. `ConfigStore` `config.toml`'u okur (yoksa yorumlardan oluşan bir başlangıç
    dosyası yazar). `I18nLoader` dili seçer. `PanelRegistry.registerAll()`.
 5. `IslandController` ve `SettingsController` kurulur; `store.onChange` ikisini ve
-   menü çubuğu simgesini günceller. `store.watch()`, `island.start()`.
-6. `AppServices.start` (uygulama genelindeki hizmetler; bugün boş).
+   menü çubuğu simgesini günceller. `store.watch()`, `island.start()`. Ada,
+   bağdaştırıcılarını `AppServices.adapters(options)`'tan alır: olağan
+   başlatmada boş bir `Services` (gerçekleri ilk istendiğinde kurulur),
+   `--e2e` ile başlatmada ağ yerine sahte sunucu ya da `NoNet`, masaüstü yerine
+   `MemoryDesktop`.
+6. `AppServices.start`: genel kısayolu kaydeder ve masaüstü resminden renk
+   almayı kurar (Condu'nun "masaüstü değişti" bildirimi, etkin Space değişimi
+   ve uyanma dinlenir; yalnızca `theme = "wallpaper"` iken bir şey yapılır).
 7. `--e2e` verildiyse `ControlServer` açılır. `--settings` verildiyse Ayarlar.
 
 Çıkışta: `atExit` kapanışları, `island.shutdown()`, `store.stop()`,
@@ -250,7 +265,9 @@ söyler.
 - Tıklanan pop-up hemen kalkar; `action` taşıyorsa o yapılır (örneğin
   `tab:calendar` o sekmeyi açar).
 
-Bugün pop-up'ı yalnızca testler tetikler; sistem kaynakları Faz 4'te gelir.
+Bugün pop-up'ı hatırlatıcı, takip edilen bir takvimin yaklaşan etkinliği,
+biten sayaç, "Copied" ve reddedilen arama kısayolu tetikler; sistem kaynakları
+(ses, Caps Lock…) Faz 4'te gelir.
 
 ## 10. Ayarlar: `config.toml`
 
@@ -279,8 +296,13 @@ Tablolar: üst düzey (`theme`, `panels`, `panels_version`), `[general]`,
 `[notifications]`, `[taskmgr]`, `[widgets]`, `[wallpapers]`, `[search]`,
 `[screenshots]`, `[update]`, `[themes.<ad>]`. Bugün etkisi olanlar: `theme`,
 `panels`, `[general]` içinden `language`, `show_menu_icon`, `follow`,
-`fixed_screen` ve `system_accent`, `[island]`, `[themes]` ve
-`popups.duration_ms`. Diğerleri okunur ve doğrulanır ama kullanan özellik henüz
+`fixed_screen` ve `system_accent`, `[island]`, `[themes]`,
+`popups.duration_ms`; Faz 2'nin sekmeleri için `[search]` (`hotkey`, `files`),
+`[clipboard]`, `[ai]` ve `calendar.first_weekday`; Faz 3 ile
+`calendar.event_reminders`, `[widgets]` içinden `place`, `unit`, `latitude` ve
+`longitude`, `[wallpapers]` içinden `daily` ve `section`. `music.lyrics`
+okunur ve şarkı sözü kodu ona bakacak biçimde yazıldı, ama onu soran sekme
+henüz yoktur. Diğerleri okunur ve doğrulanır ama kullanan özellik henüz
 yoktur.
 
 ## 11. Temalar
@@ -296,10 +318,12 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
 - `general.system_accent` açıksa ve takımın kendi vurgusu yoksa Mac'in vurgu rengi
   kullanılır; renk değişince ada yeniden çizilir.
 - Açık renkli takımda cam ve pencere görünümü `aqua`, koyuda `darkAqua` olur.
-- `Theme.fromPicture` bir resmin ana renginden koyu bir takım üretir; onu
-  besleyecek masaüstü resmi örnekleyicisi henüz yazılmadı
-  (`IslandController.setWallpaperTheme` çağrılmıyor), bu yüzden "wallpaper" bugün
-  `glass` ile aynıdır.
+- `theme = "wallpaper"` renklerini masaüstünün resminden alır (Faz 3):
+  `AppServices.syncWallpaperTheme` resmi arka planda 64×64'e küçültür
+  (`PictureTools.pixels`), `WallColours.theme` en çok bulunan renk tonundan
+  koyu bir ton ve okunur bir vurgu üretir, `IslandController.setWallpaperTheme`
+  bunu uygular. Ayrıntısı bölüm 19'da. Resim okunamıyorsa (ya da henüz
+  bakılmadıysa) takım varsayılan görünümdedir.
 
 ## 12. `FileGate`, `Kept`, `Log`
 
@@ -311,12 +335,16 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
   `save`, `delete`. Yazma atomiktir. Çözülemeyen dosya `.bad` uzantısıyla kenara
   alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
   dosyalar: `state.json` (son açık sekme), `notes.json`, `todos.json`,
-  `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`.
+  `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`,
+  `calendars.json` (takip edilen takvimler; bağlantı mühürlü).
   `Kept` dışında yazılanlar da `FileGate`'ten geçer: panodaki resimler
-  (`clipboard/<parmak izi>.png`) ve, yalnızca `--data-dir` verildiğinde,
+  (`clipboard/<parmak izi>.png`), `wallpapers/` klasöründekiler
+  (`list-<bölüm>.json`, `kept.json`, `small/<resim>.jpg`,
+  `<resim>_<genişlik>x<yükseklik>.jpg`) ve, yalnızca `--data-dir` verildiğinde,
   mühür anahtarı (`seal.key`, `writePrivate` ile `0600`).
 - **`Log.debug`** dosyaya yazmaz. `CONDU_LOG` verilmişse stderr'e yazar. İçine
-  kullanıcıya ait içerik konmaz.
+  kullanıcıya ait içerik konmaz; istenen adres de konmaz (takvim bağlantısı
+  gizlidir, takvim günlükte o çalıştırma için verilmiş bir numarayla anılır).
 
 ## 13. Çeviri
 
@@ -381,7 +409,11 @@ Test kipinde `host.open(url)` bağlantıyı açmak yerine kaydeder; `host.reveal
 `opened` komutuyla okunur. `service` komutu `{"hotkey": "search"}` ile genel
 kısayolun yaptığı işi çağırır: `--e2e` ile başlayan uygulama gerçek kısayolu
 kaydetmez (`AppServices.syncHotkeys`), böylece test kopyası kullanıcının
-uygulamalarından tuş almaz. E2E ayrıca `CONDU_PASTEBOARD` ile uygulamaya kendi
+uygulamalarından tuş almaz. Aynı komut `{"settingsAction": "calendars"}` ile
+Ayarlar'daki düğmenin yaptığını yapar ve `{"desktop": …}` ile hatırlanan
+masaüstünü okur ya da değiştirir (ne gösteriyor, neler kondu, "macOS kabul
+etmedi" durumu). Test kipinde uygulamanın ağı sahte sunucudur (`CONDU_NET`) ya
+da hiçtir, masaüstü yalnızca hatırlanır (bölüm 19). E2E ayrıca `CONDU_PASTEBOARD` ile uygulamaya kendi
 adlandırılmış panosunu verir; kullanıcının panosu okunmaz ve değişmez.
 
 ## 17. Sekme yaşam döngüsü
@@ -406,9 +438,10 @@ bağlantı aç, Finder'da göster, ayar yaz, sekme değiştir, alana odaklan).
 
 `PanelFactory.makers` sekme kimliğinden sınıfa gider; kayıt
 `PanelRegistry.registerAll()` içindedir. Kaydı olmayan sekme `ComingPanel` olur.
-Kayıtlı sekmeler (8): `notes`, `todo`, `calendar`, `search`, `ai`, `shelf`,
-`clipboard`, `widgets`. Kalan 7 sekme (`music`, `wallpapers`, `tools`,
-`taskmgr`, `screentime`, `notifications`, `controls`) `ComingPanel`'dir.
+Kayıtlı sekmeler (9): `notes`, `todo`, `calendar`, `search`, `ai`, `shelf`,
+`clipboard`, `wallpapers`, `widgets` (kayıt sırasında `WeatherTile` ona
+bağlanır). Kalan 6 sekme (`music`, `tools`, `taskmgr`, `screentime`,
+`notifications`, `controls`) `ComingPanel`'dir.
 Ayarlarda kapatılan sekme durdurulur ve bırakılır (`syncPanels`): `stop()`
 çağrılır, zamanlayıcıları ve izleyicileri kalmaz.
 
@@ -423,6 +456,10 @@ bağdaştırıcılar:
 | `services.sealer(gate)` | `Sealer` → `KeychainSeal` | CryptoKit AES-GCM; anahtar Anahtar Zinciri'nde ya da `seal.key` |
 | `services.volumes` | `VolumeSource` → `MacVolumes` | bağlı birimlerin kaynak değerleri; `NSWorkspace.unmountAndEjectDevice` |
 | `services.chime` | `Chime` | `NSSound` |
+| `services.net` | `NetSource` → `URLNet` (testte `NoNet`, `FakeNet`) | çerezsiz, önbelleksiz `URLSession` |
+| `services.work` | `Work` (testte `Work.inline`) | `DispatchQueue` |
+| `services.desktop` | `Desktop` → `MacDesktop` (testte `MemoryDesktop`) | `NSWorkspace.desktopImageURL`, `setDesktopImageURL` |
+| `services.lyrics` | `LyricsSource` | `net` ve `work` üzerinden LRCLIB; bugün çağıran yok |
 
 Genel kısayollar (`System/Hotkeys.swift`) bir hizmet değil, tek bir paylaşılan
 nesnedir ve `AppServices` tarafından yönetilir.
@@ -481,8 +518,10 @@ Sınırlar: 300 görev, görev başına 300 karakter.
 - **Ay görünümü:** haftanın ilk günü `calendar.first_weekday` ayarından ya da
   bölgeden; hatırlatıcısı olan günlerin altında nokta. Yazma satırı boşken ok
   tuşları günler arasında gezer.
-- Bağlantıyla takip edilen takvimler için sekmede yer hazır (`entries`,
-  `entryDays`, `onOpen`), ama onları dolduran kısım Faz 3'tedir.
+- Bağlantıyla takip edilen takvimler Faz 3'te geldi (`CalendarFeeds`, bölüm
+  19): etkinlikler seçili günde, takvimin renginde, tüm gün sürenler önce,
+  hatırlatıcılarla saate göre karışık çizilir; aydaki bir günün altında en çok
+  üç nokta olur (biri hatırlatıcı, sonra takvim başına bir).
 
 ### Arama
 
@@ -523,8 +562,8 @@ Sınırlar: 300 görev, görev başına 300 karakter.
   `[search] hotkey` ("alt+space" varsayılan) `Hotkeys.parse` ile okunur; en az
   bir değiştirici tuş şarttır; boş değer kısayolu kaldırır. Arama sekmesi
   kapalıysa kısayol kaydedilmez. Bileşimi başka bir uygulama tutuyorsa macOS
-  kaydı reddeder; bu yalnızca hata ayıklama günlüğüne yazılır, kullanıcıya bir
-  şey gösterilmez. Ayar değişince kayıt yenilenir.
+  kaydı reddeder; ada bunu bir kez, bekleyebilen bir pop-up ile söyler ("The
+  Search key doesn't work"). Ayar değişince kayıt yenilenir.
 - `debugState` dosya ve klasör adlarını vermez; yalnızca türünü söyler.
 
 ### AI
@@ -610,11 +649,274 @@ klasöründe düz dosyadır.
   saniyede bir zamanlayıcı vardır, çalışmıyorken hiçbiri. Sekme `isLive` der;
   kapalı ada kalan süreyi gösterir. Bitince "Glass" sistem sesi çalınır ve
   bekleyebilen bir pop-up gösterilir; tıklanınca sekme açılır.
-- **Hava durumu yeri.** `WidgetTile` protokolü, Faz 3'te gelecek hava durumu
-  kutucuğunun bağlanacağı yerdir (`weather`). Bugün boştur; sekme sürücüleri ve
-  sayacı iki sütunda çizer. Hava durumu kodu yoktur.
+- **Hava durumu.** `WidgetTile` protokolü, hava durumu kutucuğunun (`weather`)
+  bağlandığı yerdir; `PanelRegistry` kayıt sırasında `WeatherTile`'ı bağlar.
+  Sekme artık üç kutucuk çizer: hava durumu (en geniş), sürücüler, sayaç. Dar
+  sayaç kutucuğunda duraklat ve sıfırla düğmeleri sözcük yerine işaret
+  gösterir; dar sürücü kutucuğu yalnızca "… free" der. Kutucuğun kendisi bölüm
+  19'dadır.
 
-## 19. Planlanan bağdaştırıcılar
+## 19. Faz 3: internetten gelenler
+
+Faz 3 ile uygulamada ağ kodu vardır. Kural değişmedi: kullanıcı istemeden
+hiçbir şey sorulmaz. İstek yalnızca şu dört şeyden biri olunca çıkar: bir
+takvim bağlantısı yapıştırıldı, hava durumu için bir yer yazıldı, Duvar
+Kağıtları sekmesi açıldı (ya da "her gün yeni duvar kağıdı" açıldı), ya da
+(Faz 4'te) şarkı sözleri açıldı. Karar ve elenen seçenekler:
+[ADR 0006](adr/0006-ag-istekleri.md).
+
+### Ağ: `Net` ve `NetRules`
+
+Bütün istekler tek bağdaştırıcıdan geçer: `NetSource` protokolü
+(`System/Net.swift`), gerçeği `URLNet`. İki çağrısı vardır:
+`bytes(adres, most:)` ve `json(adres)`; ikisi de eşzamanlıdır (çağıranı
+bekletir) ve yanlış giden her şeyde `nil` döner. Kurallar saf koddur
+(`ConduCore/NetRules.swift`) ve ağsız sınanır.
+
+- **Oturum:** `URLSessionConfiguration.ephemeral`; çerez deposu, önbellek ve
+  kimlik bilgisi deposu kapalı (`nil`), çerez kabul edilmez, önbellek her
+  istekte yok sayılır. Kullanıcı adı ve parola hiçbir zaman gönderilmez:
+  sunucunun kimlik sorusu iptal edilir, yalnızca sunucu sertifikasının olağan
+  denetimi macOS'e bırakılır.
+- **Yalnızca https:** `NetRules.allowed` başka şemayı, sunucu adı olmayan
+  adresi ve içinde kullanıcı adı ya da parola taşıyan adresi reddeder.
+  Yönlendirme yalnızca https'e izlenir (`NetRules.mayRedirect`).
+- **Kimlik:** `User-Agent: Condu/0.1.0` (sürüm `Version.swift`'ten). Condu
+  ayrıca `Accept-Language: en` ve `Accept: */*` başlıklarını kendisi yazar;
+  yoksa `URLSession` her isteğe Mac'in tercih edilen diller listesini
+  koyardı. Uçtan uca test bu başlığı sahte sunucuda denetler.
+- **Boyut sınırı:** çağıran en çok kaç bayt istediğini söyler. Sunucu uzunluğu
+  bildiriyorsa yanıt okunmadan, bildirmiyorsa sınırı aştığı anda reddedilir ve
+  okunan atılır. Sınırlar: takvim dosyası 10 MB, tam resim 40 MB, küçük kart
+  4 MB, JSON 8 MB; söylenmezse 40 MB.
+- **Sabır:** istek başına 20 saniye. `Net` kendiliğinden yeniden denemez; ne
+  zaman yeniden sorulacağına çağıran karar verir.
+- **Ana iş parçacığı:** orada yapılan istek reddedilir (`nil`) ve hata ayıklama
+  günlüğüne yazılır.
+- **Günlük:** adres hiçbir zaman yazılmaz; takvim bağlantısı gizlidir.
+- **Test kipi:** `URLNet(stub:)` her adresi `NetRules.rewritten` ile
+  `http://127.0.0.1:<port>/<gerçek sunucu>/<yol>?<sorgu>` yapar; sahte sunucu
+  127.0.0.1'de değilse istek hiç yapılmaz. `NoNet` her şeye `nil` der.
+
+Sorulan sunucular: `geocoding-api.open-meteo.com`, `api.open-meteo.com`,
+`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`, `www.bing.com`,
+`picsum.photos`, kullanıcının yapıştırdığı her takvim bağlantısının sunucusu;
+kodda olup bugün çağrılmayan: `lrclib.net`.
+
+### Yavaş iş: `Work`
+
+`Work` (aynı dosyada) yavaş işin nerede yapıldığını ve sonucun nasıl döndüğünü
+tek yerde toplar. Üç kapanışı vardır:
+
+| Çağrı | Ne yapar |
+|---|---|
+| `work.run { … }` | arka planda, eşzamanlı bir kuyrukta (`utility`) |
+| `work.inTurn { … }` | arka planda ama sırayla, tek tek: masaüstünü değiştiren ve dosya silen işler |
+| `work.main { … }` | sonucu ana kuyruğa döndürür |
+
+`Work.onMain { … }` yavaş işin ortasında AppKit'in ana iş parçacığında istediği
+birkaç şeyi (ekranlar, masaüstü) orada yapar ve bekler. Testlerde `Work.inline`
+üçünü de "istendiği yerde, hemen" yapar; test beklemez ve sıra bellidir.
+
+Kalıp her yerde aynıdır: bağdaştırıcıları ana iş parçacığında al
+(`let net = host.services.net, work = host.services.work`), işi `work.run`
+içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğine bak
+(kullanıcı bu arada başka bir yer yazmış ya da takvimi silmiş olabilir).
+
+### Takip edilen takvimler
+
+`CalendarPanel` + `CalendarFeeds` (`Panels/CalendarFeeds.swift`) + `Feeds`,
+`ICS`, `RepeatRule`, `Zones` (`ConduCore/Calendar/`).
+
+- **Liste.** Seçili günün başlığının yanındaki takvim düğmesi (ya da Ayarlar →
+  Calendar → "Your calendars" → "Manage…"; `AppServices.settingsAction`
+  adayı Takvim sekmesinde açar) "Your calendars" listesini sekmenin içinde
+  açar: Google, Outlook ve Todoist çipleri, her biri için gizli bağlantıyı
+  bulmanın üç adımı (`FeedProvider`), hizmetin kendi ayar sayfasını tarayıcıda
+  açan düğme (`host.open`) ve "Paste link". "Done" ya da Esc geri döner. Ada
+  kapanıp açılınca liste yerinde kalır: kullanıcı bağlantıyı almak için arada
+  tarayıcıya gider.
+- **Bağlantı.** Panodan alınır (`services.pasteboard`). Yalnızca `https://` ve
+  `webcal://` (https üzerinden sorulur), en çok 2048 karakter. Önce arka planda
+  denetlenir; sonuç `FeedCheck` ile söylenir: N etkinlik bulundu, bağlantı
+  değil, takvim yerine web sayfası (çoğunlukla gizli adres yerine herkese açık
+  sayfa), yanıt yok, zaten takip ediliyor, en çok 8 takvim. Takvim olmayan
+  hiçbir şey saklanmaz.
+- **Saklama.** `calendars.json` (`Kept<[KeptFeed]>`): ad, renk sırası ve
+  **mühürlü** bağlantı. Mühür panodaki gizli kopyalarınkiyle aynıdır
+  (`services.sealer`, AES-GCM; anahtar Anahtar Zinciri'nde ya da `--data-dir`
+  ile `seal.key`). Mühürlenemeyen bağlantı dosyaya girmez; açılamayan kayıt
+  takip edilmez ama dosyada kalır. En çok 8 takvim, altı renkten biri.
+- **Okuma.** Açılışta bir kez ve sonra her 30 dakikada (`Feeds.every`; tek
+  atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur). Etkinlikler
+  yalnızca bellekte durur: bugünden 62 gün geriye, 400 gün ileriye. Yanıt
+  vermeyen takvim elindeki etkinlikleri korur (`FeedState.apply`). Hiç takvim
+  yokken ne istek ne zamanlayıcı vardır.
+- **Etkinlikten önce not.** Tüm gün sürmeyen bir etkinlikten 10 dakika önce ada
+  bir kez söyler (`canWait` olan ileti pop-up'ı; tıklanınca Takvim açılır).
+  Bunun için saate aralıklarla bakılmaz: `check()` yalnızca sıradaki etkinlik
+  için tek bir zamanlayıcı kurar, ne kadar uzakta olursa olsun.
+  `[calendar] event_reminders` (varsayılan açık) kapatır.
+- **Sekme kapalıyken.** Okuma ve not `start()`/`stop()` içindedir; Takvim
+  sekmesi Ayarlar'da kapatılırsa ikisi de durur.
+
+### Takvim dosyası, tekrar kuralları, saat dilimleri
+
+- **`ICS`** (`Calendar/ICS.swift`) iCalendar (RFC 5545) dosyasını okur: katlanmış
+  satırlar açılır, iki zaman arasındaki etkinlikler çıkarılır. Zamanlar
+  hatırlatıcılarla aynı birimdedir: 1970'ten beri yerel saatin dakikaları
+  (`WallClock`). Sınırlar: dosya başına en çok 20 000 etkinlik, tekrar eden bir
+  etkinlik en çok 1000 kez serilir, 1900–2200 dışındaki yıllar atılır, bir
+  etkinlik en çok bir yıl sürer sayılır, takvimin adı en çok 40 karakter
+  tutulur; adı olmayan etkinlik "Busy" diye gösterilir. İptal edilmiş
+  etkinlikler atılır; taşınmış tekrarlar (RECURRENCE-ID) ve EXDATE uygulanır.
+- **`RepeatRule`** (`Calendar/Repeat.swift`) RRULE'u hesaplar: FREQ günlük,
+  haftalık, aylık, yıllık; INTERVAL, COUNT, UNTIL, WKST, BYDAY ("son cuma"
+  dahil), BYMONTHDAY, BYYEARDAY, BYMONTH, BYSETPOS. Günlükten sık tekrar eden ya
+  da izlenemeyen bir kural etkinliği bir kez gösterir. Hesap "duvar saati
+  saniyeleri" ile yapılır (dilimsiz).
+- **`Zones`** (`Calendar/Zones.swift`) saat dilimini adından bulur. Olağan
+  adları ("Europe/Berlin") macOS bilir. Outlook, Windows'un kendi adlarını
+  yazar ("W. Europe Standard Time"); bunlar koddaki 140 adlık bir tabloyla
+  olağan adlara çevrilir. Farkların kendisi her zaman macOS'ten (Foundation)
+  gelir.
+
+Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içindedir.
+
+### Hava durumu kutucuğu
+
+`WeatherTile` (`Panels/WeatherTile.swift`, `SkyPicture` ile) + `Weather`
+(`ConduCore/Weather.swift`).
+
+- Yer yazılana kadar hiçbir şey sorulmaz. "Town or city" alanına yazılıp Return'e
+  basılınca yer `[widgets] place` olarak dosyaya yazılır (Esc alanı bırakır).
+- Open-Meteo'ya iki istek: önce yerin konumu (`geocoding-api…`, ad ile), sonra
+  hava (`api…`, iki ondalığa yuvarlanmış konum ile). Konum bir kez bulunur ve
+  bellekte tutulur; yer değişene ya da uygulama kapanana kadar yeniden
+  sorulmaz. `[widgets]` altında `latitude` ve `longitude` verilmişse ad hiç
+  sorulmaz.
+- Hava, sekme açılınca ve en çok 30 dakikada bir sorulur; başarısız olursa 20
+  saniye sonra yeniden sorulabilir. Sekme kapalıyken zamanlayıcı yoktur.
+- Gösterilen: yer, şimdiki sıcaklık, gökyüzü sözle ve "hissedilen", bugünün en
+  düşüğü ve en yükseği, sonraki üç gün. Gökyüzü resimleri (açık, parçalı
+  bulutlu, bulutlu, sis, yağmur, kar, fırtına; güneş ya da ay) `Painter` ile
+  çizilir, dosya değildir.
+- Sıcaklığa tıklamak °C/°F değiştirir (`[widgets] unit`: `auto`, `celsius`,
+  `fahrenheit`). `auto`, yerin ülkesine bakar: Amerika Birleşik Devletleri ve on
+  bir ülke ya da bölgede °F, diğerlerinde °C.
+- "No place by that name" ile "The weather service didn't answer" ayrı
+  durumlardır (`WeatherTrouble`).
+
+### Duvar Kağıtları
+
+`WallpapersPanel` + `WallpaperJobs` (`Panels/`) + `WallSources`, `WallDesk`,
+`WallChanges` (`ConduCore/Wallpapers.swift`) + `Desktop`, `PictureTools`
+(`System/Desktop.swift`).
+
+- **Bölümler.** Dokuz çip. Calm, Anime, Ghibli, Nature, Space, City, Minimal
+  Wallhaven'dan (sabit arama sözcükleri, yalnızca "iş için güvenli" işaretliler,
+  en az ekran kadar büyük; yanıttaki işaret yeniden denetlenir); Today Bing'in
+  günün resmi ve önceki günler; Photos Picsum üzerinden Unsplash fotoğrafları
+  (yatay olanlar). Hizmetlere kullanıcıyla ilgili hiçbir şey gitmez; giden,
+  bölümün sabit sözcükleri, sayfa numarası ve ekranın boyutu ile biçimidir.
+- **Resmin adı.** Hangi hizmette olduğunu söyler: `OHR.…` Bing, `wh-…`
+  Wallhaven, `ps-…` Picsum. Ad dosya adının ve adresin parçası olduğu için
+  yalnızca düz adlar alınır (`WallSources.safeID`).
+- **Kartlar.** Üç sütun, aşağı yukarı kayar. İlk kart "Today's", ikincisi
+  "Yours" (kullanıcının kendi duvar kağıdı). Yalnızca görünen bölümün kartları
+  bellekte tutulur; bölüm değişince ve sekme kapanınca bırakılır, yeniden
+  `wallpapers/small/` içinden okunur.
+- **İşler** (`WallpaperJobs`) arka planda, `work.inTurn` ile tek tek yapılır:
+  bölümün bugünkü listesi, küçük kartlar, tam resmi getirip kesmek, masaüstüne
+  koymak, kullanıcınınkine dönmek, temizlik. Sekmeye sonuçları ana kuyrukta
+  bildirir.
+- **Tıklama.** Tam resim getirilir (en çok 40 MB; JPEG ya da PNG gibi
+  başlamıyorsa reddedilir), ortasından en büyük ekranın piksel boyutuna tam
+  kesilir, JPEG olarak yeniden yazılır (`PictureTools.cut`) ve
+  `NSWorkspace.setDesktopImageURL` ile her ekrana konur. Çağrıdan sonra bekleme
+  döngüsü yoktur: `NSWorkspace` hemen yanıt verir; ekranların ne gösterdiğine
+  bir kez bakılır, beklenen dosya değilse "macOS didn't take the picture"
+  denir. Bu sırada yapılan birkaç tıklamadan sonuncusu geçerlidir
+  (`WallChanges`). Masaüstündeki kartta halka ve onay işareti, konmakta olanda
+  "Changing…" vardır.
+- **Kullanıcının kendi duvar kağıdı.** İlk değişiklikten önce her ekran için
+  dosyanın yolu ve ekrana nasıl oturtulduğu hatırlanır (`wallpapers/kept.json`);
+  bu yazılamazsa hiçbir şey değiştirilmez. Dosyanın kendisi kopyalanmaz,
+  taşınmaz, değiştirilmez. "Yours" aynı yolu macOS'e yeniden verir. Dosya
+  Masaüstü, Belgeler, İndirilenler, iCloud Drive ya da başka bir sürücüdeyse
+  kartı çizilmez (`WallDesk.readsWithoutAsking`): macOS bunun için izin sorardı.
+- **Her gün yeni resim.** Çiplerin sağındaki yuvarlak ok görünen bölümü seçer
+  (`[wallpapers] daily = true`, `section`). Bölümün o günkü ilk resmi günde bir
+  kez konur, ada kapalıyken de: Condu başlarken, saatte bir ve gün değişince
+  bakılır (`start()` içinde; ayar kapalıyken saatlik zamanlayıcı yoktur). Aynı
+  resim iki kez konmaz (`kept.json` içindeki `daily`), yani kendi resmine dönen
+  kullanıcı o gün rahat bırakılır.
+- **Dosyalar** (`wallpapers/`): `list-<bölüm>.json` (günün listesi), `small/`
+  (kartlar), `<resim>_<genişlik>x<yükseklik>.jpg` (konan resimler), `kept.json`.
+- **Temizlik** (`WallDesk.canGo`, `cardsToGo`): Condu'nun koyduğu resimlerden en
+  yeni 12'si kalır, bir ekranın gösterdiği asla silinmez, macOS her ekranın ne
+  gösterdiğini söyleyemiyorsa hiçbir şey silinmez; hiçbir bölümün listelemediği
+  kartlar silinir.
+- **Sekme açılmadan** hiçbir şey sorulmaz ("her gün" açık değilse).
+- **Sınırlar.** macOS yalnızca öndeki Space'in resmini değiştirir ve diğer
+  Space'lerin ne gösterdiğini söylemez. Dinamik ya da hareketli bir sistem duvar
+  kağıdı public API ile tam eski haline dönmeyebilir. İkisi de gerçek masaüstünde
+  denenmedi.
+
+### Masaüstünün resminden renk
+
+`theme = "wallpaper"` iken `AppServices.syncWallpaperTheme` resim gösteren ilk
+ekranın dosyasına bakar. Dosya ve yazılma zamanı son bakılanla aynıysa
+bir şey yapmaz; değilse arka planda resmi 64×64'e küçültür ve
+`WallColours.theme` çalışır: renk tonları 24 kutuya dağıtılır, doygunluk ve
+parlaklıkla ağırlıklı en dolu kutu (komşularıyla) kazanır; o tondan koyu, yarı
+saydam bir zemin ve koyu yazının okunacağı kadar açık bir vurgu üretilir. Gri
+bir resim nötr bir takım verir.
+
+macOS, kullanıcı resmi değiştirdiğinde uygulamaya haber vermez. Bu yüzden
+resme şu anlarda bakılır: Condu başlarken, Condu resmi kendisi değiştirince
+(`WallpaperJobs.desktopChanged`), Space değişince, Mac uyanınca ve ayar
+değişince. Başka yerden yapılan değişiklik bunların bir sonrakinde görünür.
+Resim macOS'in koruduğu bir klasördeyse bu temada macOS klasör için izin
+sorabilir.
+
+### Şarkı sözleri (Faz 4'ü bekliyor)
+
+`Lyrics` (`ConduCore/Lyrics.swift`) zaman damgalı satırları okur, hangi satırın
+söylendiğini bulur ve LRCLIB'e ne sorulacağını kurar (şarkının adı, sanatçı,
+albüm, süre). `LyricsSource` (`System/LyricsSource.swift`) bunu arka planda
+sorar ve son 30 parçanın yanıtını bellekte tutar; bulunamayan parça başka
+zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulacak
+(varsayılan kapalı). Bugün bunu çağıran hiçbir şey yoktur: Müzik sekmesi Faz
+4'tedir, o yüzden ekranda hiçbir şey görünmez.
+
+### Kaynak projeden bilinçli sapmalar
+
+- **Takvim listesi Takvim sekmesindedir.** Kaynakta Ayarlar'dadır. Condu'da
+  Ayarlar'da yalnızca oraya götüren bir düğme vardır; liste, kullanıcı
+  bağlantıyı almak için tarayıcıya gidip dönerken açık kalır.
+- **Kullanıcının kendi duvar kağıdının yalnızca yolu ve oturtma biçimi
+  hatırlanır.** Kaynak dosyayı kopyalar. Neden: sistem duvar kağıtları büyüktür
+  ve Condu, gerekmeyen kullanıcı dosyasını okumaz, kopyalamaz.
+- **Kartlar aşağı yukarı kayan üç sütunluk bir ızgaradadır.** Kaynakta yana
+  kayan iki sıradır.
+- **"Her gün" etiketli bir anahtar değil, yuvarlak ok düğmesidir.** Dokuz çip
+  yer bırakmıyor.
+- **Resim konduktan sonra bekleme döngüsü yoktur.** `NSWorkspace` hemen yanıt
+  verir; ekranların ne gösterdiğine sonra bir kez bakılır.
+- **Temizlik en yeni 12 resmi tutar.** Kaynak Windows'a sanal masaüstlerinin ne
+  gösterdiğini sorar; macOS diğer Space'lerin ne gösterdiğini söylemez.
+- **Saat dilimleri Foundation'dan, Windows adları kendi tablomuzdan gelir.**
+  Kaynak, Windows ile gelen ICU'yu kullanır.
+- **Hava durumunun yeri çalıştırma başına bir kez aranır** ve bellekte tutulur.
+- **Etkinlikten önceki not için sıradaki etkinliğe tek bir zamanlayıcı
+  kurulur.** Kaynak saate 20 saniyede bir bakar.
+- **Tekrar kuralları ikinci, yavaş bir hesapla karşılaştırılarak sınanır.**
+  Kaynak bir dış kitaplıkla karşılaştırır; Condu'da dış kitaplık yoktur.
+- **`--e2e` kipinde internet 127.0.0.1'deki sahte sunucudur, masaüstü yalnızca
+  hatırlanır.** Test, kullanıcının ağına ve duvar kağıdına dokunmaz.
+
+## 20. Planlanan bağdaştırıcılar
 
 Aşağıdakilerin hiçbiri henüz yazılmadı (yazılmış olanlar bölüm 17'deki
 tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
@@ -622,10 +924,7 @@ tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
 
 | Özellik | macOS tarafı | Faz |
 |---|---|---|
-| Takvim bağlantılarının mühürlenmesi | bugünkü `Sealer` (CryptoKit AES-GCM) | 3 |
-| Ağ istekleri | çerezsiz, önbelleksiz `URLSession` | 3 |
-| Duvar kağıdı | `NSWorkspace.setDesktopImageURL` | 3 |
-| Müzik | AppleScript (Music, Spotify) + dağıtık bildirimler | 4 |
+| Müzik | AppleScript (Music, Spotify) + dağıtık bildirimler; şarkı sözleri için bugünkü `LyricsSource` | 4 |
 | Ses | CoreAudio (seviye, çıkış aygıtı, mikrofon) | 4 |
 | Wi-Fi | CoreWLAN (aç/kapa, ağ listesi; adlar için Konum izni) | 4 |
 | Bluetooth | IOBluetooth (aygıt listesi, bağla/ayır) | 4 |
@@ -646,7 +945,7 @@ Oturum açılışında başlatma bağdaştırıcısı (`System/LoginItem.swift`)
 macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate` üzerinden yazılan
 kullanıcı LaunchAgent'ı. Henüz sınanmadı.
 
-## 20. Uyumluluk stratejisi
+## 21. Uyumluluk stratejisi
 
 Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
 
@@ -664,11 +963,15 @@ Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
   çentiksiz ekran tanımıyla her boyutu denetler. Bunlardan yalnızca MacBook Air
   M2 gerçek ölçümdür; diğerleri mantığı sınar, gerçeği kanıtlamaz.
 
+Faz 3'ün kullandığı API'lerin hepsi macOS 11'de vardır (`URLSession`,
+`NSWorkspace`'in masaüstü çağrıları, ImageIO, CryptoKit); bu fazda yeni bir
+`#available` koruması gerekmedi.
+
 **Kanıtlanmayan:** uygulama yalnızca MacBook Air M2 (Mac14,2), macOS 26.3.1
 üzerinde çalıştırıldı. macOS 11–15'te ve başka modellerde gerçek çalıştırma
 yapılmadı; denetim listesi [TEST-PLANI.md](TEST-PLANI.md) içindedir.
 
-## 21. Derleme ve paketleme
+## 22. Derleme ve paketleme
 
 `scripts/build-app.sh`:
 

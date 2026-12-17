@@ -1,0 +1,279 @@
+// The slow work of the Wallpapers tab, done in the background one job at a
+// time: a section's list for today, the small cards, fetching a picture and
+// cutting it to the screen, putting it on the desktop, and going back to the
+// user's own wallpaper. Everything is kept in `wallpapers/` in the data
+// folder. Of the user's own wallpaper only its place is remembered: the
+// file itself is never copied, moved or changed.
+
+import AppKit
+import ConduCore
+
+/// What the background jobs tell the tab (on the main thread).
+enum WallNews {
+    case pictures(WallSection, [WallPicture])
+    /// What the desktop shows.
+    case current(WallPick)
+    case card(WallPick, NSImage)
+    /// The section's list is up to date, or why not.
+    case looked(WallSection, String?)
+    /// A change is done, or why not.
+    case changed(String?)
+    /// The picture of the day is up, or why not.
+    case daily(String?)
+}
+
+final class WallpaperJobs {
+    // What went wrong, in English: the tab translates them where it shows them.
+    static let offline = "The picture service didn't answer"
+    static let notSet = "macOS didn't take the picture"
+    static let notKept = "Couldn't remember your own wallpaper, so nothing was changed"
+    static let notSaved = "Couldn't save the picture"
+    static let noOwn = "There is no wallpaper of your own to go back to"
+    /// Posted (on the main thread) when Condu has changed the desktop's picture.
+    static let desktopChanged = NSNotification.Name("dev.condu.mac.desktopChanged")
+    /// A larger card is refused.
+    private static let cardBytes = 4 * 1024 * 1024
+
+    private let gate: FileGate
+    private let net: NetSource
+    private let desktop: Desktop
+    private let work: Work
+    private let news: (WallNews) -> Void
+    private let folder: URL
+    private let small: URL
+
+    init(host: PanelHost, news: @escaping (WallNews) -> Void) {
+        gate = host.gate
+        net = host.services.net
+        desktop = host.services.desktop
+        work = host.services.work
+        self.news = news
+        folder = FileGate.resolved(host.gate.dataDir).appendingPathComponent("wallpapers")
+        small = folder.appendingPathComponent("small")
+    }
+
+    private func send(_ n: WallNews) {
+        let news = self.news
+        work.main { news(n) }
+    }
+
+    // MARK: Files
+
+    private func ready() {
+        try? gate.makeDirectory(folder)
+        try? gate.makeDirectory(small)
+    }
+
+    private func exists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
+    }
+
+    private func read<T: Decodable>(_ name: String) -> T? {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent(name)) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    private func write<T: Encodable>(_ name: String, _ value: T) -> Bool {
+        guard let data = try? JSONEncoder().encode(value) else { return false }
+        return (try? gate.write(data, to: folder.appendingPathComponent(name))) != nil
+    }
+
+    /// What is kept between runs. Not there yet is fine; there but unreadable
+    /// isn't: writing it anew would forget the user's own wallpaper.
+    private func readKept() -> WallKept? {
+        let url = folder.appendingPathComponent("kept.json")
+        guard exists(url) else { return WallKept() }
+        guard let data = try? Data(contentsOf: url), let kept = try? JSONDecoder().decode(WallKept.self, from: data) else {
+            Log.debug("kept.json of the wallpapers can't be read")
+            return nil
+        }
+        return kept
+    }
+
+    private func smallFile(_ id: String) -> URL {
+        small.appendingPathComponent("\(id).jpg")
+    }
+
+    private func card(_ url: URL) -> NSImage? {
+        guard let cg = PictureTools.small(url, side: WallSources.thumb.w) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+    }
+
+    private func sendCard(_ pick: WallPick, _ url: URL) {
+        if let image = card(url) { send(.card(pick, image)) }
+    }
+
+    // MARK: A section's pictures
+
+    /// Fills a section: what is kept at once, then (with `refresh`) what is new.
+    func look(_ section: WallSection, refresh: Bool) {
+        let slots = desktop.slots(), size = desktop.screenSize
+        let today = WallClock.today().number
+        let home = gate.home.path
+        work.inTurn { [self] in
+            ready()
+            let known: WallListed = read(WallSources.listFile(section)) ?? WallListed()
+            send(.pictures(section, known.pictures))
+            let now = WallDesk.current(slots, folder: folder.path)
+            send(.current(now))
+            // The user's own: on the desktop, or where it was when ours went up.
+            let remembered = readKept()?.yours.first { !$0.path.isEmpty }?.path
+            let own = now == .yours ? slots.first { !$0.path.isEmpty }?.path ?? remembered : remembered
+            if let path = own, WallDesk.readsWithoutAsking(path, home: home) { sendCard(.yours, URL(fileURLWithPath: path)) }
+            for p in known.pictures { sendCard(.picture(p.id), smallFile(p.id)) }
+            if refresh { send(.looked(section, lookForNew(section, known, size: size, today: today))) }
+        }
+    }
+
+    /// Today's pictures of a section, asked for once a day (the picture of
+    /// the day can change at any time).
+    private func todays(_ section: WallSection, size: PixelSize, today: Int) -> WallListed? {
+        let known: WallListed = read(WallSources.listFile(section)) ?? WallListed()
+        if WallSources.stillGood(known, section: section, day: today) { return known }
+        let net = self.net
+        guard let got = WallSources.fetch(section, day: today, size: size, json: { net.json($0) }), !got.isEmpty else { return nil }
+        let new = WallListed(day: today, pictures: got)
+        if !write(WallSources.listFile(section), new) { Log.debug("a wallpaper list wasn't saved") }
+        return new
+    }
+
+    private func lookForNew(_ section: WallSection, _ known: WallListed, size: PixelSize, today: Int) -> String? {
+        guard let new = todays(section, size: size, today: today) else { return WallpaperJobs.offline }
+        if new.pictures != known.pictures { send(.pictures(section, new.pictures)) }
+        for p in new.pictures {
+            let file = smallFile(p.id)
+            if exists(file) {
+                if !known.pictures.contains(p) { sendCard(.picture(p.id), file) }
+                continue
+            }
+            guard let address = WallSources.address(p.id, size: WallSources.thumb, small: true),
+                  let bytes = net.bytes(address, most: WallpaperJobs.cardBytes), WallSources.isPicture(bytes),
+                  (try? gate.write(bytes, to: file)) != nil else { continue }
+            sendCard(.picture(p.id), file)
+        }
+        tidy(work.onMain { desktop.slots() })
+        return nil
+    }
+
+    /// Deletes what nothing needs any more: old pictures off the desktop and
+    /// cards no section lists.
+    private func tidy(_ slots: [DeskSlot]) {
+        let fm = FileManager.default
+        let listed = WallSection.allCases.flatMap { (read(WallSources.listFile($0)) ?? WallListed()).pictures }
+        for name in WallDesk.cardsToGo((try? fm.contentsOfDirectory(atPath: small.path)) ?? [], listed: listed) {
+            try? gate.remove(small.appendingPathComponent(name))
+        }
+        let files: [(name: String, written: Double)] = ((try? fm.contentsOfDirectory(atPath: folder.path)) ?? []).map { name in
+            let written = (try? fm.attributesOfItem(atPath: folder.appendingPathComponent(name).path))?[.modificationDate] as? Date
+            return (name, written?.timeIntervalSince1970 ?? 0)
+        }
+        for name in WallDesk.canGo(files, slots: slots, folder: folder.path) { try? gate.remove(folder.appendingPathComponent(name)) }
+    }
+
+    // MARK: Changing the desktop
+
+    /// The picture cut to the screen, as a file; or why not.
+    private func fullFile(_ id: String, size: PixelSize) -> Result<URL, WallError> {
+        ready()
+        let file = folder.appendingPathComponent(WallSources.fileName(id, size: size))
+        if exists(file) { return .success(file) }
+        guard let address = WallSources.address(id, size: size, small: false), let bytes = net.bytes(address, most: WallSources.mostBytes),
+              WallSources.isPicture(bytes) else { return .failure(WallError(WallpaperJobs.offline)) }
+        guard let cut = PictureTools.cut(bytes, to: size), (try? gate.write(cut, to: file)) != nil else {
+            return .failure(WallError(WallpaperJobs.notSaved))
+        }
+        return .success(file)
+    }
+
+    private struct WallError: Error {
+        let words: String
+        init(_ words: String) { self.words = words }
+    }
+
+    /// Puts picture `id` on every screen, remembering the user's own first.
+    /// Gives back what is kept then, or why it didn't work.
+    private func putUp(_ id: String, size: PixelSize, daily: Bool = false) -> Result<WallKept, WallError> {
+        let file: URL
+        switch fullFile(id, size: size) {
+        case .failure(let e): return .failure(e)
+        case .success(let f): file = f
+        }
+        return work.onMain {
+            let slots = desktop.slots()
+            guard !slots.isEmpty else { return .failure(WallError(WallpaperJobs.notSet)) }
+            guard let kept = readKept() else { return .failure(WallError(WallpaperJobs.notKept)) }
+            var next = WallDesk.remember(slots, kept, folder: folder.path)
+            if next != kept, !write("kept.json", next) { return .failure(WallError(WallpaperJobs.notKept)) }
+            guard desktop.setAll(file.path), desktop.slots().allSatisfy({ $0.path == file.path }) else {
+                return .failure(WallError(WallpaperJobs.notSet))
+            }
+            // Only once it is up: one that didn't go up is tried again.
+            if daily {
+                next.daily = id
+                if !write("kept.json", next) { Log.debug("the picture of the day wasn't noted") }
+            }
+            return .success(next)
+        }
+    }
+
+    /// The user's own wallpaper again, from where it was.
+    private func putBack() -> String? {
+        work.onMain {
+            guard let kept = readKept() else { return WallpaperJobs.notKept }
+            guard kept.yours.contains(where: { !$0.path.isEmpty }) else { return WallpaperJobs.noOwn }
+            var ok = true
+            for s in WallDesk.ownSlots(kept, now: desktop.slots()) where !s.path.isEmpty { ok = desktop.set(s) && ok }
+            return ok ? nil : WallpaperJobs.notSet
+        }
+    }
+
+    private func afterChange() {
+        let slots = work.onMain { desktop.slots() }
+        guard !slots.isEmpty else { return }
+        send(.current(WallDesk.current(slots, folder: folder.path)))
+        work.main { NotificationCenter.default.post(name: WallpaperJobs.desktopChanged, object: nil) }
+        tidy(slots)
+    }
+
+    /// Changes the wallpaper, as clicked.
+    func choose(_ pick: WallPick) {
+        let size = desktop.screenSize
+        work.inTurn { [self] in
+            var trouble: String?
+            switch pick {
+            case .yours: trouble = putBack()
+            case .picture(let id):
+                if case .failure(let e) = putUp(id, size: size) { trouble = e.words }
+            }
+            if trouble == nil { afterChange() }
+            send(.changed(trouble))
+        }
+    }
+
+    /// Puts the section's picture of the day up if it hasn't been yet.
+    func daily(_ section: WallSection) {
+        let size = desktop.screenSize
+        let today = WallClock.today().number
+        work.inTurn { [self] in
+            ready()
+            guard let first = todays(section, size: size, today: today)?.pictures.first else {
+                send(.daily(WallpaperJobs.offline))
+                return
+            }
+            guard let kept = readKept() else {
+                send(.daily(WallpaperJobs.notKept))
+                return
+            }
+            if kept.daily == first.id {
+                send(.daily(nil))
+                return
+            }
+            switch putUp(first.id, size: size, daily: true) {
+            case .failure(let e): send(.daily(e.words))
+            case .success:
+                afterChange()
+                send(.daily(nil))
+            }
+        }
+    }
+}

@@ -1,0 +1,336 @@
+// The Wallpapers tab: the sections' chips, and under them the section's
+// pictures for today. A click puts one on the desktop; the user's own
+// wallpaper stays one click away as the card "Yours". The round arrow at the
+// right makes the section on view give a new picture every day.
+//
+// Nothing is asked of the internet before the tab is opened for the first
+// time (or "a new wallpaper every day" is switched on).
+
+import AppKit
+import ConduCore
+
+final class WallpapersPanel: Panel {
+    /// What the tab knows of one section.
+    private struct Shelf {
+        var pictures: [WallPicture] = []
+        var looking = false
+        /// When (and on which day) it was last looked up, and whether that worked.
+        var looked: (at: Int, day: Int, ok: Bool)?
+    }
+
+    private var shelves: [WallSection: Shelf] = [:]
+    /// The section on view.
+    private var section = WallSection.calm
+    /// Chosen by a click, so opening the tab keeps to it.
+    private var sectionPicked = false
+    private var cards: [WallPick: NSImage] = [:]
+    private var current: WallPick?
+    private var changes = WallChanges()
+    private var trouble: String?
+    /// A word about what a click did, and until when it shows (ms).
+    private var note: (words: String, until: Int)?
+    /// The picture of the day: when it was last seen to, and for what.
+    private var dailyAt: (at: Int, day: Int, section: WallSection)?
+    private var dailyRunning = false
+    private var open = false
+    private var hourly: Timer?
+    private var observers: [NSObjectProtocol] = []
+    private lazy var jobs = WallpaperJobs(host: host) { [weak self] in self?.news($0) }
+
+    init(host: PanelHost) {
+        super.init(id: .wallpapers, host: host)
+    }
+
+    private var nowMs: Int { Int(Now.uptimeMs) }
+    private var today: Int { WallClock.today().number }
+
+    /// The section a new picture comes from every day, if that is on.
+    private var daily: WallSection? {
+        host.config.wallpapers.daily ? WallSection(rawValue: host.config.wallpapers.section) ?? .calm : nil
+    }
+
+    // MARK: A new picture every day, with the island closed too
+
+    override func start() {
+        let look: (Notification) -> Void = { [weak self] _ in self?.seeToDaily() }
+        observers = [
+            NotificationCenter.default.addObserver(forName: ControlServer.clockMoved, object: nil, queue: .main, using: look),
+            NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main, using: look),
+        ]
+        pace()
+        seeToDaily()
+    }
+
+    override func stop() {
+        hourly?.invalidate()
+        hourly = nil
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
+    }
+
+    /// A look every hour while a picture of the day is wanted; none otherwise.
+    private func pace() {
+        if daily != nil, hourly == nil {
+            let t = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in self?.seeToDaily() }
+            t.tolerance = 300
+            RunLoop.main.add(t, forMode: .common)
+            hourly = t
+        } else if daily == nil, let t = hourly {
+            t.invalidate()
+            hourly = nil
+        }
+    }
+
+    private func seeToDaily() {
+        guard let section = daily, !dailyRunning, WallDesk.dailyDue(dailyAt, now: nowMs, today: today, section: section) else { return }
+        dailyRunning = true
+        dailyAt = (nowMs, today, section)
+        jobs.daily(section)
+    }
+
+    override func configChanged() {
+        pace()
+        seeToDaily()
+    }
+
+    // MARK: The tab
+
+    override func opened() {
+        open = true
+        if !sectionPicked { section = WallSection(rawValue: host.config.wallpapers.section) ?? .calm }
+        trouble = nil
+        note = nil
+        scroll.jump(to: 0)
+        look()
+    }
+
+    override func closed() {
+        // The cards are read again when next opened.
+        open = false
+        cards = [:]
+    }
+
+    private func look() {
+        var shelf = shelves[section] ?? Shelf()
+        let refresh = !shelf.looking && WallDesk.stale(shelf.looked, now: nowMs, today: today)
+        shelf.looking = shelf.looking || refresh
+        shelves[section] = shelf
+        jobs.look(section, refresh: refresh)
+    }
+
+    private func news(_ n: WallNews) {
+        switch n {
+        case .pictures(let s, let p): shelves[s, default: Shelf()].pictures = p
+        case .current(let c): current = c
+        case .card(let pick, let image):
+            guard open else { return }
+            cards[pick] = image
+        case .looked(let s, let why):
+            shelves[s, default: Shelf()].looking = false
+            shelves[s, default: Shelf()].looked = (nowMs, today, why == nil)
+            if s == section { trouble = why }
+        case .changed(let why):
+            trouble = why
+            if let next = changes.done() { jobs.choose(next) }
+        case .daily(let why):
+            dailyRunning = false
+            if let why = why {
+                // Looked for again with the next look.
+                dailyAt = nil
+                trouble = why
+            }
+        }
+        host.redraw()
+    }
+
+    // MARK: Drawing
+
+    override func draw(_ p: Painter, _ r: Rect) {
+        let (head, afterHead) = r.cutTop(26)
+        drawHead(p, head)
+        let strip = afterHead.cutTop(6).1
+        let shelf = shelves[section] ?? Shelf()
+        if shelf.pictures.isEmpty {
+            drawEmpty(p, strip, looking: shelves[section] == nil || shelf.looking)
+        } else {
+            drawCards(p, strip, WallDesk.cards(shelf.pictures))
+        }
+        var said = trouble.map { tr($0) }
+        if said == nil, let n = note {
+            if n.until > nowMs {
+                said = n.words
+                p.requestFrame()
+            } else {
+                note = nil
+            }
+        }
+        if let words = said { drawNote(p, strip, words, bad: trouble != nil) }
+    }
+
+    /// The chips on the left, the section's "every day" switch on the right.
+    private func drawHead(_ p: Painter, _ r: Rect) {
+        let (toggle, chips) = r.cutRight(30)
+        let on = daily == section
+        let spot = toggle.centred(w: 24, h: 24)
+        if on { p.fill(spot, p.accent, radius: 12) }
+        p.hit(spot, Action("wall.daily"), radius: 12)
+        p.symbol(["clock.arrow.circlepath", "arrow.clockwise"], in: spot, size: 11.5, color: on ? p.onAccent : p.subtext, weight: .medium)
+
+        // The names get less room beside them, then smaller, until all fit.
+        let all = WallSection.allCases
+        let gap = 2.0, n = Double(all.count)
+        let names = all.map { tr($0.title) }
+        let full = names.reduce(0.0) { $0 + p.measure($1, size: 11.5, weight: .medium).w + 1 }
+        let free = chips.w - 4 - n * gap
+        let pad = clamp((free - full) / (2 * n), 2.5, 9)
+        let size = 11.5 * clamp((free - 2 * n * pad) / full, 0.7, 1)
+        var x = chips.x
+        for (i, s) in all.enumerated() {
+            let w = (p.measure(names[i], size: size, weight: .medium).w + 2 * pad).rounded(.up)
+            let chip = Rect(x: x, y: r.midY - 11, w: w, h: 22)
+            let here = s == section
+            if here { p.fill(chip, p.veil(0.16), radius: 11) }
+            p.hit(chip, Action("wall.section", s.rawValue), radius: 11)
+            p.text(names[i], in: chip, size: size, weight: .medium, color: here ? p.text : p.subtext, align: .centre)
+            // A dot on the section a new picture comes from every day.
+            if daily == s { p.circle(chip.maxX - 4, chip.y + 5, 2, p.accent) }
+            x += w + gap
+        }
+    }
+
+    private static let columns = 3
+    private static let gap = 8.0
+
+    private func drawCards(_ p: Painter, _ r: Rect, _ picks: [WallPick]) {
+        let cols = WallpapersPanel.columns, gap = WallpapersPanel.gap
+        let w = ((r.w - 6 - gap * Double(cols - 1)) / Double(cols)).rounded(.down)
+        let h = (w * 9 / 16).rounded()
+        let rows = (picks.count + cols - 1) / cols
+        p.scroll(in: r, contentHeight: Double(rows) * (h + gap) - gap, &scroll) { offset in
+            for (i, pick) in picks.enumerated() {
+                let card = Rect(x: r.x + Double(i % cols) * (w + gap), y: r.y - offset + Double(i / cols) * (h + gap), w: w, h: h)
+                guard card.maxY > r.y, card.y < r.maxY else { continue }
+                drawCard(p, card, pick, todays: i == 0)
+            }
+        }
+    }
+
+    private func drawCard(_ p: Painter, _ r: Rect, _ pick: WallPick, todays: Bool) {
+        let radius = 10.0, ring = 2.5
+        let on = current == pick
+        p.hit(r, Action("wall.pick", pick.name), hover: false, radius: radius)
+        if on { p.fill(r, p.accent, radius: radius) }
+        let inner = on ? r.inset(ring) : r
+        let innerRadius = on ? radius - ring : radius
+        if let image = cards[pick] {
+            p.image(image, in: inner, radius: innerRadius)
+        } else {
+            // (Or the ring's colour would fill the card.)
+            if on { p.fill(inner, p.theme.tint.alpha(1), radius: innerRadius) }
+            p.fill(inner, p.veil(0.09), radius: innerRadius)
+            p.symbol(pick == .yours ? ["person.crop.rectangle", "photo"] : ["photo"], in: inner, size: 16, color: p.subtext)
+        }
+        if p.hovered == Action("wall.pick", pick.name), changes.marked != pick { p.fill(inner, RGBA(0xFF, 0xFF, 0xFF, 0x1E), radius: innerRadius) }
+        let shade = RGBA(0, 0, 0, 0x8C)
+        var name: String?
+        if pick == .yours { name = tr("Yours") } else if todays { name = tr("Today's") }
+        if let name = name {
+            let w = min(r.w - 14, p.measure(name, size: 10.5, weight: .semibold).w + 14)
+            let tag = Rect(x: r.x + 7, y: r.maxY - 25, w: w, h: 18)
+            p.fill(tag, shade, radius: 9)
+            p.text(name, in: tag, size: 10.5, weight: .semibold, color: .white, align: .centre)
+        }
+        if on {
+            let c = Rect(x: r.maxX - 25, y: r.y + 7, w: 18, h: 18)
+            p.fill(c, shade, radius: 9)
+            p.symbol("checkmark", in: c, size: 9, color: .white, weight: .bold)
+        }
+        if changes.marked == pick {
+            p.fill(r, shade, radius: radius)
+            p.text(tr("Changing…"), in: r.inset(dx: 6, dy: 0), size: 12, weight: .semibold, color: .white, align: .centre)
+        }
+    }
+
+    /// Nothing to show yet.
+    private func drawEmpty(_ p: Painter, _ r: Rect, looking: Bool) {
+        if looking {
+            p.text(tr("Getting today's pictures…"), in: r.centred(w: r.w - 20, h: 20), size: 12.5, color: p.subtext, align: .centre)
+            return
+        }
+        let label = tr("Try again")
+        let w = max(100, p.measure(label, size: 12.5, weight: .medium).w + 28)
+        p.button(label, in: r.centred(w: w, h: 30), Action("wall.retry"), size: 12.5)
+    }
+
+    /// What went wrong, or what a click did, over the cards' lower edge.
+    private func drawNote(_ p: Painter, _ r: Rect, _ words: String, bad: Bool) {
+        let w = min(r.w, p.measure(words, size: 11.5, weight: .semibold).w + 28)
+        let pill = Rect(x: r.midX - w / 2, y: r.maxY - 32, w: w, h: 26)
+        p.fill(pill, RGBA(0x14, 0x14, 0x16, 0xEE), radius: 13)
+        p.text(words, in: pill.inset(dx: 12, dy: 0), size: 11.5, weight: .semibold, color: bad ? Painter.orange : .white, align: .centre)
+    }
+
+    // MARK: What happens
+
+    override func act(_ action: Action) {
+        switch action.id {
+        case "wall.section":
+            guard let s = WallSection(rawValue: action.arg), s != section else { return }
+            section = s
+            sectionPicked = true
+            trouble = nil
+            note = nil
+            scroll.jump(to: 0)
+            // Only the cards on view are held: the other section's are read again when it is looked at.
+            cards = cards.filter { $0.key == .yours }
+            look()
+        case "wall.pick":
+            let pick = WallPick(name: action.arg)
+            if changes.running == nil, current == pick { return }
+            trouble = nil
+            note = nil
+            if let now = changes.click(pick) { jobs.choose(now) }
+        case "wall.daily":
+            let on = daily != section
+            host.setConfig(table: "wallpapers", key: "section", value: ConfigEdit.literal(section.rawValue))
+            host.setConfig(table: "wallpapers", key: "daily", value: ConfigEdit.literal(on))
+            trouble = nil
+            note = (on ? trf("A new picture from “{}” every day", tr(section.title)) : tr("No new picture every day"), nowMs + 2600)
+            pace()
+            if on {
+                dailyAt = nil
+                seeToDaily()
+            }
+        case "wall.retry":
+            shelves[section]?.looked = nil
+            trouble = nil
+            look()
+        default: return
+        }
+        host.redraw()
+    }
+
+    override func debugState() -> [String: Any] {
+        let shelf = shelves[section] ?? Shelf()
+        var out: [String: Any] = ["section": section.rawValue, "pictures": shelf.pictures.count, "cards": cards.count, "looking": shelf.looking,
+                                  "changing": changes.marked != nil, "daily": daily?.rawValue ?? "", "dailyRunning": dailyRunning,
+                                  "first": shelf.pictures.first?.id ?? ""]
+        if let c = current { out["current"] = c.name }
+        if let t = trouble { out["trouble"] = t }
+        return out
+    }
+
+    /// Pictures as if fetched, for pictures and tests.
+    func pretend(_ section: WallSection, _ pictures: [WallPicture], current: WallPick?, cards: [WallPick: NSImage], trouble: String? = nil,
+                 looking: Bool = false, changing: WallPick? = nil) {
+        self.section = section
+        sectionPicked = true
+        shelves[section] = Shelf(pictures: pictures, looking: looking, looked: looking ? nil : (nowMs, today, trouble == nil))
+        self.current = current
+        self.cards = cards
+        self.trouble = trouble
+        changes = WallChanges()
+        if let c = changing { _ = changes.click(c) }
+        open = true
+    }
+}

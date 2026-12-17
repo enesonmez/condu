@@ -24,6 +24,8 @@ deny "installs something for the whole Mac" '/Library/LaunchDaemons|/Library/Lau
 deny "writes a file without FileGate" '\.write\(to(File)?:|createFile\(atPath|createDirectory\(at|removeItem\(at|moveItem\(at|copyItem\(at|replaceItem|FileHandle\(forWritingTo|FileHandle\(forUpdating|fopen\(|trashItem|setAttributes' 'Sources/ConduCore/FileGate\.swift'
 deny "runs a program that isn't on the list" 'Process\(\)|NSTask|posix_spawn|system\(' 'Sources/ConduKit/System/Run\.swift'
 
+deny "asks the internet without going through Net" 'URLSession|URLRequest\(|NSURLConnection|CFHTTP|CFStream|NWConnection|Data\(contentsOf: *URL\(string' 'Sources/ConduKit/System/Net\.swift'
+
 BIN=build/Condu.app/Contents/MacOS/Condu
 if [ -f "$BIN" ]; then
   if strings -a "$BIN" | grep -qE 'PrivateFrameworks|AuthorizationExecuteWithPrivileges|SMJobBless'; then

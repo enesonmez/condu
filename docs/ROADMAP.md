@@ -3,7 +3,7 @@
 Condu is being written in seven phases. A phase does not count as finished,
 and the next one does not start, until it has passed the gate below. This page
 is updated at the end of every phase; the status is as of the commit that closes
-Phase 2.
+Phase 3.
 
 ## The phase gate
 
@@ -27,8 +27,8 @@ A phase closes when all of these hold:
 | 0 | Foundation | finished |
 | 1 | Island shell | finished |
 | 2 | Local tabs | finished |
-| 3 | Network | next, not started |
-| 4 | System tabs | not started |
+| 3 | Network | finished |
+| 4 | System tabs | next, not started |
 | 5 | Tools | not started |
 | 6 | Completion | not started |
 
@@ -53,7 +53,7 @@ queue, the menu bar icon, the skeleton of the Settings window, the `--e2e`
 control socket and the E2E groundwork (15 scenarios).
 
 Left for later from this phase: the theme that takes its colours from the
-wallpaper (the code exists but is not wired up; Phase 3), translations of the
+wallpaper (done in Phase 3), translations of the
 texts that are specific to Condu (Phase 6), testing start at login (Phase 6).
 
 ## Phase 2: Local tabs (finished)
@@ -98,27 +98,84 @@ Left for later from this phase:
   the shelf and the clipboard list into another app, dropping files from
   Finder onto the island, pressing ⌥Space itself. The tests' copy of the app
   does not register the key.
-- The weather tile of the Widgets tab (Phase 3; the tab has a place for it).
+- The weather tile of the Widgets tab (done in Phase 3).
 - Translations of the new texts (Phase 6).
 - Memory and processor measurements (Phase 6).
 
-## Phase 3: Network (next)
+## Phase 3: Network (finished)
 
-Not started. The app contains no network code yet.
+The things that come from the internet. Nine of the fifteen tabs are real
+now; the other six show the placeholder. The app contains network code from
+this phase on; nothing is asked until the user pastes a calendar's link, types
+a place for the weather, or opens the Wallpapers tab (or switches "a new
+wallpaper every day" on).
 
-- Calendars followed by link (ICS, repeating events included); their place in
-  the Calendar tab is ready.
-- The Wallpapers tab and the theme that takes its colours from the wallpaper.
-- Weather, as a tile in the Widgets tab.
-- Lyrics (they appear in Phase 4, together with the Music tab).
+| Feature | What it has |
+|---|---|
+| Calendars followed by link | in the Calendar tab: Google, Outlook and Todoist by their secret link, at most 8, read only; repeating events, moved and cancelled ones, time zones; a note ten minutes before an event; the link kept sealed |
+| Wallpapers (new tab) | nine sections from Wallhaven, Bing and Picsum; a picture cut to the screen and put on every screen; the user's own one click away; a new one every day if asked |
+| Weather | a tile in the Widgets tab, from Open-Meteo, once a place is typed |
+| `theme = "wallpaper"` | the island's colours from the desktop's picture |
+| Lyrics | fetching from LRCLIB and reading the timed lines are built and tested; they appear in Phase 4, together with the Music tab |
+| `Net` | one adapter for every request: no cookies, no cache, https only, size limits |
 
-Rules: a `URLSession` with no cookies and no cache; every connection is
-written into the table in [PRIVACY.md](../PRIVACY.md); the tests connect only
-to a local fake server.
+The gate, as measured on the MacBook Air M2 (Mac14,2), macOS 26.3.1, on
+2026-12-17:
 
-## Phase 4: System tabs
+- [x] `make test`: 324 tests in 51 suites passed (unit and drawing). 5 of
+      them are skipped unless asked for: 4 that ask the real services, 1 that
+      changes the real desktop.
+- [x] `make shots`: 80 tests in 18 suites (the same 5 skipped); the pictures
+      were looked at, usual and narrowest width, light theme and Turkish.
+- [x] `make e2e`: 39 tests in 4 suites passed (15 shell, 6 Notes/Todo/Calendar,
+      9 for the five tabs of Phase 2, 9 for this phase). 1 skipped unless
+      asked for (the real services asked by the real app). None waiting for a
+      permission.
+- [x] `make gates`: size 2,446 KB in files, 2,524 KB on disk (limit 10,240);
+      arm64 only, macOS 11.0 and later, 39 public libraries; forbidden-API
+      scan: nothing found.
+- [x] README and the other documents describe this state; `make pictures`
+      filled `docs/pictures/` (16 files).
+- [x] The local commit that closes the phase is the one this page is part
+      of; nothing pushed.
 
-- Music (the playing track, controls).
+The skipped tests, one by one:
+
+- Run once by hand with `CONDU_LIVE_NET=1` on that day, all passed: Open-Meteo
+  for "London" and for a made-up name; all nine wallpaper sections gave at
+  least 8 pictures and a card each, and one full picture from each of the
+  three services was cut to 2940×1912; LRCLIB for one well-known song; a
+  public Google holiday calendar; and, end to end, the built app asking
+  Open-Meteo and Bing itself (its desktop was the remembered one).
+- **Not run:** `CONDU_LIVE_DESKTOP=1`, the one test that puts a picture on the
+  real desktop and the user's own back. The test Mac's desktop shows a system
+  picture that may be a dynamic one, and whether that comes back exactly
+  through the public API is not known; it was not risked.
+
+The extra conditions of this phase: the tests' copy of the app never reaches
+the internet (its requests go to a stub server on 127.0.0.1, or nowhere) and
+never changes the real desktop (it gets one that is only remembered); every
+host the app asks is in the tables in the README, [PRIVACY.md](../PRIVACY.md)
+and [SECURITY.md](../SECURITY.md); a calendar's link is sealed on disk and
+never logged; the repeat rules were checked against 16 of RFC 5545's own
+examples, the source project's cases, and 4,000 made-up rules compared with a
+second, slow calculation.
+
+Left for later from this phase:
+
+- Putting a picture on a real desktop and the user's own back
+  (`CONDU_LIVE_DESKTOP=1`, or by hand).
+- Showing the lyrics (Phase 4, the Music tab).
+- Trying real Outlook and Todoist links, and the Keychain path of the sealing
+  key.
+- Trying the new tabs by hand; they were driven through the control socket.
+- Translations of the six new texts (Phase 6).
+
+## Phase 4: System tabs (next)
+
+Not started.
+
+- Music (the playing track, controls), and the lyrics fetched since Phase 3.
 - Quick Controls: volume, brightness steps, Wi-Fi, Bluetooth devices, dark
   mode. For settings with no public API (Bluetooth power, Night Shift, Focus,
   the brightness level) the matching System Settings page is opened.
@@ -130,8 +187,8 @@ to a local fake server.
 - Notifications (read-only, with the Full Disk Access permission).
 
 Rules: Wi-Fi, Bluetooth and dark mode are never really changed in tests; they
-are tested with a fake adapter. The volume and wallpaper tests change the real
-setting for a short time and put it back. Tests that need a permission are
+are tested with a fake adapter. The volume tests change the real setting for
+a short time and put it back. Tests that need a permission are
 reported as "waiting for permission" if it was not given.
 
 ## Phase 5: Tools

@@ -171,6 +171,16 @@ public final class Painter {
         ctx.strokePath()
     }
 
+    /// A filled shape with these corners.
+    public func polygon(_ points: [(x: Double, y: Double)], _ color: RGBA) {
+        guard points.count > 2 else { return }
+        ctx.move(to: CGPoint(x: points[0].x, y: points[0].y))
+        for pt in points.dropFirst() { ctx.addLine(to: CGPoint(x: pt.x, y: pt.y)) }
+        ctx.closePath()
+        ctx.setFillColor(color.cg)
+        ctx.fillPath()
+    }
+
     public func circle(_ cx: Double, _ cy: Double, _ radius: Double, _ color: RGBA) {
         ctx.setFillColor(color.cg)
         ctx.fillEllipse(in: CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2))

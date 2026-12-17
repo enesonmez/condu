@@ -13,7 +13,12 @@ public enum PanelRegistry {
             .search: { SearchPanel(host: $0) },
             .shelf: { ShelfPanel(host: $0) },
             .clipboard: { ClipboardPanel(host: $0) },
-            .widgets: { WidgetsPanel(host: $0) },
+            .wallpapers: { WallpapersPanel(host: $0) },
+            .widgets: {
+                let p = WidgetsPanel(host: $0)
+                p.weather = WeatherTile(host: $0)
+                return p
+            },
         ]
         PanelFactory.makers = m
     }

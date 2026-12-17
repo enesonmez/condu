@@ -1,0 +1,249 @@
+// Calendars followed by their secret link (Google Calendar, Outlook,
+// Todoist): read only, never written to. This is the pure part: which links
+// are taken, what is kept of a calendar, which events are on a day and
+// which are about to begin. Fetching and keeping are in `CalendarFeeds`.
+
+import Foundation
+
+/// One calendar as kept on disk.
+public struct KeptFeed: Codable, Equatable {
+    public var name: String
+    /// The link, sealed.
+    public var link: String
+    public var colour: Int
+
+    public init(name: String, link: String, colour: Int) {
+        self.name = name
+        self.link = link
+        self.colour = colour
+    }
+}
+
+/// One calendar followed.
+public struct Feed: Equatable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    /// Its events are known by it, while the app runs.
+    public let id: Int
+    public var name: String
+    /// Secret: whoever has it reads the calendar.
+    public var link: String
+    public var colourIndex: Int
+    /// Events found the last time it was read; nil before.
+    public var count: Int?
+
+    public init(id: Int, name: String, link: String, colourIndex: Int, count: Int? = nil) {
+        self.id = id
+        self.name = name
+        self.link = link
+        self.colourIndex = colourIndex
+        self.count = count
+    }
+
+    public var colour: RGBA { Feeds.colours[((colourIndex % Feeds.colours.count) + Feeds.colours.count) % Feeds.colours.count] }
+
+    /// Without the link: it is secret.
+    public var description: String { "Feed(id: \(id), name: \(name), colour: \(colourIndex), count: \(count.map(String.init) ?? "-"))" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: ["id": id, "name": name, "colour": colourIndex]) }
+}
+
+/// Where adding a link stands.
+public enum FeedCheck: Equatable {
+    case idle
+    case checking
+    case found(name: String, events: Int)
+    /// Not a web link that starts with https:// or webcal://.
+    case notALink
+    /// The page answered, but with something else (often a sign-in page:
+    /// the link is the calendar's public one, not its secret one).
+    case notCalendar
+    case noAnswer
+    case already
+    case tooMany
+}
+
+/// The calendars followed and what was last read from them.
+public struct FeedState {
+    public var feeds: [Feed] = []
+    /// Each with the id of the feed it came from.
+    public var events: [(feed: Int, event: CalEvent)] = []
+    public var check = FeedCheck.idle
+
+    public init() {}
+
+    /// Takes in what was fetched: for calendars still followed only (one may
+    /// have been removed meanwhile), and one that couldn't be read (nil)
+    /// keeps the events it had.
+    public mutating func apply(_ fetched: [(feed: Int, events: [CalEvent]?)]) {
+        for (id, found) in fetched {
+            guard let list = found, let i = feeds.firstIndex(where: { $0.id == id }) else { continue }
+            feeds[i].count = list.count
+            events.removeAll { $0.feed == id }
+            events.append(contentsOf: list.map { (id, $0) })
+        }
+    }
+
+    /// Stops following calendar `i` and forgets its events, not the others'.
+    @discardableResult
+    public mutating func drop(at i: Int) -> Bool {
+        guard feeds.indices.contains(i) else { return false }
+        let id = feeds.remove(at: i).id
+        events.removeAll { $0.feed == id }
+        return true
+    }
+
+    /// Why one more calendar, behind `link`, can't be followed; nil when it can.
+    public func noRoom(for link: String) -> FeedCheck? {
+        if feeds.contains(where: { $0.link == link }) { return .already }
+        if feeds.count >= Feeds.mostFeeds { return .tooMany }
+        return nil
+    }
+
+    /// The first colour not taken yet (or the next in turn).
+    public var freeColour: Int {
+        (0..<Feeds.colours.count).first { c in !feeds.contains { $0.colourIndex == c } } ?? feeds.count % Feeds.colours.count
+    }
+
+    /// The events on a day, in their calendar's colour: all-day ones first.
+    public func on(_ day: Day) -> [(colour: RGBA, event: CalEvent)] {
+        let found = events.filter { Feeds.touches(start: $0.event.start, end: $0.event.end, day) }
+        let sorted = found.enumerated().sorted { a, b in
+            let ka = (a.element.event.allDay ? 0 : 1, a.element.event.start, a.offset)
+            let kb = (b.element.event.allDay ? 0 : 1, b.element.event.start, b.offset)
+            return ka < kb
+        }
+        return sorted.map { item in
+            (feeds.first { $0.id == item.element.feed }?.colour ?? Feeds.colours[0], item.element.event)
+        }
+    }
+
+    /// The colours of the calendars with events on a day, once each.
+    public func colours(on day: Day) -> [RGBA] {
+        let seen = Set(events.filter { Feeds.touches(start: $0.event.start, end: $0.event.end, day) }.map { $0.feed })
+        return feeds.filter { seen.contains($0.id) }.map { $0.colour }
+    }
+
+    /// The days of a month that have an event, each with its calendars' colours.
+    public func days(in month: Month) -> [Int: [RGBA]] {
+        let first = month.first.number * WallClock.dayMin, end = month.next.first.number * WallClock.dayMin
+        guard events.contains(where: { $0.event.start < end && max($0.event.end, $0.event.start + 1) > first }) else { return [:] }
+        var out: [Int: [RGBA]] = [:]
+        for d in 1...month.days {
+            let c = colours(on: Day(year: month.year, month: month.month, day: d))
+            if !c.isEmpty { out[d] = c }
+        }
+        return out
+    }
+}
+
+public enum Feeds {
+    /// How often the events are fetched again (seconds).
+    public static let every = 30.0 * 60
+    /// The note comes this long before an event (minutes).
+    public static let noteBefore = 10
+    /// The days kept, around today.
+    static let daysBack = 62
+    static let daysOn = 400
+    public static let mostFeeds = 8
+    static let longestLink = 2048
+    /// A larger calendar file is refused.
+    public static let mostBytes = 10 * 1024 * 1024
+    /// One colour per calendar, in turn.
+    public static let colours: [RGBA] = [
+        RGBA(0x4C, 0x9A, 0xFF), RGBA(0x34, 0xC7, 0x59), RGBA(0xFF, 0x9F, 0x0A), RGBA(0xFF, 0x5E, 0x8A), RGBA(0xB4, 0x7C, 0xFF),
+        RGBA(0x30, 0xC8, 0xC8),
+    ]
+
+    /// An event that was said to be about to begin.
+    public struct Noted: Hashable {
+        public var start: Int
+        public var title: String
+
+        public init(_ e: CalEvent) {
+            start = e.start
+            title = e.title
+        }
+    }
+
+    /// Events that start within the next `noteBefore` minutes and were not
+    /// noted yet (all-day ones never are).
+    public static func due(_ events: [CalEvent], now: Int, noted: Set<Noted>) -> [CalEvent] {
+        events.filter { !$0.allDay && $0.start > now && $0.start - now <= noteBefore && !noted.contains(Noted($0)) }
+    }
+
+    /// The window of events kept: local minutes around today.
+    public static func window(today: Day) -> (from: Int, to: Int) {
+        ((today.number - daysBack) * WallClock.dayMin, (today.number + daysOn) * WallClock.dayMin)
+    }
+
+    /// Whether an event lasting from `start` to `end` is on day `d`.
+    public static func touches(start: Int, end: Int, _ d: Day) -> Bool {
+        let day = d.number * WallClock.dayMin
+        return start < day + WallClock.dayMin && max(end, start + 1) > day
+    }
+
+    /// The link as fetched: webcal:// is https://, and nothing else is taken.
+    public static func normalLink(_ text: String) -> String? {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, t.utf8.count <= longestLink, !t.unicodeScalars.contains(where: { CharacterSet.whitespacesAndNewlines.contains($0) })
+        else { return nil }
+        let lower = t.lowercased()
+        for prefix in ["https://", "webcal://", "webcals://"] where lower.hasPrefix(prefix) {
+            let rest = t.dropFirst(prefix.count)
+            return rest.contains(".") && !rest.hasPrefix("/") ? "https://" + rest : nil
+        }
+        return nil
+    }
+
+    /// A name for a calendar without one of its own, from where it comes.
+    public static func nameFromLink(_ link: String) -> String {
+        let rest = link.hasPrefix("https://") ? link.dropFirst(8) : Substring(link)
+        let host = rest.split(omittingEmptySubsequences: false) { $0 == "/" || $0 == "?" }.first.map { $0.lowercased() } ?? ""
+        if host.hasSuffix("google.com") { return "Google Calendar" }
+        if host.contains("outlook") || host.hasSuffix("office365.com") || host.hasSuffix("live.com") { return "Outlook" }
+        if host.hasSuffix("todoist.com") { return "Todoist" }
+        return "Calendar"
+    }
+
+    /// The calendar in `data`: its own name, if it gives one, and its events
+    /// around `today`. Fails with `.notCalendar` for anything else.
+    public static func read(_ data: Data, today: Day, local: ICS.Local, nameless: String = ICS.nameless) -> Result<(name: String?, events: [CalEvent]), FeedProblem> {
+        let text = String(decoding: data, as: UTF8.self)
+        let (from, to) = window(today: today)
+        guard let events = ICS.read(text, from: from, to: to, local: local, nameless: nameless) else { return .failure(.notCalendar) }
+        return .success((ICS.name(text), events))
+    }
+}
+
+/// Why a calendar couldn't be read.
+public enum FeedProblem: Error, Equatable {
+    case notCalendar
+    case noAnswer
+
+    public var check: FeedCheck { self == .notCalendar ? .notCalendar : .noAnswer }
+}
+
+/// Where the secret link of a calendar is found: the service's name, its
+/// settings page, and the steps (in English: `tr` where shown).
+public struct FeedProvider {
+    public var name: String
+    public var page: String
+    public var steps: [String]
+
+    public static let all: [FeedProvider] = [
+        FeedProvider(name: "Google", page: "https://calendar.google.com/calendar/r/settings", steps: [
+            "Open Google Calendar's settings with the button below.",
+            "On the left, under “Settings for my calendars”, pick a calendar.",
+            "Copy “Secret address in iCal format”, then press Paste link.",
+        ]),
+        FeedProvider(name: "Outlook", page: "https://outlook.live.com/calendar/0/options/calendar/SharedCalendars", steps: [
+            "Open Outlook's shared calendar settings with the button below.",
+            "Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.",
+            "Copy the ICS link, then press Paste link.",
+        ]),
+        FeedProvider(name: "Todoist", page: "https://app.todoist.com/app/settings/integrations", steps: [
+            "Open Todoist's integration settings with the button below.",
+            "Find “Calendar Subscription URL” (or a project's “Project calendar feed”).",
+            "Copy the link, then press Paste link.",
+        ]),
+    ]
+}
