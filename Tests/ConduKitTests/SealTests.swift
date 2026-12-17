@@ -18,18 +18,32 @@ extension FakeHost {
     }
 }
 
-/// A Keychain of the test's own.
+/// A Keychain of the test's own. macOS guards the items of a Keychain in
+/// ~/Library/Keychains more closely than those of any other file (only there
+/// are they tied to one build, and only there does changing an item's name
+/// bring up the question), so this one lies in such a folder of a home made
+/// for the test. Without that the test passed while the real app asked.
 private final class TestKeychain {
-    let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-\(UUID().uuidString.prefix(8)).keychain")
+    private let home = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-home-\(UUID().uuidString.prefix(8))")
+    private let realHome = ProcessInfo.processInfo.environment["HOME"]
+    let url: URL
     let ref: SecKeychain
 
     init() throws {
+        let folder = home.appendingPathComponent("Library/Keychains")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        url = folder.appendingPathComponent("test.keychain-db")
+        setenv("HOME", home.path, 1)
         var made: SecKeychain?
         let status = SecKeychainCreate(url.path, 4, "test", false, nil, &made)
         ref = try #require(made, "no keychain: \(status)")
     }
 
-    deinit { SecKeychainDelete(ref) }
+    deinit {
+        SecKeychainDelete(ref)
+        if let h = realHome { setenv("HOME", h, 1) } else { unsetenv("HOME") }
+        try? FileManager.default.removeItem(at: home)
+    }
 
     /// Another program puts the key there and lets no one read it: what a newly built Condu finds.
     func foreignKey(label: String) throws {
@@ -69,17 +83,19 @@ private final class TestKeychain {
         #expect(!FileManager.default.fileExists(atPath: host.gate.dataDir.appendingPathComponent("seal.key").path))
     }
 
-    /// (If this ever brought up macOS' window, the test would hang here until someone answered.)
+    /// (If this ever brought up macOS' window, the test would wait here until
+    /// someone answered; the time it takes tells. It did once: Condu gave the
+    /// key a better name, and that alone made macOS ask at every start.)
     @Test func thatAnotherBuildMadeIsNotReadAndNothingIsAsked() throws {
         let host = FakeHost(), chain = try TestKeychain()
-        try chain.foreignKey(label: KeychainSeal.oldLabel)
+        try chain.foreignKey(label: "Condu clipboard key")
         let seal = KeychainSeal(gate: host.gate, keychain: chain.ref)
         let began = Date()
         #expect(seal.asks)
         #expect(seal.open("bm90IHNlYWxlZCBoZXJl") == nil)
         #expect(seal.seal("a link") == nil, "and no second key is made beside it")
-        #expect(Date().timeIntervalSince(began) < 3)
-        #expect(chain.labels == [KeychainSeal.label], "macOS' question will say what the key is for")
+        #expect(Date().timeIntervalSince(began) < 0.5, "nobody can have been asked in that time")
+        #expect(chain.labels == ["Condu clipboard key"], "and it is left as it was")
         var may: DarwinBoolean = false
         SecKeychainGetUserInteractionAllowed(&may)
         #expect(may.boolValue, "macOS may ask again for everything else")

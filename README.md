@@ -408,7 +408,7 @@ wallpaper of yours that is in one of those places.
 
 One thing is stored outside Condu's folder, and only if you ask for it: a
 sealing key in your login Keychain, named "Condu key for calendar links and private copies"
-("Condu clipboard key" before it was renamed). It is made
+("Condu clipboard key" if an earlier version made it). It is made
 the first time something has to be sealed, which is when you follow a calendar
 (its link is sealed) or when **Keep copies from password managers too** is on
 (`keep_private`, off at first) and such a copy is made. Until then there is
@@ -599,7 +599,8 @@ target = "https://example.com/"          # or the path of an app: "/Applications
 To remove Condu completely: switch off "Start when I log in" if you had it on,
 quit Condu, delete `Condu.app` and delete that folder. If you ever followed a
 calendar or kept private copies, also delete
-"Condu key for calendar links and private copies" in Keychain Access. A wallpaper Condu put up is a file in that folder: put your own back
+"Condu key for calendar links and private copies" (or "Condu clipboard key") in
+Keychain Access. A wallpaper Condu put up is a file in that folder: put your own back
 first (the card "Yours", or System Settings), or the desktop is left pointing
 at a file that is gone. If you gave Condu a permission, take it out of that
 list under System Settings, Privacy & Security.

@@ -151,8 +151,12 @@ initiative, and no process is started: AppleScript runs inside the app.
   badge and a card with an "Unlock…" button, and macOS asks only after that is
   pressed, after a calendar's link is pasted, or after a private copy is
   clicked. With private copies switched on the Clipboard tab says when they
-  can't be kept. The key is called "Condu key for calendar links and private
-  copies"; an older one is renamed. Calendars that wait show in the list with
+  can't be kept. A new key is called "Condu key for calendar links and private
+  copies"; one made earlier keeps its name. (The first version of this fix,
+  `ea584be`, renamed it, and that alone made macOS ask at the start and at
+  every opening of the tab. The test had missed it because macOS guards only
+  the Keychains in `~/Library/Keychains` that closely; the test's own one now
+  lies in such a folder.) Calendars that wait show in the list with
   a lock and can be removed there.
 - Along with that: a pasted calendar whose link could not be sealed was
   followed until the next start and then gone. It is now refused, and the tab

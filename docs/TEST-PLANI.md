@@ -610,8 +610,7 @@ test duruyor:
   kaydetmez; `RegisterEventHotKey` çağrısı hiçbir testte çalışmaz).
 - **Anahtar Zinciri penceresine verilen yanıt sınanmadı.** Anahtarın
   oluşturulması, yeniden okunması, başka bir programın anahtarının sorusuz
-  geri çevrilmesi ve ad değişikliği geçici bir Anahtar Zinciri dosyasıyla
-  sınanır. Oturum Anahtar Zinciri'nde yalnızca elle görüldü: takvim bağlantısı
+  geri çevrilmesi geçici bir Anahtar Zinciri dosyasıyla sınanır. Oturum Anahtar Zinciri'nde yalnızca elle görüldü: takvim bağlantısı
   mühürlendi, yeniden derlemeden sonra macOS parola sordu. "Unlock…" sonrasında
   macOS'in penceresine verilen yanıt yalnızca betikli anahtarla denendi.
 - **Gerçek dosya araması sınanmadı.** `NSMetadataQuery` hiçbir testte

@@ -28,10 +28,11 @@ public protocol Sealer: AnyObject {
 }
 
 public final class KeychainSeal: Sealer {
-    /// What macOS calls the key when it asks.
+    /// What macOS calls the key when it asks. One made by an earlier Condu
+    /// keeps its old name, "Condu clipboard key": changing an item's name is
+    /// itself something macOS asks the user about, even while its questions
+    /// are switched off.
     static let label = "Condu key for calendar links and private copies"
-    /// What it was called at first, when only the clipboard used it.
-    static let oldLabel = "Condu clipboard key"
     static let service = FileGate.bundleID
     static let account = "clipboard-key"
 
@@ -77,7 +78,6 @@ public final class KeychainSeal: Sealer {
         if let k = key { return .key(k) }
         Quiet.allowed(false)
         defer { Quiet.allowed(true) }
-        rename()
         var found = read()
         if asking, case .refused = found {
             Quiet.allowed(true)
@@ -120,12 +120,6 @@ public final class KeychainSeal: Sealer {
         if status == errSecItemNotFound { return .none }
         guard status == errSecSuccess, let data = out as? Data, data.count == 32 else { return .refused }
         return .key(SymmetricKey(data: data))
-    }
-
-    /// Gives a key made by an earlier Condu the name that says what it is for.
-    /// The name may be changed without the key being read.
-    private func rename() {
-        SecItemUpdate(query([kSecAttrLabel as String: KeychainSeal.oldLabel]), [kSecAttrLabel as String: KeychainSeal.label] as CFDictionary)
     }
 
     /// The key, made if there is none yet. (macOS doesn't ask about a new one.)
