@@ -619,8 +619,8 @@ a real mouse and keyboard. Putting a picture on the real desktop was done by
 hand in the app and by the one live test, but what came back each time was an
 ordinary picture file: "Yours" with a dynamic or aerial system wallpaper (the
 test Mac's own is an aerial one) has not been tried. Sealing a calendar's link
-with the login Keychain was seen by hand; what follows when the user answers
-macOS' window after "Unlock…" was only tried with a stand-in.
+with the login Keychain, "Unlock…" and "Always Allow" were done by hand and
+work; "Deny" in macOS' window was only tried with a stand-in.
 Real Outlook and Todoist links have not been tried; a public Google calendar
 was read. The picture services belong to other people and can change.
 Memory and processor use have not been measured; one look at a normal start

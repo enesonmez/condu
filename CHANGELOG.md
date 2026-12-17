@@ -449,8 +449,8 @@ Found by the tests while Phase 2 was written:
 - macOS changes only the Space in front and does not tell an app what other
   Spaces show; a dynamic or animated system wallpaper may not come back
   exactly as it was.
-- What follows when the user answers macOS' Keychain window after "Unlock…"
-  was only tried with a stand-in. Real Outlook and Todoist links were not tried.
+- "Deny" in macOS' Keychain window after "Unlock…" was only tried with a
+  stand-in ("Always Allow" was done by hand and lasts). Real Outlook and Todoist links were not tried.
 - The picture services are other people's; their addresses, limits and
   answers can change.
 - The new tabs of Phase 3 and Phase 4, like the earlier ones, were driven
