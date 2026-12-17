@@ -16,6 +16,10 @@ public enum AppServices {
         let stub = ProcessInfo.processInfo.environment["CONDU_NET"] ?? ""
         services.slots["net"] = stub.isEmpty ? NoNet() as NetSource : (stub == "live" ? URLNet() : URLNet(stub: stub)) as NetSource
         services.slots["desktop"] = MemoryDesktop() as Desktop
+        // Nor is anything of this Mac read: which app is in front, what runs, what Notification Centre holds.
+        services.slots["usage"] = ScriptedUsage() as UsageSource
+        services.slots["processes"] = ScriptedProcesses() as ProcessSource
+        services.slots["notices"] = ScriptedNotices() as NoticeSource
         return services
     }
 
@@ -136,6 +140,57 @@ public enum AppServices {
             settingsAction(key, app)
             app.island.finishAnimation()
             return ["ok": true, "open": app.island.isOpen, "tab": app.island.active.rawValue]
+        }
+        if let told = args["usage"] as? [String: Any], let usage = app.island.services.usage as? ScriptedUsage {
+            if let name = told["front"] as? String { usage.app = name.isEmpty ? nil : FrontApp(name: name, path: "/Applications/\(name).app") }
+            if let names = told["running"] as? [String] { usage.apps = names }
+            if let idle = told["idleMs"] as? Int { usage.idleMs = idle }
+            switch told["say"] as? String {
+            case "front"?: usage.say(.front)
+            case "away"?: usage.say(.away)
+            case "back"?: usage.say(.back)
+            default: break
+            }
+            return ["ok": true, "watched": usage.watched]
+        }
+        if let told = args["processes"] as? [String: Any], let source = app.island.services.processes as? ScriptedProcesses {
+            if let list = told["apps"] as? [[String: Any]] {
+                // Each look a second later, every app having used its share of a processor meanwhile.
+                source.samples = (1...600).map { n in
+                    var s = SystemSample()
+                    s.atNs = UInt64(n) * 1_000_000_000
+                    s.cpus = 4
+                    s.cpuBusy = UInt64(n) * 25
+                    s.cpuAll = UInt64(n) * 100
+                    s.memoryAll = 8 << 30
+                    s.memoryUsed = 5 << 30
+                    s.diskBytes = UInt64(n) * 1_000_000
+                    s.netBytes = UInt64(n) * 200_000
+                    s.procs = list.enumerated().map { i, a in
+                        ProcSample(pid: 100 + i, started: 1, path: a["path"] as? String ?? "", cpuNs: UInt64(n) * UInt64(a["cpuMs"] as? Int ?? 0) * 1_000_000,
+                                   memory: UInt64(a["memoryMB"] as? Int ?? 0) << 20)
+                    }
+                    return s
+                }
+            }
+            if let endable = told["endable"] as? [String] { source.endable = Set(endable) }
+            if let stubborn = told["stubborn"] as? [String] { source.stubborn = Set(stubborn) }
+            return ["ok": true, "quits": source.quits, "forced": source.forced]
+        }
+        if let told = args["notices"] as? [String: Any], let source = app.island.services.notices as? ScriptedNotices {
+            switch told["problem"] as? String {
+            case "needsAccess"?: source.answer = .failure(.needsAccess)
+            case "unreadable"?: source.answer = .failure(.unreadable)
+            default:
+                if let list = told["list"] as? [[String: Any]] {
+                    source.answer = .success(list.enumerated().map { i, n in
+                        Notice(id: n["id"] as? Int ?? i + 1, appID: "com.example.\((n["app"] as? String ?? "app").lowercased())", app: n["app"] as? String ?? "App",
+                               title: n["title"] as? String ?? "", body: n["body"] as? String ?? "", at: Now.date.timeIntervalSince1970 - Double(i))
+                    })
+                }
+            }
+            if told["say"] as? Bool == true { source.say() }
+            return ["ok": true, "reads": source.reads, "watched": source.watched]
         }
         // The remembered desktop: what it shows, and what was put on it.
         if let desk = app.island.services.desktop as? MemoryDesktop, args["desktop"] != nil {

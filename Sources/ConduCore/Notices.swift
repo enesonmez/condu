@@ -1,0 +1,141 @@
+// The notifications the Mac holds, as the Notifications tab lists them:
+// grouped by app, newest first. Reading them out of Notification Centre is
+// the adapter's work (`NoticeSource`); here is what is done with them, and
+// how one of the centre's records is read.
+
+import Foundation
+
+public struct Notice: Equatable {
+    /// The centre's own number for it; Condu's own notices count down from -1.
+    public var id: Int
+    /// The app's bundle identifier ("com.apple.mail").
+    public var appID: String
+    public var app: String
+    public var title: String
+    public var body: String
+    /// Seconds since 1970.
+    public var at: Double
+
+    public init(id: Int, appID: String, app: String, title: String, body: String, at: Double) {
+        self.id = id
+        self.appID = appID
+        self.app = app
+        self.title = title
+        self.body = body
+        self.at = at
+    }
+}
+
+public struct NoticeStore: Equatable {
+    public private(set) var items: [Notice] = []
+    /// Closed in the tab: not shown again while the centre still holds them.
+    public private(set) var closed: Set<Int> = []
+
+    public init() {}
+
+    /// Adds or refreshes one; true when it was not there before.
+    @discardableResult
+    public mutating func upsert(_ n: Notice) -> Bool {
+        guard !closed.contains(n.id) else { return false }
+        if let i = items.firstIndex(where: { $0.id == n.id }) {
+            items[i] = n
+            return false
+        }
+        items.append(n)
+        return true
+    }
+
+    /// Takes one off the list. The centre itself is not changed.
+    public mutating func close(_ id: Int) {
+        items.removeAll { $0.id == id }
+        closed.insert(id)
+    }
+
+    public mutating func closeAll() {
+        closed.formUnion(items.map { $0.id })
+        items = []
+    }
+
+    /// Items per app, newest first; apps ordered by their newest item.
+    public func grouped() -> [(app: String, items: [Notice])] {
+        let sorted = items.sorted { ($0.at, $0.id) > ($1.at, $1.id) }
+        var out: [(app: String, items: [Notice])] = []
+        for n in sorted {
+            if let i = out.firstIndex(where: { $0.app == n.app }) { out[i].items.append(n) } else { out.append((n.app, [n])) }
+        }
+        return out
+    }
+
+    /// Takes in what the centre holds now: what it no longer has goes (it
+    /// was dismissed there), Condu's own stay. Gives back the new ones.
+    public mutating func sync(_ current: [Notice]) -> [Notice] {
+        let ids = Set(current.map { $0.id })
+        items.removeAll { $0.id >= 0 && !ids.contains($0.id) }
+        closed = closed.filter { $0 < 0 || ids.contains($0) }
+        return current.filter { upsert($0) }
+    }
+}
+
+public enum Notices {
+    /// The badge on the closed island counts at most this many.
+    public static let badgeMost = 9
+    /// The second click on "Clear all" within this long does it (ms).
+    public static let clearConfirmMs = 3000
+    /// Notices kept in the list at most; the oldest go.
+    public static let most = 200
+    /// How long after a change in the centre's file it is read again (seconds).
+    public static let settle = 0.6
+
+    /// Whether notifications from `app` are muted (exact name, any case).
+    public static func isMuted(_ app: String, _ muted: [String]) -> Bool {
+        muted.contains { $0.caseInsensitiveCompare(app) == .orderedSame }
+    }
+
+    /// The muted list with `app` added (unless it is already there).
+    public static func muted(_ muted: [String], with app: String) -> [String] {
+        isMuted(app, muted) ? muted : muted + [app]
+    }
+
+    /// Those that should pop up: new since the last look, not muted, and
+    /// only after the first look (what was already there at the start isn't news).
+    public static func popups(_ fresh: [Notice], muted: [String], primed: Bool) -> [Notice] {
+        primed ? fresh.filter { !isMuted($0.app, muted) } : []
+    }
+
+    /// Unread notifications after `fresh` new ones: they add up while the
+    /// tab is closed, and are all seen while it is open.
+    public static func unread(_ unread: Int, fresh: Int, open: Bool) -> Int {
+        open ? 0 : unread + fresh
+    }
+
+    /// One record of the centre's database as a notice. `data` is the
+    /// record's property list, already read; `delivered` its date in the
+    /// centre's own count (seconds since 2001). Nil for one without words.
+    public static func read(id: Int, appID: String, data: [String: Any], delivered: Double?, appName: (String) -> String) -> Notice? {
+        let req = data["req"] as? [String: Any] ?? [:]
+        func text(_ key: String) -> String {
+            // Words come as text, or as a list whose first is the text.
+            if let s = req[key] as? String { return s }
+            if let list = req[key] as? [Any], let s = list.first as? String { return s }
+            return ""
+        }
+        var title = text("titl"), body = text("body")
+        let sub = text("subt")
+        if title.isEmpty {
+            title = sub
+        } else if !sub.isEmpty {
+            body = body.isEmpty ? sub : sub + "\n" + body
+        }
+        guard !title.isEmpty || !body.isEmpty else { return nil }
+        let since2001 = delivered ?? (data["date"] as? NSNumber)?.doubleValue ?? 0
+        let bundle = (data["app"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? appID
+        return Notice(id: id, appID: bundle, app: appName(bundle), title: String(title.prefix(200)), body: String(body.prefix(600)),
+                      at: since2001 + 978_307_200)
+    }
+
+    /// A name for an app nobody could name: the last part of its identifier.
+    public static func fallbackName(_ appID: String) -> String {
+        let last = appID.split(separator: ".").last.map(String.init) ?? appID
+        return last.isEmpty ? appID : last.prefix(1).uppercased() + last.dropFirst()
+    }
+}
