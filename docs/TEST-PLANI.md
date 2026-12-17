@@ -17,8 +17,9 @@ macOS 26.3.1):
 
 Kapıdan sonra, aynı gün, Anahtar Zinciri düzeltmesiyle: `make test` 66 takımda
 403, `make shots` 28 takımda 117, `make e2e` 6 takımda 47 test geçti. Müzik ve
-Bluetooth izinleri düzeltmesiyle: 405, 119 ve 48; parça değişimi düzeltmesiyle 407, 121 ve 48; boyut 2955 KB
-dosyalarda, 3032 KB diskte, 45 public kitaplık; kapılar temiz.
+Bluetooth izinleri düzeltmesiyle: 405, 119 ve 48; parça değişimi düzeltmesiyle 407, 121 ve 48;
+kapalı adadaki çubukların düzeltmesiyle (18 Aralık) 410, 124 ve 49; boyut 2959 KB dosyalarda,
+3036 KB diskte, 45 public kitaplık; kapılar temiz.
 
 "İzin bekliyor" durumunda test yok. Bunun nedeni izinlerin verilmiş olması
 değil: izin isteyen her yol betikli (sahte) bağdaştırıcıyla sürülür, gerçek
@@ -800,7 +801,8 @@ söylüyor mu, başka hiçbir şey bozuluyor mu) ve izin **verildikten** sonra.
 Müzik (Otomasyon: Music, Spotify):
 
 - [ ] Sekme hiç açılmamışken Music'te bir parça başlatılıyor: kapalı ada
-      kapağın yerinde nota ve üç çubuk gösteriyor; **macOS hiçbir soru
+      kapağın yerinde nota ve üç çubuk gösteriyor; çubuklar parça
+      çaldığı sürece hareket ediyor, duraklatınca gidiyor; **macOS hiçbir soru
       sormuyor**.
 - [ ] Sekmeyi açmak soru çıkarmıyor; "Allow…"a basınca macOS Otomasyon
       sorusunu soruyor (yalnızca o çalar için). "Hayır": sekme başlığı ve sanatçıyı gösteriyor,

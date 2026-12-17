@@ -142,6 +142,14 @@ initiative, and no process is started: AppleScript runs inside the app.
 
 ### Fixed
 
+- The three bars on the closed island moved for a second or two after the
+  island closed and then stood still while the song went on (found by hand).
+  They were only drawn while the island itself was moving. They are now layers
+  with an animation that repeats, played by macOS, and go on for as long as the
+  song does; Condu draws nothing for it. With macOS' "Reduce motion" they stand
+  still. What it costs is in docs/footprint.md (in Turkish).
+- After this: `make test` 410 tests in 67 suites, `make shots` 124 in 29,
+  `make e2e` 49 in 6, all passed; 2,959 KB in files.
 - After "next" or "previous" (and when a song ended by itself) the Music tab
   and the closed island went on showing the song before, with its cover, until
   the tab was opened again (found by hand with Spotify). macOS holds back the

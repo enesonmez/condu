@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 2.9 MB (2,955 KB in files after Phase 4). Do not add
+   the app is about 2.9 MB (2,959 KB in files after Phase 4). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -155,7 +155,7 @@ make clean
 | Folder | Job |
 |---|---|
 | `App/` | `ConduApp` (the app, the menu bar icon), `ConfigStore`, `AppServices`, `ControlServer`, `SystemPopups` (the popups that come from the Mac: volume, microphone, charger, Wi-Fi, Bluetooth, and with Accessibility the volume keys and Caps Lock) |
-| `Island/` | `IslandController` (the island), `IslandCanvas` (the window and the view), `IslandParts` (tab row, pop-up drawing, clock) |
+| `Island/` | `IslandController` (the island), `IslandCanvas` (the window and the view), `IslandParts` (tab row, pop-up drawing, clock), `RhythmBars` (the three bars beside a song, moved by macOS) |
 | `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`); `SVGIcon` (a small SVG reader for `Resources/brands`, because `NSImage` reads SVG only from macOS 13) |
 | `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time), `MusicPanel`, `ControlsPanel`, `TaskPanel`, `ScreenTimePanel`, `NotificationsPanel` |
 | `Settings/` | The Settings window |
@@ -486,6 +486,12 @@ A phase closes only when all of these hold:
   (off by default; `music_line = true` keeps the thin line instead). On a
   notch the title is not drawn even then: the cover is in the left ear, the
   bars in the right. `docs/pictures/music-closed.png` shows the wider size.
+- **Something drawn in the closed island moves only while the island does.**
+  What must go on moving is a layer with a repeating animation, not a timer:
+  `p.rhythm(in:)` and `RhythmBars`. It is taken away when the island opens,
+  hides or the song stops, and "Reduce motion" keeps it still. Its layer is
+  above the canvas by `zPosition`, which `CALayer.render(in:)` ignores: a
+  picture made that way lacks the bars though the screen has them.
 - `SVGIcon` reads paths, circles and rectangles filled with a colour or a
   gradient, and nothing else. A new file in `Resources/brands` that uses more
   of SVG has to be simplified; `everyBrandPictureThatComesWithTheAppIsRead`
@@ -637,7 +643,8 @@ with the login Keychain, "Unlock…" and "Always Allow" were done by hand and
 work; "Deny" in macOS' window was only tried with a stand-in.
 Real Outlook and Todoist links have not been tried; a public Google calendar
 was read. The picture services belong to other people and can change.
-Memory and processor use have not been measured; one look at a normal start
+Memory and processor use have not been measured, except what the bars of a
+song cost (`docs/footprint.md`); one look at a normal start
 of the built app (12 seconds, a temporary data folder) showed no network
 connection and about 50 MB of memory, which is an observation, not a
 measurement.

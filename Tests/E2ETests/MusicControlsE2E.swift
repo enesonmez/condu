@@ -65,6 +65,45 @@ import Testing
         #expect(!app.dataFiles().contains("music.json"))
     }
 
+    /// How tall the three bars are on the screen now; none when they are not there.
+    private func bars(_ app: Condu) throws -> (moving: Bool, heights: [Double]) {
+        let b = try app.state()["bars"] as? [String: Any] ?? [:]
+        return (b.bool("moving"), (b["heights"] as? [NSNumber] ?? []).map(\.doubleValue))
+    }
+
+    @Test(.enabled(if: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, "Reduce motion is on: the bars stand still"))
+    func theBarsGoOnMovingOnTheClosedIslandForAsLongAsTheSongDoes() throws {
+        let app = try Condu()
+        #expect(try !bars(app).moving)
+        try app.send("service", ["music": ["running": ["music"], "music": Self.song]])
+        try app.open("music")
+        #expect(try app.wait { !$0.bool("animating") })
+        #expect(try !bars(app).moving, "open, the tab shows the song itself")
+        try app.send("close")
+        #expect(try app.wait { !$0.bool("animating") })
+        // Long after the island came to rest they still move.
+        usleep(2_500_000)
+        var seen: [[Double]] = []
+        for _ in 0..<8 {
+            let b = try bars(app)
+            #expect(b.moving && b.heights.count == 3)
+            seen.append(b.heights)
+            usleep(110_000)
+        }
+        for i in 0..<3 {
+            let one = seen.compactMap { $0.count == 3 ? $0[i] : nil }
+            #expect((one.max() ?? 0) - (one.min() ?? 0) > 2, "bar \(i) moved: \(one)")
+        }
+        // The player pauses: they stop and go, and come back with the song.
+        try app.send("service", ["music": ["say": Self.notice.merging(["Player State": "Paused"]) { _, b in b }]])
+        #expect(try app.wait { ($0["bars"] as? [String: Any])?.bool("moving") == false })
+        try app.send("service", ["music": ["say": Self.notice]])
+        #expect(try app.wait { ($0["bars"] as? [String: Any])?.bool("moving") == true })
+        // An island that is put away moves nothing.
+        try app.send("pause")
+        #expect(try app.wait { ($0["bars"] as? [String: Any])?.bool("moving") == false })
+    }
+
     @Test func withoutTheAutomationPermissionTheMusicTabSaysHowToAllowIt() throws {
         let app = try Condu()
         try app.send("service", ["music": ["running": ["spotify"], "notAllowed": ["spotify"]]])

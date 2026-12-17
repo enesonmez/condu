@@ -64,13 +64,13 @@ Version 0.1.0, not released. Phases 0 to 4 of 7 are done; phase 5 (tools) is
 next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 4 closed on 17 December 2026, on the one Mac named below. Today there
-are 407 unit and drawing tests and 48 end-to-end tests, and all of them pass.
+are 410 unit and drawing tests and 49 end-to-end tests, and all of them pass.
 Seven run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, and one moves
 the real volume by a quarter of a key's step and puts it back. The volume one
 was run that day and passed; the other six were last run earlier the same
-day, when phase 3 closed, and were not run again. The app is 2,955 KB
-(3,032 KB on disk) of the 10,240 KB it may be.
+day, when phase 3 closed, and were not run again. The app is 2,959 KB
+(3,036 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phase 4.** In the tests, everything that talks
 to macOS is replaced by a stand-in that only does what the test tells it, so
@@ -165,7 +165,8 @@ below lists it.
   answers can change, and a section may then stay empty until Condu is
   updated.
 - "Start when I log in" is wired to macOS but has not been tested.
-- Memory and processor use have not been measured.
+- Memory and processor use have not been measured, apart from what the moving
+  bars of a song cost.
 
 ## Install
 
@@ -274,7 +275,7 @@ tried against, see [Status](#status).
 | | |
 |---|---|
 | <img src="docs/pictures/music.png" width="420" alt="The Music tab: a song's cover, title and artist, the buttons, the player's volume, a seek line and two lines of lyrics"> | **Music.** What plays in Apple's Music or in Spotify: the cover, title and artist, which player, a seek line with the time passed and the time left, previous, play or pause and next, and the player's own volume. With `lyrics = true` under `[music]` (off at first) the line being sung shows with the next one under it, from [LRCLIB](https://lrclib.net). The title and artist come from the notice each player sends to every app, which needs no permission; the cover, the exact place in the song and the buttons are asked of the player itself, and for that macOS asks you once per player (Automation), when you press **Allow…** or one of the buttons. Say no and the tab still shows the song and says how to allow the rest. A player is never started from here. `player` under `[music]` picks Music or Spotify when both have something; at first the one that plays is shown. |
-| <img src="docs/pictures/music-closed.png" width="420" alt="The closed island while a song plays: the cover at the left of the notch, three bars at the right"> | **While something plays, the closed island shows it:** the cover at the left of the notch and three moving bars at the right; on a screen without a notch the cover, the title and the bars in the pill. At first the closed island keeps its usual small size. `music_title = true` under `[island]` ("Show the song's title on the closed island" in Settings) makes it wider while music plays, which is what this picture shows; `music_line = true` keeps it a thin line instead. |
+| <img src="docs/pictures/music-closed.png" width="420" alt="The closed island while a song plays: the cover at the left of the notch, three bars at the right"> | **While something plays, the closed island shows it:** the cover at the left of the notch and three moving bars at the right; on a screen without a notch the cover, the title and the bars in the pill. The bars move for as long as the song plays, and stand still if you switched on macOS' "Reduce motion". At first the closed island keeps its usual small size. `music_title = true` under `[island]` ("Show the song's title on the closed island" in Settings) makes it wider while music plays, which is what this picture shows; `music_line = true` keeps it a thin line instead. |
 | <img src="docs/pictures/notes.png" width="420" alt="The Notes tab"> | **Notes.** The notes at the left, the open one at the right. Whatever you write is saved by itself; a note is called by its first line. At most 100 notes. |
 | <img src="docs/pictures/todo.png" width="420" alt="The Todo tab"> | **Todo.** Write a task and press Return. A day or time in the words ("pay rent friday") becomes its date; overdue ones turn red, done ones fold away under "3 done". |
 | <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so when the time comes, open or closed. One that was due while Condu was off is said at the next start. The events of the calendars you follow show on their day in their calendar's colour, all-day ones first, mixed with your reminders by time; ten minutes before one begins the island says so, once (**Settings, Calendar** switches that off). Under a day there are up to three dots: one for a reminder, then one for each calendar. The arrow keys walk through the days. |

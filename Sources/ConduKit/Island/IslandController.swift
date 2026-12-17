@@ -16,6 +16,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     let window = IslandWindow()
     let canvas = IslandCanvas(frame: .zero)
     private let blur = NSVisualEffectView()
+    let bars = RhythmBars()
 
     // Where and how large.
     private var nsScreen: NSScreen?
@@ -80,6 +81,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         root.addSubview(blur)
         canvas.frame = root.bounds
         root.addSubview(canvas)
+        root.layer?.addSublayer(bars.layer)
         window.contentView = root
 
         let nc = NotificationCenter.default
@@ -88,6 +90,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         let ws = NSWorkspace.shared.notificationCenter
         ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        ws.addObserver(self, selector: #selector(motionChanged), name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(appearanceChanged), name: NSNotification.Name("AppleColorPreferencesChangedNotification"), object: nil,
             suspensionBehavior: .deliverImmediately)
@@ -171,6 +174,11 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         canvas.needsDisplay = true
     }
 
+    /// "Reduce motion" was switched on or off: the bars of a song stand still or move.
+    @objc private func motionChanged() {
+        canvas.needsDisplay = true
+    }
+
     private func pickScreen() {
         let all = Screens.all()
         let pointer = Screens.underPointer().map(Screens.id)
@@ -243,6 +251,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         guard presence == .normal else {
             ticker?.invalidate()
             ticker = nil
+            placeBars(nil)
             window.orderOut(nil)
             return
         }
@@ -343,6 +352,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         guard !unseen else {
             canvas.hits = HitMap()
             canvas.setFields([])
+            placeBars(nil)
             return
         }
         let cur = anim.current
@@ -365,8 +375,14 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         p.hovered = canvas.hovered
         p.pressed = canvas.pressedAction
         p.dt = frameDt
+        // While the island moves it is drawn 60 times a second anyway, and cut to its shape; then the layers go on.
+        let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        p.beat = still ? nil : CACurrentMediaTime()
+        p.barsMoveAlone = anim.settled && !still
         drawContent(p)
         ctx.restoreGState()
+        // (An island that was put away may still be asked to draw; nothing moves in it.)
+        placeBars(window.isVisible ? p.rhythm : nil)
 
         canvas.hits = p.hits
         var fields = p.fields
@@ -377,6 +393,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         canvas.setFields(isOpen ? fields : [])
         contentMoving = p.wantsFrame
         if p.wantsFrame { startTicker() }
+    }
+
+    private func placeBars(_ wanted: RhythmRequest?) {
+        bars.show(wanted, origin: canvas.origin, height: window.contentView?.bounds.height ?? 0)
     }
 
     /// Everything in the island, in its own coordinates. Also used for pictures.

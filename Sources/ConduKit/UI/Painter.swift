@@ -57,6 +57,18 @@ public struct FieldRequest: Equatable {
     public var focus: Bool
 }
 
+/// Where the three bars of a song that plays stand on the closed island.
+public struct RhythmRequest: Equatable {
+    public var rect: Rect
+    public var color: RGBA
+
+    /// Bar `i` (0 to 2), `height` (0 to 1) of the way up.
+    public func bar(_ i: Int, height: Double) -> Rect {
+        let w = 3.0, gap = 2.5, x = rect.midX - (3 * w + 2 * gap) / 2
+        return Rect(x: x + Double(i) * (w + gap), y: rect.maxY - rect.h * height, w: w, h: rect.h * height)
+    }
+}
+
 /// A press on something a tab drew: where, and how far along a drag is.
 public struct Press {
     public enum Phase { case down, drag, up }
@@ -85,6 +97,12 @@ public final class Painter {
     public var dt = 0.0
     /// Set by a tab that is still moving (a scroll gliding): it is drawn again soon.
     public private(set) var wantsFrame = false
+    /// The moment the bars of a song are drawn at; nil draws them still.
+    public var beat: Double? = 1.9
+    /// The island stands still, so the bars are left to layers that move by
+    /// themselves: `rhythm` then says where they go instead of drawing them.
+    public var barsMoveAlone = false
+    public private(set) var rhythm: RhythmRequest?
     /// What every overflow check compares against, when one is set.
     public var bounds: Rect?
     /// Drawn things that went outside `bounds`: the drawing tests fail on these.
@@ -98,6 +116,17 @@ public final class Painter {
 
     public func requestFrame() {
         wantsFrame = true
+    }
+
+    /// The three bars that move while a song plays, in the middle of `r`.
+    public func rhythm(in r: Rect) {
+        let h = min(14, r.h - 8)
+        let wanted = RhythmRequest(rect: Rect(x: r.midX - 7, y: r.midY - h / 2, w: 14, h: h), color: accent)
+        if barsMoveAlone {
+            rhythm = wanted
+            return
+        }
+        for (i, b) in MusicLogic.bars(at: beat).enumerated() { fill(wanted.bar(i, height: b), wanted.color, radius: 1.5) }
     }
 
     // MARK: Colours

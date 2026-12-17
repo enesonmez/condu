@@ -1115,6 +1115,14 @@ Kurallar:
   hapın içinde kapak, başlık ve çubuklar. Kapalı adanın boyutu `restSize`
   kuralıdır (bölüm 6): varsayılanda `collapsed`, `[island] music_title` ile
   geniş `music`, `music_line` ile ince çizgi.
+- **Çubukların hareketi** (`Island/RhythmBars.swift`): sekme çubukları
+  `p.rhythm(in:)` ile ister. Ada hareket ederken çubuklar her karede çizilir;
+  ada durunca (`barsMoveAlone`) çizilmez, yerleri adanın üstündeki üç
+  `CALayer`'a verilir. Bunların yinelenen animasyonunu pencere sunucusu
+  oynatır; Condu'da zamanlayıcı da çizim de yoktur. Duraklatınca, ada
+  açılınca ya da gizlenince animasyon kaldırılır. "Hareketi azalt" açıksa
+  çubuklar sabit çizilir. Hareket adımlıdır (saniyede 10): akıcı hâli pencere
+  sunucusunu iki kattan çok yoruyordu (`footprint.md`).
 - Diske hiçbir şey yazılmaz (eski sürümün `music.json` dosyası silinir).
 - Tarayıcıda çalan şey görülmez: macOS'te "şu an çalan" için public bir yol
   yoktur.
