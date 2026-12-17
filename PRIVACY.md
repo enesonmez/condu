@@ -398,7 +398,8 @@ https only.
   starts with empty settings the next time it opens.
 - To remove the app completely, switch off "Start when I log in" if it is on,
   quit Condu, and delete `Condu.app` and the data folder. If you ever followed
-  a calendar or kept private copies, also delete "Condu key for calendar links and private copies" in Keychain Access. If a wallpaper from Condu is on your desktop, put your own
+  a calendar or kept private copies, also delete "Condu key for calendar links and private copies"
+  (or "Condu clipboard key", its older name) in Keychain Access. If a wallpaper from Condu is on your desktop, put your own
   back first: the picture is a file in the data folder.
 
 ## Questions

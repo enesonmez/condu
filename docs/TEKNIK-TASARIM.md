@@ -696,9 +696,11 @@ kalır.
   Zinciri'nde pencereyi engellemiyor; macOS 26'da denendi.) Yalnızca `unlock()`
   macOS'in sormasına izin verir: arka planda ve yalnızca kullanıcının
   tıklamasından sonra (Takvim'de "Unlock…", bağlantı yapıştırma, gizli bir
-  kopyaya tıklama). Eski "Condu clipboard key" adı, anahtar okunmadan yeni
-  adıyla değiştirilir. Testler: `SealTests.swift`, kendi Anahtar Zinciri
-  dosyasıyla.
+  kopyaya tıklama). Daha önce oluşturulmuş bir anahtarın "Condu clipboard
+  key" adı değiştirilmez: ad değiştirmek, sorular kapalıyken bile macOS'e parola
+  sordurur. Testler: `SealTests.swift`, kendi Anahtar Zinciri dosyasıyla; dosya
+  testin kurduğu bir `~/Library/Keychains` klasöründedir, çünkü macOS yalnızca
+  oradakileri bu kadar sıkı korur.
 
 Mühürlenmeyen her şey (olağan metin, bağlantılar, yollar, resimler) veri
 klasöründe düz dosyadır.

@@ -454,7 +454,10 @@ A phase closes only when all of these hold:
   `sealer.unlock()` lets macOS ask; call it in `work.run` (it waits for the
   answer) and only after the user's click. `kSecUseAuthenticationUIFail` and
   an `LAContext` without interaction do **not** stop that window for the login
-  Keychain (tried on macOS 26); `SecKeychainSetUserInteractionAllowed` does.
+  Keychain (tried on macOS 26); `SecKeychainSetUserInteractionAllowed` does,
+  for reading only: changing anything about the item (even its name) asks all
+  the same. Try such things on a Keychain in a `~/Library/Keychains` folder
+  (`SealTests.swift` makes a home for it); elsewhere macOS is less strict.
   Tests use `ScriptedSeal` (`host.fakeSeal(locked:)`; in E2E `CONDU_SEAL=locked`
   and the `service` command `seal`), and `SealTests.swift` runs the real one
   on a Keychain file of its own.

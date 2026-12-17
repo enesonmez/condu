@@ -626,9 +626,10 @@ reaches the disk (`Sources/ConduKit/System/Seal.swift`):
   user's Keychain. The sealing in such a folder protects nothing against
   someone who can read the folder; it exists so the same code can be tested.
 
-The quiet reading, the making of the key and its renaming are tested against a
-Keychain file made for the test (`SealTests.swift`), including a key that
-belongs to another program. Seen by hand in the login Keychain: a calendar's
+The quiet reading and the making of the key are tested against a Keychain
+file made for the test (`SealTests.swift`), including a key that belongs to
+another program. Nothing else is ever done to the item: changing so much as
+its name makes macOS ask. Seen by hand in the login Keychain: a calendar's
 link was sealed, and macOS asked again after a rebuild. Not proven: what
 follows when the user answers macOS' window after **Unlock…**; tests do that
 with a stand-in (`ScriptedSeal`).
