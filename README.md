@@ -124,9 +124,9 @@ below lists it.
 - **Phase 4 against the real Mac.** These were driven with stand-ins and
   drawn by the drawing tests, and never tried for real, because each needs a
   permission only you can give or would change your Mac:
-  - what Music and Spotify give back (Automation): both were allowed by hand,
-    but the place in the song, the cover, seeking and the buttons were not
-    looked at one by one;
+  - Apple's Music (Automation). Spotify was tried by hand and works: the
+    cover, the running time and the buttons; dragging the seek line was not
+    tried;
   - switching dark mode through System Events (Automation);
   - the volume keys and Caps Lock (Accessibility);
   - reading the real Notification Centre (Full Disk Access). Its file has no

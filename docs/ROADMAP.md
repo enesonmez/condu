@@ -235,9 +235,10 @@ Notification Centre is run against a database the test makes itself.
 adapters and drawing tests, never against the real thing, because it needs a
 permission only the user can give or would change the user's Mac:
 
-- Asking Music or Spotify by AppleScript (Automation): the place in the song,
-  the cover, seeking, the buttons. And whether the players' notices still
-  carry the fields expected on this macOS.
+- Asking Apple's Music by AppleScript (Automation), and whether its notices
+  still carry the fields expected on this macOS. (Spotify was tried by hand
+  after the phase closed: the cover, the running time and the buttons work;
+  seeking was not tried.)
 - Switching dark mode through System Events (Automation).
 - The volume keys and Caps Lock through the event tap (Accessibility).
 - Reading the real Notification Centre database (Full Disk Access). Its

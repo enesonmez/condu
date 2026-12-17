@@ -604,9 +604,10 @@ with fixed data.
 
 Of Phase 4, the following was only driven with scripted adapters and drawing
 tests, never against the real thing, because it needs a permission only the
-user can give or would change the user's Mac: asking Music or Spotify by
-AppleScript (the place in the song, the cover, seeking, the buttons), and
-whether the players' notices still carry the fields expected on this macOS;
+user can give or would change the user's Mac: asking Apple's Music by
+AppleScript, and whether its notices still carry the fields expected on this
+macOS (Spotify was tried by hand on 2026-12-17: the cover, the running time
+and the buttons work; seeking was not tried);
 switching dark mode through System Events; the volume keys and Caps Lock
 through the event tap; reading the real Notification Centre database (its
 layout on macOS 26 was not seen; the reader follows the layout known from
