@@ -826,3 +826,9 @@ Unlock…	Kilidi aç…
 Your calendars are locked	Takvimleriniz kilitli
 macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS anahtarı Condu'ya vermedi. Hiçbir şey kaybolmadı: yeniden deneyebilirsiniz.
 macOS didn't let Condu use its key.	macOS, Condu'nun anahtarını kullanmasına izin vermedi.
+Allow it in System Settings, Privacy & Security, Bluetooth.	Sistem Ayarları, Gizlilik ve Güvenlik, Bluetooth bölümünden izin verin.
+Condu may not see your Bluetooth devices	Condu, Bluetooth cihazlarınızı göremiyor
+For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Kapak resmi, şarkıdaki konum ve düğmeler için macOS, Condu'nun {} uygulamasını denetleyip denetleyemeyeceğini sorar.
+Show what {} plays?	{} uygulamasında çalan gösterilsin mi?
+Your devices show here when Condu may use Bluetooth.	Condu Bluetooth'u kullanabildiğinde cihazlarınız burada görünür.
+macOS asks you once whether Condu may control it.	macOS, Condu'nun onu denetleyip denetleyemeyeceğini bir kez sorar.

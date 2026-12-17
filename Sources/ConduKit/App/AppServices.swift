@@ -220,6 +220,7 @@ public enum AppServices {
             if let v = told["wifiName"] as? String { mac.wifiName = v.isEmpty ? nil : v }
             if let v = told["wifiOn"] as? Bool { mac.wifiOn = v }
             if let v = told["names"] as? Bool { mac.names = v }
+            if let v = (told["bluetoothPermission"] as? String).flatMap(Permission.init(rawValue:)) { mac.bluetoothPermission = v }
             if let v = told["refusesDark"] as? Bool { mac.refusesDark = v }
             if let list = told["networks"] as? [[String: Any]] {
                 mac.found = list.map { WifiNetwork(name: $0["name"] as? String ?? "", signal: $0["signal"] as? Int ?? -60, secured: $0["secured"] as? Bool ?? true) }
@@ -248,7 +249,8 @@ public enum AppServices {
             }
             if told["follow"] as? Bool == true { popups?.follow(app.store.config.popups) }
             app.island.finishAnimation()
-            var out: [String: Any] = ["ok": true, "did": mac.did, "listening": popups?.listening ?? [], "keys": mac.listensToKeys]
+            var out: [String: Any] = ["ok": true, "did": mac.did, "listening": popups?.listening ?? [], "keys": mac.listensToKeys,
+                                      "bluetoothQuestions": mac.bluetoothQuestions]
             if let t = took { out["took"] = t }
             if let p = app.island.popup { out["popup"] = ["title": p.title, "body": p.body] }
             return out
@@ -260,8 +262,10 @@ public enum AppServices {
             return ["ok": true, "asked": seal.asked, "locked": seal.locked]
         }
         if let told = args["music"] as? [String: Any], let source = app.island.services.music as? ScriptedMusic {
+            if let yes = told["reply"] as? Bool { source.reply = yes ? .allowed : .refused }
             if let names = told["running"] as? [String] { source.players = Set(names.compactMap(MusicPlayer.init(rawValue:))) }
             for player in MusicPlayer.allCases {
+                if (told["unasked"] as? [String])?.contains(player.rawValue) == true { source.permissions[player] = .unasked }
                 if (told["notAllowed"] as? [String])?.contains(player.rawValue) == true { source.answers[player] = .notAllowed }
                 guard let t = told[player.rawValue] as? [String: Any] else { continue }
                 var track = Track(player: player)
@@ -280,7 +284,8 @@ public enum AppServices {
                 source.say(player, info)
                 app.island.finishAnimation()
             }
-            return ["ok": true, "sent": source.sent, "asked": source.asked.map { $0.rawValue }, "watched": source.watched]
+            return ["ok": true, "sent": source.sent, "asked": source.asked.map { $0.rawValue }, "watched": source.watched,
+                    "requested": source.requested.map { $0.rawValue }, "surprises": source.surprises]
         }
         // The remembered desktop: what it shows, and what was put on it.
         if let desk = app.island.services.desktop as? MemoryDesktop, args["desktop"] != nil {

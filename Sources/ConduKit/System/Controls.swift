@@ -15,6 +15,7 @@ import ConduCore
 import CoreAudio
 import CoreLocation
 import CoreWLAN
+import CoreBluetooth
 import IOBluetooth
 import IOKit.ps
 
@@ -286,6 +287,8 @@ public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationMan
 // MARK: Bluetooth
 
 public protocol BluetoothSource: AnyObject {
+    /// Whether macOS lets Condu use Bluetooth. Never makes it ask; everything else here may.
+    var permission: Permission { get }
     /// Nil when the Mac has no Bluetooth, or macOS doesn't let Condu ask.
     var on: Bool? { get }
     /// The devices paired with this Mac.
@@ -301,6 +304,15 @@ public final class MacBluetooth: NSObject, BluetoothSource {
     private let watchers = Watchers<Void>()
     private var arrivals: IOBluetoothUserNotification?
     private var departures: [String: IOBluetoothUserNotification] = [:]
+
+    public var permission: Permission {
+        switch CBManager.authorization {
+        case .allowedAlways: return .allowed
+        case .denied, .restricted: return .refused
+        case .notDetermined: return .unasked
+        @unknown default: return .unknown
+        }
+    }
 
     public var on: Bool? {
         guard let controller = IOBluetoothHostController.default() else { return nil }
@@ -559,6 +571,10 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public var names = true
     public var refusesPower = false
     public var bluetoothOn: Bool? = true
+    /// What macOS says about Bluetooth. While it is `unasked`, anything asked of Bluetooth brings up the question.
+    public var bluetoothPermission = Permission.allowed
+    /// How often it was brought up.
+    public private(set) var bluetoothQuestions = 0
     public var paired: [BluetoothDevice] = []
     public var refusesConnect = false
     public var power: Battery?
@@ -630,6 +646,10 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     // Bluetooth, the battery: told apart by what `unwatch` is given back.
     public func devices() -> [BluetoothDevice] {
         did.append("devices")
+        guard bluetoothPermission == .allowed else {
+            if bluetoothPermission == .unasked { bluetoothQuestions += 1 }
+            return []
+        }
         return paired
     }
     public func connect(_ id: String) -> Bool { link(id, true) }
@@ -682,6 +702,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
 public final class ScriptedBluetooth: BluetoothSource {
     private let mac: ScriptedControls
     public init(_ mac: ScriptedControls) { self.mac = mac }
+    public var permission: Permission { mac.bluetoothPermission }
     public var on: Bool? { mac.bluetoothOn }
     public func devices() -> [BluetoothDevice] { mac.devices() }
     public func connect(_ id: String) -> Bool { mac.connect(id) }

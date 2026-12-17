@@ -55,7 +55,8 @@ gerektirir.
   bir düğmeyle söyler. Hiçbir izin uygulamanın geri kalanını durdurmaz.
 - **Condu kendiliğinden izin sorusu çıkarmaz.** macOS'in sorusunu doğuran
   çağrı ancak kullanıcı o sorunun ait olduğu şeyi yaptıktan sonra yapılır:
-  Müzik sekmesini açmak (Otomasyon: o çalar), Dark mode kutucuğuna basmak
+  Müzik sekmesinde "Allow…" ya da çaların bir düğmesine basmak (Otomasyon: o
+  çalar), Dark mode kutucuğuna basmak
   (Otomasyon: System Events), Wi-Fi listesinde "Allow…" demek (Konum),
   Bluetooth listesini açmak (Bluetooth). Erişilebilirlik ve Tam Disk Erişimi
   hiç istenmez: birine yalnızca `AXIsProcessTrusted()` ile bakılır, diğeri için
@@ -64,10 +65,13 @@ gerektirir.
 - **Bu yüzden Bildirimler varsayılanda kapalıdır.** `[notifications] system`
   varsayılanı `true` iken `false` yapıldı; ayar kapalıyken merkezin dosyasına
   hiç bakılmaz.
-- **"Kullanıcı o şeyi yaptı" tek bir işaret olarak saklanır:** `music.json`
-  içinde `{"asked": true, "allowed": ["music"]}` (sekmenin kullanıldığı ve hangi çaların yanıt verdiği), `controls.json` içinde `{"bluetooth": true}`.
-  İşaret yazılmadan önce çalara AppleScript ile sorulmaz ve IOBluetooth'a
-  dokunulmaz.
+- **İznin verildiği saklanmaz, her seferinde macOS'e sorusuz bakılır**
+  (`AEDeterminePermissionToAutomateTarget`, `CBManager.authorization`). İlk
+  sürüm bunu `music.json` içinde hatırlıyor ve sekmenin açılmasını "evet"
+  sayıyordu; ikisi de yanlıştı (17 Aralık 2026'da elle bulundu): ada son
+  kullanılan sekmede açılır ve macOS izni yeniden derlemede unutur, böylece
+  soru ortada neden yokken çıkıyordu. Saklanan tek işaret Bluetooth listesinin
+  kullanıldığıdır (`controls.json`, `{"bluetooth": true}`).
 - **AppleScript uygulamanın içinde çalışır** (`NSAppleScript`); süreç
   başlatılmaz, `osascript` kullanılmaz, `Run.swift` hâlâ yoktur. Üç muhatap
   vardır: Music, Spotify, System Events. Betik metinleri kodda sabittir;
@@ -142,9 +146,8 @@ Olumsuz:
   Night Shift ve Odak anahtarları, Bluetooth'un gücü, bir ağa katılma,
   bildirimi merkezden kapatma.
 - AppleScript ana iş parçacığını en çok zaman aşımı kadar tutabilir.
-- Otomasyon sorusu kullanıcının bir sekmeyi açmasıyla gelir; kullanıcı bunu
-  beklemiyor olabilir. Sekme açılmadan sormamak, hiç sormamaktan değil,
-  nedensiz sormaktan kaçınmak içindir.
+- Çalarlar için bir tıklama daha gerekir: sekme açılınca önce yalnızca
+  bildirimlerin söylediği görünür, kapak ve düğmeler "Allow…"dan sonra gelir.
 
 ## Değerlendirilen seçenekler
 

@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 2.9 MB (2,933 KB in files after Phase 4). Do not add
+   the app is about 2.9 MB (2,939 KB in files after Phase 4). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -159,7 +159,7 @@ make clean
 | `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`); `SVGIcon` (a small SVG reader for `Resources/brands`, because `NSImage` reads SVG only from macOS 13) |
 | `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time), `MusicPanel`, `ControlsPanel`, `TaskPanel`, `ScreenTimePanel`, `NotificationsPanel` |
 | `Settings/` | The Settings window |
-| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `ScriptedSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; since Phase 4 `MusicSource` (`MacMusic`: the players' notices and AppleScript; `ScriptedMusic`), `Controls` (`AudioSource`, `WifiSource`, `BluetoothSource`, `PowerSource`, `AppearanceSource`, `KeySource` with their `Mac…` classes, `Watchers`, `ScriptedControls`), `Processes` (`ProcessSource`, `MacProcesses`, `ScriptedProcesses`), `Usage` (`UsageSource`, `MacUsage`, `ScriptedUsage`), `NoticeSource` (`NoticeSource`, `MacNotices`, `ScriptedNotices`); later `Run` and others |
+| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `ScriptedSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; since Phase 4 `MusicSource` (`MacMusic`: the players' notices and AppleScript; `ScriptedMusic`), `Controls` (`AudioSource`, `WifiSource`, `BluetoothSource`, `PowerSource`, `AppearanceSource`, `KeySource` with their `Mac…` classes, `Watchers`, `ScriptedControls`), `Processes` (`ProcessSource`, `MacProcesses`, `ScriptedProcesses`), `Usage` (`UsageSource`, `MacUsage`, `ScriptedUsage`), `NoticeSource` (`NoticeSource`, `MacNotices`, `ScriptedNotices`); `Permission` (where a permission stands, without asking); later `Run` and others |
 
 Every file starts with a header comment that says what it is for and why it is
 the way it is. Read that first. The design in detail:
@@ -501,14 +501,21 @@ A phase closes only when all of these hold:
   answers faster than the real thing hides this, so `MemoryDesktop` has `lag`.
 - **A feature that needs a macOS permission never asks for it on its own.**
   It does nothing that brings up macOS' question until the user has done the
-  thing the question belongs to (opened the Music tab, pressed the Dark mode
-  tile, opened the Bluetooth list, pressed "Allow…" in the Wi-Fi list,
+  thing the question belongs to (pressed "Allow…" or a player's button in the
+  Music tab, pressed the Dark mode tile, opened the Bluetooth list, pressed "Allow…" in the Wi-Fi list,
   switched notifications on), and without the permission it shows what it
   can and says how to allow the rest, with a button that opens the page of
   System Settings. Accessibility is only looked at (`AXIsProcessTrusted()`),
-  never requested. That the user has done the thing is remembered as a flag
-  and nothing else: `{"asked": true, "allowed": ["music"]}` (that the tab was used, and which players answered) in `music.json`, `{"bluetooth": true}`
-  in `controls.json`.
+  never requested. **Opening a tab is not the user's yes:** the island opens on
+  the tab used last, so resting the pointer on it would bring up the question.
+  **Never remember that a permission was given:** macOS ties it to the build,
+  and after a rebuild the remembered "yes" makes it ask at the start. Look it
+  up each time with a call that doesn't ask (`Permission`:
+  `MusicSource.permission`, `BluetoothSource.permission`) and let macOS ask
+  only from a click (`MusicSource.request`, in `work.run`, because it waits).
+  `ScriptedMusic.surprises` and `ScriptedControls.bluetoothQuestions` count in
+  tests how often macOS would have asked; the first must stay 0. Only
+  `{"bluetooth": true}` (the list was used) is kept, in `controls.json`.
 - With `--e2e` every adapter of Phase 4 is a scripted one
   (`AppServices.adapters`): `ScriptedUsage`, `ScriptedProcesses`,
   `ScriptedNotices`, `ScriptedMusic` and, through

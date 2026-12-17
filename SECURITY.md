@@ -218,8 +218,10 @@ written here is what the code does.
 - **A player is never started.** Before any script Condu looks whether that
   player runs; one that does not is not addressed. (System Events is macOS'
   own helper without a window; macOS starts it when it is addressed.)
-- A player is asked only once the user has opened the Music tab or pressed
-  one of its buttons; until then only the notices the players send to every
+- A player is asked only once the user has allowed it. Before every script
+  Condu looks whether it may (`AEDeterminePermissionToAutomateTarget` without
+  asking); macOS' question comes only from "Allow…" in the Music tab or one of
+  the player's buttons. Until then only the notices the players send to every
   app are used. System Events is addressed only when the Dark mode tile is
   pressed.
 - Scripts run on the main thread, as Apple requires, with a timeout written
@@ -323,12 +325,12 @@ to allow the rest.
 
 | Permission | Which feature | What brings up macOS' question | Without it |
 |---|---|---|---|
-| Automation: Music, Spotify | the place in the song, the cover, the player's volume, the buttons | opening the Music tab for the first time while that player runs | title, artist and album from the players' notices; the buttons change nothing |
+| Automation: Music, Spotify | the place in the song, the cover, the player's volume, the buttons | pressing "Allow…" in the Music tab, or one of that player's buttons, while it runs | title, artist and album from the players' notices; the buttons change nothing |
 | Automation: System Events | switching dark mode | pressing the Dark mode tile for the first time | the tile says macOS did not let it |
 | Accessibility | taking the volume and mute keys; the Caps Lock popup | nothing: never requested. **Settings, Data & about** has a button that opens the page | the level still shows when it changes, beside macOS' own popup; no Caps Lock popup |
 | Full Disk Access | reading Notification Centre, read only | nothing: never requested. The tab and **Settings, Notifications** have a button that opens the page | the tab lists only Condu's own notices and says why |
 | Location | the names of Wi-Fi networks (macOS counts these as location; no position is ever asked for) | pressing "Allow…" in the Wi-Fi list | the list says macOS does not tell the names; the Wi-Fi switch still works |
-| Bluetooth | the list of paired devices, connecting, disconnecting, the popup when one connects | opening the Bluetooth list for the first time; IOBluetooth is not touched before that | the list says Bluetooth can't be asked |
+| Bluetooth | the list of paired devices, connecting, disconnecting, the popup when one connects | opening the Bluetooth list; IOBluetooth is not touched before that, nor while macOS would have to ask (`CBManager.authorization`) | the list says so and how to allow it |
 | Screen Recording | screenshots | not used yet (Phase 5) | |
 
 Nothing else the tabs do (reading the clipboard, asking the Mac's index for
@@ -345,11 +347,13 @@ user's that is in one of those places (`WallDesk.readsWithoutAsking`). The
 question about Condu's own Keychain item comes only after a click (see "Secret
 data").
 
-That the user has done the thing a question belongs to is remembered as a
-flag and nothing else: `{"asked": true, "allowed": ["music"]}` (that the tab was used, and which players answered) in `music.json`, `{"bluetooth":
-true}` in `controls.json`. Not proven: none of these questions has been seen
-on the test Mac, because the features behind them were tested with scripted
-adapters.
+Whether a permission is there is asked of macOS each time, by calls that never
+bring up a question, and not remembered: macOS ties it to the very build it was
+given to, so after a rebuild or an update it may be gone, and a remembered
+"yes" would bring up the question out of nowhere. The one thing kept is that
+the Bluetooth list was used, `{"bluetooth": true}` in `controls.json`. Seen on
+the test Mac: the questions for Music, Spotify and Bluetooth. Not seen: those
+for System Events and Location.
 
 ## What the app reads outside its own folder today
 
@@ -501,7 +505,7 @@ HTTP library.
 | `www.bing.com` | the section Today | the same | the screen's size |
 | `picsum.photos` | the section Photos | the same | the screen's size, a page number |
 | `lrclib.net` | synced lyrics | only with `[music] lyrics = true` (off by default): when Music or Spotify starts another song, while the Music tab is switched on | the song's title, artist, album and length |
-| `i.scdn.co`, and any other name ending in `.scdn.co` or `.spotifycdn.com` | the cover of what Spotify plays | once per song, only after the user has used the Music tab and Spotify answered Condu (Automation) | a request for the picture at the address Spotify gave |
+| `i.scdn.co`, and any other name ending in `.scdn.co` or `.spotifycdn.com` | the cover of what Spotify plays | once per song, only after the user has allowed Condu to ask Spotify (Automation) | a request for the picture at the address Spotify gave |
 
 Nothing the user typed goes to the picture services, and nothing about the
 user or their files goes to any of them. With lyrics on, LRCLIB learns which

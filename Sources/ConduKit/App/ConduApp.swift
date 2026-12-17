@@ -187,6 +187,7 @@ public enum SystemSettings {
         case automation = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
         case screenRecording = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
         case location = "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"
+        case bluetoothPrivacy = "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth"
         case bluetooth = "x-apple.systempreferences:com.apple.preferences.Bluetooth"
         case network = "x-apple.systempreferences:com.apple.preference.network"
         case wifi = "x-apple.systempreferences:com.apple.wifi-settings-extension"

@@ -60,9 +60,10 @@ final class SystemPopups {
             self.lastWifi = (self.services.wifi.on, self.services.wifi.name)
             return self.services.wifi.watch { [weak self] _ in self?.wifi() }
         } stop: { self.services.wifi.unwatch($0) }
-        // Bluetooth only once the user has used its list in Quick Controls: asking is what makes macOS ask.
+        // Bluetooth only once the user has used its list in Quick Controls, and while macOS allows it: it
+        // may have forgotten that (Condu was rebuilt), and listening would then make it ask at the start.
         let used = Kept<ControlsPanel.Kept>("controls.json", gate: gate).load(ControlsPanel.Kept()).bluetooth
-        want("bluetooth", (c.bluetooth || c.bluetoothGone) && used) {
+        want("bluetooth", (c.bluetooth || c.bluetoothGone) && used && services.bluetooth.permission == .allowed) {
             self.lastDevices = self.services.bluetooth.devices()
             return self.services.bluetooth.watch { [weak self] _ in self?.bluetooth() }
         } stop: { self.services.bluetooth.unwatch($0) }
