@@ -98,7 +98,7 @@ public final class Painter {
     /// Set by a tab that is still moving (a scroll gliding): it is drawn again soon.
     public private(set) var wantsFrame = false
     /// The moment the bars of a song are drawn at; nil draws them still.
-    public var beat: Double? = 1.9
+    public var beat: Double? = 2.85
     /// The island stands still, so the bars are left to layers that move by
     /// themselves: `rhythm` then says where they go instead of drawing them.
     public var barsMoveAlone = false

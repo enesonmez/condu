@@ -987,8 +987,10 @@ extension FakeHost {
             let a = try #require(bar.animation(forKey: "rhythm") as? CAKeyframeAnimation)
             #expect(a.repeatCount == .infinity && !a.isRemovedOnCompletion, "it doesn't end while the song goes on")
             let heights = try #require(a.values as? [Double])
-            #expect(a.calculationMode == .discrete && a.keyTimes?.count == heights.count + 1 && heights.count == 24, "ten steps a second")
+            #expect(a.calculationMode == .discrete && a.keyTimes?.count == heights.count + 1 && heights.count == 54, "fifteen steps a second")
             #expect(heights.max()! - heights.min()! > 9 && heights.min()! >= 3.5 && heights.max()! <= 14)
+            let jumps = zip(heights, heights.dropFirst() + [heights[0]]).map { abs($0 - $1) }
+            #expect(jumps.max()! < 3, "each step is small, so the steps don't show")
         }
     }
 
