@@ -144,6 +144,7 @@ public enum AppServices {
                 syncWallpaperTheme(app)
             }
             if let refuses = args["refuses"] as? Bool { desk.refuses = refuses }
+            if let lag = args["lag"] as? Int { desk.lag = lag }
             return ["ok": true, "shown": desk.shown.map { $0.path }, "sets": desk.sets]
         }
         return ["ok": false, "error": "no such service"]

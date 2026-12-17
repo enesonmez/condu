@@ -641,6 +641,38 @@ private func pixelSize(_ url: URL) -> [Int] {
         panel.stop()
     }
 
+    @Test func theDesktopThatReportsTheOldPictureForAMomentIsWaitedFor() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        host.fakeNet(WallpapersTab.services)
+        let mine = own(host)
+        // As macOS does: "done" at once, and the old picture reported a few times more.
+        host.desk.lag = 3
+        var pauses = 0
+        host.services.work.pause = { _ in pauses += 1 }
+        let panel = WallpapersPanel(host: host)
+        panel.start()
+        panel.opened()
+        panel.act(Action("wall.pick", "wh-abcd33-jpg"))
+        #expect(panel.debugState()["trouble"] == nil, "it did take the picture, a moment later")
+        #expect(panel.debugState()["current"] as? String == "wh-abcd33-jpg")
+        #expect(host.desk.sets.count == 1)
+        #expect(pauses >= 3)
+        // Going back to the user's own waits the same way, and the ring moves to "Yours".
+        panel.act(Action("wall.pick", "yours"))
+        #expect(panel.debugState()["trouble"] == nil)
+        #expect(panel.debugState()["current"] as? String == "yours")
+        #expect(host.desk.shown.first?.path == mine)
+        // One that is never reported is given up after five seconds' worth of looks, and said.
+        host.desk.lag = 1_000_000
+        pauses = 0
+        panel.act(Action("wall.pick", "wh-abcd55-jpg"))
+        #expect(panel.debugState()["trouble"] as? String == "macOS didn't take the picture")
+        #expect(pauses == WallDesk.settleTries - 1)
+        panel.stop()
+    }
+
     @Test func whatGoesWrongIsSaidAndNothingIsChanged() throws {
         TestClock.set()
         defer { TestClock.reset() }

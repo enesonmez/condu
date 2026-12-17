@@ -321,6 +321,37 @@ public enum WallDesk {
     public static let freshMs = 2 * 60 * 60_000
     public static let retryMs = 20_000
 
+    /// macOS says "done" at once when a picture is put up, and goes on
+    /// reporting the old one for a moment (about 0.13 s where it was
+    /// measured). So a change counts only once the desktop reports it:
+    /// looked at this often, for at most this many times (5 seconds).
+    public static let settleStep = 0.05
+    public static let settleTries = 100
+
+    /// Waits until `done` says so of what the desktop shows `now`; false
+    /// when it never did. `pause` waits a step.
+    public static func settled(_ done: ([DeskSlot]) -> Bool, now: () -> [DeskSlot], tries: Int = settleTries, pause: () -> Void) -> Bool {
+        for i in 0..<max(1, tries) {
+            if done(now()) { return true }
+            if i + 1 < tries { pause() }
+        }
+        return false
+    }
+
+    /// Whether every screen shows this file.
+    public static func allShow(_ slots: [DeskSlot], _ path: String) -> Bool {
+        !slots.isEmpty && slots.allSatisfy { $0.path == path }
+    }
+
+    /// Whether the user's own wallpaper is back: every screen shows what it
+    /// was asked to, or at least none shows a picture of ours any more.
+    public static func ownIsBack(_ now: [DeskSlot], wanted: [DeskSlot], folder: String) -> Bool {
+        guard !now.isEmpty else { return false }
+        let asked = wanted.filter { !$0.path.isEmpty }
+        let shown = !asked.isEmpty && asked.allSatisfy { w in now.contains { $0.screen == w.screen && $0.path == w.path } }
+        return shown || current(now, folder: folder) == .yours
+    }
+
     private static func parent(of path: String) -> String {
         (path as NSString).deletingLastPathComponent
     }

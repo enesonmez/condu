@@ -257,14 +257,16 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         #expect(search.path.contains("purity=100") && search.path.contains("atleast=640x360"), "safe pictures, as large as the screen")
         #expect(pictureHasContent(try app.shot()))
 
-        // A click fetches the picture, cuts it to the screen and puts it up.
-        let before = try app.send("service", ["desktop": true])
+        // A click fetches the picture, cuts it to the screen and puts it up. As on a real
+        // Mac, the desktop goes on reporting the old picture for a moment after it took the new one.
+        let before = try app.send("service", ["desktop": true, "lag": 3])
         let own = try #require(before.strings("shown").first)
         try app.click("wall.pick:wh-abcd33-jpg")
         #expect(try app.waitPanel("wallpapers", 10) { $0.string("current") == "wh-abcd33-jpg" && !$0.bool("changing") })
         let file = app.data.appendingPathComponent("wallpapers/wh-abcd33-jpg_640x360.jpg")
         var desk = try app.send("service", ["desktop": true])
         #expect(desk.strings("sets") == [file.path])
+        #expect(try app.panel("wallpapers")["trouble"] == nil, "a desktop that reports late did take the picture")
         #expect(pixelSize(file) == [640, 360])
         #expect(pictureHasContent(try app.shot()))
         // The user's own is remembered by its place, and one click away.

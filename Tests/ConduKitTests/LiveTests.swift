@@ -142,9 +142,13 @@ struct LiveDesktop {
         let file = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-live-\(UUID().uuidString.prefix(6)).jpg")
         try landscapeJPEG(desk.screenSize.w / 2, desk.screenSize.h / 2, hue: 200).write(to: file)
         defer { try? FileManager.default.removeItem(at: file) }
+        let wait = { RunLoop.current.run(until: Date().addingTimeInterval(WallDesk.settleStep)) }
         #expect(desk.setAll(file.path))
-        #expect(desk.slots().allSatisfy { $0.path == FileGate.resolved(file).path })
+        // macOS reports the old picture for a moment after it took the new one.
+        var looks = 0
+        #expect(WallDesk.settled({ WallDesk.allShow($0, FileGate.resolved(file).path) }, now: { looks += 1; return desk.slots() }, pause: wait))
+        print("the real desktop reported the new picture at look \(looks) (\(Int(Double(looks - 1) * WallDesk.settleStep * 1000)) ms)")
         for own in before { #expect(desk.set(own)) }
-        #expect(desk.slots().map(\.path) == before.map(\.path))
+        #expect(WallDesk.settled({ $0.map(\.path) == before.map(\.path) }, now: { desk.slots() }, pause: wait))
     }
 }

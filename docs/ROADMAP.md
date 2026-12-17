@@ -151,6 +151,12 @@ The skipped tests, one by one:
   real desktop and the user's own back. The test Mac's desktop shows a system
   picture that may be a dynamic one, and whether that comes back exactly
   through the public API is not known; it was not risked.
+- **After the gate, the same day:** trying the app by hand showed that macOS
+  reports a new desktop picture a moment late, so the tab called a change
+  that had worked a failure. That is fixed (see the CHANGELOG), the tests are
+  now 327 in 51 suites, and `CONDU_LIVE_DESKTOP=1` was then run once and
+  passed, with an ordinary picture file on the desktop. "Yours" with a
+  dynamic or aerial wallpaper remains untried.
 
 The extra conditions of this phase: the tests' copy of the app never reaches
 the internet (its requests go to a stub server on 127.0.0.1, or nowhere) and

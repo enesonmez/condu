@@ -80,18 +80,41 @@ public final class MemoryDesktop: Desktop {
     public private(set) var sets: [String] = []
     /// Set to make macOS "not take" a picture.
     public var refuses = false
+    /// As macOS does: after a picture is put up, the old one is still
+    /// reported this many times.
+    public var lag = 0
+    private var late: [DeskSlot]?
+    private var stillOld = 0
 
     public init(_ shown: [DeskSlot] = [DeskSlot(screen: "1", path: "/Library/Desktop Pictures/Example.heic")], size: PixelSize = PixelSize(640, 360)) {
         self.shown = shown
         self.size = size
     }
 
-    public func slots() -> [DeskSlot] { shown }
+    public func slots() -> [DeskSlot] {
+        if let next = late {
+            if stillOld > 0 {
+                stillOld -= 1
+                return shown
+            }
+            shown = next
+            late = nil
+        }
+        return shown
+    }
 
     public func set(_ slot: DeskSlot) -> Bool {
-        guard !refuses, let i = shown.firstIndex(where: { $0.screen == slot.screen }) else { return false }
-        shown[i] = slot
+        var next = late ?? shown
+        guard !refuses, let i = next.firstIndex(where: { $0.screen == slot.screen }) else { return false }
+        next[i] = slot
         sets.append(slot.path)
+        if lag > 0 {
+            late = next
+            stillOld = lag
+        } else {
+            shown = next
+            late = nil
+        }
         return true
     }
 

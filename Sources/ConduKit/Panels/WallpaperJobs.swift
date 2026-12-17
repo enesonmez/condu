@@ -198,33 +198,44 @@ final class WallpaperJobs {
         case .failure(let e): return .failure(e)
         case .success(let f): file = f
         }
-        return work.onMain {
+        let begun: Result<WallKept, WallError> = work.onMain {
             let slots = desktop.slots()
             guard !slots.isEmpty else { return .failure(WallError(WallpaperJobs.notSet)) }
             guard let kept = readKept() else { return .failure(WallError(WallpaperJobs.notKept)) }
-            var next = WallDesk.remember(slots, kept, folder: folder.path)
+            let next = WallDesk.remember(slots, kept, folder: folder.path)
             if next != kept, !write("kept.json", next) { return .failure(WallError(WallpaperJobs.notKept)) }
-            guard desktop.setAll(file.path), desktop.slots().allSatisfy({ $0.path == file.path }) else {
-                return .failure(WallError(WallpaperJobs.notSet))
-            }
-            // Only once it is up: one that didn't go up is tried again.
-            if daily {
-                next.daily = id
-                if !write("kept.json", next) { Log.debug("the picture of the day wasn't noted") }
-            }
-            return .success(next)
+            return desktop.setAll(file.path) ? .success(next) : .failure(WallError(WallpaperJobs.notSet))
         }
+        guard case .success(var next) = begun else { return begun }
+        // macOS says "done" at once and reports the old picture for a moment more.
+        guard settled({ WallDesk.allShow($0, file.path) }) else { return .failure(WallError(WallpaperJobs.notSet)) }
+        // Only once it is up: one that didn't go up is tried again.
+        if daily {
+            next.daily = id
+            if !write("kept.json", next) { Log.debug("the picture of the day wasn't noted") }
+        }
+        return .success(next)
+    }
+
+    /// Waits, off the main thread, until the desktop reports what `done` asks for.
+    private func settled(_ done: ([DeskSlot]) -> Bool) -> Bool {
+        WallDesk.settled(done, now: { work.onMain { desktop.slots() } }, pause: { work.pause(WallDesk.settleStep) })
     }
 
     /// The user's own wallpaper again, from where it was.
     private func putBack() -> String? {
-        work.onMain {
+        var wanted: [DeskSlot] = []
+        let trouble: String? = work.onMain {
             guard let kept = readKept() else { return WallpaperJobs.notKept }
             guard kept.yours.contains(where: { !$0.path.isEmpty }) else { return WallpaperJobs.noOwn }
+            wanted = WallDesk.ownSlots(kept, now: desktop.slots())
             var ok = true
-            for s in WallDesk.ownSlots(kept, now: desktop.slots()) where !s.path.isEmpty { ok = desktop.set(s) && ok }
+            for s in wanted where !s.path.isEmpty { ok = desktop.set(s) && ok }
             return ok ? nil : WallpaperJobs.notSet
         }
+        if let t = trouble { return t }
+        let folder = self.folder.path
+        return settled({ WallDesk.ownIsBack($0, wanted: wanted, folder: folder) }) ? nil : WallpaperJobs.notSet
     }
 
     private func afterChange() {
