@@ -13,20 +13,30 @@ comes in later phases.
 - It uses no private frameworks; it does not reach anything undocumented
   through `dlopen`, `dlsym` or `NSClassFromString`.
 - It does not write to other apps' settings (no `defaults write`, no
-  `CFPreferencesSet…`). It changes nothing in System Settings on the user's
-  behalf; it only opens the page in question. The one setting of the Mac it
-  does change is the desktop picture, with the public call macOS has for
-  that, and only when the user clicks a picture or switched "a new wallpaper
-  every day" on (see below).
+  `CFPreferencesSet…`). The settings of the Mac it does change are few, each
+  through the public call macOS has for it and each only when the user
+  presses the control for it: the desktop picture, the volume and mute, the
+  sound output in use, the microphone's mute, Wi-Fi on or off, a Bluetooth
+  device's connection, and light or dark (see "What the app changes outside
+  its own folder today"). For everything else it only opens the page of
+  System Settings in question.
+- It starts no other process: no `Process`, no `osascript`, no shell.
+  AppleScript is run inside the app.
+- It never brings up a macOS permission question on its own, and no feature
+  stops working for the rest of the app when a permission is missing (see
+  "macOS permissions").
 - It does not write to `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/etc`,
   `/var`, `/opt`, `/Applications`, or to any part of the user's `~/Library`
   that is not its own.
 - It does not change or hide the macOS Dock. It does not move, hide or close
-  other apps' windows.
+  other apps' windows. It ends another app only from the Task Manager, only
+  one of the user's own apps, and only after the user said so twice (see
+  "Ending an app").
 - It does not write a log to a file of its own. Debug output goes to stderr,
   only when the `CONDU_LOG` environment variable is set, and carries nothing
   that belongs to the user (clipboard text, titles, network names, a
-  calendar's link or any other address that was asked).
+  calendar's link or any other address that was asked, a notification's
+  words, a song, an app's name).
 - It does not update itself (see below).
 
 ## Why not the App Sandbox
@@ -125,16 +135,20 @@ appears in the data folder apart from the expected files.
 
 - The app is ad hoc signed, with the hardened runtime on.
 - Its only entitlement is `com.apple.security.automation.apple-events`: for
-  sending Apple Events to Music, Spotify and System Events. Today no Apple
-  Event is sent; the entitlement is there for Phase 4.
+  sending Apple Events to Music, Spotify and System Events. Since Phase 4 it
+  is used (see "AppleScript"). macOS still asks the user, once for each of
+  the three, before the first event goes out.
+- `Info.plist` carries the sentences macOS shows in its own questions: for
+  Apple Events, for Location (the names of Wi-Fi networks) and for
+  Bluetooth.
 - Because of the ad hoc signature, macOS may reset the permissions that were
   given every time the app is rebuilt.
 
 ## What the app changes outside its own folder today
 
 Nothing is written to disk outside the data folder. These are the things the
-nine tabs do beyond it, all with public APIs, all at user level, and each only
-when the user does what the last column says:
+fourteen tabs and the popups do beyond it, all with public APIs, all at user
+level, and each only when the user does what the last column says:
 
 | What | How | When |
 |---|---|---|
@@ -147,7 +161,16 @@ when the user does what the last column says:
 | Plays the system sound "Glass" | `NSSound` | a timer ends |
 | Adds one item to the login Keychain | `SecItemAdd` | the first time something is sealed: when a calendar is followed, or with `[clipboard] keep_private = true` when a private copy is kept (see "Secret data") |
 | Changes the desktop picture, on every screen | `NSWorkspace.setDesktopImageURL` | a click on a card in the Wallpapers tab; once a day if the user switched "a new wallpaper every day" on (`[wallpapers] daily`, off by default) |
-| Asks a service on the internet | `URLSession` (see "Network") | a calendar's link was pasted; a place was typed for the weather; the Wallpapers tab was opened, or "every day" is on |
+| Asks a service on the internet | `URLSession` (see "Network") | a calendar's link was pasted; a place was typed for the weather; the Wallpapers tab was opened, or "every day" is on; lyrics were switched on; the Music tab was used while Spotify plays |
+| Sets the volume and mute of the output in use | Core Audio (`AudioObjectSetPropertyData`: the device's main volume and mute) | the volume line or the mute button in Quick Controls is used; a volume key is pressed, if Condu was given Accessibility and `take_volume_keys` is on |
+| Makes another sound output the one in use | Core Audio (the default output device) | a click on an output in Quick Controls |
+| Mutes or unmutes the microphone | Core Audio (the default input device's mute) | the Microphone tile |
+| Switches Wi-Fi on or off | CoreWLAN (`CWInterface.setPower`) | the switch at the top of the Wi-Fi list |
+| Connects or disconnects a paired Bluetooth device | IOBluetooth (`openConnection`, `closeConnection`) | "Connect" or "Disconnect" beside a device in the Bluetooth list |
+| Switches the Mac between light and dark | an Apple Event to System Events (see "AppleScript") | the Dark mode tile |
+| Tells Music or Spotify to play, pause, skip, seek or set its own volume | an Apple Event to that player (see "AppleScript") | the buttons, the seek line and the volume line in the Music tab |
+| Takes the volume and mute keys from macOS | a `CGEventTap` (see "The event tap") | at start and when the settings change, only if the user added Condu under Accessibility and `[popups] volume` and `take_volume_keys` are on |
+| Asks an app to quit, or forces it | `NSRunningApplication.terminate()`, `forceTerminate()` (see "Ending an app") | "End", and after it "Force end", in the Task Manager |
 
 About the desktop picture: it is changed with the one public call and nothing
 else; no setting of macOS is written and no file of the system's wallpaper
@@ -158,8 +181,9 @@ that cannot be written, nothing is changed. The user's file is never copied,
 moved, changed or deleted, and "Yours" gives macOS that same path again. What
 the public call cannot promise: macOS changes only the Space in front, and a
 dynamic or animated system wallpaper may come back as a still picture. Putting
-a picture up and the user's own back has been run against a remembered
-desktop only, not a real one.
+a picture up and the one before it back has been run on a real desktop, by
+hand in the app and by the one live test, with an ordinary picture file each
+time; "Yours" with a dynamic or aerial system wallpaper has not been tried.
 
 About dragging out with "Move": Condu only offers the file and says that a
 move is allowed. The app the file is dropped on (Finder, usually) does the
@@ -172,49 +196,158 @@ no permission is needed. If macOS refuses the registration (another app
 holds the combination, or the setting is no combination), Condu's key does
 nothing and the island says so once.
 
-## System changes that are allowed (later phases)
+## How Phase 4 reaches into macOS
 
-The user has allowed the following. All of them are at user level, are done
-with public APIs and come in the phase shown; **today none of them is in the
-code.**
+The user allowed the changes in the table above; all are at user level and
+done with public APIs. Four of the ways deserve their own description.
+**None of the four has been run against the real thing yet:** in the tests
+each stands behind an adapter that is replaced by a scripted one. What is
+written here is what the code does.
 
-| Change | How | Phase |
-|---|---|---|
-| Volume, output device, microphone | CoreAudio | 4 |
-| Wi-Fi on/off, list of networks | CoreWLAN | 4 |
-| Connecting/disconnecting a Bluetooth device | IOBluetooth | 4 |
-| Dark mode | an Apple Event to System Events (Automation permission) | 4 |
-| Brightness | step buttons only; there is no public API for the level | 4 |
-| Catching the volume and mute keys | `CGEventTap` (Accessibility permission); the level is shown in the island | 4 |
-| Reading Notification Centre | the database is opened read-only (Full Disk Access) | 4 |
-| Ending an app | `NSRunningApplication`; asks first, closes politely first, the user's own apps only | 4 |
+### AppleScript
 
-For those with no public API (Bluetooth power, Night Shift, Focus, the
-brightness level) the page in System Settings is opened. Touching the Dock is
-among the things that are not allowed, and is not done.
+- Scripts are run inside the app with `NSAppleScript`. No process is started
+  and `osascript` is not used.
+- There are exactly three addressees: Apple's Music (`com.apple.Music`),
+  Spotify (`com.spotify.client`) and System Events. The texts are fixed in
+  the code (`MusicLogic.askScript`, `MusicLogic.script`, `MusicLogic.artScript`
+  and the script in `MacAppearance`); the only things put into them are a
+  number of seconds for seeking, a volume from 0 to 100, and `true` or
+  `false` for dark mode. Nothing the user typed and nothing that came from
+  the internet or from a player becomes part of a script.
+- **A player is never started.** Before any script Condu looks whether that
+  player runs; one that does not is not addressed. (System Events is macOS'
+  own helper without a window; macOS starts it when it is addressed.)
+- A player is asked only once the user has opened the Music tab or pressed
+  one of its buttons; until then only the notices the players send to every
+  app are used. System Events is addressed only when the Dark mode tile is
+  pressed.
+- Scripts run on the main thread, as Apple requires, with a timeout written
+  into each (2 seconds for the players, 3 for System Events), so a player
+  that does not answer cannot hold the app for long.
+- macOS asks the user once per addressee (Automation). If the answer is no,
+  macOS gives error -1743: the Music tab then shows what the notices say and
+  how to allow the rest, the Dark mode tile says macOS did not let it, and
+  nothing is shown as done.
+- What comes back from a player is treated as data: text is drawn, numbers
+  are clamped, the cover is decoded as a picture. A cover's address from
+  Spotify is fetched only if it is https and on one of Spotify's own picture
+  hosts (see "Network").
+
+### The event tap
+
+- Installed only if `AXIsProcessTrusted()` says the user added Condu under
+  Privacy & Security, Accessibility. Condu never requests that permission
+  and never brings up its question; it only looks, when it starts and when
+  the settings change.
+- Installed only while a popup needs it: `[popups] volume` together with
+  `take_volume_keys`, or `caps_lock`. Otherwise there is no tap, with or
+  without the permission. A Condu started with `--e2e` never installs one.
+- The tap is given a mask of **two kinds of events and no others**: the
+  system-defined events the top-row media keys send, and changes of the
+  modifier flags. Ordinary key-down and key-up events are not in the mask:
+  macOS never hands the tap a letter, a digit or anything typed.
+- Of the media keys Condu acts on three (volume up, volume down, mute) and
+  passes every other event on untouched. Of the modifier changes it looks at
+  Caps Lock only, and always passes the event on.
+- A volume or mute key is taken away from macOS only if Condu itself then
+  changes the level; an output without a level of its own is left to macOS.
+  The key going up is treated like the key going down, so macOS never sees
+  half a press.
+- Nothing about any key is written anywhere. The brightness keys are left to
+  macOS.
+
+### Ending an app
+
+- Only from the Task Manager, only for a row that is an app of the user's
+  own with a place in the Dock (`activationPolicy == .regular`). Never Condu
+  itself, Finder, the Dock, the login window or SystemUIServer; never a bare
+  program; nothing of another user (those are not even listed).
+- The × asks "End" or "Cancel". "End" calls
+  `NSRunningApplication.terminate()`, which is what the app's own Quit does:
+  the app can still ask to save, and can refuse.
+- "Force end" (`forceTerminate()`) is offered only if the app is still there
+  3 seconds later, and forcing needs that second click. Nothing is forced
+  without it.
+- No signal is sent, `kill` is not used, and there are no administrator
+  rights, so Condu can end nothing the user could not quit themselves.
+
+### Reading Notification Centre
+
+- Off until the user switches it on (`[notifications] system`, false by
+  default).
+- macOS keeps Notification Centre in an SQLite file
+  (`~/Library/Group Containers/group.com.apple.usernoted/db2/db` on newer
+  versions; under the user's own temporary folder on older ones). An app can
+  read it only with Full Disk Access, which only the user can give.
+- The file is opened with `SQLITE_OPEN_READONLY` and queried with one fixed
+  `SELECT` for the newest 200 records. Condu sends it no statement that
+  writes: no record is deleted or marked, and the centre is not told
+  anything; "close" in the tab only shortens Condu's own list. A test checks
+  that a database it made itself is byte for byte the same after being read.
+  Not looked at: the code expects macOS to keep this database in write-ahead
+  mode (it watches the `-wal` file), and with such a database SQLite's own
+  reader may use the shared-memory file beside it (`-shm`) for its locks.
+  Whether it does so here, on a real Notification Centre, has not been
+  observed.
+- Condu also watches the file beside it (`-wal`) for changes, with a
+  file-system event source that carries no data, and reads again 0.6 seconds
+  after the last change.
+- The file's layout is macOS' own and not documented. When a query does not
+  fit, the adapter answers "unreadable" and the tab says so; it does not
+  guess. The layout on macOS 26 has not been seen.
+- What is read is held in memory only. It is not written to disk, not
+  logged, and not part of what the tests can read.
+- This is the only use Condu makes of Full Disk Access. `FileGate` is not
+  widened by it: the permission lets macOS allow reads, and every write
+  still goes through the gate, which refuses all of `~/Library` but Condu's
+  own folder.
+
+### Left out, because there is no public way
+
+Switching Bluetooth itself, Night Shift and Focus; reading or setting the
+brightness; what plays in a browser; how busy the graphics processor is; a
+Bluetooth device's battery; dismissing a notification in Notification Centre.
+The tiles for the first four open the page of System Settings. Joining a
+Wi-Fi network is not offered either (it needs the network's password).
+Touching the Dock is among the things that are not allowed, and is not done.
 
 ## macOS permissions
 
-All are optional. Without a permission, only that feature is greyed out and
-says why. Today the app itself asks for no permission: nothing the nine tabs
-do (reading the clipboard, asking the Mac's index for file names, the hot key,
-drag and drop, the Keychain item, requests to the internet, changing the
-desktop picture) brings up a prompt from macOS. One prompt can come from macOS
-on its own: with `theme = "wallpaper"` Condu reads the desktop's picture, and
-if that file is in the Desktop, Documents or Downloads folder, in iCloud Drive
-or on another drive, macOS asks the user whether Condu may read that folder.
-If the answer is no, the theme has no colours to take and nothing else is
-affected. The Wallpapers tab does not read a picture of the user's that is in
-one of those places (`WallDesk.readsWithoutAsking`).
+**All are optional, and none is asked for on the app's own initiative.** A
+question from macOS appears only as the direct result of something the user
+just did, and the Accessibility and Full Disk Access permissions are never
+requested at all: the user adds Condu in System Settings. Without a
+permission only that feature is affected; it shows what it can and says how
+to allow the rest.
 
-| Permission | Which feature | Phase |
-|---|---|---|
-| Accessibility | catching the volume keys and showing the level in the island | 4 |
-| Automation | asking Music and Spotify what is playing; dark mode | 4 |
-| Full Disk Access | reading Notification Centre | 4 |
-| Location | Wi-Fi network names (macOS counts these as location) | 4 |
-| Bluetooth | the list of devices | 4 |
-| Screen Recording | screenshots | 5 |
+| Permission | Which feature | What brings up macOS' question | Without it |
+|---|---|---|---|
+| Automation: Music, Spotify | the place in the song, the cover, the player's volume, the buttons | opening the Music tab for the first time while that player runs | title, artist and album from the players' notices; the buttons change nothing |
+| Automation: System Events | switching dark mode | pressing the Dark mode tile for the first time | the tile says macOS did not let it |
+| Accessibility | taking the volume and mute keys; the Caps Lock popup | nothing: never requested. **Settings, Data & about** has a button that opens the page | the level still shows when it changes, beside macOS' own popup; no Caps Lock popup |
+| Full Disk Access | reading Notification Centre, read only | nothing: never requested. The tab and **Settings, Notifications** have a button that opens the page | the tab lists only Condu's own notices and says why |
+| Location | the names of Wi-Fi networks (macOS counts these as location; no position is ever asked for) | pressing "Allow…" in the Wi-Fi list | the list says macOS does not tell the names; the Wi-Fi switch still works |
+| Bluetooth | the list of paired devices, connecting, disconnecting, the popup when one connects | opening the Bluetooth list for the first time; IOBluetooth is not touched before that | the list says Bluetooth can't be asked |
+| Screen Recording | screenshots | not used yet (Phase 5) | |
+
+Nothing else the tabs do (reading the clipboard, asking the Mac's index for
+file names, the hot key, drag and drop, the Keychain item, requests to the
+internet, changing the desktop picture, measuring the Mac, being told which
+app is in front, reading and setting the volume, reading the battery and
+whether Wi-Fi is on) brings up a prompt from macOS. One more prompt can come
+from macOS on its own: with `theme = "wallpaper"` Condu reads the desktop's
+picture, and if that file is in the Desktop, Documents or Downloads folder,
+in iCloud Drive or on another drive, macOS asks the user whether Condu may
+read that folder. If the answer is no, the theme has no colours to take and
+nothing else is affected. The Wallpapers tab does not read a picture of the
+user's that is in one of those places (`WallDesk.readsWithoutAsking`).
+
+That the user has done the thing a question belongs to is remembered as a
+flag and nothing else: `{"asked": true, "allowed": ["music"]}` (that the tab was used, and which players answered) in `music.json`, `{"bluetooth":
+true}` in `controls.json`. Not proven: none of these questions has been seen
+on the test Mac, because the features behind them were tested with scripted
+adapters.
 
 ## What the app reads outside its own folder today
 
@@ -259,6 +392,56 @@ It does not write, it only reads:
   wakes); and the Wallpapers tab reads the user's own wallpaper to draw its
   small card, unless the file is in a folder macOS guards.
 
+Since Phase 4:
+
+- **Which app is in front,** while the Screen time tab is switched on (it is
+  in a new Condu's list of tabs): the app's name and the path of its bundle
+  (`NSWorkspace.frontmostApplication`), when macOS says another app came to
+  the front, when the Mac sleeps or wakes or the screen goes off, and every
+  15 seconds while the screen is on. With it: the names of the running apps
+  that have a place in the Dock (every fourth look), how many seconds ago a
+  key or the mouse was last touched (`CGEventSource.secondsSinceLastEventType`:
+  a number, not the event), and whether anything holds the screen awake
+  (I/O Kit's power assertions: a count). No window, title or document is
+  read. Kept: names, bundle paths and milliseconds, 14 days,
+  `screentime.json`.
+- **What runs,** only while the Task Manager tab is open, once a second: the
+  processors' load and the memory in use (Mach `host_statistics`), bytes
+  moved by the disks (I/O Kit's block storage statistics) and by the network
+  interfaces (`getifaddrs`), and for each process the user may read its
+  path, processor time and memory (libproc: `proc_listallpids`,
+  `proc_pid_rusage`, `proc_pidpath`), with the names macOS shows for running
+  apps. Processes of other users cannot be read without administrator
+  rights and are left out. Nothing is kept; all of it is dropped when the
+  tab closes.
+- **What plays in Music or Spotify:** the notices `com.apple.Music.playerInfo`
+  and `com.spotify.client.PlaybackStateChanged`, which those players send to
+  every app (title, artist, album, state, length), while the Music tab is
+  switched on. Once the user has used the tab, also the player's own answer
+  by AppleScript: the place in the song, its volume, the cover (from Music as
+  picture bytes, from Spotify as an address). Held in memory only.
+- **The Mac's switches,** while the Quick Controls tab is open: the volume
+  and mute, the sound outputs and their names, the microphone's mute (Core
+  Audio); whether Wi-Fi is on and the joined network's name, and with the
+  Wi-Fi list open the networks in range every 8 seconds (CoreWLAN; the names
+  only if the user gave Location); the battery (I/O Kit's power sources);
+  light or dark (the user default `AppleInterfaceStyle`, read, never
+  written); and, once the user has opened the Bluetooth list, the paired
+  devices' names, addresses and whether they are connected (IOBluetooth).
+- **The same sources, for the popups,** for as long as each popup is switched
+  on under `[popups]`: Core Audio's notices of a changed volume, mute or
+  microphone and I/O Kit's of a changed power source (both on by default);
+  CoreWLAN's of a joined or left network (`wifi`, off by default);
+  IOBluetooth's of a device connecting or disconnecting (only once the user
+  has used the Bluetooth list). A popup that is switched off is not listened
+  for.
+- **Notification Centre's database,** only with `[notifications] system =
+  true` and Full Disk Access; see "Reading Notification Centre". Held in
+  memory only.
+- **The icons** of the apps listed in the Task Manager, Screen time and
+  Notifications tabs, and where an app with a given identifier is
+  (`NSWorkspace.urlForApplication`).
+
 What of this is kept, and where, is in [PRIVACY.md](PRIVACY.md).
 
 ## Network
@@ -266,7 +449,10 @@ What of this is kept, and where, is in [PRIVACY.md](PRIVACY.md).
 The app makes requests to the internet since Phase 3. **Nothing is asked
 until the user does one of these:** pastes a calendar's link, types a place
 for the weather, opens the Wallpapers tab (or switches "a new wallpaper every
-day" on). A fresh install that does none of them makes no connection at all.
+day" on), switches synced lyrics on, or uses the Music tab while Spotify
+plays. A fresh install that does none of them makes no connection at all;
+one look at a normal start of the built app at the Phase 4 gate (12 seconds,
+a fresh data folder) showed none.
 The app never listens on a network port.
 
 ### One way out: `Net`
@@ -286,14 +472,16 @@ HTTP library.
 - **No name or password is ever sent.** A server's request to sign in is
   cancelled; only the usual check of the server's certificate is done, by
   macOS.
-- **Condu adds one header of its own:** `User-Agent: Condu/0.1.0`. The other
-  headers are the ones `URLSession` puts on every request (the preferred
-  languages among them); Condu does not change those. The end-to-end tests
+- **Three headers are Condu's own:** `User-Agent: Condu/0.1.0`,
+  `Accept-Language: en` and `Accept: */*`. The second is there so that the
+  list of languages the Mac prefers, which `URLSession` would otherwise put
+  on every request, does not go out. The end-to-end tests
   check that no cookie, no `Authorization` and no `Referer` goes out.
 - **An answer larger than the caller's limit is refused:** before reading,
   when the server says how long it is; otherwise as soon as it grows past the
   limit, and what was read is thrown away. The limits: 10 MB for a calendar
-  file, 40 MB for a full picture, 4 MB for a small card, 8 MB for JSON.
+  file, 40 MB for a full picture, 4 MB for a small card, 3 MB for a song's
+  cover, 8 MB for JSON.
 - **Only an answer with a 2xx status counts.** Anything else, no answer within
   20 seconds, or any error is "nothing" to the caller; `Net` itself never
   tries again.
@@ -310,15 +498,25 @@ HTTP library.
 | `wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc` | seven wallpaper sections: the list, the cards, the full picture | when the section is looked at; a full picture on a click | the section's fixed search words, "safe for work only", the screen's size and shape, a page number |
 | `www.bing.com` | the section Today | the same | the screen's size |
 | `picsum.photos` | the section Photos | the same | the screen's size, a page number |
+| `lrclib.net` | synced lyrics | only with `[music] lyrics = true` (off by default): when Music or Spotify starts another song, while the Music tab is switched on | the song's title, artist, album and length |
+| `i.scdn.co`, and any other name ending in `.scdn.co` or `.spotifycdn.com` | the cover of what Spotify plays | once per song, only after the user has used the Music tab and Spotify answered Condu (Automation) | a request for the picture at the address Spotify gave |
 
 Nothing the user typed goes to the picture services, and nothing about the
-user or their files goes to any of them.
+user or their files goes to any of them. With lyrics on, LRCLIB learns which
+songs are played on this Mac, one request per song; that is what the feature
+is, and it is why it is off until asked for.
 
-In the code but not reached today: `lrclib.net` (synced lyrics; `LyricsSource`
-is called by nothing until the Music tab of Phase 4 exists, and then only with
-`[music] lyrics = true`, off by default; it will send the song's title,
-artist, album and length). Planned: the update feed, only if an address is
-given and "Look for updates" is on (Phase 6).
+The cover's address is the one thing here that comes from another program
+(Spotify, through AppleScript) and is then asked of the internet. It is
+asked only if it passes `NetRules.allowed` (https, a host, no name or
+password) **and** its host is one of the three patterns above
+(`MusicLogic.artAllowed`); any other address is dropped. The answer must be a
+picture macOS can decode, of at most 3 MB; it is drawn and never written to
+disk. Music's cover does not come from the internet: Music hands over the
+picture's bytes.
+
+Planned: the update feed, only if an address is given and "Look for updates"
+is on (Phase 6).
 
 Three things hand an address to the user's browser, which then connects as it
 always does: "Search the web for …" in Search
@@ -365,6 +563,15 @@ nothing. The one exception is the value `live`, set by hand for the one check
 that asks the real services. `CONDU_NET` is not read at all without `--e2e`.
 The same copy of the app gets a desktop that is only remembered, so a test
 never changes the real one.
+
+Since Phase 4 the same copy also gets a scripted adapter in place of every
+way into macOS described above (`AppServices.adapters`): which app is in
+front, what runs, Notification Centre, the players, sound, Wi-Fi, Bluetooth,
+the battery, light and dark, and the keys. An end-to-end test therefore
+reads none of these from the Mac it runs on, asks no player, switches
+nothing, ends no app and installs no event tap; the test tells each adapter
+what to answer. The price is stated under "How Phase 4 reaches into macOS":
+the real adapters behind a permission have not been run.
 
 ## The end-to-end control socket
 

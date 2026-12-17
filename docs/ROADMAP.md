@@ -3,7 +3,7 @@
 Condu is being written in seven phases. A phase does not count as finished,
 and the next one does not start, until it has passed the gate below. This page
 is updated at the end of every phase; the status is as of the commit that closes
-Phase 3.
+Phase 4.
 
 ## The phase gate
 
@@ -28,8 +28,8 @@ A phase closes when all of these hold:
 | 1 | Island shell | finished |
 | 2 | Local tabs | finished |
 | 3 | Network | finished |
-| 4 | System tabs | next, not started |
-| 5 | Tools | not started |
+| 4 | System tabs | finished |
+| 5 | Tools | next, not started |
 | 6 | Completion | not started |
 
 ## Phase 0: Foundation (finished)
@@ -171,33 +171,117 @@ Left for later from this phase:
 
 - Putting a picture on a real desktop and the user's own back
   (`CONDU_LIVE_DESKTOP=1`, or by hand).
-- Showing the lyrics (Phase 4, the Music tab).
+- Showing the lyrics (done in Phase 4, in the Music tab).
 - Trying real Outlook and Todoist links, and the Keychain path of the sealing
   key.
 - Trying the new tabs by hand; they were driven through the control socket.
 - Translations of the six new texts (Phase 6).
 
-## Phase 4: System tabs (next)
+## Phase 4: System tabs (finished)
+
+The tabs that talk to macOS. Fourteen of the fifteen tabs are real now; only
+Tools shows the placeholder. Everything here uses public APIs only, starts no
+process, and needs no administrator. Every macOS permission is optional and
+none is asked for on the app's own initiative: a feature without its
+permission shows what it can and says how to allow the rest.
+
+| Feature | What it has |
+|---|---|
+| Music (new tab) | what plays in Apple's Music or Spotify: cover, title, artist, a seek line, previous / play-pause / next, the player's volume; the closed island shows it while it plays; the lyrics fetched since Phase 3, if switched on. From the players' own notices (no permission) and AppleScript (Automation) |
+| Quick Controls (new tab) | eight tiles (Wi-Fi and Bluetooth with their lists, dark mode, microphone; Night Shift, Focus, Display and Battery open System Settings), the volume and the sound outputs |
+| Popups from the Mac | volume and mute, microphone, charger, Caps Lock, Wi-Fi, a Bluetooth device; with Accessibility the volume keys are answered by Condu, so macOS' own popup stays away |
+| Task Manager (new tab) | four graphs, the apps that use the most, a find box; ending one of the user's own Dock apps: asked first, quit politely first, forced only after a second yes |
+| Screen time (new tab) | how long each app was in front and behind, today, on a day, over 7 days; names and milliseconds, kept 14 days |
+| Notifications (new tab) | what Notification Centre holds, read only (Full Disk Access), off until switched on; Condu's own reminders and timers listed too |
+
+The gate, as measured on the MacBook Air M2 (Mac14,2), macOS 26.3.1, on
+2026-12-17:
+
+- [x] `make test`: 395 tests in 63 suites passed (unit and drawing). 6 of
+      them are skipped unless asked for: 4 that ask the real services, 1 that
+      changes the real desktop, 1 that moves the real volume.
+- [x] `make shots`: 109 tests in 25 suites (the same 6 skipped); the pictures
+      were looked at, usual and narrowest width, light theme and Turkish.
+- [x] `make e2e`: 46 tests in 6 suites passed (15 shell, 6 Notes/Todo/Calendar,
+      9 for the five tabs of Phase 2, 9 for Phase 3, 7 for this phase). 1
+      skipped unless asked for (the real services asked by the real app). None
+      waiting for a permission: every path behind a permission is driven with
+      a scripted adapter, which is also why it is listed as not proven below.
+- [x] `make gates`: size 2,913 KB in files, 2,992 KB on disk (limit 10,240);
+      arm64 only, macOS 11.0 and later, 43 public libraries; forbidden-API
+      scan: nothing found.
+- [x] README and the other documents describe this state; `make pictures`
+      filled `docs/pictures/` (23 files).
+- [x] The local commit that closes the phase is the one this page is part
+      of (an earlier local commit holds three of the tabs); nothing pushed.
+
+The skipped tests, one by one:
+
+- Run by hand that day with `CONDU_LIVE_AUDIO=1`, passed: the real volume
+  moved from 31% to 33% and back (a quarter of a key's step), and Core Audio's
+  listener fired. Mute and the output in use were left alone.
+- **Not run again:** the four `CONDU_LIVE_NET=1` tests, the end-to-end one
+  with the real services, and `CONDU_LIVE_DESKTOP=1`. All six were last run
+  earlier the same day, in Phase 3.
+
+Read from the real Mac on every `make test`, read only, looking at counts and
+never printing or keeping what was read: the Mac is measured twice
+(processors, memory, disks, network, processes); the calls that say which app
+is in front and how long nobody touched the Mac answer; the sound devices,
+the battery, Wi-Fi power and light or dark are read. The reader of
+Notification Centre is run against a database the test makes itself.
+
+**Not proven in this phase.** The following was only driven with scripted
+adapters and drawing tests, never against the real thing, because it needs a
+permission only the user can give or would change the user's Mac:
+
+- Asking Music or Spotify by AppleScript (Automation): the place in the song,
+  the cover, seeking, the buttons. And whether the players' notices still
+  carry the fields expected on this macOS.
+- Switching dark mode through System Events (Automation).
+- The volume keys and Caps Lock through the event tap (Accessibility).
+- Reading the real Notification Centre database (Full Disk Access). Its
+  layout is macOS' own and undocumented, and on macOS 26 it was not seen: the
+  reader follows the layout known from earlier versions and says "can't read"
+  otherwise.
+- IOBluetooth: the device list, connecting, disconnecting. CoreWLAN's scan
+  and power switch; Wi-Fi names with Location.
+- Really ending an app from the Task Manager.
+
+The extra conditions of this phase: Wi-Fi, Bluetooth and dark mode are never
+really changed in tests, no player is asked, no key is taken, no app is ended
+and Notification Centre is never read; with `--e2e` each of these is a
+scripted adapter that the test tells what to answer. The one test that moves
+the real volume runs only when asked for and puts it back. No test was left
+"waiting for permission", because none needs one; what that leaves unproven
+is the list above.
+
+Not built, with the reason (the first was in the plan for this phase):
+
+- **Brightness steps and a brightness popup.** macOS has no public way to
+  read or set the level; the Display tile opens System Settings and the
+  brightness keys are left to macOS.
+- **A graphics processor tile** in the Task Manager: macOS documents no call
+  for it.
+- **Switching Bluetooth itself, Night Shift and Focus:** no public way; the
+  tiles open their page of System Settings.
+- **Joining a Wi-Fi network** from the list: it needs the network's password;
+  "More Wi-Fi settings" opens macOS' own page.
+- **What plays in a browser:** macOS has no public way to ask.
+- **A Bluetooth device's battery:** no public way.
+
+Left for later from this phase:
+
+- Trying everything in "Not proven" by hand, on a Mac where the permissions
+  are given; the checklist is in [TEST-PLANI.md](TEST-PLANI.md) (in Turkish).
+- Translations of the 32 new texts (Phase 6).
+- Memory and processor measurements (Phase 6). Screen time looks at the Mac
+  every 15 seconds and the Task Manager measures once a second while open;
+  what that costs has not been measured.
+
+## Phase 5: Tools (next)
 
 Not started.
-
-- Music (the playing track, controls), and the lyrics fetched since Phase 3.
-- Quick Controls: volume, brightness steps, Wi-Fi, Bluetooth devices, dark
-  mode. For settings with no public API (Bluetooth power, Night Shift, Focus,
-  the brightness level) the matching System Settings page is opened.
-- The volume and brightness pop-ups, catching the volume keys (with the
-  Accessibility permission).
-- Task manager: the user's own apps only, with an "End app" that asks first
-  and tries to close politely first.
-- Screen time.
-- Notifications (read-only, with the Full Disk Access permission).
-
-Rules: Wi-Fi, Bluetooth and dark mode are never really changed in tests; they
-are tested with a fake adapter. The volume tests change the real setting for
-a short time and put it back. Tests that need a permission are
-reported as "waiting for permission" if it was not given.
-
-## Phase 5: Tools
 
 - Screenshots (with the Screen Recording permission).
 - Converters (pictures, documents). The original file does not change and no

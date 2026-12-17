@@ -7,15 +7,29 @@ development version).
 Nothing about you reaches the people who make the app. Everything the app
 keeps stays on your Mac, in a single folder. Condu asks nothing of the
 internet until you ask it for something that lives there: a calendar you
-follow by its link, the weather for a place you typed, wallpapers. Each
-request goes straight to that service, carries no cookie and no account, and
-says nothing about you or your files. The whole list is under "What goes
-online" below.
+follow by its link, the weather for a place you typed, wallpapers, the lyrics
+of the song that plays. Each request goes straight to that service, carries
+no cookie and no account, and says nothing about you or your files. The whole
+list is under "What goes online" below.
 
-Two things are worth reading closely. The clipboard history is on by default
-and keeps what you copy in ordinary files. And a calendar's secret link is
-the key to that calendar: Condu keeps it sealed and never shows or logs it.
-Each has its own section below.
+Since Phase 4 Condu also reads more of your Mac than before: which app is in
+front (for Screen time), what runs (while the Task Manager is open), what
+plays in Music or Spotify, the Mac's own switches, and, only if you switch it
+on and give the permission, your notifications. All of that stays on your
+Mac, most of it only in memory. Every macOS permission is optional, and Condu
+never brings up a permission question on its own.
+
+Four things are worth reading closely. The clipboard history is on by default
+and keeps what you copy in ordinary files. A calendar's secret link is the
+key to that calendar: Condu keeps it sealed and never shows or logs it.
+Screen time is on by default and keeps which apps you used and for how long.
+And the Notifications tab, which is off by default, needs the broadest
+permission macOS has. Each has its own section below.
+
+One more thing to know: the parts that need a permission have been tested
+with stand-ins, not against a real Mac with the permission given (the
+[README](README.md#status) says exactly which). What is written here is what
+the code does.
 
 This page has two parts: what really happens today, and what will happen in
 later phases. When a feature is added, its row moves from "Planned" to
@@ -43,6 +57,10 @@ later phases. When a feature is added, its row moves from "Planned" to
 | The small cards of the pictures listed | `wallpapers/small/` | until no section lists that picture any more |
 | The pictures Condu put on your desktop, cut to your screen's size, as JPEG | `wallpapers/` | the 12 newest stay, and whatever a screen shows is never deleted; older ones are removed |
 | Where your own wallpaper's file is and how it was fitted to the screen, for each screen; the name of the last picture put up by "a new wallpaper every day" | `wallpapers/kept.json` | until you delete it |
+| Screen time: for each day and app, the app's name and the milliseconds it was in front and it ran behind others; and for each app where it is on disk (for its icon) | `screentime.json` | 14 days; or until you press the bin in the tab twice |
+| That you have used the Music tab, and which players answered when asked; nothing about any song | `music.json` | until you delete it |
+| That you have opened the Bluetooth list: `{"bluetooth": true}` and nothing else | `controls.json` | until you delete it |
+| Which apps' notifications should not pop up (their names), if you muted any | `config.toml` (`mute` under `[notifications]`) | until you unmute them |
 
 All of it is in the `~/Library/Application Support/Condu/` folder, in plain
 files (JSON, TOML, PNG, JPEG); they are not encrypted, with the two exceptions
@@ -53,6 +71,11 @@ Not kept at all: the events of the calendars you follow (they are held in
 memory, from 62 days back to 400 days ahead, and fetched again at the next
 start), the weather, and where your place is. Your own wallpaper's file is
 never copied, moved or changed; only its path is remembered.
+
+Also never written to disk, and gone when Condu quits: your notifications
+(the tab's list, at most 200, is in memory only); what plays, its cover and
+its lyrics; what the Task Manager measured; the names of Wi-Fi networks and
+of Bluetooth devices; the volume, the battery and the other switches.
 
 ### The calendars you follow
 
@@ -102,6 +125,146 @@ never copied, moved or changed; only its path is remembered.
 - **Limits:** `max_items` (200 at first, 10 to 2000) and `max_images_mb` (200
   at first; 0 keeps no pictures). The oldest unpinned entries go first.
 
+### Screen time
+
+- **On by default,** because the Screen time tab is one of the tabs a new
+  Condu shows. **Settings, Tabs** switches the tab off, and with it the
+  counting. What was counted stays until 14 days have passed or you press the
+  bin in the tab (twice, within three seconds), which forgets everything.
+- **What is read:** macOS tells Condu when another app comes to the front,
+  and when the Mac sleeps, wakes or the screen goes off. At those moments,
+  and every 15 seconds while the screen is on, Condu asks which app is in
+  front (its name and where the app is), which apps with a place in the Dock
+  are running (their names), how long no key or mouse was touched (a number
+  of seconds, not what was touched), and whether something keeps the screen
+  on, such as a video or a call (yes or no).
+- **What is kept:** per day and app, the name and the milliseconds in front
+  and behind; per app, the path of the app, so its icon can be drawn. See the
+  table above.
+- **What is never read:** a window, a window's title, a document's name, a
+  web address, anything typed. Condu does not know what you did in an app,
+  only that it was in front.
+- Time while the Mac slept, or while nobody touched it for two minutes and
+  nothing kept the screen on, is not counted. Condu itself, the login window
+  and the screen saver are not counted as apps.
+- Nothing of it is sent anywhere.
+
+### What plays
+
+- Apple's Music and Spotify each send a notice to every app on the Mac when
+  what they play changes. Condu listens to those two notices while the Music
+  tab is switched on, with the island open or closed, and takes from them the
+  song's title, artist and album, its length and whether it plays. No
+  permission is involved and Condu asks nothing.
+- **A player is asked itself only after you have used the Music tab** (opened
+  it once, or pressed one of its buttons). From then on Condu asks the player
+  that runs where playback is, how loud it is and for the cover, and tells it
+  to play, pause, skip, seek or change its own volume when you press that.
+  This goes through AppleScript, for which macOS asks you once per player
+  (Automation). Say no, and Condu keeps to the notices.
+- A player that is not running is never addressed, so Condu never starts
+  Music or Spotify.
+- Nothing about any song is kept: `music.json` holds one flag that says you
+  have used the tab.
+- **With "Synced lyrics" on** (off by default) the title, artist, album and
+  length of each song that starts are sent to LRCLIB to get its lines; see
+  "What goes online". **With Spotify,** the cover is fetched from the address
+  Spotify gives, on Spotify's own picture hosts.
+- What plays in a browser is not seen at all: macOS has no public way to ask.
+
+### Notifications
+
+- **Off by default.** The tab asks "Show your Mac's notifications here?" and
+  nothing is read until you press "Switch on" (`system = true` under
+  `[notifications]`). It then needs **Full Disk Access**, which only you can
+  give, in System Settings. That permission is much broader than this one
+  tab: it lets an app read files macOS otherwise guards. Condu uses it for
+  one file, the one in which macOS keeps Notification Centre, and for
+  nothing else.
+- **Read only.** That file is opened for reading and never written to.
+  Closing a notification in the tab, or "Clear all", takes it off Condu's
+  list; Notification Centre itself is not changed.
+- **What is read:** for the newest 200 notifications, which app sent it, its
+  title, subtitle and text, and when it came. They are shown in the tab, the
+  newest one is shown once as a popup in the island (unless you muted that
+  app, or switched "New notifications" off under **Settings, Popups**), and
+  the closed island shows how many are unread.
+- **What is kept:** nothing. The list is in memory only. Nothing of a
+  notification is written to disk, and nothing of it goes into the debug
+  output or into what the tests can read (those get counts only). The one
+  thing that is kept is the list of apps you muted, in `config.toml`.
+- The file is read again when macOS changes it and when you open the tab.
+- Condu's own reminders, event notes and ended timers are listed in the same
+  tab under "Condu", whether or not the rest is switched on. They are not
+  kept either.
+- Switch it off again with **Settings, Notifications, Show the Mac's
+  notifications**; the list is emptied at once. Take Full Disk Access back in
+  System Settings.
+
+### The Task Manager
+
+- **Only while its tab is open.** Once a second Condu then reads how busy the
+  processors are, how much memory is used, how many bytes the disks and the
+  network moved, and for each running program of yours its path, its
+  processor time and its memory; and the names macOS shows for running apps.
+  Programs of other users cannot be read and are left out.
+- When the tab closes, everything measured is dropped. Nothing is kept on
+  disk and nothing is sent anywhere.
+- **Ending an app** happens only when you press its × and then "End". Condu
+  asks the app to quit the way its own Quit does, so the app can still ask
+  you to save. Only if it is still running three seconds later "Force end" is
+  offered, and forcing takes one more click. Only your own apps that sit in
+  the Dock can be ended; never Finder, the Dock, the login window or Condu
+  itself, and nothing of the system or of another user.
+
+### Quick Controls and the popups from your Mac
+
+- **While the Quick Controls tab is open** Condu reads the volume and
+  whether it is muted, the names of the sound outputs, whether the microphone
+  is muted, whether Wi-Fi is on and the name of the network you are on,
+  whether the Mac is in dark mode, and the battery's percent and whether it
+  charges. With the Wi-Fi list open it also looks for the networks in range
+  every 8 seconds. With the tab closed, the tab reads nothing.
+- **For the popups,** Condu listens for changes of the volume, the microphone
+  and the charger for as long as their popup is switched on under
+  **Settings, Popups** (they are on at first), and of Wi-Fi only if you
+  switch that popup on (off at first). Listening means macOS tells Condu when
+  it changed; nothing is recorded.
+- **Names of Wi-Fi networks** are something macOS counts as your location: it
+  gives them to an app only with the Location permission. Condu makes macOS
+  ask for it only when you press "Allow…" in the Wi-Fi list. Condu never asks
+  macOS where you are, and the names are neither kept nor sent.
+- **Bluetooth** is not touched until you open the Bluetooth list for the
+  first time; macOS may ask you then. After that Condu reads the names and
+  addresses of your paired devices and whether each is connected, while the
+  tab is open and for the "device connected" popup. Only the fact that you
+  opened the list is kept (`controls.json`).
+- **What Condu changes, and only when you press it:** the volume and mute,
+  the output in use, the microphone's mute, Wi-Fi on or off, a Bluetooth
+  device connected or disconnected, light or dark. Each is done with the
+  public call macOS has for it; dark mode goes through System Events, for
+  which macOS asks you once (Automation). Night Shift, Focus, the brightness
+  and Bluetooth itself are not changed by Condu at all: their tiles open
+  System Settings.
+
+### The volume keys and Caps Lock
+
+- To answer the volume keys in place of macOS, and to notice Caps Lock,
+  Condu needs the **Accessibility** permission. Condu never asks for it and
+  macOS does not offer it: you add Condu yourself in System Settings. Without
+  it Condu sees no key pressed outside its own fields, apart from its own
+  ⌥Space.
+- With it, macOS hands Condu two kinds of events and no others: the top-row
+  media keys, and the moment a modifier key (Shift, Control, Option, Command,
+  Caps Lock) goes down or up. Of the first Condu acts on volume up, volume
+  down and mute and passes every other one on untouched; of the second it
+  looks at Caps Lock only. **The letters, digits and everything else you type
+  are never handed to Condu,** and nothing about any key is kept or sent.
+- This is active only while a popup that needs it is switched on: the volume
+  popup together with "Show it instead of the Mac's own volume popup", or the
+  Caps Lock popup. Switch both off under **Settings, Popups** and Condu
+  listens to no key even with the permission.
+
 ### What the app looks at
 
 - The measurements of your screens (is there a notch, how tall is the menu
@@ -132,11 +295,20 @@ never copied, moved or changed; only its path is remembered.
   reads your own wallpaper only to draw its card, and not at all when it is in
   one of those folders.
 - **The size of your largest screen in pixels:** pictures are cut to it.
-- **⌥Space:** macOS tells Condu when that one combination is pressed. Condu
-  sees no other key and listens to no typing outside its own fields.
+- **⌥Space:** macOS tells Condu when that one combination is pressed. Through
+  this Condu sees no other key, and it listens to no typing outside its own
+  fields. (With the Accessibility permission it is also handed the volume
+  keys and Caps Lock; see the section above.)
+- **Which app is in front, what runs, what plays, the Mac's switches, and
+  your notifications if you switch them on:** as described in the five
+  sections above.
+- **The icons of apps** shown in the Task Manager, Screen time and
+  Notifications tabs.
 
 Apart from what the table above lists, none of this is recorded, and none of
-it is sent anywhere.
+it is sent anywhere. The two exceptions that do leave your Mac are named
+under "What plays": a song's title, artist, album and length if you switch
+lyrics on, and a request for the cover's picture when Spotify plays.
 
 ### What goes online
 
@@ -149,6 +321,8 @@ request today's Condu can make:
 | Type a place for the weather | [Open-Meteo](https://open-meteo.com): `geocoding-api.open-meteo.com`, `api.open-meteo.com` | the name once per run of Condu; the weather when the Widgets tab is opened, at most every 30 minutes (after a failure, again after 20 seconds) | the place's name; then its position, rounded to two decimals |
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour and when the day changes; the day's picture is fetched once | the same |
+| Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when Music or Spotify starts another song, while the Music tab is switched on, with the island open or closed; answers for the last songs stay in memory | the song's title, artist, album and length |
+| Use the Music tab while Spotify plays | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once per song, after you have used the Music tab and allowed Condu to ask Spotify | a request for the cover's picture, at the address Spotify itself gave |
 
 With `latitude` and `longitude` given under `[widgets]`, the name is not sent;
 only the position is.
@@ -163,7 +337,9 @@ How these requests are made:
   which macOS would otherwise put on every request an app makes. No referrer
   is sent.
 - An answer larger than expected is refused: 10 MB for a calendar, 40 MB for
-  a picture, 4 MB for a small card, 8 MB for a list.
+  a picture, 4 MB for a small card, 3 MB for a song's cover, 8 MB for a list.
+- A cover is fetched only if its address is on one of Spotify's picture hosts
+  named above; any other address is not asked.
 - As with every request on the internet, the service sees your internet
   address, and its own privacy rules apply to what it does with that.
 
@@ -178,27 +354,21 @@ browser then connects as it always does:
 
 ## Planned
 
-None of the following exists yet. Each comes with its own tab; if you switch
-the tab off, that data is not collected either.
+None of the following exists yet.
 
 ### What will be kept on your Mac
 
 | What | What for | Policy |
 |---|---|---|
-| Your notifications (if you give Full Disk Access) | showing them in the island | Notification Centre is only read; nothing is written to it. "Dismiss" removes the notification from the island only. |
-| Which app is in front | screen time | Only the app's name and the minutes; no window title, address or content. At most 14 days. |
-| The names of nearby Wi-Fi networks (if you give the Location permission) | showing the list of networks | Not recorded. |
-| What is playing in Music or Spotify | the Music tab | Not recorded. |
-| The screenshots you take | showing and using them | Until you delete them. |
+| The screenshots you take (Phase 5) | showing and using them | Until you delete them. |
 
 ### What will go online
 
 | Service | When | What it gets |
 |---|---|---|
-| [LRCLIB](https://lrclib.net) (`lrclib.net`) | while music plays, if "Synced lyrics" is on (off by default). The code that asks is in the app already, but nothing calls it until the Music tab exists | the song's title, artist, album and length |
 | The update address | only once the project has a release address and while "Look for updates" is on (off by default) | a request for the newest version |
 
-These requests will be made the same way as today's: no cookies, no cache,
+That request will be made the same way as today's: no cookies, no cache,
 https only.
 
 ## What you can do
@@ -206,16 +376,23 @@ https only.
 - Switch off any tab under **Settings, Tabs**. A tab that is off does nothing:
   with the Clipboard tab off the clipboard is not watched, with the Search
   tab off ⌥Space is not registered, with the Calendar tab off no calendar is
-  fetched, with the Widgets tab off no weather is asked for, and with the
-  Wallpapers tab off no picture is fetched or put up.
+  fetched, with the Widgets tab off no weather is asked for, with the
+  Wallpapers tab off no picture is fetched or put up, with the Screen time
+  tab off nothing is counted, with the Music tab off no player is listened
+  to or asked and no lyrics are fetched, and with the Notifications tab off
+  Notification Centre is not read. (The popups from your Mac are switched
+  under **Settings, Popups**, not with a tab.)
 - Stop any of the requests on its own: remove a calendar from "Your
   calendars", clear **Place for the weather** under **Settings, Widgets**,
-  switch "a new wallpaper every day" off.
+  switch "a new wallpaper every day" off, switch "Synced lyrics" off.
+- Forget what Screen time counted with the bin in its tab; switch the Mac's
+  notifications off under **Settings, Notifications**.
 - Switch off the clipboard history, the file part of Search, or the Search
   key, each on its own (see above).
 - Take back macOS permissions at any time under System Settings, Privacy &
-  Security. Condu works without permissions too; only that feature is greyed
-  out.
+  Security (Automation, Accessibility, Full Disk Access, Location Services,
+  Bluetooth). Condu works without any of them; only that feature then says
+  what it is missing.
 - Delete the data folder: `~/Library/Application Support/Condu/`. The app
   starts with empty settings the next time it opens.
 - To remove the app completely, switch off "Start when I log in" if it is on,

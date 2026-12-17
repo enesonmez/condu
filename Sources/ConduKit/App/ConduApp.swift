@@ -170,7 +170,9 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case "open-data": NSWorkspace.shared.activateFileViewerSelecting([store.url])
         case "open-config": NSWorkspace.shared.open(store.url)
         case "open-full-disk-access": SystemSettings.open(.fullDiskAccess)
-        case "open-accessibility": SystemSettings.open(.accessibility)
+        case "open-accessibility":
+            SystemSettings.open(.accessibility)
+            AppServices.accessibilityMayChange()
         case "open-automation": SystemSettings.open(.automation)
         default: AppServices.settingsAction(key, self)
         }

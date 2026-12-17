@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 2.5 MB (2,446 KB in files at the end of Phase 3). Do not add
+   the app is about 2.9 MB (2,913 KB in files at the end of Phase 4). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -34,7 +34,8 @@ breaking one of them, do not build the feature; write down the situation.
 5. **Processes are started only through `Sources/ConduKit/System/Run.swift`.**
    This file does not exist yet; it will be written with the first feature
    that needs it. Nowhere else are `Process()`, `NSTask`, `posix_spawn` or
-   `system()` used.
+   `system()` used. Phase 4 starts no process: AppleScript is run inside the
+   app with `NSAppleScript`, not through `osascript`.
 6. **No Dock feature.** The macOS Dock is not changed, hidden or imitated. The
    source's dock, Jump Lists, tray icons and Win+1–9 are out of scope.
 7. **The deployment target is macOS 11.0, arm64 only.** Every newer API is
@@ -95,10 +96,13 @@ make clean
   `live` asks the real services and is only for the check made by hand.
   `CONDU_LIVE_NET=1` runs the tests that ask the real services (4 in
   `LiveTests.swift`, 1 in `NetE2E.swift`); `CONDU_LIVE_DESKTOP=1` runs the one
-  test that changes the real desktop and puts it back. Without these the five
+  test that changes the real desktop and puts it back; `CONDU_LIVE_AUDIO=1`
+  runs the one test that moves the real volume by a quarter of a key's step
+  and puts it back (`LiveAudio` in `LiveTests.swift`). Without these the six
   tests in `make test` and the one in `make e2e` are skipped. With `--e2e` the
   desktop is always a `MemoryDesktop`: only remembered, the real one is never
-  changed.
+  changed; and everything of macOS that Phase 4 talks to is a scripted
+  adapter (see "Things to watch out for").
 - `scripts/pictures.sh` names which drawing-test picture becomes which file in
   `docs/pictures/`. A picture the README shows is added there, not copied by
   hand.
@@ -133,7 +137,12 @@ make clean
 | `NetRules.swift` | What may be asked of the internet: https only, the User-Agent, the size limit, redirects, the stub's address under test |
 | `Weather.swift` | Open-Meteo: the addresses, reading the answers, the units |
 | `Wallpapers.swift` | `WallSources` (sections, the day's list, addresses, `safeID`), `WallDesk` (which picture the desktop shows, the user's own, what may be deleted), `WallChanges` (one change at a time), `WallColours` (a theme from a picture) |
-| `Lyrics.swift` | LRCLIB: reading timed lines, which line is sung, what is asked (the Music tab of Phase 4 will show them) |
+| `Lyrics.swift` | LRCLIB: reading timed lines, which line is sung, what is asked (the Music tab shows them) |
+| `MusicLogic.swift` | `Track`, `MusicLogic`: reading a player's notice and its own answer, where playback is now, which player to show, what a button does at once, and the AppleScript texts said to a player |
+| `ControlsLogic.swift` | Quick Controls without the Mac: the tiles for a state (`ControlTile`), what a volume key does to the level, the order of the Wi-Fi and Bluetooth lists, and the words of the popups that come from the Mac |
+| `TaskLogic.swift` | `TaskLogic` (which processes are one app, shares, order, finding by name), `History` (the last 60 readings of a graph), `EndState` (the steps of ending an app) |
+| `ScreenTime.swift` | `ScreenLog` (what is kept: per day and app, milliseconds in front and behind) and `ScreenCounter` (turns looks at the Mac into the log; sleep and an empty chair are not counted) |
+| `Notices.swift` | `Notice`, `NoticeStore` (the list, grouped by app; closing, muting, what is news) and reading one record of Notification Centre |
 | `NotesTodos.swift` | The model of notes and tasks, their order and their limits |
 | `Calc.swift` | Sums typed into Search |
 | `SearchLogic.swift` | `SearchResult`, `SearchRank` (scoring and order), `SearchRecents`, `SettingsPages` (macOS' Settings pages and their addresses) |
@@ -145,12 +154,12 @@ make clean
 
 | Folder | Job |
 |---|---|
-| `App/` | `ConduApp` (the app, the menu bar icon), `ConfigStore`, `AppServices`, `ControlServer` |
+| `App/` | `ConduApp` (the app, the menu bar icon), `ConfigStore`, `AppServices`, `ControlServer`, `SystemPopups` (the popups that come from the Mac: volume, microphone, charger, Wi-Fi, Bluetooth, and with Accessibility the volume keys and Caps Lock) |
 | `Island/` | `IslandController` (the island), `IslandCanvas` (the window and the view), `IslandParts` (tab row, pop-up drawing, clock) |
 | `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`); `SVGIcon` (a small SVG reader for `Resources/brands`, because `NSImage` reads SVG only from macOS 13) |
-| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time) |
+| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time), `MusicPanel`, `ControlsPanel`, `TaskPanel`, `ScreenTimePanel`, `NotificationsPanel` |
 | `Settings/` | The Settings window |
-| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; later `Run` and others |
+| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; since Phase 4 `MusicSource` (`MacMusic`: the players' notices and AppleScript; `ScriptedMusic`), `Controls` (`AudioSource`, `WifiSource`, `BluetoothSource`, `PowerSource`, `AppearanceSource`, `KeySource` with their `Mac…` classes, `Watchers`, `ScriptedControls`), `Processes` (`ProcessSource`, `MacProcesses`, `ScriptedProcesses`), `Usage` (`UsageSource`, `MacUsage`, `ScriptedUsage`), `NoticeSource` (`NoticeSource`, `MacNotices`, `ScriptedNotices`); later `Run` and others |
 
 Every file starts with a header comment that says what it is for and why it is
 the way it is. Read that first. The design in detail:
@@ -186,8 +195,10 @@ the way it is. Read that first. The design in detail:
    `ComingPanel` that says "Coming in a later version". For examples, look at
    `NotesPanel.swift` (the plainest), `CalendarPanel.swift` (work that goes on
    while the island is closed), `SearchPanel.swift` (background results, keys)
-   `ShelfPanel.swift` (files dragged in and out) and `WallpapersPanel.swift`
-   (things fetched from the internet).
+   `ShelfPanel.swift` (files dragged in and out), `WallpapersPanel.swift`
+   (things fetched from the internet), `TaskPanel.swift` (the Mac read only
+   while the tab is open) and `ControlsPanel.swift` (switches of the Mac
+   behind adapters, and a permission that may be missing).
 3. Draw with `Painter` inside `draw(_ p: Painter, _ r: Rect)`: `text`,
    `symbol`, `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`,
    `slider`, `progress`, `empty`, `scroll`, `image`, `polygon`. Coordinates are in
@@ -210,12 +221,24 @@ the way it is. Read that first. The design in detail:
    adapter stands behind a protocol; tests put a fake one into
    `services.slots["audio"]`. The ones there are today: `searchSources`,
    `files`, `pasteboard`, `sealer(gate)`, `volumes`, `chime`, `net`, `work`,
-   `desktop`, `lyrics`. A tab does not call things like `NSPasteboard`,
-   `URLSession` or `NSWorkspace`'s desktop calls directly, and opens or shows a
-   file only through `host.open(url)` and `host.reveal(url)`. Whether a path
-   exists and what its icon is come from `host.services.files` (`FileLook`);
+   `desktop`, `lyrics`, and since Phase 4 `music`, `audio`, `wifi`,
+   `bluetooth`, `power`, `appearance`, `keys`, `processes`, `usage` and
+   `notices`. A tab does not call things like `NSPasteboard`, `URLSession`,
+   Core Audio, CoreWLAN, `NSAppleScript` or `NSWorkspace`'s desktop calls
+   directly, and opens or shows a file only through `host.open(url)` and
+   `host.reveal(url)`. Whether a path exists and what its icon is come from
+   `host.services.files` (`FileLook`);
    drives coming and going from `volumes.watch`. (The one direct call left is
    the Calendar tab listening for the Mac waking up.)
+
+   A source that several things listen to (`audio`, `wifi`, `bluetooth`,
+   `power`: the Quick Controls tab and `SystemPopups` both do) gives a token
+   back from `watch` and takes it in `unwatch`:
+   `let token = audio.watch { _ in … }`, later `audio.unwatch(token)`. The
+   Mac is listened to while there is at least one listener (`Watchers`). The ones with a single listener (`music`,
+   `usage`, `notices`) have a plain `watch` and `unwatch`. Every one of these
+   has a scripted twin for tests (`ScriptedMusic`, `ScriptedControls`,
+   `ScriptedProcesses`, `ScriptedUsage`, `ScriptedNotices`) in the same file.
 
    Slow work (a request, reading or cutting a picture) follows one pattern:
    take the adapters on the main thread (`let net = host.services.net, work =
@@ -239,7 +262,8 @@ the way it is. Read that first. The design in detail:
    `drawClosed`; if it shows a count, `badge`; so that the island stays open
    while a field has the keyboard, `holdsOpen`. Work that must go on while the
    island is closed (reminders, the timer, watching the clipboard, reading
-   the followed calendars again, the day's new wallpaper) lives in
+   the followed calendars again, the day's new wallpaper, counting screen
+   time, hearing what a player says, new notifications) lives in
    `start()` and `stop()`. `keyboardField` names the field that takes the
    keyboard when the tab is opened by its key or by a click on its tab.
    Files dragged onto the island go to the tab whose `accepts(_:)` says yes
@@ -285,7 +309,8 @@ or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`).
   are not translated.
 - The files were taken from the source project. The new texts specific to
   Condu are translated into Turkish (the block at the end of `tr.txt`; Phase 3
-  added six lines to it); the other ten files get them in Phase 6. The key
+  added six lines to it, Phase 4 another 32); the other ten files get them in
+  Phase 6. The key
   consistency test (is every `tr` key in the code present in the files) will
   be added in Phase 6.
 
@@ -307,22 +332,40 @@ not count as finished.
   the wanted moment and moves it forward, `Draw.click` presses on the drawn
   region. `FakeHost` gives every test `NoNet`, a `MemoryDesktop` and
   `Work.inline`; a test that needs answers puts a `FakeNet`
-  (`NetTabsTests.swift`) into `services.slots["net"]`.
+  (`NetTabsTests.swift`) into `services.slots["net"]`. `FakeHost` also puts
+  a scripted adapter behind everything of Phase 4, so a test that forgets
+  one reads nothing of this Mac; a test that wants to say what they answer
+  takes its own with `host.fakeMusic()`, `host.fakeUsage()`,
+  `host.fakeProcesses()`, `host.fakeNotices()` or
+  `host.services.scriptControls()`
+  (`SystemTabsTests.swift`), and then tells the scripted adapter what the
+  Mac "says". Without that the tab would reach the real Mac.
 - **End to end** (`Tests/E2ETests`): `Condu()` starts the real app with its
   own temporary data folder; it is driven with `app.open("notes")`,
   `app.click("…")`, `app.type(…)`, `app.panel("notes")` and `app.shot()`. The
   commands go through the same code a click and the keyboard go through. A
   feature that goes online is driven against `StubServer` (a small web server
   on 127.0.0.1 that stands in for the internet and remembers what was asked,
-  so a test can also say what was *not* asked); see `NetE2E.swift`.
+  so a test can also say what was *not* asked); see `NetE2E.swift`. A feature
+  that talks to macOS is driven through its scripted adapter: `app.send(
+  "service", ["music": …])` and likewise `usage`, `processes`, `notices` and
+  `controls` tell it what to answer and give back what was asked of it; see
+  `SystemTabsE2E.swift` and `MusicControlsE2E.swift`.
 
-Rules for live tests: no test reaches the internet or changes the real desktop
-unless it is asked for by hand (`CONDU_LIVE_NET=1`, `CONDU_LIVE_DESKTOP=1`);
-those that do send only made-up things and put back what they changed. The
-volume is changed for a short time and put back; Wi-Fi, Bluetooth and dark
-mode are never changed in tests (they are tested with a fake adapter). A test
-that needs a permission runs only if the user has given that permission;
-otherwise it is reported as "waiting for permission", not counted as passed.
+Rules for live tests: no test reaches the internet, changes the real desktop
+or moves the real volume unless it is asked for by hand (`CONDU_LIVE_NET=1`,
+`CONDU_LIVE_DESKTOP=1`, `CONDU_LIVE_AUDIO=1`); those that do send only
+made-up things and put back what they changed. Wi-Fi, Bluetooth and dark
+mode are never changed in tests, no player is asked, no key is taken, no app
+is ended and Notification Centre is never read (all tested with scripted
+adapters). A few tests read the real Mac on every `make test`, read only and
+looking at counts only: `theRealMacCanBeMeasured`,
+`theRealMacSaysWhatIsInFrontWithoutBeingAskedInALoop` and
+`theRealSwitchesCanBeReadWithoutTouchingThem`. A test that needs a
+permission runs only if the user has given that permission; otherwise it is
+reported as "waiting for permission", not counted as passed. Today no test
+needs one: every path behind a permission is driven with a scripted adapter,
+which also means it is not proven against the real thing (see "Status").
 No one's real data (the clipboard, window titles, network names, file names)
 goes into tests, pictures or logs. Details:
 [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
@@ -426,7 +469,10 @@ A phase closes only when all of these hold:
   looks again only at set moments.
 - A tab that is live while the island is closed and is not Music (the timer)
   keeps the closed island at the "collapsed" size; only Music gets the wider
-  one with room for a title.
+  one with room for a title, and only with `[island] music_title = true`
+  (off by default; `music_line = true` keeps the thin line instead). On a
+  notch the title is not drawn even then: the cover is in the left ear, the
+  bars in the right. `docs/pictures/music-closed.png` shows the wider size.
 - `SVGIcon` reads paths, circles and rectangles filled with a colour or a
   gradient, and nothing else. A new file in `Resources/brands` that uses more
   of SVG has to be simplified; `everyBrandPictureThatComesWithTheAppIsRead`
@@ -440,39 +486,120 @@ A phase closes only when all of these hold:
   reporting the old one for a moment (about 0.13 s). Never read the desktop
   back right after a change: wait with `WallDesk.settled`. A fake that
   answers faster than the real thing hides this, so `MemoryDesktop` has `lag`.
+- **A feature that needs a macOS permission never asks for it on its own.**
+  It does nothing that brings up macOS' question until the user has done the
+  thing the question belongs to (opened the Music tab, pressed the Dark mode
+  tile, opened the Bluetooth list, pressed "Allow…" in the Wi-Fi list,
+  switched notifications on), and without the permission it shows what it
+  can and says how to allow the rest, with a button that opens the page of
+  System Settings. Accessibility is only looked at (`AXIsProcessTrusted()`),
+  never requested. That the user has done the thing is remembered as a flag
+  and nothing else: `{"asked": true, "allowed": ["music"]}` (that the tab was used, and which players answered) in `music.json`, `{"bluetooth": true}`
+  in `controls.json`.
+- With `--e2e` every adapter of Phase 4 is a scripted one
+  (`AppServices.adapters`): `ScriptedUsage`, `ScriptedProcesses`,
+  `ScriptedNotices`, `ScriptedMusic` and, through
+  `services.scriptControls()`, `ScriptedControls` for sound, Wi-Fi,
+  Bluetooth, the battery, light and dark and the keys. No end-to-end test
+  reads which app is in front, what runs or what Notification Centre holds,
+  asks a player, reads or touches a switch, or takes a key. The `service`
+  control command tells them what to answer (`usage`, `processes`,
+  `notices`, `music`, `controls`).
+- AppleScript (`NSAppleScript`) runs on the main thread, as Apple requires,
+  so every script has a timeout written into it (2 seconds for Music and
+  Spotify, 3 for System Events), and nothing is said to a player that is not
+  running: `tell` would start it. macOS' error -1743 means "not allowed"
+  (Automation); the tab then says how to allow it.
+- `[notifications] system` is false by default (it was true before Phase 4):
+  the first read of Notification Centre is what touches a file macOS guards,
+  and reading needs Full Disk Access, which only the user can give. The tab
+  offers a "Switch on" button instead.
+- The Notification Centre database has no documented layout. `MacNotices`
+  opens it read-only and reads it the way earlier macOS versions laid it
+  out; when a query does not fit it says `.unreadable` and the tab says so.
+  Do not add guesses. Nothing read from it goes to disk, to the log or into
+  `debugState()`.
+- A word popup (`Popup.Kind.word`) has room for one word and shows its
+  **title** only: the title is the state ("Muted", "On", "64%"), the body
+  names the thing ("Microphone", "Caps Lock") and is not drawn.
+- `IslandController.said` is posted for Condu's own popups that must be seen
+  (a message with `canWait`); the Notifications tab keeps those under
+  "Condu". `ControlsPanel.usedBluetooth` is posted when the Bluetooth list
+  was used for the first time; `SystemPopups` starts listening to Bluetooth
+  then.
+- `SystemPopups` listens to a source only while its popup is switched on,
+  and looks for the Accessibility permission when it starts, when the Mac
+  wakes, when the settings change, and every three seconds for five minutes
+  after the user pressed the Settings button that opens that page
+  (`SystemPopups.expectTrust`). It is never asked for.
+- `Rect.cutLeft`, `cutRight`, `cutTop` and `cutBottom` all give back (the
+  piece cut off, the rest), in that order: `cutBottom(28)` gives the bottom
+  28 points first, `cutRight(44)` the right 44 first.
+- The Task Manager has no graphics processor tile on purpose: macOS
+  documents no call for it (rule 2). The same goes for a Bluetooth device's
+  battery, for switching Bluetooth, Night Shift and Focus, and for the
+  brightness.
 
 ## Status
 
 Version 0.1.0, not released. Phase 0 (Foundation), Phase 1 (Island shell),
-Phase 2 (Local tabs) and Phase 3 (Network) are finished; Phase 4 (System
-tabs) is next and has not been started. All 15 tabs are in the tab row. Nine
-are real: Notes, Todo, Calendar (reminders and calendars followed by their
-link), Search, AI, File shelf, Clipboard, Widgets (weather, drives and a
-timer) and Wallpapers. The other 6 are `ComingPanel`: Music, Tools, Task
-Manager, Screen time, Notifications, Quick Controls. `theme = "wallpaper"`
-takes its colours from the desktop's picture. Synced lyrics are fetched and
-read (`Lyrics`, `LyricsSource`) but shown nowhere until the Music tab exists.
+Phase 2 (Local tabs), Phase 3 (Network) and Phase 4 (System tabs) are
+finished; Phase 5 (Tools) is next and has not been started. All 15 tabs are
+in the tab row. Fourteen are real: Music (with synced lyrics), Search, AI,
+Calendar (reminders and calendars followed by their link), Todo, Notes,
+Widgets (weather, drives and a timer), Wallpapers, File shelf, Task Manager,
+Screen time, Clipboard, Notifications and Quick Controls. The one left is a
+`ComingPanel`: Tools (screenshots, converting files). `SystemPopups` shows
+the Mac's own changes in the island (volume, microphone, charger, Wi-Fi,
+Bluetooth, Caps Lock, the volume keys). `theme = "wallpaper"` takes its
+colours from the desktop's picture.
 
-The app contains network code now (`Net`). Nothing is asked of the internet
+The app contains network code (`Net`). Nothing is asked of the internet
 until the user does one of these: pastes a calendar's link, types a place for
 the weather, opens the Wallpapers tab (or switches "a new wallpaper every day"
-on), or, from Phase 4, switches lyrics on. The phases and their gates:
-[docs/ROADMAP.md](docs/ROADMAP.md).
+on), switches lyrics on (`lrclib.net`), or uses the Music tab while Spotify
+plays (the cover, from Spotify's own picture hosts). The app starts no
+process. The permissions it can use, all optional and none asked for on its
+own: Automation (Music, Spotify, System Events), Accessibility (the volume
+keys, Caps Lock), Full Disk Access (Notifications), Location (Wi-Fi names),
+Bluetooth. The phases and their gates: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-At the Phase 3 gate (2026-12-17): `make test` 324 tests in 51 suites and
-`make e2e` 39 tests in 4 suites passed; none waiting for a permission. Size:
-2,446 KB in files, 2,524 KB on disk. Since the fix that followed the same day
-(the desktop reports a new picture a moment late; see "Things to watch out
-for"): 327 tests in 51 suites, 2,448 KB in files. Six tests are skipped
-unless asked for: five in `make test` (four that ask the real services, one
-that changes the real desktop) and one in `make e2e` (the real services asked
-by the real app). All six were run once by hand that day and passed; the
-desktop one after the fix, with an ordinary picture file on the desktop.
+At the Phase 4 gate (2026-12-17): `make test` 395 tests in 63 suites,
+`make shots` 109 tests in 25 suites and `make e2e` 46 tests in 6 suites
+passed; none waiting for a permission, because every path behind a
+permission is driven with a scripted adapter. Size: 2,913 KB in files,
+2,992 KB on disk; arm64 only, macOS 11.0 and later, 43 public libraries;
+nothing forbidden found. Seven tests are skipped unless asked for: six in
+`make test` (four that ask the real services, one that changes the real
+desktop, one that moves the real volume) and one in `make e2e` (the real
+services asked by the real app). `CONDU_LIVE_AUDIO=1` was run by hand that
+day and passed (the volume went from 31% to 33% and back, and Core Audio's
+listener fired); the other six were last run earlier the same day, in
+Phase 3, and not again.
 
 What is not proven: the app has only been run on a MacBook Air M2 (Mac14,2),
 macOS 26.3.1. macOS 11–15, Macs without a notch and external screens are
 covered only by compile-time checks, `check-compat.sh` and placement tests
-with fixed data. The tabs have been driven through the control socket, not by
+with fixed data.
+
+Of Phase 4, the following was only driven with scripted adapters and drawing
+tests, never against the real thing, because it needs a permission only the
+user can give or would change the user's Mac: asking Music or Spotify by
+AppleScript (the place in the song, the cover, seeking, the buttons), and
+whether the players' notices still carry the fields expected on this macOS;
+switching dark mode through System Events; the volume keys and Caps Lock
+through the event tap; reading the real Notification Centre database (its
+layout on macOS 26 was not seen; the reader follows the layout known from
+earlier versions and says "can't read" otherwise); IOBluetooth (the list,
+connecting, disconnecting); CoreWLAN's scan and power switch, and Wi-Fi names
+with Location; really ending an app from the Task Manager. What was run
+against the real Mac, read only: measuring processors, memory, disks, network
+and processes; the calls that say which app is in front and how long nobody
+touched the Mac; reading the volume, the outputs, the microphone, the
+battery, Wi-Fi power and light or dark; and moving the real volume a quarter
+step and back.
+
+As before: the tabs have been driven through the control socket, not by
 hand: dragging out of the shelf and the clipboard list into another app,
 dropping files from Finder, and the ⌥Space key itself have not been tried with
 a real mouse and keyboard. Putting a picture on the real desktop was done by
@@ -482,4 +609,7 @@ test Mac's own is an aerial one) has not been tried. Sealing a calendar's link
 with the login Keychain has not been run by any test (they use the key file).
 Real Outlook and Todoist links have not been tried; a public Google calendar
 was read. The picture services belong to other people and can change.
-Memory and processor use have not been measured.
+Memory and processor use have not been measured; one look at a normal start
+of the built app (12 seconds, a temporary data folder) showed no network
+connection and about 50 MB of memory, which is an observation, not a
+measurement.

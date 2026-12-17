@@ -6,6 +6,7 @@ public enum PanelRegistry {
     public static func registerAll() {
         guard PanelFactory.makers.isEmpty else { return }
         let m: [PanelID: (PanelHost) -> Panel] = [
+            .music: { MusicPanel(host: $0) },
             .notes: { NotesPanel(host: $0) },
             .todo: { TodoPanel(host: $0) },
             .calendar: { CalendarPanel(host: $0) },
@@ -17,6 +18,7 @@ public enum PanelRegistry {
             .screentime: { ScreenTimePanel(host: $0) },
             .taskmgr: { TaskPanel(host: $0) },
             .notifications: { NotificationsPanel(host: $0) },
+            .controls: { ControlsPanel(host: $0) },
             .widgets: {
                 let p = WidgetsPanel(host: $0)
                 p.weather = WeatherTile(host: $0)

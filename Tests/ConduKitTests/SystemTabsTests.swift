@@ -605,3 +605,586 @@ extension FakeHost {
         if case .success = MacNotices(file: folder.appendingPathComponent("text")).read() { Issue.record("read a text file as the centre's") }
     }
 }
+
+extension FakeHost {
+    @discardableResult
+    func fakeMusic() -> ScriptedMusic {
+        let m = ScriptedMusic()
+        services.slots["music"] = m as MusicSource
+        return m
+    }
+}
+
+@Suite struct MusicTab {
+    static func playing(_ player: MusicPlayer = .music, title: String = "Paper Boats", artist: String = "The Lanterns", pos: Int = 61_000, playing: Bool = true) -> Track {
+        var t = Track(player: player)
+        t.title = title
+        t.artist = artist
+        t.album = "Low Tide"
+        t.durationMs = 214_000
+        t.positionMs = pos
+        t.playing = playing
+        t.volume = 70
+        if player == .spotify { t.artAddress = "https://i.scdn.co/image/cover1" }
+        return t
+    }
+
+    static let notice: [String: Any] = ["Player State": "Playing", "Name": "Paper Boats", "Artist": "The Lanterns", "Album": "Low Tide", "Total Time": 214_000]
+    static let lrc = "[00:10.00]The harbour lights are low\\n[00:58.00]Paper boats on the evening tide\\n[01:06.00]Carry what I could not say\\n[01:20.00]All the way home"
+
+    func made(_ host: FakeHost) -> (MusicPanel, ScriptedMusic) {
+        let source = host.fakeMusic()
+        source.art = landscapeJPEG(300, 300, hue: 200, seed: 3)
+        let panel = MusicPanel(host: host)
+        panel.start()
+        return (panel, source)
+    }
+
+    @Test func aPlayerIsNotAskedBeforeTheTabWasEverOpened() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        host.isOpen = false
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        #expect(source.watched)
+        // The player's own notice says what plays: that needs no question and no permission.
+        source.say(.music, MusicTab.notice)
+        var state = panel.debugState()
+        #expect(state["title"] as? String == "Paper Boats" && state["playing"] as? Bool == true)
+        #expect(source.asked.isEmpty, "nothing was asked of the player")
+        #expect(state["asked"] as? Bool == false && state["cover"] as? Bool == false)
+        #expect(host.liveChanges == 1, "the closed island shows that something plays")
+        // Opening the tab is the user's go-ahead: now the player is asked for the rest.
+        panel.opened()
+        state = panel.debugState()
+        #expect(source.asked == [.music], "and only the one that runs: nothing is said to a player that isn't open")
+        #expect(state["asked"] as? Bool == true && state["cover"] as? Bool == true && state["volume"] as? Int == 70)
+        #expect(state["ticking"] as? Bool == true)
+        let kept = (try? String(contentsOf: host.gate.dataDir.appendingPathComponent("music.json"), encoding: .utf8)) ?? ""
+        #expect(kept.contains("asked") && kept.contains("\"music\"") && !kept.contains("Paper"), "that the tab was used and which player answered; nothing of the song")
+        panel.closed()
+        #expect(panel.debugState()["ticking"] as? Bool == false, "closed, nothing ticks")
+        // From now on a new song is asked about by itself, for its cover.
+        source.answers[.music] = .track(MusicTab.playing(title: "Low Tide", pos: 0))
+        source.say(.music, ["Player State": "Playing", "Name": "Low Tide", "Artist": "The Lanterns", "Album": "Low Tide", "Total Time": 214_000])
+        #expect(source.asked.count == 2)
+        // The player stops, or is quit: nothing plays.
+        source.say(.music, ["Player State": "Stopped"])
+        #expect(panel.debugState()["players"] as? Int == 0)
+        #expect(!panel.isLive)
+        panel.stop()
+        #expect(!source.watched)
+    }
+
+    @Test func drawsASongWithItsCoverTheSeekLineAndTheButtons() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        panel.opened()
+        Draw.panel(panel, "music/nothing")
+        Draw.panel(panel, "music/nothing-narrow", w: Draw.narrow.w)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        var p = Draw.panel(panel, "music/playing")
+        Draw.panel(panel, "music/playing-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "music/playing-light", theme: light)
+        // The time moves on by itself.
+        TestClock.advance(minutes: 0.5)
+        #expect(abs((panel.debugState()["positionMs"] as? Int ?? 0) - 91_000) < 300)
+        // Pause shows at once, and is said to the player.
+        #expect(Draw.click(panel, p, "music.play"))
+        #expect(source.sent == ["music playPause"])
+        #expect(panel.debugState()["playing"] as? Bool == false)
+        p = Draw.panel(panel, "music/paused")
+        Draw.panel(panel, "music/paused-narrow", w: Draw.narrow.w)
+        inTurkish {
+            Draw.panel(panel, "tr/music-paused")
+            Draw.panel(panel, "tr/music-paused-narrow", w: Draw.narrow.w)
+        }
+        #expect(Draw.click(panel, p, "music.next") && Draw.click(panel, p, "music.prev"))
+        #expect(source.sent == ["music playPause", "music next", "music previous"])
+        // The seek line: the song moves when the line is let go, not while it is dragged.
+        let seek = p?.hits.region(for: Action("music.seek"))
+        if let r = seek?.rect {
+            let x = r.x + r.w * 0.5
+            panel.press(Press(action: Action("music.seek"), phase: .down, x: x, y: r.midY, rect: r, clicks: 1))
+            #expect(source.sent.count == 3)
+            Draw.panel(panel, "music/seeking")
+            panel.press(Press(action: Action("music.seek"), phase: .up, x: x, y: r.midY, rect: r, clicks: 1))
+            #expect(source.sent.last == "music seek 107")
+            #expect(abs((panel.debugState()["positionMs"] as? Int ?? 0) - 107_000) < 300)
+        } else {
+            Issue.record("no seek line")
+        }
+        let volume = p?.hits.region(for: Action("music.volume"))
+        if let r = volume?.rect {
+            panel.press(Press(action: Action("music.volume"), phase: .up, x: r.x + r.w * 0.25, y: r.midY, rect: r, clicks: 1))
+            #expect(source.sent.last == "music volume 25")
+            #expect(panel.debugState()["volume"] as? Int == 25)
+        } else {
+            Issue.record("no volume line")
+        }
+        // Long names and a song without a length.
+        var long = MusicTab.playing(title: "A Very Long Song Title That Goes On And On Until It No Longer Fits (Live at the Harbour, Remastered)",
+                                    artist: "The Lanterns and the Harbour Lights Orchestra with Friends")
+        long.durationMs = 0
+        long.volume = nil
+        source.answers[.music] = .track(long)
+        panel.opened()
+        Draw.panel(panel, "music/long")
+        Draw.panel(panel, "music/long-narrow", w: Draw.narrow.w)
+        panel.stop()
+    }
+
+    @Test func theLineBeingSungShowsWhenLyricsAreSwitchedOn() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[music]\nlyrics = true\n")
+        let net = host.fakeNet { $0.contains("/api/get?") ? Data(#"{"syncedLyrics":"\#(MusicTab.lrc)"}"#.utf8) : nil }
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        #expect(net.asked.count == 1 && net.hosts == ["lrclib.net"])
+        #expect(net.asked.first?.contains("track_name=Paper%20Boats") == true)
+        var state = panel.debugState()
+        #expect(state["lyrics"] as? Int == 4 && state["line"] as? Int == 1)
+        Draw.panel(panel, "music/lyrics")
+        Draw.panel(panel, "music/lyrics-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "music/lyrics-light", theme: light)
+        TestClock.advance(minutes: 0.1)
+        #expect(panel.debugState()["line"] as? Int == 2, "the line follows the song")
+        // The same song again is not asked for again.
+        panel.closed()
+        panel.opened()
+        #expect(net.asked.count == 1)
+        // A song the service doesn't know.
+        source.answers[.music] = .track(MusicTab.playing(title: "Unheard"))
+        net.answers = { _ in Data("[]".utf8) }
+        panel.opened()
+        state = panel.debugState()
+        #expect(state["lyrics"] as? Int == 0)
+        Draw.panel(panel, "music/no-lyrics")
+        inTurkish { Draw.panel(panel, "tr/music-no-lyrics-narrow", w: Draw.narrow.w) }
+        panel.stop()
+    }
+
+    @Test func noLyricsAreAskedForWhileTheyAreSwitchedOff() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let net = host.fakeNet { _ in nil }
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        source.say(.music, MusicTab.notice)
+        #expect(net.asked.isEmpty)
+        panel.stop()
+    }
+
+    @Test func withoutTheAutomationPermissionTheTabSaysHowToAllowIt() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        source.players = [.spotify]
+        source.answers[.spotify] = .notAllowed
+        panel.opened()
+        #expect(panel.debugState()["refused"] as? Int == 1)
+        var p = Draw.panel(panel, "music/not-allowed")
+        Draw.panel(panel, "music/not-allowed-narrow", w: Draw.narrow.w)
+        inTurkish { Draw.panel(panel, "tr/music-not-allowed-narrow", w: Draw.narrow.w) }
+        #expect(Draw.click(panel, p, "music.allow"))
+        #expect(host.opened.map(\.absoluteString) == ["x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"])
+        // What the player's notice says still shows; the buttons can't reach the player.
+        source.say(.spotify, ["Player State": "Playing", "Name": "July", "Artist": "Ada", "Album": "Months", "Duration": 180_000, "Playback Position": 12.0])
+        #expect(panel.debugState()["title"] as? String == "July")
+        p = Draw.panel(panel, "music/not-allowed-playing")
+        Draw.panel(panel, "music/not-allowed-playing-narrow", w: Draw.narrow.w)
+        #expect(Draw.click(panel, p, "music.play"))
+        #expect(source.sent.isEmpty)
+        #expect(panel.debugState()["playing"] as? Bool == true, "nothing is shown as done that wasn't")
+        panel.stop()
+    }
+
+    @Test func spotifysCoverComesFromItsOwnPictureHostAndTheChosenPlayerIsShown() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let net = host.fakeNet { $0 == "https://i.scdn.co/image/cover1" ? landscapeJPEG(300, 300, hue: 120, seed: 1) : nil }
+        let (panel, source) = made(host)
+        source.players = [.music, .spotify]
+        source.answers[.music] = .track(MusicTab.playing(playing: false))
+        source.answers[.spotify] = .track(MusicTab.playing(.spotify, title: "July", artist: "Ada"))
+        panel.opened()
+        var state = panel.debugState()
+        #expect(state["player"] as? String == "spotify", "the one that plays")
+        #expect(net.asked == ["https://i.scdn.co/image/cover1"])
+        #expect(state["cover"] as? Bool == true)
+        Draw.panel(panel, "music/spotify")
+        host.setConfig(table: "music", key: "player", value: "\"music\"")
+        panel.configChanged()
+        state = panel.debugState()
+        #expect(state["player"] as? String == "music", "the one the user chose, though it is paused")
+        Draw.panel(panel, "music/chosen-player")
+        // A cover from anywhere else is not fetched.
+        var odd = MusicTab.playing(.spotify, title: "August", artist: "Ada")
+        odd.artAddress = "https://example.com/cover.jpg"
+        source.answers[.spotify] = .track(odd)
+        net.forget()
+        host.setConfig(table: "music", key: "player", value: "\"auto\"")
+        panel.opened()
+        #expect(net.asked.isEmpty)
+        panel.stop()
+    }
+
+    @Test func theClosedIslandShowsWhatPlays() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        panel.closed()
+        let notch = ScreenInfo(id: "n", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 32, scale: 2, isBuiltin: true)
+        let plain = ScreenInfo(id: "p", width: 1920, height: 1080, notchX: 0, notchWidth: 0, notchHeight: 0, menuBarHeight: 24, scale: 2, isBuiltin: false)
+        for (name, screen) in [("notch", notch), ("plain", plain)] {
+            let layout = Placement.layout(screen, host.config.island, .music)
+            let image = Draw.picture("music/closed-\(name)", w: layout.rect.w, h: layout.rect.h, theme: host.theme) { p in
+                p.fill(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), host.theme.tint.alpha(1), radius: layout.radius)
+                #expect(panel.drawClosed(p, layout))
+            }
+            #expect(image.map(Draw.colours) ?? 0 > 3)
+        }
+        // Paused, the closed island goes back to the clock.
+        panel.act(Action("music.play"))
+        let layout = Placement.layout(notch, host.config.island, .music)
+        _ = Painter.picture(width: layout.rect.w, height: layout.rect.h, theme: host.theme) { p in #expect(!panel.drawClosed(p, layout)) }
+        panel.stop()
+    }
+}
+
+@Suite struct ControlsTab {
+    func made(_ host: FakeHost) -> (ControlsPanel, ScriptedControls) {
+        let mac = host.services.scriptControls()
+        mac.level = 0.4375
+        mac.devices_ = [AudioDevice(id: 1, name: "MacBook Air Speakers", isDefault: true), AudioDevice(id: 2, name: "Headphones", isDefault: false),
+                        AudioDevice(id: 3, name: "Studio Display Speakers in the Living Room", isDefault: false)]
+        mac.wifiName = "Harbour Guest"
+        mac.found = [WifiNetwork(name: "Harbour Guest", signal: -48, secured: true), WifiNetwork(name: "Cafe by the Water, upstairs", signal: -66, secured: false),
+                     WifiNetwork(name: "Library", signal: -81, secured: true), WifiNetwork(name: "Cafe by the Water, upstairs", signal: -80, secured: false),
+                     WifiNetwork(name: "Harbour Office", signal: -72, secured: true), WifiNetwork(name: "Pier 4", signal: -85, secured: true)]
+        mac.paired = [BluetoothDevice(id: "aa-01", name: "Headphones", connected: true), BluetoothDevice(id: "aa-02", name: "Keyboard", connected: false),
+                      BluetoothDevice(id: "aa-03", name: "A Speaker With A Long Name In The Kitchen", connected: false)]
+        mac.power = Battery(percent: 64, charging: false, pluggedIn: false)
+        return (ControlsPanel(host: host), mac)
+    }
+
+    @Test func theTilesAndTheSoundAreReadWhileTheTabIsOpenAndOnlyThen() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        #expect((panel.debugState()["watching"] as? [String])?.isEmpty == true)
+        panel.opened()
+        var state = panel.debugState()
+        #expect(state["watching"] as? [String] == ["audio", "wifi", "power"])
+        #expect(state["volume"] as? Int == 44 && state["outputs"] as? Int == 3 && state["battery"] as? Int == 64)
+        #expect(state["on"] as? [String] == ["wifi", "mic"])
+        #expect(!mac.did.contains("devices"), "Bluetooth is not asked before its list was ever opened")
+        var p = Draw.panel(panel, "controls/tiles")
+        Draw.panel(panel, "controls/tiles-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "controls/tiles-light", theme: light)
+        inTurkish {
+            Draw.panel(panel, "tr/controls")
+            Draw.panel(panel, "tr/controls-narrow", w: Draw.narrow.w)
+        }
+        // The volume follows the line while it is dragged; the speaker mutes.
+        if let r = p?.hits.region(for: Action("ctl.volume"))?.rect {
+            panel.press(Press(action: Action("ctl.volume"), phase: .down, x: r.x + r.w * 0.75, y: r.midY, rect: r, clicks: 1))
+            panel.press(Press(action: Action("ctl.volume"), phase: .up, x: r.x + r.w * 0.75, y: r.midY, rect: r, clicks: 1))
+            #expect(mac.level == 0.75)
+        } else {
+            Issue.record("no volume line")
+        }
+        #expect(Draw.click(panel, p, "ctl.mute"))
+        #expect(mac.isMuted)
+        Draw.panel(panel, "controls/muted")
+        // Dragging the line again takes the mute away.
+        if let r = p?.hits.region(for: Action("ctl.volume"))?.rect {
+            panel.press(Press(action: Action("ctl.volume"), phase: .up, x: r.x + r.w * 0.5, y: r.midY, rect: r, clicks: 1))
+            #expect(!mac.isMuted && mac.level == 0.5)
+        }
+        // Another output; the microphone; dark mode.
+        #expect(Draw.click(panel, p, "ctl.output:2"))
+        #expect(mac.devices_.first { $0.isDefault }?.name == "Headphones")
+        #expect(Draw.click(panel, p, "ctl.tile:mic"))
+        #expect(mac.mic == true)
+        #expect(Draw.click(panel, p, "ctl.tile:dark"))
+        #expect(mac.isDark)
+        state = panel.debugState()
+        #expect(state["on"] as? [String] == ["wifi", "dark"])
+        p = Draw.panel(panel, "controls/changed")
+        // The Mac changes elsewhere (a key, the menu bar): the tab follows.
+        mac.level = 0.1
+        mac.say(.volume)
+        #expect(panel.debugState()["volume"] as? Int == 10)
+        // macOS says no to dark mode: said, and nothing shown as done.
+        mac.refusesDark = true
+        panel.act(Action("ctl.tile", "dark"))
+        #expect(mac.isDark && panel.debugState()["note"] as? Bool == true)
+        Draw.panel(panel, "controls/dark-refused")
+        Draw.panel(panel, "controls/dark-refused-narrow", w: Draw.narrow.w)
+        // What macOS has no public switch for opens its page of System Settings.
+        for (tile, page) in [("nightShift", "com.apple.preference.displays"), ("focus", "com.apple.preference.notifications?focus"), ("battery", "com.apple.preference.battery")] {
+            panel.act(Action("ctl.tile", tile))
+            #expect(host.opened.last?.absoluteString == "x-apple.systempreferences:\(page)", "\(tile)")
+        }
+        #expect(host.collapses == 3)
+        panel.closed()
+        #expect((panel.debugState()["watching"] as? [String])?.isEmpty == true, "closed, nothing listens")
+        mac.say(.volume)
+    }
+
+    @Test func aMacWithoutSomeOfItStillDraws() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let mac = host.services.scriptControls()
+        mac.level = nil
+        mac.devices_ = []
+        mac.mic = nil
+        mac.wifiOn = nil
+        mac.power = nil
+        let panel = ControlsPanel(host: host)
+        panel.opened()
+        #expect((panel.debugState()["on"] as? [String])?.isEmpty == true)
+        Draw.panel(panel, "controls/bare")
+        Draw.panel(panel, "controls/bare-narrow", w: Draw.narrow.w)
+        panel.act(Action("ctl.tile", "mic"))
+        #expect(host.opened.last?.absoluteString == "x-apple.systempreferences:com.apple.preference.sound")
+        panel.act(Action("ctl.tile", "wifi"))
+        Draw.panel(panel, "controls/no-wifi")
+        panel.closed()
+    }
+
+    @Test func theWifiListShowsTheNetworksInRangeAndSwitchesWifi() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        panel.opened()
+        var p = Draw.panel(panel, "controls/before-wifi")
+        #expect(Draw.click(panel, p, "ctl.tile:wifi"))
+        var state = panel.debugState()
+        #expect(state["detail"] as? String == "wifi" && state["networks"] as? Int == 5, "each name once")
+        #expect(mac.did.contains("scan"))
+        p = Draw.panel(panel, "controls/wifi")
+        Draw.panel(panel, "controls/wifi-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "controls/wifi-light", theme: light)
+        inTurkish { Draw.panel(panel, "tr/controls-wifi-narrow", w: Draw.narrow.w) }
+        panel.scrolled(dy: -200, x: 0, y: 0)
+        Draw.panel(panel, "controls/wifi-scrolled")
+        #expect(Draw.click(panel, p, "ctl.wifiPower"))
+        #expect(mac.wifiOn == false)
+        state = panel.debugState()
+        #expect(state["wifi"] as? Bool == false && state["networks"] as? Int == 0)
+        p = Draw.panel(panel, "controls/wifi-off")
+        // macOS doesn't let it be switched back on: said.
+        mac.refusesPower = true
+        #expect(Draw.click(panel, p, "ctl.wifiPower"))
+        #expect(mac.wifiOn == false && panel.debugState()["note"] as? Bool == true)
+        Draw.panel(panel, "controls/wifi-refused")
+        mac.refusesPower = false
+        panel.act(Action("ctl.wifiPower"))
+        #expect(panel.debugState()["networks"] as? Int == 5)
+        // Without the Location permission macOS gives no names: the tab says so and asks only when told to.
+        mac.names = false
+        panel.act(Action("ctl.back"))
+        panel.act(Action("ctl.tile", "wifi"))
+        #expect(!mac.did.contains("ask for names"))
+        p = Draw.panel(panel, "controls/wifi-no-names")
+        Draw.panel(panel, "controls/wifi-no-names-narrow", w: Draw.narrow.w)
+        inTurkish { Draw.panel(panel, "tr/controls-wifi-names-narrow", w: Draw.narrow.w) }
+        #expect(Draw.click(panel, p, "ctl.names"))
+        #expect(mac.did.last == "ask for names")
+        #expect(Draw.click(panel, p, "ctl.more"))
+        #expect(host.opened.last?.absoluteString == "x-apple.systempreferences:com.apple.wifi-settings-extension")
+        #expect(panel.key(.escape))
+        #expect(panel.debugState()["detail"] as? String == "")
+        panel.closed()
+    }
+
+    @Test func bluetoothIsAskedOnlyOnceItsListWasOpenedAndDevicesConnectFromThere() throws {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        panel.opened()
+        #expect(!mac.bluetoothWatched && !mac.did.contains("devices"))
+        var used = 0
+        let o = NotificationCenter.default.addObserver(forName: ControlsPanel.usedBluetooth, object: nil, queue: nil) { _ in used += 1 }
+        defer { NotificationCenter.default.removeObserver(o) }
+        panel.act(Action("ctl.tile", "bluetooth"))
+        #expect(used == 1)
+        #expect(host.kept("controls.json", ["bluetooth": false]) == ["bluetooth": true])
+        var state = panel.debugState()
+        #expect(state["detail"] as? String == "bluetooth" && state["devices"] as? Int == 3 && state["bluetoothUsed"] as? Bool == true)
+        #expect(mac.bluetoothWatched)
+        var p = Draw.panel(panel, "controls/bluetooth")
+        Draw.panel(panel, "controls/bluetooth-narrow", w: Draw.narrow.w)
+        inTurkish { Draw.panel(panel, "tr/controls-bluetooth-narrow", w: Draw.narrow.w) }
+        #expect(Draw.click(panel, p, "ctl.bt:aa-02"))
+        #expect(mac.did.contains("connect aa-02") && mac.paired[1].connected)
+        #expect(Draw.click(panel, p, "ctl.bt:aa-01"))
+        #expect(mac.did.contains("disconnect aa-01") && !mac.paired[0].connected)
+        p = Draw.panel(panel, "controls/bluetooth-changed")
+        // A device that doesn't answer: said, and nothing shown as done.
+        mac.refusesConnect = true
+        panel.act(Action("ctl.bt", "aa-03"))
+        #expect(!mac.paired[2].connected && panel.debugState()["note"] as? Bool == true)
+        Draw.panel(panel, "controls/bluetooth-failed")
+        Draw.panel(panel, "controls/bluetooth-failed-narrow", w: Draw.narrow.w)
+        panel.act(Action("ctl.more"))
+        #expect(host.opened.last?.absoluteString == "x-apple.systempreferences:com.apple.preferences.Bluetooth")
+        // Back on the tiles, the connected device's name is on the tile.
+        panel.opened()
+        state = panel.debugState()
+        #expect((state["watching"] as? [String])?.contains("bluetooth") == true)
+        Draw.panel(panel, "controls/tiles-with-bluetooth")
+        mac.bluetoothOn = false
+        panel.act(Action("ctl.tile", "bluetooth"))
+        #expect(used == 1, "said once")
+        Draw.panel(panel, "controls/bluetooth-off")
+        panel.closed()
+        #expect(!mac.bluetoothWatched)
+    }
+
+    @Test func theRealSwitchesCanBeReadWithoutTouchingThem() {
+        // Read only, and only that the calls answer: nothing is set, no permission is asked for, Bluetooth is left alone.
+        let audio = MacAudio()
+        if let v = audio.volume { #expect(v >= 0 && v <= 1) }
+        _ = audio.muted
+        _ = audio.micMuted
+        let outputs = audio.outputs()
+        #expect(outputs.filter { $0.isDefault }.count <= 1)
+        #expect(outputs.allSatisfy { !$0.name.isEmpty })
+        let token = audio.watch { _ in }
+        audio.unwatch(token)
+        if let b = MacPower().battery() { #expect((0...100).contains(b.percent)) }
+        _ = MacWifi().on
+        _ = MacAppearance().dark
+        let keys = MacKeys()
+        if !keys.trusted { #expect(!keys.start { _ in false }, "without the permission no key is listened to") }
+        keys.stop()
+    }
+}
+
+@Suite struct SystemPopupsTests {
+    func made(_ host: FakeHost, _ config: String = "") -> (SystemPopups, ScriptedControls) {
+        let mac = host.services.scriptControls()
+        mac.power = Battery(percent: 64, charging: false, pluggedIn: false)
+        mac.wifiName = "Harbour Guest"
+        mac.paired = [BluetoothDevice(id: "aa-01", name: "Headphones", connected: false)]
+        let popups = SystemPopups(services: host.services, gate: host.gate) { host.show($0) }
+        popups.follow(Config.parse(config).0.popups)
+        return (popups, mac)
+    }
+
+    @Test func theVolumeShowsWhenItChangesAndOnlyThen() {
+        let host = FakeHost()
+        let (popups, mac) = made(host)
+        #expect(popups.listening == ["audio", "power"], "by default: nothing that needs a permission")
+        mac.say(.volume)
+        #expect(host.popups.isEmpty, "told, but nothing changed")
+        mac.setVolume(0.6)
+        #expect(host.popups.last?.kind == .level(0.6) && host.popups.last?.body == "60%")
+        mac.setMuted(true)
+        #expect(host.popups.last?.kind == .level(0) && host.popups.last?.body == "Muted")
+        #expect(host.popups.map(\.key) == ["volume", "volume"], "each replaces the one before")
+        // Another output with another level is no change the user made.
+        mac.level = 0.2
+        mac.say(.device)
+        #expect(host.popups.count == 2)
+        mac.setMicMuted(true)
+        #expect(host.popups.last?.title == "Muted" && host.popups.last?.body == "Microphone")
+        popups.stop()
+        #expect(popups.listening.isEmpty)
+        mac.setVolume(0.9)
+        #expect(host.popups.count == 3)
+    }
+
+    @Test func theVolumeKeysAreTakenOnlyWithThePermissionAndTheSetting() {
+        let host = FakeHost()
+        let (popups, mac) = made(host)
+        #expect(!mac.listensToKeys, "not trusted: no key is listened to, and nothing asks for it")
+        #expect(mac.press(.volumeUp(fine: false)) == false)
+        mac.isTrusted = true
+        popups.follow(Config().popups)
+        #expect(popups.listening == ["audio", "power", "keys"])
+        #expect(mac.press(.volumeUp(fine: false)), "taken: macOS doesn't show its own popup as well")
+        #expect(mac.level == 0.5625)
+        #expect(host.popups.last?.kind == .level(0.5625))
+        #expect(mac.press(.volumeDown(fine: true)))
+        #expect(mac.level == 0.546875)
+        #expect(mac.press(.mute) && mac.isMuted)
+        #expect(host.popups.last?.body == "Muted")
+        // Louder takes the mute away, as on a Mac.
+        #expect(mac.press(.volumeUp(fine: false)) && !mac.isMuted)
+        // Caps Lock is shown and never taken.
+        #expect(mac.press(.capsLock(true)) == false)
+        #expect(host.popups.last?.title == "On" && host.popups.last?.body == "Caps Lock")
+        // An output without a level of its own is macOS' to answer.
+        mac.level = nil
+        #expect(mac.press(.volumeUp(fine: false)) == false)
+        mac.level = 0.5
+        // Switched off: the keys are macOS' again, though the level still shows when it changes.
+        popups.follow(Config.parse("[popups]\ntake_volume_keys = false\ncaps_lock = false\n").0.popups)
+        #expect(!mac.listensToKeys)
+        popups.follow(Config.parse("[popups]\ntake_volume_keys = false\n").0.popups)
+        #expect(mac.listensToKeys, "Caps Lock alone still needs the keys")
+        let before = host.popups.count
+        #expect(mac.press(.volumeUp(fine: false)) == false)
+        #expect(host.popups.count == before && mac.level == 0.5)
+        popups.stop()
+        #expect(!mac.listensToKeys)
+    }
+
+    @Test func theChargerWifiAndBluetoothSayWhenTheyComeAndGo() {
+        let host = FakeHost()
+        let (popups, mac) = made(host, "[popups]\nwifi = true\nbluetooth_gone = true\n")
+        #expect(popups.listening == ["audio", "power", "wifi"], "Bluetooth not before its list was used")
+        mac.power = Battery(percent: 63, charging: false, pluggedIn: false)
+        mac.sayPower()
+        #expect(host.popups.isEmpty, "a percent less is no news")
+        mac.power = Battery(percent: 63, charging: true, pluggedIn: true)
+        mac.sayPower()
+        #expect(host.popups.last?.title == "63%" && host.popups.last?.body == "Charger connected")
+        mac.wifiName = nil
+        mac.sayWifi()
+        #expect(host.popups.last?.title == "Harbour Guest" && host.popups.last?.body == "Disconnected")
+        mac.wifiName = "Cafe"
+        mac.sayWifi()
+        #expect(host.popups.last?.title == "Cafe" && host.popups.last?.body == "Connected")
+        mac.sayWifi()
+        #expect(host.popups.count == 3, "said once")
+        // The Bluetooth list was used: from now on devices say when they come and go.
+        host.keep("controls.json", ["bluetooth": true])
+        NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil)
+        #expect(popups.listening.contains("bluetooth"))
+        mac.paired[0].connected = true
+        mac.sayBluetooth()
+        #expect(host.popups.last?.title == "Headphones" && host.popups.last?.body == "Connected")
+        mac.paired[0].connected = false
+        mac.sayBluetooth()
+        #expect(host.popups.last?.body == "Disconnected")
+        popups.follow(PopupsConfig.none)
+        #expect(popups.listening.isEmpty && !mac.bluetoothWatched)
+    }
+}
