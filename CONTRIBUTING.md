@@ -13,8 +13,6 @@ all welcome.
   writing the code. Condu wants to stay small and light; features that would
   break with every macOS update are not taken.
 - **Found a security hole?** Do not open an issue; see [SECURITY.md](SECURITY.md).
-- Condu is an adaptation. Do not report the source project's problems to Condu,
-  or Condu's problems to the source project.
 
 ## Rules that cannot change
 
@@ -105,5 +103,6 @@ line is the English text, a tab character and the translation.
   `{0}`, `{1}` to change their order.
 - Product names (Condu, macOS, Spotify…) are not translated.
 
-The files were taken from the source project (MIT); they may hold lines that
-are specific to Windows and not used in Condu.
+Most lines come from another project
+([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)); some of them are not used
+in Condu.

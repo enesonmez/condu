@@ -101,10 +101,11 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         #expect(first.headers["cookie"] == nil && first.headers["authorization"] == nil && first.headers["referer"] == nil)
         #expect(first.headers["accept-language"] == "en", "not the list of languages this Mac's user reads")
 
-        // The event is on today, and the island says it ten minutes before.
+        // The event is on today (just before midnight it is on tomorrow), and the island says it ten minutes before.
         try app.click("cal.manage")
         c = try app.panel("calendar")
-        #expect(c["eventsOnPicked"] as? Int == 1)
+        let today = Calendar.current.isDateInToday(Date().addingTimeInterval(14 * 60))
+        #expect(c["eventsOnPicked"] as? Int == (today ? 1 : 0))
         try app.send("close")
         #expect(try app.state()["popup"] == nil)
         let said = try app.send("clock", ["advance": 4.5 * 60])

@@ -1,7 +1,5 @@
 MIT License
 
-Copyright (c) 2026 Rover1218
-Copyright (c) 2023 LobeHub
 Copyright (c) 2026 Condu contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -21,16 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
---------------------------------------------------------------------------------
-
-Whose line is whose:
-
-- Rover1218: PixelPerch (https://github.com/Rover1218/PixelPerch, MIT), the
-  Windows app Condu is an unofficial macOS adaptation of. Its design, its
-  config and language file formats and its translations are used here.
-- LobeHub: Lobe Icons (https://github.com/lobehub/lobe-icons, MIT), the brand
-  icons in Resources/brands. The YouTube and YouTube Music icons there are
-  from Simple Icons (CC0). The logos belong to their owners and are only used
-  to point to their services; see Resources/brands/LICENSE.txt.
-- Condu contributors: the Swift code, Condu's own icon and these documents.

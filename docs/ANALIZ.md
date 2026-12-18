@@ -269,6 +269,8 @@ tasarım ve özellik kümesi, `config.toml` ve dil dosyası biçimleri, çeviril
 Marka simgeleri kaynak projenin de kullandığı Lobe Icons (LobeHub, MIT) ve Simple
 Icons (CC0) setlerindendir. Condu'nun Swift kodu yeniden yazılmıştır; uygulama
 simgesi Condu için çizilmiştir, PixelPerch'in logosu kullanılmaz. Telif satırları
-[LICENSE](../LICENSE) dosyasında korunur.
+ve lisans metinleri [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)
+dosyasındadır ve uygulamanın içine de konur; [LICENSE](../LICENSE) yalnızca
+Condu'nun kendi lisansıdır (MIT).
 
 Condu resmi bir PixelPerch ürünü değildir ve yazarıyla bir bağı yoktur.

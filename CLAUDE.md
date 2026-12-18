@@ -1,13 +1,15 @@
 # Condu: notes for coding agents and contributors
 
-Condu is an unofficial adaptation, for Apple Silicon Macs, of an app written
-for Windows (MIT; which one, and what was taken from it, is in
-[docs/ANALIZ.md](docs/ANALIZ.md)): an "island" that sits at the top of the
+Condu is an "island" for Apple Silicon Macs: it sits at the top of the
 screen, opens when the pointer rests on it and offers tabs. It is a native
-macOS app, written in Swift and AppKit, with no third-party dependencies. The
-source project's name appears only in `LICENSE`, the README's Licence section,
-`Info.plist` and `docs/ANALIZ.md`; everywhere else it is called "the source
-project".
+macOS app, written in Swift and AppKit, with no third-party dependencies. Its
+design was inspired by an app for Windows, and its translations come from it
+(MIT; which one, and what was taken, is in [docs/ANALIZ.md](docs/ANALIZ.md)).
+That app's name appears only in `THIRD-PARTY-NOTICES.md`, the README's Licence
+section and `docs/ANALIZ.md`; everywhere else it is called "the source
+project". `LICENSE` holds Condu's own licence and nothing else. What comes
+from others goes into `THIRD-PARTY-NOTICES.md` with its licence text; the
+build puts both files into the app, because the licences ask for that.
 
 The [README](README.md) tells the user what the app does. This file tells how
 it works and what to watch out for. Keep it true: if you change something that

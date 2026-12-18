@@ -31,6 +31,19 @@ import Testing
         #expect(abs(w[2] - rect[2]) < 0.5 && abs(w[3] - rect[3]) < 0.5)
     }
 
+    @Test func theLicencesGoWithTheApp() throws {
+        // MIT asks for its text and the names in every copy, so also in the built app.
+        let inside = Condu.bundle.appendingPathComponent("Contents/Resources")
+        for name in ["LICENSE", "THIRD-PARTY-NOTICES.md"] {
+            let text = try String(contentsOf: inside.appendingPathComponent(name), encoding: .utf8)
+            #expect(text == (try String(contentsOf: Condu.repo.appendingPathComponent(name), encoding: .utf8)))
+            #expect(text.contains("shall be included in all"), "\(name) holds the licence's own words")
+        }
+        let notices = try String(contentsOf: inside.appendingPathComponent("THIRD-PARTY-NOTICES.md"), encoding: .utf8)
+        for line in ["Copyright (c) 2026 Rover1218", "Copyright (c) 2023 LobeHub"] { #expect(notices.contains(line)) }
+        #expect(notices.components(separatedBy: "Permission is hereby granted").count == 3, "each with its licence")
+    }
+
     @Test func pointerOpensItAndLeavingClosesIt() throws {
         let app = try Condu(config: "[island]\nhover_delay_ms = 60\ncollapse_delay_ms = 120\n")
         try app.send("hover", ["inside": true])
