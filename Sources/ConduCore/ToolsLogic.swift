@@ -279,6 +279,8 @@ public struct ConvertWork: Equatable {
     public private(set) var state: State = .empty
     /// Why the last try didn't work, ready to show; nil when there is nothing to say.
     public private(set) var trouble: String?
+    /// The last try couldn't put its result beside the original: the tab offers to pick another folder.
+    public private(set) var needsFolder = false
     private var jobs = 0
 
     public init() {}
@@ -300,6 +302,7 @@ public struct ConvertWork: Equatable {
         }
         state = .ready(kind: kind, files: same)
         trouble = nil
+        needsFolder = false
     }
 
     /// Starts converting what is ready; gives the new job's number (1, 2, 3…), or nil when nothing is ready
@@ -308,6 +311,7 @@ public struct ConvertWork: Equatable {
         guard case .ready(let kind, let files) = state, !Tools.unavailable.contains(to) else { return nil }
         jobs += 1
         trouble = nil
+        needsFolder = false
         state = .running(job: jobs, to: to, part: 0, kind: kind, files: files)
         return jobs
     }
@@ -335,6 +339,7 @@ public struct ConvertWork: Equatable {
         state = .ready(kind: kind, files: files)
         if outcome.stopped { return .stopped }
         trouble = outcome.why.isEmpty ? nil : outcome.why
+        needsFolder = outcome.needsFolder
         return .failed
     }
 
@@ -343,6 +348,7 @@ public struct ConvertWork: Equatable {
         if isRunning { return }
         state = .empty
         trouble = nil
+        needsFolder = false
     }
 
     /// The tab closed: forgets the trouble, keeps the rest.
