@@ -19,6 +19,8 @@ public protocol PanelHost: AnyObject {
     var theme: Theme { get }
     var services: Services { get }
     var isOpen: Bool { get }
+    /// Which display the island is on, counted as macOS' screenshot tool counts them: 1 is the main one.
+    var display: Int { get }
     /// Draw again soon: something the tab shows has changed.
     func redraw()
     func collapse()
