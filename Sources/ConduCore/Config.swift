@@ -134,6 +134,10 @@ public struct SearchConfig: Equatable {
 public struct ScreenshotsConfig: Equatable {
     public var hotkey = "ctrl+shift+4"
     public var sound = true
+    /// Where screenshots are kept: a full path or one that starts with "~/". Empty: Pictures/Screenshots (`Tools.shotFolder`).
+    public var folder = ""
+    /// Each one goes on the clipboard too, ready to paste.
+    public var copy = true
 }
 
 public struct UpdateConfig: Equatable {
@@ -300,6 +304,8 @@ public struct Config: Equatable {
         top.table("screenshots") { r in
             c.screenshots.hotkey = r.string("hotkey", c.screenshots.hotkey)
             c.screenshots.sound = r.bool("sound", c.screenshots.sound)
+            c.screenshots.folder = r.folder("folder", c.screenshots.folder)
+            c.screenshots.copy = r.bool("copy", c.screenshots.copy)
         }
         top.table("update") { r in
             c.update.feed = r.string("feed", c.update.feed)
@@ -381,6 +387,16 @@ final class Reader {
     func string(_ key: String, _ fallback: String) -> String {
         guard let v = take(key) else { return fallback }
         guard let s = v.string else { report(key, "expected text in quotes"); return fallback }
+        return s
+    }
+
+    /// A folder: empty, a full path, or one in the home folder ("~/Pictures").
+    func folder(_ key: String, _ fallback: String) -> String {
+        let s = string(key, fallback)
+        guard s.isEmpty || s.hasPrefix("/") || s.hasPrefix("~/") else {
+            report(key, "expected a full path, or one that starts with ~/")
+            return fallback
+        }
         return s
     }
 

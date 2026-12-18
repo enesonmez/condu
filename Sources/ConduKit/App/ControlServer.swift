@@ -34,7 +34,7 @@ final class ControlServer {
             Log.debug("e2e: \(path) is not a place for the socket")
             return
         }
-        unlink(path)
+        unlink(path) // allowed: the test socket this very server made, in the data folder
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
         guard fd >= 0 else { return }
         var addr = sockaddr_un()
@@ -67,7 +67,7 @@ final class ControlServer {
         listener = nil
         for (_, c) in clients { c.source.cancel() }
         clients.removeAll()
-        unlink(path)
+        unlink(path) // allowed: the test socket this very server made, in the data folder
     }
 
     private func accept(_ fd: Int32) {

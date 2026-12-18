@@ -196,3 +196,114 @@ func homeGate() -> FileGate {
         }
     }
 }
+
+/// Handing a finished result to the user (`deliver`): beside the original
+/// or into a folder they chose, and never onto anything that is there.
+@Suite struct FileGateDeliverTests {
+    /// A gate, a folder "the user picked" outside its own places, and a way to make a result of ours.
+    func made() -> (FileGate, URL, (String) -> URL) {
+        let (gate, root) = testGate()
+        let picked = root.appendingPathComponent("home/Pictures")
+        try? FileManager.default.createDirectory(at: picked, withIntermediateDirectories: true)
+        let result: (String) -> URL = { text in
+            let work = try! gate.workFolder()
+            let file = work.appendingPathComponent("out")
+            try! gate.write(text, to: file)
+            return file
+        }
+        return (gate, picked, result)
+    }
+
+    func text(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+
+    @Test func aResultGetsANameNothingHasYet() throws {
+        let (gate, picked, result) = made()
+        let first = try gate.deliver(result("one"), to: picked, base: "report", ext: "pdf")
+        let second = try gate.deliver(result("two"), to: picked, base: "report", ext: "pdf")
+        let third = try gate.deliver(result("three"), to: picked, base: "report", ext: "pdf")
+        #expect([first, second, third].map(\.lastPathComponent) == ["report.pdf", "report 2.pdf", "report 3.pdf"])
+        #expect(text(first) == "one" && text(second) == "two" && text(third) == "three", "nothing was written over")
+    }
+
+    @Test func whatIsThereIsNeverReplacedWhateverItIs() throws {
+        let (gate, picked, result) = made()
+        let fm = FileManager.default
+        try "the user's".write(to: picked.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        try fm.createDirectory(at: picked.appendingPathComponent("a 2.txt"), withIntermediateDirectories: true)
+        // A link that leads nowhere, and one that leads to a file elsewhere: both are names that are taken.
+        try fm.createSymbolicLink(atPath: picked.appendingPathComponent("a 3.txt").path, withDestinationPath: "/nowhere/at/all")
+        let other = picked.deletingLastPathComponent().appendingPathComponent("other.txt")
+        try "elsewhere".write(to: other, atomically: true, encoding: .utf8)
+        try fm.createSymbolicLink(at: picked.appendingPathComponent("a 4.txt"), withDestinationURL: other)
+        let to = try gate.deliver(result("new"), to: picked, base: "a", ext: "txt")
+        #expect(to.lastPathComponent == "a 5.txt")
+        #expect(text(picked.appendingPathComponent("a.txt")) == "the user's" && text(other) == "elsewhere")
+    }
+
+    @Test func aFolderOfResultsIsHandedOverWhole() throws {
+        let (gate, picked, _) = made()
+        let work = try gate.workFolder()
+        let folder = work.appendingPathComponent("pages")
+        try gate.write("1", to: folder.appendingPathComponent("report 1.png"))
+        try gate.write("2", to: folder.appendingPathComponent("report 2.png"))
+        try FileManager.default.createDirectory(at: picked.appendingPathComponent("report"), withIntermediateDirectories: true)
+        let to = try gate.deliver(folder, to: picked, base: "report", ext: "")
+        #expect(to.lastPathComponent == "report 2")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: to.path).sorted() == ["report 1.png", "report 2.png"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: picked.appendingPathComponent("report").path).isEmpty)
+    }
+
+    @Test func systemPlacesAndTheLibraryAreRefusedWhoeverPickedThem() throws {
+        let (_, _, result) = made()
+        let gate = homeGate()
+        for path in ["/System/Library", "/Library/Preferences", "/usr/local/bin", "/etc", "/Applications/Safari.app/Contents", "/",
+                     "/Users/condu-nobody/Library/Preferences", "/private/var/db", "/opt/homebrew/bin"] {
+            #expect(!gate.canDeliver(to: URL(fileURLWithPath: path)), "\(path)")
+            #expect(throws: FileGateError.self) { try gate.deliver(result("x"), to: URL(fileURLWithPath: path), base: "a", ext: "txt") }
+        }
+        #expect(gate.canDeliver(to: URL(fileURLWithPath: "/Users/condu-nobody/Pictures/Screenshots")))
+        #expect(gate.canDeliver(to: URL(fileURLWithPath: "/Volumes/Stick/photos")))
+        // The home folder itself is nobody's place for results, but a file may land in it beside its original.
+        #expect(gate.canDeliver(to: URL(fileURLWithPath: "/Users/condu-nobody")))
+    }
+
+    @Test func onlyWhatConduMadeItselfIsHandedOver() throws {
+        let (gate, picked, _) = made()
+        let users = picked.appendingPathComponent("theirs.txt")
+        try "the user's".write(to: users, atomically: true, encoding: .utf8)
+        // Somebody's own file is never moved, nor are Condu's whole folders.
+        #expect(throws: FileGateError.self) { try gate.deliver(users, to: picked, base: "moved", ext: "txt") }
+        #expect(throws: FileGateError.self) { try gate.deliver(gate.dataDir, to: picked, base: "data", ext: "") }
+        #expect(throws: FileGateError.self) { try gate.deliver(gate.tempDir, to: picked, base: "tmp", ext: "") }
+        #expect(text(users) == "the user's")
+    }
+
+    @Test func aMissingFolderIsMadeOnlyWhenAskedAndAFileIsNoFolder() throws {
+        let (gate, picked, result) = made()
+        let shots = picked.appendingPathComponent("Screenshots")
+        #expect(throws: FileGateError.self) { try gate.deliver(result("x"), to: shots, base: "a", ext: "png") }
+        let to = try gate.deliver(result("x"), to: shots, base: "a", ext: "png", create: true)
+        #expect(to.path == shots.appendingPathComponent("a.png").path)
+        #expect(throws: FileGateError.self) { try gate.deliver(result("y"), to: to, base: "b", ext: "png") }
+    }
+
+    @Test func aNameCannotLeaveItsFolderOrHide() throws {
+        let (gate, picked, result) = made()
+        #expect(FileGate.cleanName("../../etc/passwd") == "_.._etc_passwd")
+        #expect(FileGate.cleanName(".hidden") == "hidden" && FileGate.cleanName("a:b\nc") == "a_b_c" && FileGate.cleanName(" . ") == "")
+        let to = try gate.deliver(result("x"), to: picked, base: "../../outside", ext: "txt")
+        #expect(to.deletingLastPathComponent().path == picked.path)
+        #expect(throws: FileGateError.self) { try gate.deliver(result("x"), to: picked, base: "..", ext: "txt") }
+    }
+
+    @Test func aFolderThatCannotBeWrittenToSaysSoAndKeepsTheResult() throws {
+        let (gate, picked, result) = made()
+        let locked = picked.appendingPathComponent("locked")
+        try FileManager.default.createDirectory(at: locked, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path) }
+        let file = result("kept")
+        #expect(throws: POSIXError.self) { try gate.deliver(file, to: locked, base: "a", ext: "txt") }
+        #expect(text(file) == "kept")
+    }
+}

@@ -30,12 +30,17 @@ breaking one of them, do not build the feature; write down the situation.
    settings (no `defaults write`, no `CFPreferencesSet…`).
 4. **Every file write goes through `FileGate`.** No writing, moving or
    deleting directly with `FileManager` or `Data.write`. The only exception is
-   `Sources/ConduCore/FileGate.swift` itself.
+   `Sources/ConduCore/FileGate.swift` itself. A result for the user (a
+   converted file, a screenshot) is made in a work folder of Condu's own
+   (`gate.workFolder()`) and handed over with `gate.deliver`, which never
+   writes over anything and refuses system places and the Library.
 5. **Processes are started only through `Sources/ConduKit/System/Run.swift`.**
-   This file does not exist yet; it will be written with the first feature
-   that needs it. Nowhere else are `Process()`, `NSTask`, `posix_spawn` or
-   `system()` used. Phase 4 starts no process: AppleScript is run inside the
-   app with `NSAppleScript`, not through `osascript`.
+   Nowhere else are `Process()`, `NSTask`, `posix_spawn` or `system()` used.
+   What may be started is the list in that file (`RunTool`): macOS'
+   `screencapture`, and LibreOffice's `soffice` if the user installed it. A
+   program is started by its full path with its arguments as a list, never
+   through a shell. AppleScript is run inside the app with `NSAppleScript`,
+   not through `osascript`.
 6. **No Dock feature.** The macOS Dock is not changed, hidden or imitated. The
    source's dock, Jump Lists, tray icons and Win+1–9 are out of scope.
 7. **The deployment target is macOS 11.0, arm64 only.** Every newer API is

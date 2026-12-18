@@ -6,7 +6,11 @@
 //
 //   - the data folder (settings, notes, history…),
 //   - Condu's own folder for temporary files,
-//   - a file or folder the user picked for a result (a converted file),
+//   - a file or folder the user picked for a result (a converted file:
+//     beside the original the user gave, or in a folder they chose; a
+//     screenshot: in the folder the settings name). Such a result is never
+//     written in place: it is made in Condu's temporary folder and then
+//     moved there under a name nothing has yet (`deliver`),
 //   - its own launch agent, on the macOS versions that need one,
 //   - its own app bundle, only while an update is put in place.
 //
@@ -51,7 +55,7 @@ public final class FileGate {
         if path == "/" || path == h.path { return false }
         // Temporary folders are under /private/var and /private/tmp: fine for a test's data.
         // (Following links turns /private/tmp into /tmp, so both are named.)
-        let temp = [resolved(URL(fileURLWithPath: NSTemporaryDirectory())).path, "/private/tmp", "/tmp"]
+        let temp = usersTemp
         if temp.contains(path) { return false }
         if temp.contains(where: { isInside(path, $0) }) { return true }
         for root in systemRoots where isInside(path, root) { return false }
@@ -129,17 +133,37 @@ public final class FileGate {
         let own = bundle
         lock.unlock()
 
-        // Condu's own places first: the temporary folder lives under /private/var.
-        if FileGate.isInside(path, dataDir.path) || FileGate.isInside(path, tempDir.path) { return true }
-        if path == FileGate.resolved(launchAgent).path { return true }
+        if isOurs(path) { return true }
         if let own = own, FileGate.isInside(path, own) || path == own + ".new" || path == own + ".old" { return true }
-
-        if path == "/" || path == home.path { return false }
-        for root in FileGate.systemRoots where FileGate.isInside(path, root) { return false }
-        // The Library holds other apps' settings and data: none of it is ours.
-        if FileGate.isInside(path, home.appendingPathComponent("Library").path) { return false }
+        if isNobodys(path) { return false }
         return grants.contains { FileGate.isInside(path, $0) }
     }
+
+    /// Condu's own places. (Looked at first: the temporary folder lives under /private/var.)
+    private func isOurs(_ path: String) -> Bool {
+        FileGate.isInside(path, dataDir.path) || FileGate.isInside(path, tempDir.path) || path == FileGate.resolved(launchAgent).path
+    }
+
+    /// Places nothing of the user's is ever put, whoever picked them.
+    private func isNobodys(_ path: String) -> Bool {
+        if path == "/" || path == home.path { return true }
+        for root in FileGate.systemRoots where FileGate.isInside(path, root) { return true }
+        // The Library holds other apps' settings and data: none of it is ours.
+        return FileGate.isInside(path, home.appendingPathComponent("Library").path)
+    }
+
+    /// Whether a result may be put into `folder` at all, if the user picks
+    /// it: no system place and not the Library. Asks nothing of the disk.
+    public func canDeliver(to folder: URL) -> Bool {
+        let inFolder = FileGate.resolved(folder).path
+        guard inFolder != "/" else { return false }
+        let path = FileGate.resolved(folder.appendingPathComponent("x")).path
+        // The user's own temporary folders are under /private/var, which is otherwise the system's.
+        return isOurs(path) || FileGate.usersTemp.contains { FileGate.isInside(path, $0) } || !isNobodys(path)
+    }
+
+    /// Where this user's temporary files are. (Following links turns /tmp into /private/tmp, so both are named.)
+    static let usersTemp = [resolved(URL(fileURLWithPath: NSTemporaryDirectory())).path, "/private/tmp", "/tmp"]
 
     public func check(_ url: URL) throws {
         guard allows(url) else { throw FileGateError.refused(url.path) }
@@ -187,6 +211,100 @@ public final class FileGate {
         try check(to)
         try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
         try FileManager.default.copyItem(at: from, to: to)
+    }
+
+    // MARK: Results for the user
+
+    /// A new, empty folder of ours to make a result in (under the temporary
+    /// folder). Whoever asks removes it when the work is done (`remove`).
+    public func workFolder() throws -> URL {
+        let url = tempDir.appendingPathComponent("work-\(UUID().uuidString.prefix(12).lowercased())", isDirectory: true)
+        try makeDirectory(url)
+        return url
+    }
+
+    /// Hands a finished result to the user: moves `made` (a file or a
+    /// folder in one of Condu's own places) into `folder` under a name
+    /// nothing has yet: "report.pdf", "report 2.pdf"… Nothing is ever
+    /// overwritten, also when another program takes the name in between,
+    /// because a move onto something that is there fails and the next name
+    /// is tried.
+    ///
+    /// Calling this is the grant: `folder` must be one the user picked for
+    /// this result, which means the folder of a file they gave to convert, a
+    /// folder they chose, or the screenshots folder of the settings. System
+    /// places and the Library are refused whoever picked them. `create`
+    /// makes `folder` first if it is missing (the screenshots folder).
+    @discardableResult
+    public func deliver(_ made: URL, to folder: URL, base: String, ext: String, create: Bool = false) throws -> URL {
+        let from = FileGate.resolved(made).path
+        guard FileGate.isInside(from, dataDir.path) || FileGate.isInside(from, tempDir.path), from != dataDir.path, from != tempDir.path else {
+            throw FileGateError.refused(made.path)
+        }
+        let name = FileGate.cleanName(base)
+        guard canDeliver(to: folder), !name.isEmpty else { throw FileGateError.refused(folder.path) }
+        let fm = FileManager.default
+        var isFolder: ObjCBool = false
+        if !fm.fileExists(atPath: folder.path, isDirectory: &isFolder) {
+            guard create else { throw FileGateError.refused(folder.path) }
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        } else if !isFolder.boolValue {
+            throw FileGateError.refused(folder.path)
+        }
+        for n in 1...FileGate.mostNames {
+            let leaf = (n == 1 ? name : "\(name) \(n)") + (ext.isEmpty ? "" : ".\(ext)")
+            let to = folder.appendingPathComponent(leaf)
+            if try FileGate.moveUnlessThere(made, to) { return to }
+        }
+        throw POSIXError(.EEXIST)
+    }
+
+    /// Moves `from` to `to` only if nothing is called `to`: true when it
+    /// moved, false when the name is taken. The check and the move are one
+    /// step of the system's (`RENAME_EXCL`, `O_EXCL`), so a file another
+    /// program makes in between is never replaced. To another disk the
+    /// file is copied under the same rule and the original of ours removed.
+    private static func moveUnlessThere(_ from: URL, _ to: URL) throws -> Bool {
+        if renamex_np(from.path, to.path, UInt32(RENAME_EXCL)) == 0 { return true }
+        switch errno {
+        case EEXIST, ENOTEMPTY: return false
+        // Another disk, or one that can't do the step above: copy, still only onto nothing.
+        case EXDEV, ENOTSUP: break
+        case let code: throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+        }
+        var isFolder: ObjCBool = false
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: from.path, isDirectory: &isFolder) else { throw POSIXError(.ENOENT) }
+        if isFolder.boolValue {
+            // The folder is made by us or not at all; what goes into it then is ours to write.
+            guard mkdir(to.path, 0o755) == 0 else {
+                if errno == EEXIST { return false }
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+            for name in try fm.contentsOfDirectory(atPath: from.path) {
+                try fm.copyItem(at: from.appendingPathComponent(name), to: to.appendingPathComponent(name))
+            }
+        } else {
+            guard copyfile(from.path, to.path, nil, copyfile_flags_t(COPYFILE_ALL | COPYFILE_EXCL)) == 0 else {
+                if errno == EEXIST { return false }
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+        }
+        try? fm.removeItem(at: from)
+        return true
+    }
+
+    /// How many names `deliver` tries before it gives up.
+    static let mostNames = 1000
+
+    /// A file's name without what a name may not hold: no folder inside it,
+    /// no dot at its start (a hidden file), nothing a disk refuses.
+    public static func cleanName(_ name: String) -> String {
+        let bad = CharacterSet(charactersIn: "/:\\").union(.controlCharacters).union(.newlines)
+        var out = String(name.unicodeScalars.map { bad.contains($0) ? "_" : Character($0) })
+        out = out.trimmingCharacters(in: .whitespaces)
+        while out.hasPrefix(".") { out.removeFirst() }
+        return String(out.prefix(200))
     }
 
     /// A name in `folder` that isn't taken: "report.pdf", "report 2.pdf"… Nothing is ever overwritten.
