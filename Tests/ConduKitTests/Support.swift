@@ -44,6 +44,10 @@ final class FakeHost: PanelHost {
         services.slots["notices"] = ScriptedNotices() as NoticeSource
         services.slots["music"] = ScriptedMusic() as MusicSource
         services.scriptControls()
+        // No program is started, the screen isn't read and no window of macOS' opens.
+        services.slots["runner"] = ScriptedRunner() as Runner
+        services.slots["screen"] = ScriptedScreen(gate: gate) as ScreenSource
+        services.slots["picker"] = ScriptedPicker() as FilePicker
     }
 
     deinit {

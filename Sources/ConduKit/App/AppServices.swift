@@ -25,6 +25,10 @@ public enum AppServices {
         // No switch of this Mac is read or touched, and no key is taken.
         services.scriptControls()
         // Nor is the user's Keychain: the key is a file, and a test may have macOS "ask" for it.
+        // No program is started, the screen isn't read and none of macOS' own windows opens.
+        services.slots["runner"] = ScriptedRunner() as Runner
+        services.slots["screen"] = ScriptedScreen(gate: gate) as ScreenSource
+        services.slots["picker"] = ScriptedPicker() as FilePicker
         services.slots["seal"] = ScriptedSeal(gate: gate, locked: ProcessInfo.processInfo.environment["CONDU_SEAL"] == "locked") as Sealer
         return services
     }

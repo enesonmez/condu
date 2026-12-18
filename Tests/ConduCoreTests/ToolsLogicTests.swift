@@ -403,6 +403,19 @@ import Testing
         #expect(w.trouble == nil)
     }
 
+    @Test func aFolderThatCantBeWrittenToIsRememberedUntilTheNextTry() {
+        var work = ConvertWork()
+        work.take(["/photos/holiday.png"])
+        let job = work.start(.jpg)
+        let ended = work.finished(job: job ?? 0, ConvertOutcome(failed: ["/photos/holiday.png"], why: "no room", needsFolder: true))
+        #expect(ended == .failed && work.needsFolder && work.trouble == "no room")
+        // Closing the tab forgets the words, not that another folder is needed; the next try starts clean.
+        work.forgetTrouble()
+        #expect(work.needsFolder)
+        _ = work.start(.jpg)
+        #expect(!work.needsFolder)
+    }
+
     @Test func aStoppedJobSaysNothing() {
         var w = ConvertWork()
         w.take(["a.png"])
