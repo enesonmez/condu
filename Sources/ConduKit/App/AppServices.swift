@@ -109,6 +109,7 @@ public enum AppServices {
     static func hotkey(_ name: String, _ app: ConduApp) {
         switch name {
         case "search": app.island.toggle(.search)
+        case "screenshot": (app.island.panel(.tools) as? ToolsPanel)?.shoot(.area)
         default: break
         }
     }
@@ -119,7 +120,8 @@ public enum AppServices {
         // The tests' Condu takes no key from the user's own apps.
         guard app.options.e2eSocket == nil else { return }
         let cfg = app.store.config
-        let wanted = ["search": cfg.panelOrder.contains(.search) ? cfg.search.hotkey : ""]
+        let wanted = ["search": cfg.panelOrder.contains(.search) ? cfg.search.hotkey : "",
+                      "screenshot": cfg.panelOrder.contains(.tools) ? cfg.screenshots.hotkey : ""]
         for (name, combo) in wanted where hotkeys[name] != combo {
             hotkeys[name] = combo
             let works = Hotkeys.shared.set(name, combo) { [weak app] in
@@ -128,10 +130,11 @@ public enum AppServices {
             }
             // Said once, and kept until it can be seen: otherwise the key would just do nothing.
             if !works {
-                app.island.show(Popup(kind: .message, symbols: ["keyboard"], title: tr("The Search key doesn't work"),
+                let title = name == "screenshot" ? tr("The screenshot key doesn't work") : tr("The Search key doesn't work")
+                app.island.show(Popup(kind: .message, symbols: ["keyboard"], title: title,
                                       body: trf("{} is taken by another app, or is no key combination. Choose another in config.toml.",
                                                 Hotkeys.shown(combo).isEmpty ? combo : Hotkeys.shown(combo)),
-                                      canWait: true, key: "hotkey"))
+                                      canWait: true, key: name == "search" ? "hotkey" : "hotkey." + name))
             }
         }
     }
@@ -290,6 +293,23 @@ public enum AppServices {
             }
             return ["ok": true, "sent": source.sent, "asked": source.asked.map { $0.rawValue }, "watched": source.watched,
                     "requested": source.requested.map { $0.rawValue }, "surprises": source.surprises]
+        }
+        // The screen of the Tools tab: where the permission stands, what macOS "answers" when asked, how a picture goes.
+        if let told = args["screen"] as? [String: Any], let screen = app.island.services.screen as? ScriptedScreen {
+            if let v = (told["permissionNow"] as? String).flatMap(Permission.init(rawValue:)) { screen.permissionNow = v }
+            if let v = (told["answer"] as? String).flatMap(Permission.init(rawValue:)) { screen.answer = v }
+            if let v = (told["result"] as? String).flatMap(ShotResult.init(rawValue:)) { screen.result = v }
+            return ["ok": true, "questions": screen.questions, "captures": screen.captures]
+        }
+        // What macOS' file window "picks" next.
+        if let told = args["picker"] as? [String: Any], let picker = app.island.services.picker as? ScriptedPicker {
+            if let paths = told["files"] as? [String] { picker.files = paths.map { URL(fileURLWithPath: $0) } }
+            if let path = told["folder"] as? String { picker.folder = path.isEmpty ? nil : URL(fileURLWithPath: path) }
+            return ["ok": true, "asked": picker.asked]
+        }
+        // Which programs were asked for: none may ever be started by the tests' Condu.
+        if args["runner"] != nil, let runner = app.island.services.runner as? ScriptedRunner {
+            return ["ok": true, "ran": runner.ran.map { $0.tool.rawValue }]
         }
         // The remembered desktop: what it shows, and what was put on it.
         if let desk = app.island.services.desktop as? MemoryDesktop, args["desktop"] != nil {

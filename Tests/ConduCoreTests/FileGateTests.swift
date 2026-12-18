@@ -306,4 +306,19 @@ func homeGate() -> FileGate {
         #expect(throws: POSIXError.self) { try gate.deliver(file, to: locked, base: "a", ext: "txt") }
         #expect(text(file) == "kept")
     }
+
+    @Test func workFoldersNobodyCameBackForAreSweptOnceTheyAreOld() throws {
+        let (gate, _, _) = made()
+        let old = try gate.workFolder(), fresh = try gate.workFolder()
+        try gate.write("half a film", to: old.appendingPathComponent("result.mp4"))
+        let other = gate.tempDir.appendingPathComponent("not-a-work-folder")
+        try gate.makeDirectory(other)
+        // Two days on, a job that is running keeps its folder if it is young; here both are old by then.
+        #expect(gate.sweepWork(now: Date().addingTimeInterval(3600)) == 0)
+        #expect(FileManager.default.fileExists(atPath: old.path))
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-3 * 24 * 3600)], ofItemAtPath: old.path)
+        #expect(gate.sweepWork() == 1)
+        #expect(!FileManager.default.fileExists(atPath: old.path))
+        #expect(FileManager.default.fileExists(atPath: fresh.path) && FileManager.default.fileExists(atPath: other.path))
+    }
 }
