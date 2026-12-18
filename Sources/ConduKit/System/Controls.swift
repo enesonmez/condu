@@ -65,7 +65,11 @@ public protocol AudioSource: AnyObject {
 
 public final class MacAudio: AudioSource {
     private let watchers = Watchers<AudioChange>()
-    private var listening: [(AudioObjectID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
+    private var listening: [AudioEar] = []
+    private var changes: [AudioChange] = []
+    private var otherDevice = false, telling = false
+    /// How often Core Audio called, for the tests.
+    private(set) var heard = 0
     private static let system = AudioObjectID(kAudioObjectSystemObject)
     /// The one level a device shows to the user, whatever channels it has ('vmvc').
     private static let mainVolume: AudioObjectPropertySelector = 0x766D_7663
@@ -169,18 +173,7 @@ public final class MacAudio: AudioSource {
 
     private func listen() {
         func on(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ change: AudioChange, again: Bool = false) {
-            var a = addr
-            guard AudioObjectHasProperty(object, &a) else { return }
-            let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-                guard let self = self else { return }
-                // Another device is in use: its own level and mute are what count now.
-                if again {
-                    self.deafen()
-                    if !self.watchers.isEmpty { self.listen() }
-                }
-                self.watchers.tell(change)
-            }
-            if AudioObjectAddPropertyListenerBlock(object, &a, DispatchQueue.main, block) == noErr { listening.append((object, addr, block)) }
+            if let ear = AudioEar(object, addr, { [weak self] in self?.hear(change, again: again) }) { listening.append(ear) }
         }
         on(MacAudio.system, address(kAudioHardwarePropertyDefaultOutputDevice), .device, again: true)
         on(MacAudio.system, address(kAudioHardwarePropertyDefaultInputDevice), .mic, again: true)
@@ -193,11 +186,92 @@ public final class MacAudio: AudioSource {
     }
 
     private func deafen() {
-        for (object, addr, block) in listening {
-            var a = addr
-            AudioObjectRemovePropertyListenerBlock(object, &a, DispatchQueue.main, block)
-        }
+        listening.forEach { $0.stop() }
         listening = []
+    }
+
+    /// Another device is in use: its own level and mute are what count now. (Internal, for the tests.)
+    func listenAgain() {
+        deafen()
+        if !watchers.isEmpty { listen() }
+    }
+
+    /// Core Audio says one thing several times over (for every part of a
+    /// device): what came in together is told once, a moment later.
+    private func hear(_ change: AudioChange, again: Bool) {
+        heard += 1
+        if again { otherDevice = true }
+        if !changes.contains(change) { changes.append(change) }
+        guard changes.count == 1, !telling else { return }
+        telling = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let all = self.changes, again = self.otherDevice
+            self.changes = []
+            self.otherDevice = false
+            self.telling = false
+            if again { self.listenAgain() }
+            all.forEach { self.watchers.tell($0) }
+        }
+    }
+
+    deinit { deafen() }
+}
+
+/// One thing of Core Audio that is listened to, until `stop`.
+///
+/// With a plain function and a number, not with the block form: Swift hands
+/// Core Audio a new copy of a block at every call, so a block is never found
+/// again when it is to be taken away, and Core Audio says it worked all the
+/// same. The listeners then doubled at every change of device, until one
+/// press of the microphone tile kept Condu busy for nine seconds.
+private final class AudioEar {
+    private static let lock = NSLock()
+    private static var all: [Int: () -> Void] = [:]
+    private static var next = 0
+
+    private let object: AudioObjectID
+    private var address: AudioObjectPropertyAddress
+    private let id: Int
+
+    private static let proc: AudioObjectPropertyListenerProc = { _, _, _, who in
+        let id = Int(bitPattern: who)
+        // On one of Core Audio's own threads here. One that was stopped meanwhile is no longer in the list.
+        DispatchQueue.main.async { AudioEar.find(id)?() }
+        return noErr
+    }
+
+    private static func find(_ id: Int) -> (() -> Void)? {
+        lock.lock()
+        defer { lock.unlock() }
+        return all[id]
+    }
+
+    /// Calls `heard` on the main thread; nil when the object has no such thing.
+    init?(_ object: AudioObjectID, _ address: AudioObjectPropertyAddress, _ heard: @escaping () -> Void) {
+        self.object = object
+        self.address = address
+        AudioEar.lock.lock()
+        AudioEar.next += 1
+        id = AudioEar.next
+        AudioEar.all[id] = heard
+        AudioEar.lock.unlock()
+        guard AudioObjectHasProperty(object, &self.address),
+              AudioObjectAddPropertyListener(object, &self.address, AudioEar.proc, UnsafeMutableRawPointer(bitPattern: id)) == noErr else {
+            forget()
+            return nil
+        }
+    }
+
+    private func forget() {
+        AudioEar.lock.lock()
+        AudioEar.all[id] = nil
+        AudioEar.lock.unlock()
+    }
+
+    func stop() {
+        forget()
+        AudioObjectRemovePropertyListener(object, &address, AudioEar.proc, UnsafeMutableRawPointer(bitPattern: id))
     }
 }
 

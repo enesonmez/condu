@@ -620,6 +620,12 @@ A phase closes only when all of these hold:
   Spotify, 3 for System Events), and nothing is said to a player that is not
   running: `tell` would start it. macOS' error -1743 means "not allowed"
   (Automation); the tab then says how to allow it.
+- **Never listen to Core Audio with the block form**
+  (`AudioObjectAddPropertyListenerBlock`). Swift gives C a new copy of the
+  block at every call, so `…Remove…Block` finds nothing, returns no error, and
+  the listeners pile up. `AudioEar` in `Controls.swift` uses the plain function
+  form. `listeningAgainAfterAnotherDeviceDoesNotPileUp` checks it against the
+  real Core Audio with a private device only the test's process sees.
 - A notice other apps send (`DistributedNotificationCenter`) is listened to
   with `suspensionBehavior: .deliverImmediately` and the selector form of
   `addObserver`. The block form has no such choice, and macOS holds its notices

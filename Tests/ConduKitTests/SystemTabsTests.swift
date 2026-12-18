@@ -1,4 +1,5 @@
 import AppKit
+import CoreAudio
 import Foundation
 import Testing
 @testable import ConduCore
@@ -1010,6 +1011,54 @@ extension FakeHost {
         #expect(first.animation(forKey: "rhythm") == nil, "nothing is left running")
         bars.show(wanted, origin: .zero, height: 32)
         #expect(bars.moving)
+    }
+}
+
+/// Listening to the real Core Audio. What changes is a device that only this
+/// test's process sees (a private one, made and removed here): the Mac's own
+/// devices, levels and switches are left alone.
+@Suite struct ListeningToTheSound {
+    // (The test runs beside the main thread, which is where Core Audio's news is told.)
+    private func main<T>(_ body: () -> T) -> T { DispatchQueue.main.sync(execute: body) }
+    private func wait() { usleep(250_000) }
+
+    /// A device comes and goes.
+    private func change() throws {
+        var id = AudioObjectID(0)
+        let about: [String: Any] = [kAudioAggregateDeviceUIDKey: "condu-test-\(UUID().uuidString)", kAudioAggregateDeviceNameKey: "Condu test",
+                                    kAudioAggregateDeviceIsPrivateKey: true]
+        try #require(AudioHardwareCreateAggregateDevice(about as CFDictionary, &id) == noErr)
+        wait()
+        AudioHardwareDestroyAggregateDevice(id)
+        wait()
+    }
+
+    @Test func listeningAgainAfterAnotherDeviceDoesNotPileUp() throws {
+        try #require(!Thread.isMainThread)
+        let audio = main { MacAudio() }
+        var told = 0
+        let token = main { audio.watch { _ in told += 1 } }
+        wait()
+        try change()
+        let once = main { audio.heard }
+        try #require(once > 0, "Core Audio told of the device")
+        // As after ten changes of the device in use: before, every one left its listeners behind.
+        main { for _ in 0..<10 { audio.listenAgain() } }
+        wait()
+        let before = main { () -> Int in
+            told = 0
+            return audio.heard
+        }
+        try change()
+        let calls = main { audio.heard } - before, tells = main { told }
+        #expect(calls <= 2 * once, "called \(calls) times, \(once) at first")
+        #expect(tells > 0 && tells <= calls, "what comes in together is told once")
+        // Nobody listens any more: nothing is called.
+        main { audio.unwatch(token) }
+        wait()
+        let after = main { audio.heard }
+        try change()
+        #expect(main { audio.heard } == after)
     }
 }
 
