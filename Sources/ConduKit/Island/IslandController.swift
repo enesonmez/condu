@@ -222,6 +222,11 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         window.appearance = NSAppearance(named: theme.isLight ? .aqua : .darkAqua)
     }
 
+    public var display: Int {
+        guard let ns = nsScreen, let i = NSScreen.screens.firstIndex(of: ns) else { return 1 }
+        return i + 1
+    }
+
     private var live: Bool { panels.values.contains { $0.isLive } }
 
     private var presence: Presence {

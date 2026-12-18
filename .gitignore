@@ -6,3 +6,5 @@ dist/
 .DS_Store
 *.bad
 .vscode/
+# Working copies of helpers that write parts of a change
+.claude/worktrees/

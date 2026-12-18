@@ -12,6 +12,7 @@ final class FakeHost: PanelHost {
     var theme: Theme
     let services = Services()
     var isOpen = true
+    var display = 1
     var redraws = 0
     var collapses = 0
     var popups: [Popup] = []
