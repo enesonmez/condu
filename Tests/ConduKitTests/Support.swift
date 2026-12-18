@@ -48,6 +48,8 @@ final class FakeHost: PanelHost {
         services.slots["runner"] = ScriptedRunner() as Runner
         services.slots["screen"] = ScriptedScreen(gate: gate) as ScreenSource
         services.slots["picker"] = ScriptedPicker() as FilePicker
+        // And no file is converted for real unless a test asks for the real converter by name.
+        services.slots["converter"] = ScriptedConverter() as Converter
     }
 
     deinit {
