@@ -16,8 +16,9 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   is missing" although `swift build` had finished: newer toolchains (the Swift
   Build backend) put the program in `.build/out/Products/Release`, and older
   ones using XCBuild for `--arch` in `.build/apple/Products/Release`.
-  `scripts/build-app.sh` now asks SwiftPM where the program is, looks in all
-  three places and takes the newest copy.
+  `scripts/build-app.sh` now asks SwiftPM where the program is.
+- A build that failed was not noticed when an earlier one had left its program:
+  `make app` packed the old one and said "built". It now stops.
 
 ### Changed: the licence files
 
