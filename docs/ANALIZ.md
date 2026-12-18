@@ -70,9 +70,10 @@ içindedir. İki bilinçli fark:
   (`dodge`). macOS'te ekranı kaplayan pencere menü çubuğunu örtmediği için Condu'da
   yalnızca "gizli" ve "normal" durumları vardır; tam ekranda gizlenir.
 
-İnternetten gelen özelliklerde (Faz 3) ve macOS ile konuşan sekmelerde
-(Faz 4) bilerek yapılan farklar bölüm 5'in altında, "Faz 3'te kaynak projeden
-sapmalar" ve "Faz 4'te kaynak projeden sapmalar" başlıklarındadır.
+İnternetten gelen özelliklerde (Faz 3), macOS ile konuşan sekmelerde (Faz 4)
+ve Araçlar sekmesinde (Faz 5) bilerek yapılan farklar bölüm 5'in altında,
+"Faz 3'te kaynak projeden sapmalar", "Faz 4'te kaynak projeden sapmalar" ve
+"Faz 5'te kaynak projeden sapmalar" başlıklarındadır.
 
 ## 3. Özellikleri
 
@@ -126,7 +127,7 @@ her biri ayrı ayrı değerlendirildi.
 | 8 | **Yönetici onayıyla sertifika kurar:** bildirimleri okuyabilmek için "paket kimliği" gerekir; küçük bir imzalı paket ve sertifikası "Güvenilen Kişiler"e eklenir | `setup/identity.rs` | **Yapılmıyor.** Condu hiçbir durumda yönetici istemez. Bildirimler için kullanıcı isterse Tam Disk Erişimi verir; veritabanı salt-okunur açılır. Faz 4'te yapıldı: sekme varsayılanda kapalıdır, kullanıcı açar; izni Condu istemez, kullanıcı Sistem Ayarları'nda kendisi verir |
 | 9 | **Düşük seviyeli klavye kancaları:** ses tuşlarını yutar, Explorer'da Space'i izler, Win+1–9'u yakalar | `window/keyhook.rs`, `popups/volume_keys.rs`, `preview/keys.rs`, `taskbar/numkeys.rs` | **Kısmen.** Yalnızca ses ve sessiz tuşları `CGEventTap` ile yakalanır; kullanıcı Erişilebilirlik izni verirse. Space önizleme ve Win+1–9 taşınmıyor. Faz 4'te yapıldı: dinleyiciye yalnızca üst sıradaki medya tuşları ve değiştirici tuş değişimleri (Caps Lock için) gelir, yazılan tuşlar gelmez; izni Condu istemez, yalnızca verilmiş mi diye bakar; izin yokken tuşlar macOS'te kalır ve düzey yine adada gösterilir |
 | 10 | **Windows'un kendi ses/parlaklık göstergesini gizler** (Explorer'ın küçük penceresini saklar) | `popups/osd.rs` | **Yapılmıyor.** Başka sürecin penceresi gizlenmez. Ses tuşları yakalandığında macOS'in göstergesi zaten çıkmaz; parlaklık tuşları macOS'e bırakılır |
-| 11 | **Genel kısayollar** (Alt+Space, Ctrl+Print Screen) | `window/hotkeys.rs` | Carbon `RegisterEventHotKey` (public, izin gerektirmez). Varsayılanlar ⌥Space ve ⌃⇧4; değiştirilebilir ya da kapatılabilir |
+| 11 | **Genel kısayollar** (Alt+Space, Ctrl+Print Screen) | `window/hotkeys.rs` | Carbon `RegisterEventHotKey` (public, izin gerektirmez). Varsayılanlar ⌥Space ve ⌃⇧4; değiştirilebilir ya da kapatılabilir. Faz 5'te yapıldı: ekran görüntüsü kısayolu yalnızca Araçlar sekmesi açıkken kaydedilir ve yalnızca ekran görüntüsünü başlatır; kayıt `--e2e`'de yapılmaz |
 | 12 | **Duvar kağıdını değiştirir** | `wallpaper/desk.rs` | `NSWorkspace.setDesktopImageURL` (public, kullanıcı düzeyi). İzin verildi. Faz 3'te yapıldı: yalnızca kullanıcı bir resme tıklayınca ya da "her gün yeni duvar kağıdı"nı açınca; kullanıcının kendi resminin dosyasına dokunulmaz |
 | 13 | **Uygulama sonlandırır:** onay → kibarca kapat → zorla | `taskmgr/endtask.rs` | `NSRunningApplication.terminate`, gerekirse `forceTerminate`. Onay ister, önce kibarca dener, yalnızca kullanıcının kendi uygulamaları. Faz 4'te yapıldı: yalnızca Dock'ta yeri olan uygulamalar (Condu, Finder, Dock, loginwindow ve SystemUIServer asla; çıplak program asla); "zorla" ancak uygulama 3 saniye sonra hâlâ oradaysa sunulur ve ikinci bir tıklama ister; sinyal ve `kill` yok |
 | 14 | **Wi-Fi ve Bluetooth radyolarını açıp kapatır** | `controls/radios.rs` | Wi-Fi: CoreWLAN ile aç/kapa. Bluetooth gücü: public API yok, Sistem Ayarları açılır; aygıt bağlama/ayırma IOBluetooth ile. Faz 4'te yapıldı; IOBluetooth'a kullanıcı Bluetooth listesini açana kadar dokunulmaz |
@@ -135,7 +136,8 @@ her biri ayrı ayrı değerlendirildi.
 | 17 | **Explorer'daki seçili dosyayı okur** (önizleme için) | `preview/selection.rs` | **Yapılmıyor.** macOS'te Quick Look yerleşik |
 | 18 | **Kendini günceller:** çalışan `.exe` yeniden adlandırılır, yenisi yerine konur | `update/`, `setup/install.rs` | İmzalı (P-256), yalnızca tıklamayla, besleme adresi verilene kadar kapalı. `FileGate` kendi paketine yazmaya yalnızca güncelleme sırasında izin verir |
 | 19 | **Gizli pano metnini DPAPI ile mühürler** | `clipboard/secret.rs` | CryptoKit AES-GCM; anahtar oturum Anahtar Zinciri'nde. Faz 3'ten beri takip edilen takvimlerin gizli bağlantıları da aynı anahtarla mühürlenir |
-| 20 | **Office'i gizli bir süreçte sürer** (belge dönüştürme) | `tools/office.rs`, `tools/libre.rs` | `NSAttributedString`, PDFKit, ImageIO, AVFoundation. Excel/PowerPoint yalnızca LibreOffice kuruluysa. Office sürülmez |
+| 20 | **Office'i gizli bir süreçte sürer** (belge dönüştürme) | `tools/office.rs`, `tools/libre.rs` | `NSAttributedString`, PDFKit, ImageIO, AVFoundation. Excel/PowerPoint yalnızca LibreOffice kuruluysa. Office sürülmez. Faz 5'te yapıldı: LibreOffice yalnızca `Run.swift` üzerinden, kullanıcının dosyasının bir kopyasında, iş klasöründe ve kendi ayar klasörüyle çalıştırılır; gerçek LibreOffice hiç çalıştırılmadı ([ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md)) |
+| 21 | **Ekran görüntüsünü alır** | `tools/` | `/usr/sbin/screencapture` (macOS'in kendi aracı ve seçici arayüzü) yalnızca `Run.swift` üzerinden başlatılır; Condu ekranı kendisi okumaz. Ekran Kaydı izni gerekir ve yalnızca kullanıcının tıklamasıyla sorulur. Faz 5'te yapıldı |
 
 Bu tablodaki "yapılmıyor" satırlarının hiçbiri bir eksiklik olarak sonradan
 "bir yolunu bulup" eklenmez: private framework, belgelenmemiş dosya biçimine
@@ -155,8 +157,8 @@ olmadığını değil. Bugünkü durum için [ROADMAP.md](ROADMAP.md).
 | AI, Notlar, Todo, Takvim + hatırlatıcılar, ICS takvimleri | Aynı mantık; saat dilimleri Foundation'dan | Tam. ICS dışında hepsi Faz 2'de yapıldı; logolar için küçük bir SVG okuyucu yazıldı (macOS 11–12 SVG okumaz). ICS takvimleri Faz 3'te yapıldı: tekrar eden, taşınmış ve iptal edilmiş etkinlikler dahil; Outlook'un yazdığı Windows dilim adları için koda 140 adlık bir tablo eklendi; liste Ayarlar'da değil Takvim sekmesinde |
 | Widget'lar (hava, diskler, sayaç) | Open-Meteo, bağlı birimler (Finder'da açılır) | Tam. Diskler ve sayaç Faz 2'de, hava durumu Faz 3'te yapıldı |
 | Duvar kağıtları | Bing/Wallhaven/Picsum; `NSWorkspace.setDesktopImageURL` | Faz 3'te yapıldı. Kullanıcının kendi duvar kağıdının yalnızca yolu hatırlanır (kaynak kopyalar). macOS yalnızca öndeki Space'i değiştirir ve diğer Space'lerin ne gösterdiğini söylemez; dinamik bir sistem duvar kağıdı tam eski haline dönmeyebilir. Gerçek masaüstünde henüz denenmedi |
-| Araçlar: ekran görüntüsü | `/usr/sbin/screencapture` (macOS'in kendi seçim arayüzü) | Tam |
-| Araçlar: dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString` (Word/RTF/ODT/metin; Office gerekmez); Excel/PowerPoint için LibreOffice varsa | MP3 kodlama macOS'te yok → gri |
+| Araçlar: ekran görüntüsü | `/usr/sbin/screencapture` (macOS'in kendi seçim arayüzü), `Run.swift` üzerinden; Ekran Kaydı izni | Faz 5'te yapıldı. Alan seçme, Boşluk ile pencere, tam ekran; klasör ve pano ayarlanabilir; son iki resim sekmede. Gerçek Ekran Kaydı akışı, macOS'in gerçek seçicisi ve çok ekranlı tam ekran Condu adına denenmedi; yalnızca araç, test koşucusundan (izni zaten var) bir kez çalıştırıldı |
+| Araçlar: dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString` (Word/RTF/ODT/metin; Office gerekmez); Excel/PowerPoint için LibreOffice varsa | Faz 5'te yapıldı. MP3 kodlama macOS'te yok → gri. Sonuç asıl dosyanın yanına, ezmeden; kaynaklar ve biçimler [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) bölüm 21'de. LibreOffice denenmedi (test Mac'inde yok); gerçek dünya dosyaları denenmedi |
 | Dosya rafı | Sürükle-bırak, yalnızca yol tutulur, kopyala/taşı | Tam. Faz 2'de yapıldı |
 | Görev yöneticisi | `host_statistics`, libproc, I/O Kit disk sayaçları, `getifaddrs`; sonlandırma `NSRunningApplication` ile, onaylı, önce kibarca; yalnızca kullanıcının kendi uygulamaları | Faz 4'te yapıldı. GPU kutucuğu yok (macOS belgelenmiş bir çağrı vermiyor); satırlar süreç değil uygulama (`.app` klasörüne göre). Ölçüm gerçek Mac'te sınandı; gerçek bir uygulamayı sonlandırma denenmedi |
 | Ekran süresi | Öne gelen uygulama, uyku ve ekran bildirimleri; arada ekran açıkken 15 saniyede bir bakış; 14 gün | Faz 4'te yapıldı. Plan "yoklama yok" diyordu; boş sandalyeyi ve arkada çalışanları sayabilmek için seyrek bir bakış eklendi. Yalnızca uygulama adı, yolu ve milisaniye saklanır |
@@ -220,6 +222,27 @@ Bir not daha: `--e2e` kipinde bu sekmelerin macOS'e açılan her bağdaştırıc
 betikli bir ikizle değiştirilir; test kullanıcının Mac'inden hiçbir şey okumaz
 ve hiçbir şeyi değiştirmez. Bunun bedeli, izin isteyen yolların gerçek
 macOS'e karşı henüz denenmemiş olmasıdır.
+
+### Faz 5'te kaynak projeden sapmalar
+
+Araçlar sekmesi kaynaktaki iki özelliği izler (ekran görüntüsü, dosya
+dönüştürme); aşağıdaki noktalarda bilerek ayrılır (tasarım
+[TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) bölüm 21'de, karar
+[ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md) içinde).
+
+| Konu | Kaynak proje | Condu |
+|---|---|---|
+| Ekran görüntüsü: görüntüyü kim alır | — | macOS'in kendi aracı `screencapture`; Condu ekranın pikselini veren hiçbir çağrı yapmaz. Bunun bedeli: araç başka uygulamaların pencerelerini yalnızca Condu'nun Ekran Kaydı izni varsa gösterir, yoksa Condu resim almaz ve izni nasıl vereceğini söyler |
+| Ekran görüntüsü: seçici | kendi seçici arayüzünü çizer | macOS'in kendi seçicisi (alan sürükle, Boşluk ile pencere, Esc ile vazgeç) |
+| Ekran görüntüsü: nereye | — | `~/Pictures/Screenshots` (kullanıcı değiştirebilir); `--data-dir` ile başlayan uygulamada veri klasörünün içi. Pano kopyası ve kamera sesi ayarla açılıp kapanır |
+| MP3 | MP3 de sunulur (bölüm 5'teki not: macOS'te yok → gri) | yazılmaz; macOS'te MP3 kodlayıcı yoktur ve Condu üçüncü taraf kod ya da kitaplık taşımaz. Seçenek gri görünür ve basılamaz |
+| Tablo ve sunum | Office'i gizli bir süreçte sürerek (bölüm 4, satır 20) | yalnızca LibreOffice kuruluysa ve onun `soffice`'siyle (kullanıcının dosyasının kopyasında, kendi ayar klasörüyle); kurulu değilse sekme bunu söyler ve indirme sayfasını **tarayıcıda** açan bir çip sunar (Condu internete kendisi bir şey sormaz) |
+| Word dosyası | — | AppKit'in okuyucusu: metin, yazı tipi, renk, liste ve basit tablo kalır; içindeki resimler, başlık/altbilgi, dipnot ve sayfa düzeni kalmaz |
+| HTML ve web arşivi | — | hiç okunmaz: AppKit'in okuyucusu internetten bir şey yükleyebilir |
+| Sonuç nereye | — | her zaman asıl dosyanın yanına (ya da kullanıcının seçtiği klasöre) ve hiçbir şey ezilmeden: "report.pdf", "report 2.pdf". Sistem klasörleri ve Kitaplık, klasörü kim seçmiş olursa olsun reddedilir |
+| Ses | — | en çok iki kanal: bir filmin çevresel sesi ikiliye indirilir |
+| Resim üst verisi | — | taşınmaz (makine, yer, tarih); yönü pikseline uygulanır |
+| Bırakma | — | Araçlar yalnızca önde iken dosya alır; başka sekmede bırakma Dosya rafına gider |
 
 ## 6. Taşınmayanlar ve nedenleri
 

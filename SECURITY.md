@@ -20,8 +20,14 @@ comes in later phases.
   device's connection, and light or dark (see "What the app changes outside
   its own folder today"). For everything else it only opens the page of
   System Settings in question.
-- It starts no other process: no `Process`, no `osascript`, no shell.
-  AppleScript is run inside the app.
+- It starts a program in two cases only, both after a click or key of the
+  user and both through one file, `Sources/ConduKit/System/Run.swift`, with a
+  list that is written in that file: macOS' own `/usr/sbin/screencapture` for
+  a screenshot, and LibreOffice's `soffice` to convert a spreadsheet or a
+  presentation if the user installed LibreOffice in `/Applications`. There is
+  no `osascript`, no shell and no other program; at launch and at rest it
+  starts none. AppleScript is run inside the app. See "How Phase 5 starts a
+  program and writes for the user".
 - It never brings up a macOS permission question on its own, and no feature
   stops working for the rest of the app when a permission is missing (see
   "macOS permissions").
@@ -60,7 +66,7 @@ data folder does not open the gate.
 | Place | What for |
 |---|---|
 | The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data (notes, tasks, reminders, search history, shelf, clipboard history and its pictures, timer, the followed calendars, the wallpapers' lists, cards and pictures) |
-| The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files |
+| The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files, and the work folders in which every converted file and screenshot is first made (`workFolder()`) |
 | Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 11–12 |
 
 **Only during an update** (if the updater has called `grantOwnBundle`): the
@@ -76,13 +82,31 @@ updater is not written yet; today this permission is never given.
 - everything under `~/Library` (apart from the two exceptions above): that is
   where other apps keep their settings and data
 
-**Accepted if the user picked it:** a file or folder the user chose for a
-result (`grant`), for example where a converted file is to be written. The
-refusal list above applies here too. The converter comes in Phase 5; today
-`grant` is not called for any place.
+**Accepted if the user picked it:** a folder for a result. Since Phase 5 this
+is `deliver(_:to:base:ext:create:)`, and it is the only way something Condu
+made reaches a folder outside its own: the folder of a file the user gave to
+convert, a folder the user chose with "Choose a folder…", or the screenshots
+folder of the settings (`~/Pictures/Screenshots` at first; with `--data-dir`
+a folder inside the data folder). The refusal list above applies here too:
+system places and `~/Library` are refused whoever picked them (`canDeliver`).
+(`grant`, the older way to allow a place, is still not called for any.)
 
 More rules:
 
+- `deliver` moves a result (a file or a folder) out of a work folder into the
+  user's folder under a name nothing has yet ("report.pdf", "report 2.pdf"…).
+  The check that the name is free and the move are one step of the system's
+  (`renamex_np` with `RENAME_EXCL`; to another disk a copy with
+  `COPYFILE_EXCL`, or a folder made with `mkdir` that fails if it is there),
+  so a file another program makes in the meantime is never replaced. A name
+  cannot hold a `/`, a `:` or a `\`, cannot start with a dot (a hidden file)
+  and is cut at 200 characters. Only something inside Condu's data folder or
+  temporary folder is handed over, never something of the user's. The folder
+  is made only if the caller said so (the screenshots folder), and never over
+  a file.
+- Work folders are removed by whoever asked for them when the work ends;
+  one that a quit left behind is removed (`sweepWork()`) when the Tools tab
+  starts, if it is more than a day old.
 - Writes are atomic: the file is first written next to its place, then moved
   into it.
 - For a copy only the destination is checked; the source is only read.
@@ -109,8 +133,9 @@ for the following; if one is found, the gate fails:
 | Private frameworks | `PrivateFrameworks`, `dlopen(`, `dlsym(`, `NSClassFromString`, `_CGS`, `MRMediaRemote`, `CBBlueLightClient`, `DisplayServices`, `CoreBrightness` |
 | Changing another app's settings | `defaults write`, `CFPreferencesSetValue`, `CFPreferencesSetAppValue`, `UserDefaults(suiteName` |
 | Installing for the whole Mac | `/Library/LaunchDaemons`, `/Library/LaunchAgents/`, `/etc/`, `kextload`, `systemextensionsctl`, `csrutil`, `spctl`, `tccutil` |
-| Writing files outside `FileGate` | `.write(to:`, `createFile(atPath`, `createDirectory(at`, `removeItem(at`, `moveItem(at`, `copyItem(at`, `replaceItem`, `FileHandle(forWritingTo`, `fopen(`, `trashItem`, `setAttributes` (allowed only inside `FileGate.swift`) |
-| Starting a process that is not on the list | `Process()`, `NSTask`, `posix_spawn`, `system(` (allowed only inside `Sources/ConduKit/System/Run.swift`; that file does not exist yet, so today the app starts no process at all) |
+| Writing files outside `FileGate` | `.write(to:`, `createFile(atPath`, `createDirectory(at`, `removeItem(at`, `moveItem(at`, `copyItem(at`, `replaceItem`, `FileHandle(forWritingTo`, `fopen(`, `trashItem`, `setAttributes`, and since Phase 5 the low-level calls `renamex_np`, `copyfile(`, `rename(`, `unlink(`, `mkdir(` (allowed only inside `FileGate.swift`) |
+| Letting a framework write a file itself | `CGImageDestinationCreateWithURL`, `CGPDFContextCreateWithURL`, `CGDataConsumer(url`, `AVAssetWriter(`, `AVAssetExportSession(`, `AVAudioFile(forWriting`, `ExtAudioFileCreateWithURL`, `.outputURL =` (allowed only inside `Sources/ConduKit/System/Convert.swift`, which hands them a work folder of the gate's) |
+| Starting a process | `Process()`, `NSTask`, `posix_spawn`, `system(` (allowed only inside `Sources/ConduKit/System/Run.swift`, which starts only what its `RunTool` list names) |
 | Asking the internet outside `Net` | `URLSession`, `URLRequest(`, `NSURLConnection`, `CFHTTP`, `CFStream`, `NWConnection` (allowed only inside `Sources/ConduKit/System/Net.swift`) |
 | In the binary | the strings `PrivateFrameworks`, `AuthorizationExecuteWithPrivileges`, `SMJobBless` |
 | Entitlements in the signature | `cs.disable-library-validation`, `cs.allow-unsigned-executable-memory`, `get-task-allow`, `files.all` |
@@ -146,9 +171,12 @@ appears in the data folder apart from the expected files.
 
 ## What the app changes outside its own folder today
 
-Nothing is written to disk outside the data folder. These are the things the
-fourteen tabs and the popups do beyond it, all with public APIs, all at user
-level, and each only when the user does what the last column says:
+Two kinds of file are written outside the data folder, both through
+`FileGate.deliver` (see "How Phase 5 starts a program and writes for the
+user"): a screenshot the user took, and a file the user had converted.
+Nothing else is. These are the things the fifteen tabs and the popups do
+beyond the data folder, all with public APIs, all at user level, and each only
+when the user does what the last column says:
 
 | What | How | When |
 |---|---|---|
@@ -157,7 +185,7 @@ level, and each only when the user does what the last column says:
 | Shows a file in Finder | `NSWorkspace.activateFileViewerSelecting` | ⌘Return in Search; a click on a file on the shelf |
 | Ejects a drive | `NSWorkspace.unmountAndEjectDevice` | the eject button next to a drive that can be ejected; if macOS refuses, the island says the drive is in use |
 | Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list |
-| Registers one key combination for itself | Carbon `RegisterEventHotKey` | at start, if the Search tab is switched on and `[search] hotkey` is not empty (⌥Space by default) |
+| Registers one key combination for itself | Carbon `RegisterEventHotKey` | at start, if the Search tab is switched on and `[search] hotkey` is not empty (⌥Space by default); a second one for the screenshot key, see below |
 | Plays the system sound "Glass" | `NSSound` | a timer ends |
 | Adds one item to the login Keychain | `SecItemAdd` | the first time something is sealed: when a calendar is followed, or with `[clipboard] keep_private = true` when a private copy is kept (see "Secret data") |
 | Changes the desktop picture, on every screen | `NSWorkspace.setDesktopImageURL` | a click on a card in the Wallpapers tab; once a day if the user switched "a new wallpaper every day" on (`[wallpapers] daily`, off by default) |
@@ -171,6 +199,11 @@ level, and each only when the user does what the last column says:
 | Tells Music or Spotify to play, pause, skip, seek or set its own volume | an Apple Event to that player (see "AppleScript") | the buttons, the seek line and the volume line in the Music tab |
 | Takes the volume and mute keys from macOS | a `CGEventTap` (see "The event tap") | at start and when the settings change, only if the user added Condu under Accessibility and `[popups] volume` and `take_volume_keys` are on |
 | Asks an app to quit, or forces it | `NSRunningApplication.terminate()`, `forceTerminate()` (see "Ending an app") | "End", and after it "Force end", in the Task Manager |
+| Starts macOS' screenshot tool and saves its picture | `screencapture` through `Run.swift`; the file through `FileGate.deliver` into `~/Pictures/Screenshots` (or `[screenshots] folder`) | **Area** or **Screen** in the Tools tab, or the screenshot key |
+| Puts the screenshot on the clipboard | `NSPasteboard` | the same, with `[screenshots] copy = true` (the default), for a picture of at most 24 MB |
+| Registers a second key combination for itself | Carbon `RegisterEventHotKey` | while the Tools tab is switched on and `[screenshots] hotkey` is not empty (⌃⇧4 by default) |
+| Converts a file and saves the result next to it | macOS' own frameworks (ImageIO, AVFoundation, PDFKit, AppKit's document reader); the file through `FileGate.deliver` | a chip in the Tools tab, after files were dropped or chosen |
+| Starts LibreOffice | `soffice` through `Run.swift`, on a copy of the file in Condu's work folder | a chip for a spreadsheet, a presentation or PDF into Word, only if LibreOffice is in `/Applications` |
 
 About the desktop picture: it is changed with the one public call and nothing
 else; no setting of macOS is written and no file of the system's wallpaper
@@ -331,7 +364,7 @@ to allow the rest.
 | Full Disk Access | reading Notification Centre, read only | nothing: never requested. The tab and **Settings, Notifications** have a button that opens the page | the tab lists only Condu's own notices and says why |
 | Location | the names of Wi-Fi networks (macOS counts these as location; no position is ever asked for) | pressing "Allow…" in the Wi-Fi list | the list says macOS does not tell the names; the Wi-Fi switch still works |
 | Bluetooth | the list of paired devices, connecting, disconnecting, the popup when one connects | opening the Bluetooth list; IOBluetooth is not touched before that, nor while macOS would have to ask (`CBManager.authorization`) | the list says so and how to allow it |
-| Screen Recording | screenshots | not used yet (Phase 5) | |
+| Screen Recording | screenshots: macOS' tool shows other apps' windows only if the app that started it has this permission | pressing **Area** or **Screen**, or the screenshot key (`CGRequestScreenCaptureAccess`), and never opening the tab; where it stands is looked up before every picture (`CGPreflightScreenCaptureAccess`) and nothing about it is remembered | no picture is taken; the tile says how to allow it and has a button that opens the page; macOS needs a restart of Condu to count the permission |
 
 Nothing else the tabs do (reading the clipboard, asking the Mac's index for
 file names, the hot key, drag and drop, making the Keychain item, requests to the
@@ -361,8 +394,9 @@ It does not write, it only reads:
 
 - The measurements of the screens (notch, menu bar height).
 - The **size and layer** of the windows on screen: to tell whether an app is
-  full screen. Window names and contents are not read; that is why the Screen
-  Recording permission is not needed.
+  full screen. Window names and contents are not read; that is why this
+  needs no Screen Recording permission. The permission is used only for
+  screenshots, and then macOS' own tool is what looks at the screen.
 - While the island is open, the fact that somewhere else was clicked (to close
   the island). Where or what was clicked is not used; keystrokes are not
   listened to.
@@ -397,6 +431,20 @@ It does not write, it only reads:
   starts, when Condu changed the picture, when the Space changes, when the Mac
   wakes); and the Wallpapers tab reads the user's own wallpaper to draw its
   small card, unless the file is in a folder macOS guards.
+
+Since Phase 5:
+
+- **The files the user gives the converter** (a drop on the Tools tab, or macOS'
+  own file window): each is opened and read to make the new file, and nothing
+  else is done to it. A copy of one is made in a work folder only for
+  LibreOffice. Their names are held in memory while the tab shows them and are
+  never logged.
+- **The screenshots folder,** when the Tools tab is opened and after each
+  screenshot: its listing, and the two newest PNG files read small for the
+  tab. Read only; dropped when the tab closes.
+- **Where the Screen Recording permission stands,** before each screenshot
+  (`CGPreflightScreenCaptureAccess`, which asks nothing), and which display the
+  island is on. The screen itself is never read by Condu.
 
 Since Phase 4:
 
@@ -450,6 +498,83 @@ Since Phase 4:
 
 What of this is kept, and where, is in [PRIVACY.md](PRIVACY.md).
 
+## How Phase 5 starts a program and writes for the user
+
+The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md](docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md)
+(in Turkish). What is written here is what the code does; **none of it has been
+run against the real thing yet except one tiny screenshot** (the test
+`CONDU_LIVE_SCREEN=1`, run by hand), and the real LibreOffice has never been
+run at all.
+
+### Starting a program (`Run.swift`)
+
+- The list is the `RunTool` enum: `/usr/sbin/screencapture` and
+  `/Applications/LibreOffice.app/Contents/MacOS/soffice`. A caller names a
+  case, never a path. A new program is a new case, in that one file.
+- A program is started by its full path with its arguments as a list: there is
+  no shell, so nothing in a file's name can become a command. It is started
+  only if it is a real file at exactly that place (no link that leads
+  elsewhere), runnable, not writable by group or others, and owned by root or
+  the user: if anybody could have put something else there, it is not started.
+- It gets a small environment of its own (PATH, HOME, TMPDIR, USER, LOGNAME,
+  LANG; nothing else of Condu's) and no input.
+- It has a time limit: 300 seconds for macOS' picker, 20 for a whole screen,
+  120 for LibreOffice. When it is up, or when the user presses Cancel, the
+  program is asked to end and, 2 seconds later, ended for good.
+- It is never started on the main thread (it would make the island stand
+  still); the call refuses and gives nil there.
+- What it prints is kept to 64 KB and used for the log only; the arguments are
+  never logged.
+- Both programs run with the user's own rights. Nothing is started with more.
+
+### Screenshots
+
+- macOS' tool takes the picture; Condu never reads the screen: no call that
+  returns the screen's pixels is made anywhere in the code. Condu gets a file
+  and puts it where the user's folder setting says, through `deliver`.
+- **Screen Recording.** Without the permission macOS' tool would show only the
+  desktop picture and Condu's own windows, so Condu takes no picture and says
+  how to allow it. The permission is looked up before every picture with a call
+  that asks nothing; macOS' own question is raised only by the user's click on
+  **Area** or **Screen**, or by their screenshot key, never by opening the tab
+  and never by Condu on its own. Nothing about it is remembered, because macOS
+  ties it to the build. The user has to restart Condu after allowing it.
+- The island closes first and the tool starts 0.4 seconds later, so the island
+  is not in the picture.
+- The screenshot key is registered with the same hot key service as ⌥Space (it
+  sees no other key and needs no permission), only while the Tools tab is
+  switched on. It is not registered with `--e2e`.
+- The picture may go to the clipboard too (`[screenshots] copy`, on by
+  default, at most 24 MB). Condu's own clipboard history then keeps that copy
+  like any other copy, if the history is on; see [PRIVACY.md](PRIVACY.md).
+
+### The converter
+
+- Files come in by a drop on the island while the Tools tab is in front, or
+  from macOS' own file window. Condu reads them and **never writes to, moves or
+  deletes the original.**
+- Every result is made in a work folder of the gate's (`workFolder()`, under
+  the temporary folder) and then handed over with `deliver` (see "Layer 1"):
+  beside the original, or in the folder the user chose when that one can't be
+  written to. Nothing is overwritten; system places and `~/Library` are
+  refused even if the user picked them.
+- Everything but spreadsheets and presentations is done by macOS' own
+  frameworks inside the app, and nothing is asked of the internet. A film or a
+  sound file is opened so that media it names elsewhere is never fetched, and
+  HTML and web archives are never read at all (their reader could load things
+  from the internet).
+- Spreadsheets and presentations (and PDF into Word) are done by LibreOffice,
+  only if it is installed. Condu runs it with `--headless`, on a **copy** of the
+  file in a work folder, with a settings folder of its own in that work folder
+  (so it reads and writes none of the user's LibreOffice settings), under a
+  120-second limit. Whatever LibreOffice does inside, Condu takes only the
+  result file it expected. LibreOffice is other people's program: Condu cannot
+  vouch for it, and a file it is given is a file the user chose. It has not
+  been run for real in any test.
+- The framework calls that write a file themselves (`AVAssetWriter`,
+  `CGImageDestination…` and the like) are used only in `Convert.swift`, always
+  into a work folder; the scan above looks for them elsewhere.
+
 ## Network
 
 The app makes requests to the internet since Phase 3. **Nothing is asked
@@ -458,7 +583,10 @@ for the weather, opens the Wallpapers tab (or switches "a new wallpaper every
 day" on), switches synced lyrics on, or uses the Music tab while Spotify
 plays. A fresh install that does none of them makes no connection at all;
 one look at a normal start of the built app at the Phase 4 gate (12 seconds,
-a fresh data folder) showed none.
+a fresh data folder) showed none, and so did one at the Phase 5 gate (10
+seconds). Phase 5 added no host: the screenshots and the converter ask the
+internet nothing, and the "Get LibreOffice" chip only hands libreoffice.org's
+download page to the user's browser.
 The app never listens on a network port.
 
 ### One way out: `Net`
@@ -524,11 +652,13 @@ picture's bytes.
 Planned: the update feed, only if an address is given and "Look for updates"
 is on (Phase 6).
 
-Three things hand an address to the user's browser, which then connects as it
+Four things hand an address to the user's browser, which then connects as it
 always does: "Search the web for …" in Search
 (`https://www.google.com/search?q=` and the words typed), a tile in the AI tab
-(that assistant's site) and "Open Google / Outlook / Todoist" in "Your
-calendars" (that service's own settings page). All happen only on a click,
+(that assistant's site), "Open Google / Outlook / Todoist" in "Your
+calendars" (that service's own settings page) and "Get LibreOffice" in the
+Tools tab (`https://www.libreoffice.org/download/`, shown only when
+LibreOffice is not installed). All happen only on a click,
 and Condu sends nothing itself.
 
 Adding a host to the list means adding a row here, to the "What goes online"
@@ -569,6 +699,13 @@ nothing. The one exception is the value `live`, set by hand for the one check
 that asks the real services. `CONDU_NET` is not read at all without `--e2e`.
 The same copy of the app gets a desktop that is only remembered, so a test
 never changes the real one.
+
+Since Phase 5 it also gets a scripted runner, screen and file picker: a test
+never starts a program (the `service` command `runner` reports what was asked,
+which must be nothing), never takes a real screenshot and never opens macOS'
+file window. Its screenshots folder is inside its own data folder. The
+converter is the real one, working on made-up pictures the test makes in its
+own folders.
 
 Since Phase 4 the same copy also gets a scripted adapter in place of every
 way into macOS described above (`AppServices.adapters`): which app is in

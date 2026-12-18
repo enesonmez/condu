@@ -19,6 +19,14 @@ toplamını hem diskte kaplanan yeri ölçer; ikisinden biri sınırı aşarsa
 | Faz 2 sonu, sekiz sekme (commit `021e911`, kapı ölçümü) | 2 049 KB | 2 128 KB | %21 |
 | Faz 3 sonu, dokuz sekme ve ağ (fazı kapatan commit, kapı ölçümü, 17 Aralık 2026) | 2 446 KB | 2 524 KB | %25 |
 | Faz 4 sonu, on dört sekme ve Mac'ten gelen pop-up'lar (fazı kapatan commit, kapı ölçümü, 17 Aralık 2026) | 2 913 KB | 2 992 KB | %29 |
+| Faz 5 sonu, on beş sekmenin hepsi: Araçlar (fazı kapatan commit, kapı ölçümü, 18 Aralık 2026) | 3 243 KB | 3 320 KB | %32 |
+
+Faz 5 sonundaki sayılar faz kapısında `make gates` ile ölçüldü; uyumluluk
+denetimi "yalnızca arm64, macOS 11.0 ve sonrası, 50 public kitaplık" dedi (Faz 4
+sonunda 43'tü; Faz 4'ün sonrasındaki düzeltmelerle 45'e çıkmıştı). Beş yeni
+kitaplık Swift'in AVFoundation ve PDFKit katmanlarıdır; hepsi macOS'in kendi
+parçasıdır ve pakete girmez. Hangi beşinin hangisi olduğu tek tek
+karşılaştırılmadı.
 
 Faz 4 sonundaki sayılar faz kapısında `make gates` ile ölçüldü. Aynı koşuda
 uyumluluk denetimi "yalnızca arm64, macOS 11.0 ve sonrası, 43 public kitaplık"
@@ -27,13 +35,14 @@ kullandığı CoreLocation ile Swift'in Core Audio, CoreLocation ve I/O Kit
 katmanları da var; dört yeni kitaplığın hangileri olduğu tek tek
 karşılaştırılmadı. Hepsi macOS'in kendi parçasıdır; hiçbiri pakete girmez.
 
-Parçaların dökümü kapı ölçümündeki derlemeden okundu (`build/Condu.app`,
-33 dosya; 2 913 KB dosyalarda, 2 992 KB diskte):
+Parçaların dökümü Faz 5 kapı ölçümündeki derlemeden okundu (`build/Condu.app`,
+33 dosya; 3 243 KB dosyalarda, 3 320 KB diskte; Faz 4'te de 33 dosya ve
+çalıştırılabilir dosya 2 102 624 B, dil dosyaları 429 774 B idi):
 
 | Parça | Boyut |
 |---|---|
-| Çalıştırılabilir dosya (`Contents/MacOS/Condu`) | 2 102 624 B |
-| Dil dosyaları (`Resources/lang`, 11 dosya) | 429 774 B |
+| Çalıştırılabilir dosya (`Contents/MacOS/Condu`) | 2 438 208 B |
+| Dil dosyaları (`Resources/lang`, 11 dosya) | 432 512 B |
 | Uygulama simgesi (`AppIcon.icns`) | 412 238 B |
 | Marka simgeleri ve lisans dosyası (`Resources/brands`, 17 dosya) | 27 213 B |
 | İmza, `Info.plist`, `PkgInfo` | 11 241 B |
@@ -47,6 +56,8 @@ Parçaların dökümü kapı ölçümündeki derlemeden okundu (`build/Condu.app
 | + Arama, AI, Raf, Pano, Widget'lar, SVG okuyucu, kısayol, mühür | 1 221 120 B | yaklaşık 305 000 B |
 | + Faz 3: ağ, takvim dosyası ve tekrar kuralları, saat dilimi tablosu, hava durumu, Duvar Kağıtları, resimden renk, şarkı sözleri | 1 627 872 B | yaklaşık 407 000 B |
 | + Faz 4: Müzik, Hızlı Kontroller ve altı bağdaştırıcısı, Mac'ten gelen pop-up'lar, Görev Yöneticisi, Ekran süresi, Bildirimler | 2 102 624 B | yaklaşık 475 000 B |
+| + Faz 4'ün sonrasındaki düzeltmeler (ölçüm: Faz 5 başlarken) | 2 148 224 B | yaklaşık 46 000 B |
+| + Faz 5: Araçlar, `Run.swift`, ekran görüntüsü, dönüştürücü (resim, ses, film, belge, LibreOffice), `FileGate` teslimi | 2 438 208 B | yaklaşık 290 000 B |
 
 Faz 3 pakete yeni bir kaynak dosyası eklemedi; büyüyen yalnızca çalıştırılabilir
 dosya ve altı yeni satırla Türkçe dil dosyasıdır (485 B). Gökyüzü resimleri
@@ -60,15 +71,30 @@ uygulama simgeleri macOS'ten istenir, pakette durmaz. Ses, Wi-Fi, Bluetooth,
 süreç ölçümü, AppleScript ve SQLite için dış kitaplık yoktur; hepsi sistemin
 parçasıdır.
 
-On dört sekme ve Faz 3–4'ün diğer parçaları çalıştırılabilir dosyaya Faz 1
-sonundan beri toplam yaklaşık 1 365 000 bayt ekledi. Kalan tek sekme (Araçlar)
-ve Faz 6'nın işleri benzer ölçüde büyütse bile paket sınırın çok altında
-kalır. Bu bir tahmindir, ölçüm değil.
+Faz 5 de pakete yeni bir kaynak dosyası eklemedi (Araçlar'ın arayüzü kodla
+çizilir): büyüyen çalıştırılabilir dosya ve 15 yeni satırla Türkçe dil
+dosyasıdır (dil dosyaları toplamı 2 738 B arttı). Dönüşüm için dış kitaplık
+yoktur; ImageIO, AVFoundation, PDFKit ve AppKit sistemin parçasıdır, LibreOffice
+pakete girmez (kullanıcı kendisi kurarsa ona dokunulur).
 
-Depodaki `docs/pictures/` klasörü (README'nin görselleri, 23 dosya, diskte
-1 632 KB) uygulama paketine girmez ve bu sınıra sayılmaz.
+On beş sekme ve Faz 3–5'in diğer parçaları çalıştırılabilir dosyaya Faz 1
+sonundan beri toplam yaklaşık 1 700 000 bayt ekledi (738 048 B'tan
+2 438 208 B'a). Faz 6'nın işleri benzer ölçüde büyütse bile paket sınırın çok
+altında kalır. Bu bir tahmindir, ölçüm değil.
+
+Depodaki `docs/pictures/` klasörü (README'nin görselleri, 24 dosya, diskte
+1 692 KB) uygulama paketine girmez ve bu sınıra sayılmaz.
 
 ### Veri klasörü
+
+Faz 5 veri klasörüne **kalıcı** bir şey eklemedi. Ekran görüntüleri ve
+dönüştürülmüş dosyalar kullanıcının kendi klasörlerine yazılır (Resimler,
+asıl dosyanın yanı) ve Condu onları bir daha tutmaz ya da saymaz. Bir iş sürerken
+geçici klasörün altında Condu'ya ait bir iş klasörü bulunur ve iş bitince
+silinir; boyutu ölçülmedi, işin dosyasına bağlıdır. Bir çıkış ortada
+bırakırsa bir günden eski iş klasörleri Araçlar sekmesi başlarken silinir.
+Tek yeni ayar anahtarı `[screenshots] folder`, `copy` ve `sound`dur
+(`config.toml` içinde).
 
 Faz 4 veri klasörüne iki küçük dosya ekledi; boyutları ölçülmedi, yalnızca
 kuralları bellidir: `screentime.json` (en çok 14 gün; gün ve uygulama başına
@@ -87,7 +113,7 @@ Dökümdeki sayılar var olan derlemenin dosyalarından okundu. İndirilecek pak
 
 ## Bellek ve işlemci
 
-Aşağıdaki çubuklar dışında **ölçülmedi;** Faz 4 kapısında da ölçülmedi. `scripts/measure.sh` henüz
+Aşağıdaki çubuklar dışında **ölçülmedi;** Faz 4 ve Faz 5 kapılarında da ölçülmedi. `scripts/measure.sh` henüz
 yazılmadı (Faz 6). Yazıldığında şunları
 ölçecek ve bu sayfaya işleyecek:
 
@@ -143,8 +169,16 @@ Elle bakan kullanıcı 15 adımı seçti.
   hangi sekmenin açık olduğu, işlemci payı ve uyanma sayısı kaydedilmedi. İki
   gözlem aynı koşullarda yapılmadığı için aradaki fark Faz 3 ve 4'ün maliyeti
   diye okunamaz.
+- Faz 5 kapısında derlenmiş uygulama yine olağan kipte, geçici bir veri
+  klasörüyle 10 saniye çalıştırıldı: çocuk süreç yoktu (hiçbir program
+  başlatmamıştı), ağ bağlantısı açmadı, yaklaşık 54 MB bellek ve %0 işlemci
+  gösterdi. Yine tek bakış; hangi sekmenin açık olduğu ve uyanma sayısı
+  kaydedilmedi, bu yüzden Faz 4 gözlemiyle (12 saniye, yaklaşık 50 MB)
+  karşılaştırılıp aradaki fark Faz 5'in maliyeti diye okunamaz.
 
-Bellekte yeni tutulanlar (ölçülmedi): takip edilen takvimlerin etkinlikleri
+Bellekte yeni tutulanlar (ölçülmedi): Faz 5 ile yalnızca dönüştürücünün durumu
+(seçilen dosyaların yolları, ilerleme) ve Araçlar sekmesi açıkken son iki
+ekran görüntüsünün küçük resimleri (sekme kapanınca bırakılır); önceki fazlardan: takip edilen takvimlerin etkinlikleri
 (bugünden 62 gün geriye, 400 gün ileriye); yalnızca Duvar Kağıtları sekmesi
 açıkken görünen bölümün kartları; Faz 4 ile ekran süresi günlüğü (14 gün),
 çalan parçanın kapağı ve son parçaların sözleri, bildirim listesi (açıksa, en
@@ -157,7 +191,8 @@ Bunlar ölçüm değil, tasarım kararlarıdır:
 
 - Dış paket yok; yalnızca sistemde zaten bulunan çerçeveler (AppKit, Core
   Graphics, Core Text; Faz 3 ile `URLSession` ve ImageIO; Faz 4 ile Core
-  Audio, CoreWLAN, IOBluetooth, I/O Kit, SQLite) kullanılır ve pakete girmez.
+  Audio, CoreWLAN, IOBluetooth, I/O Kit, SQLite; Faz 5 ile AVFoundation ve
+  PDFKit) kullanılır ve pakete girmez.
 - SwiftUI yok, gömülü web görünümü yok.
 - Arayüz kodla çizilir; pakette görsel olarak yalnızca uygulama simgesi ve küçük
   marka SVG'leri vardır (16 dosya, toplam 27 KB; kendi küçük okuyucumuzla
@@ -199,6 +234,14 @@ Bunlar da tasarım kararlarıdır; etkileri ölçülmedi:
   açıkken dinlenir.
 - Bildirim Merkezi yoklanmaz: dosyası değişince (0,6 sn bekletilerek) ve sekme
   açılınca okunur; ayar kapalıyken hiç okunmaz.
+- Araçlar sekmesi kapalıyken hiçbir zamanlayıcı ve okuma yoktur: ekran
+  görüntüsü klasörüne yalnızca sekme açılınca ve bir resim alınınca bakılır,
+  küçük resimler sekme kapanınca bırakılır, LibreOffice'in varlığına (`soffice`'nin
+  olup olmadığına) yalnızca sekme açılırken ve dosya gelirken bakılır, her
+  çizimde değil. Ekran görüntüsü kısayolu yoklanmaz (macOS bildirir) ve yalnızca
+  Araçlar sekmesi açıkken kaydedilir. Bir dönüştürme ya da ekran görüntüsü bitince
+  başlattığı program da, iş klasörü de kalmaz; başlangıçta ve boştayken hiçbir
+  program başlatılmaz.
 - Dosya araması yalnızca Arama sekmesi açıkken ve bir şey yazılınca sorulur;
   sekme kapanınca sorgu durur.
 - `config.toml` yoklanmaz; klasör değişikliği bildirimi dinlenir.

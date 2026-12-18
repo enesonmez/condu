@@ -8,16 +8,16 @@
 
 ![macOS 11+](https://img.shields.io/badge/macOS-11%2B-000000)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-555555)
-![Size: about 2.9 MB](https://img.shields.io/badge/size-2.9%20MB-brightgreen)
+![Size: about 3.2 MB](https://img.shields.io/badge/size-3.2%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 > **Condu is an unofficial macOS adaptation** of a Dynamic Island app for
 > Windows 11; [Licence](#licence) says which one and what comes from it. The
 > name is Turkish "kondu" (it perched) plus "conduct".
 >
-> **It is early.** The island and fourteen of its fifteen tabs work; the last
-> tab and the finishing are being built one phase at a time. Much of what
-> talks to macOS has only been tried against stand-ins so far.
+> **It is early.** The island and all fifteen of its tabs work; the finishing
+> is being built one phase at a time. Much of what talks to macOS has only
+> been tried against stand-ins so far.
 > [Status](#status) says exactly what works and what is proven.
 
 </div>
@@ -31,7 +31,7 @@ at it and it opens downwards into a row of tabs.
 <img src="docs/pictures/calendar.png" width="520" alt="The open island with the Calendar tab: the picked day with the events of two followed calendars at the left, the month at the right">
 </div>
 
-- **Light.** The whole app is about 2.9 MB today and may never be larger than
+- **Light.** The whole app is about 3.2 MB today and may never be larger than
   10 MB: every build is checked against that limit. No frameworks are bundled
   and there are no third-party dependencies.
 - **Private.** No account and no tracking. What it keeps stays in one folder in
@@ -42,8 +42,11 @@ at it and it opens downwards into a row of tabs.
   over the app you work in, and can hide completely until you point at it.
 - **Keeps its hands off the system.** No administrator password, no helper
   tools, no private frameworks, no changes to other apps' settings. Every file
-  it writes goes through one gate that refuses anything outside its own
-  folders. What it switches on your Mac (the volume, dark mode, Wi-Fi) is what
+  it writes goes through one gate, which keeps it to its own folders and to
+  the two things you ask for: a screenshot, and a converted file next to its
+  original. System folders and your Library are always refused. The only
+  programs it ever starts are macOS' own screenshot tool and, if you have
+  it, LibreOffice. What it switches on your Mac (the volume, dark mode, Wi-Fi) is what
   you press, done the way any app may; where macOS offers no public way, the
   tile opens System Settings instead. Every macOS permission is optional and
   none is asked for out of the blue. See [Permissions](#permissions) and
@@ -60,55 +63,62 @@ at it and it opens downwards into a row of tabs.
 
 ## Status
 
-Version 0.1.0, not released. Phases 0 to 4 of 7 are done; phase 5 (tools) is
-next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
+is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Phase 4 closed on 17 December 2026, on the one Mac named below. Today there
-are 410 unit and drawing tests and 49 end-to-end tests, and all of them pass.
-Seven run only when asked for by hand: five ask the real services on the
-internet, one changes the real desktop picture and puts it back, and one moves
-the real volume by a quarter of a key's step and puts it back. The volume one
-was run that day and passed; the other six were last run earlier the same
-day, when phase 3 closed, and were not run again. The app is 2,959 KB
-(3,036 KB on disk) of the 10,240 KB it may be.
+Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
+are 577 unit and drawing tests and 54 end-to-end tests, and all of them pass.
+Eight run only when asked for by hand: five ask the real services on the
+internet, one changes the real desktop picture and puts it back, one moves
+the real volume by a quarter of a key's step and puts it back, and one takes
+a tiny screenshot with macOS' own tool and deletes it. The screenshot one was
+run that day and passed; the volume one was last run on the day phase 4
+closed, and the other six when phase 3 closed, and were not run again. The
+app is 3,243 KB (3,320 KB on disk) of the 10,240 KB it may be.
 
-**Read this before you rely on phase 4.** In the tests, everything that talks
-to macOS is replaced by a stand-in that only does what the test tells it, so
-that no test reads your notifications, asks your music player, flips a switch
-of your Mac or takes a key from you. That keeps the tests honest about the
-tabs and harmless to run, and it also means that most of what needs a
-permission has **not been tried against the real thing yet**. "Not proven yet"
-below lists it.
+**Read this before you rely on phases 4 and 5.** In the tests, everything
+that talks to macOS is replaced by a stand-in that only does what the test
+tells it, so that no test reads your notifications, asks your music player,
+flips a switch of your Mac, takes a key from you or starts a program. That
+keeps the tests honest about the tabs and harmless to run, and it also means
+that most of what needs a permission has **not been tried against the real
+thing yet**. "Not proven yet" below lists it.
 
 **Works today**
 
 - **The island** itself: placed by measuring the screen, opening and closing,
   colours, shapes, several screens, popups, settings, a live `config.toml`, a
   menu bar icon, 12 languages. See [The island](#the-island).
-- **Fourteen tabs:** Music, Search, AI, Calendar (reminders, and your Google,
+- **Fifteen tabs:** Music, Search, AI, Calendar (reminders, and your Google,
   Outlook or Todoist calendars by their link), Todo, Notes, Widgets (weather,
   drives and a timer), Wallpapers, File shelf, Task Manager, Screen time,
-  Clipboard, Notifications and Quick Controls. See [The tabs](#the-tabs).
+  Clipboard, Notifications, Quick Controls and Tools (screenshots, and
+  converting files). See [The tabs](#the-tabs).
 - **Popups from your Mac:** the volume, the microphone, the charger, Caps
   Lock, a Bluetooth device, a Wi-Fi network, a new notification.
 - **Colours from your desktop:** the "Wallpaper" colour set takes its tint and
   accent from the desktop's picture.
-- **Keys that work in every app:** ⌥Space opens Search. The volume keys show
-  their level in the island; with macOS' Accessibility permission, without
-  macOS' own popup beside it.
+- **Keys that work in every app:** ⌥Space opens Search and ⌃⇧4 takes a
+  screenshot (while the Tools tab is switched on). The volume keys show their
+  level in the island; with macOS' Accessibility permission, without macOS'
+  own popup beside it.
 
 **Not there yet**
 
-- One tab still says "Coming in a later version": Tools (screenshots and
-  converting files). See [Coming next](#coming-next).
+- No tab says "Coming in a later version" any more. What is left is phase 6,
+  the finishing. See [Coming next](#coming-next).
+- **MP3 cannot be made.** macOS has no MP3 encoder, so the Tools tab shows MP3
+  dimmed. Spreadsheets and presentations are converted only if the free
+  LibreOffice is installed in Applications; otherwise the tab says so. See
+  [Questions](#questions).
 - What plays in a browser is not shown, there is no graphics processor in the
   Task Manager, and Bluetooth, Night Shift, Focus and the brightness cannot be
   switched from the island: macOS has no public way for any of them. The
   tiles open System Settings instead. See [Questions](#questions).
 - Joining a Wi-Fi network from the list is not offered; the list only shows
   what is in range.
-- A few switches of later phases (the screenshot key, looking for updates)
-  are in the Settings window already; they are saved but do nothing yet.
+- A switch of a later phase (looking for updates) is in the Settings window
+  already; it is saved but does nothing yet.
 - Texts that are new in Condu are translated into Turkish only so far; in the
   other ten languages they still show in English.
 - The reminder line and the dates in a task are read in English only ("call mum
@@ -141,11 +151,34 @@ below lists it.
   front and how long nobody touched the Mac; reading the volume, the sound
   outputs, the microphone, the battery, whether Wi-Fi is on and light or
   dark. And one change: the real volume moved by a quarter of a step and back.
+- **Phase 5 against the real Mac.** Also driven with stand-ins and drawing
+  tests, because each needs a permission only you can give, or a program that
+  is not on the test Mac:
+  - the whole Screen Recording flow for Condu itself: macOS' question, giving
+    the permission, the restart it needs, and whether a picture taken on
+    Condu's behalf then shows other apps' windows. (The one real test ran
+    macOS' tool from the test runner, which already had the permission, and
+    got a picture of the right size);
+  - macOS' own picker (drag an area, Space for a window) started by Condu,
+    whether 0.4 seconds is enough for the island to be out of the picture,
+    and a whole screen with more than one display;
+  - the screenshot key itself, macOS' file window, dropping files from Finder
+    onto the Tools tab and dragging a screenshot out with a real mouse;
+  - **LibreOffice.** It is not installed on the test Mac and the real program
+    was never run. Only Condu's side is proven, with a stand-in that plays
+    LibreOffice;
+  - real-world files. The converter was tried on files the tests make
+    themselves (small pictures, a one-second film, a half-second tone, short
+    documents and PDFs), not on a camera's HEIC, a long film, a large PDF or a
+    `.doc` from Word. A Mac that cannot write HEIC was not tried either;
+  - macOS may ask once whether Condu may use your Desktop, Documents or
+    Downloads folder when a result is put beside an original there. That
+    question was not seen.
 - The tabs have been driven through the app's test channel, which goes through
   the same code as the mouse and the keyboard, but not by hand yet. That
   matters most for things the channel cannot do for real: dragging a file
   out of the shelf or out of the clipboard list into another app, dragging
-  files from Finder onto the island, and pressing ⌥Space itself (the tests'
+  files from Finder onto the island, and pressing ⌥Space or ⌃⇧4 itself (the tests'
   copy of the app does not register the key, so it takes none from you).
 - **"Yours" has not been tried with a dynamic or animated wallpaper.**
   Putting a picture on a real desktop works: it was done by hand in the app on
@@ -166,7 +199,10 @@ below lists it.
   updated.
 - "Start when I log in" is wired to macOS but has not been tested.
 - Memory and processor use have not been measured, apart from what the moving
-  bars of a song cost.
+  bars of a song cost. One look at the built app running for 10 seconds with a
+  temporary data folder showed no program started by it, no network
+  connection, about 54 MB of memory and no processor use; that is an
+  observation, not a measurement.
 
 ## Install
 
@@ -267,7 +303,7 @@ accent = "#BEA6FF"
 
 ## The tabs
 
-These fourteen work today. The pictures are drawn by the app's own drawing
+These fifteen work today. The pictures are drawn by the app's own drawing
 tests with made-up content (`make pictures`): no song, network, app or
 notification in them is anybody's. For what each tab has and has not been
 tried against, see [Status](#status).
@@ -293,24 +329,45 @@ tried against, see [Status](#status).
 | <img src="docs/pictures/notifications.png" width="420" alt="The Notifications tab: notifications grouped by app, each with a bell and a close button"> | **Notifications.** What Notification Centre holds, grouped by app, newest first. The bell beside an app mutes its popups in the island, × takes one off this list, "Clear all" asks once more. Nothing here changes Notification Centre itself: it is only read. **Off until you switch it on** in the tab, because reading it needs Full Disk Access, which only you can give in System Settings; the tab has a button that opens that page. New ones pop up in the island once, and the closed island counts the unread ones. Condu's own reminders, event notes and ended timers are listed here too, under "Condu", with or without that permission. |
 | <img src="docs/pictures/controls.png" width="420" alt="The Quick Controls tab: eight tiles at the left, the volume and the sound outputs at the right"> | **Quick Controls.** Eight tiles and the sound. **Wi-Fi** and **Bluetooth** open their lists; **Dark mode** and **Microphone** (mute) are switches; **Night Shift**, **Focus**, **Display** and **Battery** (which shows the percent and "charging") open their page of System Settings, because macOS has no public way to switch them. At the right the volume with a mute button, and the sound outputs: a click makes one the output in use. Dark mode is switched through System Events, for which macOS asks you once (Automation); if it says no, the tab says so and shows nothing as done. Your Mac is read while this tab is open and not otherwise. |
 | <img src="docs/pictures/controls-wifi.png" width="420" alt="The Wi-Fi list in Quick Controls: the joined network first, then the others in range, a switch at the top right"> | **The Wi-Fi and Bluetooth lists.** Wi-Fi: the switch, and the networks in range, the joined one first, each name once, looked for again every 8 seconds while the list is open. macOS tells an app the names of networks only with the Location permission: without it the list says so, and "Allow…" makes macOS ask. Joining a network is not offered; "More Wi-Fi settings" opens macOS' own page. Bluetooth: your paired devices with Connect and Disconnect. macOS may ask for Bluetooth the first time you open that list, and Condu does not touch Bluetooth before. Bluetooth itself cannot be switched on or off from here. |
+| <img src="docs/pictures/tools.png" width="420" alt="The Tools tab: two screenshot buttons and the last two screenshots at the left, two pictures ready to convert and the formats to choose from at the right"> | **Tools.** Two tiles. **Screenshot:** **Area** opens macOS' own picker (drag an area, press Space for a window, Esc to leave), **Screen** takes the whole display the island is on, and ⌃⇧4 does the first from any app (`hotkey` under `[screenshots]`; it is registered only while the Tools tab is switched on). The island closes first and the picture is taken 0.4 seconds later. Pictures are taken by macOS' own tool, `screencapture`; Condu never reads the screen itself. They are saved as "Screenshot 2026-12-18 at 03.45.12.png" in `Pictures/Screenshots` (`folder` under `[screenshots]` changes it) and, with `copy = true` (the default), also put on the clipboard; `sound = true` (also the default) plays macOS' camera sound. A button opens the folder and the last two show as small pictures that open on a click and can be dragged out. A popup says "Screenshot taken" or "No screenshot" and why. Taking one needs the Screen Recording permission, see [Permissions](#permissions). **Convert files:** drop files onto the island while this tab is in front (on any other tab a drop still goes to the File shelf), or press **Choose files**. Files of one kind are converted together; a chip offers each format, a bar shows the progress, **Cancel** stops it, and the tab then says "Saved as …" with **Show it** (in Finder) and **More files**. The original is only read, and the new file goes **next to it** under a name nothing has yet ("report.pdf", then "report 2.pdf"): nothing is ever overwritten. If that folder cannot be written to, the tab offers **Choose a folder…**. A PDF or document turned into pictures, or a spreadsheet into CSV, gets a folder named after the original. |
+
+**What the converter can make.** All of it with macOS' own frameworks, and
+nothing is asked of the internet.
+
+| From | Into |
+|---|---|
+| Pictures (png, jpg, heic, tiff, bmp, gif, webp) | PNG, JPG, HEIC, PDF (several pictures become one PDF, a page each), TIFF, BMP |
+| Sound (mp3, m4a, wav, flac, aac, aiff, caf) | M4A, WAV, FLAC |
+| Video (mp4, mov, m4v, 3gp) | MP4, MP4 720p, M4A and WAV (the sound only) |
+| Documents (docx, doc, rtf, odt, txt) | PDF, Word, Text, RTF, JPG and PNG (a picture of each page) |
+| PDF | Text, JPG and PNG (a picture of each page) |
+| Spreadsheets (xlsx, xls, xlsm, ods, csv) | PDF, Excel, CSV (a file for each sheet): **only with LibreOffice** |
+| Presentations (pptx, ppt, pptm, ppsx, pps, odp) | PDF, PowerPoint, JPG, PNG: **only with LibreOffice** |
+| A PDF into Word | **only with LibreOffice** |
+
+Without LibreOffice in `/Applications` those chips say "Needs LibreOffice
+(free)", and one opens libreoffice.org's download page in your browser; Condu
+itself asks the internet nothing. What the converter cannot do:
+
+- **MP3 cannot be written.** macOS has no MP3 encoder; the chip is dimmed.
+- A Word file is read by macOS' own reader: text, fonts, colours, lists and
+  simple tables survive; pictures inside it, headers and footers, footnotes
+  and the page layout do not.
+- HTML and web archives are never read, because their reader could load
+  things from the internet. A film or sound file is opened so that media it
+  names elsewhere is never fetched.
+- Sound comes out with at most two channels. A picture's own data (camera,
+  place, date) is not carried over; its orientation is applied to the pixels.
 
 ## Coming next
 
-Phase 4 (tabs that talk to macOS) is done and described above: Music with
-lyrics, Quick Controls, Task Manager, Screen time, Notifications and the
-popups from your Mac. What remains open from it is trying it against the real
-thing; see [Status](#status).
+Phase 5 (the Tools tab) is done and described above. What remains open from
+phases 4 and 5 is trying them against the real thing; see
+[Status](#status).
 
 None of what follows works yet. It is listed so you can see where Condu is
 going; each phase ends only when its tests pass, and this README is updated
 then.
-
-### Phase 5: tools (next)
-
-| Feature | What it will do |
-|---|---|
-| **Screenshots** | With macOS' own selection, kept in the tab. |
-| **Convert files** | Pictures, sound, video, PDF and documents into other formats, next to the original, which is never changed or overwritten. |
 
 ### Phase 6: finishing
 
@@ -331,6 +388,7 @@ and processor use.
 | Key | What it does |
 |---|---|
 | ⌥Space, in any app | Opens Search with the keyboard in its field; again closes it |
+| ⌃⇧4, in any app | Closes the island and lets you pick an area or a window to take a picture of (while the Tools tab is switched on) |
 | ↑ ↓ or Tab, in Search | Move through the results |
 | Return, in Search | Opens the result; on a sum, copies the answer |
 | ⌘Return, in Search | Shows the file in Finder |
@@ -350,6 +408,10 @@ key. Change it with `hotkey` under `[search]` in `config.toml`
 (`"ctrl+shift+k"`, for instance; a key always needs something held with it), or
 set it to `""` for none. If macOS refuses the combination (another app holds
 it, or it is no combination at all), the island says so once; pick another one.
+The screenshot key is the same kind of key: change it with `hotkey` under
+`[screenshots]` (or in **Settings, Tools**), and it is registered only while
+the Tools tab is switched on. Pressing it asks macOS for the Screen Recording
+permission if that has not been given.
 
 The volume keys are different: to answer them Condu has to be handed them
 before macOS acts, and macOS allows that only to an app you added under
@@ -360,12 +422,6 @@ Data & about** that opens that page. What it is
 handed then, and what it does not see, is under [Permissions](#permissions).
 The key itself has not been tried on a real keyboard yet; see
 [Status](#status).
-
-Still to come:
-
-| Key | What it will do | Phase |
-|---|---|---|
-| ⌃⇧4 | Screenshot | 5 |
 
 ## Permissions
 
@@ -389,7 +445,7 @@ app.
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, the popup when one connects | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings |
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
-| Screen Recording | screenshots | not used yet (phase 5) | |
+| **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says "Allow Condu to record the screen in System Settings, then restart Condu." and has a button that opens that page. macOS needs the restart before it counts the permission |
 
 What Accessibility hands to Condu, since that permission is a broad one: two
 kinds of events and no others. The top-row media keys, of which Condu acts on
@@ -405,6 +461,13 @@ Downloads folder, in iCloud Drive or on another drive, macOS asks whether
 Condu may read that folder. Say no and the set looks like "Glass"; nothing
 else changes. The Wallpapers tab avoids the question: it draws no card for a
 wallpaper of yours that is in one of those places.
+
+The same question can come from the Tools tab. A screenshot is saved in
+`Pictures/Screenshots`, which needs none, but a converted file goes next to
+its original, and if that is in your Desktop, Documents or Downloads folder,
+iCloud Drive or on another drive, macOS may ask once whether Condu may use
+that folder. That question has not been seen yet. Say no and the tab offers
+**Choose a folder…**.
 
 One thing is stored outside Condu's folder, and only if you ask for it: a
 sealing key in your login Keychain, named "Condu key for calendar links and private copies"
@@ -457,9 +520,11 @@ As with any request, the service sees your internet address.
 The cover of a song in Apple's Music does not come from the internet: Music
 hands it over itself. Asking Music or Spotify what plays, and everything else
 phase 4 added (Quick Controls, the Task Manager, Screen time, Notifications),
-stays on your Mac.
+stays on your Mac. So does everything the Tools tab does: screenshots and
+converted files are made on your Mac with macOS' own tools and go nowhere
+else.
 
-Three things open your browser, which then goes online as it always does, and
+Four things open your browser, which then goes online as it always does, and
 only when you click them:
 
 | What you click | What opens in your browser | What that site gets |
@@ -467,6 +532,7 @@ only when you click them:
 | "Search the web for …" in Search | `https://www.google.com/search?q=…` | the words you typed |
 | A tile in the AI tab | that assistant's site | a visit; nothing from Condu |
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page, where its link is | a visit; nothing from Condu |
+| "Get LibreOffice" in the Tools tab (shown only when LibreOffice is not installed) | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
 
 Still to come, and not in the app's reach today:
 
@@ -501,7 +567,16 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 | Screen time, for 14 days: each app's name, where the app is (for its icon) and how long it was in front and behind | `screentime.json` |
 | That you have opened the Bluetooth list (so Bluetooth may be asked): `{"bluetooth": true}`, nothing about any device | `controls.json` |
 
-That is all there is today. The events of the calendars you follow are kept in
+Two kinds of files are **not** in that folder, because they are yours: the
+screenshots, in `~/Pictures/Screenshots` (or the folder you chose), and the
+files the converter makes, each next to the file it was made from or in the
+folder you picked. Condu writes them and then never touches them again; it
+keeps no list of them. While a conversion runs, its work is done in a
+temporary folder of Condu's own, which is removed when the conversion ends
+(and one a quit left behind is removed the next time the Tools tab starts, if
+it is more than a day old).
+
+That is all there is in Condu's own folder today. The events of the calendars you follow are kept in
 memory only (from 62 days back to 400 days ahead) and are fetched again at the
 next start; the weather is not kept either. **Nothing of a notification is
 ever written to disk:** the list in the Notifications tab (at most 200) is in
@@ -569,6 +644,12 @@ sort = "cpu"              # cpu or memory
 [search]
 hotkey = "alt+space"      # "" for none
 files = true              # false: apps, settings and sums only
+
+[screenshots]
+hotkey = "ctrl+shift+4"   # "" for none; registered only while the Tools tab is on
+folder = ""               # empty: ~/Pictures/Screenshots; or a full path, or one starting with ~/
+copy = true               # also put each screenshot on the clipboard (not above 24 MB)
+sound = true              # play macOS' camera sound
 
 [calendar]
 event_reminders = true    # say so ten minutes before an event of a followed calendar
@@ -649,6 +730,34 @@ it. Those tiles open the right page of System Settings. Wi-Fi, dark mode, the
 volume, the sound output and the microphone do have one and are switched in
 place.
 
+**Why can't it make an MP3?** macOS has no MP3 encoder and Condu bundles no
+library (the app stays under 10 MB, with no third-party code). MP3 is shown
+dimmed so you can see it was not forgotten. M4A, WAV and FLAC are offered
+instead. Reading an MP3 works.
+
+**Why does the converter want LibreOffice for spreadsheets and
+presentations?** macOS has no reader for them, and Condu bundles no
+library that has one. If the free LibreOffice is in `/Applications`, Condu
+starts it (this is the only program Condu ever starts besides macOS'
+screenshot tool) on a copy of your file in its own work folder and takes the
+result from there. Without it the tab says so and offers a link to the
+download page, which opens in your browser. This has not been tried with the
+real LibreOffice yet; see [Status](#status).
+
+**Why does it ask for Screen Recording to take a screenshot?** Condu does not
+read your screen: macOS' own screenshot tool takes the picture and Condu gets
+a file. But macOS gives that tool other apps' windows only if the app that
+started it has the Screen Recording permission; without it the picture would
+show the desktop picture and Condu's own windows only, so Condu takes none
+and says how to allow it. Condu asks macOS for it only when you press a
+screenshot button or the screenshot key.
+
+**Can a conversion damage my file?** The original is only read. The result
+gets a name nothing has yet, so no file is replaced, and a result is moved
+into place in one step that fails if another program made a file by that name
+a moment earlier. System folders and your Library are refused, whoever picked
+them.
+
 **Does Screen time watch what I do?** It is told by macOS which app came to
 the front, and counts the time until the next one. It keeps each app's name,
 where the app is (to show its icon) and milliseconds, for 14 days, in
@@ -719,8 +828,10 @@ open build/Condu.app
 `make all` runs app, tests, end-to-end tests and gates in one go. The
 end-to-end tests start a copy of the app with a data folder of its own, so they
 never touch your settings, and with stand-ins for the internet, the desktop
-and everything of macOS that phase 4 talks to, so they ask no player, read
-no notification and switch nothing on your Mac. The island will flicker at
+and everything of macOS that phases 4 and 5 talk to, so they ask no player,
+read no notification, switch nothing on your Mac and start no program. Their
+copy of the app does convert made-up pictures for real, and saves its
+screenshots in its own data folder instead of your Pictures. The island will flicker at
 the top of your screen while they run.
 
 How the code is put together is in [CLAUDE.md](CLAUDE.md), for people as well
@@ -732,7 +843,8 @@ roadmap there is in English.
 Thank you for wanting to help. Keep each change to one fix or one feature, add
 tests for it, and read [CONTRIBUTING.md](CONTRIBUTING.md) first. Three rules
 are not up for discussion: the app stays under 10 MB, it uses public macOS APIs
-only, and it never writes outside its own folders.
+only, and every file it writes goes through its one gate, which never lets it
+touch system files.
 
 ## Licence
 

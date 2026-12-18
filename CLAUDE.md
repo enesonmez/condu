@@ -19,7 +19,7 @@ These are the rules the user set. If you cannot build a feature without
 breaking one of them, do not build the feature; write down the situation.
 
 1. **Size ≤ 10 MB.** `scripts/check-size.sh` checks the 10240 KB limit. Today
-   the app is about 2.9 MB (2,959 KB in files after Phase 4). Do not add
+   the app is about 3.2 MB (3,243 KB in files after Phase 5). Do not add
    large resource files, embedded frameworks or libraries.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
@@ -103,11 +103,15 @@ make clean
   `LiveTests.swift`, 1 in `NetE2E.swift`); `CONDU_LIVE_DESKTOP=1` runs the one
   test that changes the real desktop and puts it back; `CONDU_LIVE_AUDIO=1`
   runs the one test that moves the real volume by a quarter of a key's step
-  and puts it back (`LiveAudio` in `LiveTests.swift`). Without these the six
-  tests in `make test` and the one in `make e2e` are skipped. With `--e2e` the
+  and puts it back (`LiveAudio` in `LiveTests.swift`); `CONDU_LIVE_SCREEN=1`
+  runs the one test that starts the real `screencapture` through the real
+  runner for an 8 × 8 point square at the screen's top left corner and
+  deletes the picture. Without these the seven tests in `make test` and the
+  one in `make e2e` are skipped. With `--e2e` the
   desktop is always a `MemoryDesktop`: only remembered, the real one is never
-  changed; and everything of macOS that Phase 4 talks to is a scripted
-  adapter (see "Things to watch out for").
+  changed; everything of macOS that Phase 4 talks to is a scripted adapter,
+  and so are the runner, the screen and the file picker of Phase 5; only the
+  converter is the real one (see "Things to watch out for").
 - `scripts/pictures.sh` names which drawing-test picture becomes which file in
   `docs/pictures/`. A picture the README shows is added there, not copied by
   hand.
@@ -137,7 +141,7 @@ make clean
 | `Config.swift`, `TOML.swift`, `ConfigEdit.swift` | Setting types and reading them; the TOML subset; single-key editing |
 | `SettingsModel.swift` | The pages and rows of the Settings window (pure data) |
 | `Theme.swift`, `PanelID.swift` | Colour sets; the tabs' names, titles and symbols |
-| `FileGate.swift`, `Kept.swift` | The only write gate; atomic JSON files in the data folder, and `Log` |
+| `FileGate.swift`, `Kept.swift` | The only write gate (also the work folder and `deliver`, which hands a result to a folder of the user's); atomic JSON files in the data folder, and `Log` |
 | `Calendar/` | `Dates` (day, month, `WallClock`), `Words` (parsing "call mum 6pm"), `Reminders` (the list of reminders); for followed calendars: `ICS` (reading a calendar file), `Repeat` (RRULE: the days a repeating event falls on), `Zones` (time zones by name, with the table of Windows' names), `Feeds` (which links are taken, the state, what is on a day, the providers' steps) |
 | `NetRules.swift` | What may be asked of the internet: https only, the User-Agent, the size limit, redirects, the stub's address under test |
 | `Weather.swift` | Open-Meteo: the addresses, reading the answers, the units |
@@ -152,6 +156,8 @@ make clean
 | `Calc.swift` | Sums typed into Search |
 | `SearchLogic.swift` | `SearchResult`, `SearchRank` (scoring and order), `SearchRecents`, `SettingsPages` (macOS' Settings pages and their addresses) |
 | `ShelfClip.swift` | `Shelf`, `ClipItem` and `ClipStore` (clipboard history and its limits), `Countdown` (the timer) |
+| `ToolsLogic.swift` | The Tools tab without the Mac: `FileKind`, `ConvertTo` and what each kind can be made into (`Tools`), how new files are named, where screenshots go, the tab's texts, and `ConvertWork` (the converter's state: files, chips, progress, outcome) |
+| `ConvertRules.swift` | The arithmetic of films and pages, and the reasons a file can't be converted (`Tools.Why`) |
 | `I18n.swift` | Languages, `tr`, `trf` |
 | `Version.swift` | The version (the build script reads it from here) |
 
@@ -162,9 +168,9 @@ make clean
 | `App/` | `ConduApp` (the app, the menu bar icon), `ConfigStore`, `AppServices`, `ControlServer`, `SystemPopups` (the popups that come from the Mac: volume, microphone, charger, Wi-Fi, Bluetooth, and with Accessibility the volume keys and Caps Lock) |
 | `Island/` | `IslandController` (the island), `IslandCanvas` (the window and the view), `IslandParts` (tab row, pop-up drawing, clock), `RhythmBars` (the three bars beside a song, moved by macOS) |
 | `UI/` | `Painter`; `Helpers` (`DateText`, `Debounce`, `p.struck`, `p.tag`, `p.heading`); `SVGIcon` (a small SVG reader for `Resources/brands`, because `NSImage` reads SVG only from macOS 13) |
-| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time), `MusicPanel`, `ControlsPanel`, `TaskPanel`, `ScreenTimePanel`, `NotificationsPanel` |
+| `Panels/` | `Panel`, `PanelHost`, `Services`, `PanelFactory`, `PanelRegistry`; every tab goes here: `NotesPanel`, `TodoPanel`, `CalendarPanel` (with `CalendarFeeds`: fetching and keeping the followed calendars, the note before an event), `SearchPanel`, `AIPanel`, `ShelfPanel`, `ClipboardPanel`, `WidgetsPanel` (with `WeatherTile` and its `SkyPicture`), `WallpapersPanel` (with `WallpaperJobs`: its slow work, one job at a time), `MusicPanel`, `ControlsPanel`, `TaskPanel`, `ScreenTimePanel`, `NotificationsPanel`, `ToolsPanel` (with `ToolsJobs`: taking a screenshot and handing it over) |
 | `Settings/` | The Settings window |
-| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `ScriptedSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; since Phase 4 `MusicSource` (`MacMusic`: the players' notices and AppleScript; `ScriptedMusic`), `Controls` (`AudioSource`, `WifiSource`, `BluetoothSource`, `PowerSource`, `AppearanceSource`, `KeySource` with their `Mac…` classes, `Watchers`, `ScriptedControls`), `Processes` (`ProcessSource`, `MacProcesses`, `ScriptedProcesses`), `Usage` (`UsageSource`, `MacUsage`, `ScriptedUsage`), `NoticeSource` (`NoticeSource`, `MacNotices`, `ScriptedNotices`); `Permission` (where a permission stands, without asking); later `Run` and others |
+| `System/` | The adapters onto macOS and the internet: `Screens`, `LoginItem`, `Hotkeys` (keys that work in every app), `SearchSources` (apps, file names from the Mac's index; also `Clipboard`/`MacPasteboard`), `Seal` (`KeychainSeal`, `ScriptedSeal`, `MacVolumes`, `Chime`), `Net` (`NetSource`, `URLNet`, `NoNet`, and `Work`: where slow work is done and how its result comes back), `Desktop` (`Desktop`, `MacDesktop`, `MemoryDesktop`, `PictureTools`), `LyricsSource`; since Phase 4 `MusicSource` (`MacMusic`: the players' notices and AppleScript; `ScriptedMusic`), `Controls` (`AudioSource`, `WifiSource`, `BluetoothSource`, `PowerSource`, `AppearanceSource`, `KeySource` with their `Mac…` classes, `Watchers`, `ScriptedControls`), `Processes` (`ProcessSource`, `MacProcesses`, `ScriptedProcesses`), `Usage` (`UsageSource`, `MacUsage`, `ScriptedUsage`), `NoticeSource` (`NoticeSource`, `MacNotices`, `ScriptedNotices`); `Permission` (where a permission stands, without asking); since Phase 5 `Run` (`RunTool`, `Runner`, `MacRunner`, `ScriptedRunner`: the only place a program is started), `Capture` (`ScreenSource`, `MacScreen`, `ScriptedScreen`: macOS' screenshot tool and the Screen Recording permission), `Picker` (`FilePicker`, `MacPicker`, `ScriptedPicker`) and the converter (`Convert` with the jobs, sound and film; `ConvertPictures`, `ConvertDocuments`, `ConvertOffice`: `Converter`, `MacConverter`, `ScriptedConverter`) |
 
 Every file starts with a header comment that says what it is for and why it is
 the way it is. Read that first. The design in detail:
@@ -202,8 +208,10 @@ the way it is. Read that first. The design in detail:
    while the island is closed), `SearchPanel.swift` (background results, keys)
    `ShelfPanel.swift` (files dragged in and out), `WallpapersPanel.swift`
    (things fetched from the internet), `TaskPanel.swift` (the Mac read only
-   while the tab is open) and `ControlsPanel.swift` (switches of the Mac
-   behind adapters, and a permission that may be missing).
+   while the tab is open), `ControlsPanel.swift` (switches of the Mac
+   behind adapters, and a permission that may be missing) and
+   `ToolsPanel.swift` (a program started through the runner, results handed
+   over with `gate.deliver`, a drop taken only while the tab is in front).
 3. Draw with `Painter` inside `draw(_ p: Painter, _ r: Rect)`: `text`,
    `symbol`, `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`,
    `slider`, `progress`, `empty`, `scroll`, `image`, `polygon`. Coordinates are in
@@ -228,7 +236,8 @@ the way it is. Read that first. The design in detail:
    `files`, `pasteboard`, `sealer(gate)`, `volumes`, `chime`, `net`, `work`,
    `desktop`, `lyrics`, and since Phase 4 `music`, `audio`, `wifi`,
    `bluetooth`, `power`, `appearance`, `keys`, `processes`, `usage` and
-   `notices`. A tab does not call things like `NSPasteboard`, `URLSession`,
+   `notices`, and since Phase 5 `runner`, `screen`, `picker` and
+   `converter(gate)`. A tab does not call things like `NSPasteboard`, `URLSession`,
    Core Audio, CoreWLAN, `NSAppleScript` or `NSWorkspace`'s desktop calls
    directly, and opens or shows a file only through `host.open(url)` and
    `host.reveal(url)`. Whether a path exists and what its icon is come from
@@ -244,6 +253,8 @@ the way it is. Read that first. The design in detail:
    `usage`, `notices`) have a plain `watch` and `unwatch`. Every one of these
    has a scripted twin for tests (`ScriptedMusic`, `ScriptedControls`,
    `ScriptedProcesses`, `ScriptedUsage`, `ScriptedNotices`) in the same file.
+   The same goes for `ScriptedRunner`, `ScriptedScreen`, `ScriptedPicker` and
+   `ScriptedConverter` of Phase 5.
 
    Slow work (a request, reading or cutting a picture) follows one pattern:
    take the adapters on the main thread (`let net = host.services.net, work =
@@ -314,7 +325,7 @@ or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`).
   are not translated.
 - The files were taken from the source project. The new texts specific to
   Condu are translated into Turkish (the block at the end of `tr.txt`; Phase 3
-  added six lines to it, Phase 4 another 32); the other ten files get them in
+  added six lines to it, Phase 4 another 32, Phase 5 another 15); the other ten files get them in
   Phase 6. The key
   consistency test (is every `tr` key in the code present in the files) will
   be added in Phase 6.
@@ -344,7 +355,11 @@ not count as finished.
   `host.fakeProcesses()`, `host.fakeNotices()` or
   `host.services.scriptControls()`
   (`SystemTabsTests.swift`), and then tells the scripted adapter what the
-  Mac "says". Without that the tab would reach the real Mac.
+  Mac "says". Without that the tab would reach the real Mac. Phase 5's four
+  (`runner`, `screen`, `picker`, `converter`) are put there too: no program is
+  started, no screen is read, no macOS window opens and no file is
+  converted unless a test names the real converter, which `ConvertTests.swift`
+  does on made-up files in a folder of its own.
 - **End to end** (`Tests/E2ETests`): `Condu()` starts the real app with its
   own temporary data folder; it is driven with `app.open("notes")`,
   `app.click("…")`, `app.type(…)`, `app.panel("notes")` and `app.shot()`. The
@@ -353,17 +368,22 @@ not count as finished.
   on 127.0.0.1 that stands in for the internet and remembers what was asked,
   so a test can also say what was *not* asked); see `NetE2E.swift`. A feature
   that talks to macOS is driven through its scripted adapter: `app.send(
-  "service", ["music": …])` and likewise `usage`, `processes`, `notices` and
-  `controls` tell it what to answer and give back what was asked of it; see
-  `SystemTabsE2E.swift` and `MusicControlsE2E.swift`.
+  "service", ["music": …])` and likewise `usage`, `processes`, `notices`,
+  `controls` and, since Phase 5, `screen`, `picker` and `runner` tell it what
+  to answer and give back what was asked of it (`runner` reports what was
+  asked of it, which must be nothing); see `SystemTabsE2E.swift`,
+  `MusicControlsE2E.swift` and `ToolsE2E.swift`.
 
 Rules for live tests: no test reaches the internet, changes the real desktop
 or moves the real volume unless it is asked for by hand (`CONDU_LIVE_NET=1`,
 `CONDU_LIVE_DESKTOP=1`, `CONDU_LIVE_AUDIO=1`); those that do send only
-made-up things and put back what they changed. Wi-Fi, Bluetooth and dark
-mode are never changed in tests, no player is asked, no key is taken, no app
-is ended and Notification Centre is never read (all tested with scripted
-adapters). A few tests read the real Mac on every `make test`, read only and
+made-up things and put back what they changed. The same goes for starting a
+program: only `CONDU_LIVE_SCREEN=1` does, for a few pixels, and deletes the
+picture. Wi-Fi, Bluetooth and dark mode are never changed in tests, no player
+is asked, no key is taken, no app is ended, Notification Centre is never read
+and LibreOffice is never started (all tested with scripted adapters; the
+`RunTests` start only harmless programs of the system in place of the real
+ones). A few tests read the real Mac on every `make test`, read only and
 looking at counts only: `theRealMacCanBeMeasured`,
 `theRealMacSaysWhatIsInFrontWithoutBeingAskedInALoop` and
 `theRealSwitchesCanBeReadWithoutTouchingThem`. A test that needs a
@@ -536,6 +556,63 @@ A phase closes only when all of these hold:
   asks a player, reads or touches a switch, or takes a key. The `service`
   control command tells them what to answer (`usage`, `processes`,
   `notices`, `music`, `controls`).
+- **Phase 5's adapters in `--e2e`:** `ScriptedRunner`, `ScriptedScreen` and
+  `ScriptedPicker` are scripted, and `converter` is the **real**
+  `MacConverter` behind the scripted runner. So an end-to-end test converts
+  made-up pictures of its own for real (and the result lands beside the test's
+  own original), takes no real screenshot, opens no file window and starts no
+  program. With `--data-dir` the screenshots folder defaults to
+  `<data dir>/screenshots`, so a test's Condu never writes into the user's
+  Pictures.
+- **A result for the user goes through the gate in two steps:** it is made
+  in `gate.workFolder()` (a folder of Condu's own under its temporary folder;
+  whoever asked for it removes it) and handed over only with
+  `gate.deliver(_:to:base:ext:create:)`: a free name ("report.pdf", "report
+  2.pdf"), the check and the move one step of the system's (`renamex_np` with
+  `RENAME_EXCL`, or a copy with `COPYFILE_EXCL` to another disk) so that a file
+  another program makes in between is never replaced, system places and the
+  Library refused whoever picked them, and only what Condu made itself handed
+  over. A framework that is given a place to write (`AVAssetWriter`,
+  `CGImageDestinationCreateWithURL`, `.outputURL =`) is used only in
+  `Convert.swift`, always into a work folder; `scripts/check-forbidden.sh`
+  looks for it, and for low-level file calls outside `FileGate.swift`. A quit in
+  the middle of a job leaves a work folder: `sweepWork()` removes the ones
+  older than a day when the Tools tab starts.
+- **Starting a program** (`Run.swift`): a full path, arguments as a list, no
+  shell, a small environment of its own (PATH, HOME, TMPDIR, USER, LOGNAME,
+  LANG), no input, a time limit (the picker 300 s, a whole screen 20 s,
+  LibreOffice 120 s), ended (asked, then killed) on a timeout or the user's
+  stop, refused on the main thread. A program is started only if it is a real
+  file at exactly its place (no link), runnable, not writable by group or
+  others and owned by root or the user. What it prints is kept to 64 KB, for
+  the log only; arguments are never logged. LibreOffice works on a copy of the
+  file in the work folder with a settings folder of its own there. Call a
+  runner only in `work.run`: it waits.
+- **The Tools tab takes a drop only while it is the tab on view.** The island
+  asks the tab in front first and then the others in the order of the tab row,
+  and Tools comes before the File shelf: if it said yes at any time, it would
+  take every picture a user drops for the shelf. It also says yes only to a
+  file whose kind it knows (`Tools.kind(of:)`).
+- **The tab looks for LibreOffice when it opens and when files come in**
+  (`hasOffice`), not at every draw: the check looks at the disk.
+- **Screen Recording follows the permission rule below, once more.** Where it
+  stands is looked up without asking before each picture
+  (`CGPreflightScreenCaptureAccess`); macOS' question
+  (`CGRequestScreenCaptureAccess`) comes only from the user's click on a
+  screenshot button or their screenshot key, never from opening the tab, and
+  nothing about it is remembered (it is tied to the build, and after the
+  question macOS wants a restart). Without it no picture is taken, because the
+  tool would show only the desktop picture and Condu's own windows; the tile
+  says how to allow it and opens the page. Condu itself never reads the screen:
+  no call that returns the screen's pixels is made anywhere. The island closes
+  and the tool starts 0.4 s later, so the island is not in the picture.
+- **A converted file goes beside its original**, with macOS' own question for
+  Desktop, Documents and Downloads possible once; if that folder can't be
+  written to, the tab offers a folder (`Choose a folder…`). Several results
+  from one file go into a folder named after it. MP3 can't be written
+  (macOS has no encoder; the chip is dimmed), HTML and web archives are never
+  read, and spreadsheets and presentations need LibreOffice in
+  `/Applications`.
 - AppleScript (`NSAppleScript`) runs on the main thread, as Apple requires,
   so every script has a timeout written into it (2 seconds for Music and
   Spotify, 3 for System Events), and nothing is said to a player that is not
@@ -580,13 +657,16 @@ A phase closes only when all of these hold:
 ## Status
 
 Version 0.1.0, not released. Phase 0 (Foundation), Phase 1 (Island shell),
-Phase 2 (Local tabs), Phase 3 (Network) and Phase 4 (System tabs) are
-finished; Phase 5 (Tools) is next and has not been started. All 15 tabs are
-in the tab row. Fourteen are real: Music (with synced lyrics), Search, AI,
-Calendar (reminders and calendars followed by their link), Todo, Notes,
-Widgets (weather, drives and a timer), Wallpapers, File shelf, Task Manager,
-Screen time, Clipboard, Notifications and Quick Controls. The one left is a
-`ComingPanel`: Tools (screenshots, converting files). `SystemPopups` shows
+Phase 2 (Local tabs), Phase 3 (Network), Phase 4 (System tabs) and Phase 5
+(Tools) are finished; Phase 6 (Completion) is next and has not been started.
+All 15 tabs are in the tab row and all are real: Music (with synced lyrics),
+Search, AI, Calendar (reminders and calendars followed by their link), Todo,
+Notes, Widgets (weather, drives and a timer), Wallpapers, File shelf, Task
+Manager, Screen time, Clipboard, Notifications, Quick Controls and Tools
+(screenshots with macOS' own tool and picker, and a file converter for
+pictures, sound, video, documents and PDFs; spreadsheets and presentations
+through LibreOffice if it is installed). None is a `ComingPanel` any more (the
+class stays for a tab that is added later). `SystemPopups` shows
 the Mac's own changes in the island (volume, microphone, charger, Wi-Fi,
 Bluetooth, Caps Lock, the volume keys). `theme = "wallpaper"` takes its
 colours from the desktop's picture.
@@ -595,29 +675,59 @@ The app contains network code (`Net`). Nothing is asked of the internet
 until the user does one of these: pastes a calendar's link, types a place for
 the weather, opens the Wallpapers tab (or switches "a new wallpaper every day"
 on), switches lyrics on (`lrclib.net`), or uses the Music tab while Spotify
-plays (the cover, from Spotify's own picture hosts). The app starts no
-process. The permissions it can use, all optional and none asked for on its
-own: Automation (Music, Spotify, System Events), Accessibility (the volume
-keys, Caps Lock), Full Disk Access (Notifications), Location (Wi-Fi names),
-Bluetooth. The phases and their gates: [docs/ROADMAP.md](docs/ROADMAP.md).
+plays (the cover, from Spotify's own picture hosts). Since Phase 5 the app
+starts a process in two cases only, both through `Run.swift` and both after a
+click or key of the user: macOS' `screencapture` for a screenshot, and
+LibreOffice's `soffice` to convert a spreadsheet or a presentation (or a PDF
+into Word) when LibreOffice is in `/Applications`. At launch and at rest it
+starts none (the built app run normally for 10 seconds with a temporary data
+folder: no child process, no network connection, about 54 MB of memory, 0%
+processor; an observation, not a measurement). The permissions it can use, all
+optional and none asked for on its own: Automation (Music, Spotify, System
+Events), Accessibility (the volume keys, Caps Lock), Full Disk Access
+(Notifications), Location (Wi-Fi names), Bluetooth, and Screen Recording
+(screenshots). When a result is put beside an original in Desktop, Documents
+or Downloads, macOS may also ask once whether Condu may use that folder; that
+question was not seen in testing. The phases and their gates: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-At the Phase 4 gate (2026-12-17): `make test` 395 tests in 63 suites,
-`make shots` 109 tests in 25 suites and `make e2e` 46 tests in 6 suites
+At the Phase 5 gate (2026-12-18): `make test` 577 tests in 89 suites,
+`make shots` 213 tests in 43 suites and `make e2e` 54 tests in 7 suites
 passed; none waiting for a permission, because every path behind a
-permission is driven with a scripted adapter. Size: 2,913 KB in files,
-2,992 KB on disk; arm64 only, macOS 11.0 and later, 43 public libraries;
-nothing forbidden found. Seven tests are skipped unless asked for: six in
-`make test` (four that ask the real services, one that changes the real
-desktop, one that moves the real volume) and one in `make e2e` (the real
-services asked by the real app). `CONDU_LIVE_AUDIO=1` was run by hand that
-day and passed (the volume went from 31% to 33% and back, and Core Audio's
-listener fired); the other six were last run earlier the same day, in
-Phase 3, and not again.
+permission is driven with a scripted adapter. Size: 3,243 KB in files,
+3,320 KB on disk; the executable is 2,438,208 bytes (2,102,624 at the Phase 4
+gate); 33 files in the bundle; arm64 only, macOS 11.0 and later, 50 public
+libraries (the five new ones are Swift's layers for AVFoundation and PDFKit,
+part of macOS, not in the bundle); nothing forbidden found. `docs/pictures/`
+has 24 files (new: `tools.png`). Eight tests are skipped unless asked for:
+seven in `make test` (four that ask the real services, one that changes the
+real desktop, one that moves the real volume, one that takes the tiny
+screenshot) and one in `make e2e` (the real services asked by the real app).
+`CONDU_LIVE_SCREEN=1` was run by hand that day and passed (the real tool
+wrote a 16 × 16 pixel PNG); the other seven were not run again (the volume
+one last on 2026-12-17, in Phase 4; the rest in Phase 3).
 
 What is not proven: the app has only been run on a MacBook Air M2 (Mac14,2),
 macOS 26.3.1. macOS 11–15, Macs without a notch and external screens are
 covered only by compile-time checks, `check-compat.sh` and placement tests
 with fixed data.
+
+Of Phase 5, the following was only driven with scripted adapters, drawing
+tests and end-to-end tests that convert made-up pictures, never against the
+real thing: the real Screen Recording flow for Condu itself (macOS' question,
+giving the permission, the restart it needs, and whether a picture taken on
+Condu's behalf then shows other apps' windows; the live test ran the tool from
+the test runner, which already had the permission); macOS' real picker
+(`screencapture -i`) started by Condu, whether 0.4 s is enough for the island
+to be out of the picture, and a whole screen with more than one display
+(`-D`); the screenshot key itself (keys are not registered with `--e2e`),
+macOS' file window, dropping files from Finder and dragging a screenshot out
+with a real mouse; LibreOffice (not installed on the test Mac, the real
+program was never run; only Condu's side is proven, with a stand-in that plays
+LibreOffice); real-world files (the conversions were proven on small pictures,
+a one-second film, a half-second tone, short documents and PDFs that the tests
+make themselves, not on a camera's HEIC, a long film, a large PDF or a `.doc`
+from Word; a Mac that can't write HEIC was not tried either); and macOS'
+question for Desktop, Documents and Downloads.
 
 Of Phase 4, the following was only driven with scripted adapters and drawing
 tests, never against the real thing, because it needs a permission only the
@@ -639,7 +749,7 @@ step and back.
 
 As before: the tabs have been driven through the control socket, not by
 hand: dragging out of the shelf and the clipboard list into another app,
-dropping files from Finder, and the ⌥Space key itself have not been tried with
+dropping files from Finder, and the ⌥Space and ⌃⇧4 keys themselves have not been tried with
 a real mouse and keyboard. Putting a picture on the real desktop was done by
 hand in the app and by the one live test, but what came back each time was an
 ordinary picture file: "Yours" with a dynamic or aerial system wallpaper (the
@@ -650,6 +760,6 @@ Real Outlook and Todoist links have not been tried; a public Google calendar
 was read. The picture services belong to other people and can change.
 Memory and processor use have not been measured, except what the bars of a
 song cost (`docs/footprint.md`); one look at a normal start
-of the built app (12 seconds, a temporary data folder) showed no network
-connection and about 50 MB of memory, which is an observation, not a
-measurement.
+of the built app (10 seconds at the Phase 5 gate, a temporary data folder)
+showed no child process, no network connection and about 54 MB of memory,
+which is an observation, not a measurement.
