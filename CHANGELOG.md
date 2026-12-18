@@ -10,6 +10,19 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the microphone tile
+
+- Condu stood still for about nine seconds after the Microphone tile was
+  pressed, and clicks made meanwhile were then carried out one after the
+  other, so the microphone seemed to switch itself on and off (found by hand).
+  Since Phase 4 the ways Condu listens to Core Audio were never really taken
+  away: Swift hands over a new copy of a block at every call, so Core Audio
+  found nothing to remove and said it had worked. They doubled at every change
+  of the sound device in use (headphones coming or going), and every change of
+  the volume or the microphone was then handled thousands of times. They are
+  now taken away for good, and news that comes in together is told once.
+- After this: `make test` 578 tests in 90 suites.
+
 ### Fixed: building with newer Swift toolchains
 
 - `make app` stopped with "build failed: .build/arm64-apple-macosx/release/Condu
