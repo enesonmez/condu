@@ -3,7 +3,7 @@
 Condu is being written in seven phases. A phase does not count as finished,
 and the next one does not start, until it has passed the gate below. This page
 is updated at the end of every phase; the status is as of the commit that closes
-Phase 4.
+Phase 5.
 
 ## The phase gate
 
@@ -29,8 +29,8 @@ A phase closes when all of these hold:
 | 2 | Local tabs | finished |
 | 3 | Network | finished |
 | 4 | System tabs | finished |
-| 5 | Tools | next, not started |
-| 6 | Completion | not started |
+| 5 | Tools | finished |
+| 6 | Completion | next, not started |
 
 ## Phase 0: Foundation (finished)
 
@@ -179,9 +179,10 @@ Left for later from this phase:
 
 ## Phase 4: System tabs (finished)
 
-The tabs that talk to macOS. Fourteen of the fifteen tabs are real now; only
-Tools shows the placeholder. Everything here uses public APIs only, starts no
-process, and needs no administrator. Every macOS permission is optional and
+The tabs that talk to macOS. Fourteen of the fifteen tabs were real at the end
+of this phase; only Tools showed the placeholder (it is real since Phase 5).
+Everything here uses public APIs only, starts no process (Phase 5 starts two
+kinds, see below), and needs no administrator. Every macOS permission is optional and
 none is asked for on the app's own initiative: a feature without its
 permission shows what it can and says how to allow the rest.
 
@@ -280,13 +281,118 @@ Left for later from this phase:
   every 15 seconds and the Task Manager measures once a second while open;
   what that costs has not been measured.
 
-## Phase 5: Tools (next)
+## Phase 5: Tools (finished)
 
-Not started.
+The last tab. All fifteen tabs are real now. Public APIs only and no
+administrator, as before. What is new is that the app can **start a program**,
+and only two, through one file (`Sources/ConduKit/System/Run.swift`, a list
+that is an enum, see [ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md)):
+macOS' own `screencapture` when the user takes a screenshot, and LibreOffice's
+`soffice` when the user converts a spreadsheet or a presentation (or a PDF into
+Word) and has LibreOffice in `/Applications`. At the start and at rest it
+starts none. Every macOS permission is still optional and none is asked for on
+the app's own initiative.
 
-- Screenshots (with the Screen Recording permission).
-- Converters (pictures, documents). The original file does not change and no
-  file is ever overwritten; `FileGate` allows only the folder the user picked.
+| Feature | What it has |
+|---|---|
+| Tools (new tab): screenshots | **Area** (macOS' own picker), **Screen** (the display the island is on) and the screenshot key (⌃⇧4, registered only while the tab is switched on); taken by macOS' own tool, Condu never reads the screen; saved in `Pictures/Screenshots` (or `[screenshots] folder`), optionally also on the clipboard; the last two shown, openable and draggable |
+| Screen Recording | looked up without asking before each picture; macOS' question only from the user's click or key; nothing remembered; without it a tile that says how to allow it |
+| Tools: convert files | files by a drop (while the tab is in front) or macOS' file window; pictures, sound, video, documents and PDFs with macOS' own frameworks; spreadsheets and presentations (and PDF into Word) only with LibreOffice; the new file beside the original under a free name, nothing overwritten; another folder offered when that one can't be written to |
+| `FileGate.workFolder` and `deliver` | every result is made in a work folder of Condu's own and handed over in one step of the system's that cannot replace a file |
+| `Run.swift` | the one place a program is started: full path, arguments as a list, no shell, a small environment, a time limit, ended on a timeout or a stop, refused on the main thread |
+| Settings, Tools | the screenshot key (moved from Search), the folder, "Copy each screenshot", "Play the camera sound" |
+
+The gate, as measured on the MacBook Air M2 (Mac14,2), macOS 26.3.1, on
+2026-12-18:
+
+- [x] `make test`: 577 tests in 89 suites passed (unit and drawing). 7 of
+      them are skipped unless asked for: 4 that ask the real services, 1 that
+      changes the real desktop, 1 that moves the real volume, 1 that takes a
+      tiny screenshot.
+- [x] `make shots`: 213 tests in 43 suites (the same 7 skipped); the pictures
+      of the Tools tab were looked at, usual and narrowest width, in English
+      and in Turkish.
+- [x] `make e2e`: 54 tests in 7 suites passed (the 46 of the Phase 4 gate,
+      the 3 added by the fixes after it, and 5 new ones for this phase). 1 skipped unless asked for (the real services asked by the real
+      app). None waiting for a permission: every path behind a permission is
+      driven with a scripted adapter, which is also why it is listed as not
+      proven below.
+- [x] `make gates`: size 3,243 KB in files, 3,320 KB on disk (limit 10,240);
+      the executable is 2,438,208 bytes (2,102,624 at the Phase 4 gate);
+      arm64 only, macOS 11.0 and later, 50 public libraries (the five new
+      ones are Swift's layers for AVFoundation and PDFKit, part of macOS);
+      forbidden-API scan: nothing found, with two new rules (low-level file
+      calls outside `FileGate.swift`; a framework that writes a file outside
+      the converter).
+- [x] README and the other documents describe this state; `make pictures`
+      filled `docs/pictures/` (24 files; new: `tools.png`).
+- [x] The local commit that closes the phase is the one this page is part
+      of (the work is the commits `cea4939` to `0c8bf91`); nothing pushed.
+
+The skipped tests, one by one:
+
+- Run by hand that day with `CONDU_LIVE_SCREEN=1`, passed: the real
+  `screencapture`, through the real runner, took an 8 × 8 point square at the
+  top left corner of the screen (a 16 × 16 pixel PNG) and the picture was
+  deleted.
+- **Not run again:** the volume one (last on 2026-12-17, in Phase 4), the four
+  `CONDU_LIVE_NET=1` tests, the end-to-end one with the real services, and
+  `CONDU_LIVE_DESKTOP=1` (last in Phase 3).
+
+A look at the built app run normally for 10 seconds with a temporary data
+folder: no program started by it, no network connection, about 54 MB of
+memory, 0% processor. An observation, not a measurement.
+
+**Not proven in this phase.** The following was only driven with scripted
+adapters and drawing tests, or needs something the test Mac does not have:
+
+- The real Screen Recording flow for Condu itself: macOS' question, giving
+  the permission, the restart it needs, and whether a picture taken on
+  Condu's behalf then shows other apps' windows. (The live test ran the tool
+  from the test runner, which already had the permission.)
+- macOS' real picker (`screencapture -i`) started by Condu, whether 0.4 s is
+  enough for the island to be out of the picture, and the whole screen with
+  more than one display (`-D`).
+- The screenshot key itself (keys are not registered with `--e2e`), macOS'
+  file window, dropping files from Finder and dragging a screenshot out with a
+  real mouse.
+- LibreOffice: it is not installed on the test Mac and the real program was
+  never run. Only Condu's side is proven, with a stand-in that plays
+  LibreOffice.
+- Real-world files. The conversions were proven with files the tests make
+  themselves (small pictures, a one-second film, a half-second tone, short
+  documents and PDFs); a camera's HEIC, a long film, a large PDF and a `.doc`
+  from Word were not tried. A Mac that can't write HEIC was not tried either.
+- macOS' question whether Condu may use Desktop, Documents or Downloads when a
+  result is put beside an original there was not seen.
+
+The extra conditions of this phase: no end-to-end test starts a program (the
+app gets a scripted runner, and the `service` command `runner` reports what
+was asked: nothing); the tests' copy of the app converts made-up pictures for
+real, with the real converter, and saves its screenshots in its own data
+folder; nothing is overwritten (tested for a name that is taken, for one that
+is taken between the check and the move, and for names that try to leave the
+folder); system places and the Library are refused whoever picked them; the
+Screen Recording question is never asked from opening the tab.
+
+Not built, with the reason:
+
+- **MP3.** macOS has no MP3 encoder; the chip is shown dimmed. (M4A, WAV and
+  FLAC are offered.)
+- **Our own area picker or a read of the screen** (ScreenCaptureKit and the
+  like): macOS' own tool does it, with no code of ours that sees the screen.
+- **HTML and web archives as input:** their reader could load things from the
+  internet.
+- **Spreadsheets and presentations without LibreOffice:** macOS has no reader
+  for them and nothing is bundled.
+
+Left for later from this phase:
+
+- Trying everything in "Not proven" by hand, on a Mac where the permission is
+  given and with LibreOffice installed; the checklist is in
+  [TEST-PLANI.md](TEST-PLANI.md) (in Turkish).
+- Translations of the 15 new texts (Phase 6).
+- Memory and processor measurements (Phase 6).
 
 ## Phase 6: Completion
 
@@ -299,7 +405,8 @@ Not started.
 - Packaging (`scripts/package.sh`: `.zip`, `.dmg`).
 - Measuring the footprint (`scripts/measure.sh` → [footprint.md](footprint.md)).
 - The write fence: the app is run end to end under `sandbox-exec`, so that it
-  cannot write outside the data folder. If the tool is missing, the test
+  cannot write outside the data folder (and the folders the tests themselves
+  make, where the converter puts its results). If the tool is missing, the test
   counts as "skipped", not "passed".
 - A 60-second endurance scenario and a last pass over the documents.
 

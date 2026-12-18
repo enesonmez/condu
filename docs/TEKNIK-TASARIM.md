@@ -1,14 +1,21 @@
 # Teknik tasarım
 
-Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1, 2, 3 ve
-4'ün tamamı (Faz 4'ü kapatan commit itibarıyla; ada kabuğu, on dört sekme,
-internetten gelenler ve macOS ile konuşan sekmeler). Henüz yazılmamış kısımlar
-"Planlanan" başlığı altında ayrı durur. Kod değişince bu belge de
-değişmelidir.
+Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1, 2, 3, 4 ve
+5'in tamamı (Faz 5'i kapatan commit itibarıyla; ada kabuğu, on beş sekmenin
+hepsi, internetten gelenler, macOS ile konuşan sekmeler ve Araçlar sekmesi).
+Henüz yazılmamış kısımlar "Planlanan" başlığı altında ayrı durur. Kod değişince
+bu belge de değişmelidir.
 
 Faz 4'ün tasarımı bölüm 20'dedir. Orada anlatılan gerçek bağdaştırıcıların
 izin isteyen kısımları yalnızca betikli ikizleriyle sınandı; gerçek macOS'e
 karşı çalıştırılmadı (bölüm 20'nin sonu ve [TEST-PLANI.md](TEST-PLANI.md)).
+
+Faz 5'in tasarımı bölüm 21'dedir: Araçlar sekmesi, süreç başlatan tek dosya
+(`Run.swift`), `FileGate`'in sonuç teslimi ve dönüştürücü. Karar ve elenen
+seçenekler: [ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md). Ekran
+Kaydı akışı, LibreOffice ve gerçek dünyadaki dosyalar için de yalnızca betikli
+ikizler ve testlerin kendi yaptığı dosyalar vardır; gerçeğine karşı
+çalıştırılmadı (bölüm 21'in sonu).
 
 ## 1. Genel bakış
 
@@ -37,7 +44,11 @@ kullanılır olanlar: CoreAudio (ses), CoreWLAN (Wi-Fi), CoreLocation (yalnızca
 ağ adları için izin sormak), IOBluetooth (aygıtlar), IOKit (pil, disk
 sayaçları, ekranı açık tutan şeyler), `sqlite3` (Bildirim Merkezi,
 salt-okunur), Core Graphics'in olay dinleyicisi (ses tuşları) ve
-Foundation'ın `NSAppleScript`'i. AVFoundation ve PDFKit hâlâ Faz 5'i bekler.
+Foundation'ın `NSAppleScript`'i. Faz 5 ile kullanılır olanlar: AVFoundation
+(ses ve film dönüştürme), PDFKit (PDF okuma ve sayfa çizme), AppKit'in belge
+okuyucuları ve yazıcıları (Word, RTF, OpenDocument, düz metin), ImageIO'nun
+yazma tarafı ve Foundation'ın `Process`'i; sonuncusu yalnızca
+`System/Run.swift` içinde.
 
 ## 2. İş parçacığı modeli
 
@@ -83,8 +94,9 @@ kadar gereken her şey doğrudan geri çağrılarla çözüldü.
    bağdaştırıcılarını `AppServices.adapters(options)`'tan alır: olağan
    başlatmada boş bir `Services` (gerçekleri ilk istendiğinde kurulur),
    `--e2e` ile başlatmada ağ yerine sahte sunucu ya da `NoNet`, masaüstü yerine
-   `MemoryDesktop` ve Faz 4'ün bütün bağdaştırıcıları yerine betikli olanları
-   (bölüm 20).
+   `MemoryDesktop`, Faz 4'ün bütün bağdaştırıcıları ve Faz 5'in süreç
+   başlatıcısı, ekran okuyucusu ve dosya seçicisi yerine betikli olanları
+   (bölüm 20 ve 21); dönüştürücü gerçektir.
 6. `AppServices.start`: genel kısayolu kaydeder, masaüstü resminden renk
    almayı kurar (Condu'nun "masaüstü değişti" bildirimi, etkin Space değişimi
    ve uyanma dinlenir; yalnızca `theme = "wallpaper"` iken bir şey yapılır) ve
@@ -327,8 +339,9 @@ Tablolar: üst düzey (`theme`, `panels`, `panels_version`), `[general]`,
 (`volume`, `take_volume_keys`, `mic`, `caps_lock`, `bluetooth`,
 `bluetooth_gone`, `wifi`, `power`, `notifications`), `[music]` (`player`,
 `lyrics`), `[notifications]` (`system`, `mute`), `[taskmgr]` (`sort`) ve
-`[island]` içinden `music_title` ile `music_line`. Kalanlar (`[screenshots]`,
-`[update]`) okunur ve doğrulanır ama kullanan özellik henüz yoktur.
+`[island]` içinden `music_title` ile `music_line`; Faz 5 ile `[screenshots]`'ın
+tamamı (`hotkey`, `folder`, `copy`, `sound`). Kalan `[update]` okunur ve
+doğrulanır ama kullanan özellik henüz yoktur.
 
 Faz 4'te bir varsayılan değişti: `[notifications] system` artık `false`
 (önce `true` idi ve onu okuyan bir şey yoktu). Nedeni bölüm 20'de.
@@ -372,6 +385,10 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
   (`list-<bölüm>.json`, `kept.json`, `small/<resim>.jpg`,
   `<resim>_<genişlik>x<yükseklik>.jpg`) ve, yalnızca `--data-dir` verildiğinde,
   mühür anahtarı (`seal.key`, `writePrivate` ile `0600`).
+- **Kullanıcıya sonuç teslimi (Faz 5).** Kullanıcının klasörüne giden her şey
+  (ekran görüntüsü, dönüştürülmüş dosya) önce `workFolder()` ile alınan, geçici
+  klasörün altındaki Condu'ya ait bir klasörde yapılır ve oradan yalnızca
+  `deliver(_:to:base:ext:create:)` ile teslim edilir. Ayrıntısı bölüm 21'de.
 - **`Log.debug`** dosyaya yazmaz. `CONDU_LOG` verilmişse stderr'e yazar. İçine
   kullanıcıya ait içerik konmaz; istenen adres de konmaz (takvim bağlantısı
   gizlidir, takvim günlükte o çalıştırma için verilmiş bir numarayla anılır).
@@ -408,7 +425,9 @@ solda sayfa listesi, sağda satırlar.
   bildirilir; macOS reddederse anahtar geri döner.
 
 Sayfalar: General, Appearance, Tabs, Popups, Music, Calendar, Clipboard, Search,
-Widgets, Notifications, Data & about.
+Tools (Faz 5; ekran görüntüsü kısayolu Search sayfasından buraya taşındı,
+anahtarı `[screenshots] hotkey` aynı kaldı), Widgets, Notifications, Data &
+about.
 
 ## 15. Menü çubuğu simgesi
 
@@ -438,8 +457,8 @@ Komutlar yeni bir yol açmaz: tıklama, çizilen bölgeler arasında aranır ve 
 tıklamanın gittiği `pressed` fonksiyonuna gider; metin gerçek alana yazılır.
 Test kipinde `host.open(url)` bağlantıyı açmak yerine kaydeder; `host.reveal`
 ("reveal <yol>") ve çalınacak ses ("sound <ad>") de yalnızca kaydedilir ve
-`opened` komutuyla okunur. `service` komutu `{"hotkey": "search"}` ile genel
-kısayolun yaptığı işi çağırır: `--e2e` ile başlayan uygulama gerçek kısayolu
+`opened` komutuyla okunur. `service` komutu `{"hotkey": "search"}` (Faz 5 ile
+`{"hotkey": "screenshot"}`) ile genel kısayolun yaptığı işi çağırır: `--e2e` ile başlayan uygulama gerçek kısayolu
 kaydetmez (`AppServices.syncHotkeys`), böylece test kopyası kullanıcının
 uygulamalarından tuş almaz. Aynı komut `{"settingsAction": "calendars"}` ile
 Ayarlar'daki düğmenin yaptığını yapar ve `{"desktop": …}` ile hatırlanan
@@ -458,6 +477,9 @@ söyler ve onlardan ne istendiğini geri verir (`AppServices.e2e`):
 | `notices` | `list` (uygulama, başlık, metin) ya da `problem` (`needsAccess`, `unreadable`); `say` | `reads`, `watched` |
 | `music` | çalışan çalarlar (`running`), çaların yanıtı, `notAllowed`, `unasked`, kullanıcının yanıtı (`reply`); `say` ile çaların bildirimi | `sent`, `asked`, `requested`, `surprises`, `watched` |
 | `controls` | ses, sessiz, mikrofon, Wi-Fi, ağlar, aygıtlar, çıkışlar, pil, `trusted`, `refusesDark`; `say`: `volume`, `mic`, `wifi`, `bluetooth`, `power`, `key up`, `key down`, `key mute`, `caps on` | `did`, `listening`, `keys`, `took`, gösterilen pop-up |
+| `screen` (Faz 5) | `permissionNow` ve `answer` (`allowed`, `unasked`, `refused`; izin şimdi ne ve macOS'in sorusuna ne yanıt verir), `result` (`taken`, `cancelled`, `failed`) | `questions`, `captures` |
+| `picker` (Faz 5) | macOS'in dosya penceresinin sıradaki seçimi: `files` (yollar), `folder` (boş dize: vazgeçti) | `asked` |
+| `runner` (Faz 5) | hiçbir şey; yalnızca sorulur | `ran`: başlatılması istenen programlar, boş olmalıdır |
 
 Saat ileri sarılınca `ControlServer.clockMoved` yayımlanır; Ekran süresi
 sekmesi bunu dinleyip bir bakış daha yapar.
@@ -483,11 +505,12 @@ bağlantı aç, Finder'da göster, ayar yaz, sekme değiştir, alana odaklan).
 | `debugState()` | E2E için özet: sayılar ve adlar, içerik değil |
 
 `PanelFactory.makers` sekme kimliğinden sınıfa gider; kayıt
-`PanelRegistry.registerAll()` içindedir. Kaydı olmayan sekme `ComingPanel` olur.
-Kayıtlı sekmeler (14): `music`, `notes`, `todo`, `calendar`, `ai`, `search`,
+`PanelRegistry.registerAll()` içindedir. Kaydı olmayan sekme `ComingPanel` olur
+(bugün böyle bir sekme yoktur; sınıf, ileride eklenecek bir sekme için durur).
+Kayıtlı sekmeler (15): `music`, `notes`, `todo`, `calendar`, `ai`, `search`,
 `shelf`, `clipboard`, `wallpapers`, `screentime`, `taskmgr`, `notifications`,
-`controls`, `widgets` (kayıt sırasında `WeatherTile` ona bağlanır). Kalan tek
-sekme (`tools`) `ComingPanel`'dir.
+`controls`, `tools` (Faz 5), `widgets` (kayıt sırasında `WeatherTile` ona
+bağlanır).
 Ayarlarda kapatılan sekme durdurulur ve bırakılır (`syncPanels`): `stop()`
 çağrılır, zamanlayıcıları ve izleyicileri kalmaz.
 
@@ -516,6 +539,10 @@ bağdaştırıcılar:
 | `services.processes` | `ProcessSource` → `MacProcesses` (testte `ScriptedProcesses`) | Mach host istatistikleri, libproc, I/O Kit disk sayaçları, `getifaddrs`; `NSRunningApplication` |
 | `services.usage` | `UsageSource` → `MacUsage` (testte `ScriptedUsage`) | `NSWorkspace` bildirimleri, öndeki uygulama, boşta süre, güç iddiaları |
 | `services.notices` | `NoticeSource` → `MacNotices` (testte `ScriptedNotices`) | SQLite3 ile salt-okunur veritabanı; dosya sistemi izleyicisi |
+| `services.runner` | `Runner` → `MacRunner` (testte `ScriptedRunner`) | `Process`; yalnızca `RunTool` listesindeki iki program (bölüm 21) |
+| `services.screen` | `ScreenSource` → `MacScreen` (testte `ScriptedScreen`) | `screencapture` (`runner` ile); `CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess` |
+| `services.picker` | `FilePicker` → `MacPicker` (testte `ScriptedPicker`) | `NSOpenPanel` |
+| `services.converter(gate)` | `Converter` → `MacConverter` (testte `ScriptedConverter`; `--e2e`'de gerçeği) | ImageIO, AVFoundation, PDFKit, AppKit belge okuyucuları; LibreOffice `runner` ile |
 
 Ses, Wi-Fi, Bluetooth, pil, açık/koyu ve tuşların testteki ikizi tek bir
 nesnedir: `ScriptedControls` (`services.scriptControls()` altısını birden
@@ -1033,7 +1060,8 @@ seçenekler: [ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md).
 - "İzin yok" yanıtı tahmin edilmez, okunur: çalarlarda `permission` ve
   AppleScript'te macOS'in -1743 hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
   `trusted`, bildirimlerde `NoticeProblem.needsAccess`.
-- Ekran Kaydı izni hâlâ gerekmez (Faz 5).
+- Ekran Kaydı izni Faz 4'te gerekmedi; Faz 5'te ekran görüntüsü için eklendi
+  ve aynı kurala uyar (bölüm 21).
 
 ### Birkaç dinleyicili kaynaklar: `Watchers`
 
@@ -1407,28 +1435,243 @@ kondu). Ayrıntı [TEST-PLANI.md](TEST-PLANI.md) içindedir.
 - **Ses tuşları yalnızca Erişilebilirlik izniyle alınır;** parlaklık macOS'e
   bırakılır. Kaynak tuşları yutar ve Windows'un kendi göstergesini gizler.
 
-## 21. Planlanan bağdaştırıcılar
+## 21. Faz 5: Araçlar
 
-Aşağıdakilerin hiçbiri henüz yazılmadı (yazılmış olanlar bölüm 17'deki
+Faz 5 on beşinci sekmeyi gerçek yaptı: Araçlar (ekran görüntüsü ve dosya
+dönüştürücü). Hepsi public API ve yönetici hakkı gerektirmez. Yeni olan şey,
+uygulamanın **program başlatabilmesi**dir: yalnızca iki program ve yalnızca tek
+dosyadan (`Run.swift`). Karar ve elenen seçenekler:
+[ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md).
+
+### `Run.swift`: süreç başlatan tek yer
+
+- **Liste bir `enum`'dur** (`RunTool`): `/usr/sbin/screencapture` ve
+  `/Applications/LibreOffice.app/Contents/MacOS/soffice`. Çağıran bir durum
+  adı verir, yol vermez; yeni bir program yeni bir durumdur ve yalnızca bu
+  dosyada eklenir. `scripts/check-forbidden.sh` `Process()`, `NSTask`,
+  `posix_spawn` ve `system(` için başka her dosyaya bakar.
+- **Başlatma biçimi:** tam yol, bağımsız değişkenler dizi olarak, kabuk yok
+  (bir dosya adındaki hiçbir şey komut olamaz). Küçük, kendi ortamı (`PATH`,
+  `HOME`, `TMPDIR`, `USER`, `LOGNAME`, `LANG`; Condu'nun başka hiçbir şeyi
+  geçmez). Girdi yok (`/dev/null`). Çıktı 64 KB ile sınırlıdır ve yalnızca
+  günlük içindir; bağımsız değişkenler günlüğe yazılmaz.
+- **Başlatılmadan önce bakılan:** program tam o yerde gerçek bir dosya olmalı
+  (başka yere çıkan bir bağ olmamalı), çalıştırılabilir olmalı, grup ya da
+  diğerleri tarafından yazılabilir olmamalı ve sahibi root ya da kullanıcı
+  olmalı. Aksi hâlde `has` yanlış döner ve başlatılmaz.
+- **Zaman sınırı ve durdurma:** seçici 300 sn, tam ekran 20 sn, LibreOffice
+  120 sn. Süre dolunca ya da kullanıcı durdurunca program önce sonlanması için
+  istenir, 2 saniye sonra zorla bitirilir (`RunResult.End`: `exited`,
+  `timedOut`, `stopped`).
+- **Ana iş parçacığında reddedilir:** bekler; ada donardı. Çağrı nil verir.
+- `ScriptedRunner` hiçbir şey başlatmaz, yalnızca ne istendiğini not eder
+  (`ran`). `RunTests` gerçek `MacRunner`'ı ama gerçek programlar yerine
+  sistemin zararsız programlarıyla (`init(paths:)`) sınar.
+
+### `FileGate`: sonuç teslimi
+
+Kullanıcıya giden her sonuç iki adımda yazılır:
+
+1. `workFolder()`: geçici klasörün altında Condu'ya ait yeni, boş bir klasör
+   (`work-<12 karakter>`). Sonucu isteyen iş bitince onu kendisi siler
+   (`defer`); bir çıkış ortada kalırsa `sweepWork()` bir günden eski olanları
+   Araçlar sekmesi başlarken siler (başka bir Condu'nun çalışan işi
+   silinmesin diye "bir günden eski").
+2. `deliver(_:to:base:ext:create:)`: sonucu kullanıcının klasörüne **boş bir
+   ada** taşır ("report.pdf", "report 2.pdf"…, en çok 1000 ad). Adın boş
+   olduğuna bakmak ve taşımak sistemin tek adımıdır: `renamex_np` +
+   `RENAME_EXCL`; başka diske `COPYFILE_EXCL` ile kopya (klasörde `mkdir`
+   çıkışı); böylece araya başka bir programın yaptığı dosya hiçbir zaman
+   ezilmez. Ad `/`, `:`, `\`, denetim karakteri taşıyamaz, noktayla
+   başlayamaz (gizli dosya olmaz) ve 200 karakterde kesilir. Yalnızca Condu'nun
+   veri ya da geçici klasöründe duran şey teslim edilir. Sistem yerleri ve
+   Kitaplık, klasörü kim seçmiş olursa olsun reddedilir (`canDeliver`);
+   `create` yalnızca ekran görüntüsü klasörü için klasörü yapar.
+
+`scripts/check-forbidden.sh`'ın iki yeni kuralı: `renamex_np`, `copyfile(`,
+`rename(`, `unlink(`, `mkdir(` gibi alt düzey çağrılar `FileGate.swift`
+dışında yasaktır; ve "çerçeveye yazma yeri vermek"
+(`CGImageDestinationCreateWithURL`, `AVAssetWriter(`, `AVAssetExportSession(`,
+`AVAudioFile(forWriting`, `.outputURL =` ve benzerleri) yalnızca
+`Convert.swift`'te olabilir, orada da hep bir iş klasörüne.
+
+### Ekran görüntüsü
+
+- **Görüntüyü macOS'in kendi aracı alır** (`ScreenSource` → `MacScreen`,
+  `Capture.swift`): `-i` (alan ya da Boşluk ile pencere; Esc vazgeçmek), tam
+  ekran için `-D<ekran numarası>`, ses kapalıysa `-x`, hep `-t png`. Condu
+  ekranın pikselini veren hiçbir çağrı yapmaz. Çıktı: `ShotResult` (`taken`,
+  `cancelled`, `failed`). Ada hangi ekrandaysa onun numarası `PanelHost.display`
+  ile gelir (1 ana ekran).
+- **Ekran Kaydı izni.** İzin yokken macOS'in aracı yalnızca masaüstü
+  resmini ve Condu'nun kendi pencerelerini gösterir; bu yüzden izin yoksa
+  resim alınmaz. `ScreenSource.permission` her resimden önce
+  `CGPreflightScreenCaptureAccess` ile **sormadan** bakar. macOS'in sorusunu
+  yalnızca `request()` (`CGRequestScreenCaptureAccess`) doğurur ve o yalnızca
+  kullanıcının **Area**/**Screen** düğmesine ya da ekran görüntüsü tuşuna
+  basmasıyla çağrılır (`ToolsPanel.take`); sekmeyi açmak asla çağırmaz.
+  macOS sorunun sorulup sorulmadığını söylemez: izin yoksa durum `unasked`'tir,
+  bu çalıştırmada `request()` çağrıldıysa `refused`. Hiçbir şey diske
+  yazılmaz (izin derlemeye bağlıdır). İzin yoksa kutucuk "Allow Condu to record
+  the screen in System Settings, then restart Condu." der ve Sistem
+  Ayarları'nın sayfasını açan bir düğmesi vardır. Verildikten sonra Condu'nun
+  yeniden başlaması gerekir.
+- **Akış:** düğme ya da tuş → izne bakılır → ada kapanır (`host.collapse()`:
+  açık ada resme girerdi) → 0,4 sn sonra araç çalışır → resim bir iş
+  klasörüne alınır → `deliver` ile ekran görüntüsü klasörüne "Screenshot
+  2026-12-18 at 03.45.12.png" adıyla (aynı saniyede ikincisi " 2") teslim
+  edilir (`ToolsJobs.shoot`) → `copy = true` ise (en çok 24 MB) pano'ya da
+  konur → pop-up ("Screenshot taken" + dosya adı ya da "No screenshot" +
+  nedeni). Seçiciden vazgeçmek hiçbir şey söylemez.
+- **Klasör:** `[screenshots] folder` (tam yol ya da `~/` ile başlayan) ya da
+  `~/Pictures/Screenshots`. `--data-dir` ile başlatılan uygulamada varsayılan
+  `<veri klasörü>/screenshots`'tır; test kopyası kullanıcının Resimler
+  klasörüne asla yazmaz (`Tools.shotFolder`). Klasör ilk resim teslim
+  edilirken yapılır; yoksa "klasörü göster" düğmesi bir üstünü gösterir.
+- **Kısayol** (`[screenshots] hotkey`, ⌃⇧4): Arama kısayoluyla aynı genel
+  kısayol hizmetinden kaydedilir (izin gerektirmez, başka tuş görülmez) ve
+  yalnızca Araçlar sekmesi açıkken kaydedilir (`AppServices.syncHotkeys`).
+  `--e2e`'de kaydedilmez.
+- **Sekme küçük resimler gösterir:** klasördeki en yeni iki PNG sekme açılınca
+  küçük okunur (`ToolsJobs.newest`), kapanınca bırakılır; tıklamak açar,
+  sürüklemek dışarı verir (`draggable`). Hepsi yalnızca okuma.
+
+### Dönüştürücü
+
+- **Durum saf koddadır** (`ConvertWork`, `ConduCore/ToolsLogic.swift`):
+  `empty` → `ready(kind, files)` → `running(job, to, part, …)` → `done` ya da
+  geri `ready`. Dosyalar bir bırakma ya da `FilePicker` ile gelir; **aynı türden
+  olanlar birlikte** dönüştürülür (`Tools.together`: ilk dönüştürülebilir
+  dosyanın türü). İş çalışırken yeni dosya alınmaz ("Wait for this one
+  first"). Her işin bir numarası vardır; eski bir işin ilerlemesi ya da sonucu yok sayılır.
+- **Sunulan biçimler** (`Tools.offers`): bir dosyanın zaten olduğu biçim
+  sunulmaz (`jpeg`=`jpg`, `tif`=`tiff`, `heif`=`heic`); MP4 720p her zaman
+  sunulur. MP3 sunulur ama soluk ve basılamaz (`Tools.unavailable`: macOS'te
+  MP3 kodlayıcı yoktur). LibreOffice yoksa tablo ve sunum için hiçbir biçim
+  sunulmaz, kutucuk "Needs LibreOffice (free)" der ve bir çip
+  libreoffice.org'un indirme sayfasını **kullanıcının tarayıcısında** açar
+  (Condu internete kendisi bir şey sormaz). LibreOffice'in varlığına sekme
+  açılırken ve dosya gelirken bakılır (`hasOffice`), her çizimde değil.
+- **Bırakma yalnızca sekme önde iken alınır** (`accepts`: `onView` ve dosyanın
+  türü biliniyorsa). Ada önce öndeki sekmeye, sonra sıradaki sekmelere sorar;
+  Araçlar Dosya rafından önce geldiği için, her zaman "evet" dese rafın
+  bırakılan her resmi onun olurdu. Başka bir sekmedeyken bırakma eskisi gibi
+  rafa gider.
+- **Okunan biçimler ve nereye:** resimler (png, jpg/jpeg, heic/heif,
+  tif/tiff, bmp, gif, webp) → PNG, JPG, HEIC, PDF (birkaç resim tek PDF, her
+  biri bir sayfa), TIFF, BMP (`ConvertPictures`, ImageIO). Ses (mp3, m4a, wav,
+  flac, aac, aiff/aif, caf) → M4A, WAV, FLAC (AVFoundation; en çok iki kanal).
+  Film (mp4, mov, m4v, 3gp) → MP4 (sistemin dışa aktarıcısı, en yüksek
+  kalite), MP4 720p (kısa kenar en çok 720, `Tools.smallFilm`; saniyedeki bit
+  sayısı `Tools.smallFilmRate` ile hesaplanır), M4A, WAV. Belge (docx, doc, rtf, odt, txt) → PDF
+  (TextKit ile A4, 1 inç kenar boşluğu; en çok 3000 sayfa), Word, Metin, RTF,
+  JPG, PNG (`ConvertDocuments`, AppKit'in belge okuyucuları). PDF → Metin, JPG,
+  PNG (PDFKit ve Core Graphics). Tablo (xlsx, xls, xlsm, ods, csv) → PDF,
+  Excel, CSV (her sayfa için bir dosya) ve sunum (pptx, ppt, pptm, ppsx, pps,
+  odp) → PDF, PowerPoint, JPG, PNG ile PDF → Word: **yalnızca LibreOffice
+  varsa** (`ConvertOffice`; sunumdan JPG/PNG önce PDF yapılıp sayfaları
+  çizilir).
+- **Bilinçli kayıplar:** HTML ve web arşivi hiç okunmaz (okuyucusu internetten
+  bir şey yükleyebilir). Word dosyası AppKit'in okuyucusuyla okunur: metin,
+  yazı tipi, renk, kalın/italik, paragraf, liste ve basit tablo kalır; içindeki
+  resimler, başlık/altbilgi, dipnot, sütun ve sayfa düzeni kalmaz. Bir resmin
+  kendi verisi (makine, yer, tarih) taşınmaz; yönü pikseline uygulanır. Hareketli
+  bir GIF'ten ilk kare alınır. Bir film ya da ses dosyası, başka yerde adı geçen
+  ortam getirilmeyecek biçimde açılır. HEIC yazamayan bir Mac'te HEIC
+  "yazılamadı" der.
+- **Sonuç nereye:** her iş `workFolder()`'da yapılır, sonra `deliver` ile
+  **asıl dosyanın yanına** ya da kullanıcının "Choose a folder…" ile seçtiği
+  klasöre konur. Asıl dosya yalnızca okunur. Ad asıl dosyanın adından gelir
+  ("report.pdf", "report 2.pdf"). Bir dosyadan birkaç sonuç çıkıyorsa (PDF ya da
+  belgenin sayfaları, tablonun her sayfası) asıl dosyanın adını taşıyan bir
+  klasöre konur ("report/report 01.png", `Tools.partName`,
+  `Tools.sheetFileName`). Klasör yazılamıyorsa iş, yapılmadan önce
+  (uzun bir film boşuna işlenmesin diye) `needsFolder` ile durur ve sekme
+  klasör seçtirir. Durdurulan ya da başarısız iş kullanıcının klasöründe hiçbir
+  şey bırakmaz.
+- **LibreOffice** (`ConvertOffice`): asıl dosyanın bir **kopyası** iş
+  klasöründe `source` adıyla yapılır; `soffice` `--headless --norestore
+  --nolockcheck` ve iş klasörünün içindeki kendi ayar klasörüyle
+  (`-env:UserInstallation=`) çalışır, böylece kullanıcının açık LibreOffice'i
+  ne etkilenir ne beklenir. Çıkan dosya yine iş klasöründen `deliver` ile
+  teslim edilir.
+- **Nedenler** (`Tools.Why`, `ConvertRules.swift`): kullanıcının dilinde cümle;
+  ayrıntı İngilizce olarak günlüğe gider ve **hiçbir dosya adı ya da yol
+  içermez**.
+- **Sekme kapalıyken** yalnızca dönüştürücünün durumu vardır; küçük resimler
+  sekme açılınca okunur, kapanınca bırakılır. Çalışan iş ada kapalıyken de
+  sürer ve bitince bir pop-up söyler ("Converted", "Not all converted", "Not
+  converted"; kapalıyken `canWait`).
+
+### Testte
+
+- `FakeHost` her çizim testine betikli `runner`, `screen`, `picker` ve
+  `converter`'ı koyar (`ScriptedRunner`, `ScriptedScreen`, `ScriptedPicker`,
+  `ScriptedConverter`): hiçbir program başlamaz, ekran okunmaz, macOS'in
+  penceresi açılmaz, hiçbir dosya dönüştürülmez. Gerçek dönüştürücüyü
+  `ConvertTests` adıyla ister ve testin kendi klasöründeki uydurma dosyalarda
+  çalıştırır.
+- `--e2e`'de betikli: `runner`, `screen`, `picker`. **Gerçek:** `MacConverter`
+  (betikli bir `runner`'ın arkasında): uçtan uca testler kendi yaptıkları
+  uydurma resimleri gerçekten dönüştürür, hiçbir program başlamaz; `service`
+  komutu `runner` ne istendiğini bildirir ve bu hep boştur (bölüm 16).
+  Ekran görüntüsü klasörü veri klasörünün içindedir.
+- `CONDU_LIVE_SCREEN=1`: gerçek `MacRunner` ile gerçek `screencapture`'ı ekranın
+  sol üst köşesinde 8 × 8 noktalık bir kare için çalıştıran ve resmi silen tek
+  test. 2026-12-18'de elle çalıştırıldı: 16 × 16 pikselik bir PNG yazıldı.
+
+### Gerçeğine karşı çalıştırılmayanlar
+
+- Condu'nun kendisi için **gerçek Ekran Kaydı akışı:** macOS'in sorusu, izni
+  vermek, gereken yeniden başlatma ve Condu adına alınan resmin başka
+  uygulamaların pencerelerini gösterip göstermediği. (Canlı test aracı, izni
+  zaten olan test koşucusundan çalıştırdı.)
+- macOS'in gerçek seçicisinin (`screencapture -i`) Condu tarafından
+  başlatılması, 0,4 sn'nin adanın resimde olmaması için yetip yetmediği ve
+  birden çok ekranla tam ekran (`-D`).
+- Ekran görüntüsü tuşunun kendisi, macOS'in dosya penceresi, Finder'dan
+  bırakma ve bir ekran görüntüsünü gerçek fareyle dışarı sürükleme.
+- **LibreOffice:** test Mac'inde kurulu değil; gerçek program hiç çalışmadı.
+  Yalnızca Condu'nun tarafı kanıtlandı (bağımsız değişkenler, kopya, ayar
+  klasörü, süre sınırı, kullanıcının durdurması, çıkanı alma, teslim), LibreOffice'i
+  oynayan bir taklitle.
+- Gerçek dünyadaki dosyalar: dönüşümler testlerin kendi yaptığı dosyalarla
+  (küçük resimler, bir saniyelik film, yarım saniyelik ses, kısa belge ve PDF)
+  sınandı; bir makinenin HEIC'i, uzun bir film, büyük bir PDF ya da Word'ün
+  yaptığı bir `.doc` denenmedi. HEIC yazamayan bir Mac denenmedi.
+- Sonucun Masaüstü, Belgeler ya da İndirilenler'deki bir asıl dosyanın yanına
+  konulduğunda macOS'in bir kez soracağı soru görülmedi.
+
+### Kaynak projeden bilinçli sapmalar
+
+- **Ekran görüntüsü için kendi seçicimiz yoktur;** macOS'in kendi aracı ve
+  kendi seçici arayüzü kullanılır (alan, Boşluk ile pencere). Kaynak kendi
+  bölge seçicisini çizer ve ekranı kendisi okur. Condu ekranı hiç okumaz.
+- **MP3 yazılamaz** ve soluk gösterilir; macOS'te kodlayıcı yoktur ve uygulama
+  10 MB sınırı ile üçüncü taraf kod kuralı yüzünden bir tane taşımaz.
+- **Tablo ve sunum dönüşümü yalnızca LibreOffice varsa** çalışır; macOS'in bu
+  biçimleri okuyan bir çerçevesi yoktur. Yoksa sekme bunu söyler ve indirme
+  sayfasını tarayıcıda açan bir çip sunar.
+- **Sonuç her zaman asıl dosyanın yanına** (ya da seçilen klasöre) yazılır ve
+  hiçbir şey ezilmez; sabit bir çıktı klasörü ve her seferinde bir kaydetme
+  penceresi yoktur.
+- **Bırakma yalnızca sekme önde iken alınır;** başka sekmede Dosya rafına gider.
+
+## 22. Planlanan bağdaştırıcılar
+
+Aşağıdakinin hiçbiri henüz yazılmadı (yazılmış olanlar bölüm 17'deki
 tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
 üzerinden alınacak. Hepsi public API'dir.
 
 | Özellik | macOS tarafı | Faz |
 |---|---|---|
-| Ekran görüntüsü | `/usr/sbin/screencapture`, `Run.swift` üzerinden | 5 |
-| Dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString`; varsa LibreOffice | 5 |
 | Güncelleme | CryptoKit P-256 imza doğrulama | 6 |
-
-Süreç başlatan her şey (`screencapture`, LibreOffice) tek dosyadan,
-`Sources/ConduKit/System/Run.swift` içindeki izin listesinden geçecek. Bu
-dosya hâlâ yoktur: Faz 4 hiçbir süreç başlatmadı (AppleScript, `osascript`
-yerine uygulamanın içinde `NSAppleScript` ile çalışır).
 
 Oturum açılışında başlatma bağdaştırıcısı (`System/LoginItem.swift`) yazıldı:
 macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate` üzerinden yazılan
 kullanıcı LaunchAgent'ı. Henüz sınanmadı.
 
-## 22. Uyumluluk stratejisi
+## 23. Uyumluluk stratejisi
 
 Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
 
@@ -1458,11 +1701,22 @@ koda değil macOS'e aittir ve denenmedi: Bildirim Merkezi veritabanının yeri
 ve düzeni (iki yer denenir, düzen uymazsa sekme söyler) ve Sistem
 Ayarları'nın gizlilik sayfalarının adresleri.
 
+Faz 5'in kullandıkları da macOS 11'de vardır (ImageIO'nun yazma tarafı,
+AVFoundation'ın eşzamanlı iz soruları, PDFKit, AppKit'in belge okuyucuları,
+`NSOpenPanel`, `CGPreflightScreenCaptureAccess` ve `CGRequestScreenCaptureAccess`,
+`renamex_np`, `Process`); yeni bir sürüm koruması gerekmedi.
+AVAsset'in iz sorularının `async/await` kullanan yenileri (macOS 12+)
+kullanılmaz (kural 8): eşzamanlı olanlar iş kuyruğunda çağrılır.
+`check-compat.sh` kapıda "50 public kitaplık" dedi (Faz 4'te 43; beş yenisi
+AVFoundation ve PDFKit'in Swift katmanlarıdır, macOS'in parçasıdır ve pakette
+yoktur). Bir Mac'in HEIC yazıp yazamadığı koda değil makineye bağlıdır
+(`ConvertPictures.canWrite`) ve denenmedi.
+
 **Kanıtlanmayan:** uygulama yalnızca MacBook Air M2 (Mac14,2), macOS 26.3.1
 üzerinde çalıştırıldı. macOS 11–15'te ve başka modellerde gerçek çalıştırma
 yapılmadı; denetim listesi [TEST-PLANI.md](TEST-PLANI.md) içindedir.
 
-## 23. Derleme ve paketleme
+## 24. Derleme ve paketleme
 
 `scripts/build-app.sh`:
 

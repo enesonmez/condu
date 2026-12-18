@@ -115,6 +115,12 @@ Olumsuz:
 - **Süreç başlatarak indirmek (`curl`).** Süreç başlatma yalnızca
   `Run.swift`'ten geçebilir ve o dosya henüz yok; ayrıca çerez, yönlendirme ve
   boyut kurallarını dışarıdaki bir araca bırakmak demek. Elendi.
+
+  _Not (18 Aralık 2026, Faz 5):_ `Run.swift` artık vardır
+  ([ADR 0008](0008-surec-baslatma-ve-sonuc-teslimi.md)), ama listesinde yalnızca
+  `screencapture` ve LibreOffice'in `soffice`'si bulunur; `curl` yoktur ve bu
+  seçeneğin elenme nedeninin ikinci yarısı (kuralların dışarıdaki bir araca
+  bırakılması) olduğu gibi durur.
 - **Testlerde gerçek hizmetlere sormak.** Testleri ağa, hizmetin o günkü
   durumuna ve kullanıcının bağlantısına bağlar; her koşuda kullanıcının
   Mac'inden dışarı istek çıkarır. Elendi; yalnızca elle açılan ayrı testler

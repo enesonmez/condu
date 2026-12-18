@@ -6,9 +6,173 @@ version has been released yet.
 
 ## [Unreleased]
 
-The version number in the code is 0.1.0. Phases 0, 1, 2, 3 and 4 are
-finished; Phase 5 (Tools) is next. Fourteen of the fifteen tabs work; the one
-tab of the later phase, Tools, shows "Coming in a later version".
+The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
+finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
+"Coming in a later version" any more.
+
+### Added: Phase 5, Tools
+
+At the phase gate (2026-12-18): `make test` 577 tests in 89 suites,
+`make shots` 213 tests in 43 suites and `make e2e` 54 tests in 7 suites
+passed, none waiting for a permission (every path behind a permission is
+driven with a scripted adapter). Eight tests are skipped unless asked for:
+seven in `make test` (four that ask the real services, one that changes the
+real desktop, one that moves the real volume and one that takes a tiny
+screenshot) and one in `make e2e` where the built app asks the real services.
+`CONDU_LIVE_SCREEN=1` was run by hand that day and passed (the real tool
+wrote a 16 × 16 pixel PNG); the other seven were not run again: the volume
+one last on 2026-12-17 (Phase 4), the rest in Phase 3. 3,243 KB in files
+(3,320 KB on disk) of the 10,240 KB allowed; the executable is 2,438,208
+bytes (2,102,624 at the Phase 4 gate); 33 files in the bundle; arm64 only,
+macOS 11.0 and later, 50 public libraries (45 before; the five new ones are
+Swift's layers for AVFoundation and PDFKit, which are part of macOS and not in
+the bundle); the forbidden-API scan found nothing.
+
+**The app can now start a program.** Phase 4 said "no process is started";
+that held until now. `Sources/ConduKit/System/Run.swift` (rule 5 of
+`CLAUDE.md`, which had named it before it existed) is the only place that
+starts one, and it starts only two, from a list that is an enum: macOS' own
+`/usr/sbin/screencapture`, when the user takes a screenshot, and LibreOffice's
+`soffice`, when the user converts a spreadsheet or a presentation (or a PDF
+into Word) and has LibreOffice in `/Applications`. At the start and at rest it
+starts none. A program is run by its full path with its arguments as a list
+(no shell), with a small environment of its own (PATH, HOME, TMPDIR, USER,
+LOGNAME, LANG), no input and a time limit (the picker 300 s, a whole screen
+20 s, LibreOffice 120 s); it is asked to end and then ended on a timeout or
+when the user stops the work; it is refused on the main thread; and it is
+started only if it is a real file at exactly that place (no link), runnable,
+not writable by group or others and owned by root or the user. What it prints
+is kept to 64 KB, for the log only; arguments are never logged.
+
+- **Tools** (new tab, no longer a placeholder): two tiles.
+- **Screenshots.** **Area** opens macOS' own picker (drag an area, Space for a
+  window, Esc to leave) and **Screen** takes the whole display the island is
+  on. The screenshot key (`[screenshots] hotkey`, ⌃⇧4 at first) does the
+  first from any app; it is registered only while the Tools tab is switched on.
+  The island closes first and the tool starts 0.4 s later. Pictures are taken
+  by macOS' own tool; Condu never reads the screen itself. They are saved as
+  "Screenshot 2026-12-18 at 03.45.12.png" (a second one in the same second
+  gets " 2") in `~/Pictures/Screenshots`; `[screenshots] folder` changes that
+  (a full path or one that starts with `~/`; with `--data-dir` the default is
+  `<data folder>/screenshots`, so a test's Condu never writes into the user's
+  Pictures). `[screenshots] copy = true` (the default) puts each one on the
+  clipboard too (not above 24 MB), and `[screenshots] sound = true` (the
+  default) plays macOS' camera sound. A button opens the folder; the last two
+  show as small pictures, which open on a click and can be dragged out. A
+  popup says "Screenshot taken" with the file's name, or "No screenshot" and
+  why; leaving the picker says nothing.
+- **Screen Recording.** Where the permission stands is looked up without
+  asking (`CGPreflightScreenCaptureAccess`) before each picture. macOS'
+  question (`CGRequestScreenCaptureAccess`) comes only from the user's click
+  on a screenshot button or the screenshot key, never from opening the tab,
+  and nothing about it is remembered. Without it no picture is taken and the
+  tile says "Allow Condu to record the screen in System Settings, then
+  restart Condu." with a button that opens that page. (Without the permission
+  macOS' tool would show only the desktop picture and Condu's own windows.)
+- **Convert files.** Files come in by a drop on the island while the Tools
+  tab is in front (on any other tab a drop still goes to the File shelf) or by
+  **Choose files** (macOS' own window). Files of one kind are converted
+  together; chips offer the formats; a bar shows the progress and Cancel
+  stops it; then "Saved as …", **Show it** (in Finder) and **More files**.
+  The original is only read. The new file goes beside the original under a
+  name nothing has yet ("report.pdf", "report 2.pdf"): nothing is overwritten.
+  If that folder can't be written to (read only, or a place the gate
+  refuses), the tile offers **Choose a folder…**. Several results from one
+  file (the pages of a PDF or a document as pictures, a CSV for each sheet)
+  go into a folder named after the original ("report/report 01.png"…).
+- What can be made, all with macOS' own frameworks and nothing asked of the
+  internet. Pictures (png, jpg, heic, tiff, bmp, gif, webp) into PNG, JPG,
+  HEIC, PDF (several pictures become one PDF, a page each), TIFF, BMP. Sound
+  (mp3, m4a, wav, flac, aac, aiff, caf) into M4A, WAV, FLAC. Video (mp4, mov,
+  m4v, 3gp) into MP4, MP4 720p, M4A, WAV. Documents (docx, doc, rtf, odt,
+  txt) into PDF, Word, Text, RTF, JPG, PNG. PDF into Text, JPG, PNG (and Word,
+  only with LibreOffice). Spreadsheets (xlsx, xls, xlsm, ods, csv) into PDF,
+  Excel, CSV, and presentations (pptx, ppt, pptm, ppsx, pps, odp) into PDF,
+  PowerPoint, JPG, PNG, **only if LibreOffice is installed in
+  `/Applications`**; without it the tile says "Needs LibreOffice (free)" and a
+  chip opens libreoffice.org's download page in the user's browser (Condu
+  itself still asks the internet nothing).
+- Limits that are on purpose: **MP3 can't be written** (macOS has no MP3
+  encoder; the chip is shown dimmed and can't be pressed). A Word file is
+  read by AppKit's own reader: text, fonts, colours, lists and simple tables
+  survive; pictures inside it, headers and footers, footnotes and the page
+  layout do not. HTML and web archives are never read (their reader could
+  load things from the internet). Sound comes out with at most two channels.
+  A picture's own data (camera, place, date) is not carried over; its
+  orientation is applied to the pixels. A film or sound file is opened so
+  that media it names elsewhere is never fetched.
+- **`FileGate`** (rule 4) learned to hand results over: `workFolder()` (a
+  folder of Condu's own under its temporary folder, where every result is
+  made), `deliver(_:to:base:ext:create:)` (the only way a result reaches a
+  folder of the user's: it is moved from the work folder under a free name,
+  and the check and the move are one step of the system's, `renamex_np` with
+  `RENAME_EXCL` or, to another disk, a copy with `COPYFILE_EXCL`, so a file
+  another program makes in between is never replaced; a name can't leave the
+  folder or be hidden; system places and the Library are refused whoever
+  picked them; only what Condu made itself is handed over), `canDeliver(to:)`
+  and `sweepWork()` (work folders more than a day old, left behind by a quit,
+  are removed when the Tools tab starts). LibreOffice works on a copy of the
+  file in the work folder with a settings folder of its own there.
+- **`scripts/check-forbidden.sh`** has two new rules: low-level file calls
+  (`renamex_np`, `copyfile(`, `rename(`, `unlink(`, `mkdir(`) outside
+  `FileGate.swift`; and "lets a framework write a file outside the converter"
+  (`AVAssetWriter(`, `AVAssetExportSession(`, `AVAudioFile(forWriting`,
+  `CGImageDestinationCreateWithURL`, `.outputURL =` and the like only in
+  `Convert.swift`, always into a work folder). Starting a program was already
+  looked for and is now allowed only in `Run.swift`.
+- **Settings:** a new page "Tools" with the screenshot key (moved from
+  Search; the key `[screenshots] hotkey` is the same), the folder, "Copy each
+  screenshot" and "Play the camera sound".
+- Adapters behind `host.services`: `runner` (`Runner`, `MacRunner`,
+  `ScriptedRunner`), `screen` (`ScreenSource`, `MacScreen`, `ScriptedScreen`),
+  `picker` (`FilePicker`, `MacPicker`, `ScriptedPicker`) and `converter(gate)`
+  (`Converter`, `MacConverter`, `ScriptedConverter`). `FakeHost` gives every
+  drawing test the four scripted ones. With `--e2e` the app gets
+  `ScriptedRunner`, `ScriptedScreen` and `ScriptedPicker` and the **real**
+  `MacConverter` behind the scripted runner: the end-to-end tests convert
+  made-up pictures of their own for real, and no program is ever started (the
+  `service` command `runner` reports what was asked: nothing). New `service`
+  commands: `screen`, `picker`, `runner`. `PanelHost` has `display` (which
+  display the island is on; 1 is the main one).
+- New files: in `ConduCore` `ToolsLogic.swift` (kinds, offers, names, texts,
+  the `ConvertWork` state, where screenshots go) and `ConvertRules.swift`
+  (the arithmetic of films and pages, the reasons `Tools.Why`); in
+  `ConduKit/System` `Run.swift`, `Capture.swift`, `Picker.swift`,
+  `Convert.swift` (jobs, sound and video), `ConvertPictures.swift`,
+  `ConvertDocuments.swift` and `ConvertOffice.swift`; in `ConduKit/Panels`
+  `ToolsPanel.swift` and `ToolsJobs.swift`.
+- Tests: `ToolsLogicTests`, `ConvertRulesTests`, `RunTests`, `CaptureTests`,
+  `ConvertTests`, `ToolsTabTests`, `ToolsE2E`, and the deliver tests in
+  `FileGateTests`. `CONDU_LIVE_SCREEN=1` runs the one test that starts the
+  real `screencapture` through the real runner for an 8 × 8 point square at
+  the screen's top left corner and deletes the picture.
+- 15 new texts in Turkish (the block at the end of `Resources/lang/tr.txt`);
+  the other ten languages get Condu's own texts in Phase 6, as before.
+- New picture in `docs/pictures/`: `tools.png` (24 files there now), drawn by
+  the drawing tests with made-up content: the Tools tab with two pictures
+  ready and two screenshots. The pictures of the tab were looked at, usual and
+  narrow width, in English and in Turkish.
+- One look at the built app run normally for 10 seconds with a temporary data
+  folder: no program started by it, no network connection, about 54 MB of
+  memory and 0% processor. An observation, not a measurement.
+
+**Not proven against the real thing**, because it needs a permission only the
+user can give or a program that is not on the test Mac: the real Screen
+Recording flow for Condu itself (macOS' question, giving the permission, the
+restart that is needed, and whether a picture taken on Condu's behalf then
+shows other apps' windows; the live test ran the tool from the test runner,
+which already had the permission); macOS' real picker started by Condu,
+whether 0.4 s is enough for the island to be out of the picture, and a whole
+screen with more than one display (`-D`); the screenshot key itself (keys are
+not registered with `--e2e`), macOS' file window, dropping files from Finder
+and dragging a screenshot out with a real mouse; LibreOffice (not installed on
+the test Mac, the real program was never run; only Condu's side is proven,
+with a stand-in that plays LibreOffice); real-world files (a camera's HEIC, a
+long film, a large PDF, a `.doc` from Word: the tests convert small pictures,
+a one-second film, a half-second tone, short documents and PDFs they make
+themselves), and a Mac that can't write HEIC. When a result is put beside an
+original in Desktop, Documents or Downloads, macOS may ask once whether Condu
+may use that folder; that question was not seen.
 
 ### Added: Phase 4, System tabs
 
@@ -27,7 +191,8 @@ Everything of this phase that talks to macOS stands behind an adapter, and
 in the tests each adapter is a scripted one. So the tabs are tested, and what
 needs a permission or would change the Mac is **not proven against the real
 thing**; "Known gaps" lists it. No permission is asked for on the app's own
-initiative, and no process is started: AppleScript runs inside the app.
+initiative, and no process is started: AppleScript runs inside the app. (Phase
+5 starts a process in two cases; see above.)
 
 - **Music** (new tab): what plays in Apple's Music or in Spotify, with the
   cover, title, artist, the player's name, a seek line with the time passed
@@ -459,6 +624,17 @@ Found by the tests while Phase 2 was written:
 
 ### Known gaps
 
+- **Phase 5 was not tried against the real thing** where that needs a
+  permission only the user can give or a program that is not on the test Mac:
+  the real Screen Recording flow for Condu itself, macOS' real picker started
+  by Condu and a whole screen with more than one display, the screenshot key,
+  macOS' file window, dropping files from Finder and dragging a screenshot
+  out, LibreOffice (never run), real-world files, a Mac that can't write
+  HEIC, and macOS' question about Desktop, Documents and Downloads. The list
+  is under "Added: Phase 5, Tools".
+- Condu can't write MP3 (macOS has no encoder), a Word file loses what its
+  reader doesn't keep (pictures, headers and footers, footnotes, page layout),
+  and spreadsheets and presentations need LibreOffice.
 - **Phase 4 was not tried against the real thing** where that needs a
   permission only the user can give, or would change the user's Mac. Driven
   with scripted adapters and drawing tests only: asking Apple's Music by
@@ -491,20 +667,20 @@ Found by the tests while Phase 2 was written:
   stand-in ("Always Allow" was done by hand and lasts). Real Outlook and Todoist links were not tried.
 - The picture services are other people's; their addresses, limits and
   answers can change.
-- The new tabs of Phase 3 and Phase 4, like the earlier ones, were driven
+- The new tabs of Phases 3, 4 and 5, like the earlier ones, were driven
   through the control socket, not by hand.
-- One tab is a placeholder: Tools (screenshots, converting files); Phase 5.
 - The scripts for the `make measure` and `make package` targets are not
   written yet; Phase 6.
-- The new texts that are specific to Condu, the six of Phase 3 and the 32
-  of Phase 4 among them, are translated into Turkish only; in the other ten
+- The new texts that are specific to Condu, the six of Phase 3, the 32
+  of Phase 4 and the 15 of Phase 5 among them, are translated into Turkish only; in the other ten
   languages they show in English.
 - Reminder sentences and the dates in tasks are read in English only.
 - Dragging out of the shelf and the clipboard list, dropping files from
-  Finder and the ⌥Space key itself have only been driven through the control
+  Finder and the ⌥Space and ⌃⇧4 keys themselves have only been driven through the control
   socket, not tried by hand.
 - Memory and processor use have not been measured. (One look at a normal
   start of the built app at the Phase 4 gate: 12 seconds without a crash, no
-  network connection, about 50 MB of memory. An observation, not a
-  measurement.)
+  network connection, about 50 MB of memory; at the Phase 5 gate 10 seconds,
+  no program started, no network connection, about 54 MB. Observations, not
+  measurements.)
 - The app has only been run on a MacBook Air M2 (Mac14,2), macOS 26.3.1.

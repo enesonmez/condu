@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed: 17 December 2026. Applies to Condu 0.1.0 (an unreleased
+Last changed: 18 December 2026. Applies to Condu 0.1.0 (an unreleased
 development version).
 
 **In short:** Condu has no accounts, no ads and no tracking (telemetry).
@@ -16,8 +16,10 @@ Since Phase 4 Condu also reads more of your Mac than before: which app is in
 front (for Screen time), what runs (while the Task Manager is open), what
 plays in Music or Spotify, the Mac's own switches, and, only if you switch it
 on and give the permission, your notifications. All of that stays on your
-Mac, most of it only in memory. Every macOS permission is optional, and Condu
-never brings up a permission question on its own.
+Mac, most of it only in memory. Since Phase 5 the Tools tab takes screenshots
+(with macOS' own tool) and converts files; both stay on your Mac too, and the
+results are files in your own folders, not in Condu's. Every macOS permission
+is optional, and Condu never brings up a permission question on its own.
 
 Four things are worth reading closely. The clipboard history is on by default
 and keeps what you copy in ordinary files. A calendar's secret link is the
@@ -60,11 +62,21 @@ later phases. When a feature is added, its row moves from "Planned" to
 | Screen time: for each day and app, the app's name and the milliseconds it was in front and it ran behind others; and for each app where it is on disk (for its icon) | `screentime.json` | 14 days; or until you press the bin in the tab twice |
 | That you have opened the Bluetooth list: `{"bluetooth": true}` and nothing else | `controls.json` | until you delete it |
 | Which apps' notifications should not pop up (their names), if you muted any | `config.toml` (`mute` under `[notifications]`) | until you unmute them |
+| The folder for screenshots, if you changed it | `config.toml` (`folder` under `[screenshots]`) | until you clear it |
 
 All of it is in the `~/Library/Application Support/Condu/` folder, in plain
 files (JSON, TOML, PNG, JPEG); they are not encrypted, with the two exceptions
 named below (a calendar's link, and private clipboard copies if you keep
 them). Nothing else is kept. The app writes no log file.
+
+Two kinds of file are made by Condu but are **not in that folder and not
+Condu's to keep**: your screenshots (in `~/Pictures/Screenshots`, or the folder
+you chose) and the files you had converted (each next to the file it came
+from, or in the folder you chose). They are ordinary files of yours. Condu
+writes each one once, never changes or deletes it afterwards, and keeps no
+list of them; the two small pictures the Tools tab shows are read from the
+screenshots folder when the tab opens and dropped when it closes. See
+"Screenshots and converting files".
 
 Not kept at all: the events of the calendars you follow (they are held in
 memory, from 62 days back to 400 days ahead, and fetched again at the next
@@ -174,6 +186,45 @@ of Bluetooth devices; the volume, the battery and the other switches.
   Spotify gives, on Spotify's own picture hosts.
 - What plays in a browser is not seen at all: macOS has no public way to ask.
 
+### Screenshots and converting files
+
+- **A screenshot is taken by macOS' own tool,** `screencapture`, which Condu
+  starts when you press **Area** or **Screen** in the Tools tab, or use the
+  screenshot key (⌃⇧4 at first; it is registered only while the Tools tab is
+  switched on, and through it Condu sees no other key). Condu itself never
+  reads your screen: it receives a file. The picture is saved in
+  `~/Pictures/Screenshots` (or `folder` under `[screenshots]`) and goes
+  nowhere else. With `copy = true` under `[screenshots]` (the default) it is
+  also put on the clipboard; **Condu's own clipboard history then keeps that
+  copy like any other picture you copy** (if the history is on), in
+  `clipboard/`, until it is pushed out or you delete it. Switch `copy` off in
+  **Settings, Tools** if you don't want that.
+- **Screen Recording.** macOS lets its tool show other apps' windows only if
+  Condu has this permission; without it a picture would show only the desktop
+  picture and Condu's own windows, so Condu takes none and says so. Condu looks
+  where the permission stands before each picture and remembers nothing about
+  it. macOS' question comes only when you press a screenshot button or use the
+  key, never when you merely open the tab. No other feature uses the
+  permission.
+- **Converting files.** You give Condu the files (a drop on the island while
+  the Tools tab is in front, or macOS' file window). Condu reads them, makes
+  the new file with macOS' own frameworks inside the app, and saves it next to
+  the original under a name nothing has yet. The original is never changed
+  and no file is overwritten. Nothing about a file, its name or its content
+  goes online, and nothing of it is kept or logged: the file names you gave
+  are held in memory while the tab shows them. While a conversion runs, its
+  work is done in a temporary folder of Condu's own that is removed afterwards.
+- **LibreOffice,** if you have it in `/Applications`, is started by Condu to
+  convert a spreadsheet, a presentation or a PDF into Word: on a copy of the
+  file in that temporary folder, with a settings folder of its own, so it uses
+  none of your LibreOffice settings. LibreOffice is another program with its
+  own privacy rules. If it is not installed the tab says so and has a chip
+  that opens libreoffice.org's download page in your browser; Condu itself
+  asks nothing.
+- macOS may ask once whether Condu may use your Desktop, Documents or
+  Downloads folder (or iCloud Drive or another drive) when a result is put
+  next to an original there. Say no and the tab offers another folder.
+
 ### Notifications
 
 - **Off by default.** The tab asks "Show your Mac's notifications here?" and
@@ -273,7 +324,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - The measurements of your screens (is there a notch, how tall is the menu
   bar).
 - The size of the windows on screen: the island hides while an app is full
-  screen. Window names and contents are not read.
+  screen. Window names and contents are not read. (A screenshot is the one
+  time something looks at what is on your screen, and that is macOS' own
+  tool, started by you.)
 - Whether the pointer is over the island; whether somewhere else was clicked
   while the island is open.
 - Your Mac's language and accent colour.
@@ -298,13 +351,15 @@ of Bluetooth devices; the volume, the battery and the other switches.
   reads your own wallpaper only to draw its card, and not at all when it is in
   one of those folders.
 - **The size of your largest screen in pixels:** pictures are cut to it.
-- **⌥Space:** macOS tells Condu when that one combination is pressed. Through
+- **⌥Space, and ⌃⇧4 while the Tools tab is on:** macOS tells Condu when that
+  one combination is pressed. Through
   this Condu sees no other key, and it listens to no typing outside its own
   fields. (With the Accessibility permission it is also handed the volume
   keys and Caps Lock; see the section above.)
 - **Which app is in front, what runs, what plays, the Mac's switches, and
   your notifications if you switch them on:** as described in the five
-  sections above.
+  sections above. **The files you give the converter,** and the folder beside
+  each one, as described in "Screenshots and converting files".
 - **The icons of apps** shown in the Task Manager, Screen time and
   Notifications tabs.
 
@@ -346,7 +401,7 @@ How these requests are made:
 - As with every request on the internet, the service sees your internet
   address, and its own privacy rules apply to what it does with that.
 
-Three things open a page in your browser, only when you click them, and the
+Four things open a page in your browser, only when you click them, and the
 browser then connects as it always does:
 
 | What you click | What opens | What that site gets |
@@ -354,6 +409,10 @@ browser then connects as it always does:
 | "Search the web for …", the last row in Search | `https://www.google.com/search?q=` and your words | the words you typed, and what a browser always sends |
 | A tile in the AI tab | that assistant's site (or the app or site you added yourself) | a visit; nothing from Condu |
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page | a visit; nothing from Condu |
+| "Get LibreOffice" in the Tools tab, shown only when LibreOffice is not installed | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
+
+The Tools tab asks the internet nothing itself: nothing was added to the
+list above for it.
 
 ## Planned
 
@@ -361,9 +420,7 @@ None of the following exists yet.
 
 ### What will be kept on your Mac
 
-| What | What for | Policy |
-|---|---|---|
-| The screenshots you take (Phase 5) | showing and using them | Until you delete them. |
+Nothing new is planned.
 
 ### What will go online
 
@@ -378,7 +435,8 @@ https only.
 
 - Switch off any tab under **Settings, Tabs**. A tab that is off does nothing:
   with the Clipboard tab off the clipboard is not watched, with the Search
-  tab off ⌥Space is not registered, with the Calendar tab off no calendar is
+  tab off ⌥Space is not registered, with the Tools tab off the screenshot key
+  is not registered and no file is taken, with the Calendar tab off no calendar is
   fetched, with the Widgets tab off no weather is asked for, with the
   Wallpapers tab off no picture is fetched or put up, with the Screen time
   tab off nothing is counted, with the Music tab off no player is listened
@@ -390,11 +448,14 @@ https only.
   switch "a new wallpaper every day" off, switch "Synced lyrics" off.
 - Forget what Screen time counted with the bin in its tab; switch the Mac's
   notifications off under **Settings, Notifications**.
+- Choose where screenshots go, whether they are also put on the clipboard and
+  whether the camera sound plays under **Settings, Tools**. The screenshots and
+  converted files are yours: delete them like any other file.
 - Switch off the clipboard history, the file part of Search, or the Search
   key, each on its own (see above).
 - Take back macOS permissions at any time under System Settings, Privacy &
   Security (Automation, Accessibility, Full Disk Access, Location Services,
-  Bluetooth). Condu works without any of them; only that feature then says
+  Bluetooth, Screen Recording). Condu works without any of them; only that feature then says
   what it is missing.
 - Delete the data folder: `~/Library/Application Support/Condu/`. The app
   starts with empty settings the next time it opens.

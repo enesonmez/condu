@@ -24,6 +24,10 @@ Bu, daha önce verilmiş sözleri zorlar:
   veritabanı macOS'in kendi dosyasıdır ve düzeni belgelenmemiştir.
 - **Süreç yalnızca `Run.swift` üzerinden başlatılır**; o dosya henüz yok.
   AppleScript'in alışılmış yolu `osascript` çalıştırmaktır.
+
+  _Not (18 Aralık 2026, Faz 5):_ `Run.swift` Faz 5'te yazıldı
+  ([ADR 0008](0008-surec-baslatma-ve-sonuc-teslimi.md)); bu ADR'nin yazıldığı
+  Faz 4'te yoktu ve Faz 4 hiçbir süreç başlatmaz.
 - **Gizlilik.** Okunacak şeylerin çoğu kullanıcıya aittir: bildirimler, çalan
   parça, ağ adları, hangi uygulamanın ne kadar kullanıldığı, basılan tuşlar.
 - **Testler kullanıcının Mac'inde koşar.** Test, kullanıcının bildirimlerini
@@ -73,7 +77,9 @@ gerektirir.
   soru ortada neden yokken çıkıyordu. Saklanan tek işaret Bluetooth listesinin
   kullanıldığıdır (`controls.json`, `{"bluetooth": true}`).
 - **AppleScript uygulamanın içinde çalışır** (`NSAppleScript`); süreç
-  başlatılmaz, `osascript` kullanılmaz, `Run.swift` hâlâ yoktur. Üç muhatap
+  başlatılmaz, `osascript` kullanılmaz, `Run.swift` hâlâ yoktur (Faz 5 onu
+  yazdı; AppleScript bu kararla yine uygulamanın içinde çalışır, `Run.swift`'e
+  girmez). Üç muhatap
   vardır: Music, Spotify, System Events. Betik metinleri kodda sabittir;
   içlerine giren tek şeyler bir saniye değeri, 0–100 arası bir ses ve
   `true`/`false`'tur. `NSAppleScript` ana iş parçacığında çalışmak zorunda
@@ -119,6 +125,8 @@ Olumlu:
   olmadan çalışır.
 - Süreç başlatılmadığı için 5 numaralı kural olduğu gibi durur:
   `check-forbidden.sh` kaynakta `Process()` bulmaz, `Run.swift` hâlâ yoktur.
+  _(Not, 18 Aralık 2026: Faz 5'te `Run.swift` yazıldı ve artık iki programı
+  başlatır; bu cümle Faz 4'ün sonu için doğrudur.)_
 - Testler kullanıcının Mac'ine dokunmaz ve verisini okumaz; "izin yokken ne
   olur" da betikle sınanabilir.
 - macOS güncellemelerinde kırılma yüzeyi dar: private bir şeye bağlılık yok.
@@ -161,7 +169,7 @@ Olumsuz:
   de izin alınırdı. Elendi.
 - **`osascript` çalıştırmak.** Ana iş parçacığını tutmazdı ve zaman aşımı
   dışarıdan kesilebilirdi; ama süreç başlatmak demek (`Run.swift` ve izin
-  listesi), ayrıca betik metnini bir komut satırına taşımak demek. Elendi.
+  listesi; Faz 5'ten beri `Run.swift` vardır, listesinde `osascript` yoktur), ayrıca betik metnini bir komut satırına taşımak demek. Elendi.
 - **Bildirimleri varsayılanda açık bırakmak** (ayarın önceki varsayılanı).
   İlk okuma macOS'in koruduğu bir dosyaya kullanıcı istemeden dokunmak olurdu.
   Elendi; sekme kullanıcı açana kadar kapalıdır.
