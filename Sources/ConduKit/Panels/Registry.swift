@@ -12,6 +12,7 @@ public enum PanelRegistry {
             .calendar: { CalendarPanel(host: $0) },
             .ai: { AIPanel(host: $0) },
             .search: { SearchPanel(host: $0) },
+            .tools: { ToolsPanel(host: $0) },
             .shelf: { ShelfPanel(host: $0) },
             .clipboard: { ClipboardPanel(host: $0) },
             .wallpapers: { WallpapersPanel(host: $0) },

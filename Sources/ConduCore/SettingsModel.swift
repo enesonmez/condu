@@ -148,7 +148,13 @@ public enum SettingsModel {
             SettingsPage(id: "search", title: "Search", symbol: "magnifyingglass", rows: [
                 SettingRow("search", "hotkey", "Key", "Such as alt+space or cmd+shift+k; empty for none.", .text(placeholder: "alt+space")),
                 SettingRow("search", "files", "Find files too", "", .toggle),
+            ]),
+            SettingsPage(id: "tools", title: "Tools", symbol: "wrench.and.screwdriver", rows: [
                 SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4")),
+                SettingRow("screenshots", "folder", "Screenshots folder", "Empty: Pictures/Screenshots in your home folder.",
+                           .text(placeholder: "~/Pictures/Screenshots")),
+                SettingRow("screenshots", "copy", "Copy each screenshot", "", .toggle),
+                SettingRow("screenshots", "sound", "Play the camera sound", "", .toggle),
             ]),
             SettingsPage(id: "widgets", title: "Widgets", symbol: "cloud.sun", rows: [
                 SettingRow("widgets", "place", "Place for the weather", "Only this goes to Open-Meteo.", .text(placeholder: "Istanbul")),
@@ -221,6 +227,9 @@ public enum SettingsModel {
             "search.hotkey": .string(c.search.hotkey),
             "search.files": .bool(c.search.files),
             "screenshots.hotkey": .string(c.screenshots.hotkey),
+            "screenshots.folder": .string(c.screenshots.folder),
+            "screenshots.copy": .bool(c.screenshots.copy),
+            "screenshots.sound": .bool(c.screenshots.sound),
             "widgets.place": .string(c.widgets.place),
             "widgets.unit": .string(c.widgets.unit.rawValue),
             "wallpapers.daily": .bool(c.wallpapers.daily),

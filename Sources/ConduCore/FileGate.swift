@@ -223,6 +223,22 @@ public final class FileGate {
         return url
     }
 
+    /// Removes work folders nobody came back for (the app quit in the middle
+    /// of a job): only ones older than `age`, so another Condu's job that is
+    /// still running keeps its folder. Gives how many went.
+    @discardableResult
+    public func sweepWork(olderThan age: TimeInterval = 24 * 3600, now: Date = Date()) -> Int {
+        let fm = FileManager.default
+        var gone = 0
+        for name in (try? fm.contentsOfDirectory(atPath: tempDir.path)) ?? [] where name.hasPrefix("work-") {
+            let url = tempDir.appendingPathComponent(name, isDirectory: true)
+            guard let changed = (try? fm.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date,
+                  now.timeIntervalSince(changed) > age, (try? remove(url)) != nil else { continue }
+            gone += 1
+        }
+        return gone
+    }
+
     /// Hands a finished result to the user: moves `made` (a file or a
     /// folder in one of Condu's own places) into `folder` under a name
     /// nothing has yet: "report.pdf", "report 2.pdf"… Nothing is ever

@@ -832,3 +832,18 @@ For the cover, the place in the song and the buttons, macOS asks whether Condu m
 Show what {} plays?	{} uygulamasında çalan gösterilsin mi?
 Your devices show here when Condu may use Bluetooth.	Condu Bluetooth'u kullanabildiğinde cihazlarınız burada görünür.
 macOS asks you once whether Condu may control it.	macOS, Condu'nun onu denetleyip denetleyemeyeceğini bir kez sorar.
+Allow Condu to record the screen in System Settings, then restart Condu.	Sistem Ayarları'ndan Condu'nun ekranı kaydetmesine izin verin, sonra Condu'yu yeniden başlatın.
+Choose a folder…	Klasör seçin…
+Copy each screenshot	Her ekran görüntüsünü kopyala
+Empty: Pictures/Screenshots in your home folder.	Boş bırakılırsa ev klasörünüzdeki Resimler/Screenshots.
+Into {}	Şuraya: {}
+Needs LibreOffice (free)	LibreOffice (ücretsiz) gerekir
+Play the camera sound	Deklanşör sesini çal
+Screenshots folder	Ekran görüntüleri klasörü
+That PDF has no text	Bu PDF'te metin yok
+That film has no sound	Bu videoda ses yok
+The screenshot key doesn't work	Ekran görüntüsü tuşu çalışmıyor
+The screenshots folder can't be written to	Ekran görüntüleri klasörüne yazılamıyor
+macOS can't read that picture	macOS bu resmi okuyamıyor
+macOS can't write MP3	macOS MP3 yazamıyor
+macOS' screenshot tool didn't answer	macOS'in ekran görüntüsü aracı yanıt vermedi

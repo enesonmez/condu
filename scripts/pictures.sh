@@ -23,6 +23,7 @@ copy shelf/files shelf
 copy clipboard/all clipboard
 copy weather/report widgets
 copy wallpapers/chosen wallpapers
+copy tools/ready tools
 copy widgets/closed-notch timer-closed
 copy music/lyrics music
 copy music/closed-notch music-closed
