@@ -799,9 +799,12 @@ private let red = [255, 0, 0], blue = [0, 0, 255], white = [255, 255, 255]
     }
 
     @Test func theAppsConverterIsTheRealOneWithTheRunnerItIsGiven() {
+        // (The tests' own host gets a stand-in, so no tab's test converts by accident; the app gets this.)
         let host = FakeHost()
-        host.services.slots["runner"] = ScriptedRunner() as Runner
-        #expect(host.services.converter(host.gate) is MacConverter)
-        #expect(!host.services.converter(host.gate).hasOffice)
+        #expect(host.services.converter(host.gate) is ScriptedConverter)
+        let services = Services()
+        services.slots["runner"] = ScriptedRunner() as Runner
+        #expect(services.converter(host.gate) is MacConverter)
+        #expect(!services.converter(host.gate).hasOffice)
     }
 }
