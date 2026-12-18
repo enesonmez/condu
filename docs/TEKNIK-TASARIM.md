@@ -1723,8 +1723,9 @@ yapılmadı; denetim listesi [TEST-PLANI.md](TEST-PLANI.md) içindedir.
 1. `swift build -c release --arch arm64 -Xswiftc -Osize -Xswiftc -gnone`.
    İkilinin yeri araç zincirine göre değişir (`.build/arm64-apple-macosx/release`,
    XCBuild'de `.build/apple/Products/Release`, Swift Build'de
-   `.build/out/Products/Release`); betik `--show-bin-path` ile bu üçüne bakar
-   ve en yenisini alır.
+   `.build/out/Products/Release`); betik yolu `--show-bin-path` ile SwiftPM'e
+   sorar. Derleme başarısızsa betik durur: önceki derlemeden kalan program
+   paketlenmez.
 2. `build/Condu.app` kurulur: ikili (`strip -x`), sürümü `Version.swift`'ten
    alınmış `Info.plist`, `lang/`, varsa `brands/` ve `AppIcon.icns`.
 3. Geçici (ad hoc) imza, hardened runtime, tek yetki: Apple Events.
