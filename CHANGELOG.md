@@ -10,6 +10,15 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: building with newer Swift toolchains
+
+- `make app` stopped with "build failed: .build/arm64-apple-macosx/release/Condu
+  is missing" although `swift build` had finished: newer toolchains (the Swift
+  Build backend) put the program in `.build/out/Products/Release`, and older
+  ones using XCBuild for `--arch` in `.build/apple/Products/Release`.
+  `scripts/build-app.sh` now asks SwiftPM where the program is, looks in all
+  three places and takes the newest copy.
+
 ### Changed: the licence files
 
 - `LICENSE` now holds Condu's own licence (MIT) and nothing else. What comes
