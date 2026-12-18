@@ -176,3 +176,22 @@ struct LiveAudio {
         print("the real volume moved from \(ControlsLogic.percent(before)) to \(ControlsLogic.percent(now)) and back; Core Audio said so \(heard) time(s)")
     }
 }
+
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["CONDU_LIVE_SCREEN"] == "1", "set CONDU_LIVE_SCREEN=1 to take one tiny picture of the screen's corner"))
+struct LiveScreen {
+    /// Starts macOS' real screenshot tool through the real runner, for an 8 x 8
+    /// point square at the top left corner of the screen, and looks at what
+    /// it wrote. Without the Screen Recording permission such a picture shows
+    /// only the desktop picture; it is looked at only as far as its size.
+    @Test func theRealToolWritesAPicture() throws {
+        let folder = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-live-shot-\(UUID().uuidString.prefix(6))")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("corner.png")
+        let ran = try #require(offMain { MacRunner().run(.screencapture, ["-x", "-R0,0,8,8", "-t", "png", file.path], in: folder, timeout: 20, stop: nil) })
+        #expect(ran.worked, "the tool ended \(ran.end) with \(ran.status): \(ran.output)")
+        let image = try #require(NSBitmapImageRep(data: try Data(contentsOf: file)), "the file is a picture")
+        #expect(image.pixelsWide >= 8 && image.pixelsWide <= 32 && image.pixelsHigh >= 8 && image.pixelsHigh <= 32)
+        print("the real tool wrote a \(image.pixelsWide) x \(image.pixelsHigh) pixel PNG of the screen's corner")
+    }
+}
