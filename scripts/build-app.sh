@@ -18,6 +18,8 @@ sed "s/__VERSION__/$VERSION/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 cp -R Resources/lang "$APP/Contents/Resources/lang"
 [ -d Resources/brands ] && cp -R Resources/brands "$APP/Contents/Resources/brands"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# The licences ask for their texts to go with every copy of the app. (Missing, the build stops here.)
+cp LICENSE THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 codesign --force --sign - --options runtime --entitlements Resources/Condu.entitlements "$APP" 2>/dev/null

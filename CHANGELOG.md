@@ -10,6 +10,19 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Changed: the licence files
+
+- `LICENSE` now holds Condu's own licence (MIT) and nothing else. What comes
+  from others is named in the new `THIRD-PARTY-NOTICES.md`, with its licences.
+- Both files are now inside the app. Before, a built app carried the brand
+  icons' licence but not that of the translations, which asks for it; an
+  end-to-end test now looks for both.
+- The README introduces Condu itself; where its design and its translations
+  come from is in its Licence section.
+- After this: `make e2e` 55 tests in 7 suites. (One of them, about a calendar's
+  event, failed in the last quarter of an hour before midnight; the test was
+  wrong, not the app, and is corrected.)
+
 ### Added: Phase 5, Tools
 
 At the phase gate (2026-12-18): `make test` 577 tests in 89 suites,

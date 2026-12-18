@@ -11,10 +11,6 @@
 ![Size: about 3.2 MB](https://img.shields.io/badge/size-3.2%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Condu is an unofficial macOS adaptation** of a Dynamic Island app for
-> Windows 11; [Licence](#licence) says which one and what comes from it. The
-> name is Turkish "kondu" (it perched) plus "conduct".
->
 > **It is early.** The island and all fifteen of its tabs work; the finishing
 > is being built one phase at a time. Much of what talks to macOS has only
 > been tried against stand-ins so far.
@@ -67,14 +63,14 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 577 unit and drawing tests and 54 end-to-end tests, and all of them pass.
+are 577 unit and drawing tests and 55 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. The screenshot one was
 run that day and passed; the volume one was last run on the day phase 4
 closed, and the other six when phase 3 closed, and were not run again. The
-app is 3,243 KB (3,320 KB on disk) of the 10,240 KB it may be.
+app is 3,248 KB (3,328 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -271,7 +267,7 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   up Settings.
 - **12 languages**, following the Mac or picked in Settings: English, Deutsch,
   Español, Français, हिन्दी, 日本語, 한국어, Português (Brasil), Русский, Türkçe,
-  Tiếng Việt and 简体中文. The translations come from the source project.
+  Tiếng Việt and 简体中文. Anything not translated yet shows in English.
 
 **Colours**: **Settings, Appearance** has the sets (Automatic, Wallpaper, Glass,
 Mono, Black, Graphite, Light, Ocean, Forest, Sunset, Rose, Violet), **Opacity**
@@ -377,9 +373,8 @@ and processor use.
 
 ### Not coming
 
-- **The dock.** The Windows original can replace the taskbar. Condu does not
-  replace or hide the macOS Dock: that is not an app's business on a Mac.
-  With it go Jump Lists, tray icons and Win+1 to 9.
+- **A dock.** Condu does not replace, change or hide the macOS Dock: that is
+  not an app's business on a Mac.
 - **Space to preview a file.** macOS has Quick Look.
 - **A setup program.** A Mac app is one folder; drag it to Applications.
 
@@ -789,11 +784,9 @@ button in **Settings, Data & about**. If you got there another way, choose
 also lose the permission at every rebuild; then remove it from the list and
 add it again.
 
-**Is this an official port?** No. It is an adaptation by other people, built
-from scratch in Swift to do the same things the Mac way. The original's author
-is not involved. Please report Condu's problems here, not there.
+**What does the name mean?** Turkish "kondu" (it perched), and "conduct".
 
-**Where is the dock?** Left out on purpose; see [Not coming](#not-coming).
+**Does it replace the Dock?** No, on purpose; see [Not coming](#not-coming).
 
 **Does it work on my Mac?** It should on any Mac with Apple silicon and
 macOS 11 or later, with or without a notch. It has only been run on a MacBook
@@ -850,16 +843,13 @@ touch system files.
 
 [MIT](LICENSE).
 
-Condu is an adaptation of [PixelPerch](https://github.com/Rover1218/PixelPerch)
-by Rover1218 (MIT): its idea, its tabs, the format of `config.toml` and of the
-language files, and the translations come from there. Condu's code is new and
-its icon was drawn for it; the original's logo is not used. Condu is not made
-or endorsed by its author.
+Condu's design was inspired by
+[PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218 (MIT); the
+translations and the format of the settings file come from there. The app
+itself is written for the Mac in Swift. The brand icons are from
+[Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) and
+[Simple Icons](https://simpleicons.org) (CC0); the logos belong to their
+owners and only point to their services. The licences of these parts are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-The logos in `Resources/brands` belong to their owners and are only used to
-point to their services. Most are from
-[Lobe Icons](https://github.com/lobehub/lobe-icons) by LobeHub (MIT); see
-`Resources/brands/LICENSE.txt`.
-
-Condu has nothing to do with Apple, Microsoft or any of the services it links
-to.
+Condu has nothing to do with Apple or any of the services it links to.

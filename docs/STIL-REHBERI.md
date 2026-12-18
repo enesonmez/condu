@@ -127,7 +127,8 @@ ve Ayarlar penceresinde kullanılır.
 - SF Symbols kullanılır. Yeni macOS sürümünde gelen bir simge için yedek adlar
   liste olarak verilir, ilk bulunan çizilir: `["bell.fill", "bell"]`.
 - Marka simgeleri `Resources/brands/` içindedir (kaynak projeden, lisansları
-  `LICENSE.txt` dosyasında). Yeni marka simgesi eklenirken lisansı da eklenir.
+  `LICENSE.txt` dosyasında). Yeni marka simgesi eklenirken lisansı oraya ve
+  `THIRD-PARTY-NOTICES.md` dosyasına da eklenir.
   Bu SVG'ler kendi küçük okuyucumuzla çizilir (`SVGIcon`): yalnızca yol, daire,
   dikdörtgen, düz renk ve geçiş okunur. Daha fazlasını kullanan bir dosya
   eklenmeden önce yalınlaştırılır; `p.brand(ad, in:)` çizemezse `false` döner

@@ -42,7 +42,7 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>MIT licence. A macOS adaptation of PixelPerch by Rover1218.</string>
+	<string>© 2026 Condu contributors. MIT licence.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Condu asks Music and Spotify what is playing, and switches dark mode when you press its tile.</string>
 	<key>NSLocationUsageDescription</key>
