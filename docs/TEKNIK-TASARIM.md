@@ -1,21 +1,14 @@
 # Teknik tasarım
 
-Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır: Faz 0, 1, 2, 3, 4 ve
-5'in tamamı (Faz 5'i kapatan commit itibarıyla; ada kabuğu, on beş sekmenin
-hepsi, internetten gelenler, macOS ile konuşan sekmeler ve Araçlar sekmesi).
-Henüz yazılmamış kısımlar "Planlanan" başlığı altında ayrı durur. Kod değişince
-bu belge de değişmelidir.
+Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır. Henüz yazılmamış
+kısımlar "Planlanan" başlığı altında ayrı durur. Kod değişince bu belge de
+değişmelidir.
 
-Faz 4'ün tasarımı bölüm 20'dedir. Orada anlatılan gerçek bağdaştırıcıların
-izin isteyen kısımları yalnızca betikli ikizleriyle sınandı; gerçek macOS'e
-karşı çalıştırılmadı (bölüm 20'nin sonu ve [TEST-PLANI.md](TEST-PLANI.md)).
-
-Faz 5'in tasarımı bölüm 21'dedir: Araçlar sekmesi, süreç başlatan tek dosya
-(`Run.swift`), `FileGate`'in sonuç teslimi ve dönüştürücü. Karar ve elenen
-seçenekler: [ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md). Ekran
-Kaydı akışı, LibreOffice ve gerçek dünyadaki dosyalar için de yalnızca betikli
-ikizler ve testlerin kendi yaptığı dosyalar vardır; gerçeğine karşı
-çalıştırılmadı (bölüm 21'in sonu).
+Burada yalnızca *nasıl* yazılıdır. Kararların nedeni [adr/](adr/), izinler ve
+koruma katmanları [SECURITY.md](../SECURITY.md), internete ne gittiği ve neyin
+saklandığı [PRIVACY.md](../PRIVACY.md), kaynak projeden farklar
+[ANALIZ.md](ANALIZ.md), testler [TEST-PLANI.md](TEST-PLANI.md), gerçeğine karşı
+neyin denenmediği README'nin "Not proven yet" bölümündedir.
 
 ## 1. Genel bakış
 
@@ -33,22 +26,8 @@ Ayrımın amacı: karar veren her şey `ConduCore`'da, ekransız sınanabilir ha
 durur; `ConduKit` bu kararları AppKit'e taşıyan ince katmandır.
 
 `Package.swift`: araç sürümü 5.9, `platforms: [.macOS(.v11)]`, bağımlılık yok.
-`ConduKit` ileride gerekecek sistem çerçevelerine şimdiden bağlanır (CoreAudio,
-CoreWLAN, IOBluetooth, IOKit, Carbon, ServiceManagement, AVFoundation, PDFKit,
-CryptoKit, Security, `sqlite3`); hepsi macOS'in kendi parçasıdır. Bunlardan
-bugün kullanılanlar: Carbon (genel kısayol), CryptoKit ve Security (mühürleme:
-gizli pano kopyaları ve takvim bağlantıları), ServiceManagement (otomatik
-başlatma). Faz 3 ile iki sistem çerçevesi daha kullanılır oldu: ağ istekleri
-için Foundation'ın `URLSession`'ı ve resim kesmek için ImageIO. Faz 4 ile
-kullanılır olanlar: CoreAudio (ses), CoreWLAN (Wi-Fi), CoreLocation (yalnızca
-ağ adları için izin sormak), IOBluetooth (aygıtlar), IOKit (pil, disk
-sayaçları, ekranı açık tutan şeyler), `sqlite3` (Bildirim Merkezi,
-salt-okunur), Core Graphics'in olay dinleyicisi (ses tuşları) ve
-Foundation'ın `NSAppleScript`'i. Faz 5 ile kullanılır olanlar: AVFoundation
-(ses ve film dönüştürme), PDFKit (PDF okuma ve sayfa çizme), AppKit'in belge
-okuyucuları ve yazıcıları (Word, RTF, OpenDocument, düz metin), ImageIO'nun
-yazma tarafı ve Foundation'ın `Process`'i; sonuncusu yalnızca
-`System/Run.swift` içinde.
+Bağlanılan sistem çerçevelerinin hepsi macOS'in kendi parçasıdır; hangisinin ne
+için kullanıldığı bölüm 17'deki bağdaştırıcı tablosundadır.
 
 ## 2. İş parçacığı modeli
 
@@ -385,10 +364,8 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
   (`list-<bölüm>.json`, `kept.json`, `small/<resim>.jpg`,
   `<resim>_<genişlik>x<yükseklik>.jpg`) ve, yalnızca `--data-dir` verildiğinde,
   mühür anahtarı (`seal.key`, `writePrivate` ile `0600`).
-- **Kullanıcıya sonuç teslimi (Faz 5).** Kullanıcının klasörüne giden her şey
-  (ekran görüntüsü, dönüştürülmüş dosya) önce `workFolder()` ile alınan, geçici
-  klasörün altındaki Condu'ya ait bir klasörde yapılır ve oradan yalnızca
-  `deliver(_:to:base:ext:create:)` ile teslim edilir. Ayrıntısı bölüm 21'de.
+- Kullanıcının klasörüne giden sonuç önce `workFolder()`'da yapılır, sonra
+  `deliver` ile teslim edilir (bölüm 21).
 - **`Log.debug`** dosyaya yazmaz. `CONDU_LOG` verilmişse stderr'e yazar. İçine
   kullanıcıya ait içerik konmaz; istenen adres de konmaz (takvim bağlantısı
   gizlidir, takvim günlükte o çalıştırma için verilmiş bir numarayla anılır).
@@ -766,13 +743,9 @@ klasöründe düz dosyadır.
 
 ## 19. Faz 3: internetten gelenler
 
-Faz 3 ile uygulamada ağ kodu vardır. Kural değişmedi: kullanıcı istemeden
-hiçbir şey sorulmaz. İstek yalnızca şunlardan biri olunca çıkar: bir
-takvim bağlantısı yapıştırıldı, hava durumu için bir yer yazıldı, Duvar
-Kağıtları sekmesi açıldı (ya da "her gün yeni duvar kağıdı" açıldı), şarkı
-sözleri açıldı, ya da (Faz 4) Spotify çalarken Müzik sekmesi kullanıldı
-(kapak resmi). Karar ve elenen seçenekler:
-[ADR 0006](adr/0006-ag-istekleri.md).
+Kullanıcı istemeden hiçbir şey sorulmaz; kime, ne zaman, ne gönderildiği
+[PRIVACY.md](../PRIVACY.md#what-goes-online) içindeki tablodadır. Karar ve elenen
+seçenekler: [ADR 0006](adr/0006-ag-istekleri.md).
 
 ### Ağ: `Net` ve `NetRules`
 
@@ -782,37 +755,19 @@ Bütün istekler tek bağdaştırıcıdan geçer: `NetSource` protokolü
 bekletir) ve yanlış giden her şeyde `nil` döner. Kurallar saf koddur
 (`ConduCore/NetRules.swift`) ve ağsız sınanır.
 
-- **Oturum:** `URLSessionConfiguration.ephemeral`; çerez deposu, önbellek ve
-  kimlik bilgisi deposu kapalı (`nil`), çerez kabul edilmez, önbellek her
-  istekte yok sayılır. Kullanıcı adı ve parola hiçbir zaman gönderilmez:
-  sunucunun kimlik sorusu iptal edilir, yalnızca sunucu sertifikasının olağan
-  denetimi macOS'e bırakılır.
-- **Yalnızca https:** `NetRules.allowed` başka şemayı, sunucu adı olmayan
-  adresi ve içinde kullanıcı adı ya da parola taşıyan adresi reddeder.
-  Yönlendirme yalnızca https'e izlenir (`NetRules.mayRedirect`).
-- **Kimlik:** `User-Agent: Condu/0.1.0` (sürüm `Version.swift`'ten). Condu
-  ayrıca `Accept-Language: en` ve `Accept: */*` başlıklarını kendisi yazar;
-  yoksa `URLSession` her isteğe Mac'in tercih edilen diller listesini
-  koyardı. Uçtan uca test bu başlığı sahte sunucuda denetler.
-- **Boyut sınırı:** çağıran en çok kaç bayt istediğini söyler. Sunucu uzunluğu
-  bildiriyorsa yanıt okunmadan, bildirmiyorsa sınırı aştığı anda reddedilir ve
-  okunan atılır. Sınırlar: takvim dosyası 10 MB, tam resim 40 MB, küçük kart
-  4 MB, JSON 8 MB; söylenmezse 40 MB.
+- **Kurallar** (yalnızca https, çerez ve oturum yok, Condu'nun kendi
+  başlıkları, boyut sınırları, adresin günlüğe yazılmaması)
+  [SECURITY.md](../SECURITY.md#one-way-out-net) içindedir. Oturum
+  `URLSessionConfiguration.ephemeral`'dır; sürüm `Version.swift`'ten gelir.
+- **Boyut sınırı:** çağıran en çok kaç bayt istediğini söyler; söylenmezse
+  40 MB.
 - **Sabır:** istek başına 20 saniye. `Net` kendiliğinden yeniden denemez; ne
   zaman yeniden sorulacağına çağıran karar verir.
 - **Ana iş parçacığı:** orada yapılan istek reddedilir (`nil`) ve hata ayıklama
   günlüğüne yazılır.
-- **Günlük:** adres hiçbir zaman yazılmaz; takvim bağlantısı gizlidir.
 - **Test kipi:** `URLNet(stub:)` her adresi `NetRules.rewritten` ile
   `http://127.0.0.1:<port>/<gerçek sunucu>/<yol>?<sorgu>` yapar; sahte sunucu
   127.0.0.1'de değilse istek hiç yapılmaz. `NoNet` her şeye `nil` der.
-
-Sorulan sunucular: `geocoding-api.open-meteo.com`, `api.open-meteo.com`,
-`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`, `www.bing.com`,
-`picsum.photos`, kullanıcının yapıştırdığı her takvim bağlantısının sunucusu;
-Faz 4 ile `lrclib.net` (yalnızca `[music] lyrics = true` iken) ve Spotify'ın
-kendi resim sunucuları (`i.scdn.co`, `*.scdn.co`, `*.spotifycdn.com`; kapak,
-en çok 3 MB).
 
 ### Yavaş iş: `Work`
 
@@ -976,8 +931,7 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 - **Sekme açılmadan** hiçbir şey sorulmaz ("her gün" açık değilse).
 - **Sınırlar.** macOS yalnızca öndeki Space'in resmini değiştirir ve diğer
   Space'lerin ne gösterdiğini söylemez. Dinamik ya da hareketli bir sistem duvar
-  kağıdı public API ile tam eski haline dönmeyebilir. İkisi de gerçek masaüstünde
-  denenmedi.
+  kağıdı public API ile tam eski haline dönmeyebilir.
 
 ### Masaüstünün resminden renk
 
@@ -1007,56 +961,16 @@ zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulur
 gösterilen parça değişince sözler istenir, sekme açıkken söylenen satır ve
 altındaki çizilir.
 
-### Kaynak projeden bilinçli sapmalar
-
-- **Takvim listesi Takvim sekmesindedir.** Kaynakta Ayarlar'dadır. Condu'da
-  Ayarlar'da yalnızca oraya götüren bir düğme vardır; liste, kullanıcı
-  bağlantıyı almak için tarayıcıya gidip dönerken açık kalır.
-- **Kullanıcının kendi duvar kağıdının yalnızca yolu ve oturtma biçimi
-  hatırlanır.** Kaynak dosyayı kopyalar. Neden: sistem duvar kağıtları büyüktür
-  ve Condu, gerekmeyen kullanıcı dosyasını okumaz, kopyalamaz.
-- **Kartlar aşağı yukarı kayan üç sütunluk bir ızgaradadır.** Kaynakta yana
-  kayan iki sıradır.
-- **"Her gün" etiketli bir anahtar değil, yuvarlak ok düğmesidir.** Dokuz çip
-  yer bırakmıyor.
-- **Resim konduktan sonra bekleme, kaynaktaki gibi vardır.** İlk sürümde
-  "macOS hemen bildirir" varsayımıyla kaldırılmıştı; yanlıştı (elle denemede
-  çıktı, ölçüldü). Kaynak 10 saniyeye kadar bekler, Condu 5 saniyeye kadar.
-- **Temizlik en yeni 12 resmi tutar.** Kaynak Windows'a sanal masaüstlerinin ne
-  gösterdiğini sorar; macOS diğer Space'lerin ne gösterdiğini söylemez.
-- **Saat dilimleri Foundation'dan, Windows adları kendi tablomuzdan gelir.**
-  Kaynak, Windows ile gelen ICU'yu kullanır.
-- **Hava durumunun yeri çalıştırma başına bir kez aranır** ve bellekte tutulur.
-- **Etkinlikten önceki not için sıradaki etkinliğe tek bir zamanlayıcı
-  kurulur.** Kaynak saate 20 saniyede bir bakar.
-- **Tekrar kuralları ikinci, yavaş bir hesapla karşılaştırılarak sınanır.**
-  Kaynak bir dış kitaplıkla karşılaştırır; Condu'da dış kitaplık yoktur.
-- **`--e2e` kipinde internet 127.0.0.1'deki sahte sunucudur, masaüstü yalnızca
-  hatırlanır.** Test, kullanıcının ağına ve duvar kağıdına dokunmaz.
-
 ## 20. Faz 4: macOS ile konuşan sekmeler
 
-Faz 4 altı şeyi gerçek yaptı: Müzik, Hızlı Kontroller, Görev Yöneticisi, Ekran
-süresi, Bildirimler ve Mac'ten gelen kısa pop-up'lar. Hepsi public API
-kullanır, hiçbiri süreç başlatmaz, hiçbiri yönetici istemez. Karar ve elenen
-seçenekler: [ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md).
+Müzik, Hızlı Kontroller, Görev Yöneticisi, Ekran süresi, Bildirimler ve Mac'ten
+gelen kısa pop-up'lar. Karar ve elenen seçenekler: [ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md).
 
 ### İzin kuralları
 
-- **Her izin isteğe bağlıdır.** İzni olmayan özellik gösterebildiğini gösterir
-  ve gerisi için nasıl izin verileceğini söyler; Sistem Ayarları'nın ilgili
-  sayfasını açan bir düğmesi vardır. Uygulamanın geri kalanı etkilenmez.
-- **Condu kendiliğinden izin sorusu çıkarmaz.** macOS'in sorusunu doğuran
-  çağrı, ancak kullanıcı o sorunun ait olduğu şeyi yaptıktan sonra yapılır:
-
-| İzin | Ne için | Soruyu doğuran çağrı ne zaman yapılır |
-|---|---|---|
-| Otomasyon (Music, Spotify) | parçadaki yer, kapak, çaların sesi, düğmeler | Müzik sekmesinde "Allow…" ya da çaların bir düğmesine basılınca; yalnızca o çalar çalışıyorsa. Sekmeyi açmak yetmez: ada son kullanılan sekmede açılır |
-| Otomasyon (System Events) | karanlık mod | Dark mode kutucuğuna basılınca |
-| Erişilebilirlik | ses ve sessiz tuşlarını almak, Caps Lock pop-up'ı | hiç: yalnızca `AXIsProcessTrusted()` ile bakılır, istenmez. Kullanıcı Condu'yu Sistem Ayarları'nda kendisi ekler (Ayarlar → Data & about'ta sayfayı açan düğme) |
-| Tam Disk Erişimi | Bildirim Merkezi'ni okumak | hiç: macOS bunun için soru sormaz. Kullanıcı sekmede "Switch on" der ve Condu'yu kendisi ekler |
-| Konum | Wi-Fi ağ adları | Wi-Fi listesinde "Allow…" düğmesine basılınca (`requestWhenInUseAuthorization`). Konumun kendisi hiç istenmez |
-| Bluetooth | eşleşmiş aygıtlar, bağlama, ayırma | Bluetooth listesi açılınca; o ana kadar ve macOS'in sorması gerektiği sürece IOBluetooth'a dokunulmaz |
+Hangi iznin ne için gerektiği, macOS'in sorusunu neyin doğurduğu ve izin yokken
+ne olduğu [SECURITY.md](../SECURITY.md#macos-permissions) içindeki tablodadır.
+Koddaki karşılığı:
 
 - **İznin verildiği hatırlanmaz, her seferinde sorusuz bakılır** (`Permission`:
   `allowed`, `unasked`, `refused`, `unknown`). macOS izni uygulamanın o
@@ -1068,8 +982,6 @@ seçenekler: [ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md).
 - "İzin yok" yanıtı tahmin edilmez, okunur: çalarlarda `permission` ve
   AppleScript'te macOS'in -1743 hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
   `trusted`, bildirimlerde `NoticeProblem.needsAccess`.
-- Ekran Kaydı izni Faz 4'te gerekmedi; Faz 5'te ekran görüntüsü için eklendi
-  ve aynı kurala uyar (bölüm 21).
 
 ### Birkaç dinleyicili kaynaklar: `Watchers`
 
@@ -1077,7 +989,7 @@ Ses, Wi-Fi, Bluetooth ve pili hem Hızlı Kontroller sekmesi (açıkken) hem
 `SystemPopups` (pop-up'ı açık olduğu sürece) dinler. Bu dört bağdaştırıcının
 `watch` çağrısı bir jeton döndürür, `unwatch` o jetonu alır; `Watchers<Event>`
 dinleyicileri tutar. macOS, en az bir dinleyici varken dinlenir; sonuncusu
-gidince dinleme kapanır (Core Audio dinleyici blokları, CoreWLAN olay izleme,
+gidince dinleme kapanır (Core Audio dinleyicileri, CoreWLAN olay izleme,
 IOBluetooth bildirim kayıtları, I/O Kit'in güç kaynağı run loop kaynağı
 kaldırılır). Tek dinleyicisi olan kaynaklar (`music`, `usage`, `notices`)
 jetonsuz, düz `watch`/`unwatch` kullanır.
@@ -1172,7 +1084,7 @@ Kurallar:
 
 | Bağdaştırıcı | API | Okur | Değiştirir |
 |---|---|---|---|
-| `MacAudio` | Core Audio (`AudioObjectGetPropertyData` / `SetPropertyData`, dinleyici blokları) | kullanılan çıkışın ana ses düzeyi (`'vmvc'`) ve sessiz durumu, ses çıkışları ve adları, varsayılan girişin sessiz durumu | düzey, sessiz, varsayılan çıkış, mikrofonun sessiz durumu |
+| `MacAudio` | Core Audio (`AudioObjectGetPropertyData` / `SetPropertyData`; dinleyiciler düz işlev biçimiyle, `AudioEar`) | kullanılan çıkışın ana ses düzeyi (`'vmvc'`) ve sessiz durumu, ses çıkışları ve adları, varsayılan girişin sessiz durumu | düzey, sessiz, varsayılan çıkış, mikrofonun sessiz durumu |
 | `MacWifi` | CoreWLAN (`CWWiFiClient`, `CWInterface`); CoreLocation yalnızca izin durumu ve sorusu için | güç, bağlı ağın adı, menzildeki ağlar (`scanForNetworks`; arka planda) | güç (`setPower`) |
 | `MacBluetooth` | IOBluetooth | denetleyicinin gücü, eşleşmiş aygıtlar (ad, adres, bağlı mı), bağlanma/ayrılma bildirimleri | aygıt bağlantısı (`openConnection`, `closeConnection`; arka planda) |
 | `MacPower` | I/O Kit güç kaynakları (`IOPSCopyPowerSourcesInfo`) | yerleşik pilin yüzdesi, şarj oluyor mu, şarj aleti takılı mı | (hiçbir şey) |
@@ -1354,8 +1266,7 @@ kapalı olsa da çalışır.
 - **Düzen belgelenmemiştir.** Dosya okunamıyorsa `needsAccess`, sorgu
   beklenen tabloları bulamıyorsa `unreadable` döner; sekme ikincisinde "This
   macOS keeps its notifications in a way Condu can't read" der. Tahmin
-  yürütülmez. Okuyucu önceki macOS sürümlerinden bilinen düzeni izler;
-  macOS 26'daki düzen görülmedi.
+  yürütülmez. Okuyucu önceki macOS sürümlerinden bilinen düzeni izler.
 - **Yeniden okuma:** dosyanın yanındaki `-wal` dosyası bir dosya sistemi
   izleyicisiyle (`DispatchSource`, veri taşımaz) izlenir; son değişiklikten
   0,6 sn sonra yeniden okunur (`Notices.settle`). Sekme açılınca da okunur.
@@ -1376,132 +1287,40 @@ kapalı olsa da çalışır.
 - **Saklanan:** hiçbir şey. Liste yalnızca bellektedir; bildirimlerden hiçbir
   şey diske ya da günlüğe yazılmaz, `debugState()` yalnızca sayıları verir.
 
-### Testte: betikli bağdaştırıcılar
+### Testte
 
-Her gerçek bağdaştırıcının aynı dosyada betikli bir ikizi vardır:
-`ScriptedMusic`, `ScriptedControls` (ses, Wi-Fi, açık/koyu, tuşlar; Bluetooth
-ve pil için `ScriptedBluetooth`, `ScriptedPower` sarmalayıcıları),
-`ScriptedProcesses`, `ScriptedUsage`, `ScriptedNotices`. Yalnızca testin
-söylediğini yanıtlar ve kendilerinden ne istendiğini hatırlarlar.
-
-- Çizim testleri bunları `services.slots` içine kendileri koyar
-  (`host.fakeMusic()` ve benzerleri; `FakeHost` kendiliğinden koymaz).
-- `--e2e` ile başlayan uygulamada `AppServices.adapters` hepsini koyar; test
-  `service` komutuyla ne yanıt vereceklerini söyler (bölüm 16). Hiçbir uçtan
-  uca test önde hangi uygulamanın olduğunu, nelerin çalıştığını ya da
-  Bildirim Merkezi'ni okumaz, bir çalara sormaz, bir anahtarı okumaz ya da
-  çevirmez, bir tuşu almaz, bir uygulamayı sonlandırmaz.
-
-### Gerçeğine karşı çalıştırılmayanlar
-
-Bu bölümde anlatılan gerçek bağdaştırıcıların aşağıdaki kısımları **hiçbir
-zaman gerçek macOS'e karşı çalışmadı**; yalnızca betikli ikizleri ve çizim
-testleri vardır. Nedeni: ya yalnızca kullanıcının verebileceği bir izin ister
-ya da kullanıcının Mac'ini değiştirir.
-
-- `MacMusic.ask`, `send`, `cover` Music ile (AppleScript, Otomasyon) ve
-  Music'in bildirimlerinin bu macOS'te beklenen alanları taşıyıp taşımadığı.
-  Spotify ile elle denendi ve çalışıyor (kapak, süre, düğmeler).
-- `MacAppearance.setDark` (System Events).
-- `MacKeys.start` ve dinleyicinin kendisi (Erişilebilirlik). İzin yokken
-  başlamadığı sınandı.
-- `MacNotices`'in gerçek dosyası (Tam Disk Erişimi). Okuyucu testin kendi
-  kurduğu veritabanına karşı çalıştı. Ayrıca bakılmayan bir ayrıntı: yazma
-  öncesi günlük (WAL) kipindeki bir veritabanında SQLite'ın salt-okunur
-  okuyucusu kilitleri için yandaki `-shm` dosyasını kullanabilir; gerçek
-  merkezde bunun olup olmadığı gözlenmedi.
-- `MacBluetooth` (liste, bağlama, ayırma, bildirimler); `MacWifi.networks`,
-  `setPower`, `askForNames`.
-- `MacProcesses.quit` ve `force` (gerçek bir uygulamayı sonlandırmak).
-
-Gerçek Mac'e karşı çalışanlar: `MacProcesses.sample` (iki ölçüm);
-`MacUsage`'ın çağrıları; `MacAudio`'nun okuması ve dinleyicisi, `MacPower`,
-`MacWifi().on`, `MacAppearance().dark`, `MacKeys().trusted`; ve istenince koşan
-tek testle `MacAudio.setVolume` (gerçek düzey çeyrek adım oynatılıp geri
-kondu). Ayrıntı [TEST-PLANI.md](TEST-PLANI.md) içindedir.
-
-### Kaynak projeden bilinçli sapmalar
-
-- **Müzik yalnızca Apple'ın Music'i ve Spotify'dır.** Kaynak, Windows'un medya
-  oturumunun bildirdiği her şeyi gösterir (tarayıcılar dahil). macOS'te sistem
-  genelinde "şu an çalan" için public bir yol yoktur. Ayrıca çalara ancak
-  kullanıcı sekmeyi kullandıktan sonra sorulur.
-- **Public anahtarı olmayan kutucuklar Sistem Ayarları'nı açar.** Parlaklık
-  kaydırıcısı, Night Shift / Odak / uçak modu / erişim noktası / yakın
-  paylaşım anahtarları, uygulama başına ses, bir Wi-Fi ağına katılma ve
-  yayınlama / yansıtma listeleri yoktur. (Plan parlaklık için adım düğmeleri
-  öngörüyordu; public bir yol olmadığı için onlar da yazılmadı.)
-- **Görev Yöneticisi'nde GPU kutucuğu yoktur;** satırlar süreç adı değil
-  uygulamadır (`.app` klasörüne göre); sonlandırma kullanıcının kendi, Dock'ta
-  yeri olan uygulamalarıyla sınırlıdır ve önce uygulamanın kendi "Çık"ını
-  dener.
-- **Ekran süresi olaya dayalıdır,** arada 15 saniyelik bir bakışla. Kaynak 5
-  saniyelik bir döngü kullanır.
-- **Bildirimler merkezin veritabanından salt-okunur okunur** (Tam Disk
-  Erişimi); kaynak Windows'un dinleyici API'sini kullanır. Açılana kadar
-  kapalıdır; "kapat" yalnızca bu listeden çıkarır; kaydırarak kapatma yoktur.
-- **Ses tuşları yalnızca Erişilebilirlik izniyle alınır;** parlaklık macOS'e
-  bırakılır. Kaynak tuşları yutar ve Windows'un kendi göstergesini gizler.
+Her gerçek bağdaştırıcının aynı dosyada betikli bir ikizi vardır
+(`ScriptedMusic`, `ScriptedControls`…): yalnızca testin söylediğini yanıtlar ve
+kendisinden ne istendiğini hatırlar. `FakeHost` bunları her çizim testine,
+`AppServices.adapters` da `--e2e` ile başlayan uygulamaya kendiliğinden koyar;
+ayrıntısı [TEST-PLANI.md](TEST-PLANI.md), bölüm 3 ve 4.
 
 ## 21. Faz 5: Araçlar
 
-Faz 5 on beşinci sekmeyi gerçek yaptı: Araçlar (ekran görüntüsü ve dosya
-dönüştürücü). Hepsi public API ve yönetici hakkı gerektirmez. Yeni olan şey,
-uygulamanın **program başlatabilmesi**dir: yalnızca iki program ve yalnızca tek
-dosyadan (`Run.swift`). Karar ve elenen seçenekler:
-[ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md).
+On beşinci sekme: ekran görüntüsü ve dosya dönüştürücü. Karar ve elenen
+seçenekler: [ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md).
 
 ### `Run.swift`: süreç başlatan tek yer
 
-- **Liste bir `enum`'dur** (`RunTool`): `/usr/sbin/screencapture` ve
-  `/Applications/LibreOffice.app/Contents/MacOS/soffice`. Çağıran bir durum
-  adı verir, yol vermez; yeni bir program yeni bir durumdur ve yalnızca bu
-  dosyada eklenir. `scripts/check-forbidden.sh` `Process()`, `NSTask`,
-  `posix_spawn` ve `system(` için başka her dosyaya bakar.
-- **Başlatma biçimi:** tam yol, bağımsız değişkenler dizi olarak, kabuk yok
-  (bir dosya adındaki hiçbir şey komut olamaz). Küçük, kendi ortamı (`PATH`,
-  `HOME`, `TMPDIR`, `USER`, `LOGNAME`, `LANG`; Condu'nun başka hiçbir şeyi
-  geçmez). Girdi yok (`/dev/null`). Çıktı 64 KB ile sınırlıdır ve yalnızca
-  günlük içindir; bağımsız değişkenler günlüğe yazılmaz.
-- **Başlatılmadan önce bakılan:** program tam o yerde gerçek bir dosya olmalı
-  (başka yere çıkan bir bağ olmamalı), çalıştırılabilir olmalı, grup ya da
-  diğerleri tarafından yazılabilir olmamalı ve sahibi root ya da kullanıcı
-  olmalı. Aksi hâlde `has` yanlış döner ve başlatılmaz.
-- **Zaman sınırı ve durdurma:** seçici 300 sn, tam ekran 20 sn, LibreOffice
-  120 sn. Süre dolunca ya da kullanıcı durdurunca program önce sonlanması için
-  istenir, 2 saniye sonra zorla bitirilir (`RunResult.End`: `exited`,
-  `timedOut`, `stopped`).
-- **Ana iş parçacığında reddedilir:** bekler; ada donardı. Çağrı nil verir.
+Neyin, hangi koşulla ve hangi sınırlarla başlatıldığı
+[SECURITY.md](../SECURITY.md#starting-a-program-runswift) içindedir. Kodda:
+
+- Liste bir `enum`'dur (`RunTool`); çağıran bir durum adı verir, yol vermez.
+  Program olması gerektiği gibi değilse `has` yanlış döner ve başlatılmaz.
+- Nasıl bittiği `RunResult.End` ile söylenir: `exited`, `timedOut`, `stopped`.
+- Ana iş parçacığında çağrı nil verir: bekler, ada donardı.
 - `ScriptedRunner` hiçbir şey başlatmaz, yalnızca ne istendiğini not eder
   (`ran`). `RunTests` gerçek `MacRunner`'ı ama gerçek programlar yerine
   sistemin zararsız programlarıyla (`init(paths:)`) sınar.
 
 ### `FileGate`: sonuç teslimi
 
-Kullanıcıya giden her sonuç iki adımda yazılır:
-
-1. `workFolder()`: geçici klasörün altında Condu'ya ait yeni, boş bir klasör
-   (`work-<12 karakter>`). Sonucu isteyen iş bitince onu kendisi siler
-   (`defer`); bir çıkış ortada kalırsa `sweepWork()` bir günden eski olanları
-   Araçlar sekmesi başlarken siler (başka bir Condu'nun çalışan işi
-   silinmesin diye "bir günden eski").
-2. `deliver(_:to:base:ext:create:)`: sonucu kullanıcının klasörüne **boş bir
-   ada** taşır ("report.pdf", "report 2.pdf"…, en çok 1000 ad). Adın boş
-   olduğuna bakmak ve taşımak sistemin tek adımıdır: `renamex_np` +
-   `RENAME_EXCL`; başka diske `COPYFILE_EXCL` ile kopya (klasörde `mkdir`
-   çıkışı); böylece araya başka bir programın yaptığı dosya hiçbir zaman
-   ezilmez. Ad `/`, `:`, `\`, denetim karakteri taşıyamaz, noktayla
-   başlayamaz (gizli dosya olmaz) ve 200 karakterde kesilir. Yalnızca Condu'nun
-   veri ya da geçici klasöründe duran şey teslim edilir. Sistem yerleri ve
-   Kitaplık, klasörü kim seçmiş olursa olsun reddedilir (`canDeliver`);
-   `create` yalnızca ekran görüntüsü klasörü için klasörü yapar.
-
-`scripts/check-forbidden.sh`'ın iki yeni kuralı: `renamex_np`, `copyfile(`,
-`rename(`, `unlink(`, `mkdir(` gibi alt düzey çağrılar `FileGate.swift`
-dışında yasaktır; ve "çerçeveye yazma yeri vermek"
-(`CGImageDestinationCreateWithURL`, `AVAssetWriter(`, `AVAssetExportSession(`,
-`AVAudioFile(forWriting`, `.outputURL =` ve benzerleri) yalnızca
-`Convert.swift`'te olabilir, orada da hep bir iş klasörüne.
+`workFolder()` geçici klasörün altında Condu'ya ait yeni, boş bir klasör verir
+(`work-<12 karakter>`); isteyen iş bitince onu siler (`defer`).
+`deliver(_:to:base:ext:create:)` sonucu kullanıcının klasörüne boş bir ada taşır
+(en çok 1000 ad denenir). Neyi kabul edip neyi reddettiği ve neden hiçbir şeyi
+ezemediği [SECURITY.md](../SECURITY.md#layer-1-filegate-the-only-way-to-write)
+içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yapar.
 
 ### Ekran görüntüsü
 
@@ -1511,20 +1330,13 @@ dışında yasaktır; ve "çerçeveye yazma yeri vermek"
   ekranın pikselini veren hiçbir çağrı yapmaz. Çıktı: `ShotResult` (`taken`,
   `cancelled`, `failed`). Ada hangi ekrandaysa onun numarası `PanelHost.display`
   ile gelir (1 ana ekran).
-- **Ekran Kaydı izni.** İzin yokken macOS'in aracı yalnızca masaüstü
-  resmini ve Condu'nun kendi pencerelerini gösterir; bu yüzden izin yoksa
-  resim alınmaz. `ScreenSource.permission` her resimden önce
-  `CGPreflightScreenCaptureAccess` ile **sormadan** bakar. macOS'in sorusunu
-  yalnızca `request()` (`CGRequestScreenCaptureAccess`) doğurur ve o yalnızca
-  kullanıcının **Area**/**Screen** düğmesine ya da ekran görüntüsü tuşuna
-  basmasıyla çağrılır (`ToolsPanel.take`); sekmeyi açmak asla çağırmaz.
-  macOS sorunun sorulup sorulmadığını söylemez: izin yoksa durum `unasked`'tir,
-  bu çalıştırmada `request()` çağrıldıysa `refused`. Hiçbir şey diske
-  yazılmaz (izin derlemeye bağlıdır). İzin yoksa kutucuk nasıl izin verileceğini,
-  izin zaten açık görünüyorsa Condu'nun listeden "−" ile çıkarılması
-  gerektiğini (kayıt eski bir derlemeye aittir) söyler ve Sistem Ayarları'nın
-  sayfasını açan bir düğmesi vardır. Verildikten sonra Condu'nun
-  yeniden başlaması gerekir.
+- **Ekran Kaydı izni** bölüm 20'deki kurala uyar. `ScreenSource.permission`
+  sormadan bakar, macOS'in sorusunu yalnızca `request()` doğurur ve onu yalnızca
+  `ToolsPanel.take` çağırır (düğme ya da tuş). macOS sorunun sorulup
+  sorulmadığını söylemez: izin yoksa durum `unasked`'tir, bu çalıştırmada
+  `request()` çağrıldıysa `refused`. Kutucuk, izin zaten açık görünüyorsa
+  Condu'nun listeden "−" ile çıkarılması gerektiğini de söyler (kayıt eski bir
+  derlemeye aittir).
 - **Akış:** düğme ya da tuş → izne bakılır → ada kapanır (`host.collapse()`:
   açık ada resme girerdi) → 0,4 sn sonra araç çalışır → resim bir iş
   klasörüne alınır → `deliver` ile ekran görüntüsü klasörüne "Screenshot
@@ -1612,59 +1424,9 @@ dışında yasaktır; ve "çerçeveye yazma yeri vermek"
   sürer ve bitince bir pop-up söyler ("Converted", "Not all converted", "Not
   converted"; kapalıyken `canWait`).
 
-### Testte
-
-- `FakeHost` her çizim testine betikli `runner`, `screen`, `picker` ve
-  `converter`'ı koyar (`ScriptedRunner`, `ScriptedScreen`, `ScriptedPicker`,
-  `ScriptedConverter`): hiçbir program başlamaz, ekran okunmaz, macOS'in
-  penceresi açılmaz, hiçbir dosya dönüştürülmez. Gerçek dönüştürücüyü
-  `ConvertTests` adıyla ister ve testin kendi klasöründeki uydurma dosyalarda
-  çalıştırır.
-- `--e2e`'de betikli: `runner`, `screen`, `picker`. **Gerçek:** `MacConverter`
-  (betikli bir `runner`'ın arkasında): uçtan uca testler kendi yaptıkları
-  uydurma resimleri gerçekten dönüştürür, hiçbir program başlamaz; `service`
-  komutu `runner` ne istendiğini bildirir ve bu hep boştur (bölüm 16).
-  Ekran görüntüsü klasörü veri klasörünün içindedir.
-- `CONDU_LIVE_SCREEN=1`: gerçek `MacRunner` ile gerçek `screencapture`'ı ekranın
-  sol üst köşesinde 8 × 8 noktalık bir kare için çalıştıran ve resmi silen tek
-  test. 2026-12-18'de elle çalıştırıldı: 16 × 16 pikselik bir PNG yazıldı.
-
-### Gerçeğine karşı çalıştırılmayanlar
-
-(Ekran Kaydı akışı ve macOS'in gerçek seçicisi 19 Aralık 2026'da elle denendi:
-macOS'in sorusu, izin, yeniden başlatma, alan seçme ve resimde başka
-uygulamaların görünmesi çalışıyor.)
-
-- Boşluk ile pencere seçme, Esc ile vazgeçme, 0,4 sn'nin adanın resimde
-  olmaması için her zaman yetip yetmediği ve birden çok ekranla tam ekran
-  (`-D`).
-- Ekran görüntüsü tuşunun kendisi, macOS'in dosya penceresi, Finder'dan
-  bırakma ve bir ekran görüntüsünü gerçek fareyle dışarı sürükleme.
-- **LibreOffice:** test Mac'inde kurulu değil; gerçek program hiç çalışmadı.
-  Yalnızca Condu'nun tarafı kanıtlandı (bağımsız değişkenler, kopya, ayar
-  klasörü, süre sınırı, kullanıcının durdurması, çıkanı alma, teslim), LibreOffice'i
-  oynayan bir taklitle.
-- Gerçek dünyadaki dosyalar: dönüşümler testlerin kendi yaptığı dosyalarla
-  (küçük resimler, bir saniyelik film, yarım saniyelik ses, kısa belge ve PDF)
-  sınandı; bir makinenin HEIC'i, uzun bir film, büyük bir PDF ya da Word'ün
-  yaptığı bir `.doc` denenmedi. HEIC yazamayan bir Mac denenmedi.
-- Sonucun Masaüstü, Belgeler ya da İndirilenler'deki bir asıl dosyanın yanına
-  konulduğunda macOS'in bir kez soracağı soru görülmedi.
-
-### Kaynak projeden bilinçli sapmalar
-
-- **Ekran görüntüsü için kendi seçicimiz yoktur;** macOS'in kendi aracı ve
-  kendi seçici arayüzü kullanılır (alan, Boşluk ile pencere). Kaynak kendi
-  bölge seçicisini çizer ve ekranı kendisi okur. Condu ekranı hiç okumaz.
-- **MP3 yazılamaz** ve soluk gösterilir; macOS'te kodlayıcı yoktur ve uygulama
-  10 MB sınırı ile üçüncü taraf kod kuralı yüzünden bir tane taşımaz.
-- **Tablo ve sunum dönüşümü yalnızca LibreOffice varsa** çalışır; macOS'in bu
-  biçimleri okuyan bir çerçevesi yoktur. Yoksa sekme bunu söyler ve indirme
-  sayfasını tarayıcıda açan bir çip sunar.
-- **Sonuç her zaman asıl dosyanın yanına** (ya da seçilen klasöre) yazılır ve
-  hiçbir şey ezilmez; sabit bir çıktı klasörü ve her seferinde bir kaydetme
-  penceresi yoktur.
-- **Bırakma yalnızca sekme önde iken alınır;** başka sekmede Dosya rafına gider.
+Testte `runner`, `screen` ve `picker` betiklidir; dönüştürücü `--e2e`'de
+gerçektir, betikli bir `runner`'ın arkasında ([TEST-PLANI.md](TEST-PLANI.md),
+bölüm 3 ve 4).
 
 ## 22. Planlanan bağdaştırıcılar
 
@@ -1698,32 +1460,13 @@ Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
   çentiksiz ekran tanımıyla her boyutu denetler. Bunlardan yalnızca MacBook Air
   M2 gerçek ölçümdür; diğerleri mantığı sınar, gerçeği kanıtlamaz.
 
-Faz 3'ün kullandığı API'lerin hepsi macOS 11'de vardır (`URLSession`,
-`NSWorkspace`'in masaüstü çağrıları, ImageIO, CryptoKit); bu fazda yeni bir
-`#available` koruması gerekmedi.
-
-Faz 4'ün kullandıkları da macOS 11'de vardır (Core Audio, CoreWLAN,
-IOBluetooth, I/O Kit, libproc, `CGEventTap`, `NSAppleScript`, SQLite3,
-`NSRunningApplication`); yeni bir sürüm koruması gerekmedi. `check-compat.sh`
-kapıda "43 public kitaplık" dedi (Faz 3'te 39). Sürüme bağlı olan iki şey
-koda değil macOS'e aittir ve denenmedi: Bildirim Merkezi veritabanının yeri
-ve düzeni (iki yer denenir, düzen uymazsa sekme söyler) ve Sistem
-Ayarları'nın gizlilik sayfalarının adresleri.
-
-Faz 5'in kullandıkları da macOS 11'de vardır (ImageIO'nun yazma tarafı,
-AVFoundation'ın eşzamanlı iz soruları, PDFKit, AppKit'in belge okuyucuları,
-`NSOpenPanel`, `CGPreflightScreenCaptureAccess` ve `CGRequestScreenCaptureAccess`,
-`renamex_np`, `Process`); yeni bir sürüm koruması gerekmedi.
-AVAsset'in iz sorularının `async/await` kullanan yenileri (macOS 12+)
-kullanılmaz (kural 8): eşzamanlı olanlar iş kuyruğunda çağrılır.
-`check-compat.sh` kapıda "50 public kitaplık" dedi (Faz 4'te 43; beş yenisi
-AVFoundation ve PDFKit'in Swift katmanlarıdır, macOS'in parçasıdır ve pakette
-yoktur). Bir Mac'in HEIC yazıp yazamadığı koda değil makineye bağlıdır
-(`ConvertPictures.canWrite`) ve denenmedi.
-
-**Kanıtlanmayan:** uygulama yalnızca MacBook Air M2 (Mac14,2), macOS 26.3.1
-üzerinde çalıştırıldı. macOS 11–15'te ve başka modellerde gerçek çalıştırma
-yapılmadı; denetim listesi [TEST-PLANI.md](TEST-PLANI.md) içindedir.
+Faz 3, 4 ve 5'in kullandığı API'lerin hepsi macOS 11'de vardır; yeni bir
+`#available` koruması gerekmedi. AVAsset'in iz sorularının `async/await` kullanan
+yenileri (macOS 12+) kullanılmaz: eşzamanlı olanlar iş kuyruğunda çağrılır. Koda
+değil macOS'e ya da makineye bağlı olan üç şey vardır: Bildirim Merkezi
+veritabanının yeri ve düzeni (iki yer denenir, düzen uymazsa sekme söyler),
+Sistem Ayarları'nın gizlilik sayfalarının adresleri ve bir Mac'in HEIC yazıp
+yazamadığı (`ConvertPictures.canWrite`).
 
 ## 24. Derleme ve paketleme
 

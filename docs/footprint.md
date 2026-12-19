@@ -4,7 +4,8 @@ Condu'nun diskte, bellekte ve işlemcide ne kadar yer tuttuğu. Bu sayfada
 yalnızca ölçülmüş sayılar durur; ölçülmeyen şey "ölçülmedi" diye yazılır.
 
 Ölçüm makinesi: MacBook Air M2 (Mac14,2), macOS 26.3.1. Derleme: sürüm
-(`release`), yalnızca arm64, geçici imzalı.
+(`release`), yalnızca arm64. Faz 5 sonuna kadarki ölçümler geçici imzalı
+derlemelerindir.
 
 ## Disk
 
@@ -265,5 +266,5 @@ Boşta sessizliğin bilinen iki istisnası vardır:
   zamanlayıcı da sayım da kalkar.
 
 Erişilebilirlik izni verilmişse bir üçüncüsü eklenir: olay dinleyicisi her
-medya tuşu ve her değiştirici tuş değişiminde uygulamayı uyandırır. Bu yol
-gerçek tuşlarla hiç çalıştırılmadı; maliyeti ölçülmedi.
+medya tuşu ve her değiştirici tuş değişiminde uygulamayı uyandırır; maliyeti
+ölçülmedi.

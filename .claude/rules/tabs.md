@@ -1,0 +1,137 @@
+---
+paths:
+  - "Sources/ConduKit/Panels/**"
+  - "Sources/ConduKit/Island/**"
+  - "Sources/ConduKit/UI/**"
+  - "Sources/ConduCore/PanelID.swift"
+  - "Sources/ConduCore/Popups.swift"
+  - "Sources/ConduCore/Geometry.swift"
+---
+
+# Tabs, the island and drawing
+
+## How to write a tab (panel)
+
+1. Write a `Panel` subclass under `Sources/ConduKit/Panels/`. Put the logic
+   (parsing, ordering, arithmetic) into `ConduCore` as pure functions and test
+   it there.
+2. Add a line to the dictionary in `PanelRegistry.registerAll()`:
+   `.notes: { NotesPanel(host: $0) }`. A tab that is not registered becomes a
+   `ComingPanel` that says "Coming in a later version". Good examples:
+
+   | Look at | For |
+   |---|---|
+   | `NotesPanel` | the plainest tab |
+   | `CalendarPanel` | work that goes on while the island is closed |
+   | `SearchPanel` | background results, keys |
+   | `ShelfPanel` | files dragged in and out |
+   | `WallpapersPanel` | things fetched from the internet |
+   | `TaskPanel` | the Mac read only while the tab is open |
+   | `ControlsPanel` | the Mac's switches behind adapters, a permission that may be missing |
+   | `ToolsPanel` | a program started, results handed over, a drop taken only while the tab is in front |
+
+3. Draw with `Painter` inside `draw(_ p: Painter, _ r: Rect)`: `text`,
+   `symbol`, `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`,
+   `slider`, `progress`, `empty`, `scroll`, `image`, `polygon`. Coordinates are
+   in points, with the origin at the top left. Draw only inside the `r` you are
+   given.
+4. Everything that can be clicked is a hit region: `p.hit(rect,
+   Action("delete", "note-42"))`. Call `hit` before drawing that region's
+   content (so the highlight stays underneath). `button`, `chip` and `toggle`
+   do this themselves. The click lands in `act(_ action:)`; if dragging is
+   needed, override `press(_:)` (`Press.phase`, `Press.fraction`). The ids
+   `"tab"`, `"popup"`, `"scroll"` and `"island.open"` belong to the island.
+5. A text field: `p.field("title", in: rect, text: value, placeholder:
+   tr("…"))`. Live, the view puts a real `NSTextField`/`NSTextView` there; in
+   a picture the text is drawn. A change comes through `fieldChanged`, Enter
+   through `fieldCommitted`. To give it the keyboard, `host.focus("title")`;
+   `keyboardField` names the field that takes it when the tab is opened.
+6. A scrolling list: `p.scroll(in:contentHeight:&scroll) { offset in … }`.
+7. Everything that opens onto macOS or the internet is taken from
+   `host.services`; slow work goes through `Work`. See
+   `.claude/rules/macos-and-internet.md`. Files and links are opened and shown
+   only with `host.open(url)` and `host.reveal(url)` (E2E catches these).
+8. Stored data is read and written with `Kept<T>("notes.json", gate:
+   host.gate)`. While the user types, save after a short pause with `Debounce`;
+   in `closed()` and `stop()` write what is pending at once (`flush`). For time
+   use `Now.date`, `Now.uptimeMs` and `WallClock`, not `Date()`: the tests move
+   the clock. Date and time texts are written with `DateText`.
+9. Shown in the closed island (like music): `isLive` and `drawClosed`. A count:
+   `badge`. To keep the island open while a field has the keyboard:
+   `holdsOpen`. Work that must go on while the island is closed lives in
+   `start()` and `stop()`. Files dragged onto the island go to the tab whose
+   `accepts(_:)` says yes (`dropped(_:on:)`); a region made with `p.hit(…,
+   draggable: true)` can be dragged out (`dragItems`, `dragOperations`,
+   `dragEnded`).
+10. `debugState()` gives the summary E2E looks at: counts and names, never
+    content.
+11. `host.redraw()`, `host.show(_:)` and `host.liveChanged()` can be called
+    from any thread.
+12. Add a drawing test and an E2E scenario, and update the README.
+
+A new kind of tab (one that is not in `PanelID`) also needs a case, a title and
+symbols there, and `Config.laterPanels` and `PanelID.listVersion`, so that it
+is added once for users who have their own `panels` list.
+
+## Drawing
+
+- `Painter.text` centres the text vertically in its rectangle. Give the text
+  only the line height it needs, or use `top: true`.
+- `p.measure` measures one line unless told otherwise; for text that may wrap
+  give it `lines:` (and the `width:` it has).
+- `Rect.cutLeft`, `cutRight`, `cutTop` and `cutBottom` all give back (the piece
+  cut off, the rest), in that order: `cutRight(44)` gives the right 44 first.
+- The content of the hanging island is narrower than `expanded_w`: the
+  shoulders take 12 points on each side, and the tab's body is inset by another
+  14 on each side.
+- On a screen with a notch, the `topInset` at the top of the open island is
+  under the notch; nothing is drawn there. `layout.content` leaves it out.
+- Text fields are placed after drawing, not during it
+  (`IslandCanvas.setFields`). Do not add or remove views while drawing.
+- `SVGIcon` reads paths, circles and rectangles filled with a colour or a
+  gradient, and nothing else. A new file in `Resources/brands` that uses more
+  of SVG has to be simplified; `everyBrandPictureThatComesWithTheAppIsRead`
+  tells.
+
+## The closed island and popups
+
+- A popup that arrives while the island is open, hidden or paused is dropped.
+  One that must be seen says `canWait: true` and is shown later.
+- A word popup (`Popup.Kind.word`) has room for one word and shows its
+  **title** only: the title is the state ("Muted", "64%"), the body names the
+  thing ("Microphone") and is not drawn.
+- `IslandController.said` is posted for Condu's own popups that must be seen (a
+  message with `canWait`); the Notifications tab keeps those under "Condu".
+- A tab that is live while the island is closed and is not Music (the timer)
+  keeps the closed island at the "collapsed" size. Only Music gets the wider
+  one with room for a title, and only with `[island] music_title = true` (off
+  by default; `music_line = true` keeps the thin line instead). On a notch the
+  title is not drawn even then: the cover is in the left ear, the bars in the
+  right.
+- **Something drawn in the closed island moves only while the island does.**
+  What must go on moving is a layer with a repeating animation, not a timer:
+  `p.rhythm(in:)` and `RhythmBars`. It is taken away when the island opens,
+  hides or the song stops, and "Reduce motion" keeps it still. Its layer is
+  above the canvas by `zPosition`, which `CALayer.render(in:)` ignores: a
+  picture made that way lacks the bars though the screen has them.
+
+## Single tabs
+
+- **Opening an app** goes through `openApplication`, never
+  `NSWorkspace.open(url)` (`IslandController.open` sees to it): opened like a
+  file, macOS tries to hand on the right to write into the app, refuses it, and
+  shows the user a notice that Condu "was prevented from modifying apps".
+- **Search** finds an app by the name macOS shows in the user's language and by
+  its file's name; test both.
+- **Wallpapers** holds the cards of the section on view in memory, and drops
+  them when the section changes and when the tab closes; they are read again
+  from `wallpapers/small/`.
+- **Quick Controls** posts `ControlsPanel.usedBluetooth` when the Bluetooth
+  list was used for the first time; `SystemPopups` listens to Bluetooth from
+  then on.
+- **Tools** takes a drop only while it is the tab on view. The island asks the
+  tab in front first and then the others in the order of the tab row, and Tools
+  comes before the File shelf: if it said yes at any time, it would take every
+  picture a user drops for the shelf. It also says yes only to a file whose
+  kind it knows (`Tools.kind(of:)`). It looks for LibreOffice when it opens and
+  when files come in (`hasOffice`), not at every draw.

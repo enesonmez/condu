@@ -1,5 +1,5 @@
 # Condu: the commands everybody needs. `make help` lists them.
-.PHONY: pictures help build app signing test shots e2e gates size compat forbidden measure package clean all
+.PHONY: pictures help build app signing test shots e2e gates size compat forbidden docs measure package clean all
 
 help:
 	@echo "make build      debug build"
@@ -7,8 +7,9 @@ help:
 	@echo "make signing    once: a certificate of your own, so macOS keeps Condu's permissions"
 	@echo "make test       unit and drawing tests"
 	@echo "make shots      draws every tab into build/shots"
+	@echo "make pictures   shots, then the README's pictures into docs/pictures"
 	@echo "make e2e        starts the built app and drives it end to end"
-	@echo "make gates      size, compatibility and forbidden-API checks"
+	@echo "make gates      size, compatibility, forbidden-API and document checks"
 	@echo "make measure    memory and processor use of the idle app"
 	@echo "make package    dist/Condu.zip and dist/Condu.dmg"
 	@echo "make all        app, test, e2e, gates"
@@ -46,7 +47,11 @@ compat:
 forbidden:
 	sh scripts/check-forbidden.sh
 
-gates: size compat forbidden
+# The documents: links, numbers in their place, CLAUDE.md short.
+docs:
+	python3 scripts/check-docs.py
+
+gates: size compat forbidden docs
 
 measure:
 	sh scripts/measure.sh

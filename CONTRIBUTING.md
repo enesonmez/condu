@@ -16,37 +16,27 @@ all welcome.
 
 ## Rules that cannot change
 
-A change that breaks one of these is not taken, however useful it is:
-
-1. The built app is at most 10 MB.
-2. Public macOS APIs only.
-3. No administrator rights; nothing is written to system files or to other
-   apps' settings. Every file write goes through `FileGate`.
-4. No feature that touches the Dock.
-5. The deployment target is macOS 11.0, arm64 only; no `async/await`, no
-   SwiftUI and no third-party dependencies.
-
-The reasons are in [docs/adr/](docs/adr) (in Turkish).
+A change that breaks one of the
+[rules that are not up for negotiation](CLAUDE.md#rules-that-are-not-up-for-negotiation)
+is not taken, however useful it is. They are about the app's size, public macOS
+APIs only, never touching the system's files or the Dock, and running on every
+Apple Silicon Mac since macOS 11. Read them before you start. The reasons are in
+[docs/adr/](docs/adr) (in Turkish).
 
 ## Setup
 
 An Apple Silicon Mac and Apple's Command Line Tools are enough
 (`xcode-select --install`). Xcode is not needed.
 
-```sh
-make app      # build/Condu.app
-make test     # unit + drawing tests
-make shots    # draws the pictures into build/shots
-make pictures # shots, then copies the README's pictures into docs/pictures
-make e2e      # starts the app and drives it end to end
-make gates    # size, compatibility, forbidden APIs
-make all      # all of the above
-```
+`make help` lists the commands; `make app` builds `build/Condu.app` and
+`make all` builds it and runs every test and check. Do not run the tests with
+`swift test` directly.
 
-Do not run the tests with `swift test` directly; with the Command Line Tools
-the path to Swift Testing has to be given by hand, and `make` does that. How
-the code is put together is in [CLAUDE.md](CLAUDE.md); the design in detail is
-in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md) (in Turkish).
+[CLAUDE.md](CLAUDE.md) is written for people as well as for coding agents: the
+commands, how the code is put together, and which document holds what. How to
+write a tab, a setting or a test is under [.claude/rules/](.claude/rules); the
+design in detail is in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md) (in
+Turkish).
 
 ## When a change is done
 
@@ -63,13 +53,16 @@ in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md) (in Turkish).
 - [ ] Every text the user sees is inside `tr("…")` and was added to the
       language files.
 - [ ] A new setting is in `Config.swift` and `SettingsModel.swift`.
-- [ ] If something new goes online, a row was added to the "What goes online"
-      table in the README and to [PRIVACY.md](PRIVACY.md).
-- [ ] If something new is kept, or read from outside Condu's own folder, it
-      is in the README's "Your data" table, in [PRIVACY.md](PRIVACY.md) and
-      in [SECURITY.md](SECURITY.md).
+- [ ] If something new goes online, is kept, or is read from outside Condu's
+      own folder, it is in [PRIVACY.md](PRIVACY.md) and in the README's short
+      tables.
+- [ ] If the app can change something new outside its own folder, or a feature
+      needs a permission, it is in [SECURITY.md](SECURITY.md).
 - [ ] The README describes as working only what really works; `CHANGELOG.md`
       is up to date.
+- [ ] No document says the same thing twice, and none was left saying what is no
+      longer true
+      ([every fact has one home](CLAUDE.md#every-fact-has-one-home)).
 - [ ] No one's real data is in the tests, the pictures or the logs. A test
       that needs the clipboard uses one of its own (`CONDU_PASTEBOARD`), never
       the user's, and never the user's Keychain.
@@ -86,9 +79,6 @@ In short:
 - Colours come from the theme; do not write fixed colours. Symbols are SF
   Symbols and are given with a fallback name for older macOS.
 - Commit messages are in English and in the imperative: `Add the notes tab`.
-- The README and the pages at the top of the repository are in English; the
-  internal design notes under `docs/` are in Turkish. [CLAUDE.md](CLAUDE.md)
-  lists which is which.
 
 ## Translations
 

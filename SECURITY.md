@@ -125,20 +125,19 @@ All of this is tested in `Tests/ConduCoreTests/FileGateTests.swift`.
 ## Layer 2: `scripts/check-forbidden.sh`, the source and binary scan
 
 Every time `make gates` runs, the source code and the built binary are scanned
-for the following; if one is found, the gate fails:
+for the ways an app could get around the rules; if one is found, the gate
+fails. The exact patterns are in the script; they are about:
 
-| What is looked for | Examples |
+| What is looked for | Where it is allowed |
 |---|---|
-| Asking for an administrator | `AuthorizationExecuteWithPrivileges`, `AuthorizationCreate`, `SMJobBless`, `SMAppService.daemon`, `with administrator privileges`, `sudo` |
-| Private frameworks | `PrivateFrameworks`, `dlopen(`, `dlsym(`, `NSClassFromString`, `_CGS`, `MRMediaRemote`, `CBBlueLightClient`, `DisplayServices`, `CoreBrightness` |
-| Changing another app's settings | `defaults write`, `CFPreferencesSetValue`, `CFPreferencesSetAppValue`, `UserDefaults(suiteName` |
-| Installing for the whole Mac | `/Library/LaunchDaemons`, `/Library/LaunchAgents/`, `/etc/`, `kextload`, `systemextensionsctl`, `csrutil`, `spctl`, `tccutil` |
-| Writing files outside `FileGate` | `.write(to:`, `createFile(atPath`, `createDirectory(at`, `removeItem(at`, `moveItem(at`, `copyItem(at`, `replaceItem`, `FileHandle(forWritingTo`, `fopen(`, `trashItem`, `setAttributes`, and since Phase 5 the low-level calls `renamex_np`, `copyfile(`, `rename(`, `unlink(`, `mkdir(` (allowed only inside `FileGate.swift`) |
-| Letting a framework write a file itself | `CGImageDestinationCreateWithURL`, `CGPDFContextCreateWithURL`, `CGDataConsumer(url`, `AVAssetWriter(`, `AVAssetExportSession(`, `AVAudioFile(forWriting`, `ExtAudioFileCreateWithURL`, `.outputURL =` (allowed only inside `Sources/ConduKit/System/Convert.swift`, which hands them a work folder of the gate's) |
-| Starting a process | `Process()`, `NSTask`, `posix_spawn`, `system(` (allowed only inside `Sources/ConduKit/System/Run.swift`, which starts only what its `RunTool` list names) |
-| Asking the internet outside `Net` | `URLSession`, `URLRequest(`, `NSURLConnection`, `CFHTTP`, `CFStream`, `NWConnection` (allowed only inside `Sources/ConduKit/System/Net.swift`) |
-| In the binary | the strings `PrivateFrameworks`, `AuthorizationExecuteWithPrivileges`, `SMJobBless` |
-| Entitlements in the signature | `cs.disable-library-validation`, `cs.allow-unsigned-executable-memory`, `get-task-allow`, `files.all` |
+| Asking for an administrator, installing something for the whole Mac | nowhere |
+| Private frameworks and ways to reach them (`dlopen`, `NSClassFromString`…) | nowhere |
+| Changing another app's settings | nowhere |
+| Writing, moving or deleting a file, low-level calls included | `Sources/ConduCore/FileGate.swift` |
+| Handing a framework a place to write to itself (`AVAssetWriter`, `.outputURL =`…) | `Sources/ConduKit/System/Convert.swift`, which gives it a work folder of the gate's |
+| Starting a process | `Sources/ConduKit/System/Run.swift`, which starts only what its `RunTool` list names |
+| Asking the internet | `Sources/ConduKit/System/Net.swift` |
+| In the built binary: names of private frameworks or administrator calls; in its signature: entitlements that would weaken it | nowhere |
 
 On top of this, `scripts/check-compat.sh` checks that the binary links only to
 libraries under `/System/Library/Frameworks/` and `/usr/lib/`: there is no
@@ -189,7 +188,7 @@ when the user does what the last column says:
 | What | How | When |
 |---|---|---|
 | Puts something on the clipboard | `NSPasteboard` | a click on an entry of the Clipboard tab; Return on a sum in Search |
-| Opens an app, a file, a folder, a System Settings page or a web address | `NSWorkspace.open` | a click or Return on a result or a tile |
+| Opens an app, a file, a folder, a System Settings page or a web address | `NSWorkspace.openApplication` for an app (macOS is not asked to pass on a right to write into it), `NSWorkspace.open` for the rest | a click or Return on a result or a tile |
 | Shows a file in Finder | `NSWorkspace.activateFileViewerSelecting` | ⌘Return in Search; a click on a file on the shelf |
 | Ejects a drive | `NSWorkspace.unmountAndEjectDevice` | the eject button next to a drive that can be ejected; if macOS refuses, the island says the drive is in use |
 | Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list |
@@ -221,10 +220,7 @@ the user's own picture and how it was fitted (`wallpapers/kept.json`); if
 that cannot be written, nothing is changed. The user's file is never copied,
 moved, changed or deleted, and "Yours" gives macOS that same path again. What
 the public call cannot promise: macOS changes only the Space in front, and a
-dynamic or animated system wallpaper may come back as a still picture. Putting
-a picture up and the one before it back has been run on a real desktop, by
-hand in the app and by the one live test, with an ordinary picture file each
-time; "Yours" with a dynamic or aerial system wallpaper has not been tried.
+dynamic or animated system wallpaper may come back as a still picture.
 
 About dragging out with "Move": Condu only offers the file and says that a
 move is allowed. The app the file is dropped on (Finder, usually) does the
@@ -240,10 +236,11 @@ nothing and the island says so once.
 ## How Phase 4 reaches into macOS
 
 The user allowed the changes in the table above; all are at user level and
-done with public APIs. Four of the ways deserve their own description.
-**None of the four has been run against the real thing yet:** in the tests
-each stands behind an adapter that is replaced by a scripted one. What is
-written here is what the code does.
+done with public APIs. Four of the ways deserve their own description. What is
+written here is what the code does; in the tests each stands behind an adapter
+that is replaced by a scripted one, and which of them have been tried against
+the real thing is in the README under [Status](README.md#status), "Not proven
+yet".
 
 ### AppleScript
 
@@ -281,8 +278,9 @@ written here is what the code does.
 
 - Installed only if `AXIsProcessTrusted()` says the user added Condu under
   Privacy & Security, Accessibility. Condu never requests that permission
-  and never brings up its question; it only looks, when it starts and when
-  the settings change.
+  and never brings up its question; it only looks: when it starts, when the Mac
+  wakes, when the settings change, and for five minutes after the user pressed
+  the button in Settings that opens that page.
 - Installed only while a popup needs it: `[popups] volume` together with
   `take_volume_keys`, or `caps_lock`. Otherwise there is no tap, with or
   without the permission. A Condu started with `--e2e` never installs one.
@@ -338,7 +336,7 @@ written here is what the code does.
   after the last change.
 - The file's layout is macOS' own and not documented. When a query does not
   fit, the adapter answers "unreadable" and the tab says so; it does not
-  guess. The layout on macOS 26 has not been seen.
+  guess.
 - What is read is held in memory only. It is not written to disk, not
   logged, and not part of what the tests can read.
 - This is the only use Condu makes of Full Disk Access. `FileGate` is not
@@ -392,126 +390,27 @@ Whether a permission is there is asked of macOS each time, by calls that never
 bring up a question, and not remembered: macOS ties it to the very build it was
 given to, so after a rebuild or an update it may be gone, and a remembered
 "yes" would bring up the question out of nowhere. The one thing kept is that
-the Bluetooth list was used, `{"bluetooth": true}` in `controls.json`. Seen on
-the test Mac: the questions for Music, Spotify and Bluetooth. Not seen: those
-for System Events and Location.
+the Bluetooth list was used, `{"bluetooth": true}` in `controls.json`.
 
-## What the app reads outside its own folder today
+## What the app reads outside its own folder
 
-It does not write, it only reads:
+What is read, when, and what of it is kept is listed in
+[PRIVACY.md](PRIVACY.md#today), feature by feature. Reading is never more than
+that: nothing outside Condu's own folder is changed by it. The macOS call behind
+each source is in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md), section 17
+(in Turkish). Two things people ask about:
 
-- The measurements of the screens (notch, menu bar height).
-- The **size and layer** of the windows on screen: to tell whether an app is
-  full screen. Window names and contents are not read; that is why this
-  needs no Screen Recording permission. The permission is used only for
-  screenshots, and then macOS' own tool is what looks at the screen.
-- While the island is open, the fact that somewhere else was clicked (to close
-  the island). Where or what was clicked is not used; keystrokes are not
-  listened to.
-- The Mac's accent colour and preferred languages.
-- **The names of the apps** in the Applications folders (`/Applications`,
-  `/System/Applications`, their `Utilities`,
-  `/System/Library/CoreServices/Applications`, the user's own
-  `~/Applications`), one folder deep, when the Search tab is opened.
-- **File names and paths from the Mac's own index** (Spotlight's, through
-  `NSMetadataQuery`), for what is typed into Search: by name only, within the
-  home folder, at most 60 results. Paths under `~/Library`, inside an app and
-  hidden ones are thrown away. Nothing is read from inside a file. Switched
-  off with `[search] files = false`.
-- **The icon** of an app or file that is shown (Search, the shelf, a tile of
-  the user's own in the AI tab), and whether a path still exists.
-- **The clipboard**, while the history is on: its change counter every 0.7
-  seconds, and its content when the counter moved. What was there before Condu
-  started is not taken. Copies marked with `org.nspasteboard.ConcealedType`
-  (and 1Password's own type) are dropped unless `keep_private` is on; those
-  marked transient or auto-generated are always dropped.
-- **The mounted drives**: their names, sizes and free space, while the Widgets
-  tab is open.
-- **The paths of files dragged onto the island** (not their content).
-- **The clipboard's text, once,** when "Paste link" is pressed in "Your
-  calendars", whatever the clipboard history is set to.
-- **What each screen's desktop shows:** the picture file's path and how it is
-  fitted (`NSWorkspace.desktopImageURL`, `desktopImageOptions`), and the size
-  of the largest screen in pixels; when the Wallpapers tab is opened, while
-  "a new wallpaper every day" is on, and while the theme is "wallpaper".
-- **The desktop's picture itself,** in two cases: with `theme = "wallpaper"`
-  it is read, made 64 by 64 pixels and looked at for its main hue (when Condu
-  starts, when Condu changed the picture, when the Space changes, when the Mac
-  wakes); and the Wallpapers tab reads the user's own wallpaper to draw its
-  small card, unless the file is in a folder macOS guards.
-
-Since Phase 5:
-
-- **The files the user gives the converter** (a drop on the Tools tab, or macOS'
-  own file window): each is opened and read to make the new file, and nothing
-  else is done to it. A copy of one is made in a work folder only for
-  LibreOffice. Their names are held in memory while the tab shows them and are
-  never logged.
-- **The screenshots folder,** when the Tools tab is opened and after each
-  screenshot: its listing, and the two newest PNG files read small for the
-  tab. Read only; dropped when the tab closes.
-- **Where the Screen Recording permission stands,** before each screenshot
-  (`CGPreflightScreenCaptureAccess`, which asks nothing), and which display the
-  island is on. The screen itself is never read by Condu.
-
-Since Phase 4:
-
-- **Which app is in front,** while the Screen time tab is switched on (it is
-  in a new Condu's list of tabs): the app's name and the path of its bundle
-  (`NSWorkspace.frontmostApplication`), when macOS says another app came to
-  the front, when the Mac sleeps or wakes or the screen goes off, and every
-  15 seconds while the screen is on. With it: the names of the running apps
-  that have a place in the Dock (every fourth look), how many seconds ago a
-  key or the mouse was last touched (`CGEventSource.secondsSinceLastEventType`:
-  a number, not the event), and whether anything holds the screen awake
-  (I/O Kit's power assertions: a count). No window, title or document is
-  read. Kept: names, bundle paths and milliseconds, 14 days,
-  `screentime.json`.
-- **What runs,** only while the Task Manager tab is open, once a second: the
-  processors' load and the memory in use (Mach `host_statistics`), bytes
-  moved by the disks (I/O Kit's block storage statistics) and by the network
-  interfaces (`getifaddrs`), and for each process the user may read its
-  path, processor time and memory (libproc: `proc_listallpids`,
-  `proc_pid_rusage`, `proc_pidpath`), with the names macOS shows for running
-  apps. Processes of other users cannot be read without administrator
-  rights and are left out. Nothing is kept; all of it is dropped when the
-  tab closes.
-- **What plays in Music or Spotify:** the notices `com.apple.Music.playerInfo`
-  and `com.spotify.client.PlaybackStateChanged`, which those players send to
-  every app (title, artist, album, state, length), while the Music tab is
-  switched on. Once the user has used the tab, also the player's own answer
-  by AppleScript: the place in the song, its volume, the cover (from Music as
-  picture bytes, from Spotify as an address). Held in memory only.
-- **The Mac's switches,** while the Quick Controls tab is open: the volume
-  and mute, the sound outputs and their names, the microphone's mute (Core
-  Audio); whether Wi-Fi is on and the joined network's name, and with the
-  Wi-Fi list open the networks in range every 8 seconds (CoreWLAN; the names
-  only if the user gave Location); the battery (I/O Kit's power sources);
-  light or dark (the user default `AppleInterfaceStyle`, read, never
-  written); and, once the user has opened the Bluetooth list, the paired
-  devices' names, addresses and whether they are connected (IOBluetooth).
-- **The same sources, for the popups,** for as long as each popup is switched
-  on under `[popups]`: Core Audio's notices of a changed volume, mute or
-  microphone and I/O Kit's of a changed power source (both on by default);
-  CoreWLAN's of a joined or left network (`wifi`, off by default);
-  IOBluetooth's of a device connecting or disconnecting (only once the user
-  has used the Bluetooth list). A popup that is switched off is not listened
-  for.
-- **Notification Centre's database,** only with `[notifications] system =
-  true` and Full Disk Access; see "Reading Notification Centre". Held in
-  memory only.
-- **The icons** of the apps listed in the Task Manager, Screen time and
-  Notifications tabs, and where an app with a given identifier is
-  (`NSWorkspace.urlForApplication`).
-
-What of this is kept, and where, is in [PRIVACY.md](PRIVACY.md).
+- The **size and layer** of the windows on screen are read, to tell whether an
+  app is full screen; their names and contents are not, so this needs no Screen
+  Recording permission.
+- While the island is open Condu is told that somewhere else was clicked (to
+  close the island), not where or on what. Keystrokes are not listened to.
 
 ## How Phase 5 starts a program and writes for the user
 
 The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md](docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md)
-(in Turkish). What is written here is what the code does. Screenshots have been
-tried by hand with the real permission and macOS' real picker; **the real
-LibreOffice has never been run at all.**
+(in Turkish). What has been tried for real is in the README under
+[Status](README.md#status).
 
 ### Starting a program (`Run.swift`)
 
@@ -539,13 +438,8 @@ LibreOffice has never been run at all.**
 - macOS' tool takes the picture; Condu never reads the screen: no call that
   returns the screen's pixels is made anywhere in the code. Condu gets a file
   and puts it where the user's folder setting says, through `deliver`.
-- **Screen Recording.** Without the permission macOS' tool would show only the
-  desktop picture and Condu's own windows, so Condu takes no picture and says
-  how to allow it. The permission is looked up before every picture with a call
-  that asks nothing; macOS' own question is raised only by the user's click on
-  **Area** or **Screen**, or by their screenshot key, never by opening the tab
-  and never by Condu on its own. Nothing about it is remembered, because macOS
-  ties it to the build. The user has to restart Condu after allowing it.
+- Screen Recording is the permission macOS wants for it; when it is looked at
+  and when macOS asks is in the table under "macOS permissions".
 - The island closes first and the tool starts 0.4 seconds later, so the island
   is not in the picture.
 - The screenshot key is registered with the same hot key service as ⌥Space (it
@@ -576,25 +470,17 @@ LibreOffice has never been run at all.**
   (so it reads and writes none of the user's LibreOffice settings), under a
   120-second limit. Whatever LibreOffice does inside, Condu takes only the
   result file it expected. LibreOffice is other people's program: Condu cannot
-  vouch for it, and a file it is given is a file the user chose. It has not
-  been run for real in any test.
+  vouch for it, and a file it is given is a file the user chose.
 - The framework calls that write a file themselves (`AVAssetWriter`,
   `CGImageDestination…` and the like) are used only in `Convert.swift`, always
   into a work folder; the scan above looks for them elsewhere.
 
 ## Network
 
-The app makes requests to the internet since Phase 3. **Nothing is asked
-until the user does one of these:** pastes a calendar's link, types a place
-for the weather, opens the Wallpapers tab (or switches "a new wallpaper every
-day" on), switches synced lyrics on, or uses the Music tab while Spotify
-plays. A fresh install that does none of them makes no connection at all;
-one look at a normal start of the built app at the Phase 4 gate (12 seconds,
-a fresh data folder) showed none, and so did one at the Phase 5 gate (10
-seconds). Phase 5 added no host: the screenshots and the converter ask the
-internet nothing, and the "Get LibreOffice" chip only hands libreoffice.org's
-download page to the user's browser.
-The app never listens on a network port.
+Who is asked, when, and what each one gets is the table "What goes online" in
+[PRIVACY.md](PRIVACY.md#what-goes-online). Nothing is asked until the user does
+one of the things in its first column. Here is what keeps it that way. The app
+never listens on a network port.
 
 ### One way out: `Net`
 
@@ -629,47 +515,15 @@ HTTP library.
 - **Never on the main thread** (a request made there is refused), and **the
   address is never written to the log**: a calendar's link is a secret.
 
-### Who is asked
+### The one address that comes from another program
 
-| Host | For | Asked when | What is sent |
-|---|---|---|---|
-| the host of each calendar link the user pasted | followed calendars | once to check the link; then at start and every 30 minutes | the link |
-| `geocoding-api.open-meteo.com` | where the weather's place is | once per run, after a place was typed | the place's name |
-| `api.open-meteo.com` | the weather | when the Widgets tab is opened, at most every 30 minutes | the position, rounded to two decimals |
-| `wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc` | seven wallpaper sections: the list, the cards, the full picture | when the section is looked at; a full picture on a click | the section's fixed search words, "safe for work only", the screen's size and shape, a page number |
-| `www.bing.com` | the section Today | the same | the screen's size |
-| `picsum.photos` | the section Photos | the same | the screen's size, a page number |
-| `lrclib.net` | synced lyrics | only with `[music] lyrics = true` (off by default): when Music or Spotify starts another song, while the Music tab is switched on | the song's title, artist, album and length |
-| `i.scdn.co`, and any other name ending in `.scdn.co` or `.spotifycdn.com` | the cover of what Spotify plays | once per song, only after the user has allowed Condu to ask Spotify (Automation) | a request for the picture at the address Spotify gave |
-
-Nothing the user typed goes to the picture services, and nothing about the
-user or their files goes to any of them. With lyrics on, LRCLIB learns which
-songs are played on this Mac, one request per song; that is what the feature
-is, and it is why it is off until asked for.
-
-The cover's address is the one thing here that comes from another program
-(Spotify, through AppleScript) and is then asked of the internet. It is
-asked only if it passes `NetRules.allowed` (https, a host, no name or
-password) **and** its host is one of the three patterns above
+The address of a song's cover comes from Spotify, through AppleScript, and is
+then asked of the internet. It is asked only if it passes `NetRules.allowed`
+**and** its host is one of Spotify's own picture hosts
 (`MusicLogic.artAllowed`); any other address is dropped. The answer must be a
 picture macOS can decode, of at most 3 MB; it is drawn and never written to
 disk. Music's cover does not come from the internet: Music hands over the
 picture's bytes.
-
-Planned: the update feed, only if an address is given and "Look for updates"
-is on (Phase 6).
-
-Four things hand an address to the user's browser, which then connects as it
-always does: "Search the web for …" in Search
-(`https://www.google.com/search?q=` and the words typed), a tile in the AI tab
-(that assistant's site), "Open Google / Outlook / Todoist" in "Your
-calendars" (that service's own settings page) and "Get LibreOffice" in the
-Tools tab (`https://www.libreoffice.org/download/`, shown only when
-LibreOffice is not installed). All happen only on a click,
-and Condu sends nothing itself.
-
-Adding a host to the list means adding a row here, to the "What goes online"
-table in the README and to [PRIVACY.md](PRIVACY.md).
 
 ### What comes back is not trusted
 
@@ -698,30 +552,12 @@ table in the README and to [PRIVACY.md](PRIVACY.md).
 
 ### In tests
 
-A Condu started with `--e2e` never reaches the internet by itself. Its
-requests go to the address in `CONDU_NET`, which must be `http://127.0.0.1`
-with a port (a small server the test starts); a redirect is followed only
-back to that port. Without `CONDU_NET` every request is answered with
-nothing. The one exception is the value `live`, set by hand for the one check
-that asks the real services. `CONDU_NET` is not read at all without `--e2e`.
-The same copy of the app gets a desktop that is only remembered, so a test
-never changes the real one.
-
-Since Phase 5 it also gets a scripted runner, screen and file picker: a test
-never starts a program (the `service` command `runner` reports what was asked,
-which must be nothing), never takes a real screenshot and never opens macOS'
-file window. Its screenshots folder is inside its own data folder. The
-converter is the real one, working on made-up pictures the test makes in its
-own folders.
-
-Since Phase 4 the same copy also gets a scripted adapter in place of every
-way into macOS described above (`AppServices.adapters`): which app is in
-front, what runs, Notification Centre, the players, sound, Wi-Fi, Bluetooth,
-the battery, light and dark, and the keys. An end-to-end test therefore
-reads none of these from the Mac it runs on, asks no player, switches
-nothing, ends no app and installs no event tap; the test tells each adapter
-what to answer. The price is stated under "How Phase 4 reaches into macOS":
-the real adapters behind a permission have not been run.
+A Condu started with `--e2e` never reaches the internet by itself: its requests
+go to a small server the test starts on 127.0.0.1 (`CONDU_NET`, not read at all
+without `--e2e`), or nowhere. It also gets stand-ins for everything that reaches
+into macOS, so a test changes nothing on the Mac it runs on and reads nothing of
+it. How that works and what it leaves unproven is in
+[docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
 
 ## The end-to-end control socket
 
@@ -774,14 +610,10 @@ reaches the disk (`Sources/ConduKit/System/Seal.swift`):
   user's Keychain. The sealing in such a folder protects nothing against
   someone who can read the folder; it exists so the same code can be tested.
 
-The quiet reading and the making of the key are tested against a Keychain
-file made for the test (`SealTests.swift`), including a key that belongs to
-another program. Nothing else is ever done to the item: changing so much as
-its name makes macOS ask. Seen by hand in the login Keychain: a calendar's
-link was sealed; after a rebuild Condu started without a question, **Unlock…**
-brought up macOS' window once, and after "Always Allow" the next start read
-the key without one (macOS' own log says the same). Not proven: "Deny" in that
-window; tests do that with a stand-in (`ScriptedSeal`).
+The quiet reading and the making of the key are tested against a Keychain file
+made for the test (`SealTests.swift`), including a key that belongs to another
+program. Nothing else is ever done to the item: changing so much as its name
+makes macOS ask.
 
 **The links of followed calendars, always.** A calendar's secret link lets
 anyone who has it read that calendar. It is sealed with the same key and in

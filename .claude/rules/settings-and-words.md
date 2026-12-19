@@ -1,0 +1,45 @@
+---
+paths:
+  - "Sources/ConduCore/{Config,ConfigEdit,TOML,SettingsModel,I18n}.swift"
+  - "Sources/ConduKit/Settings/**"
+  - "Sources/ConduKit/App/ConfigStore.swift"
+  - "Resources/lang/**"
+---
+
+# Settings and the words the user sees
+
+## How to add a setting
+
+1. `Config.swift`: a field and a default in the matching struct; reading it
+   (together with its range) in `Config.parse`. An unknown key or a wrong value
+   is reported and the default is used.
+2. `SettingsModel.swift`: a row (`SettingRow`) in `pages()`, its value in
+   `values()`. The row's id has the form `table.key`.
+3. `everyRowHasItsOwnIdAndAValue` and `everyEditIsAcceptedByTheConfig` in
+   `ShellLogicTests` cover the new row by themselves; they must stay green.
+4. The label the user sees is shown with `tr`, so it needs its lines in the
+   language files.
+
+To change a key in the file from code, use `host.setConfig(table:key:value:)`
+or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`). Only
+that one key changes in the text; comments and order stay.
+
+- `ConfigStore` watches the folder, not the file: editors write a new file and
+  move it over the old one. A change is read after a 0.2 s wait.
+- `ConfigStore.set` does not write a value that would raise the number of
+  problems in the file.
+
+## Words and translations
+
+How a language file is written is in
+[CONTRIBUTING.md](../../CONTRIBUTING.md#translations). In the code:
+
+- The key is the English text itself: `tr("Quit Condu")`,
+  `trf("{} items", count)`. Always call it with a string literal; do not pass a
+  variable.
+- New English text gets a line in all 11 files of `Resources/lang`. Until
+  Phase 6 at least in `tr.txt` (the block at its end holds the texts that are
+  Condu's own); the other ten get theirs then, together with a test that looks
+  for every `tr` key in the files.
+- Texts that come from macOS, from apps and from files, and the product name,
+  are not translated.

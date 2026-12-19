@@ -1,42 +1,14 @@
 # Test planı
 
-Bu belge Condu'nun nasıl sınandığını, bugün hangi testlerin olduğunu, hangilerinin
-planlandığını ve neyin **sınanamadığını** anlatır. Sayılar Faz 5'i kapatan
-commit itibarıyladır.
-
-Faz 5 kapısındaki son koşu (18 Aralık 2026, MacBook Air M2 (Mac14,2),
-macOS 26.3.1):
-
-| Komut | Sonuç |
-|---|---|
-| `make test` | 89 takımda 577 test geçti (birim + çizim); 7'si istenmedikçe atlanır |
-| `make shots` | 43 takımda 213 test (çizim testleri, görseller yazılarak); aynı 7'si atlanır. Araçlar sekmesinin görsellerine bakıldı: olağan ve en dar genişlik, İngilizce ve Türkçe |
-| `make e2e` | 7 takımda 54 test geçti (Faz 4 kapısındaki 46, ondan sonraki düzeltmelerin 3'ü ve Faz 5'in 5 yenisi); 1'i istenmedikçe atlanır |
-| `make gates` | boyut 3243 KB dosyalarda, 3320 KB diskte (sınır 10 240); yalnızca arm64, macOS 11.0 ve sonrası, 50 public kitaplık; yasaklı API taraması: bir şey bulunmadı (iki yeni kuralla: `FileGate.swift` dışında alt düzey dosya çağrıları; dönüştürücü dışında çerçeveye yazma yeri vermek) |
-| `make pictures` | `docs/pictures/` içinde 24 dosya (yeni: `tools.png`) |
+Bu belge Condu'nun nasıl sınandığını, hangi testlerin neyi sınadığını ve neyin
+testle **sınanamadığını** anlatır. Bugünkü test sayısı ve uygulamanın boyutu
+[README](../README.md#status) içinde, her fazın kapısında ölçülen sayılar
+[CHANGELOG](../CHANGELOG.md) içindedir.
 
 "İzin bekliyor" durumunda test yok. Bunun nedeni izinlerin verilmiş olması
 değil: izin isteyen her yol betikli (sahte) bağdaştırıcıyla sürülür, gerçek
-macOS'e hiç gidilmez. Dolayısıyla o yollar **gerçeğine karşı kanıtlanmış
-değildir**; hangileri olduğu bölüm 9'da tek tek yazılıdır.
-
-İstenmedikçe atlanan sekiz test şunlardır (ayrıntısı bölüm 6'da):
-
-| Test | Nerede | Nasıl açılır | Faz 5 kapısında |
-|---|---|---|---|
-| Gerçek hizmetlere soran 4 test (`LiveNet`) | `make test` | `CONDU_LIVE_NET=1` | koşulmadı; en son Faz 3'te elle koşuldu ve geçti |
-| Gerçek uygulamanın gerçek hizmetlere sorduğu 1 test (`theRealServicesAnswerTheRealApp`) | `make e2e` | `CONDU_LIVE_NET=1` | koşulmadı; en son Faz 3'te elle koşuldu ve geçti |
-| Gerçek masaüstünü değiştirip geri koyan 1 test (`aPictureGoesUpAndTheUsersOwnComesBack`) | `make test` | `CONDU_LIVE_DESKTOP=1` | koşulmadı; en son Faz 3'teki düzeltmeden sonra koşuldu ve geçti |
-| Gerçek ses düzeyini çeyrek adım oynatıp geri koyan 1 test (`theRealVolumeFollowsAndComesBack`, `LiveAudio`) | `make test` | `CONDU_LIVE_AUDIO=1` | koşulmadı; en son 17 Aralık 2026'da (Faz 4 kapısı) elle koşuldu ve geçti |
-| Gerçek `screencapture`'ı ekranın köşesinde 8 × 8 noktalık bir kare için çalıştırıp resmi silen 1 test (`theRealToolWritesAPicture`, `LiveScreen`) | `make test` | `CONDU_LIVE_SCREEN=1` | o gün elle bir kez koşuldu, geçti: araç 16 × 16 pikselik bir PNG yazdı |
-
-Önceki kapının (Faz 4, 17 Aralık 2026) sayıları: `make test` 63 takımda 395,
-`make shots` 25 takımda 109, `make e2e` 6 takımda 46 test; boyut 2913 KB
-dosyalarda, 2992 KB diskte, 43 public kitaplık. Kapıdan sonra düzeltmelerle
-(Anahtar Zinciri, Müzik ve Bluetooth izinleri, parça değişimi, kapalı adadaki
-çubuklar; 18 Aralık) 410 test, 124 çizim testi ve 49 uçtan uca teste,
-2959 KB'a ve 45 public kitaplığa çıkıldı; Faz 5 bunların üstüne yazıldı
-(577, 213, 54).
+macOS'e hiç gidilmez (bölüm 7). Dolayısıyla o yollar testle **gerçeğine karşı
+kanıtlanmış değildir**.
 
 ## 1. Düzeyler
 
@@ -45,7 +17,7 @@ dosyalarda, 2992 KB diskte, 43 public kitaplık. Kapıdan sonra düzeltmelerle
 | Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık: yerleşim, ayarlar, `FileGate`, takvim, cümle okuma, not ve görev kuralları, hesap, arama sıralaması, raf, pano deposu, sayaç; takvim dosyası okuma, tekrar kuralları, saat dilimleri, ağ kuralları, hava durumu, duvar kağıdı kuralları, resimden renk, şarkı sözleri; Faz 4 ile ekran süresi sayımı, görev yöneticisi hesapları ve uygulama sonlandırma adımları, bildirim listesi ve kayıt okuma, müzik mantığı ve AppleScript metinleri, Hızlı Kontroller kutucukları, ses adımları ve pop-up sözcükleri; Faz 5 ile dosya türleri, sunulan biçimler, adlandırma, ekran görüntüsü adları ve klasörü, dönüştürücünün durumu, film ve sayfa hesapları ve `FileGate.deliver` |
 | Çizim | `Tests/ConduKitTests` | `make test`, `make shots` | Sekmeler ve ada, pencere açmadan görsele çizilir; boş çıktı ve taşma hatadır; davranış sahte ev sahibiyle sınanır. Faz 5 ile gerçek dönüştürücü de burada, testin kendi yaptığı uydurma dosyalarla ve sistemin zararsız programlarını bekleyen gerçek `MacRunner` ile sınanır (`ConvertTests`, `RunTests`) |
 | Uçtan uca | `Tests/E2ETests` | `make e2e` | Paketlenmiş gerçek `Condu.app`, geçici veri klasörüyle başlatılır ve denetim soketiyle sürülür |
-| Kapılar | `scripts/check-*.sh` | `make gates` | Boyut, uyumluluk, yasaklı API |
+| Kapılar | `scripts/check-*` | `make gates` | Boyut, uyumluluk, yasaklı API, belgeler |
 | Gerçek girdi | elle | (aşağıda) | Faz sonlarında gerçek fare ve klavyeyle kullanım |
 
 Testler Swift Testing ile yazılır (`@Test`, `#expect`). Yalnızca Command Line
@@ -59,23 +31,21 @@ görselleri `docs/pictures/` altına kopyalar.
 
 ## 2. Birim testleri
 
-Bugün olanlar (`@Test` işlevi sayısıyla):
+Bugün olanlar:
 
-| Dosya | Sayı | Konu |
-|---|---|---|
-| `PlacementTests.swift` | 23 | Çentikli, çentiksiz ve harici ekranlar için sabit verilerle yerleşim; görünürlük kuralları; yay ve kaydırma |
-| `ConfigTests.swift` | 27 | TOML alt kümesi, varsayılanlar, hata raporu, tek anahtar düzenleme |
-| `FileGateTests.swift` | 26 | İzin verilen ve reddedilen yollar, `Kept` ve `.bad` dosyası, çeviri dosyaları, veri klasörünün yeri; Faz 5 ile sonuç teslimi (`deliver`, 9) |
-| `ShellLogicTests.swift` | 19 | Pop-up kuyruğu, başlatma seçenekleri, Ayarlar modeli |
-| `CalendarTests.swift` | 28 | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, not ve görev kuralları |
-| `SearchClipTests.swift` | 28 | Hesap (7), arama sıralaması ve son açılanlar (10), raf (2), pano deposu (6), sayaç (3) |
-| `FeedsTests.swift` | 42 | Tekrar kuralları (`RepeatRuleTests`), saat dilimi adları (`ZonesTests`), takvim dosyası okuma (`ICSTests`), takip edilen takvimlerin kuralları (`FeedsTests`) |
-| `NetLogicTests.swift` | 62 | Ağ kuralları (`NetRulesTests`), hava durumu (`WeatherTests`), duvar kağıdı kaynakları (`WallSourcesTests`), masaüstü ve saklama kuralları (`WallDeskTests`), resimden renk (`WallColoursTests`), şarkı sözleri (`LyricsTests`) |
-| `SystemTabsTests.swift` | 40 | Ekran süresi (`ScreenLogTests`, 9), görev yöneticisi (`TaskLogicTests`, 8), bildirimler (`NoticesTests`, 6), müzik (`MusicLogicTests`, 11), Hızlı Kontroller ve pop-up'lar (`ControlsLogicTests`, 6) |
-| `ToolsLogicTests.swift` | 61 | Faz 5: dosya türleri ve ayrımı (`ToolsKindTests`, 7), sunulan biçimler (`ToolsOffersTests`, 12), sekmenin sözleri (`ToolsWordsTests`, 5), ekran görüntüsü adı ve klasörü (`ToolsScreenshotTests`, 12), küçük resmin yerleşmesi (`ToolsFittedTests`, 5), dönüştürücünün durumu (`ConvertWorkTests`, 20) |
-| `ConvertRulesTests.swift` | 8 | Faz 5: küçük filmin boyutu ve bit hızı, PDF sayfasının ve resmin boyutu, çok parçalı sonucun adları, tablo adı, her nedenin ayrı bir cümle olması |
-
-Toplam 364 (Faz 4 sonunda 286; Faz 5 78 ekledi: 61, 8 ve `FileGateTests`'te 9).
+| Dosya | Konu |
+|---|---|
+| `PlacementTests.swift` | Çentikli, çentiksiz ve harici ekranlar için sabit verilerle yerleşim; görünürlük kuralları; yay ve kaydırma |
+| `ConfigTests.swift` | TOML alt kümesi, varsayılanlar, hata raporu, tek anahtar düzenleme |
+| `FileGateTests.swift` | İzin verilen ve reddedilen yollar, `Kept` ve `.bad` dosyası, çeviri dosyaları, veri klasörünün yeri; Faz 5 ile sonuç teslimi (`deliver`) |
+| `ShellLogicTests.swift` | Pop-up kuyruğu, başlatma seçenekleri, Ayarlar modeli |
+| `CalendarTests.swift` | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, not ve görev kuralları |
+| `SearchClipTests.swift` | Hesap, arama sıralaması ve son açılanlar, raf, pano deposu, sayaç |
+| `FeedsTests.swift` | Tekrar kuralları (`RepeatRuleTests`), saat dilimi adları (`ZonesTests`), takvim dosyası okuma (`ICSTests`), takip edilen takvimlerin kuralları (`FeedsTests`) |
+| `NetLogicTests.swift` | Ağ kuralları (`NetRulesTests`), hava durumu (`WeatherTests`), duvar kağıdı kaynakları (`WallSourcesTests`), masaüstü ve saklama kuralları (`WallDeskTests`), resimden renk (`WallColoursTests`), şarkı sözleri (`LyricsTests`) |
+| `SystemTabsTests.swift` | Ekran süresi (`ScreenLogTests`), görev yöneticisi (`TaskLogicTests`), bildirimler (`NoticesTests`), müzik (`MusicLogicTests`), Hızlı Kontroller ve pop-up'lar (`ControlsLogicTests`) |
+| `ToolsLogicTests.swift` | Faz 5: dosya türleri ve ayrımı (`ToolsKindTests`), sunulan biçimler (`ToolsOffersTests`), sekmenin sözleri (`ToolsWordsTests`), ekran görüntüsü adı ve klasörü (`ToolsScreenshotTests`), küçük resmin yerleşmesi (`ToolsFittedTests`), dönüştürücünün durumu (`ConvertWorkTests`) |
+| `ConvertRulesTests.swift` | Faz 5: küçük filmin boyutu ve bit hızı, PDF sayfasının ve resmin boyutu, çok parçalı sonucun adları, tablo adı, her nedenin ayrı bir cümle olması |
 
 Faz 5'in birim testlerinin sınadıkları:
 
@@ -199,24 +169,21 @@ Yanıt gereken test `services.slots["net"]` içine `FakeNet` koyar
 (`NetTabsTests.swift`): adrese göre yanıt verir ve sorulan her adresi
 hatırlar; bu yüzden test neyin **sorulmadığını** da söyleyebilir.
 
-Bugün olanlar (toplam 213; 7'si istenmedikçe atlanır):
+Bugün olanlar:
 
-| Dosya | Sayı | Takımlar |
-|---|---|---|
-| `ShellShots.swift` | 4 | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
-| `LocalTabsTests.swift` | 20 | Notlar 6, Todo 6, Takvim 8 |
-| `MoreTabsTests.swift` | 28 | Arama 7, AI 4, SVG görselleri 3, Raf 4, Pano 6, Widget'lar 3, Türkçe 1 |
-| `NetTabsTests.swift` | 21 | Takip edilen takvimler, hava durumu, Duvar Kağıtları, resim araçları |
-| `SystemTabsTests.swift` | 34 | Faz 4'ün sekmeleri ve Mac'ten gelen pop-up'lar (kapıdaki 27 ile ondan sonraki düzeltmelerin 7'si) |
-| `SealTests.swift` | 8 | Mühür: gerçek `KeychainSeal`, testin kendi Anahtar Zinciri dosyasıyla |
-| `RunTests.swift` | 10 | Faz 5: süreç başlatan tek kapı (`MacRunner`, sistemin zararsız programlarıyla; `ScriptedRunner`) |
-| `CaptureTests.swift` | 15 | Faz 5: ekran görüntüsü aracı (`MacScreen` betikli bir `Runner` ile) ve betikli ekran (`ScriptedScreen`) |
-| `ConvertTests.swift` | 34 | Faz 5: gerçek dönüştürücü (`MacConverter`), testin kendi yaptığı dosyalarla; LibreOffice'i oynayan bir taklitle |
-| `ToolsTabTests.swift` | 29 | Faz 5: Araçlar sekmesi: görseller 10, ekran görüntüsü davranışı 12, dönüştürücü davranışı 7 |
-| `LiveTests.swift` | 10 | Ağ bağdaştırıcısı 3 (her zaman koşar), gerçek hizmetler 4, gerçek masaüstü 1, gerçek ses düzeyi 1 ve gerçek ekran görüntüsü aracı 1 (istenince) |
-
-Bu tablo Faz 4 kapısında 109 testi sayıyordu; `SealTests` oradan beri vardır
-ve ondan sonra `SystemTabsTests` 7 test aldı, tablo şimdi güncel sayıyı verir.
+| Dosya | Takımlar |
+|---|---|
+| `ShellShots.swift` | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
+| `LocalTabsTests.swift` | Notlar, Todo, Takvim |
+| `MoreTabsTests.swift` | Arama, AI, SVG görselleri, Raf, Pano, Widget'lar, Türkçe |
+| `NetTabsTests.swift` | Takip edilen takvimler, hava durumu, Duvar Kağıtları, resim araçları |
+| `SystemTabsTests.swift` | Faz 4'ün sekmeleri ve Mac'ten gelen pop-up'lar |
+| `SealTests.swift` | Mühür: gerçek `KeychainSeal`, testin kendi Anahtar Zinciri dosyasıyla |
+| `RunTests.swift` | Faz 5: süreç başlatan tek kapı (`MacRunner`, sistemin zararsız programlarıyla; `ScriptedRunner`) |
+| `CaptureTests.swift` | Faz 5: ekran görüntüsü aracı (`MacScreen` betikli bir `Runner` ile) ve betikli ekran (`ScriptedScreen`) |
+| `ConvertTests.swift` | Faz 5: gerçek dönüştürücü (`MacConverter`), testin kendi yaptığı dosyalarla; LibreOffice'i oynayan bir taklitle |
+| `ToolsTabTests.swift` | Faz 5: Araçlar sekmesi: görseller, ekran görüntüsü davranışı, dönüştürücü davranışı |
+| `LiveTests.swift` | Ağ bağdaştırıcısı (her zaman koşar); istenince gerçek hizmetler, gerçek masaüstü, gerçek ses düzeyi ve gerçek ekran görüntüsü aracı |
 
 ### Faz 4: betikli bağdaştırıcılar
 
@@ -450,34 +417,19 @@ Condu.app/Contents/MacOS/Condu --data-dir <geçici klasör> --e2e <unix soketi>
   tutulur, gerçek duvar kağıdına dokunulmaz. Test, `service` komutuyla
   (`{"desktop": …}`) neyin gösterildiğini ve neyin konduğunu okur, masaüstünün
   resmini değiştirmiş gibi yapar ya da "macOS kabul etmedi" durumunu kurar.
-- **macOS yerine betikli bağdaştırıcılar (Faz 4).** `--e2e` ile başlayan
-  uygulamada `AppServices.adapters` Faz 4'ün bütün bağdaştırıcılarının yerine
-  betikli olanı koyar: `ScriptedUsage`, `ScriptedProcesses`,
-  `ScriptedNotices`, `ScriptedMusic` ve `scriptControls()` ile ses, Wi-Fi,
-  Bluetooth, pil, açık/koyu ve tuşlar. Hiçbir uçtan uca test önde hangi
-  uygulamanın olduğunu, nelerin çalıştığını ya da Bildirim Merkezi'nde ne
-  olduğunu okumaz; hiçbir çalara sormaz; hiçbir anahtarı okumaz ya da
-  çevirmez; hiçbir tuşu almaz; hiçbir uygulamayı sonlandırmaz. Test, `service`
-  komutuyla (`{"usage": …}`, `{"processes": …}`, `{"notices": …}`,
-  `{"music": …}`, `{"controls": …}`) bağdaştırıcıya ne yanıt vereceğini söyler
-  ve ondan ne istendiğini geri okur (`asked`, `sent`, `did`, `quits`,
-  `forced`, `reads`, `listening`).
-- **Faz 5: ekran, dosya penceresi ve süreç başlatıcı betikli, dönüştürücü
-  gerçek.** `--e2e` ile başlayan uygulamada `ScriptedRunner`, `ScriptedScreen` ve
-  `ScriptedPicker` vardır; `MacConverter` ise gerçektir ama betikli bir
-  `runner`'ın arkasındadır. Uçtan uca testler bu yüzden **kendi çizdikleri
-  uydurma resimleri gerçekten dönüştürür**, ama hiçbir program başlamaz,
-  gerçek ekranın hiçbir resmi alınmaz ve macOS'in hiçbir penceresi açılmaz.
-  `service` komutu `{"screen": …}` (`permissionNow`, `answer`, `result`; geri:
-  `questions`, `captures`), `{"picker": …}` (`files`, `folder`; geri: `asked`) ve
-  `{"runner": true}` (geri: `ran`) ile bu üçüne ne yanıt vereceklerini söyler ve
-  ne istendiğini okur. Ekran görüntüsü klasörü test uygulamasının veri
-  klasörünün içindedir (`<veri klasörü>/screenshots`): kullanıcının Resimler
-  klasörüne hiç yazılmaz.
+- **macOS yerine betikli bağdaştırıcılar.** `--e2e` ile başlayan uygulamada
+  `AppServices.adapters` macOS'e açılan her bağdaştırıcının yerine betikli olanı
+  koyar (bölüm 3'teki tablolar). Test, `service` komutuyla onlara ne yanıt
+  vereceklerini söyler ve ne istendiğini geri okur; komutun anahtarları
+  [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md), bölüm 16'dadır.
+- **Yalnızca dönüştürücü gerçektir,** betikli bir `runner`'ın arkasında: testler
+  kendi çizdikleri uydurma resimleri gerçekten dönüştürür, ama hiçbir program
+  başlamaz. Ekran görüntüsü klasörü test uygulamasının veri klasörünün içindedir;
+  kullanıcının Resimler klasörüne hiç yazılmaz.
 
 ### Bugünkü senaryolar
 
-Kabuk (`ShellTests.swift`, 15):
+Kabuk (`ShellTests.swift`):
 
 1. Başlar ve ekranın üst ortasında durur.
 2. İmleç üzerine gelince açılır, ayrılınca kapanır.
@@ -495,7 +447,7 @@ Kabuk (`ShellTests.swift`, 15):
 14. Veri klasöründe yalnızca kendi dosyaları olur.
 15. Bilinmeyen bağımsız değişkenle ikinci başlatma bunu söyler ve çıkar.
 
-Yerel sekmeler (`LocalTabsE2E.swift`, 6):
+Yerel sekmeler (`LocalTabsE2E.swift`):
 
 1. Not yazılır, kaydedilir ve yeniden başlatmadan sonra oradadır; ikinci not
    silinince dosyadan da gider.
@@ -507,7 +459,7 @@ Yerel sekmeler (`LocalTabsE2E.swift`, 6):
 5. Ada açıkken zamanı gelen hatırlatıcı, ada kapanana kadar bekler.
 6. Takvim aylar ve günler arasında gezer.
 
-Yeni sekmeler (`MoreTabsE2E.swift`, 9):
+Yeni sekmeler (`MoreTabsE2E.swift`):
 
 1. Arama bir uygulamayı bulur (dosyasının adıyla da), açar ve hatırlar;
    yeniden başlatmadan sonra yazmadan önerir.
@@ -522,7 +474,7 @@ Yeni sekmeler (`MoreTabsE2E.swift`, 9):
 8. Pano geçmişi kapatılıp açılabilir.
 9. Sayaç kapalı adada sürer ve bitince söyler (saat ileri sarılarak).
 
-Ağ (`NetE2E.swift`, 9; biri istenmedikçe atlanır):
+Ağ (`NetE2E.swift`; sonuncusu istenmedikçe atlanır):
 
 1. Sahte sunucu verilmeden kimseye hiçbir şey sorulmaz ve sekmeler bunu
    söyler.
@@ -537,7 +489,7 @@ Ağ (`NetE2E.swift`, 9; biri istenmedikçe atlanır):
 8. Ada renklerini masaüstünün resminden alır.
 9. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
 
-Sistem sekmeleri (`SystemTabsE2E.swift`, 3):
+Sistem sekmeleri (`SystemTabsE2E.swift`):
 
 1. Ekran süresi öndeki uygulamayı sayar ve yalnızca adları ve süreleri
    saklar (saat ileri sarılarak; `screentime.json` içine bakılarak).
@@ -546,7 +498,7 @@ Sistem sekmeleri (`SystemTabsE2E.swift`, 3):
    end").
 3. Bildirimler açılana kadar kapalıdır; açılınca listelenir ve söylenir.
 
-Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`, 5):
+Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
 
 1. Çalan şey kapalı adada görünür; sekmeyi açmak soru çıkarmaz, "Allow…"
    çıkarır; düğmeler çalara söylenir ve hemen görünür; sekme kapalıyken
@@ -559,7 +511,7 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`, 5):
 4. Mac'in kendi değişiklikleri pop-up olur ve ses tuşları yalnızca izin
    varken alınır.
 
-Araçlar (`ToolsE2E.swift`, 5):
+Araçlar (`ToolsE2E.swift`):
 
 1. Düğmeyle ve tuşla (`{"hotkey": "screenshot"}`) alınan ekran görüntüsü
    testin kendi klasörüne girer, ada resme girmemek için kapanır, macOS'e hiçbir
@@ -596,7 +548,8 @@ derlenmiş uygulamada sahte sunucuyla sürülmedi.
 |---|---|
 | `scripts/check-size.sh` | Paket ≤ 10 240 KB; hem dosya boyutları toplamı hem diskte kapladığı yer |
 | `scripts/check-compat.sh` | `minos 11.0`, yalnızca arm64, private framework bağlantısı yok |
-| `scripts/check-forbidden.sh` | Kaynakta yasaklı çağrı yok (yönetici yetkisi, `defaults write`, listede olmayan süreç başlatma, private API adları…); liste [SECURITY.md](../SECURITY.md) içinde |
+| `scripts/check-forbidden.sh` | Kaynakta ve ikilide yasaklı çağrı yok; neye baktığı [SECURITY.md](../SECURITY.md) içinde |
+| `scripts/check-docs.py` | Belgelerde kırık bağlantı yok, test sayısı ve boyut yalnızca kendi yerinde, `CLAUDE.md` kısa, `.claude/rules/` dosyaları var olan dosyalara bakıyor |
 
 Planlanan: `scripts/measure.sh` (boşta bellek ve CPU) ve `scripts/package.sh`.
 `Makefile` içinde hedefleri var ama betikler henüz yazılmadı; Faz 6.
@@ -655,16 +608,24 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
 ### Gerçek hizmetlere soran testler
 
 Sahte bir sunucu, gerçek hizmetin bugün nasıl yanıt verdiğini bilemez; bunu
-yalnızca gerçeğine sormak gösterir. Bu yüzden sekiz test vardır (biri hizmete
-değil gerçek ekran görüntüsü aracına sorar) ve hiçbiri kendiliğinden koşmaz:
+yalnızca gerçeğine sormak gösterir. Aşağıdaki testler kendiliğinden koşmaz,
+olağan koşularda "atlandı" görünür. Son sütun, bir test yeniden koşulunca
+güncellenir:
 
-```sh
-CONDU_LIVE_NET=1 make test       # LiveNet takımı: 4 test
-CONDU_LIVE_NET=1 make e2e        # theRealServicesAnswerTheRealApp: 1 test
-CONDU_LIVE_DESKTOP=1 make test   # gerçek masaüstü: 1 test
-CONDU_LIVE_AUDIO=1 make test     # LiveAudio: gerçek ses düzeyi, 1 test
-CONDU_LIVE_SCREEN=1 make test    # LiveScreen: gerçek ekran görüntüsü aracı, 1 test
-```
+| Nasıl açılır | Test | En son elle koşulduğu gün |
+|---|---|---|
+| `CONDU_LIVE_NET=1 make test` | `LiveNet` takımı, 4 test: gerçek hizmetler | 17 Aralık 2026, geçti |
+| `CONDU_LIVE_NET=1 make e2e` | `theRealServicesAnswerTheRealApp`: gerçek uygulama gerçek hizmetlere sorar | 17 Aralık 2026, geçti |
+| `CONDU_LIVE_DESKTOP=1 make test` | `aPictureGoesUpAndTheUsersOwnComesBack`: gerçek masaüstü | 17 Aralık 2026, geçti |
+| `CONDU_LIVE_AUDIO=1 make test` | `theRealVolumeFollowsAndComesBack`: gerçek ses düzeyi | 17 Aralık 2026, geçti |
+| `CONDU_LIVE_SCREEN=1 make test` | `theRealToolWritesAPicture`: gerçek ekran görüntüsü aracı | 18 Aralık 2026, geçti |
+
+O gün gerçek hizmetlerde görülenler: Open-Meteo "London" için yanıt, uydurma bir
+ad için "böyle bir yer yok" verdi; dokuz duvar kağıdı bölümünün her biri en az 8
+resim ve birer kart, üç hizmetin her biri 2940×1912'ye kesilen bir tam resim
+verdi; LRCLIB tanınmış bir şarkının sözlerini, herkese açık bir Google takvimi
+tatilleri verdi; derlenmiş uygulama Open-Meteo'ya ve Bing'e kendisi sordu
+(`CONDU_NET=live`). Masaüstü testinde ekranda sıradan bir resim dosyası vardı.
 
 ### Gerçek ekran görüntüsü aracı testi (Faz 5)
 
@@ -673,8 +634,7 @@ CONDU_LIVE_SCREEN=1 make test    # LiveScreen: gerçek ekran görüntüsü arac�
 başlatır: ekranın sol üst köşesindeki 8 × 8 noktalık bir kare, sessiz. Aracın
 iyi bittiğini ve yazdığı dosyanın gerçek bir PNG olduğunu (boyutuna kadar)
 denetler; resmin içine bakmaz (izin yoksa araç yalnızca masaüstü resmini
-görür) ve sonra geçici klasörü siler. 18 Aralık 2026'da elle bir kez koşuldu ve
-geçti: araç 16 × 16 pikselik bir PNG yazdı. **Bu, Condu'nun kendi Ekran Kaydı
+görür) ve sonra geçici klasörü siler. **Bu, Condu'nun kendi Ekran Kaydı
 akışının sınanması değildir:** araç test koşucusundan başlatıldı ve izni
 koşucunun kendisi taşıyordu.
 
@@ -689,64 +649,16 @@ koşucunun kendisi taşıyordu.
    oynatır, 0,3 sn bekler ve Mac'in yeni düzeyi söylediğini denetler.
 4. Düzeyi eski değerine geri koyar ve yerine döndüğünü denetler.
 
-Sessiz durumuna ve kullanılan çıkışa dokunmaz; izin gerektirmez. Faz 4
-kapısında (17 Aralık 2026) elle bir kez koşuldu ve geçti: gerçek düzey
-%31'den %33'e gitti ve geri geldi, Core Audio'nun dinleyicisi çalıştı.
-
-Faz 4 kapısında aynı gün koşulan başka canlı test yoktur: `CONDU_LIVE_NET=1` ve
-`CONDU_LIVE_DESKTOP=1` testleri en son Faz 3'te koşuldu (aşağıda) ve Faz 4 ile
-Faz 5 kapılarında yeniden koşulmadı; `CONDU_LIVE_AUDIO=1` Faz 5 kapısında
-yeniden koşulmadı.
-
-Faz 3 kapısında (17 Aralık 2026) `CONDU_LIVE_NET=1` ile elle bir kez koşulanlar,
-hepsi geçti:
-
-- Open-Meteo: "London" için yanıt, uydurma bir ad için "böyle bir yer yok".
-- Dokuz duvar kağıdı bölümünün her biri en az 8 resim ve birer kart verdi; üç
-  hizmetin her birinden bir tam resim 2940×1912'ye kesildi.
-- LRCLIB: tanınmış bir şarkının sözleri.
-- Herkese açık bir Google tatil takvimi okundu.
-- Uçtan uca: derlenmiş uygulama Open-Meteo'ya ve Bing'e kendisi sordu
-  (`CONDU_NET=live`; masaüstü yine hatırlanan masaüstüydü).
-
-**Kapıda koşulmayan:** `CONDU_LIVE_DESKTOP=1`. Bu test gerçek masaüstüne bir
-resim koyar ve öncekini geri koyar. Kapı sırasında test Mac'inin masaüstünde
-dinamik olabilecek bir sistem resmi vardı; public API'nin onu tam eski haline
-getirip getirmediği bilinmediği için risk alınmadı.
-
-**Kapıdan sonra, aynı gün.** Uygulama elle denenince bir hata çıktı: resim
-masaüstüne konuyor, ama sekme "macOS didn't take the picture" diyordu. Ölçüm:
-`setDesktopImageURL` hemen döner, `desktopImageURL` ise eski dosyayı yaklaşık
-0,13 saniye daha bildirir (macOS 26.3.1; görünüşü değiştirmeyen özdeş bir
-kopyayla ölçüldü). Sekme masaüstünü hemen geri okuyordu. Düzeltme:
-`WallDesk.settled` masaüstü yeni resmi bildirene kadar 0,05 saniyede bir, en
-çok 5 saniye bakar. Testlerin bunu yakalayamamasının nedeni hatırlanan
-masaüstünün hiç gecikmemesiydi; artık gecikebiliyor (`MemoryDesktop.lag`) ve
-birim, çizim ve uçtan uca testler gecikmeli masaüstüyle de koşuyor.
-
-Düzeltmeden sonra `CONDU_LIVE_DESKTOP=1` bir kez koşuldu ve geçti: gerçek
-masaüstü yeni resmi ikinci bakışta bildirdi, önceki resim geri geldi. O sırada
-masaüstünde sıradan bir resim dosyası vardı. **Hâlâ denenmeyen:** "Seninki"
-kartının dinamik ya da havadan çekim (aerial) bir sistem duvar kağıdını tam
-eski haline getirip getirmediği.
+Sessiz durumuna ve kullanılan çıkışa dokunmaz; izin gerektirmez.
 
 ## 7. İzin gerektiren testler
 
-Faz 4 ile uygulama beş izni kullanabilir: Otomasyon (Music, Spotify, System
-Events), Erişilebilirlik (ses tuşları, Caps Lock), Tam Disk Erişimi
-(Bildirimler), Konum (Wi-Fi adları), Bluetooth. Faz 5 altıncısını ekledi: Ekran
-Kaydı (ekran görüntüsü). Bu da öbürleri gibi hiçbir testte sorulmaz; ayrıca
-macOS bir Mac'in Masaüstü, Belgeler ya da İndirilenler klasöründe bir
-dönüştürme sonucunu asıl dosyanın yanına koyarken bir klasör sorusu
-çıkarabilir; bu soru da görülmedi.
-
-Kurallar değişmedi:
+Uygulamanın kullanabildiği izinler [SECURITY.md](../SECURITY.md#macos-permissions)
+içindedir. Testler için kurallar:
 
 - İzni test kendisi veremez ve vermeye çalışmaz.
 - İzin gerektiren bir test, izin yoksa **"izin bekliyor"** diye raporlanır. Bu
   "geçti" değildir ve faz raporunda ayrı sayılır.
-- Geçici imzalı derlemede macOS izinleri her derlemede geçersiz sayar (anahtar
-  açık görünse de); `make signing` ile yapılan sertifikayla imzalanınca kalırlar.
 
 **Bugün bu sınıfta test yok,** ve bunun ne anlama geldiği açık yazılmalı:
 izin isteyen yolların hiçbiri gerçek macOS'e karşı koşan bir testle
@@ -769,10 +681,6 @@ Neden böyle bırakıldı:
 Gerçeğine karşı denemenin yolu bölüm 10'daki elle denetim listesidir. İzin
 verilmiş bir Mac'te koşacak "izin bekliyor" raporlu canlı testler yazılmadı;
 yazılırsa `CONDU_LIVE_…` biçiminde, istenince koşan testler olarak eklenir.
-Faz 5 için de durum aynıdır: Ekran Kaydı yolunun hiçbir testi gerçek macOS'e
-karşı koşmaz (`MacScreen.request`, macOS'in sorusu, izin verildikten sonra
-Condu adına alınan resim). Tek istisna, izni olan bir koşucudan başlatılan
-`CONDU_LIVE_SCREEN=1` testidir ve o bu yolu sınamaz (yukarıda).
 
 ## 8. Testlerin bulduğu hatalar
 
@@ -786,119 +694,42 @@ test duruyor:
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
 | Pano sekmesinin çipleri uzun sözcüklü dillerde dar genişliğe sığmıyor, son ikisi hiç çizilmiyordu | `TabsInTurkish.everyBuiltTabFitsInTurkish` |
 
-## 9. Dürüst sınırlar
+## 9. Testlerin gösteremediği
 
-- Condu yalnızca **MacBook Air M2 (Mac14,2), macOS 26.3.1** üzerinde
-  çalıştırıldı.
-- **macOS 11–15: kanıtlanmadı.** Bu makinede çalıştırılamazlar. Uyum iki dolaylı
-  yolla sağlanır: derleyici 11.0 hedefiyle `#available` olmadan yeni API
-  kullanımını reddeder, `check-compat.sh` ikilinin `minos` değerini ve
-  bağlantılarını denetler. Bu, uygulamanın o sürümlerde doğru *davrandığını*
-  kanıtlamaz.
-- **Diğer Mac'ler ve harici ekranlar: kanıtlanmadı.** Yerleşim yalnızca mantık
-  düzeyinde, sabit verilerle sınanır.
-- **Gerçek fare ve klavye: henüz denenmedi.** Sekmeler denetim soketiyle
-  sürüldü; komutlar tıklamanın ve klavyenin geçtiği aynı koddan geçer, ama şu
-  üç şeyi soket gerçekten yapamaz ve elle denenmedi: raftan ya da pano
-  listesinden başka bir uygulamaya sürükleyip bırakmak (AppKit sürükleme
-  oturumu), Finder'dan adaya dosya sürüklemek (testte `drop` komutu yolları
-  doğrudan verir) ve ⌥Space'e gerçekten basmak (test kopyası kısayolu
-  kaydetmez; `RegisterEventHotKey` çağrısı hiçbir testte çalışmaz).
-- **Anahtar Zinciri penceresinde "Deny" sınanmadı.** Anahtarın
-  oluşturulması, yeniden okunması, başka bir programın anahtarının sorusuz
-  geri çevrilmesi geçici bir Anahtar Zinciri dosyasıyla sınanır. Oturum Anahtar Zinciri'nde yalnızca elle görüldü: takvim bağlantısı
-  mühürlendi; yeniden derlemeden sonra açılışta pencere çıkmadı, "Unlock…" ile
-  bir kez sordu, "Always Allow" sonrasındaki açılışta ne soru ne kilit vardı.
-  "Deny" yanıtı yalnızca betikli anahtarla denendi.
-- **Gerçek dosya araması sınanmadı.** `NSMetadataQuery` hiçbir testte
-  çalışmaz (sahte kaynak ya da kapalı ayar); bilerek, kullanıcının dosya
-  adları okunmasın diye.
-- Gerçek sürücü çıkarma ve gerçek ses çalma sınanmadı (sahte kaynak; ses
-  yalnızca kaydedilir).
-- Otomatik başlatma (`SMAppService`, eski sürümlerde LaunchAgent) yazıldı ama
-  sınanmadı.
-- Yazma çiti testi henüz yok. Yazıldığında `sandbox-exec` bulunamazsa
-  "atlandı" sayılacak.
-- **Gerçek masaüstü: sıradan bir resim dosyasıyla denendi, dinamik duvar
-  kağıdıyla denenmedi.** `NSWorkspace.setDesktopImageURL` çağrısı uygulamada
-  elle ve canlı testte bir kez çalıştı (yukarıda, bölüm 6). Bilinen sınırlar
-  sınanmadı, yalnızca yazıldı: macOS yalnızca öndeki Space'in resmini
-  değiştirir ve diğer Space'lerin ne gösterdiğini uygulamaya söylemez; dinamik
-  ya da havadan çekim bir sistem duvar kağıdı public API ile tam eski haline
-  dönmeyebilir.
-- **Gerçek Outlook ve Todoist bağlantıları denenmedi.** Herkese açık bir Google
-  takvimi canlı okundu; Outlook'un saat dilimi adları ve diğer tuhaflıklar
-  uydurma dosyalarla sınanır.
-- **Resim hizmetleri başkalarınındır.** Adresleri, sınırları ve yanıtları
-  değişebilir; canlı testler yalnızca koşuldukları günü gösterir.
-- "wallpaper" temasında macOS'in klasör izni sorusu hiçbir testte çıkmaz
-  (hatırlanan masaüstü, testin kendi klasöründeki resim).
-- Faz 3'ün sekmeleri de öncekiler gibi denetim soketiyle sürüldü, elle değil.
-- **Faz 4: izin isteyen ve Mac'i değiştiren yollar gerçeğine karşı
-  denenmedi.** Aşağıdakilerin hepsi yalnızca betikli bağdaştırıcılarla ve
-  çizim testleriyle sürüldü:
-  - Music'e AppleScript ile sormak (Otomasyon) ve gönderdiği bildirimlerin bu
-    macOS'te hâlâ beklenen alanları taşıyıp taşımadığı. Spotify 17 Aralık
-    2026'da elle denendi: kapak, akan süre ve düğmeler çalışıyor; ileri sarma
-    denenmedi.
-  - System Events üzerinden karanlık modu değiştirmek (Otomasyon).
-  - Ses tuşları ve Caps Lock'un olay dinleyicisiyle alınması
-    (Erişilebilirlik).
-  - Gerçek Bildirim Merkezi veritabanını okumak (Tam Disk Erişimi). Dosyanın
-    düzeni macOS'in kendisinindir ve belgelenmemiştir; macOS 26'daki düzeni
-    **görülmedi**. Okuyucu önceki macOS sürümlerinden bilinen düzeni izler,
-    uymazsa "okunamıyor" der. Test yalnızca kendi kurduğu, o düzendeki bir
-    veritabanını okur.
-  - IOBluetooth: aygıt listesi, bağlama, ayırma. CoreWLAN: ağ taraması ve
-    Wi-Fi'yi açıp kapatma; Konum izniyle ağ adları.
-  - Görev Yöneticisi'nden gerçek bir uygulamayı sonlandırmak.
-  - macOS'in izin sorularının kendisi: hiçbiri test Mac'inde görülmedi.
-- **Faz 4'te gerçek Mac'e karşı koşanlar** (yalnızca okuma, biri dışında):
-  işlemci, bellek, disk, ağ ve süreçlerin ölçülmesi; önde hangi uygulamanın
-  olduğunu ve ne kadardır dokunulmadığını söyleyen çağrılar; ses düzeyinin,
-  çıkışların, mikrofonun, pilin, Wi-Fi'nin açık olup olmadığının ve
-  açık/koyu ayarının okunması; ve tek değişiklik olarak gerçek ses düzeyinin
-  çeyrek adım oynatılıp geri konması.
-- Şarkı sözleri derlenmiş uygulamada uçtan uca sürülmedi (birim ve çizim
-  düzeyinde sınandı; LRCLIB'in kendisi Faz 3'te canlı soruldu).
-- Faz 4'ün sekmeleri de denetim soketiyle sürüldü, elle değil.
-- **Faz 5:** Ekran Kaydı izni, yeniden başlatma, macOS'in gerçek seçicisiyle
-  alan seçme ve resimde başka uygulamaların görünmesi 19 Aralık 2026'da elle
-  denendi ve çalışıyor. **Kalanlar gerçeğine karşı denenmedi.** Aşağıdakilerin hepsi betikli bağdaştırıcılar, çizim testleri
-  ve (dönüştürücü için) testin kendi yaptığı dosyalarla sürüldü:
-  - Boşluk ile pencere seçme, Esc ile vazgeçme; 0,4 saniyenin adanın resimde
-    olmaması için her zaman yetip yetmediği; birden çok ekranla tam ekran
-    (`-D`).
-  - Ekran görüntüsü tuşunun kendisi (⌃⇧4; test kopyası tuşları kaydetmez),
-    macOS'in dosya penceresi, Finder'dan Araçlar sekmesine dosya bırakma ve bir
-    ekran görüntüsünü gerçek fareyle dışarı sürükleme.
-  - **LibreOffice:** test Mac'inde kurulu değil, gerçek program hiç
-    çalışmadı. Yalnızca Condu'nun tarafı sınandı (bağımsız değişkenler, kopya,
-    ayar klasörü, süre sınırı, kullanıcının durdurması, çıkanı alma, teslim),
-    LibreOffice'i oynayan bir taklitle.
-  - **Gerçek dünyadaki dosyalar.** Dönüşümler testlerin kendi yaptığı
-    dosyalarla sınandı: küçük resimler, bir saniyelik bir film, yarım
-    saniyelik bir ses, kısa belgeler ve PDF'ler. Bir makinenin HEIC'i, uzun bir
-    film, büyük bir PDF ya da Word'ün yaptığı bir `.doc` denenmedi. HEIC
-    yazamayan bir Mac denenmedi.
-  - Sonuç Masaüstü, Belgeler ya da İndirilenler'deki bir dosyanın yanına
-    konulurken macOS'in bir kez soracağı klasör sorusu görülmedi.
-  - Faz 5'in sekmesi de denetim soketiyle sürüldü, elle değil.
-- **Faz 5'te gerçek Mac'e karşı koşan** tek şey, istenince, `screencapture`'ın
-  ekranın köşesinde 8 × 8 noktalık bir kare için çalıştırılmasıdır (18 Aralık
-  2026, geçti). Her `make test` koşusunda gerçek `MacRunner` yalnızca sistemin
-  zararsız programlarını başlatır.
-- Faz 5 kapısında olağan kipte, geçici veri klasörüyle 10 saniye çalıştırılan
-  uygulama hiçbir program başlatmadı, ağ bağlantısı açmadı ve yaklaşık 54 MB
-  bellek gösterdi (tek bakış; [footprint.md](footprint.md)).
-- Bellek ve CPU ölçülmedi ([footprint.md](footprint.md)). Ekran süresinin 15
-  saniyede bir bakışının ve Görev Yöneticisi'nin açıkken saniyede bir
-  ölçümünün maliyeti de ölçülmedi.
+Gerçeğine karşı neyin denenip neyin denenmediği tek yerde, README'nin
+[Status](../README.md#status) bölümündeki "Not proven yet" listesindedir. Burada
+yalnızca testlerin kendi boşlukları durur:
+
+- **macOS 11–15 ve başka Mac'ler.** Uyum dolaylı sağlanır: derleyici 11.0
+  hedefiyle `#available` olmadan yeni API kullanımını reddeder,
+  `check-compat.sh` ikilinin `minos` değerini ve bağlantılarını denetler,
+  yerleşim sabit verilerle sınanır. Bu, uygulamanın orada doğru *davrandığını*
+  göstermez.
+- **Gerçek fare ve klavye.** Komutlar tıklamanın ve klavyenin geçtiği aynı koddan
+  geçer, ama soket şunları gerçekten yapamaz: başka bir uygulamaya sürükleyip
+  bırakmak (AppKit sürükleme oturumu), Finder'dan adaya dosya sürüklemek (`drop`
+  komutu yolları doğrudan verir) ve genel kısayola basmak (test kopyası onu
+  kaydetmez; `RegisterEventHotKey` hiçbir testte çalışmaz).
+- **Gerçek dosya araması.** `NSMetadataQuery` hiçbir testte çalışmaz; bilerek,
+  kullanıcının dosya adları okunmasın diye.
+- Gerçek sürücü çıkarma ve gerçek ses çalma (sahte kaynak; ses yalnızca
+  kaydedilir).
+- Otomatik başlatma (`SMAppService`, eski sürümlerde LaunchAgent).
+- macOS'in hiçbir izin sorusu testte çıkmaz; klasör izni soruları da.
+- Şarkı sözleri derlenmiş uygulamada uçtan uca sürülmez (birim ve çizim
+  düzeyinde sınanır).
+- Gerçek Bildirim Merkezi veritabanı: test kendi kurduğu, eski sürümlerden
+  bilinen düzendeki bir veritabanını okur.
+- LibreOffice: yalnızca Condu'nun tarafı, onu oynayan bir taklitle (bağımsız
+  değişkenler, kopya, ayar klasörü, süre sınırı, durdurma, çıkanı alma, teslim).
+- Dönüştürücü yalnızca testlerin kendi yaptığı küçük dosyalarla sınanır.
+- Yazma çiti testi henüz yok (Faz 6).
 
 ## 10. Elle denetim listeleri
 
-Aşağıdaki listeler henüz **hiç uygulanmadı**. Uygulayan kişi sonucu, makine ve
-macOS sürümüyle birlikte bu dosyaya işler.
+Uygulayan kişi maddeyi burada işaretler ve sonucu, makine ve macOS sürümüyle
+birlikte yazar; README'deki "Not proven yet" listesinden de düşer. İşaretsiz
+madde yapılmamıştır.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 
@@ -953,7 +784,7 @@ görünmeyen ve Applications klasöründe olmayan Condu'yu hedef alamadı (uygul
 listesinde çıkmadı). Yapılabilen tek şey uygulamayı test kanalı olmadan,
 gerçek kipte başlatıp çökmeden çalıştığını görmekti. Aşağıdakiler bekliyor:
 
-Faz 2 için bekleyenler (hiçbiri yapılmadı):
+Faz 2 için bekleyenler:
 
 - [ ] Başka bir uygulamadayken ⌥Space: Arama açılıyor, yazılan alana gidiyor,
       aynı tuş kapatıyor. Başka bir uygulama bu bileşimi tutuyorsa ne oluyor.
@@ -974,7 +805,7 @@ Faz 2 için bekleyenler (hiçbiri yapılmadı):
       söylemesi.
 - [ ] Sayaç bitince "Glass" sesinin çalması.
 
-Faz 3 için bekleyenler (hiçbiri yapılmadı):
+Faz 3 için bekleyenler:
 
 - [ ] Takvim: sekmedeki düğmeyle "Your calendars" açılıyor; "Open Google"
       tarayıcıda doğru sayfayı açıyor; ada kapanıp açılınca liste yerinde
@@ -1015,7 +846,7 @@ Faz 3 için bekleyenler (hiçbiri yapılmadı):
       sonraki Space değişiminde ya da uyanışta güncelleniyor.
 - [ ] Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
 
-Faz 4 için bekleyenler (hiçbiri yapılmadı). Her izin için iki durum
+Faz 4 için bekleyenler. Her izin için iki durum
 denenmeli: izin **verilmeden** (özellik ne diyor, nasıl izin verileceğini
 söylüyor mu, başka hiçbir şey bozuluyor mu) ve izin **verildikten** sonra.
 
@@ -1132,7 +963,7 @@ Bildirimler (Tam Disk Erişimi):
       kaynaklı bir değişiklik oluyor mu (salt-okunur açılış yine de `-shm`
       dosyasını kullanabilir; gözlenmedi).
 
-Faz 5 için bekleyenler (işaretli olanlar 19 Aralık 2026'da elle yapıldı). Ekran Kaydı için üç durum denenmeli:
+Faz 5 için bekleyenler (işaretliler 19 Aralık 2026'da yapıldı). Ekran Kaydı için üç durum denenmeli:
 izin **hiç sorulmamışken**, **reddedilmişken** ve **verilmişken**. Her birinde
 sekme ne diyor ve başka bir şey bozuluyor mu? Geçici imzalı derlemelerde izin
 her derlemede yeniden verilir; `make signing` sertifikasıyla kalır (elle

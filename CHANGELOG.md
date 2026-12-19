@@ -10,6 +10,17 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Changed: the documents
+
+- The same facts stood in up to nine documents, and some copies had gone stale.
+  Each fact now has one home, named in a table in `CLAUDE.md`; the others link
+  to it. `CLAUDE.md` is less than a quarter of its length; what matters in one area only
+  moved to `.claude/rules/`, where it is read when that area is worked on.
+- Nothing is pushed without the user's approval, asked for before each push.
+- `make gates` also checks the documents (`scripts/check-docs.py`): links that
+  lead nowhere, numbers of tests and sizes outside their home, and the length of
+  `CLAUDE.md`.
+
 ### Fixed: "Condu was prevented from modifying apps on your Mac"
 
 - macOS said so when an app was opened from Search (found by hand with Visual
@@ -105,21 +116,11 @@ macOS 11.0 and later, 50 public libraries (45 before; the five new ones are
 Swift's layers for AVFoundation and PDFKit, which are part of macOS and not in
 the bundle); the forbidden-API scan found nothing.
 
-**The app can now start a program.** Phase 4 said "no process is started";
-that held until now. `Sources/ConduKit/System/Run.swift` (rule 5 of
-`CLAUDE.md`, which had named it before it existed) is the only place that
-starts one, and it starts only two, from a list that is an enum: macOS' own
-`/usr/sbin/screencapture`, when the user takes a screenshot, and LibreOffice's
-`soffice`, when the user converts a spreadsheet or a presentation (or a PDF
-into Word) and has LibreOffice in `/Applications`. At the start and at rest it
-starts none. A program is run by its full path with its arguments as a list
-(no shell), with a small environment of its own (PATH, HOME, TMPDIR, USER,
-LOGNAME, LANG), no input and a time limit (the picker 300 s, a whole screen
-20 s, LibreOffice 120 s); it is asked to end and then ended on a timeout or
-when the user stops the work; it is refused on the main thread; and it is
-started only if it is a real file at exactly that place (no link), runnable,
-not writable by group or others and owned by root or the user. What it prints
-is kept to 64 KB, for the log only; arguments are never logged.
+**The app can now start a program,** and only two, after a click or key of the
+user: macOS' own `screencapture` for a screenshot, and LibreOffice's `soffice`,
+if it is installed, to convert a spreadsheet or a presentation (or a PDF into
+Word). `Sources/ConduKit/System/Run.swift` is the only place that starts one;
+how, is in [SECURITY.md](SECURITY.md).
 
 - **Tools** (new tab, no longer a placeholder): two tiles.
 - **Screenshots.** **Area** opens macOS' own picker (drag an area, Space for a
@@ -138,14 +139,9 @@ is kept to 64 KB, for the log only; arguments are never logged.
   show as small pictures, which open on a click and can be dragged out. A
   popup says "Screenshot taken" with the file's name, or "No screenshot" and
   why; leaving the picker says nothing.
-- **Screen Recording.** Where the permission stands is looked up without
-  asking (`CGPreflightScreenCaptureAccess`) before each picture. macOS'
-  question (`CGRequestScreenCaptureAccess`) comes only from the user's click
-  on a screenshot button or the screenshot key, never from opening the tab,
-  and nothing about it is remembered. Without it no picture is taken and the
-  tile says "Allow Condu to record the screen in System Settings, then
-  restart Condu." with a button that opens that page. (Without the permission
-  macOS' tool would show only the desktop picture and Condu's own windows.)
+- Without macOS' **Screen Recording** permission no picture is taken, and the
+  tile says how to allow it. macOS asks only after a click on a screenshot
+  button or the key, never when the tab opens.
 - **Convert files.** Files come in by a drop on the island while the Tools
   tab is in front (on any other tab a drop still goes to the File shelf) or by
   **Choose files** (macOS' own window). Files of one kind are converted
@@ -178,78 +174,24 @@ is kept to 64 KB, for the log only; arguments are never logged.
   A picture's own data (camera, place, date) is not carried over; its
   orientation is applied to the pixels. A film or sound file is opened so
   that media it names elsewhere is never fetched.
-- **`FileGate`** (rule 4) learned to hand results over: `workFolder()` (a
-  folder of Condu's own under its temporary folder, where every result is
-  made), `deliver(_:to:base:ext:create:)` (the only way a result reaches a
-  folder of the user's: it is moved from the work folder under a free name,
-  and the check and the move are one step of the system's, `renamex_np` with
-  `RENAME_EXCL` or, to another disk, a copy with `COPYFILE_EXCL`, so a file
-  another program makes in between is never replaced; a name can't leave the
-  folder or be hidden; system places and the Library are refused whoever
-  picked them; only what Condu made itself is handed over), `canDeliver(to:)`
-  and `sweepWork()` (work folders more than a day old, left behind by a quit,
-  are removed when the Tools tab starts). LibreOffice works on a copy of the
-  file in the work folder with a settings folder of its own there.
+- **`FileGate`** learned to hand results over (`workFolder`, `deliver`): made in
+  a folder of Condu's own, then moved under a free name in one step of the
+  system's, so that nothing is ever overwritten.
 - **`scripts/check-forbidden.sh`** has two new rules: low-level file calls
-  (`renamex_np`, `copyfile(`, `rename(`, `unlink(`, `mkdir(`) outside
-  `FileGate.swift`; and "lets a framework write a file outside the converter"
-  (`AVAssetWriter(`, `AVAssetExportSession(`, `AVAudioFile(forWriting`,
-  `CGImageDestinationCreateWithURL`, `.outputURL =` and the like only in
-  `Convert.swift`, always into a work folder). Starting a program was already
-  looked for and is now allowed only in `Run.swift`.
+  outside `FileGate.swift`, and a framework that writes a file outside the
+  converter.
 - **Settings:** a new page "Tools" with the screenshot key (moved from
   Search; the key `[screenshots] hotkey` is the same), the folder, "Copy each
   screenshot" and "Play the camera sound".
-- Adapters behind `host.services`: `runner` (`Runner`, `MacRunner`,
-  `ScriptedRunner`), `screen` (`ScreenSource`, `MacScreen`, `ScriptedScreen`),
-  `picker` (`FilePicker`, `MacPicker`, `ScriptedPicker`) and `converter(gate)`
-  (`Converter`, `MacConverter`, `ScriptedConverter`). `FakeHost` gives every
-  drawing test the four scripted ones. With `--e2e` the app gets
-  `ScriptedRunner`, `ScriptedScreen` and `ScriptedPicker` and the **real**
-  `MacConverter` behind the scripted runner: the end-to-end tests convert
-  made-up pictures of their own for real, and no program is ever started (the
-  `service` command `runner` reports what was asked: nothing). New `service`
-  commands: `screen`, `picker`, `runner`. `PanelHost` has `display` (which
-  display the island is on; 1 is the main one).
-- New files: in `ConduCore` `ToolsLogic.swift` (kinds, offers, names, texts,
-  the `ConvertWork` state, where screenshots go) and `ConvertRules.swift`
-  (the arithmetic of films and pages, the reasons `Tools.Why`); in
-  `ConduKit/System` `Run.swift`, `Capture.swift`, `Picker.swift`,
-  `Convert.swift` (jobs, sound and video), `ConvertPictures.swift`,
-  `ConvertDocuments.swift` and `ConvertOffice.swift`; in `ConduKit/Panels`
-  `ToolsPanel.swift` and `ToolsJobs.swift`.
-- Tests: `ToolsLogicTests`, `ConvertRulesTests`, `RunTests`, `CaptureTests`,
-  `ConvertTests`, `ToolsTabTests`, `ToolsE2E`, and the deliver tests in
-  `FileGateTests`. `CONDU_LIVE_SCREEN=1` runs the one test that starts the
-  real `screencapture` through the real runner for an 8 × 8 point square at
-  the screen's top left corner and deletes the picture.
+- Four new adapters (`runner`, `screen`, `picker`, `converter`), each with a
+  scripted twin, and tests at all three levels. The end-to-end tests convert
+  made-up pictures for real and start no program.
 - 15 new texts in Turkish (the block at the end of `Resources/lang/tr.txt`);
   the other ten languages get Condu's own texts in Phase 6, as before.
 - New picture in `docs/pictures/`: `tools.png` (24 files there now), drawn by
   the drawing tests with made-up content: the Tools tab with two pictures
   ready and two screenshots. The pictures of the tab were looked at, usual and
   narrow width, in English and in Turkish.
-- One look at the built app run normally for 10 seconds with a temporary data
-  folder: no program started by it, no network connection, about 54 MB of
-  memory and 0% processor. An observation, not a measurement.
-
-**Not proven against the real thing**, because it needs a permission only the
-user can give or a program that is not on the test Mac: the real Screen
-Recording flow for Condu itself (macOS' question, giving the permission, the
-restart that is needed, and whether a picture taken on Condu's behalf then
-shows other apps' windows; the live test ran the tool from the test runner,
-which already had the permission); macOS' real picker started by Condu,
-whether 0.4 s is enough for the island to be out of the picture, and a whole
-screen with more than one display (`-D`); the screenshot key itself (keys are
-not registered with `--e2e`), macOS' file window, dropping files from Finder
-and dragging a screenshot out with a real mouse; LibreOffice (not installed on
-the test Mac, the real program was never run; only Condu's side is proven,
-with a stand-in that plays LibreOffice); real-world files (a camera's HEIC, a
-long film, a large PDF, a `.doc` from Word: the tests convert small pictures,
-a one-second film, a half-second tone, short documents and PDFs they make
-themselves), and a Mac that can't write HEIC. When a result is put beside an
-original in Desktop, Documents or Downloads, macOS may ask once whether Condu
-may use that folder; that question was not seen.
 
 ### Added: Phase 4, System tabs
 
@@ -265,11 +207,9 @@ macOS 11.0 and later, 43 public libraries; the forbidden-API scan found
 nothing.
 
 Everything of this phase that talks to macOS stands behind an adapter, and
-in the tests each adapter is a scripted one. So the tabs are tested, and what
-needs a permission or would change the Mac is **not proven against the real
-thing**; "Known gaps" lists it. No permission is asked for on the app's own
-initiative, and no process is started: AppleScript runs inside the app. (Phase
-5 starts a process in two cases; see above.)
+in the tests each adapter is a scripted one. No permission is asked for on the
+app's own initiative, and no process is started: AppleScript runs inside the
+app.
 
 - **Music** (new tab): what plays in Apple's Music or in Spotify, with the
   cover, title, artist, the player's name, a seek line with the time passed
@@ -701,63 +641,6 @@ Found by the tests while Phase 2 was written:
 
 ### Known gaps
 
-- **Phase 5 was not tried against the real thing** where that needs a
-  permission only the user can give or a program that is not on the test Mac:
-  a window picked with Space and a whole screen with more than one display,
-  the screenshot key,
-  macOS' file window, dropping files from Finder and dragging a screenshot
-  out, LibreOffice (never run), real-world files, a Mac that can't write
-  HEIC, and macOS' question about Desktop, Documents and Downloads. The list
-  is under "Added: Phase 5, Tools".
-- Condu can't write MP3 (macOS has no encoder), a Word file loses what its
-  reader doesn't keep (pictures, headers and footers, footnotes, page layout),
-  and spreadsheets and presentations need LibreOffice.
-- **Phase 4 was not tried against the real thing** where that needs a
-  permission only the user can give, or would change the user's Mac. Driven
-  with scripted adapters and drawing tests only: asking Apple's Music by
-  AppleScript, and whether its notices still carry the expected fields on this
-  macOS (with Spotify the cover, the running time and the buttons were tried
-  by hand and work; seeking was not tried); switching dark mode through System Events; the volume keys and Caps
-  Lock through the event tap; the Bluetooth list, connecting and
-  disconnecting; looking for Wi-Fi networks, their names with Location and
-  the Wi-Fi switch; really ending an app.
-- The real Notification Centre database was never read: its layout is
-  macOS' own and undocumented, and on macOS 26 it was not seen. The reader
-  follows the layout known from earlier versions and says "can't read"
-  otherwise.
-- What plays in a browser is not shown; the Task Manager has no GPU;
-  Bluetooth, Night Shift, Focus and the brightness cannot be switched; a
-  Bluetooth device's battery is not shown. macOS has no public way for any
-  of them. Joining a Wi-Fi network is not offered.
-- After Accessibility is given, Condu takes the volume keys within a few
-  seconds only if the user got to that page by the button in Settings;
-  otherwise at its next start or when the Mac wakes.
-- Putting a picture on the real desktop and the user's own back
-  (`CONDU_LIVE_DESKTOP=1`) was not run at the phase gate; it was run after
-  the fix above, with an ordinary picture file on the desktop. The test Mac's
-  own wallpaper is an aerial system one, and whether that comes back exactly
-  through the public API has not been tried.
-- macOS changes only the Space in front and does not tell an app what other
-  Spaces show; a dynamic or animated system wallpaper may not come back
-  exactly as it was.
-- "Deny" in macOS' Keychain window after "Unlock…" was only tried with a
-  stand-in ("Always Allow" was done by hand and lasts). Real Outlook and Todoist links were not tried.
-- The picture services are other people's; their addresses, limits and
-  answers can change.
-- The new tabs of Phases 3, 4 and 5, like the earlier ones, were driven
-  through the control socket, not by hand.
-- The scripts for the `make measure` and `make package` targets are not
-  written yet; Phase 6.
-- The new texts that are specific to Condu, the six of Phase 3, the 32
-  of Phase 4 and the 15 of Phase 5 among them, are translated into Turkish only; in the other ten
-  languages they show in English.
-- Reminder sentences and the dates in tasks are read in English only.
-- Dragging out of the shelf and the clipboard list, dropping files from
-  Finder and the ⌥Space and ⌃⇧4 keys themselves have only been driven through the control
-  socket, not tried by hand.
-- Memory and processor use have not been measured. (One look at a normal
-  start of the built app at the Phase 4 gate: 12 seconds without a crash, no
-  network connection, about 50 MB of memory; at the Phase 5 gate 10 seconds,
-  no program started, no network connection, about 54 MB. Observations, not
-  measurements.)
-- The app has only been run on a MacBook Air M2 (Mac14,2), macOS 26.3.1.
+What does not work yet and what has not been tried for real is in the README
+under [Status](README.md#status); what comes next in
+[docs/ROADMAP.md](docs/ROADMAP.md).

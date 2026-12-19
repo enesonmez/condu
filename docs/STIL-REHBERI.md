@@ -72,9 +72,7 @@ benzemelidir. Kesin kurallar (neye dokunulmaz, hangi API yasak)
 - Test gerçek kullanıcı verisine, gerçek veri klasörüne ya da ağa dokunmaz.
   Uydurma veri gerçekçi ama zararsızdır ("Paint for the fence", "pay rent
   friday").
-- Yeni bir sekme üç düzeyde sınanır: mantık (`ConduCoreTests`), çizim ve
-  davranış (`ConduKitTests`), gerçek uygulama (`E2ETests`). Ayrıntı:
-  [TEST-PLANI.md](TEST-PLANI.md).
+- Üç test düzeyi ve testlerin yapamayacakları: [TEST-PLANI.md](TEST-PLANI.md).
 
 ## 2. Arayüz
 
@@ -163,29 +161,29 @@ ve Ayarlar penceresinde kullanılır.
 
 ## 4. Commit'ler
 
-- Her faz, kapısından geçince yereldeki `main` dalına commit edilir. Hiçbir
-  yere push edilmez.
-- İleti İngilizcedir; ilk satır ne yapıldığını emir kipinde ve kısa söyler
-  ("Add the Notes, Todo and Calendar tabs with reminders"), gövde nedenini ve
-  kullanıcının göreceği değişikliği anlatır.
+Dil, ileti biçimi, neyin commit'e girmeyeceği ve push kuralı
+[CLAUDE.md](../CLAUDE.md) içindedir. Ona ek olarak:
+
+- Gövde nedenini ve kullanıcının göreceği değişikliği anlatır.
 - Bir commit bir işi yapar. Belgeler, anlattıkları kodla aynı commit'e girer.
-- Commit'e derleme çıktısı (`build/`, `.build/`), kişisel veri ve gizli anahtar
-  girmez.
 
 ## 5. Belgeler
 
-- Dışarıdan gelenin ilk okuduğu sayfalar İngilizcedir: `README.md`,
-  `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `CHANGELOG.md`, `CLAUDE.md`,
-  `AGENTS.md` ve `docs/ROADMAP.md`. İç tasarım notları Türkçedir:
-  `docs/ANALIZ.md`, `docs/TEKNIK-TASARIM.md`, `docs/TEST-PLANI.md`, bu rehber,
-  `docs/footprint.md` ve `docs/adr/`. Hiçbir belge iki dilde tutulmaz. Dosya
-  adları, kod adları, komutlar ve ayar anahtarları olduğu gibi kalır.
+- **Her bilginin tek bir yeri vardır.** Hangi bilginin hangi belgede durduğu ve
+  belgelerin dili [CLAUDE.md](../CLAUDE.md#every-fact-has-one-home) içindeki
+  tablodadır. Başka belge ona link verir, yinelemez; öbür dilde de yinelemez.
+- Yeni bir belge dışarıdan gelen için ise İngilizcedir; `docs/` altındaki bir iç
+  tasarım notuysa Türkçedir. Hiçbir belge iki dilde tutulmaz. Dosya adları, kod
+  adları, komutlar ve ayar anahtarları olduğu gibi kalır. İngilizce bir sayfa
+  Türkçe bir belgeye link verirken "(in Turkish)" yazar.
 - Belge yalnızca kodda olanı "çalışıyor" diye anlatır. Planlanan her şey
   "Planlanan" ya da "Coming next" başlığı altında durur. Sınanmamış şey için
   "kanıtlanmadı" yazılır.
 - Belgelerde kişi adı, e-posta, kullanıcı adı ya da kişisel klasör yolu olmaz.
   Sınama makinesi yalnızca "MacBook Air M2 (Mac14,2), macOS 26.3.1" diye anılır.
-- Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir.
+- Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir. Test sayısı ve
+  uygulamanın boyutu yalnızca README'de (bugünkü), `CHANGELOG.md`'de ve
+  `docs/footprint.md`'de (tarihli) durur; `make gates` buna bakar.
 - README'nin görselleri elle alınmaz: çizim testlerinin uydurma içerikle çizdiği
   görsellerden `make pictures` ile kopyalanır (`scripts/pictures.sh` hangisinin
   hangi ada gittiğini söyler). Görsellerde gerçek kişi, dosya ya da ağ adı

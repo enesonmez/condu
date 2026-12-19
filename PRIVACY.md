@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed: 18 December 2026. Applies to Condu 0.1.0 (an unreleased
+Last changed: 19 December 2026. Applies to Condu 0.1.0 (an unreleased
 development version).
 
 **In short:** Condu has no accounts, no ads and no tracking (telemetry).
@@ -28,10 +28,9 @@ Screen time is on by default and keeps which apps you used and for how long.
 And the Notifications tab, which is off by default, needs the broadest
 permission macOS has. Each has its own section below.
 
-One more thing to know: the parts that need a permission have been tested
-with stand-ins, not against a real Mac with the permission given (the
-[README](README.md#status) says exactly which). What is written here is what
-the code does.
+One more thing to know: most parts that need a permission have been tested
+with stand-ins only (the [README](README.md#status) says exactly which). What
+is written here is what the code does.
 
 This page has two parts: what really happens today, and what will happen in
 later phases. When a feature is added, its row moves from "Planned" to
@@ -148,7 +147,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
   and when the Mac sleeps, wakes or the screen goes off. At those moments,
   and every 15 seconds while the screen is on, Condu asks which app is in
   front (its name and where the app is), which apps with a place in the Dock
-  are running (their names), how long no key or mouse was touched (a number
+  are running (their names; only at every fourth look), how long no key or mouse was touched (a number
   of seconds, not what was touched), and whether something keeps the screen
   on, such as a video or a call (yes or no).
 - **What is kept:** per day and app, the name and the milliseconds in front
@@ -333,7 +332,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - Your Mac's language and accent colour.
 - **In Search:** the names of the apps in the Applications folders, and, for
   what you type, the names and places of files in your home folder, asked from
-  the Mac's own index (Spotlight's). Nothing inside a file is read, and your
+  the Mac's own index (Spotlight's), at most 60. Nothing inside a file is read, and your
   Library, hidden files and the insides of apps are left out. `files = false`
   under `[search]` switches the file part off. What you type is not kept;
   only what you open from the list is (see the table above).
@@ -349,7 +348,8 @@ of Bluetooth devices; the volume, the battery and the other switches.
   fitted, when the Wallpapers tab is opened, when "a new wallpaper every day"
   is on, and when the "Wallpaper" colour set is chosen. With that colour set
   the picture is also read, made small (64 by 64) and looked at for its main
-  colour; if it is in a folder macOS guards (Desktop, Documents, Downloads,
+  colour (when Condu starts, when Condu changed the picture, when the Space
+  changes, when the Mac wakes); if it is in a folder macOS guards (Desktop, Documents, Downloads,
   iCloud Drive, another drive), macOS asks you first. The Wallpapers tab
   reads your own wallpaper only to draw its card, and not at all when it is in
   one of those folders.
@@ -364,7 +364,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
   sections above. **The files you give the converter,** and the folder beside
   each one, as described in "Screenshots and converting files".
 - **The icons of apps** shown in the Task Manager, Screen time and
-  Notifications tabs.
+  Notifications tabs, and where those apps are.
 
 Apart from what the table above lists, none of this is recorded, and none of
 it is sent anywhere. The two exceptions that do leave your Mac are named
@@ -388,21 +388,16 @@ request today's Condu can make:
 With `latitude` and `longitude` given under `[widgets]`, the name is not sent;
 only the position is.
 
-How these requests are made:
+Nothing you typed goes to the picture services. With lyrics on, LRCLIB learns
+which songs are played on this Mac, one request per song; that is why it is off
+until you ask for it.
 
-- Over https only. A redirect is followed only to another https address.
-- No cookies are taken or sent, nothing is cached on disk, no sign-in is
-  stored, and a name and password are never given, whoever asks.
-- A request names the app, `User-Agent: Condu/0.1.0`, and says
-  `Accept-Language: en` instead of the list of languages your Mac prefers,
-  which macOS would otherwise put on every request an app makes. No referrer
-  is sent.
-- An answer larger than expected is refused: 10 MB for a calendar, 40 MB for
-  a picture, 4 MB for a small card, 3 MB for a song's cover, 8 MB for a list.
-- A cover is fetched only if its address is on one of Spotify's picture hosts
-  named above; any other address is not asked.
-- As with every request on the internet, the service sees your internet
-  address, and its own privacy rules apply to what it does with that.
+Every request goes over https only, carries no cookie, no sign-in and no
+referrer, and names the app (`User-Agent: Condu/0.1.0`) but not the languages
+your Mac prefers, which macOS would otherwise tell every service. As with every
+request on the internet, the service sees your internet address, and its own
+privacy rules apply to what it does with that. How this is made sure of, and how
+large an answer may be, is in [SECURITY.md](SECURITY.md#network).
 
 Four things open a page in your browser, only when you click them, and the
 browser then connects as it always does:
@@ -414,8 +409,7 @@ browser then connects as it always does:
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page | a visit; nothing from Condu |
 | "Get LibreOffice" in the Tools tab, shown only when LibreOffice is not installed | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
 
-The Tools tab asks the internet nothing itself: nothing was added to the
-list above for it.
+The Tools tab asks the internet nothing itself.
 
 ## Planned
 
