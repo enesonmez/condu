@@ -15,9 +15,9 @@ toplamını hem diskte kaplanan yeri ölçer; ikisinden biri sınırı aşarsa
 
 | Derleme | Dosyalarda | Diskte | Sınırın yüzdesi (diskte) |
 |---|---|---|---|
-| Faz 1 sonu (commit `de29da5`) | 1 558 KB | 1 592 KB | %16 |
-| Faz 2 sürerken, Notlar + Todo + Takvim (commit `9c43d83`) | 1 762 KB | 1 840 KB | %18 |
-| Faz 2 sonu, sekiz sekme (commit `021e911`, kapı ölçümü) | 2 049 KB | 2 128 KB | %21 |
+| Faz 1 sonu (commit `7a8e767`) | 1 558 KB | 1 592 KB | %16 |
+| Faz 2 sürerken, Notlar + Todo + Takvim (commit `1ed880c`) | 1 762 KB | 1 840 KB | %18 |
+| Faz 2 sonu, sekiz sekme (commit `19adae0`, kapı ölçümü) | 2 049 KB | 2 128 KB | %21 |
 | Faz 3 sonu, dokuz sekme ve ağ (fazı kapatan commit, kapı ölçümü, 17 Aralık 2026) | 2 446 KB | 2 524 KB | %25 |
 | Faz 4 sonu, on dört sekme ve Mac'ten gelen pop-up'lar (fazı kapatan commit, kapı ölçümü, 17 Aralık 2026) | 2 913 KB | 2 992 KB | %29 |
 | Faz 5 sonu, on beş sekmenin hepsi: Araçlar (fazı kapatan commit, kapı ölçümü, 18 Aralık 2026) | 3 243 KB | 3 320 KB | %32 |
