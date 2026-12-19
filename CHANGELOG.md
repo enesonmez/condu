@@ -17,6 +17,8 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   to it. `CLAUDE.md` is less than a quarter of its length; what matters in one area only
   moved to `.claude/rules/`, where it is read when that area is worked on.
 - Nothing is pushed without the user's approval, asked for before each push.
+- Commit messages follow Conventional Commits; how, is in
+  [CONTRIBUTING.md](CONTRIBUTING.md#commit-messages).
 - `make gates` also checks the documents (`scripts/check-docs.py`): links that
   lead nowhere, numbers of tests and sizes outside their home, and the length of
   `CLAUDE.md`.

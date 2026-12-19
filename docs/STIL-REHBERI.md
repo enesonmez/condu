@@ -161,11 +161,8 @@ ve Ayarlar penceresinde kullanılır.
 
 ## 4. Commit'ler
 
-Dil, ileti biçimi, neyin commit'e girmeyeceği ve push kuralı
-[CLAUDE.md](../CLAUDE.md) içindedir. Ona ek olarak:
-
-- Gövde nedenini ve kullanıcının göreceği değişikliği anlatır.
-- Bir commit bir işi yapar. Belgeler, anlattıkları kodla aynı commit'e girer.
+İletinin biçimi [CONTRIBUTING.md](../CONTRIBUTING.md#commit-messages), neyin
+commit'e girmeyeceği ve push kuralı [CLAUDE.md](../CLAUDE.md) içindedir.
 
 ## 5. Belgeler
 

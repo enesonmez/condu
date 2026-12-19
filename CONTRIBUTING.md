@@ -78,7 +78,44 @@ In short:
 - Test names are sentences that describe the behaviour.
 - Colours come from the theme; do not write fixed colours. Symbols are SF
   Symbols and are given with a fallback name for older macOS.
-- Commit messages are in English and in the imperative: `Add the notes tab`.
+
+## Commit messages
+
+Messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
+in English:
+
+```text
+fix(search): open apps as apps, not as files
+
+macOS wants to pass on the right to write into a file it opens, refuses that for
+an app, and tells the user so.
+```
+
+- **First line:** `type(scope): what the commit does`. In the imperative ("add",
+  not "added"), small first letter, no full stop, at most 72 characters.
+- **Type:**
+
+  | Type | For |
+  |---|---|
+  | `feat` | something new the user can do or see |
+  | `fix` | something that went wrong and no longer does |
+  | `perf` | the same, with less memory, processor or disk |
+  | `refactor` | the code changes, what it does stays |
+  | `test` | only tests |
+  | `docs` | only documents |
+  | `build` | the Makefile, the scripts, signing, packaging |
+  | `chore` | what fits nowhere else |
+
+- **Scope,** if there is one area: a tab by its name in `config.toml` (`music`,
+  `tools`, `search`…), or `island`, `popups`, `settings`, `i18n`, `net`, `seal`,
+  `gate` (`FileGate`). Leave it out when the change is about the whole app.
+- **Body,** after a blank line: why, and what the user will notice. Lines of
+  about 72 characters. Not needed when the first line says it all.
+- **A change that breaks something the user has** (a setting's name, a file in
+  the data folder) has a `!` after the type and a `BREAKING CHANGE:` line at the
+  end.
+- One commit does one thing. The documents go into the same commit as the code
+  they describe.
 
 ## Translations
 
