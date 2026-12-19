@@ -10,6 +10,19 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: macOS asked for a permission again and again
+
+- After a new build macOS went on asking for Screen Recording though it was
+  switched on (found by hand): the entry belonged to the build before, and
+  switching it off and on doesn't renew it. `make signing` makes a certificate
+  of one's own, once, and `make app` signs with it from then on, so macOS takes
+  every build for the same app and the permissions stay. Without it the app is
+  signed ad hoc as before.
+- The Tools tab now says what to do when the permission is on and refused: take
+  Condu out of the list with "−" and press Area again.
+- Not helped by this: a followed calendar's key must still be unlocked after a
+  build. The Keychain goes by an Apple team, which such a certificate lacks.
+
 ### Added: your apps in Search
 
 - While nothing is typed, the Search tab shows a row of up to seven apps the

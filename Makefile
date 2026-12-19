@@ -1,9 +1,10 @@
 # Condu: the commands everybody needs. `make help` lists them.
-.PHONY: pictures help build app test shots e2e gates size compat forbidden measure package clean all
+.PHONY: pictures help build app signing test shots e2e gates size compat forbidden measure package clean all
 
 help:
 	@echo "make build      debug build"
-	@echo "make app        build/Condu.app (release, signed ad hoc)"
+	@echo "make app        build/Condu.app (release, signed)"
+	@echo "make signing    once: a certificate of your own, so macOS keeps Condu's permissions"
 	@echo "make test       unit and drawing tests"
 	@echo "make shots      draws every tab into build/shots"
 	@echo "make e2e        starts the built app and drives it end to end"
@@ -17,6 +18,9 @@ build:
 
 app:
 	sh scripts/build-app.sh
+
+signing:
+	sh scripts/signing.sh
 
 # One test at a time: the drawing tests use AppKit, which is not made for several threads at once.
 test:

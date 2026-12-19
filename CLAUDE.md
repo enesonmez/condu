@@ -71,7 +71,8 @@ The Command Line Tools alone are enough; Xcode is not needed.
 
 ```sh
 make build     # debug build
-make app       # build/Condu.app: release build, arm64, ad hoc signed
+make app       # build/Condu.app: release build, arm64, signed (see "Signature" below)
+make signing   # once, by the user: makes the certificate make app signs with
 make test      # unit tests + drawing tests (ConduCoreTests, ConduKitTests)
 make shots     # runs the drawing tests, writes the pictures under build/shots
 make pictures  # shots, then copies the pictures the README shows into docs/pictures
@@ -466,8 +467,16 @@ A phase closes only when all of these hold:
   move it over the old one. A change is read after a 0.2 s wait.
 - `ConfigStore.set` does not write a value that would raise the number of
   problems in the file.
-- An ad hoc signed app may lose its macOS permissions at every rebuild; the
-  permission may have to be given again before tests that need it.
+- **Signature.** macOS ties a permission to the app's signature. Signed ad
+  hoc, every build is another app to it: the old entry stays in System
+  Settings, switched on, and is refused ("Failed to match existing code
+  requirement" in `tccd`'s log), and switching it off and on changes nothing.
+  Only taking it out helps ("−", or `tccutil reset <service> dev.condu.mac`).
+  `make app` therefore signs with "Condu Local Signing" if that certificate is
+  in the user's keychain (`scripts/signing.sh`, `make signing`), ad hoc
+  otherwise (`CONDU_SIGN=-` asks for it). Making the certificate puts a key
+  into the user's keychain: only the user runs it. After a build signed
+  differently from the last one the permissions have to be given once more.
 - While E2E runs, the island opens and closes at the top of the screen; the
   user's own Condu and its data are not touched (a separate folder through
   `--data-dir`). The tests' island heeds only the tests (`heedOnlyTests`):
@@ -479,7 +488,9 @@ A phase closes only when all of these hold:
   the links of followed calendars) is a 0600 file `seal.key` in that folder;
   only the app with its usual data folder uses the login Keychain. A test
   never touches the user's Keychain or clipboard.
-- macOS ties the Keychain key to the build that made it (ad hoc signature), so
+- macOS ties the Keychain key to the build that made it (also with a
+  certificate of one's own: the Keychain goes by an Apple team's id, and
+  without one by the very build; tried on macOS 26), so
   after every rebuild it would ask for the user's password. `seal` and `open`
   never let it: they give nil, and `sealer.asks` says why. Only
   `sealer.unlock()` lets macOS ask; call it in `work.run` (it waits for the
