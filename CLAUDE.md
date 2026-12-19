@@ -738,15 +738,15 @@ macOS 26.3.1. macOS 11–15, Macs without a notch and external screens are
 covered only by compile-time checks, `check-compat.sh` and placement tests
 with fixed data.
 
-Of Phase 5, the following was only driven with scripted adapters, drawing
+Of Phase 5, the user tried by hand on 2026-12-19, and it works: macOS'
+question for Screen Recording, giving the permission, macOS closing and
+reopening Condu, an area picked with macOS' own picker, and a picture that
+shows other apps; and that the permission outlives a rebuild signed with the
+same certificate. The following was only driven with scripted adapters, drawing
 tests and end-to-end tests that convert made-up pictures, never against the
-real thing: the real Screen Recording flow for Condu itself (macOS' question,
-giving the permission, the restart it needs, and whether a picture taken on
-Condu's behalf then shows other apps' windows; the live test ran the tool from
-the test runner, which already had the permission); macOS' real picker
-(`screencapture -i`) started by Condu, whether 0.4 s is enough for the island
-to be out of the picture, and a whole screen with more than one display
-(`-D`); the screenshot key itself (keys are not registered with `--e2e`),
+real thing: a window picked with Space and leaving the picker with Esc,
+whether 0.4 s is always enough for the island to be out of the picture, and a
+whole screen with more than one display (`-D`); the screenshot key itself (keys are not registered with `--e2e`),
 macOS' file window, dropping files from Finder and dragging a screenshot out
 with a real mouse; LibreOffice (not installed on the test Mac, the real
 program was never run; only Condu's side is proven, with a stand-in that plays

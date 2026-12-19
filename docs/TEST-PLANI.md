@@ -862,16 +862,13 @@ test duruyor:
 - Şarkı sözleri derlenmiş uygulamada uçtan uca sürülmedi (birim ve çizim
   düzeyinde sınandı; LRCLIB'in kendisi Faz 3'te canlı soruldu).
 - Faz 4'ün sekmeleri de denetim soketiyle sürüldü, elle değil.
-- **Faz 5: Ekran Kaydı akışı, gerçek seçici ve LibreOffice gerçeğine karşı
-  denenmedi.** Aşağıdakilerin hepsi betikli bağdaştırıcılar, çizim testleri
+- **Faz 5:** Ekran Kaydı izni, yeniden başlatma, macOS'in gerçek seçicisiyle
+  alan seçme ve resimde başka uygulamaların görünmesi 19 Aralık 2026'da elle
+  denendi ve çalışıyor. **Kalanlar gerçeğine karşı denenmedi.** Aşağıdakilerin hepsi betikli bağdaştırıcılar, çizim testleri
   ve (dönüştürücü için) testin kendi yaptığı dosyalarla sürüldü:
-  - Condu'nun kendisi için Ekran Kaydı: macOS'in sorusu, izni vermek, gereken
-    yeniden başlatma ve Condu adına alınan resmin başka uygulamaların
-    pencerelerini gösterip göstermediği. Canlı test aracı izni zaten olan test
-    koşucusundan çalıştırdı; bu akışı sınamaz.
-  - macOS'in gerçek seçicisinin (`screencapture -i`) Condu tarafından
-    başlatılması; 0,4 saniyenin adanın resimde olmaması için yetip yetmediği;
-    birden çok ekranla tam ekran (`-D`).
+  - Boşluk ile pencere seçme, Esc ile vazgeçme; 0,4 saniyenin adanın resimde
+    olmaması için her zaman yetip yetmediği; birden çok ekranla tam ekran
+    (`-D`).
   - Ekran görüntüsü tuşunun kendisi (⌃⇧4; test kopyası tuşları kaydetmez),
     macOS'in dosya penceresi, Finder'dan Araçlar sekmesine dosya bırakma ve bir
     ekran görüntüsünü gerçek fareyle dışarı sürükleme.
@@ -1135,10 +1132,11 @@ Bildirimler (Tam Disk Erişimi):
       kaynaklı bir değişiklik oluyor mu (salt-okunur açılış yine de `-shm`
       dosyasını kullanabilir; gözlenmedi).
 
-Faz 5 için bekleyenler (hiçbiri yapılmadı). Ekran Kaydı için üç durum denenmeli:
+Faz 5 için bekleyenler (işaretli olanlar 19 Aralık 2026'da elle yapıldı). Ekran Kaydı için üç durum denenmeli:
 izin **hiç sorulmamışken**, **reddedilmişken** ve **verilmişken**. Her birinde
-sekme ne diyor ve başka bir şey bozuluyor mu? Condu'yu her yeniden
-derlemeden sonra izin yeniden verilmesi gerekebilir.
+sekme ne diyor ve başka bir şey bozuluyor mu? Geçici imzalı derlemelerde izin
+her derlemede yeniden verilir; `make signing` sertifikasıyla kalır (elle
+görüldü).
 
 Ekran görüntüsü (Ekran Kaydı):
 
@@ -1146,16 +1144,16 @@ Ekran görüntüsü (Ekran Kaydı):
       sorusunu çıkarmıyor (ada son kullanılan sekmede açılır; sekme Araçlar
       olsa bile).
 - [ ] **Area** ya da **Screen**'e basınca macOS'in Ekran Kaydı sorusu çıkıyor;
-      "Hayır"da sekme "Allow Condu to record the screen in System Settings, then
-      restart Condu." diyor, "Open System Settings…" Gizlilik ve Güvenlik →
+      "Hayır"da sekme nasıl izin verileceğini söylüyor, "Open System Settings…" Gizlilik ve Güvenlik →
       Ekran Kaydı sayfasını açıyor, hiçbir resim alınmıyor.
 - [ ] Ekran görüntüsü tuşuna (⌃⇧4) basılınca aynı soru; ada kapalıyken de
       adanın Araçlar sekmesinde açılıp notu göstermesi.
-- [ ] İzin verilip Condu yeniden başlatıldıktan sonra: **Area** macOS'in kendi
-      seçicisini açıyor (sürükleyerek alan; Boşluk ile pencere; Esc ile vazgeçince
-      hiçbir şey söylenmiyor ve hiçbir dosya yok); 0,4 saniye ada resme
-      girmeden kapanıyor; **başka uygulamaların pencereleri resimde görünüyor**
-      (yalnızca masaüstü resmi ve Condu değil).
+- [x] İzin verilip Condu yeniden başlatıldıktan sonra: **Area** macOS'in kendi
+      seçicisini açıyor, sürükleyerek alan seçiliyor, dosya klasöre düşüyor;
+      **başka uygulamaların pencereleri resimde görünüyor** (yalnızca masaüstü
+      resmi ve Condu değil).
+- [ ] Seçicide Boşluk ile pencere; Esc ile vazgeçince hiçbir şey söylenmiyor ve
+      hiçbir dosya yok; ada resme girmeden kapanıyor (0,4 saniye).
 - [ ] **Screen** adanın bulunduğu ekranı alıyor; birden çok ekranla doğru
       ekran, ve imleci izleyen ayarla ada başka ekrana geçince o ekran.
 - [ ] Resim `~/Pictures/Screenshots` içine "Screenshot 2026-… at …png" adıyla

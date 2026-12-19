@@ -346,13 +346,13 @@ memory, 0% processor. An observation, not a measurement.
 **Not proven in this phase.** The following was only driven with scripted
 adapters and drawing tests, or needs something the test Mac does not have:
 
-- The real Screen Recording flow for Condu itself: macOS' question, giving
-  the permission, the restart it needs, and whether a picture taken on
-  Condu's behalf then shows other apps' windows. (The live test ran the tool
-  from the test runner, which already had the permission.)
-- macOS' real picker (`screencapture -i`) started by Condu, whether 0.4 s is
-  enough for the island to be out of the picture, and the whole screen with
-  more than one display (`-D`).
+- ~~The real Screen Recording flow for Condu itself, and macOS' real picker
+  (`screencapture -i`) started by Condu.~~ Tried by hand on 2026-12-19, after
+  the phase had closed: macOS' question, the permission, the restart, an area
+  picked, and other apps in the picture all work.
+- A window picked with Space, leaving the picker with Esc, whether 0.4 s is
+  always enough for the island to be out of the picture, and the whole screen
+  with more than one display (`-D`).
 - The screenshot key itself (keys are not registered with `--e2e`), macOS'
   file window, dropping files from Finder and dragging a screenshot out with a
   real mouse.
