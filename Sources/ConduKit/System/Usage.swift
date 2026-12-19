@@ -21,6 +21,8 @@ public protocol UsageSource: AnyObject {
     func front() -> FrontApp?
     /// The names of the apps that run and have a place in the Dock.
     func running() -> [String]
+    /// Which of the apps at `paths` run now.
+    func running(of paths: [String]) -> Set<String>
     /// How long no key or mouse was touched.
     var idleMs: Int { get }
     /// Something keeps the screen on: a video, a call.
@@ -45,6 +47,13 @@ public final class MacUsage: UsageSource {
 
     public func running() -> [String] {
         NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.compactMap { $0.localizedName }
+    }
+
+    public func running(of paths: [String]) -> Set<String> {
+        // Links are followed on both sides: Safari is in /Applications, but macOS says it runs from the system's own disk.
+        func real(_ url: URL) -> String { url.resolvingSymlinksInPath().path }
+        let now = Set(NSWorkspace.shared.runningApplications.compactMap { $0.bundleURL.map(real) })
+        return Set(paths.filter { now.contains(real(URL(fileURLWithPath: $0))) })
     }
 
     public var idleMs: Int {
@@ -92,6 +101,9 @@ public final class ScriptedUsage: UsageSource {
 
     public func front() -> FrontApp? { app }
     public func running() -> [String] { apps }
+    public func running(of paths: [String]) -> Set<String> {
+        Set(paths.filter { apps.contains((($0 as NSString).lastPathComponent as NSString).deletingPathExtension) })
+    }
     public func watch(_ changed: @escaping (UsageEvent) -> Void) { self.changed = changed }
     public func unwatch() { changed = nil }
 

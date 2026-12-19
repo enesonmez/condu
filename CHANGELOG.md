@@ -10,6 +10,19 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Added: your apps in Search
+
+- While nothing is typed, the Search tab shows a row of up to seven apps the
+  user picked, with a dot under those that run. A click opens one or brings it
+  to the front; dragging one along the row moves it. They are picked in the tab
+  itself ("Add", later "Edit") and kept in `apps.json`. `[search] apps = false`,
+  or the switch in Settings, hides the row. The macOS Dock is neither read nor
+  changed.
+- Six new texts, in Turkish too; the other ten languages follow in Phase 6.
+- The end-to-end tests' island no longer heeds the real mouse: a click of
+  whoever used the Mac meanwhile closed it and failed a test now and then.
+- After this: `make test` 590 tests in 92 suites, `make e2e` 56 in 7.
+
 ### Fixed: the microphone tile
 
 - Condu stood still for about nine seconds after the Microphone tile was

@@ -44,3 +44,9 @@ Olumsuz:
   şey kazandırmaz. Elendi.
 - **Dock'un kendiliğinden gizlenmesini Condu'dan açıp kapatmak.** Yine Dock'un
   ayarına yazmak demek. Elendi.
+- **Adada, Dock'un yerine geçecek bir sekme** (19 Aralık 2026'da konuşuldu).
+  macOS'in Dock'u ve ⌘Tab'ı aynı işi bir adım kısa yapar; okunmamış sayıları ve
+  küçültülmüş pencereler public yoldan alınamaz; sekme satırı da dardır. Elendi.
+  Yerine, kullanıcının isteğiyle, Arama sekmesinde kutu boşken görünen küçük bir
+  satır yapıldı: kullanıcının kendi seçtiği en çok yedi uygulama. Dock'u okumaz,
+  değiştirmez ve taklit etmez.

@@ -63,6 +63,38 @@ extension Condu {
         #expect(s["recents"] as? Int == 1)
     }
 
+    @Test func pickedAppsWaitInARowAndOneClickOpensThem() throws {
+        let app = try Condu(config: Self.noFiles)
+        try app.open("search")
+        #expect(try app.waitPanel("search") { ($0["apps"] as? Int ?? 0) > 5 })
+        try app.click("search.pick")
+        try app.type("search.q", "calculator")
+        try app.send("key", ["key": "enter"])
+        // (Nothing is opened while apps are picked, and the island stays open.)
+        #expect(try app.state().bool("open") && app.opened().isEmpty)
+        try app.type("search.q", "textedit")
+        try app.click("search.open:0")
+        try app.click("search.picked")
+        let row = try app.panel("search").strings("row")
+        #expect(row.count == 2)
+        #expect(pictureHasContent(try app.shot()))
+
+        // The first one is dragged behind the second: it opens nothing.
+        let first = try #require(try app.state().strings("hits").first { $0.hasPrefix("search.app:") && $0.hasSuffix("/Calculator.app") })
+        try app.send("press", ["action": first, "fraction": 1.5])
+        #expect(try app.panel("search").strings("row") == [row[1], row[0]])
+        #expect(try app.state().bool("open") && app.opened().isEmpty)
+
+        // After a restart they are there, and a click opens one.
+        try app.restart()
+        try app.open("search")
+        #expect(try app.panel("search").strings("row") == [row[1], row[0]])
+        #expect(try app.click(first).bool("open") == false)
+        let opened = try app.opened()
+        #expect(opened.count == 1 && opened[0].hasSuffix("/Calculator.app/") || opened[0].hasSuffix("/Calculator.app"))
+        #expect(app.dataFiles().contains("apps.json"))
+    }
+
     @Test func searchAnswersASumAndFindsASettingsPage() throws {
         let app = try Condu(config: Self.noFiles)
         defer { app.board.releaseGlobally() }

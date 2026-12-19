@@ -148,6 +148,7 @@ public enum SettingsModel {
             SettingsPage(id: "search", title: "Search", symbol: "magnifyingglass", rows: [
                 SettingRow("search", "hotkey", "Key", "Such as alt+space or cmd+shift+k; empty for none.", .text(placeholder: "alt+space")),
                 SettingRow("search", "files", "Find files too", "", .toggle),
+                SettingRow("search", "apps", "Show a row of my apps", "The ones you pick, while nothing is typed.", .toggle),
             ]),
             SettingsPage(id: "tools", title: "Tools", symbol: "wrench.and.screwdriver", rows: [
                 SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4")),
@@ -226,6 +227,7 @@ public enum SettingsModel {
             "clipboard.keep_private": .bool(c.clipboard.keepPrivate),
             "search.hotkey": .string(c.search.hotkey),
             "search.files": .bool(c.search.files),
+            "search.apps": .bool(c.search.apps),
             "screenshots.hotkey": .string(c.screenshots.hotkey),
             "screenshots.folder": .string(c.screenshots.folder),
             "screenshots.copy": .bool(c.screenshots.copy),

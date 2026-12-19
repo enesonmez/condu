@@ -44,7 +44,10 @@ breaking one of them, do not build the feature; write down the situation.
    through a shell. AppleScript is run inside the app with `NSAppleScript`,
    not through `osascript`.
 6. **No Dock feature.** The macOS Dock is not changed, hidden or imitated. The
-   source's dock, Jump Lists, tray icons and Win+1–9 are out of scope.
+   source's dock, Jump Lists, tray icons and Win+1–9 are out of scope. (The
+   row of picked apps in the Search tab, which the user asked for on
+   2026-12-19, is Search's own shortcut: it neither reads the Dock nor stands
+   in for it.)
 7. **The deployment target is macOS 11.0, arm64 only.** Every newer API is
    guarded with `#available`, and a path is left for the older versions.
 8. **No `async/await`.** The language mode is Swift 5. The concurrency library
@@ -156,7 +159,7 @@ make clean
 | `Notices.swift` | `Notice`, `NoticeStore` (the list, grouped by app; closing, muting, what is news) and reading one record of Notification Centre |
 | `NotesTodos.swift` | The model of notes and tasks, their order and their limits |
 | `Calc.swift` | Sums typed into Search |
-| `SearchLogic.swift` | `SearchResult`, `SearchRank` (scoring and order), `SearchRecents`, `SettingsPages` (macOS' Settings pages and their addresses) |
+| `SearchLogic.swift` | `SearchResult`, `SearchRank` (scoring and order), `SearchRecents`, `AppRow` (the row of picked apps), `SettingsPages` (macOS' Settings pages and their addresses) |
 | `ShelfClip.swift` | `Shelf`, `ClipItem` and `ClipStore` (clipboard history and its limits), `Countdown` (the timer) |
 | `ToolsLogic.swift` | The Tools tab without the Mac: `FileKind`, `ConvertTo` and what each kind can be made into (`Tools`), how new files are named, where screenshots go, the tab's texts, and `ConvertWork` (the converter's state: files, chips, progress, outcome) |
 | `ConvertRules.swift` | The arithmetic of films and pages, and the reasons a file can't be converted (`Tools.Why`) |
@@ -467,7 +470,8 @@ A phase closes only when all of these hold:
   permission may have to be given again before tests that need it.
 - While E2E runs, the island opens and closes at the top of the screen; the
   user's own Condu and its data are not touched (a separate folder through
-  `--data-dir`).
+  `--data-dir`). The tests' island heeds only the tests (`heedOnlyTests`):
+  before, a click anywhere on the Mac closed it and failed whichever test ran.
 - A key that works in every app (`Hotkeys`) is not registered when the app
   runs with `--e2e`: the tests' copy takes no key from the user's apps. E2E
   asks for what the key does through the control socket instead.

@@ -63,14 +63,14 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 578 unit and drawing tests and 55 end-to-end tests, and all of them pass.
+are 590 unit and drawing tests and 56 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. The screenshot one was
 run that day and passed; the volume one was last run on the day phase 4
 closed, and the other six when phase 3 closed, and were not run again. The
-app is 3,248 KB (3,328 KB on disk) of the 10,240 KB it may be.
+app is 3,266 KB (3,344 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -312,7 +312,8 @@ tried against, see [Status](#status).
 | <img src="docs/pictures/todo.png" width="420" alt="The Todo tab"> | **Todo.** Write a task and press Return. A day or time in the words ("pay rent friday") becomes its date; overdue ones turn red, done ones fold away under "3 done". |
 | <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so when the time comes, open or closed. One that was due while Condu was off is said at the next start. The events of the calendars you follow show on their day in their calendar's colour, all-day ones first, mixed with your reminders by time; ten minutes before one begins the island says so, once (**Settings, Calendar** switches that off). Under a day there are up to three dots: one for a reminder, then one for each calendar. The arrow keys walk through the days. |
 | <img src="docs/pictures/calendars.png" width="420" alt="The list “Your calendars” in the Calendar tab"> | **Your calendars.** The small calendar button beside the day's title (or **Settings, Calendar, Your calendars, Manage…**) opens this list. Pick Google, Outlook or Todoist for three steps to its secret link and a button that opens its settings page in your browser; copy the link and press **Paste link**. Condu checks it first and says in words what it found. Up to 8 calendars, read only: Condu never writes to one. They are read again every 30 minutes; one that stops answering keeps the events it had. Repeating events, moved and cancelled ones and time zones are followed. The link is a secret and is kept sealed; see [Your data](#your-data). |
-| <img src="docs/pictures/search.png" width="420" alt="The Search tab with results for “no”"> | **Search** (⌥Space). Apps, pages of System Settings and files by name. Return opens, ⌘Return shows a file in Finder, the arrows move. With nothing typed: the last 10 things you opened from here. Files come from the Mac's own index (Spotlight's), by name only, from your home folder without its Library; `files = false` under `[search]` switches that off. "Search the web for …" is always the last row and opens your browser. |
+| <img src="docs/pictures/search.png" width="420" alt="The Search tab with results for “no”"> | **Search** (⌥Space). Apps, pages of System Settings and files by name. Return opens, ⌘Return shows a file in Finder, the arrows move. With nothing typed: a row of up to seven apps of your choice and the last 10 things you opened from here. Files come from the Mac's own index (Spotlight's), by name only, from your home folder without its Library; `files = false` under `[search]` switches that off. "Search the web for …" is always the last row and opens your browser. |
+| <img src="docs/pictures/search-apps.png" width="420" alt="The Search tab with nothing typed: a row of seven apps, dots under those that run, and the things opened lately"> | **Your apps in Search.** Press **Add** (later **Edit**), tick the apps you use most, then **Done**. They wait above the list while nothing is typed: a click opens an app or brings it to the front, a dot says it was running when the tab opened, and dragging one along the row moves it. ⌥Space and a click, and you are there. `apps = false` under `[search]` hides the row. It has nothing to do with the macOS Dock, which is neither read nor changed. |
 | <img src="docs/pictures/search-sum.png" width="420" alt="The Search tab answering a sum"> | **Sums in Search.** Type `12*7+3` or `200*15%` and the answer is the first row; Return copies it. |
 | <img src="docs/pictures/ai.png" width="420" alt="The AI tab"> | **AI.** Fourteen assistants (ChatGPT, Claude, Gemini, Perplexity, Copilot and others) one click away: a tile opens the site in your browser and nothing else. Choose which ones to show with `show` under `[ai]`, and add your own apps or sites with `[[ai.apps]]`; there is room for 21 tiles. |
 | <img src="docs/pictures/shelf.png" width="420" alt="The File shelf tab"> | **File shelf.** Drag files onto the island and they wait here until you drag them out again, into a folder or another app, as a copy or a move. A click shows the file in Finder. Only where the files are is kept; the files stay where they were. At most 60. |
@@ -550,6 +551,7 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 | Tasks (at most 300) | `todos.json` |
 | Reminders, until a week after their time (at most 200) | `reminders.json` |
 | The last 10 things opened from Search | `search.json` |
+| The apps you picked for the row in Search | `apps.json` |
 | Where the files on the shelf are (at most 60; never the files themselves) | `shelf.json` |
 | What you copied: text, links and the paths of files (200 at first) | `clipboard.json` |
 | Pictures you copied (200 MB at first) | `clipboard/` |
@@ -639,6 +641,7 @@ sort = "cpu"              # cpu or memory
 [search]
 hotkey = "alt+space"      # "" for none
 files = true              # false: apps, settings and sums only
+apps = true               # false: no row of picked apps
 
 [screenshots]
 hotkey = "ctrl+shift+4"   # "" for none; registered only while the Tools tab is on

@@ -129,6 +129,8 @@ public struct WallpapersConfig: Equatable {
 public struct SearchConfig: Equatable {
     public var hotkey = "alt+space"
     public var files = true
+    /// The row of picked apps, while nothing is typed.
+    public var apps = true
 }
 
 public struct ScreenshotsConfig: Equatable {
@@ -300,6 +302,7 @@ public struct Config: Equatable {
         top.table("search") { r in
             c.search.hotkey = r.string("hotkey", c.search.hotkey)
             c.search.files = r.bool("files", c.search.files)
+            c.search.apps = r.bool("apps", c.search.apps)
         }
         top.table("screenshots") { r in
             c.screenshots.hotkey = r.string("hotkey", c.screenshots.hotkey)

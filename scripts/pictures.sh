@@ -18,6 +18,7 @@ copy calendar/with-calendars calendar
 copy calendars/three calendars
 copy search/results search
 copy search/sum search-sum
+copy search/row search-apps
 copy ai/all ai
 copy shelf/files shelf
 copy clipboard/all clipboard
