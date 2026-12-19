@@ -10,6 +10,14 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: "Condu was prevented from modifying apps on your Mac"
+
+- macOS said so when an app was opened from Search (found by hand with Visual
+  Studio Code; the AI tab used the same way). Condu never writes into an app: it
+  asked macOS to open the app like any file, and for a file macOS wants to pass
+  on the right to write to it as well. Apps are now opened as apps.
+- After this: `make test` 591 tests in 92 suites.
+
 ### Fixed: macOS asked for a permission again and again
 
 - After a new build macOS went on asking for Screen Recording though it was
