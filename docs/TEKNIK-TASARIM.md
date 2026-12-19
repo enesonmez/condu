@@ -721,7 +721,7 @@ kalır.
   `--data-dir` ile başka bir veri klasörü verildiğinde anahtar o klasörde
   `0600` kipli `seal.key` dosyasıdır; böylece testler kullanıcının Anahtar
   Zinciri'ne dokunmaz.
-- **Anahtarın sessiz okunması.** Uygulama geçici imzalı olduğu için macOS
+- **Anahtarın sessiz okunması.** Uygulamanın Apple takımı olmadığı için macOS
   anahtarı onu oluşturan derlemeye bağlar; yeniden derlenen ya da güncellenen
   Condu başka bir uygulama sayılır ve macOS parola sorar. `seal` ve `open` buna
   hiç yol açmaz: okuma süresince `SecKeychainSetUserInteractionAllowed(false)`
@@ -1520,9 +1520,10 @@ dışında yasaktır; ve "çerçeveye yazma yeri vermek"
   basmasıyla çağrılır (`ToolsPanel.take`); sekmeyi açmak asla çağırmaz.
   macOS sorunun sorulup sorulmadığını söylemez: izin yoksa durum `unasked`'tir,
   bu çalıştırmada `request()` çağrıldıysa `refused`. Hiçbir şey diske
-  yazılmaz (izin derlemeye bağlıdır). İzin yoksa kutucuk "Allow Condu to record
-  the screen in System Settings, then restart Condu." der ve Sistem
-  Ayarları'nın sayfasını açan bir düğmesi vardır. Verildikten sonra Condu'nun
+  yazılmaz (izin derlemeye bağlıdır). İzin yoksa kutucuk nasıl izin verileceğini,
+  izin zaten açık görünüyorsa Condu'nun listeden "−" ile çıkarılması
+  gerektiğini (kayıt eski bir derlemeye aittir) söyler ve Sistem Ayarları'nın
+  sayfasını açan bir düğmesi vardır. Verildikten sonra Condu'nun
   yeniden başlaması gerekir.
 - **Akış:** düğme ya da tuş → izne bakılır → ada kapanır (`host.collapse()`:
   açık ada resme girerdi) → 0,4 sn sonra araç çalışır → resim bir iş
@@ -1736,6 +1737,13 @@ yapılmadı; denetim listesi [TEST-PLANI.md](TEST-PLANI.md) içindedir.
    paketlenmez.
 2. `build/Condu.app` kurulur: ikili (`strip -x`), sürümü `Version.swift`'ten
    alınmış `Info.plist`, `lang/`, varsa `brands/` ve `AppIcon.icns`.
-3. Geçici (ad hoc) imza, hardened runtime, tek yetki: Apple Events.
+3. İmza: kullanıcının anahtar zincirinde "Condu Local Signing" varsa onunla
+   (`make signing` bir kez oluşturur), yoksa geçici (ad hoc); `CONDU_SIGN=-`
+   geçici olanı ister. Hardened runtime, tek yetki: Apple Events. macOS izinleri
+   imzanın gereğine (`designated requirement`) bağlar: geçici imzada bu,
+   derlemenin kendi özetidir (her derleme başka uygulamadır), sertifikayla paket
+   kimliği ve sertifikadır (izin derlemeden derlemeye kalır). Anahtar Zinciri
+   böyle değildir: Apple takımı olmayan uygulamada anahtarı yine derlemeye
+   bağlar; "Unlock…" her derlemeden sonra gerekir.
 
 `.zip` ve `.dmg` paketleme ile bellek/işlemci ölçümü Faz 6'dadır.

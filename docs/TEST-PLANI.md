@@ -745,7 +745,8 @@ Kurallar değişmedi:
 - İzni test kendisi veremez ve vermeye çalışmaz.
 - İzin gerektiren bir test, izin yoksa **"izin bekliyor"** diye raporlanır. Bu
   "geçti" değildir ve faz raporunda ayrı sayılır.
-- Uygulama geçici imzalıdır; her yeniden derlemede macOS izinleri sıfırlayabilir.
+- Geçici imzalı derlemede macOS izinleri her derlemede geçersiz sayar (anahtar
+  açık görünse de); `make signing` ile yapılan sertifikayla imzalanınca kalırlar.
 
 **Bugün bu sınıfta test yok,** ve bunun ne anlama geldiği açık yazılmalı:
 izin isteyen yolların hiçbiri gerçek macOS'e karşı koşan bir testle

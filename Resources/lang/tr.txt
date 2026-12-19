@@ -832,7 +832,7 @@ For the cover, the place in the song and the buttons, macOS asks whether Condu m
 Show what {} plays?	{} uygulamasında çalan gösterilsin mi?
 Your devices show here when Condu may use Bluetooth.	Condu Bluetooth'u kullanabildiğinde cihazlarınız burada görünür.
 macOS asks you once whether Condu may control it.	macOS, Condu'nun onu denetleyip denetleyemeyeceğini bir kez sorar.
-Allow Condu to record the screen in System Settings, then restart Condu.	Sistem Ayarları'ndan Condu'nun ekranı kaydetmesine izin verin, sonra Condu'yu yeniden başlatın.
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Sistem Ayarları'ndan Condu'nun ekranı kaydetmesine izin verin. Zaten açıksa Condu'yu “−” ile listeden çıkarıp yeniden Alan düğmesine basın.
 Choose a folder…	Klasör seçin…
 Copy each screenshot	Her ekran görüntüsünü kopyala
 Empty: Pictures/Screenshots in your home folder.	Boş bırakılırsa ev klasörünüzdeki Resimler/Screenshots.

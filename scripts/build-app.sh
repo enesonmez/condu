@@ -1,6 +1,8 @@
 #!/bin/sh
 # Builds build/Condu.app: the release binary for Apple silicon, its
-# resources, and an ad-hoc signature (no account needed).
+# resources, and a signature (no account needed): with the certificate
+# `make signing` made, if there is one, so macOS keeps the permissions given
+# to Condu from build to build; otherwise ad hoc. CONDU_SIGN=- asks for ad hoc.
 set -eu
 cd "$(dirname "$0")/.."
 VERSION="$(sed -n 's/^public let conduVersion = "\(.*\)"$/\1/p' Sources/ConduCore/Version.swift)"
@@ -26,6 +28,15 @@ cp -R Resources/lang "$APP/Contents/Resources/lang"
 cp LICENSE THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
-codesign --force --sign - --options runtime --entitlements Resources/Condu.entitlements "$APP" 2>/dev/null
+OWN="Condu Local Signing"
+SIGN="${CONDU_SIGN:-}"
+if [ -z "$SIGN" ]; then
+  # By its fingerprint: a name could be there twice. (macOS counts it as "not trusted", which signing doesn't mind.)
+  SIGN="$(security find-identity -p codesigning | sed -n "s/^ *[0-9]*) \([0-9A-F]\{40\}\) \"$OWN\".*/\1/p" | head -1)"
+fi
+HOW="signed with \"$OWN\""
+[ "${SIGN:--}" != "-" ] || { SIGN=-; HOW="signed ad hoc"; }
+codesign --force --sign "$SIGN" --options runtime --entitlements Resources/Condu.entitlements "$APP" 2>/dev/null ||
+  { echo "build failed: codesign couldn't sign ($HOW); CONDU_SIGN=- make app signs ad hoc" >&2; exit 1; }
 codesign --verify --strict "$APP"
-echo "built $APP ($VERSION), $(du -sk "$APP" | cut -f1) KB"
+echo "built $APP ($VERSION), $(du -sk "$APP" | cut -f1) KB, $HOW"

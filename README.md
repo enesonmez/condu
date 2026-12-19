@@ -441,7 +441,7 @@ app.
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, the popup when one connects | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings |
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
-| **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says "Allow Condu to record the screen in System Settings, then restart Condu." and has a button that opens that page. macOS needs the restart before it counts the permission |
+| **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says how to allow it and has a button that opens that page. macOS closes and reopens Condu before it counts the permission |
 
 What Accessibility hands to Condu, since that permission is a broad one: two
 kinds of events and no others. The top-row media keys, of which Condu acts on
@@ -783,9 +783,13 @@ the system or to another user can be ended.
 looks for that permission when it starts, when the Mac wakes and when a
 setting changes, and for a few minutes after you opened the page with the
 button in **Settings, Data & about**. If you got there another way, choose
-**Restart Condu** in the menu bar icon's menu. An app you built yourself may
-also lose the permission at every rebuild; then remove it from the list and
-add it again.
+**Restart Condu** in the menu bar icon's menu.
+
+**macOS asks for a permission again and again, though it is switched on.** The
+entry in System Settings belongs to an earlier build of Condu, and switching it
+off and on doesn't renew it. Take Condu out of the list with "−" and allow it
+anew when macOS asks. If you build Condu yourself, run `make signing` once (see
+[Build it yourself](#build-it-yourself)), and this happens only one last time.
 
 **What does the name mean?** Turkish "kondu" (it perched), and "conduct".
 
@@ -812,7 +816,8 @@ You need a Mac with Apple silicon and Apple's Command Line Tools
 (`xcode-select --install`). Xcode is not needed.
 
 ```sh
-make app      # build/Condu.app: release build, signed ad hoc
+make app      # build/Condu.app: release build, signed
+make signing  # once, if you like: macOS then keeps Condu's permissions from build to build
 make test     # unit tests and drawing tests
 make shots    # draws the island's pictures into build/shots
 make pictures # shots, then copies the ones this README shows into docs/pictures

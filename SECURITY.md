@@ -158,7 +158,14 @@ appears in the data folder apart from the expected files.
 
 ## Signature and entitlements
 
-- The app is ad hoc signed, with the hardened runtime on.
+- The app is signed with the hardened runtime on: with a certificate the
+  person who builds it made for themselves (`make signing`), or ad hoc if there
+  is none. Neither says anything to another Mac about who made the app.
+- `make signing` puts a key that is good for signing programs only into the
+  login keychain of whoever runs it. It needs no administrator and changes no
+  trust settings. Whoever gets hold of that key can sign a program that macOS
+  takes for Condu on that Mac, permissions included: it belongs in no
+  repository and no message.
 - Its only entitlement is `com.apple.security.automation.apple-events`: for
   sending Apple Events to Music, Spotify and System Events. Since Phase 4 it
   is used (see "AppleScript"). macOS still asks the user, once for each of
@@ -166,8 +173,9 @@ appears in the data folder apart from the expected files.
 - `Info.plist` carries the sentences macOS shows in its own questions: for
   Apple Events, for Location (the names of Wi-Fi networks) and for
   Bluetooth.
-- Because of the ad hoc signature, macOS may reset the permissions that were
-  given every time the app is rebuilt.
+- Signed ad hoc, every build is another app to macOS, and the permissions given
+  to the last one are refused to the next. Signed with the same certificate
+  they stay.
 
 ## What the app changes outside its own folder today
 
@@ -754,8 +762,8 @@ reaches the disk (`Sources/ConduKit/System/Seal.swift`):
   again, and Condu does not take it a second time.
 - If the key cannot be read, the entry cannot be opened; it is not shown in
   the clear and nothing else is affected.
-- macOS ties the key to the very build that made it, because the app is signed
-  ad hoc. An updated or rebuilt Condu is asked about like any other app. Condu
+- macOS ties the key to the very build that made it, because the app isn't
+  signed by an Apple developer team (a certificate of one's own doesn't help here). An updated or rebuilt Condu is asked about like any other app. Condu
   reads the key quietly: while it does, macOS' questions are switched off for
   the app (`SecKeychainSetUserInteractionAllowed`), and where macOS would have
   to ask, the answer is simply no. Only `Sealer.unlock` lets it ask, and that

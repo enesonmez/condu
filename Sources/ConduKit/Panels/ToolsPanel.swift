@@ -349,8 +349,8 @@ final class ToolsPanel: Panel {
         let label = tr("Open System Settings…")
         let bw = min(r.w, p.measure(label, size: 11, weight: .medium).w + 24)
         let (button, text) = r.cutBottom(26)
-        p.text(tr("Allow Condu to record the screen in System Settings, then restart Condu."), in: text.cutBottom(8).1, size: 11,
-               color: Painter.orange, lines: 4, top: true)
+        p.text(tr("Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again."),
+               in: text.cutBottom(8).1, size: 11, color: Painter.orange, lines: 6, top: true)
         p.button(label, in: Rect(x: button.x, y: button.y, w: bw, h: button.h), Action("tools.allow"), style: .accent, size: 11)
     }
 
