@@ -625,6 +625,14 @@ Sınırlar: 300 görev, görev başına 300 karakter.
   atılır; en çok 60 yol alınır. Dosya sorgusu en az 2 harf yazılınca, son tuştan
   0,12 sn sonra başlar; yazılan bir hesapsa ya da `[search] files = false` ise
   hiç başlamaz. Yeni soru eskisini iptal eder; sekme kapanınca sorgu durur.
+- **Uygulama satırı** (`AppRow`, `apps.json`): kutu boşken kullanıcının
+  seçtiği en çok 7 uygulama durur; "Add"/"Edit" listeyi seçme kipine alır
+  (tıklama ya da Return ekler, çıkarır). Nokta, sekme açıldığında çalışanı
+  gösterir (`UsageSource.running(of:)`; iki yanda da bağlar izlenir, çünkü
+  macOS Safari'nin yolunu `/Applications` dışında verir). Sürüklemek sırayı
+  değiştirir ve uygulamayı açmaz. O an yerinde olmayan uygulama gösterilmez ama
+  unutulmaz. Satırdaki bir uygulama "Opened lately"de yinelenmez. Dock'la ilgisi
+  yoktur ([ADR 0003](adr/0003-dock-yok.md)). `[search] apps = false` kapatır.
 - **Sıralama** (`SearchRank.score`, küçük olan iyi): adın tamamı 0, adın başı
   10, her sözcüğün bir sözcük başıyla eşleşmesi 20, baş harfler 30, üç ve daha
   çok harfte içinde geçme 50. Uygulama hem macOS'in kullanıcının dilinde

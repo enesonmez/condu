@@ -49,6 +49,7 @@ later phases. When a feature is added, its row moves from "Planned" to
 | The tasks you write (at most 300) | `todos.json` | until you delete them |
 | The reminders you write (at most 200) | `reminders.json` | until a week after their time, or until you delete them |
 | The last 10 things you opened from Search: for an app or a file its name and path, for a Settings page its name | `search.json` | until 10 newer ones push it out; one that no longer exists is dropped |
+| The apps you picked for the row in Search: their names and paths | `apps.json` | until you take one out |
 | Where the files you put on the shelf are (at most 60): paths only, never the files | `shelf.json` | until you take it off the shelf, or the file is gone |
 | What you copied: text, links, the paths of copied files | `clipboard.json` | until newer copies push it out (200 entries at first), or you delete it; pinned entries stay |
 | Pictures you copied, as PNG | `clipboard/` | as above, and at most 200 MB at first |
@@ -336,6 +337,8 @@ of Bluetooth devices; the volume, the battery and the other switches.
   Library, hidden files and the insides of apps are left out. `files = false`
   under `[search]` switches the file part off. What you type is not kept;
   only what you open from the list is (see the table above).
+  If you picked apps for the row, which of those run is looked up when the tab
+  opens, and not kept.
 - **In the File shelf, Search and AI tabs:** the icon of a file or app that is
   shown, and whether it is still where it was.
 - **In the Widgets tab:** the names, sizes and free space of your drives.

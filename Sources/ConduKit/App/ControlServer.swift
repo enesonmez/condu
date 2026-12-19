@@ -25,6 +25,7 @@ final class ControlServer {
     private var opened: [String] = []
 
     func start() {
+        app.island.heedOnlyTests()
         app.island.openHook = { [weak self] what in self?.opened.append(what) }
         // Tests make no noise: a sound is only written down.
         app.island.services.chime.play = { [weak self] name in self?.opened.append("sound " + name) }

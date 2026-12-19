@@ -137,6 +137,44 @@ public enum SearchRecents {
     }
 }
 
+/// The row of apps the user picked, shown in Search while nothing is typed.
+/// It is Search's own shortcut: nothing is read from the Dock or changed in it.
+public enum AppRow {
+    /// Most apps in the row (beside them there is the button to pick them).
+    public static let most = 7
+
+    /// `list` with `app` at its end, or without it if it was there; nil when
+    /// there is no room. Apps that are gone give up their place before a new one is refused.
+    public static func toggling(_ app: SearchResult, in list: [SearchResult], exists: (String) -> Bool) -> [SearchResult]? {
+        if list.contains(where: { $0.target == app.target }) { return list.filter { $0.target != app.target } }
+        guard app.kind == .app else { return nil }
+        let kept = list.count < most ? list : list.filter { exists($0.target) }
+        return kept.count < most ? kept + [app] : nil
+    }
+
+    /// The app at `target` put where the one at `to` is among the `shown`
+    /// ones; those not shown (gone for now) keep their place behind them.
+    public static func moving(_ target: String, to: Int, in list: [SearchResult], shown: [SearchResult]) -> [SearchResult] {
+        guard let from = shown.firstIndex(where: { $0.target == target }) else { return list }
+        var order = shown
+        let app = order.remove(at: from)
+        order.insert(app, at: min(max(to, 0), order.count))
+        return order + list.filter { a in !shown.contains { $0.target == a.target } }
+    }
+
+    /// The names as macOS gives them now: the Mac's language may have changed since an app was picked.
+    public static func renamed(_ list: [SearchResult], from apps: [SearchResult]) -> [SearchResult] {
+        list.map { a in apps.first { $0.target == a.target } ?? a }
+    }
+
+    /// What to pick from: every app by name, or those that answer what was typed, best first.
+    public static func choices(_ apps: [SearchResult], query: String) -> [SearchResult] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return apps }
+        return SearchRank.results(query: q, apps: apps, pages: [], files: [], home: "").filter { $0.kind == .app }
+    }
+}
+
 /// macOS' own Settings pages, under their names and what people call them.
 public enum SettingsPages {
     public struct Page {

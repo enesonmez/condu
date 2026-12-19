@@ -847,3 +847,9 @@ The screenshots folder can't be written to	Ekran görüntüleri klasörüne yaz�
 macOS can't read that picture	macOS bu resmi okuyamıyor
 macOS can't write MP3	macOS MP3 yazamıyor
 macOS' screenshot tool didn't answer	macOS'in ekran görüntüsü aracı yanıt vermedi
+Edit	Düzenle
+Pick the apps you use most. They wait here, one click away.	En çok kullandığınız uygulamaları seçin. Burada, bir tık uzağınızda dururlar.
+Show a row of my apps	Uygulamalarım için bir satır göster
+The ones you pick, while nothing is typed.	Sizin seçtikleriniz, kutu boşken.
+Your apps: {} of {}	Uygulamalarınız: {} / {}
+Add	Ekle

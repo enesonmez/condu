@@ -709,6 +709,145 @@ extension FakeHost {
 }
 
 /// The tabs in another language: longer words must still fit.
+/// The row of picked apps in the Search tab.
+@Suite struct TheRowOfAppsInSearch {
+    static let names = ["Safari", "Notes", "Numbers", "Calculator", "Visual Studio Code", "Activity Monitor", "System Settings"]
+
+    /// A made-up picture for an app: a coloured tile.
+    static func tile(_ path: String) -> NSImage? {
+        let colours: [NSColor] = [.systemBlue, .systemOrange, .systemGreen, .systemGray, .systemPurple, .systemTeal, .systemRed]
+        let n = path.utf8.reduce(0) { $0 + Int($1) }
+        return NSImage(size: NSSize(width: 64, height: 64), flipped: false) { r in
+            colours[n % colours.count].setFill()
+            NSBezierPath(roundedRect: r.insetBy(dx: 5, dy: 5), xRadius: 13, yRadius: 13).fill()
+            NSColor.white.withAlphaComponent(0.85).setFill()
+            NSBezierPath(ovalIn: r.insetBy(dx: 20, dy: 20)).fill()
+            return true
+        }
+    }
+
+    func made(_ host: FakeHost, running: [String] = []) -> (SearchPanel, FakeSources, ScriptedUsage) {
+        let sources = host.fakeSources(), usage = host.fakeUsage()
+        sources.icons = Self.tile
+        usage.apps = running
+        let panel = SearchPanel(host: host)
+        panel.opened()
+        return (panel, sources, usage)
+    }
+
+    func row(_ panel: SearchPanel) -> [String] { panel.debugState()["row"] as? [String] ?? [] }
+    func app(_ name: String) -> SearchResult { SearchResult(kind: .app, name: name, target: "/Applications/\(name).app") }
+
+    @Test func appsArePickedInTheTabAndWaitThereTheNextTime() {
+        let host = FakeHost()
+        let (panel, _, usage) = made(host)
+        var p = Draw.panel(panel, "search/row-none")
+        Draw.panel(panel, "search/row-none-narrow", w: Draw.narrow.w)
+        #expect(Draw.click(panel, p, "search.pick"))
+        #expect(panel.debugState()["picking"] as? Bool == true && host.focused == ["search.q"])
+        p = Draw.panel(panel, "search/row-picking")
+        #expect(Draw.click(panel, p, "search.open:0") && Draw.click(panel, p, "search.open:3"))
+        // Typing narrows the apps; Return picks like a click and opens nothing.
+        panel.fieldChanged("search.q", "visual")
+        #expect(panel.debugState()["results"] as? [String] == ["app:Visual Studio Code"])
+        panel.fieldCommitted("search.q", "visual")
+        p = Draw.panel(panel, "search/row-picking-narrow", w: Draw.narrow.w)
+        #expect(row(panel) == ["Safari", "Calculator", "Visual Studio Code"])
+        #expect(host.opened.isEmpty && host.collapses == 0)
+        #expect(Draw.click(panel, p, "search.picked"))
+        #expect(panel.debugState()["picking"] as? Bool == false && panel.debugState()["results"] as? [String] == [])
+        panel.closed()
+
+        // Another start of Condu: the row is there, and a dot says which run.
+        usage.apps = ["Calculator"]
+        let again = SearchPanel(host: host)
+        again.opened()
+        #expect(row(again) == ["Safari", "Calculator", "Visual Studio Code"])
+        #expect(again.debugState()["running"] as? [String] == ["Calculator"])
+        let kept: [SearchResult] = host.kept("apps.json", [])
+        #expect(kept.map(\.target) == ["/Applications/Safari.app", "/Applications/Calculator.app", "/Applications/Visual Studio Code.app"])
+    }
+
+    @Test func aFullRowFitsWithLongNamesAndOpensWhatIsClicked() {
+        let host = FakeHost()
+        host.keep("apps.json", Self.names.map(app))
+        host.keep("search.json", [app("Notes"), app("Console")])
+        let (panel, _, _) = made(host, running: ["Safari", "Notes", "Visual Studio Code"])
+        #expect(panel.debugState()["results"] as? [String] == ["app:Console"], "what is in the row isn't listed again")
+        let p = Draw.panel(panel, "search/row")
+        Draw.panel(panel, "search/row-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "search/row-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        #expect(Draw.click(panel, p, "search.app:/Applications/Numbers.app"))
+        #expect(host.opened.map(\.path) == ["/Applications/Numbers.app"] && host.collapses == 1)
+        // Typing hides the row: the results need the room.
+        panel.fieldChanged("search.q", "no")
+        #expect(Draw.panel(panel, "search/scratch")?.hits.region(id: "search.app") == nil)
+    }
+
+    @Test func draggingMovesAnAppAndOpensNothing() throws {
+        let host = FakeHost()
+        host.keep("apps.json", ["Safari", "Notes", "Numbers"].map(app))
+        let (panel, _, _) = made(host)
+        let p = Draw.panel(panel, "search/scratch")
+        let from = try #require(p?.hits.region(for: Action("search.app", "/Applications/Safari.app")))
+        let last = try #require(p?.hits.region(for: Action("search.app", "/Applications/Numbers.app")))
+        func send(_ phase: Press.Phase, _ x: Double) {
+            panel.press(Press(action: from.action, phase: phase, x: x, y: from.rect.midY, rect: from.rect, clicks: 1))
+        }
+        send(.down, from.rect.midX)
+        send(.drag, from.rect.midX + 5)
+        #expect(row(panel) == ["Safari", "Notes", "Numbers"], "a hand that isn't quite still moves nothing")
+        send(.drag, last.rect.midX)
+        send(.up, last.rect.midX)
+        #expect(row(panel) == ["Notes", "Numbers", "Safari"] && host.opened.isEmpty)
+        let kept: [SearchResult] = host.kept("apps.json", [])
+        #expect(kept.map(\.name) == ["Notes", "Numbers", "Safari"])
+        // The next press is a click again.
+        send(.down, last.rect.midX)
+        send(.up, last.rect.midX)
+        #expect(host.opened.map(\.lastPathComponent) == ["Safari.app"])
+    }
+
+    @Test func anAppThatIsGoneIsNotShownButNotForgotten() {
+        let host = FakeHost()
+        host.keep("apps.json", ["Safari", "Notes"].map(app))
+        let (panel, sources, _) = made(host)
+        sources.gone = ["/Applications/Safari.app"]
+        panel.closed()
+        panel.opened()
+        #expect(row(panel) == ["Notes"])
+        sources.gone = []
+        panel.closed()
+        panel.opened()
+        #expect(row(panel) == ["Safari", "Notes"])
+    }
+
+    @Test func theRowCanBeSwitchedOff() {
+        let host = FakeHost(config: "[search]\napps = false\n")
+        host.keep("apps.json", [app("Safari")])
+        let (panel, _, _) = made(host)
+        let p = Draw.panel(panel, "search/scratch")
+        #expect(row(panel).isEmpty && p?.hits.region(id: "search.pick") == nil)
+    }
+
+    @Test func itFitsInTurkish() {
+        I18n.shared.use(.tr, folder: AppResources.url("lang"))
+        defer { I18n.shared.use(.en, folder: nil) }
+        let host = FakeHost()
+        let (panel, _, _) = made(host)
+        let p = Draw.panel(panel, "search/row-none-tr-narrow", w: Draw.narrow.w)
+        #expect(Draw.click(panel, p, "search.pick"))
+        Draw.panel(panel, "search/row-picking-tr-narrow", w: Draw.narrow.w)
+    }
+
+    /// The real Mac, read only, and only whether the Finder runs: no app's name is written anywhere.
+    @Test func theRealMacSaysWhichOfSomeAppsRun() {
+        let finder = "/System/Library/CoreServices/Finder.app"
+        #expect(MacUsage().running(of: [finder, "/nowhere/at/all.app"]) == [finder])
+        #expect(MacUsage().running(of: []).isEmpty)
+    }
+}
+
 @Suite struct TabsInTurkish {
     @Test func everyBuiltTabFitsInTurkish() {
         I18n.shared.use(.tr, folder: AppResources.url("lang"))

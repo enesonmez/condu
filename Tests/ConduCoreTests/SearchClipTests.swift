@@ -303,3 +303,43 @@ import Testing
         #expect(Countdown.text(ms: 0) == "0:00")
     }
 }
+
+/// The row of apps the user picked, in Search.
+@Suite struct TheRowOfApps {
+    func app(_ name: String) -> SearchResult { SearchResult(kind: .app, name: name, target: "/Applications/\(name).app") }
+    var full: [SearchResult] { (1...AppRow.most).map { app("App \($0)") } }
+
+    @Test func anAppGoesInAtTheEndAndOutAgain() {
+        let one = AppRow.toggling(app("Mail"), in: [app("Safari")]) { _ in true }
+        #expect(one?.map(\.name) == ["Safari", "Mail"])
+        #expect(AppRow.toggling(app("Safari"), in: one ?? []) { _ in true }?.map(\.name) == ["Mail"])
+        let file = SearchResult(kind: .file, name: "notes.txt", target: "/notes.txt")
+        #expect(AppRow.toggling(file, in: []) { _ in true } == nil, "only apps")
+    }
+
+    @Test func aFullRowTakesNoMoreUnlessOneIsGone() {
+        #expect(AppRow.toggling(app("Mail"), in: full) { _ in true } == nil)
+        #expect(AppRow.toggling(app("App 3"), in: full) { _ in true }?.count == AppRow.most - 1, "one can always be taken out")
+        let next = AppRow.toggling(app("Mail"), in: full) { $0 != "/Applications/App 2.app" }
+        #expect(next?.count == AppRow.most && next?.last?.name == "Mail" && next?.contains { $0.name == "App 2" } == false)
+    }
+
+    @Test func movingKeepsEveryAppAlsoTheOnesThatAreGoneForNow() {
+        let list = ["A", "Gone", "B", "C"].map(app), shown = ["A", "B", "C"].map(app)
+        #expect(AppRow.moving("/Applications/C.app", to: 0, in: list, shown: shown).map(\.name) == ["C", "A", "B", "Gone"])
+        #expect(AppRow.moving("/Applications/A.app", to: 99, in: list, shown: shown).map(\.name) == ["B", "C", "A", "Gone"])
+        #expect(AppRow.moving("/Applications/Nobody.app", to: 0, in: list, shown: shown) == list)
+    }
+
+    @Test func namesFollowTheMacsLanguage() {
+        let now = [SearchResult(kind: .app, name: "Notlar", target: "/Applications/Notes.app")]
+        #expect(AppRow.renamed([app("Notes"), app("Mail")], from: now).map(\.name) == ["Notlar", "Mail"])
+    }
+
+    @Test func pickingOffersAppsOnly() {
+        let apps = ["Mail", "Maps", "Safari"].map(app)
+        #expect(AppRow.choices(apps, query: " ") == apps)
+        #expect(AppRow.choices(apps, query: "ma").map(\.name) == ["Mail", "Maps"], "no pages, no web, no sums")
+        #expect(AppRow.choices(apps, query: "1+1").isEmpty)
+    }
+}

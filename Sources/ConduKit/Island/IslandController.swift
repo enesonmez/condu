@@ -497,7 +497,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         relayout(animated: true)
         if keyboard { window.makeKey() }
         // A click anywhere else closes it.
-        if outsideClicks == nil {
+        if outsideClicks == nil, e2ePointer == nil {
             outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
                 guard let self = self, self.isOpen, !self.draggingIn else { return }
                 self.collapse()
@@ -536,7 +536,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     @objc private func resignedKey() {
         // The keyboard went to another app: whatever held the island open is over.
-        guard isOpen, !pointerInside, !draggingIn else { return }
+        guard isOpen, !pointerInside, !draggingIn, e2ePointer == nil else { return }
         scheduleClose()
     }
 
@@ -568,6 +568,13 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     /// Tests say where the pointer is instead of moving it.
     var e2ePointer: Bool?
+
+    /// The tests' island heeds only the tests: whoever works at the Mac
+    /// meanwhile clicks through it, and neither opens nor closes it.
+    func heedOnlyTests() {
+        e2ePointer = false
+        window.ignoresMouseEvents = true
+    }
 
     func pointer(inside: Bool) {
         pointerInside = inside
