@@ -840,6 +840,15 @@ extension FakeHost {
         Draw.panel(panel, "search/row-picking-tr-narrow", w: Draw.narrow.w)
     }
 
+    @Test func anAppIsOpenedAsAnAppAndEverythingElseAsWhatItIs() {
+        #expect(IslandController.isApp(URL(fileURLWithPath: "/Applications/Visual Studio Code.app")))
+        #expect(IslandController.isApp(URL(fileURLWithPath: "/Applications/Old.APP", isDirectory: true)))
+        for other in ["https://example.org/page.app", "x-apple.systempreferences:com.apple.preference.sound"] {
+            #expect(!IslandController.isApp(URL(string: other)!), "\(other)")
+        }
+        #expect(!IslandController.isApp(URL(fileURLWithPath: "/notes/app")) && !IslandController.isApp(URL(fileURLWithPath: "/notes/a.txt")))
+    }
+
     /// The real Mac, read only, and only whether the Finder runs: no app's name is written anywhere.
     @Test func theRealMacSaysWhichOfSomeAppsRun() {
         let finder = "/System/Library/CoreServices/Finder.app"

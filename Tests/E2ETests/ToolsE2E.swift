@@ -162,7 +162,8 @@ private func names(_ folder: URL) -> [String] {
         try app.open("tools")
         try app.send("drop", ["paths": [picture.path]])
         try app.click("tools.to:heic")
-        #expect(try app.waitPanel("tools") { $0.string("state") == "done" })
+        // (macOS' HEIC encoder takes its time when the Mac is busy with something else.)
+        #expect(try app.waitPanel("tools", 40) { $0.string("state") == "done" })
         #expect(try app.send("service", ["runner": true]).strings("ran").isEmpty)
     }
 }

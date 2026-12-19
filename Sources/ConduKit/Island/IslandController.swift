@@ -760,8 +760,18 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             hook(url.absoluteString)
             return
         }
-        NSWorkspace.shared.open(url)
+        guard IslandController.isApp(url) else {
+            NSWorkspace.shared.open(url)
+            return
+        }
+        // An app is opened as an app. Opened like any file, macOS wants to hand on the right to write into
+        // it, refuses that, and tells the user Condu "was prevented from modifying apps".
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+            if let e = error { Log.debug("an app couldn't be opened: \((e as NSError).code)") }
+        }
     }
+
+    static func isApp(_ url: URL) -> Bool { url.isFileURL && url.pathExtension.lowercased() == "app" }
 
     public func reveal(_ url: URL) {
         if let hook = openHook {

@@ -538,6 +538,10 @@ A phase closes only when all of these hold:
   gradient, and nothing else. A new file in `Resources/brands` that uses more
   of SVG has to be simplified; `everyBrandPictureThatComesWithTheAppIsRead`
   tells.
+- An app is opened with `openApplication`, never with `NSWorkspace.open(url)`
+  (`IslandController.open` sees to it): opened like a file, macOS tries to hand
+  on the right to write into the app, refuses it, and shows the user a notice
+  that Condu "was prevented from modifying apps".
 - An app in Search is found by the name macOS shows in the user's language
   and by its file's name; test both.
 - The source project is a read-only reference; it is not built and not run. No
