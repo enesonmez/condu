@@ -6,6 +6,10 @@ gerçeğine karşı çalıştırılmadı. Gerçek `screencapture` yalnızca bir 
 olan bir test koşucusundan, ekranın köşesinde 8 × 8 noktalık bir kare için
 çalıştırıldı.
 
+**Not (19 Aralık 2026):** Ekran Kaydı akışı ve macOS'in gerçek seçicisiyle alan
+seçme sonradan elle denendi ve çalışıyor; resimde başka uygulamalar görünüyor.
+Aşağıdaki "Kanıt eksiği" maddesi karar günündeki durumu anlatır.
+
 ## Bağlam
 
 Faz 4'ün sonuna kadar Condu hiçbir program başlatmadı ve kullanıcının

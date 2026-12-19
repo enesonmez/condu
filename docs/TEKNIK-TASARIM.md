@@ -1631,13 +1631,13 @@ dışında yasaktır; ve "çerçeveye yazma yeri vermek"
 
 ### Gerçeğine karşı çalıştırılmayanlar
 
-- Condu'nun kendisi için **gerçek Ekran Kaydı akışı:** macOS'in sorusu, izni
-  vermek, gereken yeniden başlatma ve Condu adına alınan resmin başka
-  uygulamaların pencerelerini gösterip göstermediği. (Canlı test aracı, izni
-  zaten olan test koşucusundan çalıştırdı.)
-- macOS'in gerçek seçicisinin (`screencapture -i`) Condu tarafından
-  başlatılması, 0,4 sn'nin adanın resimde olmaması için yetip yetmediği ve
-  birden çok ekranla tam ekran (`-D`).
+(Ekran Kaydı akışı ve macOS'in gerçek seçicisi 19 Aralık 2026'da elle denendi:
+macOS'in sorusu, izin, yeniden başlatma, alan seçme ve resimde başka
+uygulamaların görünmesi çalışıyor.)
+
+- Boşluk ile pencere seçme, Esc ile vazgeçme, 0,4 sn'nin adanın resimde
+  olmaması için her zaman yetip yetmediği ve birden çok ekranla tam ekran
+  (`-D`).
 - Ekran görüntüsü tuşunun kendisi, macOS'in dosya penceresi, Finder'dan
   bırakma ve bir ekran görüntüsünü gerçek fareyle dışarı sürükleme.
 - **LibreOffice:** test Mac'inde kurulu değil; gerçek program hiç çalışmadı.

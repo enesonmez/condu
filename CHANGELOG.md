@@ -31,6 +31,13 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 - Not helped by this: a followed calendar's key must still be unlocked after a
   build. The Keychain goes by an Apple team, which such a certificate lacks.
 
+### Tried by hand
+
+- Screenshots, on 2026-12-19: macOS' question for Screen Recording, giving the
+  permission, the restart, an area picked with macOS' own picker, and a picture
+  that shows the other apps. The permission outlived a rebuild signed with the
+  same certificate.
+
 ### Added: your apps in Search
 
 - While nothing is typed, the Search tab shows a row of up to seven apps the
@@ -696,8 +703,8 @@ Found by the tests while Phase 2 was written:
 
 - **Phase 5 was not tried against the real thing** where that needs a
   permission only the user can give or a program that is not on the test Mac:
-  the real Screen Recording flow for Condu itself, macOS' real picker started
-  by Condu and a whole screen with more than one display, the screenshot key,
+  a window picked with Space and a whole screen with more than one display,
+  the screenshot key,
   macOS' file window, dropping files from Finder and dragging a screenshot
   out, LibreOffice (never run), real-world files, a Mac that can't write
   HEIC, and macOS' question about Desktop, Documents and Downloads. The list

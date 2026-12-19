@@ -147,17 +147,13 @@ thing yet**. "Not proven yet" below lists it.
   front and how long nobody touched the Mac; reading the volume, the sound
   outputs, the microphone, the battery, whether Wi-Fi is on and light or
   dark. And one change: the real volume moved by a quarter of a step and back.
-- **Phase 5 against the real Mac.** Also driven with stand-ins and drawing
-  tests, because each needs a permission only you can give, or a program that
-  is not on the test Mac:
-  - the whole Screen Recording flow for Condu itself: macOS' question, giving
-    the permission, the restart it needs, and whether a picture taken on
-    Condu's behalf then shows other apps' windows. (The one real test ran
-    macOS' tool from the test runner, which already had the permission, and
-    got a picture of the right size);
-  - macOS' own picker (drag an area, Space for a window) started by Condu,
-    whether 0.4 seconds is enough for the island to be out of the picture,
-    and a whole screen with more than one display;
+- **Phase 5 against the real Mac.** Tried by hand on 19 December 2026 and
+  working: giving the Screen Recording permission, macOS closing and reopening
+  Condu, picking an area with macOS' own picker, and a picture that shows the
+  other apps on the screen. Still only driven with stand-ins and drawing tests:
+  - a window picked with Space, leaving the picker with Esc, whether 0.4
+    seconds is always enough for the island to be out of the picture, and a
+    whole screen with more than one display;
   - the screenshot key itself, macOS' file window, dropping files from Finder
     onto the Tools tab and dragging a screenshot out with a real mouse;
   - **LibreOffice.** It is not installed on the test Mac and the real program

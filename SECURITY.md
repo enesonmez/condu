@@ -509,10 +509,9 @@ What of this is kept, and where, is in [PRIVACY.md](PRIVACY.md).
 ## How Phase 5 starts a program and writes for the user
 
 The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md](docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md)
-(in Turkish). What is written here is what the code does; **none of it has been
-run against the real thing yet except one tiny screenshot** (the test
-`CONDU_LIVE_SCREEN=1`, run by hand), and the real LibreOffice has never been
-run at all.
+(in Turkish). What is written here is what the code does. Screenshots have been
+tried by hand with the real permission and macOS' real picker; **the real
+LibreOffice has never been run at all.**
 
 ### Starting a program (`Run.swift`)
 
