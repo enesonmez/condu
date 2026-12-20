@@ -57,9 +57,19 @@ import Testing
     private let host = FakeHost()
     private let reminder = Popup(kind: .message, symbols: ["bell"], title: "Stand-up", canWait: true)
 
+    /// A tab that says when it is opened and closed, and has a field for the keyboard.
+    private final class Told: Panel {
+        var told: [String] = []
+        override func opened() { told.append("opened") }
+        override func closed() { told.append("closed") }
+        override var keyboardField: String? { "a.field" }
+    }
+
     private func island() -> IslandController {
         _ = NSApplication.shared
         let island = IslandController(store: ConfigStore(gate: host.gate), services: host.services)
+        // The other tests go on in English, whatever this Mac speaks.
+        island.store.set(table: "general", key: "language", value: "\"en\"")
         island.heedOnlyTests()
         return island
     }
@@ -104,5 +114,30 @@ import Testing
             centre.post(name: notice, object: nil)
             #expect(island.popup == nil, "its time is over: \(notice.rawValue)")
         }
+    }
+
+    @Test func aKeyPressedWhileItIsHiddenTakesNoKeyboardLater() {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.search: { Told(id: .search, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        // Paused, the settings give it a screen and its tabs, and it still shows no window.
+        island.setPaused(true)
+        island.configChanged()
+        island.toggle(.search)
+        #expect(!island.isOpen && island.focusNext == nil)
+    }
+
+    @Test func aFieldAskedForBeforeItClosedTakesNoKeyboardWhenItOpensAgain() {
+        let island = island()
+        defer { island.shutdown() }
+        island.expand()
+        island.focus("a.field")
+        #expect(island.focusNext == "a.field")
+        island.collapse()
+        #expect(island.focusNext == nil)
     }
 }

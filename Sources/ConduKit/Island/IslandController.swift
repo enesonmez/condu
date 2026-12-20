@@ -49,7 +49,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var clockNotices: [NSObjectProtocol] = []
     private var followTimer: Timer?
     private var outsideClicks: Any?
-    private var focusNext: String?
+    private(set) var focusNext: String?
     private var focusedField: String?
     private var draggingIn = false
     private var wallpaperTheme: Theme?
@@ -529,6 +529,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         panels[active]?.closed()
         canvas.removeFields()
         focusedField = nil
+        focusNext = nil
         if window.isKeyWindow { window.resignKey() }
         if let m = outsideClicks {
             NSEvent.removeMonitor(m)
@@ -820,6 +821,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     public func focus(_ field: String) {
+        // (A key of every app may ask while the island is hidden and doesn't open: its field would take the keyboard later.)
+        guard isOpen else { return }
         focusNext = field
         window.makeKey()
         canvas.needsDisplay = true
