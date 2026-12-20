@@ -255,7 +255,7 @@ extension FakeHost {
         type(panel, "calc")
         #expect(panel.key(.enter(command: false)))
         let kept: [SearchResult] = host.kept("search.json", [])
-        #expect(kept.map(\.name) == ["Calculator", "plan.txt"], "the file that is really gone is dropped, the one on the stick stays")
+        #expect(kept.map(\.name) == ["Calculator", "plan.txt"], "what is really gone is dropped, what is on the stick stays")
         sources.gone = []
         panel.opened()
         #expect((panel.debugState()["results"] as? [String])?.count == 2, "the disk is back, so is its file")

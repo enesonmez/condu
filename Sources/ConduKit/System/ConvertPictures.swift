@@ -88,8 +88,8 @@ enum ConvertPictures {
         private let ctx: CGContext
 
         init?() {
-            guard let consumer = CGDataConsumer(data: data as CFMutableData), let ctx = CGContext(consumer: consumer, mediaBox: nil, nil)
-            else { return nil }
+            guard let consumer = CGDataConsumer(data: data as CFMutableData),
+                  let ctx = CGContext(consumer: consumer, mediaBox: nil, nil) else { return nil }
             self.ctx = ctx
         }
 

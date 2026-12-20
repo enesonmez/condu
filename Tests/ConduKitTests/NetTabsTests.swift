@@ -134,7 +134,8 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
     }
 
     @Test func namesOfDaysAndMonthsFollowTheLanguageAsItChanges() {
-        #expect(DateText.weekdayLong(0) == "Monday" && DateText.monthName(3) == "March" && DateText.monthName(3, short: true) == "Mar")
+        #expect(DateText.weekdayLong(0) == "Monday")
+        #expect(DateText.monthName(3) == "March" && DateText.monthName(3, short: true) == "Mar")
         inTurkish {
             #expect(DateText.weekdayLong(0) == "Pazartesi" && DateText.monthName(3) == "Mart")
             #expect(DateText.weekdayShort(6) == "Paz")

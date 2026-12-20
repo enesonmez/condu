@@ -279,7 +279,9 @@ private func app(_ name: String) -> FrontApp {
     @Test func condusOwnNoticesAreKeptUpToTheLimitOldestFirstAndTheCentresAreLeftAlone() {
         var s = NoticeStore()
         _ = s.sync([n(7, "Mail", 10)])
-        for i in 1...(Notices.most + 5) { s.upsert(Notice(id: -i, appID: "dev.condu.mac", app: "Condu", title: "t", body: "", at: Double(100 + i))) }
+        for i in 1...(Notices.most + 5) {
+            s.upsert(Notice(id: -i, appID: "dev.condu.mac", app: "Condu", title: "t", body: "", at: Double(100 + i)))
+        }
         let own = s.items.filter { $0.id < 0 }
         #expect(own.count == Notices.most)
         #expect(!own.contains { $0.id >= -5 }, "the five oldest are gone")

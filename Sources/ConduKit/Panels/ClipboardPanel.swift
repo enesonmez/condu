@@ -142,7 +142,7 @@ final class ClipboardPanel: Panel {
     /// The picture as a PNG file in `folder`, and the item for it; nil if it is no picture, too large, or not written.
     private static func makePicture(png: Data?, tiff: Data?, into folder: URL, gate: FileGate) -> ClipItem? {
         guard let data = png ?? tiff.flatMap(Self.pngFromTIFF), data.count <= MacPasteboard.biggestPicture,
-              let source = CGImageSourceCreateWithData(data as CFData, nil), let size = PictureTools.pixelSize(source) else { return nil }
+              let size = CGImageSourceCreateWithData(data as CFData, nil).flatMap(PictureTools.pixelSize) else { return nil }
         let name = KeychainSeal.fingerprint(data) + ".png"
         do { try gate.write(data, to: folder.appendingPathComponent(name)) } catch { return nil }
         return ClipItem(kind: .image, file: name, bytes: data.count, width: size.w, height: size.h, mark: "image:\(name)")
@@ -438,8 +438,8 @@ final class ClipboardPanel: Panel {
         var kinds: [String: Int] = [:]
         for i in store.items { kinds[i.kind.rawValue, default: 0] += 1 }
         return ["count": store.items.count, "kinds": kinds, "pinned": store.items.filter(\.pinned).count,
-                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "locked": locked, "shown": store.shown(tab, query: query).count,
-                "thumbs": thumbs.count]
+                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "locked": locked,
+                "shown": store.shown(tab, query: query).count, "thumbs": thumbs.count]
     }
 }
 

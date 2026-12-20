@@ -141,7 +141,8 @@ public enum PictureTools {
 
     /// A picture's size in pixels as its properties say; nothing is decoded.
     public static func pixelSize(_ source: CGImageSource) -> (w: Int, h: Int)? {
-        guard CGImageSourceGetCount(source) > 0, let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+        guard CGImageSourceGetCount(source) > 0,
+              let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let w = (info[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue,
               let h = (info[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue, w > 0, h > 0 else { return nil }
         return (w, h)

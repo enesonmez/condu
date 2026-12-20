@@ -150,7 +150,7 @@ import Testing
         #expect(list.count == SearchRecents.most)
         #expect(SearchRecents.existing(list) { $0 == "/f19" }.map(\.name) == ["f19"])
         let stick = SearchResult(kind: .file, name: "plan", target: "/Volumes/Stick/plan")
-        #expect(SearchRecents.existing([stick]) { _ in false }.count == 1, "a disk that is only unplugged takes its files back with it")
+        #expect(SearchRecents.existing([stick]) { _ in false }.count == 1, "an unplugged disk brings its files back with it")
         #expect(SearchRecents.existing([stick]) { $0 == "/Volumes/Stick" }.isEmpty, "the disk is there and the file is not")
     }
 

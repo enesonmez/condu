@@ -134,7 +134,8 @@ public final class MacNotices: NoticeSource {
             if let wait = retryAfter { later(changed, watch, min(wait * 2, 30)) }
             return
         }
-        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .extend, .delete, .rename], queue: queue)
+        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .extend, .delete, .rename],
+                                                              queue: queue)
         s.setEventHandler { [weak self, weak s] in
             changed()
             guard let self = self, let s = s, !s.data.isDisjoint(with: [.delete, .rename]), watch == self.watches else { return }
