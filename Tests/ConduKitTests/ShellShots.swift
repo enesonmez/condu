@@ -183,7 +183,8 @@ import Testing
         }
         let window: Window = DispatchQueue.main.sync {
             _ = NSApplication.shared
-            let window = Window(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: .borderless, backing: .buffered, defer: true)
+            let window = Window(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: .borderless,
+                                backing: .buffered, defer: true)
             window.isReleasedWhenClosed = false
             window.contentView = IslandCanvas(frame: .zero)
             return window

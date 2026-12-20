@@ -60,7 +60,9 @@ import Testing
     @Test func closedWhileAListGlidesItDrawsNoMore() throws {
         // With idle = "hidden" nothing is drawn once it is closed, and nothing must go on asking for frames.
         let app = try Condu(config: "[island]\nidle = \"hidden\"\n")
-        let apps: [[String: Any]] = (1...30).map { ["path": "/Applications/App \($0).app/Contents/MacOS/App", "cpuMs": $0, "memoryMB": $0] }
+        let apps: [[String: Any]] = (1...30).map {
+            ["path": "/Applications/App \($0).app/Contents/MacOS/App", "cpuMs": $0, "memoryMB": $0]
+        }
         try app.send("service", ["processes": ["apps": apps]])
         try app.open("taskmgr")
         #expect(try app.waitPanel("taskmgr") { $0["rows"] as? Int == 30 })
@@ -262,7 +264,9 @@ import Testing
         let allowed: Set<String> = ["config.toml", "s", "state.json", "shot.png"]
         for f in app.dataFiles() { #expect(allowed.contains(f), "unexpected file \(f)") }
         // The door the tests come in by is open to this user only, and what is made after it has the usual rights.
-        func mode(_ path: String) throws -> Int? { try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int }
+        func mode(_ path: String) throws -> Int? {
+            try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int
+        }
         #expect(try mode(app.socket) == 0o600)
         #expect(try mode(app.data.appendingPathComponent("state.json").path) != 0o600)
     }
