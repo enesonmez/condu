@@ -61,10 +61,7 @@ final class ClipboardPanel: Panel {
         let wanted = host.config.clipboard.enabled
         if wanted, timer == nil {
             lastCount = board.changeCount   // what is there already was not copied while Condu watched
-            let t = Timer(timeInterval: 0.7, repeats: true) { [weak self] _ in self?.look() }
-            t.tolerance = 0.3
-            RunLoop.main.add(t, forMode: .common)
-            timer = t
+            timer = Timer.main(0.7, repeats: true, tolerance: 0.3) { [weak self] _ in self?.look() }
         } else if !wanted, let t = timer {
             t.invalidate()
             timer = nil
@@ -173,11 +170,8 @@ final class ClipboardPanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         load()
         guard host.config.clipboard.enabled else {
-            let (words, rest) = r.cutTop(r.h - 44)
-            p.empty("doc.on.clipboard", tr("Clipboard history is off"), tr("Nothing you copy is kept."), in: words)
-            let label = tr("Turn it on")
-            let w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: Rect(x: rest.midX - w / 2, y: rest.y + 4, w: w, h: 28), Action("clip.enable"), style: .accent)
+            p.ask("doc.on.clipboard", tr("Clipboard history is off"), tr("Nothing you copy is kept."),
+                  button: tr("Turn it on"), Action("clip.enable"), in: r)
             return
         }
         let (head, body) = r.cutTop(26)

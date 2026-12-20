@@ -122,13 +122,10 @@ final class SystemPopups {
             return
         }
         guard trust == nil else { return }
-        let t = Timer(timeInterval: SystemPopups.trustEvery, repeats: true) { [weak self] _ in
+        trust = Timer.main(SystemPopups.trustEvery, repeats: true, tolerance: SystemPopups.trustEvery / 3) { [weak self] _ in
             guard let self = self, self.services.keys.trusted else { return }
             self.follow(self.config)
         }
-        t.tolerance = SystemPopups.trustEvery / 3
-        RunLoop.main.add(t, forMode: .common)
-        trust = t
     }
 
     /// Looks again at what is allowed (the Mac woke; a setting changed).

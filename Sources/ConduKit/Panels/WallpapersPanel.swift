@@ -41,7 +41,6 @@ final class WallpapersPanel: Panel {
         super.init(id: .wallpapers, host: host)
     }
 
-    private var nowMs: Int { Int(Now.uptimeMs) }
     private var today: Int { WallClock.today().number }
 
     /// The section a new picture comes from every day, if that is on.
@@ -71,10 +70,7 @@ final class WallpapersPanel: Panel {
     /// A look every hour while a picture of the day is wanted; none otherwise.
     private func pace() {
         if daily != nil, hourly == nil {
-            let t = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in self?.seeToDaily() }
-            t.tolerance = 300
-            RunLoop.main.add(t, forMode: .common)
-            hourly = t
+            hourly = Timer.main(3600, repeats: true, tolerance: 300) { [weak self] _ in self?.seeToDaily() }
         } else if daily == nil, let t = hourly {
             t.invalidate()
             hourly = nil

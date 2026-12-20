@@ -140,10 +140,7 @@ final class CalendarFeeds {
         again?.invalidate()
         again = nil
         guard !state.feeds.isEmpty else { return }
-        let t = Timer(timeInterval: Feeds.every, repeats: false) { [weak self] _ in self?.fetchAll() }
-        t.tolerance = 60
-        RunLoop.main.add(t, forMode: .common)
-        again = t
+        again = Timer.main(Feeds.every, repeats: false, tolerance: 60) { [weak self] _ in self?.fetchAll() }
     }
 
     /// What reading one calendar needs, taken on the main thread.
@@ -211,11 +208,7 @@ final class CalendarFeeds {
         // Only for the next one, however far off it is: no looking at the clock in between.
         let next = events.filter { !$0.allDay && $0.start - Feeds.noteBefore > now }.map { $0.start - Feeds.noteBefore }.min()
         guard let at = next else { return }
-        let wait = WallClock.date(minutes: at).timeIntervalSince(Now.date)
-        let t = Timer(timeInterval: max(0.2, wait + 0.05), repeats: false) { [weak self] _ in self?.check() }
-        t.tolerance = wait > 120 ? 1 : 0.1
-        RunLoop.main.add(t, forMode: .common)
-        soon = t
+        soon = Timer.when(at) { [weak self] _ in self?.check() }
     }
 
     // MARK: Adding and removing

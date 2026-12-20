@@ -43,6 +43,9 @@ open class Panel {
     /// For tabs with one list that scrolls.
     public var scroll = Scroll()
 
+    /// Milliseconds that only count up, for what shows for a while.
+    final var nowMs: Int { Int(Now.uptimeMs) }
+
     public init(id: PanelID, host: PanelHost) {
         self.id = id
         self.host = host

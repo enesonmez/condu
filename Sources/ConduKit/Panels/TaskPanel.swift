@@ -32,7 +32,6 @@ final class TaskPanel: Panel {
         super.init(id: .taskmgr, host: host)
     }
 
-    private var nowMs: Int { Int(Now.uptimeMs) }
 
     // MARK: Measuring, only while open
 
@@ -62,14 +61,11 @@ final class TaskPanel: Panel {
 
     private func arm(_ after: Double) {
         timer?.invalidate()
-        let t = Timer(timeInterval: after, repeats: false) { [weak self] _ in
+        timer = Timer.main(after, repeats: false, tolerance: 0.1) { [weak self] _ in
             guard let self = self else { return }
             self.measure()
             self.arm(TaskLogic.sampleEvery)
         }
-        t.tolerance = 0.1
-        RunLoop.main.add(t, forMode: .common)
-        timer = t
     }
 
     /// One look at the Mac (the timer's, and the tests').

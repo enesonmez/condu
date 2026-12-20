@@ -126,12 +126,10 @@ public final class MacWireless: WirelessSource {
 
     private func settle() {
         settling?.invalidate()
-        let t = Timer(timeInterval: MacWireless.settles, repeats: false) { [weak self] _ in
+        settling = Timer.main(MacWireless.settles, repeats: false) { [weak self] _ in
             self?.settling = nil
             self?.watchers.tell(())
         }
-        RunLoop.main.add(t, forMode: .common)
-        settling = t
     }
 
     private func deafen() {

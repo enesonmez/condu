@@ -91,11 +91,7 @@ final class CalendarPanel: Panel {
         timer?.invalidate()
         timer = nil
         guard let next = reminders.next else { return }
-        let wait = WallClock.date(minutes: next.at).timeIntervalSince(Now.date)
-        let t = Timer(timeInterval: max(0.2, wait + 0.05), repeats: false) { [weak self] _ in self?.check() }
-        t.tolerance = wait > 120 ? 1 : 0.1
-        RunLoop.main.add(t, forMode: .common)
-        timer = t
+        timer = Timer.when(next.at) { [weak self] _ in self?.check() }
     }
 
     /// (Locked calendars count as one: they can't say their events until the user has looked.)

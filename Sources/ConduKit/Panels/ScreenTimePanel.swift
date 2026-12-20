@@ -29,7 +29,6 @@ final class ScreenTimePanel: Panel {
         super.init(id: .screentime, host: host)
     }
 
-    private var nowMs: Int { Int(Now.uptimeMs) }
     private var today: Int { WallClock.today().number }
 
     private func load() {
@@ -78,10 +77,7 @@ final class ScreenTimePanel: Panel {
         timer?.invalidate()
         timer = nil
         guard on else { return }
-        let t = Timer(timeInterval: ScreenTime.every, repeats: true) { [weak self] _ in self?.look() }
-        t.tolerance = 3
-        RunLoop.main.add(t, forMode: .common)
-        timer = t
+        timer = Timer.main(ScreenTime.every, repeats: true, tolerance: 3) { [weak self] _ in self?.look() }
     }
 
     private func look() {

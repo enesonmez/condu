@@ -80,6 +80,23 @@ public enum DateText {
     public static var nowMs: Int { Int(Now.date.timeIntervalSince1970 * 1000) }
 }
 
+extension Timer {
+    /// A timer that also runs while a menu is open or something is dragged, which a scheduled one doesn't.
+    static func main(_ seconds: TimeInterval, repeats: Bool, tolerance: TimeInterval = 0,
+                     _ work: @escaping (Timer) -> Void) -> Timer {
+        let t = Timer(timeInterval: seconds, repeats: repeats, block: work)
+        t.tolerance = tolerance
+        RunLoop.main.add(t, forMode: .common)
+        return t
+    }
+
+    /// Runs once, when the clock comes to `at` (minutes of local time since 1970); soon if that is over.
+    static func when(_ at: Int, _ work: @escaping (Timer) -> Void) -> Timer {
+        let wait = WallClock.date(minutes: at).timeIntervalSince(Now.date)
+        return main(max(0.2, wait + 0.05), repeats: false, tolerance: wait > 120 ? 1 : 0.1, work)
+    }
+}
+
 /// Does `work` once, a moment after the last call: for saving while typing.
 public final class Debounce {
     private var timer: Timer?
@@ -93,10 +110,7 @@ public final class Debounce {
     public func schedule(_ work: @escaping () -> Void) {
         self.work = work
         timer?.invalidate()
-        let t = Timer(timeInterval: delay, repeats: false) { [weak self] _ in self?.flush() }
-        t.tolerance = delay / 4
-        RunLoop.main.add(t, forMode: .common)
-        timer = t
+        timer = Timer.main(delay, repeats: false, tolerance: delay / 4) { [weak self] _ in self?.flush() }
     }
 
     /// Does what waits now.
@@ -136,6 +150,15 @@ public extension Painter {
         fill(r, ink.alpha(0.14), radius: 9)
         text(s, in: r, size: 10.5, weight: .medium, color: ink, align: .centre, digits: true)
         return w
+    }
+
+    /// What a tab says when it needs the user's yes first: why, and the button for it.
+    func ask(_ symbol: String, _ title: String, _ subtitle: String, button label: String, _ action: Action,
+             enabled: Bool = true, in r: Rect) {
+        let (foot, words) = r.cutBottom(40)
+        empty(symbol, title, subtitle, in: words)
+        let w = measure(label, size: 12, weight: .medium).w + 28
+        button(label, in: Rect(x: r.midX - w / 2, y: foot.y + 4, w: w, h: 28), action, style: .accent, enabled: enabled)
     }
 
     /// A small heading above a list.

@@ -292,9 +292,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private func startTicker() {
         guard ticker == nil else { return }
         lastFrame = ProcessInfo.processInfo.systemUptime
-        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in self?.tick() }
-        RunLoop.main.add(t, forMode: .common)
-        ticker = t
+        ticker = Timer.main(1.0 / 60, repeats: true) { [weak self] _ in self?.tick() }
     }
 
     private func tick() {

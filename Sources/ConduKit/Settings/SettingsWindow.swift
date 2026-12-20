@@ -82,10 +82,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     private func lookNowAndThen() {
         guard looks == nil else { return }
-        let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.lookAtPermissions() }
-        t.tolerance = 0.5
-        RunLoop.main.add(t, forMode: .common)
-        looks = t
+        looks = Timer.main(2, repeats: true, tolerance: 0.5) { [weak self] _ in self?.lookAtPermissions() }
     }
 
     @objc private func needPressed(_ sender: NSButton) {

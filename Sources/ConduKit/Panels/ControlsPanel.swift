@@ -44,7 +44,6 @@ final class ControlsPanel: Panel {
         super.init(id: .controls, host: host)
     }
 
-    private var nowMs: Int { Int(Now.uptimeMs) }
     private var s: Services { host.services }
 
     private func load() {
@@ -163,18 +162,12 @@ final class ControlsPanel: Panel {
             return
         }
         guard detail == .wifi else { return }
-        let t = Timer(timeInterval: ControlsLogic.listEvery, repeats: true) { [weak self] _ in self?.lookForNetworks() }
-        t.tolerance = 1
-        RunLoop.main.add(t, forMode: .common)
-        listTimer = t
+        listTimer = Timer.main(ControlsLogic.listEvery, repeats: true, tolerance: 1) { [weak self] _ in self?.lookForNetworks() }
     }
 
     /// macOS' question is on the screen: looks every half second whether it was answered.
     private func waitForBluetooth() {
-        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.lookAtBluetooth() }
-        t.tolerance = 0.2
-        RunLoop.main.add(t, forMode: .common)
-        listTimer = t
+        listTimer = Timer.main(0.5, repeats: true, tolerance: 0.2) { [weak self] _ in self?.lookAtBluetooth() }
     }
 
     /// (Internal, for the tests.)
@@ -308,12 +301,9 @@ final class ControlsPanel: Panel {
         }
         if names != .allowed {
             // Without the names there is nothing to list.
-            let (button, text) = body.cutBottom(34)
-            p.empty("location.slash", tr("macOS doesn't tell the names of networks"),
-                    tr("It counts them as your location. Allow Location for Condu to list them."), in: text)
-            let label = names == .refused ? tr("Open System Settings…") : tr("Allow…")
-            let w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: Rect(x: body.midX - w / 2, y: button.y + 2, w: w, h: 28), Action("ctl.names"), style: .accent)
+            p.ask("location.slash", tr("macOS doesn't tell the names of networks"),
+                  tr("It counts them as your location. Allow Location for Condu to list them."),
+                  button: names == .refused ? tr("Open System Settings…") : tr("Allow…"), Action("ctl.names"), in: body)
             return
         }
         if networks.isEmpty {
@@ -345,11 +335,8 @@ final class ControlsPanel: Panel {
         let body = list.cutBottom(4).1
         switch s.bluetooth.permission {
         case .refused:
-            let (button, text) = body.cutBottom(34)
-            p.empty("lock", tr("Condu may not see your Bluetooth devices"), tr("Allow it in System Settings, Privacy & Security, Bluetooth."), in: text)
-            let label = tr("Open System Settings…")
-            let w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: Rect(x: body.midX - w / 2, y: button.y + 2, w: w, h: 28), Action("ctl.allowBluetooth"), style: .accent)
+            p.ask("lock", tr("Condu may not see your Bluetooth devices"), tr("Allow it in System Settings, Privacy & Security, Bluetooth."),
+                  button: tr("Open System Settings…"), Action("ctl.allowBluetooth"), in: body)
             return
         case .unasked:
             p.empty("dot.radiowaves.left.and.right", tr("Answer macOS' question…"), tr("Your devices show here when Condu may use Bluetooth."), in: body)

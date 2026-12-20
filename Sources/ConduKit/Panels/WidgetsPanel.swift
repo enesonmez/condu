@@ -19,8 +19,6 @@ final class WidgetsPanel: Panel {
         super.init(id: .widgets, host: host)
     }
 
-    private var nowMs: Int { DateText.nowMs }
-
     private func load() {
         guard !loaded else { return }
         loaded = true
@@ -47,7 +45,7 @@ final class WidgetsPanel: Panel {
     }
 
     private func tick() {
-        if countdown.tick(now: nowMs) {
+        if countdown.tick(now: DateText.nowMs) {
             kept.save(countdown)
             host.services.chime.play("Glass")
             host.show(Popup(kind: .message, symbols: ["timer", "clock"], title: tr("Time is up"),
@@ -63,10 +61,7 @@ final class WidgetsPanel: Panel {
     private func pace() {
         let running = countdown.state == .running
         if running, second == nil {
-            let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
-            t.tolerance = 0.1
-            RunLoop.main.add(t, forMode: .common)
-            second = t
+            second = Timer.main(1, repeats: true, tolerance: 0.1) { [weak self] _ in self?.tick() }
         } else if !running, let t = second {
             t.invalidate()
             second = nil
@@ -77,7 +72,7 @@ final class WidgetsPanel: Panel {
 
     override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
         guard countdown.state == .running else { return false }
-        let left = Countdown.text(ms: countdown.left(now: nowMs))
+        let left = Countdown.text(ms: countdown.left(now: DateText.nowMs))
         if layout.leftEar.w > 0, layout.rightEar.w > 0 {
             p.symbol(["timer", "clock"], in: layout.leftEar, size: 13, color: p.accent)
             p.text(left, in: layout.rightEar.inset(dx: 2, dy: 0), size: 11.5, weight: .semibold, align: .centre, digits: true)
@@ -169,7 +164,7 @@ final class WidgetsPanel: Panel {
         let inner = r.inset(dx: 10, dy: 8)
         let (head, afterHead) = inner.cutTop(18)
         p.heading(tr("Timer"), in: head)
-        let now = nowMs
+        let now = DateText.nowMs
         let (buttons, upper) = afterHead.cutBottom(28)
         let still = countdown.state == .idle || countdown.state == .ended
         let (chips, ringArea) = still ? upper.cutBottom(28) : (Rect.zero, upper)
@@ -224,7 +219,7 @@ final class WidgetsPanel: Panel {
             host.redraw()
             return
         }
-        let now = nowMs
+        let now = DateText.nowMs
         let wasLive = isLive
         switch action.id {
         case "timer.start": countdown.start(now: now)
@@ -279,7 +274,7 @@ final class WidgetsPanel: Panel {
 
     override func debugState() -> [String: Any] {
         load()
-        var out: [String: Any] = ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: nowMs), "totalMs": countdown.totalMs,
+        var out: [String: Any] = ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: DateText.nowMs), "totalMs": countdown.totalMs,
                                   "drives": drives.count]
         if let w = weather { out["weather"] = w.debugState() }
         return out

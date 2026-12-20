@@ -77,10 +77,9 @@ public final class MacKeys: KeySource {
         tap = made
         handler = on
         self.lost = lost
-        let t = Timer(timeInterval: MacKeys.looksEvery, repeats: true) { [weak self] _ in self?.check() }
-        t.tolerance = MacKeys.looksEvery / 5
-        RunLoop.main.add(t, forMode: .common)
-        guarding = t
+        guarding = Timer.main(MacKeys.looksEvery, repeats: true, tolerance: MacKeys.looksEvery / 5) { [weak self] _ in
+            self?.check()
+        }
         made.switchOn()
         return true
     }

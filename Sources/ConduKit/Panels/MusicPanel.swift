@@ -38,7 +38,6 @@ final class MusicPanel: Panel {
         super.init(id: .music, host: host)
     }
 
-    private var nowMs: Int { Int(Now.uptimeMs) }
     private var shown: Track? { MusicLogic.pick(Array(tracks.values), preferred: host.config.music.player) }
 
     // MARK: Listening, with the island closed too
@@ -88,15 +87,13 @@ final class MusicPanel: Panel {
     private func expectChange(_ player: MusicPlayer, from key: String) {
         expected?.timer.invalidate()
         var looks = 0
-        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] timer in
+        let t = Timer.main(0.5, repeats: true, tolerance: 0.1) { [weak self] timer in
             looks += 1
             if self?.lookForChange() != false || looks >= 4 {
                 timer.invalidate()
                 self?.expected = nil
             }
         }
-        t.tolerance = 0.1
-        RunLoop.main.add(t, forMode: .common)
         expected = (player, key, t)
     }
 
@@ -266,10 +263,7 @@ final class MusicPanel: Panel {
     private func pace() {
         let wanted = open && isLive
         if wanted, timer == nil {
-            let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.host.redraw() }
-            t.tolerance = 0.1
-            RunLoop.main.add(t, forMode: .common)
-            timer = t
+            timer = Timer.main(0.5, repeats: true, tolerance: 0.1) { [weak self] _ in self?.host.redraw() }
         } else if !wanted, let t = timer {
             t.invalidate()
             timer = nil
@@ -395,22 +389,15 @@ final class MusicPanel: Panel {
 
     private func drawNothing(_ p: Painter, _ r: Rect) {
         if let player = MusicPlayer.allCases.first(where: { waiting.contains($0) }) {
-            let (button, text) = r.cutBottom(40)
-            p.empty("music.note", trf("Show what {} plays?", player.appName),
-                    asking == nil ? tr("macOS asks you once whether Condu may control it.") : tr("Answer macOS' question…"), in: text)
-            let label = tr("Allow…")
-            let w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: Rect(x: r.midX - w / 2, y: button.y + 4, w: w, h: 28), Action("music.ask", player.rawValue), style: .accent,
-                     enabled: asking == nil)
+            p.ask("music.note", trf("Show what {} plays?", player.appName),
+                  asking == nil ? tr("macOS asks you once whether Condu may control it.") : tr("Answer macOS' question…"),
+                  button: tr("Allow…"), Action("music.ask", player.rawValue), enabled: asking == nil, in: r)
             return
         }
         if let player = MusicPlayer.allCases.first(where: { refused.contains($0) }) {
-            let (button, text) = r.cutBottom(40)
-            p.empty("lock", trf("Condu may not ask {} what plays", player.appName),
-                    tr("Allow it in System Settings, Privacy & Security, Automation."), in: text)
-            let label = tr("Open System Settings…")
-            let w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: Rect(x: r.midX - w / 2, y: button.y + 4, w: w, h: 28), Action("music.allow"), style: .accent)
+            p.ask("lock", trf("Condu may not ask {} what plays", player.appName),
+                  tr("Allow it in System Settings, Privacy & Security, Automation."),
+                  button: tr("Open System Settings…"), Action("music.allow"), in: r)
             return
         }
         p.empty("music.note", tr("Nothing playing"), tr("Start something in Music or Spotify and it shows up here"), in: r)

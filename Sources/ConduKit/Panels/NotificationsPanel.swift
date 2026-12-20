@@ -29,7 +29,6 @@ final class NotificationsPanel: Panel {
         super.init(id: .notifications, host: host)
     }
 
-    private var nowMs: Int { Int(Now.uptimeMs) }
     private var system: Bool { host.config.notifications.system }
 
     // MARK: Listening, with the island closed too
@@ -262,25 +261,19 @@ final class NotificationsPanel: Panel {
     private func drawNothing(_ p: Painter, _ r: Rect) {
         if !system {
             // Off until asked for: reading the centre is what makes macOS ask for access.
-            let (button, text) = r.cutBottom(40)
-            p.empty("bell", tr("Show your Mac's notifications here?"),
-                    tr("Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings."), in: text)
-            let label = tr("Switch on")
-            let w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: Rect(x: r.midX - w / 2, y: button.y + 4, w: w, h: 28), Action("notice.enable"), style: .accent)
+            p.ask("bell", tr("Show your Mac's notifications here?"),
+                  tr("Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings."),
+                  button: tr("Switch on"), Action("notice.enable"), in: r)
             return
         }
         guard let words = problemWords else {
             p.empty("bell", tr("You're all caught up"), tr("New notifications from your apps show up here"), in: r)
             return
         }
-        let needsAccess = problem == .needsAccess
-        let (button, text) = needsAccess ? r.cutBottom(40) : (Rect.zero, r)
-        p.empty(needsAccess ? "lock" : "questionmark.circle", words.title, words.body, in: text)
-        if needsAccess {
-            let label = tr("Open System Settings…")
-            let w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: Rect(x: r.midX - w / 2, y: button.y + 4, w: w, h: 28), Action("notice.settings"), style: .accent)
+        if problem == .needsAccess {
+            p.ask("lock", words.title, words.body, button: tr("Open System Settings…"), Action("notice.settings"), in: r)
+        } else {
+            p.empty("questionmark.circle", words.title, words.body, in: r)
         }
     }
 
