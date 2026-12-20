@@ -44,6 +44,19 @@ public enum Screens {
     /// Whether the Mac is locked: macOS' login window is the app in front.
     public static var locked: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.loginwindow" }
 
+    /// Where macOS' window for emoji is, if it is open: another program's, which takes the keyboard while it is there.
+    static func emojiWindow() -> NSRect? {
+        let list = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+        for w in list {
+            guard let pid = w[kCGWindowOwnerPID as String] as? Int32, let b = w[kCGWindowBounds as String] as? [String: CGFloat],
+                  let x = b["X"], let y = b["Y"], let width = b["Width"], let height = b["Height"], width > 50,
+                  NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.apple.CharacterPaletteIM" else { continue }
+            // Quartz counts from the top left of the main screen, AppKit from its bottom left.
+            return NSRect(x: x, y: (NSScreen.screens.first?.frame.height ?? 0) - y - height, width: width, height: height)
+        }
+        return nil
+    }
+
     /// A rectangle laid out from the screen's top left, as AppKit wants it (from the bottom left of the main screen).
     public static func appKit(_ r: Rect, on screen: NSScreen) -> NSRect {
         let f = screen.frame

@@ -175,6 +175,15 @@ final class ControlServer {
             }
             island.canvas.display()
             return state()
+        case "keyboard":
+            // A key as the keyboard sends it, through the app: shortcuts are found by the menu nobody sees.
+            guard let c = a["char"] as? String, let code = a["code"] as? Int,
+                  let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: a["command"] as? Bool == true ? .command : [],
+                                           timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: island.window.windowNumber, context: nil,
+                                           characters: c, charactersIgnoringModifiers: c, isARepeat: false, keyCode: UInt16(code))
+            else { return fail("which key?") }
+            NSApp.sendEvent(e)
+            return state()
         case "key":
             let keys: [String: Key] = ["up": .up, "down": .down, "left": .left, "right": .right, "tab": .tab, "escape": .escape,
                                        "delete": .delete, "enter": .enter(command: false), "cmd+enter": .enter(command: true)]
@@ -231,6 +240,10 @@ final class ControlServer {
             island.lockedOverride = a["on"] as? Bool ?? true
             // As when macOS says that another app came to the front.
             island.environmentChanged()
+            return [:]
+        case "emoji":
+            // As if macOS' window for emoji were open, or not (any more).
+            island.emojiOverride = .some(a["on"] as? Bool == true ? NSRect(x: 0, y: 0, width: 100, height: 100) : nil)
             return [:]
         case "pause":
             island.setPaused(a["on"] as? Bool ?? true)

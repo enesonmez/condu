@@ -17,6 +17,17 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   leaves the screen now until macOS' tool is done, whether a picture was taken
   or not; a popup that comes meanwhile waits.
 
+### Fixed: ⌘C, ⌘V and the like did nothing in Condu's text fields
+
+- Nor did ⌘X, ⌘A, ⌘Z and ⌃⌘Space for emoji, in the island and in Settings (found
+  by hand on 2026-12-20, by the emoji). AppKit finds these keys only in an app's
+  menu, and Condu, which shows none, had none. It has one now that is never seen.
+- macOS' window for emoji belongs to another program and takes the keyboard, so the
+  island closed on the way to it. It stays open now while an emoji is picked for
+  one of its fields, and the field goes on afterwards. A click anywhere else
+  closes it as before.
+- After this: `make test` 692 tests in 98 suites, `make e2e` 67 in 7.
+
 ### Fixed: "Yours" put up another wallpaper than the user's
 
 - For the wallpapers that move (macOS 14 and later) macOS names one and the same

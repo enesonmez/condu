@@ -41,6 +41,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// Tests say whether an app is fullscreen, and whether the Mac is locked, instead of looking.
     var fullscreenOverride: Bool?
     var lockedOverride: Bool?
+    var emojiOverride: NSRect??
+    /// An emoji was being picked for a field when it was last looked.
+    private var pickingEmoji = false
     private var popups = PopupQueue()
     private var popupTimer: Timer?
     private var rangAt: UInt64?
@@ -524,7 +527,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         // A click anywhere else closes it.
         if outsideClicks == nil, e2ePointer == nil {
             outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-                guard let self = self, self.isOpen, !self.draggingIn else { return }
+                guard let self = self, self.isOpen, !self.draggingIn, self.emoji?.contains(NSEvent.mouseLocation) != true else { return }
                 self.collapse()
             }
         }
@@ -536,6 +539,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         guard isOpen else { return }
         isOpen = false
         draggingIn = false
+        pickingEmoji = false
         panels[active]?.closed()
         canvas.removeFields()
         focusNext = nil
@@ -565,8 +569,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         scheduleClose()
     }
 
+    /// Where an emoji is being picked for one of our fields.
+    private var emoji: NSRect? { canvas.hasField ? emojiOverride ?? Screens.emojiWindow() : nil }
+
     private var holdsOpen: Bool {
-        canvas.hasKeyboard || draggingIn || (panels[active]?.holdsOpen ?? false)
+        let picking = emoji != nil
+        // It is picked: the field goes on.
+        if pickingEmoji, !picking, canvas.hasField { window.makeKey() }
+        pickingEmoji = picking
+        return picking || canvas.hasKeyboard || draggingIn || (panels[active]?.holdsOpen ?? false)
     }
 
     private func scheduleClose() {

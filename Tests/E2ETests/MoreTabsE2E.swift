@@ -136,6 +136,43 @@ extension Condu {
         #expect(!(try app.state().bool("open")))
     }
 
+    @Test func theShortcutsForTextWorkInTheIslandsFields() throws {
+        let app = try Condu(config: Self.noFiles)
+        try app.send("service", ["hotkey": "search"])
+        #expect(try app.wait(5) { _ in (try? app.send("service", ["hotkey": "none"]).bool("keyboard")) == true })
+        for (c, code) in [("h", 4), ("a", 0), ("t", 17)] { try app.send("keyboard", ["char": c, "code": code]) }
+        #expect(try app.panel("search").string("query") == "hat")
+        // ⌘A, then one key in place of it all; ⌘Z brings it back.
+        try app.send("keyboard", ["char": "a", "code": 0, "command": true])
+        try app.send("keyboard", ["char": "x", "code": 7])
+        #expect(try app.panel("search").string("query") == "x")
+        try app.send("keyboard", ["char": "z", "code": 6, "command": true])
+        #expect(try app.panel("search").string("query") == "hat")
+    }
+
+    @Test func theIslandStaysOpenWhileAnEmojiIsPickedForAField() throws {
+        let app = try Condu(config: Self.noFiles)
+        func typing() throws -> Bool { try app.wait(5) { _ in (try? app.send("service", ["hotkey": "none"]).bool("keyboard")) == true } }
+        try app.send("service", ["hotkey": "search"])
+        #expect(try typing())
+        // Another window takes the keyboard, as macOS' one for emoji does, and the pointer goes there.
+        try app.send("emoji", ["on": true])
+        try app.send("hover", ["inside": true])
+        try app.send("settings", ["open": true])
+        try app.send("hover", ["inside": false])
+        Thread.sleep(forTimeInterval: 1.2)
+        #expect(try app.state().bool("open"))
+        // It is gone: the field has the keyboard again.
+        try app.send("emoji", ["on": false])
+        #expect(try typing() && app.state().bool("open"))
+        // Any other window that takes the keyboard lets the island close.
+        try app.send("settings", ["open": false])
+        try app.send("settings", ["open": true])
+        try app.send("hover", ["inside": true])
+        try app.send("hover", ["inside": false])
+        #expect(try app.wait(5) { !$0.bool("open") })
+    }
+
     @Test func anAssistantIsOpenedAndTheListFollowsTheSettings() throws {
         let app = try Condu()
         try app.open("ai")

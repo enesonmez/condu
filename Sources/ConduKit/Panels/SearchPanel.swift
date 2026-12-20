@@ -356,7 +356,7 @@ final class SearchPanel: Panel {
         let names = results.map { r -> String in
             r.kind == .file || r.kind == .folder ? r.kind.rawValue : "\(r.kind.rawValue):\(r.kind == .web ? r.target : r.name)"
         }
-        return ["results": names, "selected": selected, "apps": apps.count, "recents": recents.count, "files": files.count,
+        return ["query": query, "results": names, "selected": selected, "apps": apps.count, "recents": recents.count, "files": files.count,
                 "row": row.map(\.name), "running": row.filter { running.contains($0.target) }.map(\.name), "picking": picking]
     }
 }

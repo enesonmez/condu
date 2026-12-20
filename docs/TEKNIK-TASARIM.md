@@ -250,6 +250,11 @@ takımıdır. Koordinatlar nokta cinsindendir, başlangıç sol üsttedir.
    Görünüm çizimden sonra oraya gerçek `NSTextField` (tek satır) ya da
    `NSTextView` (çok satır) yerleştirir; klavye, seçim ve geri alma macOS'ten
    gelir. Pencere açmadan çizilen görselde alan metin olarak çizilir.
+   ⌘C, ⌘V, ⌘X, ⌘A, ⌘Z ve ⌃⌘Boşluk, görünmeyen bir ana menüden bulunur
+   (`ConduApp.textMenu`); AppKit onları alana menüsüz iletmez. Emoji penceresi
+   başka bir sürecindir (`com.apple.CharacterPaletteIM`) ve klavyeyi alır: alan
+   bırakılmaz (`IslandWindow.resignKey`), pencere ekrandayken ada açık kalır
+   (`Screens.emojiWindow`), kapanınca klavye alana döner.
 3. **Taşma kaydı:** `bounds` verildiyse, onun dışına taşan her metin ve alan
    `overflow` listesine yazılır; çizim testleri bu liste boş değilse düşer.
 

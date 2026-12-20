@@ -26,6 +26,14 @@ final class IslandWindow: NSPanel {
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    /// A panel that becomes key only if needed lets go of its field when it loses the keyboard. It keeps it: macOS' window for
+    /// emoji takes the keyboard, and the emoji is to go into that field.
+    override func resignKey() {
+        becomesKeyOnlyIfNeeded = false
+        super.resignKey()
+        becomesKeyOnlyIfNeeded = true
+    }
 }
 
 public enum IslandShape {
@@ -353,8 +361,11 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     }
 
     /// Whether one of the fields has the keyboard.
-    var hasKeyboard: Bool {
-        guard let w = window, w.isKeyWindow, let responder = w.firstResponder as? NSView else { return false }
+    var hasKeyboard: Bool { window?.isKeyWindow == true && hasField }
+
+    /// Whether one of them has it, or had it when another program took it.
+    var hasField: Bool {
+        guard let responder = window?.firstResponder as? NSView else { return false }
         return fieldViews.values.contains { responder.isDescendant(of: $0) }
     }
 

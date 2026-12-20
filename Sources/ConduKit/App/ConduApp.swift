@@ -30,7 +30,23 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         app.delegate = shared
+        app.mainMenu = textMenu()
         app.run()
+    }
+
+    /// Never seen, as Condu has no menu bar of its own: but AppKit finds ⌘C, ⌘V and the like for a text field only in the
+    /// app's menu.
+    private static func textMenu() -> NSMenu {
+        let edit = NSMenu(title: "Edit")
+        for (title, action, key) in [("Undo", "undo:", "z"), ("Redo", "redo:", "Z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"),
+                                     ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")] {
+            edit.addItem(withTitle: title, action: Selector(action), keyEquivalent: key)
+        }
+        let emoji = edit.addItem(withTitle: "Emoji & Symbols", action: #selector(NSApplication.orderFrontCharacterPalette(_:)), keyEquivalent: " ")
+        emoji.keyEquivalentModifierMask = [.control, .command]
+        let menu = NSMenu()
+        menu.addItem(withTitle: edit.title, action: nil, keyEquivalent: "").submenu = edit
+        return menu
     }
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
