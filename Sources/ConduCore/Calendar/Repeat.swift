@@ -39,7 +39,7 @@ public struct RepeatRule {
     private static func numbers(_ v: Substring, most: Int) -> [Int]? {
         var out: [Int] = []
         for part in v.split(separator: ",", omittingEmptySubsequences: false) {
-            guard let n = Int(part.trimmingCharacters(in: .whitespaces)), n != 0, abs(n) <= most else { return nil }
+            guard let n = Int(part.trimmingCharacters(in: .whitespaces)), n != 0, (-most...most).contains(n) else { return nil }
             out.append(n)
         }
         return out
@@ -91,7 +91,7 @@ public struct RepeatRule {
                     guard d.count >= 2, let w = RepeatRule.weekday(d.suffix(2)) else { return nil }
                     let lead = d.dropLast(2)
                     if lead.isEmpty { days.append((0, w)) } else {
-                        guard let n = Int(lead), n != 0, abs(n) <= 53 else { return nil }
+                        guard let n = Int(lead), n != 0, (-53...53).contains(n) else { return nil }
                         days.append((n, w))
                     }
                 }

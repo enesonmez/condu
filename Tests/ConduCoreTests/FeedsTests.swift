@@ -45,6 +45,9 @@ private func ymd(_ t: Int) -> String {
                      "FREQ=MONTHLY;BYMONTH=-1", "FREQ=DAILY;UNTIL=soon", "FREQ=WEEKLY;BYDAY=54MO", "FREQ=DAILY;INTERVAL=70000"] {
             #expect(RepeatRule(rule) == nil, "\(rule)")
         }
+        for part in ["BYMONTHDAY=-9223372036854775808", "BYDAY=-9223372036854775808MO"] {
+            #expect(RepeatRule("FREQ=MONTHLY;" + part) == nil, "\(part)")
+        }
         #expect(RepeatRule(" freq=daily;interval=2 ") != nil, "small letters and spaces around are fine")
         #expect(RepeatRule("FREQ=DAILY;X-SOMETHING=1") != nil, "what it doesn't know and needn't is passed over")
     }
