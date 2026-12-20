@@ -45,10 +45,9 @@ public enum ICS {
         { Zones.clock(utc: $0, in: zone) }
     }
 
-    /// The events of `text` that touch `from..<to` (local minutes), first
-    /// ones first; nil when it is no calendar at all (a web page, say).
-    public static func read(_ text: String, from: Int, to: Int, local: Local, nameless: String = ICS.nameless) -> [CalEvent]? {
-        let lines = unfold(text)
+    /// The events of a file's `lines` (see `unfold`) that touch `from..<to` (local
+    /// minutes), first ones first; nil when it is no calendar at all (a web page, say).
+    static func read(_ lines: [String], from: Int, to: Int, local: Local, nameless: String = ICS.nameless) -> [CalEvent]? {
         guard lines.contains(where: { $0.drop(while: { $0 == "\u{feff}" }).uppercased() == "BEGIN:VCALENDAR" }) else { return nil }
         let raws = rawEvents(lines, nameless: nameless)
         // Times of repeating events moved elsewhere, by event.
@@ -70,8 +69,8 @@ public enum ICS {
     }
 
     /// The calendar's own name, when it gives one.
-    public static func name(_ text: String) -> String? {
-        for line in unfold(text) {
+    static func name(_ lines: [String]) -> String? {
+        for line in lines {
             guard let p = Prop(line), p.name == "X-WR-CALNAME" else { continue }
             let n = String(unescape(p.value).trimmingCharacters(in: .whitespaces).prefix(nameMost))
             return n.isEmpty ? nil : n

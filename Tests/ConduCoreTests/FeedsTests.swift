@@ -345,22 +345,22 @@ private func cal(_ events: String) -> String {
 private let utcIsLocal: ICS.Local = { $0 }
 
 private func all(_ text: String) -> [CalEvent] {
-    ICS.read(text, from: day(2026, 1, 1), to: day(2027, 12, 31), local: utcIsLocal) ?? []
+    ICS.read(ICS.unfold(text), from: day(2026, 1, 1), to: day(2027, 12, 31), local: utcIsLocal) ?? []
 }
 
 @Suite struct ICSTests {
     @Test func aWebPageIsNoCalendar() {
-        #expect(ICS.read("<!DOCTYPE html><html>Sign in</html>", from: 0, to: dayMin, local: utcIsLocal) == nil)
-        #expect(ICS.read("", from: 0, to: dayMin, local: utcIsLocal) == nil)
-        #expect(ICS.read(cal(""), from: 0, to: dayMin, local: utcIsLocal) == [])
-        #expect(ICS.read("\u{feff}" + cal(""), from: 0, to: dayMin, local: utcIsLocal) == [], "a mark at the very start is passed over")
+        #expect(ICS.read(ICS.unfold("<!DOCTYPE html><html>Sign in</html>"), from: 0, to: dayMin, local: utcIsLocal) == nil)
+        #expect(ICS.read(ICS.unfold(""), from: 0, to: dayMin, local: utcIsLocal) == nil)
+        #expect(ICS.read(ICS.unfold(cal("")), from: 0, to: dayMin, local: utcIsLocal) == [])
+        #expect(ICS.read(ICS.unfold("\u{feff}" + cal("")), from: 0, to: dayMin, local: utcIsLocal) == [], "a mark at the very start is passed over")
     }
 
     @Test func theCalendarSaysItsName() {
-        #expect(ICS.name(cal("X-WR-CALNAME:Work\r\n")) == "Work")
-        #expect(ICS.name(cal("X-WR-CALNAME: \r\n")) == nil)
-        #expect(ICS.name(cal("")) == nil)
-        #expect(ICS.name(cal("X-WR-CALNAME:\(String(repeating: "n", count: 90))\r\n"))?.count == 40)
+        #expect(ICS.name(ICS.unfold(cal("X-WR-CALNAME:Work\r\n"))) == "Work")
+        #expect(ICS.name(ICS.unfold(cal("X-WR-CALNAME: \r\n"))) == nil)
+        #expect(ICS.name(ICS.unfold(cal(""))) == nil)
+        #expect(ICS.name(ICS.unfold(cal("X-WR-CALNAME:\(String(repeating: "n", count: 90))\r\n")))?.count == 40)
     }
 
     @Test func aMeetingComesOutInLocalTime() {
@@ -368,7 +368,7 @@ private func all(_ text: String) -> [CalEvent] {
         #expect(e == [CalEvent(title: "Stand-up", start: day(2026, 12, 10) + 9 * 60 + 30, end: day(2026, 12, 10) + 10 * 60, allDay: false)])
         // In India it is five and a half hours later.
         let ist: ICS.Local = { $0 + 330 * 60 }
-        let there = ICS.read(cal("BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:x\r\nDTSTART:20261210T093000Z\r\nEND:VEVENT\r\n"), from: 0, to: day(2030, 1, 1), local: ist)
+        let there = ICS.read(ICS.unfold(cal("BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:x\r\nDTSTART:20261210T093000Z\r\nEND:VEVENT\r\n")), from: 0, to: day(2030, 1, 1), local: ist)
         #expect(there?.first?.start == day(2026, 12, 10) + 15 * 60)
     }
 
@@ -459,7 +459,7 @@ private func all(_ text: String) -> [CalEvent] {
         #expect(ICS.duration("PT30S") == 0)
         #expect(ICS.duration("1H") == nil)
         #expect(ICS.duration("P1X") == nil)
-        let named = ICS.read(cal("BEGIN:VEVENT\r\nDTSTART:20261210T090000Z\r\nEND:VEVENT\r\n"), from: 0, to: day(2030, 1, 1), local: utcIsLocal, nameless: "Meşgul")
+        let named = ICS.read(ICS.unfold(cal("BEGIN:VEVENT\r\nDTSTART:20261210T090000Z\r\nEND:VEVENT\r\n")), from: 0, to: day(2030, 1, 1), local: utcIsLocal, nameless: "Meşgul")
         #expect(named?.first?.title == "Meşgul")
     }
 
@@ -470,7 +470,7 @@ private func all(_ text: String) -> [CalEvent] {
             + "BEGIN:VEVENT\r\nUID:c\r\nSUMMARY:long\r\nDTSTART:20261210T090000Z\r\nDURATION:P99999999999999999W\r\nEND:VEVENT\r\n"
             + "BEGIN:VEVENT\r\nUID:d\r\nRECURRENCE-ID:99991231T235959Z\r\nSUMMARY:x\r\nDTSTART:20261211T090000Z\r\nEND:VEVENT\r\n"
             + "BEGIN:VEVENT\r\nUID:e\r\nSUMMARY:no such day\r\nDTSTART:20260230T090000Z\r\nEND:VEVENT\r\n")
-        let e = ICS.read(odd, from: 0, to: day(2030, 1, 1), local: ist) ?? []
+        let e = ICS.read(ICS.unfold(odd), from: 0, to: day(2030, 1, 1), local: ist) ?? []
         #expect(e.map { $0.title } == ["long", "x"])
     }
 
