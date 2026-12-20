@@ -298,9 +298,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         }
         canvas.resetPointer()
 
-        // A thin line is hard to hit: its window is a little larger than what is drawn.
-        var target = layout.rect
-        if size == .slim { target = PresenceRules.catchZone(layout.rect) }
+        let target = windowGoal
         let goal = ShapeAnim.Shape(rect: layout.rect, radius: layout.radius, shoulder: layout.shoulder)
         if animated, window.isVisible {
             anim.go(to: goal)
@@ -315,6 +313,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         canvas.needsDisplay = true
         if !anim.settled { startTicker() } else { settle() }
     }
+
+    /// Where the window belongs while nothing moves. A thin line is hard to hit: its window is a little larger than that.
+    private var windowGoal: Rect { size == .slim ? PresenceRules.catchZone(layout.rect) : layout.rect }
 
     private func startTicker() {
         guard ticker == nil else { return }
@@ -348,9 +349,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// The movement is over: the window shrinks to the island.
     private func settle() {
         guard let ns = nsScreen else { return }
-        var target = layout.rect
-        if size == .slim { target = PresenceRules.catchZone(layout.rect) }
-        windowRect = target
+        windowRect = windowGoal
         window.setFrame(Screens.appKit(windowRect, on: ns), display: false)
         applyShape()
         canvas.needsDisplay = true
