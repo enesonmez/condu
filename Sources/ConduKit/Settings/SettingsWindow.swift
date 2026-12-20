@@ -248,19 +248,26 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         title.font = NSFont.systemFont(ofSize: 20, weight: .semibold)
         content.addArrangedSubview(title)
         content.setCustomSpacing(14, after: title)
+        let problems = store.problems.prefix(6).map { "\n" + $0.description }.joined()
+        if store.stuck {
+            warn(tr("config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.")
+                + problems)
+        }
 
         for row in page.rows {
             let line = rowView(row, values[row.id])
             content.addArrangedSubview(line)
             line.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -48).isActive = true
         }
-        if !store.problems.isEmpty, page.id == "about" {
-            let warn = NSTextField(wrappingLabelWithString: tr("config.toml has lines Condu doesn't understand:") + "\n"
-                + store.problems.prefix(6).map(\.description).joined(separator: "\n"))
-            warn.textColor = .systemOrange
-            warn.font = NSFont.systemFont(ofSize: 11)
-            content.addArrangedSubview(warn)
-        }
+        if !store.stuck, !problems.isEmpty, page.id == "about" { warn(tr("config.toml has lines Condu doesn't understand:") + problems) }
+    }
+
+    private func warn(_ words: String) {
+        let label = NSTextField(wrappingLabelWithString: words)
+        label.textColor = .systemOrange
+        label.font = NSFont.systemFont(ofSize: 11)
+        content.addArrangedSubview(label)
+        label.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -48).isActive = true
     }
 
     /// Takes the keyboard from the control that has it, before the page is laid out anew. What it gives back hands it to the
@@ -425,13 +432,13 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     /// Sets a row as the window's controls do. Also the way the tests set one.
     @discardableResult
     public func apply(_ id: String, _ value: SettingValue) -> Bool {
-        guard let row = SettingsModel.row(id) else { return false }
-        if id == "general.start_at_login", case .bool(let on) = value, let login = onLoginItem, !login(on) {
-            refresh()
-            return false
-        }
-        guard let edit = SettingsModel.edit(row, value, config: store.config) else { return false }
-        return store.set(table: edit.table, key: edit.key, value: edit.literal)
+        guard let row = SettingsModel.row(id), let edit = SettingsModel.edit(row, value, config: store.config) else { return false }
+        var may = true
+        if id == "general.start_at_login", case .bool(let on) = value, let login = onLoginItem { may = !store.stuck && login(on) }
+        if may, store.set(table: edit.table, key: edit.key, value: edit.literal) { return true }
+        // It didn't come to that: the control shows again what holds.
+        refresh()
+        return false
     }
 
     @objc private func toggled(_ sender: NSSwitch) {

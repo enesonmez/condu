@@ -747,6 +747,9 @@ Write a task above and press Return.	Yukarıya bir görev yaz ve Return'e bas.
 Write something. It is saved by itself.	Bir şeyler yaz. Kendiliğinden kaydedilir.
 Your {} timer has ended.	{} süreli zamanlayıcın bitti.
 and {} more	ve {} tane daha
+config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml bu haliyle okunamıyor. Ayarlarınız olduğu gibi kalır; dosya düzeltilene kadar hiçbiri değiştirilemez.
+Nothing was changed	Hiçbir şey değişmedi
+config.toml can't be read as it is. Settings says why.	config.toml bu haliyle okunamıyor. Nedeni Ayarlar'da yazıyor.
 config.toml has lines Condu doesn't understand:	config.toml içinde Condu'nun anlamadığı satırlar var:
 d	g
 done	tamamlandı

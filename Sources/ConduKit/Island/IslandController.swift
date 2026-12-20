@@ -802,7 +802,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     public func setConfig(table: String, key: String, value: String) {
-        store.set(table: table, key: key, value: value)
+        guard !store.set(table: table, key: key, value: value), store.stuck else { return }
+        // Not without a word: the button pressed in the tab did nothing.
+        show(Popup(kind: .message, symbols: ["exclamationmark.triangle"], title: tr("Nothing was changed"),
+                   body: tr("config.toml can't be read as it is. Settings says why."), canWait: true, key: "config"))
     }
 
     public func switchTo(_ panel: PanelID) {

@@ -232,6 +232,30 @@ import Testing
         #expect(mac.settings.needs["popups.caps_lock"]?.mark == .good)
     }
 
+    @Test func whileTheFileIsBrokenEveryPageSaysSoAndNoControlShowsWhatIsNotSo() throws {
+        let (mac, w) = try following("popups", "[popups]\nmic = true\n")
+        var logins = 0
+        mac.settings.onLoginItem = { _ in
+            logins += 1
+            return true
+        }
+        func says(_ words: String) -> Bool {
+            Self.all(NSTextField.self, in: w.contentView!).contains { $0.stringValue.contains(words) }
+        }
+        #expect(!says("can't be read as it is"))
+        try mac.host.gate.write(Data("[popups\nmic = true\n".utf8), to: mac.host.gate.dataDir.appendingPathComponent("config.toml"))
+        // Pressed before anybody has noticed.
+        let mic = try control(NSSwitch.self, "popups.mic", w)
+        mic.state = .off
+        mic.sendAction(mic.action, to: mic.target)
+        #expect(try control(NSSwitch.self, "popups.mic", w).state == .on, "it shows again what holds")
+        #expect(says("can't be read as it is") && says("line 1"))
+        #expect(!mac.settings.apply("general.start_at_login", .bool(true)) && logins == 0)
+        mac.draw("general", "settings-broken-file")
+        try mac.host.gate.write(Data("[popups]\nmic = true\n".utf8), to: mac.host.gate.dataDir.appendingPathComponent("config.toml"))
+        #expect(mac.settings.apply("popups.mic", .bool(false)) && !says("can't be read as it is"))
+    }
+
     @Test func onAnOlderMacStartingAtLoginIsSwitchedOffOnlyWhenItsFileIsGone() throws {
         let host = FakeHost(), gate = host.gate, files = FileManager.default
         defer { withExtendedLifetime(host) {} }

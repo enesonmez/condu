@@ -89,6 +89,16 @@ import Testing
         #expect(island.popup == reminder)
     }
 
+    @Test func aButtonThatCanChangeNothingSaysSo() throws {
+        let island = island()
+        defer { island.shutdown() }
+        island.setConfig(table: "music", key: "lyrics", value: "true")
+        #expect(island.popup == nil && island.config.music.lyrics)
+        try host.gate.write(Data("[music\n".utf8), to: island.store.url)
+        island.setConfig(table: "music", key: "lyrics", value: "false")
+        #expect(island.popup?.title == "Nothing was changed" && island.config.music.lyrics)
+    }
+
     @Test func whileTheMacIsLockedAReminderWaits() {
         let island = island()
         defer { island.shutdown() }
