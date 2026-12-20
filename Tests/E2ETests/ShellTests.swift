@@ -57,6 +57,19 @@ import Testing
         #expect(try app.state().doubles("rect")[3] < 60)
     }
 
+    @Test func closedWhileAListGlidesItDrawsNoMore() throws {
+        // With idle = "hidden" nothing is drawn once it is closed, and nothing must go on asking for frames.
+        let app = try Condu(config: "[island]\nidle = \"hidden\"\n")
+        let apps: [[String: Any]] = (1...30).map { ["path": "/Applications/App \($0).app/Contents/MacOS/App", "cpuMs": $0, "memoryMB": $0] }
+        try app.send("service", ["processes": ["apps": apps]])
+        try app.open("taskmgr")
+        #expect(try app.waitPanel("taskmgr") { $0["rows"] as? Int == 30 })
+        try app.send("scroll", ["dy": -400.0])
+        #expect(try app.state().bool("ticking"), "the list glides")
+        try app.send("close")
+        #expect(try app.wait(2) { !$0.bool("ticking") })
+    }
+
     @Test func aShortVisitDoesNotOpenIt() throws {
         let app = try Condu(config: "[island]\nhover_delay_ms = 600\n")
         try app.send("hover", ["inside": true])

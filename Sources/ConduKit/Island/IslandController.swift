@@ -363,6 +363,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             canvas.hits = HitMap()
             canvas.setFields([])
             placeBars(nil)
+            contentMoving = false
             return
         }
         let cur = anim.current
@@ -839,6 +840,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     var animating: Bool { !anim.settled }
+    /// Whether it is being drawn 60 times a second.
+    var ticking: Bool { ticker != nil }
     var popup: Popup? { popups.current }
     var windowRectOnScreen: Rect { windowRect }
     func finishAnimation() {
