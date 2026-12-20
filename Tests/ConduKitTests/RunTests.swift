@@ -45,6 +45,13 @@ import Testing
         #expect(!failed.worked && failed.end == .exited && failed.status == 1)
     }
 
+    @Test func whatAQuickProgramSaysLastIsNotLost() throws {
+        let (echo, folder) = made("/bin/echo")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let said = (0..<150).map { echo.run(.screencapture, ["\($0)"], in: folder, timeout: 5, stop: nil)?.output }
+        #expect(said == (0..<150).map { "\($0)\n" })
+    }
+
     @Test func itGetsASmallEnvironmentOfItsOwn() throws {
         setenv("CONDU_TEST_SECRET", "not for others", 1)
         defer { unsetenv("CONDU_TEST_SECRET") }

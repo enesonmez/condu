@@ -130,9 +130,14 @@ public final class MacRunner: Runner {
         // What it prints is taken as it comes, so a talkative program never waits for room.
         let lock = NSLock()
         var printed = Data()
+        let allSaid = DispatchSemaphore(value: 0)
         pipe.fileHandleForReading.readabilityHandler = { handle in
             let chunk = handle.availableData
-            guard !chunk.isEmpty else { return }
+            guard !chunk.isEmpty else {
+                handle.readabilityHandler = nil
+                allSaid.signal()
+                return
+            }
             lock.lock()
             if printed.count < MacRunner.mostOutput { printed.append(chunk.prefix(MacRunner.mostOutput - printed.count)) }
             lock.unlock()
@@ -157,6 +162,8 @@ public final class MacRunner: Runner {
             }
             break
         }
+        // What it said last may still be on its way. (Not for long: a program it started itself may hold the pipe open.)
+        _ = allSaid.wait(timeout: .now() + 1)
         pipe.fileHandleForReading.readabilityHandler = nil
         lock.lock()
         let output = String(decoding: printed, as: UTF8.self)
