@@ -19,11 +19,13 @@ public enum LoginItem {
                 return (SMAppService.mainApp.status == .enabled) == on
             }
         }
-        let gate = FileGate.shared
-        guard on else {
-            try? gate.remove(gate.launchAgent)
-            return true
-        }
+        return setAgent(on, gate: .shared)
+    }
+
+    /// As macOS 11 and 12 need it. (Internal, for the tests.)
+    static func setAgent(_ on: Bool, gate: FileGate) -> Bool {
+        // One that isn't there counts as removed.
+        guard on else { return (try? gate.remove(gate.launchAgent)) != nil }
         guard let exe = Bundle.main.executableURL else { return false }
         let plist: [String: Any] = [
             "Label": FileGate.bundleID,
@@ -33,10 +35,5 @@ public enum LoginItem {
         ]
         guard let data = try? PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0) else { return false }
         return (try? gate.write(data, to: gate.launchAgent)) != nil
-    }
-
-    public static var isOn: Bool {
-        if #available(macOS 13.0, *) { return SMAppService.mainApp.status == .enabled }
-        return FileManager.default.fileExists(atPath: FileGate.shared.launchAgent.path)
     }
 }

@@ -219,6 +219,19 @@ import Testing
         #expect(mac.settings.needs["popups.caps_lock"]?.mark == .good)
     }
 
+    @Test func onAnOlderMacStartingAtLoginIsSwitchedOffOnlyWhenItsFileIsGone() throws {
+        let host = FakeHost(), gate = host.gate, files = FileManager.default
+        defer { withExtendedLifetime(host) {} }
+        let folder = gate.launchAgent.deletingLastPathComponent()
+        #expect(LoginItem.setAgent(false, gate: gate), "no file: it is off already")
+        #expect(LoginItem.setAgent(true, gate: gate) && files.fileExists(atPath: gate.launchAgent.path))
+        // A folder nothing can be taken out of.
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+        #expect(!LoginItem.setAgent(false, gate: gate) && files.fileExists(atPath: gate.launchAgent.path))
+        try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        #expect(LoginItem.setAgent(false, gate: gate) && !files.fileExists(atPath: gate.launchAgent.path))
+    }
+
     @Test func inTurkishEveryWordIsThereAndFits() throws {
         I18n.shared.use(.tr, folder: AppResources.url("lang"))
         defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
