@@ -17,6 +17,11 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   leaves the screen now until macOS' tool is done, whether a picture was taken
   or not; a popup that comes meanwhile waits.
 
+### Fixed: the question before Screen time is cleared
+
+- "Clear?" lay over "7 days" where it is a longer word, as in Turkish (found by
+  hand on 2026-12-20). It stands alone in its line now for as long as it is asked.
+
 ### Changed: the folder for screenshots is picked, not typed
 
 - Settings, Tools has a menu in place of the field: the usual folder, the one that

@@ -168,7 +168,13 @@ private func app(_ name: String) -> FrontApp {
         #expect(panel.debugState()["apps"] as? Int == 7, "nothing is forgotten yet")
         p = Draw.panel(panel, "screentime/clear-asked")
         Draw.panel(panel, "screentime/clear-asked-narrow", w: Draw.narrow.w)
-        inTurkish { Draw.panel(panel, "tr/screentime-clear-narrow", w: Draw.narrow.w) }
+        // In Turkish the question is wide: nothing else stands in its line.
+        inTurkish {
+            for (name, w) in [("", Draw.usual.w), ("-narrow", Draw.narrow.w)] {
+                let asked = Draw.panel(panel, "tr/screentime-clear\(name)", w: w)
+                #expect(asked?.hits.region(for: Action("time.clear")) != nil && asked?.hits.region(for: Action("time.week")) == nil)
+            }
+        }
         // Not clicked again in time: it is as before.
         TestClock.advance(minutes: 0.1)
         #expect(panel.debugState()["clearAsked"] as? Bool == false)

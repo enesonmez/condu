@@ -144,6 +144,16 @@ final class ScreenTimePanel: Panel {
     }
 
     private func drawHead(_ p: Painter, _ r: Rect, _ today: Int) {
+        if clearAsked {
+            // Alone in the line: in some languages it is as long as the two beside it.
+            let label = tr("Clear?")
+            let w = max(66, p.measure(label, size: 12, weight: .semibold).w + 20)
+            let pill = Rect(x: r.maxX - w, y: r.y, w: w, h: r.h)
+            p.fill(pill, Painter.red.alpha(0.2), radius: r.h / 2)
+            p.hit(pill, Action("time.clear"), radius: r.h / 2)
+            p.text(label, in: pill, size: 12, weight: .semibold, color: Painter.red, align: .centre)
+            return
+        }
         var x = r.x
         let pills: [(String, String, Bool)] = [(tr("Today"), "time.today", shown == .today || shown == .day(today)), (tr("7 days"), "time.week", shown == .week)]
         for (label, action, on) in pills {
@@ -154,16 +164,7 @@ final class ScreenTimePanel: Panel {
             p.text(label, in: pill, size: 12, weight: .semibold, color: on ? p.text : p.subtext, align: .centre)
             x += w + 4
         }
-        if clearAsked {
-            let label = tr("Clear?")
-            let w = max(66, p.measure(label, size: 12, weight: .semibold).w + 20)
-            let pill = Rect(x: r.maxX - w, y: r.y, w: w, h: r.h)
-            p.fill(pill, Painter.red.alpha(0.2), radius: r.h / 2)
-            p.hit(pill, Action("time.clear"), radius: r.h / 2)
-            p.text(label, in: pill, size: 12, weight: .semibold, color: Painter.red, align: .centre)
-        } else {
-            p.iconButton("trash", in: Rect(x: r.maxX - 26, y: r.y, w: 26, h: r.h), Action("time.clear"), size: 11, color: p.subtext)
-        }
+        p.iconButton("trash", in: Rect(x: r.maxX - 26, y: r.y, w: 26, h: r.h), Action("time.clear"), size: 11, color: p.subtext)
     }
 
     private func drawTotal(_ p: Painter, _ r: Rect, _ today: Int) {
