@@ -1,6 +1,6 @@
 // "call mum 6pm" into what and when (pure). Carried over from the source
 // project's calendar/words.rs, rule for rule, so the same sentences mean the
-// same.
+// same; but "in 24 hours" is this time tomorrow here, not 9:00.
 // Times are minutes of local time since 1970 (see `WallClock`).
 
 import Foundation
@@ -137,13 +137,13 @@ public enum ReminderWords {
         return nil
     }
 
-    /// "in 10 minutes", "in 2h", "in half an hour", "in 3 days": minutes from now.
-    static func findIn(_ w: inout Words) -> Int? {
+    /// "in 10 minutes", "in 2h", "in half an hour", "in 3 days": minutes from now, and whether it was told in days.
+    static func findIn(_ w: inout Words) -> (minutes: Int, inDays: Bool)? {
         guard w.low.count > 1 else { return nil }
         for i in 0..<(w.low.count - 1) where w.at(i) == "in" {
             if w.at(i + 1) == "half", w.at(i + 2) == "an", w.at(i + 3) == "hour" {
                 w.take(i, 4)
-                return 30
+                return (30, false)
             }
             let word = w.at(i + 1)
             let number = String(word.prefix(while: { $0.isASCII && $0.isNumber }))
@@ -167,7 +167,7 @@ public enum ReminderWords {
             }
             if (1...mostIn).contains(n) {
                 w.take(i, words)
-                return n * each
+                return (n * each, each >= dayMin)
             }
         }
         return nil
@@ -247,12 +247,14 @@ public enum ReminderWords {
         let today = WallClock.day(of: now)
         let ahead = findIn(&w)
         let at: Int
-        if let m = ahead, m % dayMin != 0 {
-            at = now + m
+        if let a = ahead, !a.inDays {
+            at = now + a.minutes
         } else {
             let time = findClock(&w)
             let named: (Day, Bool)?
-            if let m = ahead { named = (today.adding(m / dayMin), false) } else { named = findDay(&w, time: time?.0, today: today) }
+            if let a = ahead { named = (today.adding(a.minutes / dayMin), false) } else {
+                named = findDay(&w, time: time?.0, today: today)
+            }
             switch when(time?.1, named, picked: max(picked, today), today: today, now: now) {
             case .success(let t): at = t
             case .failure(let why): return .failure(why)

@@ -174,6 +174,12 @@ karşı denendiği için README'nin [Status](../README.md#status) bölümü.
 | Space ile dosya önizleme | — | macOS'te yerleşik (Quick Look) |
 | Kurulum, paket kimliği, sertifika | — | macOS'te gereksiz; `.app` olarak dağıtılır |
 
+### Faz 2'de kaynak projeden sapma
+
+Hatırlatıcı cümleleri kaynaktaki kurallarla okunur; tek fark: saat ya da dakika
+olarak yazılan süre tam güne denk gelse de şu andan sayılır ("in 24 hours" yarın
+bu saattir). Kaynakta o günün 9:00'udur.
+
 ### Faz 3'te kaynak projeden sapmalar
 
 İnternetten gelen özellikler kaynaktaki mantığı izler; şu noktalarda bilerek

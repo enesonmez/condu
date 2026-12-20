@@ -583,7 +583,8 @@ Sınırlar: 300 görev, görev başına 300 karakter.
 `CalendarPanel` + `ReminderWords` + `ReminderList`.
 
 - **Cümle okuma** (`Calendar/Words.swift`): kaynak projenin `calendar/words.rs`
-  dosyasından kural kural taşındı; aynı cümle aynı anlama gelir. Yalnızca
+  dosyasından kural kural taşındı; aynı cümle aynı anlama gelir (tek sapma:
+  [ANALIZ.md](ANALIZ.md), bölüm 5). Yalnızca
   İngilizce sözcükleri tanır ("6pm", "tomorrow 9:30", "friday", "in 10 min",
   "tonight"…). Zaman yoksa ya da geçmişse nedenini söyler (`noTime`, `past`) ve
   sekme bunu satırın altında gösterir. Gün adı verilmemişse takvimde seçili gün

@@ -130,6 +130,12 @@ import Testing
         #expect(got("walk in an hour") == isAt("Walk", 0, "15:05"))
         #expect(got("renew in 3 days at 5pm") == isAt("Renew", 3, "17:00"))
         #expect(got("look in the attic 5pm") == isAt("Look in the attic", 0, "17:00"))
+        // Hours and minutes are counted from now, also when they make whole days; days and weeks are days.
+        #expect(got("call mum in 24 hours") == isAt("Call mum", 1, "14:05"))
+        #expect(got("call mum in 48h") == isAt("Call mum", 2, "14:05"))
+        #expect(got("call mum in 1440 minutes") == isAt("Call mum", 1, "14:05"))
+        #expect(got("call mum in 2 days") == isAt("Call mum", 2, "9:00"))
+        #expect(got("call mum in a week") == isAt("Call mum", 7, "9:00"))
     }
 
     @Test func thePickedDayCountsWhenNoneIsNamed() {
