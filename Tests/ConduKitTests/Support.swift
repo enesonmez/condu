@@ -15,6 +15,7 @@ final class FakeHost: PanelHost {
     var display = 1
     var redraws = 0
     var collapses = 0
+    var hides: [Bool] = []
     var popups: [Popup] = []
     var opened: [URL] = []
     var revealed: [URL] = []
@@ -60,6 +61,7 @@ final class FakeHost: PanelHost {
 
     func redraw() { redraws += 1 }
     func collapse() { collapses += 1; isOpen = false }
+    func hide(_ on: Bool) { hides.append(on); if on { isOpen = false } }
     func show(_ popup: Popup) { popups.append(popup) }
     func open(_ url: URL) { opened.append(url) }
     func reveal(_ url: URL) { revealed.append(url) }

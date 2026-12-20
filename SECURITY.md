@@ -464,8 +464,8 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
   and puts it where the user's folder setting says, through `deliver`.
 - Screen Recording is the permission macOS wants for it; when it is looked at
   and when macOS asks is in the table under "macOS permissions".
-- The island closes first and the tool starts 0.4 seconds later, so the island
-  is not in the picture.
+- The island leaves the screen first and the tool starts 0.4 seconds later, so the
+  island is not in the picture; it is back when the tool is done.
 - The screenshot key is registered with the same hot key service as ⌥Space (it
   sees no other key and needs no permission), only while the Tools tab is
   switched on. It is not registered with `--e2e`.

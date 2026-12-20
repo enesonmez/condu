@@ -10,6 +10,14 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the closed island was in the screenshots
+
+- Only the open island was closed before a picture was taken, so the closed one
+  with its clock was in it (found by hand on 2026-12-20). The whole island
+  leaves the screen now until macOS' tool is done, whether a picture was taken
+  or not; a popup that comes meanwhile waits.
+- After this: `make test` 684 tests in 98 suites, `make e2e` 64 in 7.
+
 ### Fixed: the island did not hide for fullscreen apps
 
 - "Hide for fullscreen apps" is on from the start and did nothing on a Mac with a

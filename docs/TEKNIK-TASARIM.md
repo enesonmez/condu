@@ -167,7 +167,7 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 
 `PresenceRules` (`ConduCore/Presence.swift`):
 
-- `presence`: duraklatılmışsa ya da (tam ekran ve `hide_in_fullscreen`) ise
+- `presence`: duraklatılmışsa, ekranın resmi çekiliyorsa ya da (tam ekran ve `hide_in_fullscreen`) ise
   `hidden`, değilse `normal`. Gizliyken pencere ekrandan kaldırılır.
 - `restSize`: kapalı adanın boyutu. Canlı bir şey yoksa `idle` ayarına göre
   `slim` (line, hidden), `idle` (clock) ya da `collapsed` (pill). Canlı bir şey
@@ -1390,8 +1390,9 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
   `request()` çağrıldıysa `refused`. Kutucuk, izin zaten açık görünüyorsa
   Condu'nun listeden "−" ile çıkarılması gerektiğini de söyler (kayıt eski bir
   derlemeye aittir).
-- **Akış:** düğme ya da tuş → izne bakılır → ada kapanır (`host.collapse()`:
-  açık ada resme girerdi) → 0,4 sn sonra araç çalışır → resim bir iş
+- **Akış:** düğme ya da tuş → izne bakılır → ada ekrandan kalkar
+  (`host.hide(true)`: kapalı ada da resme girerdi; nasıl biterse bitsin
+  `hide(false)` geri getirir, bu arada gelen pop-up'lar bekler) → 0,4 sn sonra araç çalışır → resim bir iş
   klasörüne alınır → `deliver` ile ekran görüntüsü klasörüne "Screenshot
   2026-12-18 at 03.45.12.png" adıyla (aynı saniyede ikincisi " 2") teslim
   edilir (`ToolsJobs.shoot`) → `copy = true` ise (en çok 24 MB) pano'ya da

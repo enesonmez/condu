@@ -89,6 +89,24 @@ import Testing
         #expect(island.popup == reminder)
     }
 
+    @Test func whileAPictureOfTheScreenIsTakenItStaysAwayAndAReminderWaits() {
+        let island = island()
+        defer { island.shutdown() }
+        island.expand()
+        island.hide(true)
+        #expect(!island.isOpen)
+        island.show(reminder)
+        island.expand()
+        #expect(!island.isOpen && island.popup == nil)
+        island.hide(false)
+        #expect(island.popup == reminder)
+        // The menu's pause is the user's: a picture taken meanwhile doesn't end it.
+        island.setPaused(true)
+        island.hide(true)
+        island.hide(false)
+        #expect(island.paused && island.popup == nil)
+    }
+
     @Test func aButtonThatCanChangeNothingSaysSo() throws {
         let island = island()
         defer { island.shutdown() }

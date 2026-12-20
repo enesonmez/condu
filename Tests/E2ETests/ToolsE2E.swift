@@ -42,7 +42,7 @@ private func names(_ folder: URL) -> [String] {
         try app.click("tools.screen")
         #expect(try app.wait { _ in names(shots).count == 1 })
         #expect(try app.wait { $0.dict("popup").string("title") == "Screenshot taken" })
-        #expect(try app.state().bool("open") == false, "the island got out of the picture")
+        #expect(try app.state().bool("open") == false && app.state().bool("visible"), "the island is back, closed")
         // The key does the same, with macOS' picker.
         try app.send("service", ["hotkey": "screenshot"])
         #expect(try app.wait { _ in names(shots).count == 2 })
@@ -159,6 +159,8 @@ private func names(_ folder: URL) -> [String] {
         try madeUpPNG(false).write(to: picture)
         try app.open("tools")
         try app.click("tools.area")
+        // Out of sight while the picture is taken.
+        #expect(try app.wait { $0.bool("visible") })
         try app.open("tools")
         try app.send("drop", ["paths": [picture.path]])
         try app.click("tools.to:heic")

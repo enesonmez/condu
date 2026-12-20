@@ -230,7 +230,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         t.panel.opened()
         #expect(t.screen.questions == 0)
         #expect(t.screen.captures.isEmpty)
-        #expect(t.host.collapses == 0)
+        #expect(t.host.hides.isEmpty)
     }
 
     @Test func withoutThePermissionAClickAsksOnceTakesNothingAndSaysHowToAllowIt() {
@@ -241,7 +241,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         var p = t.draw("scratch")
         #expect(t.click(p, "tools.area"))
         #expect(t.screen.questions == 1)
-        #expect(t.screen.captures.isEmpty && t.host.collapses == 0 && t.host.popups.isEmpty)
+        #expect(t.screen.captures.isEmpty && t.host.hides.isEmpty && t.host.popups.isEmpty)
         #expect(t.shotNames().isEmpty)
         #expect(t.state["note"] as? Bool == true)
         p = t.draw("scratch")
@@ -286,7 +286,6 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         let t = Tab()
         t.panel.opened()
         #expect(t.click(t.draw("scratch"), "tools.screen"))
-        #expect(t.host.collapses == 1, "the island is out of the picture")
         #expect(t.screen.captures == ["screen 1"])
         #expect(t.shotNames() == ["Screenshot 2026-12-07 at 14.05.00.png"])
         let first = t.shots.appendingPathComponent(t.shotNames()[0])
@@ -302,6 +301,30 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         #expect(try Data(contentsOf: first) == bytes)
         // The work folders are gone.
         #expect(((try? FileManager.default.contentsOfDirectory(atPath: t.host.gate.tempDir.path)) ?? []).isEmpty)
+    }
+
+    @Test func theIslandIsOutOfThePictureAndComesBackHoweverItEnds() {
+        for result in [ShotResult.taken, .cancelled, .failed] {
+            let t = Tab()
+            t.screen.result = result
+            var during: [Bool] = []
+            t.screen.during = { [host = t.host] in during = host.hides }
+            t.panel.opened()
+            #expect(t.click(t.draw("scratch"), "tools.area"))
+            #expect(during == [true] && t.host.hides == [true, false], "\(result)")
+        }
+    }
+
+    @Test func theIslandComesBackThoughTheTabWasSwitchedOffMeanwhile() {
+        let host = FakeHost()
+        _ = host.fakeBoard()
+        let held = HeldWork(host)
+        var panel: ToolsPanel? = ToolsPanel(host: host)
+        panel?.shoot(.screen)
+        #expect(host.hides == [true])
+        panel = nil
+        held.release()
+        #expect(host.hides == [true, false])
     }
 
     @Test func withoutCopyAndSoundNeitherHappens() {

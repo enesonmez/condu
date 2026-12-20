@@ -35,6 +35,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // What is going on.
     public private(set) var isOpen = false
     public private(set) var paused = false
+    /// Out of sight while macOS takes a picture of the screen.
+    private var aside = false
     public private(set) var fullscreen = false
     /// Tests say whether an app is fullscreen, and whether the Mac is locked, instead of looking.
     var fullscreenOverride: Bool?
@@ -254,7 +256,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var live: Bool { panels.values.contains { $0.isLive } }
 
     private var presence: Presence {
-        PresenceRules.presence(fullscreen: fullscreen, paused: paused, cfg: config.island)
+        PresenceRules.presence(fullscreen: fullscreen, paused: paused || aside, cfg: config.island)
     }
 
     /// A popup can't be seen on the island now, or nobody is there to see it.
@@ -582,7 +584,17 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     public func setPaused(_ p: Bool) {
         guard paused != p else { return }
         paused = p
-        if p, isOpen { collapse() }
+        presenceChanged()
+    }
+
+    public func hide(_ on: Bool) {
+        guard aside != on else { return }
+        aside = on
+        presenceChanged()
+    }
+
+    private func presenceChanged() {
+        if presence == .hidden, isOpen { collapse() }
         relayout(animated: false)
         advancePopups()
     }

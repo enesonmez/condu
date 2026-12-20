@@ -24,6 +24,8 @@ public protocol PanelHost: AnyObject {
     /// Draw again soon: something the tab shows has changed.
     func redraw()
     func collapse()
+    /// Takes the whole island off the screen, closed island and all, and brings it back: for a picture of the screen.
+    func hide(_ on: Bool)
     func show(_ popup: Popup)
     func open(_ url: URL)
     /// Shows a file in the Finder.

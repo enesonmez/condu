@@ -33,8 +33,9 @@ the code.
   (`CGRequestScreenCaptureAccess`) comes only from the user's click on a
   screenshot button or their key. The rules for permissions in
   `.claude/rules/macos-and-internet.md` hold here too.
-- The island closes and the tool starts 0.4 s later, so that the island is not
-  in the picture.
+- The island leaves the screen (`host.hide(true)`; closing it would leave the
+  closed one in the picture) and the tool starts 0.4 s later. However it ends,
+  `host.hide(false)` brings it back.
 - With `--data-dir` the screenshots folder defaults to
   `<data dir>/screenshots`, so a test's Condu never writes into the user's
   Pictures.

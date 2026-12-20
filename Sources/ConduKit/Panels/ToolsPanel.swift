@@ -124,16 +124,20 @@ final class ToolsPanel: Panel {
         }
         permissionNote = false
         shooting = true
-        // The open island would be in the picture, and in the way of the picker.
-        host.collapse()
+        // The island would be in the picture, closed as well as open, and in the way of the picker.
+        host.hide(true)
         let gate = host.gate, work = host.services.work, folder = shotFolder, display = host.display
         let settings = host.config.screenshots
-        work.run { [weak self] in
-            // The island takes a moment to close.
+        work.run { [weak self, weak host = host] in
+            // The island takes a moment to go.
             work.pause(0.4)
             let outcome = ToolsJobs.shoot(mode, display: display, sound: settings.sound, copy: settings.copy, into: folder, gate: gate,
                                           screen: screen)
-            work.main { self?.shot(outcome) }
+            work.main {
+                // (Also when the tab was switched off meanwhile.)
+                host?.hide(false)
+                self?.shot(outcome)
+            }
         }
     }
 
