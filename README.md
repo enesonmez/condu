@@ -76,8 +76,8 @@ that talks to macOS is replaced by a stand-in that only does what the test
 tells it, so that no test reads your notifications, asks your music player,
 flips a switch of your Mac, takes a key from you or starts a program. That
 keeps the tests honest about the tabs and harmless to run, and it also means
-that most of what needs a permission has **not been tried against the real
-thing yet**. "Not proven yet" below lists it.
+that only trying by hand shows how Condu gets on with the real thing. What has
+**not been tried that way yet** is listed under "Not proven yet" below.
 
 **Works today**
 
@@ -124,14 +124,10 @@ thing yet**. "Not proven yet" below lists it.
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
   display was tried, with the lid open and closed.)
-- **Phase 4 against the real Mac.** These were driven with stand-ins and
-  drawn by the drawing tests, and never tried for real, because each needs a
-  permission only you can give or would change your Mac:
-  - reading the real Notification Centre (Full Disk Access). Its file has no
-    documented layout and was not seen on macOS 26: Condu reads it the way
-    earlier macOS versions laid it out and says "can't read" when that does
-    not fit;
-  - really ending an app from the Task Manager.
+- **Phase 4 against the real Mac.** Really ending an app from the Task Manager
+  was only driven with a stand-in, because it would change your Mac. And the real
+  Notification Centre was read on macOS 26.3.1 only; its file has no documented
+  layout, and on a macOS that keeps it differently the tab says it can't read it.
 - What *was* run against the real Mac, read only: measuring processors,
   memory, disks, network and processes; the calls that say which app is in
   front and how long nobody touched the Mac; reading the volume, the sound
@@ -764,8 +760,8 @@ which Condu can open for reading only if you add it under Full Disk Access.
 That is a lot to give for one tab, so the tab stays off until you switch it
 on, Condu opens that file read-only and never writes to it, and nothing read
 from it is kept on disk or logged. The file has no documented layout: on a
-macOS that keeps it differently the tab says it can't read it. This has not
-been tried against a real Notification Centre yet.
+macOS that keeps it differently the tab says it can't read it. On macOS 26.3.1
+it can.
 
 **Can it end an app that hangs?** Only one of your own apps that sits in the
 Dock, and only after you say so twice: "End" first asks the app to quit as its

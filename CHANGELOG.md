@@ -216,6 +216,11 @@ Found by hand on 2026-12-20.
 - Music, on 2026-12-20, with Apple's Music and Spotify: no question before
   "Allow…", its "no" and its "yes", the buttons, the seek line and the player's
   volume, lyrics, choosing between the two, and no player started by the tab.
+- Notifications, on 2026-12-20, with the real Notification Centre of macOS
+  26.3.1: nothing read and nothing asked before "Switch on"; with Full Disk
+  Access the list, by app, and no old one announced as new; a new one shown once,
+  and not from a muted app; × and "Clear all" leave the centre as it is; nothing
+  of it in the data folder.
 
 ### Added: your apps in Search
 

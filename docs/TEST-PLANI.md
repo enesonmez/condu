@@ -869,6 +869,10 @@ değiştirilince sayfa adları ve başlık da hemen değişti. `KD-2`'nin tam ek
 ilk denemede geçmedi (ada tam ekranda gizlenmiyordu, bölüm 8), düzeltmeden sonra
 geçti; kilit yarısı denenmedi.
 
+Denetim, daha önce işaretlenmiş bazı maddelerin kodunu da değiştirdi. Onlar eski
+derlemeyle denenmişti, şunlarla birlikte yinelenir: `HE-2` ve `HE-3` (`KD-1`),
+`MZ-3`–`MZ-7` (`KD-6`), `HK-5` (`KD-5`).
+
 ### Faz sonu gerçek girdi turu
 
 - [ ] `GG-1` Gerçek fareyle açma, sekme değiştirme (tıklama ve kaydırma), kapatma.
@@ -1063,24 +1067,28 @@ Ekran süresi:
 
 Bildirimler (Tam Disk Erişimi):
 
-- [ ] `BL-1` Yeni kurulumda sekme "Show your Mac's notifications here?" diyor ve
+- [x] `BL-1` Yeni kurulumda sekme "Show your Mac's notifications here?" diyor ve
       **hiçbir şey okunmuyor**, macOS hiçbir şey sormuyor.
 - [ ] `BL-2` "Switch on"dan sonra, izin yokken: sekme Tam Disk Erişimi gerektiğini
       söylüyor, düğme doğru sayfayı açıyor; Condu'nun kendi hatırlatıcıları
       yine listeleniyor.
-- [ ] `BL-3` İzin verildikten sonra **bu macOS'te** (26) liste geliyor mu, yoksa
+- [x] `BL-3` İzin verildikten sonra **bu macOS'te** (26) liste geliyor mu, yoksa
       "This macOS keeps its notifications in a way Condu can't read" mı
       diyor. Sonuç, macOS sürümüyle birlikte buraya yazılmalı.
-- [ ] `BL-4` Geliyorsa: uygulamaya göre gruplu, en yeni önce, doğru simgelerle; yeni
+- [x] `BL-4` Geliyorsa: uygulamaya göre gruplu, en yeni önce, doğru simgelerle; yeni
       bir bildirim ada kapalıyken bir kez pop-up oluyor ve sayaç artıyor;
       sessize alınan uygulamanınki olmuyor.
-- [ ] `BL-5` × ve "Clear all" yalnızca Condu'nun listesini kısaltıyor; macOS'in
+- [x] `BL-5` × ve "Clear all" yalnızca Condu'nun listesini kısaltıyor; macOS'in
       Bildirim Merkezi **değişmiyor**.
-- [ ] `BL-6` Veri klasöründe bildirimlere dair hiçbir dosya yok; `CONDU_LOG=1`
+- [x] `BL-6` Veri klasöründe bildirimlere dair hiçbir dosya yok; `CONDU_LOG=1`
       çıktısında bildirim metni yok.
 - [ ] `BL-7` Okuma sırasında merkezin klasöründe (`db`, `db-wal`, `db-shm`) Condu
       kaynaklı bir değişiklik oluyor mu (salt-okunur açılış yine de `-shm`
       dosyasını kullanabilir; gözlenmedi).
+
+İşaretliler 20 Aralık 2026, MacBook Air M2, macOS 26.3.1: liste geliyor, izin
+verilince eski bildirimler adada belirmiyor. `BL-6`'da klasöre bakıldı;
+`CONDU_LOG` çıktısı izlenmedi, bildirim kodunda loglama satırı olmadığı görüldü.
 
 Faz 5 için bekleyenler (işaretliler 19 Aralık 2026'da yapıldı). Ekran Kaydı için üç durum denenmeli:
 izin **hiç sorulmamışken**, **reddedilmişken** ve **verilmişken**. Her birinde
