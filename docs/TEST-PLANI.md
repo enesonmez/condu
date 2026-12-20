@@ -1082,10 +1082,11 @@ Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
       verilince yine adada. **Önce Terminal'de `(sleep 60; killall Condu) &`**:
       giriş kilitlenirse bir dakikada kendiliğinden açılır. (20 Aralık 2026,
       macOS 26.3.1: düzeltmeden önce Mac dondu, sonra sorun çıkmadı.)
-- [ ] `TS-10` Tam ekran bir videoda ses tuşları adada düzeyi gösteriyor, ada sonra
+- [x] `TS-10` Tam ekran bir videoda ses tuşları adada düzeyi gösteriyor, ada sonra
       kayboluyor ve imleçle açılmıyor; Caps Lock ve bildirim orada görünmüyor.
-- [ ] `TS-11` Ada duraklatılmışken ses tuşları macOS'in göstergesini çıkarıyor;
-      yeniden gösterilince düzey yine adada.
+      (20 Aralık 2026, macOS 26.3.1.)
+- [x] `TS-11` Ada duraklatılmışken ses tuşları macOS'in göstergesini çıkarıyor;
+      yeniden gösterilince düzey yine adada. (20 Aralık 2026, macOS 26.3.1.)
 
 Görev Yöneticisi:
 

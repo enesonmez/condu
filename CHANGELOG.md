@@ -298,6 +298,9 @@ Found by hand on 2026-12-20.
   keys stay macOS'; every tile of Quick Controls, with switching Wi-Fi,
   connecting and disconnecting a headset, and dark mode with its question
   answered with no and then with yes.
+- The volume over a fullscreen film, on 2026-12-20: the level shows for a moment
+  and the island neither stays nor opens; Caps Lock shows nothing there; paused,
+  the keys are macOS' with its own popup, and the island's again once shown.
 - A second display, on 2026-12-20: the island on the main screen or on the one
   with the pointer, sharp on both, after pulling the cable and plugging it in
   again, and alone with the lid closed.
