@@ -50,7 +50,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var followTimer: Timer?
     private var outsideClicks: Any?
     private(set) var focusNext: String?
-    private var focusedField: String?
     private var draggingIn = false
     private var wallpaperTheme: Theme?
     private var needsRelayout = false
@@ -535,7 +534,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         draggingIn = false
         panels[active]?.closed()
         canvas.removeFields()
-        focusedField = nil
         focusNext = nil
         if window.isKeyWindow { window.resignKey() }
         if let m = outsideClicks {
@@ -692,10 +690,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     func fieldCommitted(_ id: String, _ text: String) {
         panels[active]?.fieldCommitted(id, text)
         canvas.needsDisplay = true
-    }
-
-    func fieldFocus(changed id: String?) {
-        focusedField = id
     }
 
     func dragEntered(_ urls: [URL]) -> Bool {
@@ -859,7 +853,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// Whether it is being drawn 60 times a second.
     var ticking: Bool { ticker != nil }
     var popup: Popup? { popups.current }
-    var windowRectOnScreen: Rect { windowRect }
     func finishAnimation() {
         guard !anim.settled else { return }
         anim.jump(to: anim.goal)

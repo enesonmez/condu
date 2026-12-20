@@ -65,7 +65,6 @@ protocol CanvasOwner: AnyObject {
     func key(_ key: Key) -> Bool
     func fieldChanged(_ id: String, _ text: String)
     func fieldCommitted(_ id: String, _ text: String)
-    func fieldFocus(changed id: String?)
     func dragEntered(_ urls: [URL]) -> Bool
     func dragExited()
     func dropped(_ urls: [URL])
@@ -341,12 +340,6 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         }
     }
 
-    func fieldText(_ id: String) -> String? {
-        guard let view = fieldViews[id] else { return nil }
-        if let tf = view as? NSTextField { return tf.stringValue }
-        return ((view as? NSScrollView)?.documentView as? NSTextView)?.string
-    }
-
     var fieldIDs: [String] { requests.map(\.id) }
 
     /// Types into a field as the keyboard would (the end-to-end tests).
@@ -371,14 +364,6 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         owner?.fieldChanged(id, tf.stringValue)
     }
 
-    func controlTextDidBeginEditing(_ note: Notification) {
-        owner?.fieldFocus(changed: (note.object as? NSTextField)?.identifier?.rawValue)
-    }
-
-    func controlTextDidEndEditing(_ note: Notification) {
-        owner?.fieldFocus(changed: nil)
-    }
-
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
         guard let id = control.identifier?.rawValue else { return false }
         switch selector {
@@ -398,14 +383,6 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         guard let tv = note.object as? NSTextView, let id = tv.identifier?.rawValue else { return }
         reported[id] = tv.string
         owner?.fieldChanged(id, tv.string)
-    }
-
-    func textDidBeginEditing(_ note: Notification) {
-        owner?.fieldFocus(changed: (note.object as? NSTextView)?.identifier?.rawValue)
-    }
-
-    func textDidEndEditing(_ note: Notification) {
-        owner?.fieldFocus(changed: nil)
     }
 
     func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {

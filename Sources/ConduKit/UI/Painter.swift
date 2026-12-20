@@ -160,14 +160,6 @@ public final class Painter {
         }
     }
 
-    public func stroke(_ r: Rect, _ color: RGBA, radius: Double = 0, width: Double = 1) {
-        guard !r.isEmpty, color.a > 0 else { return }
-        ctx.setStrokeColor(color.cg)
-        ctx.setLineWidth(width)
-        ctx.addPath(path(r.inset(width / 2), max(0, radius - width / 2)))
-        ctx.strokePath()
-    }
-
     public func line(_ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double, _ color: RGBA, width: Double = 1) {
         ctx.setStrokeColor(color.cg)
         ctx.setLineWidth(width)
@@ -243,8 +235,7 @@ public final class Painter {
 
     // MARK: Text
 
-    public static func font(_ size: Double, _ weight: NSFont.Weight = .regular, mono: Bool = false, digits: Bool = false) -> NSFont {
-        if mono { return NSFont.monospacedSystemFont(ofSize: size, weight: weight) }
+    public static func font(_ size: Double, _ weight: NSFont.Weight = .regular, digits: Bool = false) -> NSFont {
         if digits { return NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight) }
         return NSFont.systemFont(ofSize: size, weight: weight)
     }
@@ -255,12 +246,12 @@ public final class Painter {
     }
 
     private func attributed(_ s: String, _ size: Double, _ weight: NSFont.Weight, _ color: RGBA, _ align: TextAlign,
-                            _ lines: Int, _ mono: Bool, _ digits: Bool) -> NSAttributedString {
+                            _ lines: Int, _ digits: Bool) -> NSAttributedString {
         let para = NSMutableParagraphStyle()
         para.alignment = align == .left ? .left : align == .centre ? .center : .right
         para.lineBreakMode = lines == 1 ? .byTruncatingTail : .byWordWrapping
         return NSAttributedString(string: s, attributes: [
-            .font: Painter.font(size, weight, mono: mono, digits: digits),
+            .font: Painter.font(size, weight, digits: digits),
             .foregroundColor: color.ns,
             .paragraphStyle: para,
         ])
@@ -268,8 +259,8 @@ public final class Painter {
 
     /// How much room `s` takes when it may be `width` wide.
     public func measure(_ s: String, size: Double = 13, weight: NSFont.Weight = .regular, width: Double = 10_000,
-                        lines: Int = 1, mono: Bool = false, digits: Bool = false) -> (w: Double, h: Double) {
-        let a = attributed(s, size, weight, theme.text, .left, lines, mono, digits)
+                        lines: Int = 1, digits: Bool = false) -> (w: Double, h: Double) {
+        let a = attributed(s, size, weight, theme.text, .left, lines, digits)
         let lh = Painter.lineHeight(size, weight)
         let b = a.boundingRect(with: CGSize(width: width, height: lh * Double(lines) + 1),
                                options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
@@ -280,11 +271,11 @@ public final class Painter {
     /// Gives back the width it took.
     @discardableResult
     public func text(_ s: String, in r: Rect, size: Double = 13, weight: NSFont.Weight = .regular, color: RGBA? = nil,
-                     align: TextAlign = .left, lines: Int = 1, mono: Bool = false, digits: Bool = false,
+                     align: TextAlign = .left, lines: Int = 1, digits: Bool = false,
                      top: Bool = false) -> Double {
         guard !s.isEmpty, r.w > 1, r.h > 1 else { return 0 }
         note(r, "text \"\(s.prefix(24))\"")
-        let a = attributed(s, size, weight, color ?? theme.text, align, lines, mono, digits)
+        let a = attributed(s, size, weight, color ?? theme.text, align, lines, digits)
         let lh = Painter.lineHeight(size, weight)
         let most = min(max(lh, r.h), lh * Double(lines))
         let b = a.boundingRect(with: CGSize(width: r.w, height: most + 1),
@@ -382,10 +373,6 @@ public final class Painter {
 
     public func card(_ r: Rect, radius: Double = 12) {
         fill(r, veil(0.06), radius: radius)
-    }
-
-    public func divider(_ r: Rect) {
-        fill(r, veil(0.10))
     }
 
     public func button(_ title: String, in r: Rect, _ action: Action, style: ButtonStyle = .soft, symbol name: String? = nil,

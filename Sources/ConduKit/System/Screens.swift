@@ -35,10 +35,6 @@ public enum Screens {
         NSScreen.screens.map { ($0, info($0)) }
     }
 
-    public static func screen(id wanted: String) -> NSScreen? {
-        NSScreen.screens.first { id($0) == wanted }
-    }
-
     /// The screen the pointer is on.
     public static func underPointer() -> NSScreen? {
         let p = NSEvent.mouseLocation

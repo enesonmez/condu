@@ -33,11 +33,6 @@ public final class SVGIcon {
     private(set) var shapes: [Shape] = []
     private(set) var gradients: [String: Gradient] = [:]
 
-    /// Whether every shape takes the text colour (a one-colour logo).
-    public var isMono: Bool {
-        shapes.allSatisfy { if case .ink = $0.fill { return true } else { return false } }
-    }
-
     public init?(svg: String) {
         guard svg.contains("<svg") else { return nil }
         parse(svg)

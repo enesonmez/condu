@@ -359,7 +359,6 @@ extension FakeHost {
         <rect width="24" height="12" fill="url(#g)"/><circle cx="6" cy="18" r="5"/><path d="M14 13h8v10h-8z" fill="#00ff00"/></svg>
         """
         let icon = try #require(SVGIcon(svg: svg))
-        #expect(!icon.isMono)
         let ink = RGBA(255, 255, 255)
         let image = try #require(Draw.picture("svg/made-up", w: 24, h: 24, theme: Theme()) { p in
             icon.draw(p.ctx, in: Rect(x: 0, y: 0, w: 24, h: 24), ink: ink)

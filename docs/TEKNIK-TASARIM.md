@@ -85,7 +85,7 @@ kadar gereken her şey doğrudan geri çağrılarla çözüldü.
    değişince `AppServices.configChanged` üçünü de yeniden uyarlar.
 7. `--e2e` verildiyse `ControlServer` açılır. `--settings` verildiyse Ayarlar.
 
-Çıkışta: `atExit` kapanışları, `island.shutdown()`, `store.stop()`,
+Çıkışta: `AppServices.stop()`, `island.shutdown()`, `store.stop()`,
 `control.stop()`.
 
 ## 4. Ada penceresi
@@ -230,12 +230,12 @@ açık adayı, pop-up'ı ya da kapalı adayı çizer.
 `Painter` (`UI/Painter.swift`) Core Graphics ve Core Text üzerinde küçük bir araç
 takımıdır. Koordinatlar nokta cinsindendir, başlangıç sol üsttedir.
 
-- Şekiller: `fill`, `stroke`, `line`, `polyline`, `circle`, `ring`, `clip`.
+- Şekiller: `fill`, `line`, `polyline`, `circle`, `ring`, `clip`.
 - Metin: `text` (dikey ortalar, sığmayanı "…" ile keser), `measure`.
 - Resim: `symbol` (SF Symbols; verilen adlardan bu macOS'te olan ilki; hiçbiri
   yoksa küçük bir nokta), `image`.
 - Denetimler: `button`, `iconButton`, `chip`, `toggle`, `slider`, `progress`,
-  `card`, `divider`, `empty`, `scroll`, `field`.
+  `card`, `empty`, `scroll`, `field`.
 
 Çizim üç yan ürün verir:
 

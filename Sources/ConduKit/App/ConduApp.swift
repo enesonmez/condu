@@ -13,8 +13,6 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     public private(set) var settings: SettingsController!
     private var statusItem: NSStatusItem?
     private var control: ControlServer?
-    /// Things to do when the app quits (stopping watchers, restoring what was changed).
-    public var atExit: [() -> Void] = []
 
     /// Starts the app; returns when it quits.
     public static func main() {
@@ -96,7 +94,6 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static let showSettings = NSNotification.Name("dev.condu.mac.showSettings")
 
     public func applicationWillTerminate(_ notification: Notification) {
-        atExit.forEach { $0() }
         AppServices.stop()
         island?.shutdown()
         store?.stop()
@@ -192,16 +189,11 @@ public enum SystemSettings {
         case location = "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"
         case bluetoothPrivacy = "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth"
         case bluetooth = "x-apple.systempreferences:com.apple.preferences.Bluetooth"
-        case network = "x-apple.systempreferences:com.apple.preference.network"
         case wifi = "x-apple.systempreferences:com.apple.wifi-settings-extension"
         case displays = "x-apple.systempreferences:com.apple.preference.displays"
         case sound = "x-apple.systempreferences:com.apple.preference.sound"
         case focus = "x-apple.systempreferences:com.apple.preference.notifications?focus"
-        case notifications = "x-apple.systempreferences:com.apple.preference.notifications"
         case battery = "x-apple.systempreferences:com.apple.preference.battery"
-        case accessibilityPane = "x-apple.systempreferences:com.apple.preference.universalaccess"
-        case general = "x-apple.systempreferences:com.apple.preference.general"
-        case loginItems = "x-apple.systempreferences:com.apple.LoginItems-Settings.extension"
     }
 
     public static func open(_ page: Page) {
