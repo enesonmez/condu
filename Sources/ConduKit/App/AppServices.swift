@@ -37,15 +37,17 @@ public enum AppServices {
     static func start(_ app: ConduApp) {
         syncHotkeys(app)
         let look: (Notification) -> Void = { [weak app] _ in
-            guard let app = app else { return }
-            syncWallpaperTheme(app)
-            popups?.again()
+            if let app = app { syncWallpaperTheme(app) }
         }
         observers = [
             NotificationCenter.default.addObserver(forName: WallpaperJobs.desktopChanged, object: nil, queue: .main, using: look),
             NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main,
                                                               using: look),
             NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main, using: look),
+            // macOS tells nobody that a permission was given or taken back: looked up now and then, not at every Space.
+            NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
+                popups?.again()
+            },
         ]
         syncWallpaperTheme(app)
         popups = SystemPopups(services: app.island.services, gate: app.store.gate) { [weak app] in app?.island.show($0) }
