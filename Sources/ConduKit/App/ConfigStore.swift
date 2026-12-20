@@ -14,7 +14,8 @@ public final class ConfigStore {
     public let gate: FileGate
     public var onChange: (() -> Void)?
 
-    private var source: DispatchSourceFileSystemObject?
+    private var folder: DispatchSourceFileSystemObject?
+    private var file: DispatchSourceFileSystemObject?
     private var pending: DispatchWorkItem?
 
     public var url: URL { gate.dataDir.appendingPathComponent("config.toml") }
@@ -24,6 +25,8 @@ public final class ConfigStore {
         try? gate.makeDirectory(gate.dataDir)
         if !FileManager.default.fileExists(atPath: url.path) { try? gate.write(ConfigStore.starter, to: url) }
         reload()
+        // The defaults, then; but a longer clipboard history than theirs would be cut down at the next copy.
+        if stuck { config.clipboard.enabled = false }
     }
 
     /// What a new config.toml says: nothing is set, and how to set something.
@@ -88,30 +91,43 @@ public final class ConfigStore {
         return (try? gate.write(next, to: url)) != nil
     }
 
-    /// Tells `onChange` when the file is edited. The folder is watched, not
-    /// the file: editors write a new file and move it over the old one.
+    /// Tells `onChange` when the file is edited. Most editors write a new one and move it over the old, which only the
+    /// folder tells; some write into the one that is there, which only the file does.
     public func watch() {
-        let fd = Darwin.open(gate.dataDir.path, O_EVTONLY)
-        guard fd >= 0 else { return }
-        let src = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename], queue: .main)
-        src.setEventHandler { [weak self] in
-            guard let self = self else { return }
-            // Editors write in several steps: wait until they are done.
-            self.pending?.cancel()
-            let work = DispatchWorkItem { [weak self] in
-                guard let self = self else { return }
-                if self.reload() { self.onChange?() }
-            }
-            self.pending = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
-        }
+        folder = follow(gate.dataDir)
+        file = follow(url)
+    }
+
+    private func follow(_ place: URL) -> DispatchSourceFileSystemObject? {
+        let fd = Darwin.open(place.path, O_EVTONLY)
+        guard fd >= 0 else { return nil }
+        let src = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .extend, .rename],
+                                                            queue: .main)
+        src.setEventHandler { [weak self] in self?.edited() }
         src.setCancelHandler { close(fd) }
         src.resume()
-        source = src
+        return src
+    }
+
+    private func edited() {
+        // Editors write in several steps: wait until they are done.
+        pending?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self else { return }
+            // Another file may stand there now.
+            self.file?.cancel()
+            self.file = self.follow(self.url)
+            if self.reload() { self.onChange?() }
+        }
+        pending = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 
     public func stop() {
-        source?.cancel()
-        source = nil
+        pending?.cancel()
+        folder?.cancel()
+        file?.cancel()
+        folder = nil
+        file = nil
     }
 }

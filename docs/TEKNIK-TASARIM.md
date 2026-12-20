@@ -299,11 +299,12 @@ tutar.
   kullanılmaz kılan bir sorun (söz dizimi hatası, UTF-8 olmayan metin)
   `wholeFile` ile işaretlenir. Sorunlar Ayarlar'ın "Data & about" sayfasında
   gösterilir.
-- **`ConfigStore`:** dosyayı açılışta okur ve veri klasörünü
-  `DispatchSource` ile izler (dosyayı değil: düzenleyiciler yeni dosya yazıp
-  eskisinin üstüne taşır). Değişiklik 0,2 sn bekletilip okunur; gerçekten bir şey
+- **`ConfigStore`:** dosyayı açılışta okur; veri klasörünü ve dosyayı
+  `DispatchSource` ile izler (kimi düzenleyici yeni dosya yazıp eskisinin üstüne
+  taşır, kimi olanın içine yazar). Değişiklik 0,2 sn bekletilip okunur; gerçekten bir şey
   değiştiyse `onChange` çağrılır. Dosya bütünüyle kullanılamıyorsa (`stuck`)
-  o an geçerli olan ayarlar kalır (ilk açılışta varsayılanlar) ve dosyaya
+  o an geçerli olan ayarlar kalır (açılışta varsayılanlar, pano geçmişi
+  kapalı: yoksa daha uzun bir geçmiş kırpılırdı) ve dosyaya
   hiçbir şey yazılmaz; dosya düzelince her şey kendiliğinden sürer.
 - **`ConfigEdit.set`:** metinde tek bir `anahtar = değer` satırını
   değiştirir ya da ekler. Yorumlar, sıra, satır sonu biçimi ve değerin

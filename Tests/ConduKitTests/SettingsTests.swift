@@ -337,10 +337,39 @@ import Testing
         #expect(store.stuck && store.config.music.player == "spotify" && told == 1)
     }
 
-    @Test func brokenFromTheStartMeansTheDefaultsAndNothingIsWritten() throws {
+    /// Some editors write a new file and move it over the old one, some (nano) write into the one that is there.
+    @Test func itIsNoticedHoweverAnEditorSaves() throws {
+        try write(Data("[music]\nlyrics = true\n".utf8))
+        let store = ConfigStore(gate: host.gate)
+        DispatchQueue.main.sync { store.watch() }
+        defer { DispatchQueue.main.sync { store.stop() } }
+        func lyrics(_ wanted: Bool) -> Bool {
+            (0..<40).contains { _ in
+                Thread.sleep(forTimeInterval: 0.05)
+                return DispatchQueue.main.sync { store.config.music.lyrics == wanted }
+            }
+        }
+        func into(_ text: String) throws {
+            let file = try FileHandle(forWritingTo: url)
+            try file.truncate(atOffset: 0)
+            file.write(Data(text.utf8))
+            try file.close()
+        }
+        try into("[music]\nlyrics = false\n")
+        #expect(lyrics(false), "written into")
+        try write(Data("[music]\nlyrics = true\n".utf8))
+        #expect(lyrics(true), "moved over it")
+        try into("[music]\nlyrics = false\n")
+        #expect(lyrics(false), "written into the new one")
+    }
+
+    @Test func brokenFromTheStartMeansTheDefaultsWithoutAClipboardHistoryAndNothingIsWritten() throws {
         try write(ConfigStoreTests.windows)
         let store = ConfigStore(gate: host.gate)
-        #expect(store.stuck && store.config == Config())
+        // How much is to be kept isn't known either: the next copy would cut a longer history down to the default.
+        var wanted = Config()
+        wanted.clipboard.enabled = false
+        #expect(store.stuck && store.config == wanted)
         #expect(!store.set(table: "music", key: "lyrics", value: "true"))
         #expect(try Data(contentsOf: url) == ConfigStoreTests.windows)
     }

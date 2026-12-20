@@ -27,8 +27,8 @@ To change a key in the file from code, use `host.setConfig(table:key:value:)`
 or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`). Only
 that one key changes in the text; comments and order stay.
 
-- `ConfigStore` watches the folder, not the file: editors write a new file and
-  move it over the old one. A change is read after a 0.2 s wait.
+- `ConfigStore` watches the folder and the file: some editors write a new file and
+  move it over the old one, some write into it. A change is read after a 0.2 s wait.
 - `ConfigStore.set` does not write a value that would raise the number of
   problems in the file, nor anything while the file can't be read as a whole
   (`stuck`); it then answers false.

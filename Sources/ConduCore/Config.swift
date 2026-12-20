@@ -153,8 +153,8 @@ public struct ConfigProblem: Equatable, CustomStringConvertible {
     public let message: String
     /// It is the file as a whole that can't be used, not just this key.
     public var wholeFile = false
-    public static let unreadable =
-        ConfigProblem(key: "", message: "config.toml can't be read: it must be text saved as UTF-8", wholeFile: true)
+    public static let unreadable = ConfigProblem(
+        key: "", message: "config.toml can't be read: it must be text saved as UTF-8, in a file you may open", wholeFile: true)
     public var description: String { key.isEmpty ? message : "\(key): \(message)" }
 }
 
