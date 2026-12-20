@@ -1036,6 +1036,23 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func aLargeCoverIsKeptSmall() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source, _) = both(host)
+        host.fakeNet { _ in landscapeJPEG(1200, 900, hue: 120, seed: 1) }
+        source.art = landscapeJPEG(1000, 1000, hue: 200, seed: 3)
+        for t in [MusicTab.playing(), MusicTab.playing(.spotify, title: "July", artist: "Ada")] {
+            TestClock.advance(minutes: 0.1)
+            source.players = [t.player]
+            source.answers[t.player] = .track(t)
+            panel.opened()
+            #expect(panel.cover?.image.map { max($0.size.width, $0.size.height) } == 264, "\(t.player): three pixels for each of the tab's 88 points")
+        }
+        panel.stop()
+    }
+
     @Test func theClosedIslandShowsWhatPlays() {
         TestClock.set()
         defer { TestClock.reset() }

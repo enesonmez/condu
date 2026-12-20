@@ -186,7 +186,7 @@ public final class ScriptedMusic: MusicSource {
 
     public func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool {
         if permission(player) == .unasked { surprises += 1 }
-        guard permission(player) == .allowed, answers[player] != .notAllowed, answers[player] != .noAnswer else { return false }
+        guard permission(player) == .allowed, ![.notAllowed, .noAnswer].contains(answers[player]) else { return false }
         switch command {
         case .playPause: sent.append("\(player.rawValue) playPause")
         case .next: sent.append("\(player.rawValue) next")

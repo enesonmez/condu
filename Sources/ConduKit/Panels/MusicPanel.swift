@@ -26,7 +26,7 @@ final class MusicPanel: Panel {
     /// A player that was told to go to another song, the song it had then, and the timer that looks.
     private var expected: (player: MusicPlayer, key: String, timer: Timer)?
     /// The song whose cover was asked for last, and the picture once it is there.
-    private var cover: (key: String, image: NSImage?)?
+    private(set) var cover: (key: String, image: NSImage?)?
     private var lyrics: [String: [LyricLine]] = [:]
     private var lyricsOrder: [String] = []
     /// What was shown when it was last looked at (`changed`).
@@ -182,20 +182,18 @@ final class MusicPanel: Panel {
     private func fetchCover(_ t: Track) {
         guard t.key == shown?.key, art(t) == nil else { return }
         cover = (t.key, nil)
-        switch t.player {
-        case .music:
-            if let data = source.cover(), let image = NSImage(data: data) { cover = (t.key, image) }
-        case .spotify:
-            guard MusicLogic.artAllowed(t.artAddress) else { return }
-            let address = t.artAddress, key = t.key
-            let net = host.services.net, work = host.services.work
-            work.run { [weak self] in
-                let image = net.bytes(address, most: 3 * 1024 * 1024).flatMap { NSImage(data: $0) }
-                work.main {
-                    guard let self = self, let image = image, self.shown?.key == key else { return }
-                    self.cover = (key, image)
-                    self.host.redraw()
-                }
+        let key = t.key, address = t.artAddress
+        // Music hands over the picture itself; Spotify says where it is.
+        let given = t.player == .music ? source.cover() : nil
+        guard given != nil || MusicLogic.artAllowed(address) else { return }
+        let net = host.services.net, work = host.services.work
+        work.run { [weak self] in
+            // Three pixels for each of the 88 points it is drawn at: whole, 3000 × 3000 of them would take 36 MB.
+            let image = (given ?? net.bytes(address, most: 3 * 1024 * 1024)).flatMap { PictureTools.small($0, side: 264) }
+            work.main {
+                guard let self = self, let image = image, self.shown?.key == key else { return }
+                self.cover = (key, NSImage(cgImage: image, size: .zero))
+                self.host.redraw()
             }
         }
     }
