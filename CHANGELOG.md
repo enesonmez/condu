@@ -265,6 +265,10 @@ Found by hand on 2026-12-20.
   keyboard: ⌥Space from another app, a file found and shown in Finder, the row of
   apps; a file dragged onto the island and out again, copied and moved; a text, a
   link, a picture and a file dragged out of the clipboard's list.
+- Calendars and the weather, on 2026-12-20: Google and Outlook by their links, an
+  event that repeats and one in another time zone, the note ten minutes before,
+  a link that is a web page or there already; a place that doesn't exist; and all
+  that goes online with Wi-Fi off.
 
 ### Added: your apps in Search
 

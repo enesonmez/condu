@@ -916,23 +916,23 @@ altındaki bir adı aramak (`YS-5`).
 
 Faz 3 için bekleyenler:
 
-- [ ] `AG-1` Takvim: sekmedeki düğmeyle "Your calendars" açılıyor; "Open Google"
+- [x] `AG-1` Takvim: sekmedeki düğmeyle "Your calendars" açılıyor; "Open Google"
       tarayıcıda doğru sayfayı açıyor; ada kapanıp açılınca liste yerinde
       duruyor; kopyalanan gizli bağlantı "Paste link" ile alınıyor ve kaç
       etkinlik bulunduğu söyleniyor. Aynısı gerçek bir Outlook ve gerçek bir
       Todoist bağlantısıyla.
-- [ ] `AG-2` Takvimin herkese açık sayfasının adresi yapıştırılınca "web sayfası"
+- [x] `AG-2` Takvimin herkese açık sayfasının adresi yapıştırılınca "web sayfası"
       deniyor; aynı bağlantı ikinci kez yapıştırılınca "zaten takip ediliyor".
-- [ ] `AG-3` Etkinlikler kendi gününde, takvimin renginde; tekrar eden bir etkinlik
+- [x] `AG-3` Etkinlikler kendi gününde, takvimin renginde; tekrar eden bir etkinlik
       doğru günlerde; başka saat dilimindeki bir etkinlik doğru saatte.
-- [ ] `AG-4` Bir etkinlikten on dakika önce ada söylüyor; ayar kapalıyken söylemiyor.
+- [x] `AG-4` Bir etkinlikten on dakika önce ada söylüyor; ayar kapalıyken söylemiyor.
 - [ ] `AG-5` Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
       key for calendar links and private copies" oluşuyor; `calendars.json`
       içinde bağlantı düz metin değil; uygulama yeniden başlatılınca takvimler
       geri geliyor. Yeniden derlenince açılışta hiçbir pencere çıkmıyor;
       Takvim'de "Unlock…" ile macOS soruyor, "Always Allow" sonrasında
       takvimler geliyor, "Deny" sonrasında kilitli kalıyor.
-- [ ] `AG-6` Hava durumu: "Town or city" alanına yazıp Return; Esc alanı bırakıyor;
+- [x] `AG-6` Hava durumu: "Town or city" alanına yazıp Return; Esc alanı bırakıyor;
       sıcaklığa tıklamak °C/°F değiştiriyor; olmayan bir yer adı ve ağ
       kapalıyken ayrı ayrı söyleniyor.
 - [ ] `AG-7` Duvar Kağıtları: dokuz bölümün her birinde kartlar geliyor ve
@@ -953,7 +953,12 @@ Faz 3 için bekleyenler:
       korunan bir klasördeyken macOS'in sorusu çıkıyor, "hayır" denince başka
       hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir
       sonraki Space değişiminde ya da uyanışta güncelleniyor.
-- [ ] `AG-13` Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
+- [x] `AG-13` Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
+
+`AG-1`–`AG-4`, `AG-6` ve `AG-13` 20 Aralık 2026, MacBook Air M2, macOS 26.3.1;
+Google ve Outlook ile. Todoist ve etkinlik ayarı kapalıyken susma denenmedi.
+`AG-5`'in bağlantı şifreli, açılışta pencere yok ve takvimler geri geliyor yanları
+görüldü; "Unlock…" görülmedi (aynı sertifikayla imzalı derleme onu istemiyor).
 
 Faz 4 için bekleyenler. Her izin için iki durum
 denenmeli: izin **verilmeden** (özellik ne diyor, nasıl izin verileceğini

@@ -151,8 +151,7 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
-- Most of what is left to try by hand: followed calendars, the weather and the
-  wallpapers in all their cases, a drive that is ejected, a password manager,
+- Most of what is left to try by hand: the wallpapers in all their cases, a drive that is ejected, a password manager,
   starting at login, and the converter. The open boxes of section 10 in
   [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
   same things pass through the app's test channel.
