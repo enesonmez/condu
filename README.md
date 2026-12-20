@@ -67,10 +67,9 @@ are 591 unit and drawing tests and 56 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
-a tiny screenshot with macOS' own tool and deletes it. The screenshot one was
-run that day and passed; the volume one was last run on the day phase 4
-closed, and the other six when phase 3 closed, and were not run again. The
-app is 3,266 KB (3,344 KB on disk) of the 10,240 KB it may be.
+a tiny screenshot with macOS' own tool and deletes it. When each was last run is
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,267 KB
+(3,344 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -115,8 +114,9 @@ thing yet**. "Not proven yet" below lists it.
   what is in range.
 - A switch of a later phase (looking for updates) is in the Settings window
   already; it is saved but does nothing yet.
-- Texts that are new in Condu are translated into Turkish only so far; in the
-  other ten languages they still show in English.
+- Texts that are new in Condu are translated into Turkish only so far, and most
+  labels of the Settings window not even that; in the other ten languages they
+  still show in English.
 - The reminder line and the dates in a task are read in English only ("call mum
   6pm", "friday"), whatever language Condu speaks.
 
@@ -134,7 +134,6 @@ thing yet**. "Not proven yet" below lists it.
     cover, the running time and the buttons; dragging the seek line was not
     tried;
   - switching dark mode through System Events (Automation);
-  - the volume keys and Caps Lock (Accessibility);
   - reading the real Notification Centre (Full Disk Access). Its file has no
     documented layout and was not seen on macOS 26: Condu reads it the way
     earlier macOS versions laid it out and says "can't read" when that does

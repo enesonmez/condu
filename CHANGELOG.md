@@ -50,6 +50,10 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   permission, the restart, an area picked with macOS' own picker, and a picture
   that shows the other apps. The permission outlived a rebuild signed with the
   same certificate.
+- The volume keys and Caps Lock, on 2026-12-19: without Accessibility macOS
+  answers the keys and the island shows the level too; with it only the island
+  does, noticed without a restart. Sixteen presses from silence to full, the
+  quarter step, mute, and the keys Condu leaves alone.
 
 ### Added: your apps in Search
 

@@ -158,7 +158,7 @@ Bir çekirdeğin %7,4'ü, sekiz çekirdekli M2'nin tamamının yaklaşık %1'idi
 bir şey çalarken ve ada kapalıyken harcanır. Enerji ve pil etkisi ölçülmedi.
 Elle bakan kullanıcı 15 adımı seçti.
 
-İki gözlem daha var; ikisi de ölçüm sayılmaz:
+Birkaç gözlem daha var; hiçbiri ölçüm sayılmaz:
 
 - Faz 2 kapısında uygulama test kanalı olmadan (gerçek kipte, kendi geçici
   veri klasörüyle) başlatıldı; 16 saniye sonra `ps` yaklaşık 44 MB yerleşik
@@ -176,6 +176,11 @@ Elle bakan kullanıcı 15 adımı seçti.
   gösterdi. Yine tek bakış; hangi sekmenin açık olduğu ve uyanma sayısı
   kaydedilmedi, bu yüzden Faz 4 gözlemiyle (12 saniye, yaklaşık 50 MB)
   karşılaştırılıp aradaki fark Faz 5'in maliyeti diye okunamaz.
+
+- 19 Aralık 2026'da kullanıcının olağan kullanımındaki Condu, 9 saat 45 dakika
+  açık kaldıktan sonra bir kez okundu (`footprint` ve `ps`): 35 MB bellek
+  (yerleşik 94 MB), o ana kadar toplam 39 saniye işlemci süresi (bir çekirdeğin
+  yaklaşık %0,1'i), çocuk süreç ve açık ağ bağlantısı yok.
 
 Bellekte yeni tutulanlar (ölçülmedi): Faz 5 ile yalnızca dönüştürücünün durumu
 (seçilen dosyaların yolları, ilerleme) ve Araçlar sekmesi açıkken son iki

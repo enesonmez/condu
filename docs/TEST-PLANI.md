@@ -446,6 +446,7 @@ Kabuk (`ShellTests.swift`):
 13. Ayardaki dili konuşur.
 14. Veri klasöründe yalnızca kendi dosyaları olur.
 15. Bilinmeyen bağımsız değişkenle ikinci başlatma bunu söyler ve çıkar.
+16. Lisans metinleri paketin içindedir.
 
 Yerel sekmeler (`LocalTabsE2E.swift`):
 
@@ -473,6 +474,7 @@ Yeni sekmeler (`MoreTabsE2E.swift`):
 7. Gizli kopyalar, saklanmaları istendiğinde mühürlenir.
 8. Pano geçmişi kapatılıp açılabilir.
 9. Sayaç kapalı adada sürer ve bitince söyler (saat ileri sarılarak).
+10. Seçilen uygulamalar Arama'da bir satırda durur ve tek tıklamayla açılır.
 
 Ağ (`NetE2E.swift`; sonuncusu istenmedikçe atlanır):
 
@@ -480,14 +482,16 @@ Ağ (`NetE2E.swift`; sonuncusu istenmedikçe atlanır):
    söyler.
 2. Bir takvim bağlantısıyla takip edilir ve bir etkinlik yaklaşınca ada
    söyler (saat ileri sarılarak).
-3. Ayarlar'daki düğme takvim listesine götürür.
-4. Takvim olmayan şey reddedilir ve bu Mac'ten hiçbir şey çıkmaz.
-5. Hava durumu yalnızca bir yer yazıldıktan sonra sorulur.
-6. Duvar kağıtları listelenir, ekrana göre kesilir ve (hatırlanan) masaüstüne
+3. Kilitli bir takvim düğmeye basılana kadar bekler, açılışta hiçbir şey
+   sormaz.
+4. Ayarlar'daki düğme takvim listesine götürür.
+5. Takvim olmayan şey reddedilir ve bu Mac'ten hiçbir şey çıkmaz.
+6. Hava durumu yalnızca bir yer yazıldıktan sonra sorulur.
+7. Duvar kağıtları listelenir, ekrana göre kesilir ve (hatırlanan) masaüstüne
    konur.
-7. Her gün yeni duvar kağıdı, ada kapalıyken konur.
-8. Ada renklerini masaüstünün resminden alır.
-9. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
+8. Her gün yeni duvar kağıdı, ada kapalıyken konur.
+9. Ada renklerini masaüstünün resminden alır.
+10. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
 
 Sistem sekmeleri (`SystemTabsE2E.swift`):
 
@@ -503,12 +507,13 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
 1. Çalan şey kapalı adada görünür; sekmeyi açmak soru çıkarmaz, "Allow…"
    çıkarır; düğmeler çalara söylenir ve hemen görünür; sekme kapalıyken
    hiçbir şey tıklamaz; eski `music.json` silinir ve yenisi yazılmaz.
-   (Ayrıca: macOS'in unuttuğu Bluetooth izni açılışta sorulmaz, listesi
-   açılınca sorulur ve liste yanıttan sonra kendiliğinden dolar.)
-2. Otomasyon izni yokken Müzik sekmesi nasıl izin verileceğini söyler.
-3. Hızlı Kontroller Mac'i açıkken okur ve basılanı çevirir (betikli Mac'in
+2. Kapalı adadaki üç çubuk, parça çaldığı sürece hareket eder.
+3. Otomasyon izni yokken Müzik sekmesi nasıl izin verileceğini söyler.
+4. Hızlı Kontroller Mac'i açıkken okur ve basılanı çevirir (betikli Mac'in
    `did` listesinden okunur).
-4. Mac'in kendi değişiklikleri pop-up olur ve ses tuşları yalnızca izin
+5. macOS'in unuttuğu Bluetooth izni açılışta sorulmaz, listesi açılınca sorulur
+   ve liste yanıttan sonra kendiliğinden dolar.
+6. Mac'in kendi değişiklikleri pop-up olur ve ses tuşları yalnızca izin
    varken alınır.
 
 Araçlar (`ToolsE2E.swift`):
@@ -541,6 +546,10 @@ derlenmiş uygulamada sahte sunucuyla sürülmedi.
 | Faz | Senaryo |
 |---|---|
 | 6 | Güncelleme (sahte sunucu), yazma çiti (`sandbox-exec`), 60 saniyelik dayanıklılık |
+| 6 | Her sekme, çevirileri tamamlanan on dilin her birinde iki genişlikte çizilir (bugün yalnızca Türkçe) |
+| 6 | Önceki sürümün veri klasörüyle başlatma: hiçbir veri yitmez, hiçbir dosya `.bad` olmaz |
+| 6 | Dolu bir diskte kaydetme: var olan dosya bozulmaz |
+| 6 | Yaz saati geçişini aşan hatırlatıcı (takvim etkinlikleri için bu sınanıyor, hatırlatıcılar için değil) |
 
 ## 5. Kapılar
 
@@ -614,13 +623,13 @@ güncellenir:
 
 | Nasıl açılır | Test | En son elle koşulduğu gün |
 |---|---|---|
-| `CONDU_LIVE_NET=1 make test` | `LiveNet` takımı, 4 test: gerçek hizmetler | 17 Aralık 2026, geçti |
-| `CONDU_LIVE_NET=1 make e2e` | `theRealServicesAnswerTheRealApp`: gerçek uygulama gerçek hizmetlere sorar | 17 Aralık 2026, geçti |
+| `CONDU_LIVE_NET=1 make test` | `LiveNet` takımı, 4 test: gerçek hizmetler | 19 Aralık 2026, geçti |
+| `CONDU_LIVE_NET=1 make e2e` | `theRealServicesAnswerTheRealApp`: gerçek uygulama gerçek hizmetlere sorar | 19 Aralık 2026, geçti |
 | `CONDU_LIVE_DESKTOP=1 make test` | `aPictureGoesUpAndTheUsersOwnComesBack`: gerçek masaüstü | 17 Aralık 2026, geçti |
-| `CONDU_LIVE_AUDIO=1 make test` | `theRealVolumeFollowsAndComesBack`: gerçek ses düzeyi | 17 Aralık 2026, geçti |
-| `CONDU_LIVE_SCREEN=1 make test` | `theRealToolWritesAPicture`: gerçek ekran görüntüsü aracı | 18 Aralık 2026, geçti |
+| `CONDU_LIVE_AUDIO=1 make test` | `theRealVolumeFollowsAndComesBack`: gerçek ses düzeyi | 19 Aralık 2026, geçti |
+| `CONDU_LIVE_SCREEN=1 make test` | `theRealToolWritesAPicture`: gerçek ekran görüntüsü aracı | 19 Aralık 2026, geçti |
 
-O gün gerçek hizmetlerde görülenler: Open-Meteo "London" için yanıt, uydurma bir
+17 Aralık'ta gerçek hizmetlerde görülenler: Open-Meteo "London" için yanıt, uydurma bir
 ad için "böyle bir yer yok" verdi; dokuz duvar kağıdı bölümünün her biri en az 8
 resim ve birer kart, üç hizmetin her biri 2940×1912'ye kesilen bir tam resim
 verdi; LRCLIB tanınmış bir şarkının sözlerini, herkese açık bir Google takvimi
@@ -729,55 +738,83 @@ yalnızca testlerin kendi boşlukları durur:
 
 Uygulayan kişi maddeyi burada işaretler ve sonucu, makine ve macOS sürümüyle
 birlikte yazar; README'deki "Not proven yet" listesinden de düşer. İşaretsiz
-madde yapılmamıştır.
+madde yapılmamıştır. Maddenin numarası (`MZ-3`) kalıcıdır: silinen madde
+numarasını başkasına bırakmaz, yeni madde sona eklenir.
+
+### Genel: açılış, süreklilik, erişilebilirlik
+
+- [ ] `GN-1` Otomatik başlatma: Ayarlar'da açılınca Condu, Sistem Ayarları → Giriş
+      Öğeleri'nde görünüyor; oturum kapatılıp açılınca başlıyor; kapatılınca
+      listeden çıkıyor ve başlamıyor.
+- [ ] `GN-2` Arama'daki uygulama satırı: "Add" ile uygulamalar seçiliyor; satırda doğru
+      simgeler, çalışanların altında nokta; tıklamak açıyor ve macOS "değiştirmesi
+      engellendi" demiyor; "Edit" ile çıkarılan satırdan gidiyor.
+- [ ] `GN-3` Mac uyurken zamanı gelen hatırlatıcı uyanınca bir kez söyleniyor; uykuda
+      süresi dolan sayaç uyanınca bitmiş görünüyor ve söylüyor.
+- [ ] `GN-4` Uzun süre açık kalma: en az sekiz saat, arada ses aygıtı birkaç kez
+      değişerek ve Mac bir kez uyuyarak. Ada takılmıyor; bellek ve işlemci
+      baştakiyle aynı düzeyde (sayılar [footprint.md](footprint.md)'ye yazılır).
+      (19 Aralık 2026: 9 saat 45 dakika açık kaldı, araya bir uyku girdi, bellek
+      ve işlemci düşük; ses aygıtı değiştirilerek denenmedi.)
+- [ ] `GN-5` "Hareketi azalt", "Saydamlığı azalt" ve "Kontrastı artır" açıkken ada
+      okunuyor ve bozulmuyor.
+- [ ] `GN-6` VoiceOver açıkken sekmeler ve düğmeler okunuyor ve basılabiliyor.
+      **Bugün geçmez:** ada erişilebilirlik bilgisi vermiyor; önce yazılmalı.
+- [ ] `GN-7` İnternetten inmiş gibi açma (karantina işaretli `.zip` ve `.dmg`): macOS
+      ne diyor, kullanıcı nasıl açıyor. Paketleme yazılınca (Faz 6).
+- [ ] `GN-8` Yükseltme: önceki sürümün üzerine yenisi konunca notlar, görevler,
+      hatırlatıcılar, pano, raf, ayarlar ve ekran süresi yerinde; takvimler
+      "Unlock…" ile geliyor. İkinci sürüm çıkınca.
+- [ ] `GN-9` Kaldırma: PRIVACY'deki adımlardan sonra Giriş Öğeleri'nde, Anahtar
+      Zinciri'nde ve `~/Library` altında Condu'dan bir şey kalmıyor.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 
 Her sürüm için (11, 12, 13, 14, 15):
 
-- [ ] `Condu.app` açılıyor, çökmüyor; menü çubuğu simgesi görünüyor.
-- [ ] Ada ekranın üst ortasında; üzerine gelince açılıyor, ayrılınca kapanıyor.
-- [ ] 15 sekme simgesinin hepsi çiziliyor (SF Symbols yedekleri çalışıyor, boş
+- [ ] `OS-1` `Condu.app` açılıyor, çökmüyor; menü çubuğu simgesi görünüyor.
+- [ ] `OS-2` Ada ekranın üst ortasında; üzerine gelince açılıyor, ayrılınca kapanıyor.
+- [ ] `OS-3` 15 sekme simgesinin hepsi çiziliyor (SF Symbols yedekleri çalışıyor, boş
       kutu yok).
-- [ ] 11 temanın hepsi okunur; bulanıklık görünüyor.
-- [ ] Not yazılıyor, yeniden başlatmada duruyor.
-- [ ] Hatırlatıcı zamanı gelince söyleniyor.
-- [ ] AI sekmesindeki 14 logo çiziliyor (macOS 11–12'de sistemin SVG desteği
+- [ ] `OS-4` 11 temanın hepsi okunur; bulanıklık görünüyor.
+- [ ] `OS-5` Not yazılıyor, yeniden başlatmada duruyor.
+- [ ] `OS-6` Hatırlatıcı zamanı gelince söyleniyor.
+- [ ] `OS-7` AI sekmesindeki 14 logo çiziliyor (macOS 11–12'de sistemin SVG desteği
       yok; kendi okuyucumuz çalışmalı).
-- [ ] Arama: uygulamalar, dosyalar ve Sistem Ayarları sayfaları bulunuyor; bir
+- [ ] `OS-8` Arama: uygulamalar, dosyalar ve Sistem Ayarları sayfaları bulunuyor; bir
       ayar sayfası doğru yeri açıyor (12 ve öncesinde eski adresler, 13 ve
       sonrasında yeniler).
-- [ ] ⌥Space Arama'yı açıyor ve klavye alana geçiyor.
-- [ ] Pano geçmişi kopyalananı alıyor; sayaç kapalı adada sürüyor ve bitince
+- [ ] `OS-9` ⌥Space Arama'yı açıyor ve klavye alana geçiyor.
+- [ ] `OS-10` Pano geçmişi kopyalananı alıyor; sayaç kapalı adada sürüyor ve bitince
       ses çalıyor.
-- [ ] Bir takvim bağlantısı yapıştırılıyor, etkinlikleri kendi gününde
+- [ ] `OS-11` Bir takvim bağlantısı yapıştırılıyor, etkinlikleri kendi gününde
       görünüyor; hava durumu bir yer yazılınca geliyor; Duvar Kağıtları
       sekmesinde kartlar çiziliyor ve bir resim masaüstüne konuyor.
-- [ ] `config.toml` düzenlenince değişiklik uygulanıyor.
-- [ ] Ayarlar penceresi açılıyor, bir ayar değişince dosyaya yazılıyor.
-- [ ] Tam ekran bir uygulamada ada gizleniyor.
-- [ ] Otomatik başlatma açılıp oturum yeniden açılınca uygulama başlıyor;
+- [ ] `OS-12` `config.toml` düzenlenince değişiklik uygulanıyor.
+- [ ] `OS-13` Ayarlar penceresi açılıyor, bir ayar değişince dosyaya yazılıyor.
+- [ ] `OS-14` Tam ekran bir uygulamada ada gizleniyor.
+- [ ] `OS-15` Otomatik başlatma açılıp oturum yeniden açılınca uygulama başlıyor;
       kapatılınca başlamıyor (11–12'de LaunchAgent dosyası, 13+'ta Giriş Öğeleri).
-- [ ] Veri klasöründe yalnızca beklenen dosyalar var.
+- [ ] `OS-16` Veri klasöründe yalnızca beklenen dosyalar var.
 
 ### Çentiksiz Mac
 
-- [ ] Ada menü çubuğunun hemen altında, ortada; menü çubuğu öğelerini örtmüyor.
-- [ ] İnce, boşta ve açık durumların geçişleri düzgün.
+- [ ] `CZ-1` Ada menü çubuğunun hemen altında, ortada; menü çubuğu öğelerini örtmüyor.
+- [ ] `CZ-2` İnce, boşta ve açık durumların geçişleri düzgün.
 
 ### Harici ekran
 
-- [ ] Yalnızca harici ekran bağlıyken ada o ekranda.
-- [ ] İki ekranla: `follow` kipinde ada imlecin olduğu ekrana geçiyor;
+- [ ] `HE-1` Yalnızca harici ekran bağlıyken ada o ekranda.
+- [ ] `HE-2` İki ekranla: `follow` kipinde ada imlecin olduğu ekrana geçiyor;
       `primary` kipinde ana ekranda kalıyor.
-- [ ] Ekran takılıp çıkarılınca ada kayboluyor ya da yanlış yerde kalmıyor.
-- [ ] Farklı ölçekli (Retina ve Retina olmayan) ekranlarda çizim net.
+- [ ] `HE-3` Ekran takılıp çıkarılınca ada kayboluyor ya da yanlış yerde kalmıyor.
+- [ ] `HE-4` Farklı ölçekli (Retina ve Retina olmayan) ekranlarda çizim net.
 
 ### Faz sonu gerçek girdi turu
 
-- [ ] Gerçek fareyle açma, sekme değiştirme (tıklama ve kaydırma), kapatma.
-- [ ] Gerçek klavyeyle yazma; Türkçe karakterler ve emoji klavyesi.
-- [ ] O fazda gelen her özelliğin bir kez gerçek kullanımı ve ekran görüntüsü.
+- [ ] `GG-1` Gerçek fareyle açma, sekme değiştirme (tıklama ve kaydırma), kapatma.
+- [ ] `GG-2` Gerçek klavyeyle yazma; Türkçe karakterler ve emoji klavyesi.
+- [ ] `GG-3` O fazda gelen her özelliğin bir kez gerçek kullanımı ve ekran görüntüsü.
 
 Faz 2 kapısında bu tur denendi ama yapılamadı: ekranı süren araç, Dock'ta
 görünmeyen ve Applications klasöründe olmayan Condu'yu hedef alamadı (uygulama
@@ -786,65 +823,65 @@ gerçek kipte başlatıp çökmeden çalıştığını görmekti. Aşağıdakile
 
 Faz 2 için bekleyenler:
 
-- [ ] Başka bir uygulamadayken ⌥Space: Arama açılıyor, yazılan alana gidiyor,
+- [ ] `YS-1` Başka bir uygulamadayken ⌥Space: Arama açılıyor, yazılan alana gidiyor,
       aynı tuş kapatıyor. Başka bir uygulama bu bileşimi tutuyorsa ne oluyor.
-- [ ] Finder'dan adaya dosya sürükleme: ada Raf'ta açılıyor, dosya rafa
+- [ ] `YS-2` Finder'dan adaya dosya sürükleme: ada Raf'ta açılıyor, dosya rafa
       giriyor.
-- [ ] Raftan Finder'a sürükleme, "Copy" kipinde (dosya kopyalanıyor, rafta
+- [ ] `YS-3` Raftan Finder'a sürükleme, "Copy" kipinde (dosya kopyalanıyor, rafta
       kalıyor) ve "Move" kipinde (dosya taşınıyor, raftan düşüyor).
-- [ ] Pano listesinden bir metni, bir bağlantıyı, bir resmi ve bir dosyayı
+- [ ] `YS-4` Pano listesinden bir metni, bir bağlantıyı, bir resmi ve bir dosyayı
       başka bir uygulamaya sürükleme.
-- [ ] Gerçek dosya araması: ev klasöründeki bir dosya adıyla bulunuyor,
+- [ ] `YS-5` Gerçek dosya araması: ev klasöründeki bir dosya adıyla bulunuyor,
       `~/Library` altındakiler çıkmıyor; ⌘Return Finder'da gösteriyor.
-- [ ] Bir parola yöneticisinden kopyalama: varsayılan ayarda listeye girmiyor;
+- [ ] `YS-6` Bir parola yöneticisinden kopyalama: varsayılan ayarda listeye girmiyor;
       `keep_private` açıkken noktalarla giriyor, Anahtar Zinciri'nde "Condu
       key for calendar links and private copies" oluşuyor, geri
       kopyalanabiliyor; uygulama yeniden derlendikten sonra tıklayınca macOS
       soruyor ve izin verilince okunuyor.
-- [ ] Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
+- [ ] `YS-7` Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
       söylemesi.
-- [ ] Sayaç bitince "Glass" sesinin çalması.
+- [ ] `YS-8` Sayaç bitince "Glass" sesinin çalması.
 
 Faz 3 için bekleyenler:
 
-- [ ] Takvim: sekmedeki düğmeyle "Your calendars" açılıyor; "Open Google"
+- [ ] `AG-1` Takvim: sekmedeki düğmeyle "Your calendars" açılıyor; "Open Google"
       tarayıcıda doğru sayfayı açıyor; ada kapanıp açılınca liste yerinde
       duruyor; kopyalanan gizli bağlantı "Paste link" ile alınıyor ve kaç
       etkinlik bulunduğu söyleniyor. Aynısı gerçek bir Outlook ve gerçek bir
       Todoist bağlantısıyla.
-- [ ] Takvimin herkese açık sayfasının adresi yapıştırılınca "web sayfası"
+- [ ] `AG-2` Takvimin herkese açık sayfasının adresi yapıştırılınca "web sayfası"
       deniyor; aynı bağlantı ikinci kez yapıştırılınca "zaten takip ediliyor".
-- [ ] Etkinlikler kendi gününde, takvimin renginde; tekrar eden bir etkinlik
+- [ ] `AG-3` Etkinlikler kendi gününde, takvimin renginde; tekrar eden bir etkinlik
       doğru günlerde; başka saat dilimindeki bir etkinlik doğru saatte.
-- [ ] Bir etkinlikten on dakika önce ada söylüyor; ayar kapalıyken söylemiyor.
-- [ ] Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
+- [ ] `AG-4` Bir etkinlikten on dakika önce ada söylüyor; ayar kapalıyken söylemiyor.
+- [ ] `AG-5` Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
       key for calendar links and private copies" oluşuyor; `calendars.json`
       içinde bağlantı düz metin değil; uygulama yeniden başlatılınca takvimler
       geri geliyor. Yeniden derlenince açılışta hiçbir pencere çıkmıyor;
       Takvim'de "Unlock…" ile macOS soruyor, "Always Allow" sonrasında
       takvimler geliyor, "Deny" sonrasında kilitli kalıyor.
-- [ ] Hava durumu: "Town or city" alanına yazıp Return; Esc alanı bırakıyor;
+- [ ] `AG-6` Hava durumu: "Town or city" alanına yazıp Return; Esc alanı bırakıyor;
       sıcaklığa tıklamak °C/°F değiştiriyor; olmayan bir yer adı ve ağ
       kapalıyken ayrı ayrı söyleniyor.
-- [ ] Duvar Kağıtları: dokuz bölümün her birinde kartlar geliyor ve
+- [ ] `AG-7` Duvar Kağıtları: dokuz bölümün her birinde kartlar geliyor ve
       kaydırılıyor; bir karta tıklayınca resim **gerçek masaüstüne** konuyor,
       kartta halka ve onay işareti çıkıyor; birkaç ekran varsa hepsinde.
-- [ ] "Yours" kullanıcının kendi duvar kağıdını geri koyuyor: düz bir resim
+- [ ] `AG-8` "Yours" kullanıcının kendi duvar kağıdını geri koyuyor: düz bir resim
       dosyasıyla; dinamik bir sistem duvar kağıdıyla (tam eski haline dönüyor
       mu?); hareketli bir duvar kağıdıyla. Kullanıcının dosyası yerinde ve
       değişmemiş.
-- [ ] Başka bir Space'te duvar kağıdı değiştirildiğinde ne oluyor; Condu'nun
+- [ ] `AG-9` Başka bir Space'te duvar kağıdı değiştirildiğinde ne oluyor; Condu'nun
       koyduğu 12'den eski bir resmi hâlâ gösteren bir Space resmini yitiriyor
       mu.
-- [ ] Kullanıcının duvar kağıdı Masaüstü, Belgeler ya da İndirilenler
+- [ ] `AG-10` Kullanıcının duvar kağıdı Masaüstü, Belgeler ya da İndirilenler
       klasöründeyken sekme izin sorusu çıkarmıyor (kart çizilmiyor).
-- [ ] "Her gün yeni duvar kağıdı" açıkken ertesi gün ada kapalıyken yeni resim
+- [ ] `AG-11` "Her gün yeni duvar kağıdı" açıkken ertesi gün ada kapalıyken yeni resim
       geliyor; kullanıcı kendi resmini geri koyduysa o gün yeniden konmuyor.
-- [ ] `theme = "wallpaper"`: ada rengini masaüstünün resminden alıyor; resim
+- [ ] `AG-12` `theme = "wallpaper"`: ada rengini masaüstünün resminden alıyor; resim
       korunan bir klasördeyken macOS'in sorusu çıkıyor, "hayır" denince başka
       hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir
       sonraki Space değişiminde ya da uyanışta güncelleniyor.
-- [ ] Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
+- [ ] `AG-13` Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
 
 Faz 4 için bekleyenler. Her izin için iki durum
 denenmeli: izin **verilmeden** (özellik ne diyor, nasıl izin verileceğini
@@ -852,114 +889,116 @@ söylüyor mu, başka hiçbir şey bozuluyor mu) ve izin **verildikten** sonra.
 
 Müzik (Otomasyon: Music, Spotify):
 
-- [ ] Sekme hiç açılmamışken Music'te bir parça başlatılıyor: kapalı ada
+- [ ] `MZ-1` Sekme hiç açılmamışken Music'te bir parça başlatılıyor: kapalı ada
       kapağın yerinde nota ve üç çubuk gösteriyor; çubuklar parça
       çaldığı sürece hareket ediyor, duraklatınca gidiyor; **macOS hiçbir soru
       sormuyor**.
-- [ ] Sekmeyi açmak soru çıkarmıyor; "Allow…"a basınca macOS Otomasyon
+- [ ] `MZ-2` Sekmeyi açmak soru çıkarmıyor; "Allow…"a basınca macOS Otomasyon
       sorusunu soruyor (yalnızca o çalar için). "Hayır": sekme başlığı ve sanatçıyı gösteriyor,
       nasıl izin verileceğini söylüyor, "Open System Settings…" doğru sayfayı
       açıyor; düğmeler ekranda hiçbir şeyi değiştirmiyor.
-- [ ] "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
+- [ ] `MZ-3` "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
       önceki, sonraki, ilerleme çizgisini sürükleme ve çaların sesi çalışıyor;
       süre geri geri gitmiyor.
-- [ ] Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor. (Kapak, süre
+- [ ] `MZ-4` Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor. (Kapak, süre
       ve düğmeler denendi, 17 Aralık 2026; kalan: ilerleme çizgisini sürükleme
       ve çaların sesi.)
-- [ ] İkisi birden çalarken `[music] player` ayarı hangisinin gösterildiğini
+- [ ] `MZ-5` İkisi birden çalarken `[music] player` ayarı hangisinin gösterildiğini
       belirliyor.
-- [ ] Çalar kapalıyken sekme onu **başlatmıyor**; çalar kapatılınca kapalı ada
+- [ ] `MZ-6` Çalar kapalıyken sekme onu **başlatmıyor**; çalar kapatılınca kapalı ada
       saate dönüyor.
-- [ ] `[music] lyrics = true`: söylenen satır ve altındaki görünüyor; sözü
+- [ ] `MZ-7` `[music] lyrics = true`: söylenen satır ve altındaki görünüyor; sözü
       olmayan parçada "No lyrics for this track"; ayar kapalıyken LRCLIB'e
       istek çıkmıyor.
-- [ ] `[island] music_title` ve `music_line` kapalı adanın boyutunu
+- [ ] `MZ-8` `[island] music_title` ve `music_line` kapalı adanın boyutunu
       değiştiriyor; çentiksiz ekranda başlık hapın içinde.
-- [ ] Tarayıcıda çalan bir şey sekmede görünmüyor (beklenen).
+- [ ] `MZ-9` Tarayıcıda çalan bir şey sekmede görünmüyor (beklenen).
 
 Hızlı Kontroller:
 
-- [ ] Ses çizgisi, sessiz düğmesi ve yüzde gerçek sesi izliyor; çıkış
+- [ ] `HK-1` Ses çizgisi, sessiz düğmesi ve yüzde gerçek sesi izliyor; çıkış
       listesinden bir çıkışa tıklamak kullanılan çıkışı değiştiriyor; kendi
       düzeyi olmayan bir çıkışta "Not adjustable on this output".
-- [ ] Mikrofon kutucuğu mikrofonu sessize alıyor ve geri açıyor.
-- [ ] Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
+- [ ] `HK-2` Mikrofon kutucuğu mikrofonu sessize alıyor ve geri açıyor.
+- [ ] `HK-3` Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
       "Allow…" macOS'in Konum sorusunu çıkarıyor; izinden sonra menzildeki
       ağlar geliyor, bağlı olan başta; 8 saniyede bir yenileniyor; üstteki
       anahtar Wi-Fi'yi gerçekten kapatıp açıyor; "More Wi-Fi settings" doğru
       sayfayı açıyor.
-- [ ] Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
+- [ ] `HK-4` Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
       da) macOS Bluetooth sorusu çıkmıyor;
       basınca (soruyorsa) soruyor; eşleşmiş aygıtlar listeleniyor; "Connect"
       ve "Disconnect" çalışıyor, kapalı ya da uzaktaki aygıtta sekme söylüyor;
       Bluetooth kapalıyken liste bunu söylüyor.
-- [ ] Karanlık mod (Otomasyon: System Events): ilk basışta macOS soruyor;
+- [ ] `HK-5` Karanlık mod (Otomasyon: System Events): ilk basışta macOS soruyor;
       "hayır"da sekme söylüyor ve kutucuk değişmiyor; "evet"te Mac gerçekten
       koyu/açık oluyor ve kutucuk izliyor.
-- [ ] Night Shift, Focus, Display ve Battery kutucukları doğru Sistem Ayarları
+- [ ] `HK-6` Night Shift, Focus, Display ve Battery kutucukları doğru Sistem Ayarları
       sayfasını açıyor (macOS 12 ve öncesinde de).
-- [ ] Pilsiz bir Mac'te pil kutucuğu "Power / No battery" diyor.
+- [ ] `HK-7` Pilsiz bir Mac'te pil kutucuğu "Power / No battery" diyor.
 
 Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
 
-- [ ] İzin **yokken** ses tuşuna basınca macOS'in kendi göstergesi çıkıyor ve
-      ada da düzeyi gösteriyor; Condu hiçbir soru çıkarmıyor.
-- [ ] Condu, Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'e
+- [x] `TS-1` İzin **yokken** ses tuşuna basınca macOS'in kendi göstergesi çıkıyor ve
+      ada da düzeyi gösteriyor; Condu hiçbir soru çıkarmıyor. (19 Aralık 2026)
+- [x] `TS-2` Condu, Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'e
       eklendikten sonra (sayfa Ayarlar'daki düğmeyle açıldıysa birkaç saniye içinde, değilse yeniden başlatınca): ses tuşlarına Condu yanıt veriyor,
       macOS'in göstergesi **çıkmıyor**; bir basış 1/16, ⇧⌥ ile 1/64; sessizken
-      "yukarı" sesi açıyor; sessiz tuşu çalışıyor.
-- [ ] Parlaklık, klavye ışığı ve çal/duraklat tuşları eskisi gibi çalışıyor
-      (Condu onları almıyor).
-- [ ] Caps Lock açılıp kapanınca tek sözcüklük pop-up; yazı yazarken hiçbir
-      gecikme ya da kayıp tuş yok.
-- [ ] `[popups] take_volume_keys = false`: tuşlar yine macOS'in; `volume =
+      "yukarı" sesi açıyor; sessiz tuşu çalışıyor. (19 Aralık 2026; sayfa
+      düğmeyle açıldı, yeniden başlatılmadı.)
+- [x] `TS-3` Parlaklık, klavye ışığı ve çal/duraklat tuşları eskisi gibi çalışıyor
+      (Condu onları almıyor). (19 Aralık 2026: parlaklık ve çal/duraklat.)
+- [x] `TS-4` Caps Lock açılıp kapanınca tek sözcüklük pop-up; yazı yazarken hiçbir
+      gecikme ya da kayıp tuş yok. (19 Aralık 2026)
+- [ ] `TS-5` `[popups] take_volume_keys = false`: tuşlar yine macOS'in; `volume =
       false` ve `caps_lock = false`: Condu hiçbir tuşu dinlemiyor.
-- [ ] Kendi düzeyi olmayan bir çıkışta (bazı ekran hoparlörleri) tuşlar
+- [ ] `TS-6` Kendi düzeyi olmayan bir çıkışta (bazı ekran hoparlörleri) tuşlar
       macOS'e bırakılıyor.
-- [ ] Şarj aleti takılıp çıkarılınca, mikrofon sessize alınınca pop-up;
+- [ ] `TS-7` Şarj aleti takılıp çıkarılınca, mikrofon sessize alınınca pop-up;
       `[popups] wifi = true` iken ağa katılınca ve ayrılınca; Bluetooth
       listesi kullanıldıktan sonra bir aygıt bağlanınca.
-- [ ] Uygulama yeniden derlendikten sonra Erişilebilirlik izni duruyor mu.
+- [ ] `TS-8` Uygulama yeniden derlendikten sonra Erişilebilirlik izni duruyor mu.
 
 Görev Yöneticisi:
 
-- [ ] Dört grafik ve liste Etkinlik İzleyici ile aşağı yukarı örtüşüyor; bir
+- [ ] `GY-1` Dört grafik ve liste Etkinlik İzleyici ile aşağı yukarı örtüşüyor; bir
       tarayıcı ve yardımcıları tek satır.
-- [ ] Sekme kapalıyken ölçüm yok (Etkinlik İzleyici'de Condu'nun işlemci payı
+- [ ] `GY-2` Sekme kapalıyken ölçüm yok (Etkinlik İzleyici'de Condu'nun işlemci payı
       düşüyor).
-- [ ] Kaydedilmemiş belgesi olan bir uygulamada × → "End": uygulama kaydetmeyi
+- [ ] `GY-3` Kaydedilmemiş belgesi olan bir uygulamada × → "End": uygulama kaydetmeyi
       soruyor, zorlanmıyor; 3 saniye sonra "Force end" çıkıyor ve ancak
       basılınca zorluyor; "Cancel" her adımda vazgeçiyor.
-- [ ] Finder, Dock, Condu ve çıplak programlarda × yok.
+- [ ] `GY-4` Finder, Dock, Condu ve çıplak programlarda × yok.
 
 Ekran süresi:
 
-- [ ] Uygulamalar arasında geçince süreler doğru uygulamaya yazılıyor; ekran
+- [ ] `ES-1` Uygulamalar arasında geçince süreler doğru uygulamaya yazılıyor; ekran
       kapanınca, Mac uyuyunca ve 2 dakika dokunulmayınca sayım duruyor; video
       oynarken sürüyor.
-- [ ] `screentime.json` içinde yalnızca uygulama adları, uygulama yolları ve
-      milisaniyeler var; pencere başlığı yok.
-- [ ] 7 günlük çubuklar ve bir güne tıklama; çöp kutusu ikinci tıklamada her
+- [x] `ES-2` `screentime.json` içinde yalnızca uygulama adları, uygulama yolları ve
+      milisaniyeler var; pencere başlığı yok. (19 Aralık 2026: üç günlük gerçek
+      dosyanın yapısına bakıldı.)
+- [ ] `ES-3` 7 günlük çubuklar ve bir güne tıklama; çöp kutusu ikinci tıklamada her
       şeyi unutuyor; sekme Ayarlar'da kapatılınca sayım duruyor.
 
 Bildirimler (Tam Disk Erişimi):
 
-- [ ] Yeni kurulumda sekme "Show your Mac's notifications here?" diyor ve
+- [ ] `BL-1` Yeni kurulumda sekme "Show your Mac's notifications here?" diyor ve
       **hiçbir şey okunmuyor**, macOS hiçbir şey sormuyor.
-- [ ] "Switch on"dan sonra, izin yokken: sekme Tam Disk Erişimi gerektiğini
+- [ ] `BL-2` "Switch on"dan sonra, izin yokken: sekme Tam Disk Erişimi gerektiğini
       söylüyor, düğme doğru sayfayı açıyor; Condu'nun kendi hatırlatıcıları
       yine listeleniyor.
-- [ ] İzin verildikten sonra **bu macOS'te** (26) liste geliyor mu, yoksa
+- [ ] `BL-3` İzin verildikten sonra **bu macOS'te** (26) liste geliyor mu, yoksa
       "This macOS keeps its notifications in a way Condu can't read" mı
       diyor. Sonuç, macOS sürümüyle birlikte buraya yazılmalı.
-- [ ] Geliyorsa: uygulamaya göre gruplu, en yeni önce, doğru simgelerle; yeni
+- [ ] `BL-4` Geliyorsa: uygulamaya göre gruplu, en yeni önce, doğru simgelerle; yeni
       bir bildirim ada kapalıyken bir kez pop-up oluyor ve sayaç artıyor;
       sessize alınan uygulamanınki olmuyor.
-- [ ] × ve "Clear all" yalnızca Condu'nun listesini kısaltıyor; macOS'in
+- [ ] `BL-5` × ve "Clear all" yalnızca Condu'nun listesini kısaltıyor; macOS'in
       Bildirim Merkezi **değişmiyor**.
-- [ ] Veri klasöründe bildirimlere dair hiçbir dosya yok; `CONDU_LOG=1`
+- [ ] `BL-6` Veri klasöründe bildirimlere dair hiçbir dosya yok; `CONDU_LOG=1`
       çıktısında bildirim metni yok.
-- [ ] Okuma sırasında merkezin klasöründe (`db`, `db-wal`, `db-shm`) Condu
+- [ ] `BL-7` Okuma sırasında merkezin klasöründe (`db`, `db-wal`, `db-shm`) Condu
       kaynaklı bir değişiklik oluyor mu (salt-okunur açılış yine de `-shm`
       dosyasını kullanabilir; gözlenmedi).
 
@@ -971,70 +1010,70 @@ görüldü).
 
 Ekran görüntüsü (Ekran Kaydı):
 
-- [ ] İzin **hiç sorulmamışken** Araçlar sekmesini açmak macOS'in hiçbir
+- [ ] `EG-1` İzin **hiç sorulmamışken** Araçlar sekmesini açmak macOS'in hiçbir
       sorusunu çıkarmıyor (ada son kullanılan sekmede açılır; sekme Araçlar
       olsa bile).
-- [ ] **Area** ya da **Screen**'e basınca macOS'in Ekran Kaydı sorusu çıkıyor;
+- [ ] `EG-2` **Area** ya da **Screen**'e basınca macOS'in Ekran Kaydı sorusu çıkıyor;
       "Hayır"da sekme nasıl izin verileceğini söylüyor, "Open System Settings…" Gizlilik ve Güvenlik →
       Ekran Kaydı sayfasını açıyor, hiçbir resim alınmıyor.
-- [ ] Ekran görüntüsü tuşuna (⌃⇧4) basılınca aynı soru; ada kapalıyken de
+- [ ] `EG-3` Ekran görüntüsü tuşuna (⌃⇧4) basılınca aynı soru; ada kapalıyken de
       adanın Araçlar sekmesinde açılıp notu göstermesi.
-- [x] İzin verilip Condu yeniden başlatıldıktan sonra: **Area** macOS'in kendi
+- [x] `EG-4` İzin verilip Condu yeniden başlatıldıktan sonra: **Area** macOS'in kendi
       seçicisini açıyor, sürükleyerek alan seçiliyor, dosya klasöre düşüyor;
       **başka uygulamaların pencereleri resimde görünüyor** (yalnızca masaüstü
       resmi ve Condu değil).
-- [ ] Seçicide Boşluk ile pencere; Esc ile vazgeçince hiçbir şey söylenmiyor ve
+- [ ] `EG-5` Seçicide Boşluk ile pencere; Esc ile vazgeçince hiçbir şey söylenmiyor ve
       hiçbir dosya yok; ada resme girmeden kapanıyor (0,4 saniye).
-- [ ] **Screen** adanın bulunduğu ekranı alıyor; birden çok ekranla doğru
+- [ ] `EG-6` **Screen** adanın bulunduğu ekranı alıyor; birden çok ekranla doğru
       ekran, ve imleci izleyen ayarla ada başka ekrana geçince o ekran.
-- [ ] Resim `~/Pictures/Screenshots` içine "Screenshot 2026-… at …png" adıyla
+- [ ] `EG-7` Resim `~/Pictures/Screenshots` içine "Screenshot 2026-… at …png" adıyla
       giriyor; aynı saniyede ikinci resim " 2" alıyor; panoya da kopyalanıyor
       (`copy = true`) ve Pano sekmesinde görünüyor; `copy = false` ve `sound =
       false` ile ikisi de olmuyor; `folder` ayarı başka bir klasörü
       kullanıyor.
-- [ ] Sekmedeki son iki küçük resim doğru; tıklamak Önizleme'de açıyor;
+- [ ] `EG-8` Sekmedeki son iki küçük resim doğru; tıklamak Önizleme'de açıyor;
       sürüklemek başka bir uygulamaya bırakıyor.
-- [ ] Başka bir uygulamadayken ⌃⇧4: seçici açılıyor; başka bir uygulama bu
+- [ ] `EG-9` Başka bir uygulamadayken ⌃⇧4: seçici açılıyor; başka bir uygulama bu
       bileşimi tutuyorsa ada bunu bir kez söylüyor. Araçlar sekmesi Ayarlar'da
       kapatılınca tuş kayıtlı değil.
-- [ ] Ekran Kaydı izni sonradan geri alınınca bir sonraki basışta sekme yine
+- [ ] `EG-10` Ekran Kaydı izni sonradan geri alınınca bir sonraki basışta sekme yine
       izni söylüyor; Condu hiçbir şey hatırlamadan yeniden bakıyor.
 
 Dönüştürücü:
 
-- [ ] Finder'dan Araçlar sekmesi önde iken adaya bir resim bırakmak "Make
+- [ ] `DN-1` Finder'dan Araçlar sekmesi önde iken adaya bir resim bırakmak "Make
       it…" biçimlerini gösteriyor; başka bir sekme önde iken aynı bırakma Dosya
       rafına gidiyor.
-- [ ] **Choose files** macOS'in dosya penceresini açıyor; seçilenler
+- [ ] `DN-2` **Choose files** macOS'in dosya penceresini açıyor; seçilenler
       alınıyor.
-- [ ] Her tür için bir gerçek dosya: bir kameranın HEIC'i (PNG, JPG, PDF);
+- [ ] `DN-3` Her tür için bir gerçek dosya: bir kameranın HEIC'i (PNG, JPG, PDF);
       birkaç JPG tek PDF; uzun bir film (MP4, MP4 720p, M4A; iptal edilebilir
       ve iptalde yarım dosya kalmıyor); bir MP3 ve bir FLAC (M4A, WAV; **MP3
       soluk ve basılamıyor**); Word'den gelen bir `.docx` ve bir eski `.doc`
       (PDF, Metin, RTF); çok sayfalı büyük bir PDF (Metin, JPG sayfaları
       klasörü, parolalı bir PDF'te söylenen neden).
-- [ ] Sonuç asıl dosyanın yanında, adı boş: ikinci dönüştürmede "… 2";
+- [ ] `DN-4` Sonuç asıl dosyanın yanında, adı boş: ikinci dönüştürmede "… 2";
       asıl dosya bayt bayt aynı; **Show it** Finder'da seçili gösteriyor.
-- [ ] Masaüstü, Belgeler ya da İndirilenler'deki bir dosyanın yanına sonuç
+- [ ] `DN-5` Masaüstü, Belgeler ya da İndirilenler'deki bir dosyanın yanına sonuç
       konurken macOS bir klasör sorusu sorarsa ne diyor; "Hayır"da sekme
       "Choose a folder…" sunuyor ve seçilen klasör çalışıyor. Salt-okunur bir
       klasör ve çıkarılabilir bir sürücü için de.
-- [ ] Sistem klasörleri ve Kitaplık seçilince reddediliyor.
-- [ ] HEIC yazamayan bir Mac'te HEIC çipi basılınca sekme bir neden söylüyor
+- [ ] `DN-6` Sistem klasörleri ve Kitaplık seçilince reddediliyor.
+- [ ] `DN-7` HEIC yazamayan bir Mac'te HEIC çipi basılınca sekme bir neden söylüyor
       ("This file can't be made into that format") ve hiçbir şey bırakmıyor.
-- [ ] LibreOffice **kurulu değilken** bir `.xlsx` ya da `.pptx`: kutucuk "Needs
+- [ ] `DN-8` LibreOffice **kurulu değilken** bir `.xlsx` ya da `.pptx`: kutucuk "Needs
       LibreOffice (free)" diyor ve çip libreoffice.org'un indirme sayfasını
       **tarayıcıda** açıyor; Condu internete kendisi bir şey sormuyor.
-- [ ] LibreOffice `/Applications` içinde **kuruluyken** (sekme açılırken ya da
+- [ ] `DN-9` LibreOffice `/Applications` içinde **kuruluyken** (sekme açılırken ya da
       dosya gelirken bakılır; kurulumdan sonra yeniden başlatma gerekmez): bir
       `.xlsx` PDF ve CSV (her sayfa için bir dosya, bir klasörde), bir `.pptx`
       PDF ve JPG sayfaları, bir PDF Word; iş sırasında kullanıcının açık
       LibreOffice'i etkilenmiyor ve kendi ayarlarına dokunulmuyor; 120 saniyeyi
       aşan iş "LibreOffice took too long" diyor; iptal LibreOffice'i bitiriyor.
-- [ ] Çalışan bir iş sırasında ada kapatılıp açılıyor: iş sürüyor, bitince
+- [ ] `DN-10` Çalışan bir iş sırasında ada kapatılıp açılıyor: iş sürüyor, bitince
       pop-up söylüyor; uygulama kapatılırken iş duruyor ve geçici iş klasörü
       kalmıyor.
-- [ ] Çıkış bir işi ortada bıraktıktan sonraki ilk Araçlar sekmesi açılışında
+- [ ] `DN-11` Çıkış bir işi ortada bıraktıktan sonraki ilk Araçlar sekmesi açılışında
       bir günden eski iş klasörü siliniyor (daha yenisi silinmiyor).
-- [ ] Araçlar sekmesi kapalıyken Etkinlik İzleyici'de Condu'nun çocuk süreci
+- [ ] `DN-12` Araçlar sekmesi kapalıyken Etkinlik İzleyici'de Condu'nun çocuk süreci
       yok; açıkken de bir şey çalıştırmadıkça yok.
