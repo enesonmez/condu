@@ -240,6 +240,12 @@ import Testing
         #expect(Note(id: 1, text: "one line", atMs: 0).preview == "")
     }
 
+    @Test func theListReadsOnlyTheStartOfALongNote() {
+        let note = Note(id: 1, text: "\n\n " + String(repeating: "word ", count: 50_000) + "\nlast", atMs: 0)
+        #expect(note.title.hasPrefix("word word") && note.title.count <= 1000)
+        #expect(note.preview == "")
+    }
+
     @Test func theLastWrittenComesFirstAndBlankOnesGo() {
         let n = Notes.tidied([Note(id: 1, text: "old", atMs: 1), Note(id: 2, text: "  ", atMs: 9), Note(id: 3, text: "new", atMs: 5)])
         #expect(n.map(\.text) == ["new", "old"])

@@ -557,8 +557,8 @@ dile göre Foundation'dan alınır; 12/24 saat biçimi Mac'in bölge ayarından.
 ilk dolu satırıdır), sağda çok satırlı metin alanı. Yazılan, son tuştan 0,5 sn
 sonra kaydedilir (`Debounce`); sekme kapanırken ve uygulama çıkarken bekleyen
 hemen yazılır. Boş not dosyaya girmez ve aynı anda yalnızca bir boş not olur.
-Üzerinde yazılan not listenin başına geçer. Sınırlar: 100 not, not başına 20 000
-karakter.
+Üzerinde yazılan not listenin başına geçer. En çok 100 not olur; bir notun
+uzunluğunun sınırı yoktur, liste her notun yalnızca başını okur.
 
 ### Todo
 

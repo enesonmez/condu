@@ -15,11 +15,14 @@ public struct Note: Codable, Equatable {
         self.atMs = atMs
     }
 
-    public var isBlank: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    public var isBlank: Bool { text.unicodeScalars.allSatisfy(CharacterSet.whitespacesAndNewlines.contains) }
+
+    /// As much of it as the list can show: a long note isn't read through at every draw.
+    private var start: Substring { text.drop { $0.isWhitespace }.prefix(1000) }
 
     /// Its first line with something in it.
     public var title: String {
-        for line in text.split(whereSeparator: \.isNewline) {
+        for line in start.split(whereSeparator: \.isNewline) {
             let t = line.trimmingCharacters(in: .whitespaces)
             if !t.isEmpty { return t }
         }
@@ -29,7 +32,7 @@ public struct Note: Codable, Equatable {
     /// The line after the title, for the list.
     public var preview: String {
         var seenTitle = false
-        for line in text.split(whereSeparator: \.isNewline) {
+        for line in start.split(whereSeparator: \.isNewline) {
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.isEmpty { continue }
             if seenTitle { return t }

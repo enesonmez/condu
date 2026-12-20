@@ -46,6 +46,18 @@ import Testing
         #expect(again.debugState()["count"] as? Int == 1)
     }
 
+    @Test func aLongNoteIsKeptToItsEnd() {
+        let host = FakeHost()
+        host.keep("notes.json", Self.some)
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        let long = String(repeating: "Minutes of the garden club. ", count: 2_000) + "The end."
+        panel.fieldChanged("note.4", long)
+        panel.closed()
+        let kept: [Note] = host.kept("notes.json", [])
+        #expect(kept.first?.text.count == long.count && kept.first?.text.hasSuffix("The end.") == true)
+    }
+
     @Test func aBlankNoteIsNeverKeptAndOnlyOneExists() {
         let host = FakeHost()
         host.keep("notes.json", Self.some)

@@ -119,7 +119,7 @@ final class NotesPanel: Panel {
     override func fieldChanged(_ id: String, _ text: String) {
         guard id.hasPrefix("note."), let n = Int(id.dropFirst(5)), let i = notes.firstIndex(where: { $0.id == n }) else { return }
         guard notes[i].text != text else { return }
-        notes[i].text = String(text.prefix(20_000))
+        notes[i].text = text
         notes[i].atMs = DateText.nowMs
         // The one being written in is the newest: it goes to the top of the list.
         let note = notes.remove(at: i)
