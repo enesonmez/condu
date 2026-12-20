@@ -419,7 +419,7 @@ final class Reader {
     func number(_ key: String, _ fallback: Double, _ range: ClosedRange<Double>) -> Double {
         guard let v = take(key) else { return fallback }
         guard let n = v.number else { report(key, "expected a number"); return fallback }
-        if !range.contains(n) { report(key, "\(trim(n)) is outside \(trim(range.lowerBound)) to \(trim(range.upperBound))") }
+        if !range.contains(n) { report(key, "\(text(n)) is outside \(text(range.lowerBound)) to \(text(range.upperBound))") }
         return clamp(n, range.lowerBound, range.upperBound)
     }
 
@@ -472,7 +472,5 @@ final class Reader {
         for key in table.keys.sorted() where !used.contains(key) { report(key, "unknown key") }
     }
 
-    private func trim(_ d: Double) -> String {
-        d == d.rounded() ? String(Int(d)) : String(d)
-    }
+    private func text(_ d: Double) -> String { ConfigEdit.literal(d) }
 }

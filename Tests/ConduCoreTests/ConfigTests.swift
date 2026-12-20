@@ -93,6 +93,12 @@ import Testing
         #expect(problems.count == 3)
     }
 
+    @Test func aNumberFarTooBigIsKeptInsideItsLimitsToo() {
+        let (c, problems) = Config.parse("[island]\nexpanded_w = 99999999999999999999\n[widgets]\nlatitude = -1e300\n")
+        #expect(c.island.expandedW == 1200 && c.widgets.latitude == -90)
+        #expect(problems.map(\.message) == ["1e+20 is outside 520 to 1200", "-1e+300 is outside -90 to 90"])
+    }
+
     @Test func aBrokenFileGivesDefaultsAndOneProblem() {
         let (c, problems) = Config.parse("[island\nidle = 3")
         #expect(c == Config())
