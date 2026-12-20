@@ -151,12 +151,11 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
-- The tabs have been driven through the app's test channel, which goes through
-  the same code as the mouse and the keyboard, but not by hand yet. That
-  matters most for things the channel cannot do for real: dragging a file
-  out of the shelf or out of the clipboard list into another app, dragging
-  files from Finder onto the island, and pressing ⌥Space itself (the tests' copy
-  of the app does not register the key, so it takes none from you).
+- Most of what is left to try by hand: followed calendars, the weather and the
+  wallpapers in all their cases, a drive that is ejected, a password manager,
+  starting at login, and the converter. The open boxes of section 10 in
+  [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
+  same things pass through the app's test channel.
 - **"Yours" has not been tried with a dynamic or animated wallpaper.**
   Putting a picture on a real desktop works: it was done by hand in the app on
   the test Mac, and the one test that uses the real desktop puts a picture up

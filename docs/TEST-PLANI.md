@@ -768,7 +768,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [ ] `GN-1` Otomatik başlatma: Ayarlar'da açılınca Condu, Sistem Ayarları → Giriş
       Öğeleri'nde görünüyor; oturum kapatılıp açılınca başlıyor; kapatılınca
       listeden çıkıyor ve başlamıyor.
-- [ ] `GN-2` Arama'daki uygulama satırı: "Add" ile uygulamalar seçiliyor; satırda doğru
+- [x] `GN-2` Arama'daki uygulama satırı: "Add" ile uygulamalar seçiliyor; satırda doğru
       simgeler, çalışanların altında nokta; tıklamak açıyor ve macOS "değiştirmesi
       engellendi" demiyor; "Edit" ile çıkarılan satırdan gidiyor.
 - [x] `GN-3` Mac uyurken zamanı gelen hatırlatıcı uyanınca bir kez söyleniyor; uykuda
@@ -891,15 +891,15 @@ gerçek kipte başlatıp çökmeden çalıştığını görmekti. Aşağıdakile
 
 Faz 2 için bekleyenler:
 
-- [ ] `YS-1` Başka bir uygulamadayken ⌥Space: Arama açılıyor, yazılan alana gidiyor,
+- [x] `YS-1` Başka bir uygulamadayken ⌥Space: Arama açılıyor, yazılan alana gidiyor,
       aynı tuş kapatıyor. Başka bir uygulama bu bileşimi tutuyorsa ne oluyor.
-- [ ] `YS-2` Finder'dan adaya dosya sürükleme: ada Raf'ta açılıyor, dosya rafa
+- [x] `YS-2` Finder'dan adaya dosya sürükleme: ada Raf'ta açılıyor, dosya rafa
       giriyor.
-- [ ] `YS-3` Raftan Finder'a sürükleme, "Copy" kipinde (dosya kopyalanıyor, rafta
+- [x] `YS-3` Raftan Finder'a sürükleme, "Copy" kipinde (dosya kopyalanıyor, rafta
       kalıyor) ve "Move" kipinde (dosya taşınıyor, raftan düşüyor).
-- [ ] `YS-4` Pano listesinden bir metni, bir bağlantıyı, bir resmi ve bir dosyayı
+- [x] `YS-4` Pano listesinden bir metni, bir bağlantıyı, bir resmi ve bir dosyayı
       başka bir uygulamaya sürükleme.
-- [ ] `YS-5` Gerçek dosya araması: ev klasöründeki bir dosya adıyla bulunuyor,
+- [x] `YS-5` Gerçek dosya araması: ev klasöründeki bir dosya adıyla bulunuyor,
       `~/Library` altındakiler çıkmıyor; ⌘Return Finder'da gösteriyor.
 - [ ] `YS-6` Bir parola yöneticisinden kopyalama: varsayılan ayarda listeye girmiyor;
       `keep_private` açıkken noktalarla giriyor, Anahtar Zinciri'nde "Condu
@@ -909,6 +909,10 @@ Faz 2 için bekleyenler:
 - [ ] `YS-7` Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
       söylemesi.
 - [x] `YS-8` Sayaç bitince "Glass" sesinin çalması. (20 Aralık 2026.)
+
+`YS-1`–`YS-5` ve `GN-2` 20 Aralık 2026, MacBook Air M2, macOS 26.3.1.
+Denenmeyenler: ⌥Space'i başka bir uygulamanın tutması (`YS-1`) ve `~/Library`
+altındaki bir adı aramak (`YS-5`).
 
 Faz 3 için bekleyenler:
 

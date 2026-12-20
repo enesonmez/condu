@@ -261,6 +261,10 @@ Found by hand on 2026-12-20.
   to quit, then forced; time counted for the app in front, not while nobody
   touches the Mac, but on during a film; a day's apps, the bin, and the tab
   switched off.
+- Search, the shelf and the clipboard, on 2026-12-20, with a real mouse and
+  keyboard: ⌥Space from another app, a file found and shown in Finder, the row of
+  apps; a file dragged onto the island and out again, copied and moved; a text, a
+  link, a picture and a file dragged out of the clipboard's list.
 
 ### Added: your apps in Search
 
