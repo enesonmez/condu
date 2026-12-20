@@ -125,6 +125,19 @@ func homeGate() -> FileGate {
         #expect(try String(contentsOf: bad, encoding: .utf8) == "{ not json")
         #expect(!FileManager.default.fileExists(atPath: kept.url.path))
     }
+
+    @Test func aFileThatCannotBeOpenedIsPutAsideTooAndNotWrittenOver() throws {
+        let (gate, _) = testGate()
+        let fm = FileManager.default
+        let kept = Kept<[Note]>("notes.json", gate: gate), bad = kept.url.appendingPathExtension("bad")
+        #expect(kept.save([Note(text: "milk")]))
+        try fm.setAttributes([.posixPermissions: 0], ofItemAtPath: kept.url.path)
+        #expect(kept.load([]) == [])
+        #expect(kept.save([Note(text: "new")]))
+        try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: bad.path)
+        #expect(try String(contentsOf: bad, encoding: .utf8).contains("milk"))
+        #expect(kept.load([]) == [Note(text: "new")])
+    }
 }
 
 @Suite struct I18nTests {

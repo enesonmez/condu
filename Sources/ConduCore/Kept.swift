@@ -12,11 +12,12 @@ public struct Kept<T: Codable> {
         self.url = gate.dataDir.appendingPathComponent(name)
     }
 
-    /// What the file holds; `fallback` when there is none or it is broken.
+    /// What the file holds; `fallback` when there is none, or it is broken or can't be opened.
     public func load(_ fallback: T) -> T {
-        guard let data = try? Data(contentsOf: url) else { return fallback }
         do {
-            return try Kept.decoder.decode(T.self, from: data)
+            return try Kept.decoder.decode(T.self, from: Data(contentsOf: url))
+        } catch CocoaError.fileReadNoSuchFile {
+            return fallback
         } catch {
             Log.debug("\(url.lastPathComponent) can't be read: put aside")
             let bad = url.appendingPathExtension("bad")

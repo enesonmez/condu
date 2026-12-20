@@ -362,8 +362,8 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
   [ADR 0004](adr/0004-sandbox-yerine-filegate.md) içindedir. Yollar bağlantılar
   izlenerek çözülür (henüz var olmayan son parçalar dahil).
 - **`Kept<T>`** veri klasöründeki küçük bir JSON dosyasıdır: `load(fallback)`,
-  `save`, `delete`. Yazma atomiktir. Çözülemeyen dosya `.bad` uzantısıyla kenara
-  alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
+  `save`. Yazma atomiktir. Çözülemeyen ya da açılamayan dosya `.bad` uzantısıyla
+  kenara alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
   dosyalar: `state.json` (son açık sekme), `notes.json`, `todos.json`,
   `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`,
   `calendars.json` (takip edilen takvimler; bağlantı mühürlü); Faz 4 ile
