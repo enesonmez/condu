@@ -273,6 +273,21 @@ import Testing
         #expect(!ClipItem.isLink("https://"))
     }
 
+    @Test func aTextIsKeptOnceAndAnOlderHistoryThatHasItTwiceGoesOn() throws {
+        // As it was written before: the text a second time, in `mark`.
+        let old = Data(#"""
+        {"items":[{"atMs":1,"bytes":0,"file":"","height":0,"id":7,"kind":"text","mark":"text:one","pinned":true,"secret":false,"text":"one","width":0},
+                  {"atMs":1,"bytes":9,"file":"a.png","height":1,"id":6,"kind":"image","mark":"image:a.png","pinned":false,"secret":false,"text":"","width":1}],
+         "lastID":7}
+        """#.utf8)
+        var c = try JSONDecoder().decode(ClipStore.self, from: old)
+        c.add(text("one", at: 5), maxItems: 10, maxImageBytes: 99)
+        c.add(image("b.png", bytes: 9), maxItems: 10, maxImageBytes: 99)
+        #expect(c.items.map(\.text) == ["", "one", ""] && c.items[1].pinned && c.items[1].id == 7)
+        let json = String(decoding: try JSONEncoder().encode(c), as: UTF8.self)
+        #expect(json.components(separatedBy: "one").count == 2, "\(json)")
+    }
+
     @Test func itSurvivesBeingWrittenAndRead() throws {
         var c = ClipStore()
         c.add(text("one"), maxItems: 10, maxImageBytes: 0)

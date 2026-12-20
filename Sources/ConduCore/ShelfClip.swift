@@ -61,7 +61,8 @@ public struct ClipItem: Codable, Equatable {
     public var atMs: Int
     /// Copied as private (a password manager): the text is sealed on disk and hidden in the list.
     public var secret: Bool
-    /// What tells two copies of the same thing apart from different things.
+    /// What tells two copies of the same thing apart from different things, where that isn't the text
+    /// itself (a picture, sealed text). Empty for the rest; older histories repeat the text here.
     public var mark: String
 
     public init(id: Int = 0, kind: Kind, text: String = "", file: String = "", bytes: Int = 0, width: Int = 0, height: Int = 0,
@@ -76,7 +77,11 @@ public struct ClipItem: Codable, Equatable {
         self.pinned = pinned
         self.atMs = atMs
         self.secret = secret
-        self.mark = mark.isEmpty ? "\(kind.rawValue):\(text)" : mark
+        self.mark = mark
+    }
+
+    func isSame(as other: ClipItem) -> Bool {
+        kind == other.kind && (mark.isEmpty || other.mark.isEmpty ? text == other.text : mark == other.mark)
     }
 
     public var paths: [String] { kind == .files ? text.split(separator: "\n").map(String.init) : [] }
@@ -109,7 +114,7 @@ public struct ClipStore: Codable, Equatable {
     public mutating func add(_ new: ClipItem, maxItems: Int, maxImageBytes: Int) -> [String] {
         var item = new
         var dropped: [String] = []
-        if let i = items.firstIndex(where: { $0.mark == item.mark && $0.kind == item.kind }) {
+        if let i = items.firstIndex(where: { $0.isSame(as: item) }) {
             let old = items.remove(at: i)
             item.id = old.id
             item.pinned = old.pinned
