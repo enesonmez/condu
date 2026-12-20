@@ -315,13 +315,13 @@ public final class MacConverter: Converter {
 
     /// The text of every page, as UTF-8.
     private func pdfText(_ file: URL) throws -> Data {
-        // Core Graphics says whether it is locked, without PDFKit's reader of the whole file.
-        let (opened, why) = ConvertPictures.open(CGPDFDocument(file as CFURL))
-        guard opened != nil else { throw ConvertFailure(why) }
-        guard let doc = PDFReader.document(file) else { throw ConvertFailure(Tools.Why.unreadablePDF) }
-        let text = doc.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { throw ConvertFailure(Tools.Why.noText) }
-        return Data(doc.utf8)
+        guard let doc = PDFDocument(url: file) else { throw ConvertFailure(Tools.Why.unreadablePDF) }
+        // Many locked PDFs are locked only against changes: they open with no password.
+        if doc.isLocked, !doc.unlock(withPassword: "") { throw ConvertFailure(Tools.Why.locked) }
+        guard doc.pageCount > 0 else { throw ConvertFailure(Tools.Why.unreadablePDF) }
+        let all = doc.string ?? ""
+        guard !all.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw ConvertFailure(Tools.Why.noText) }
+        return Data(all.utf8)
     }
 
     private func document(_ file: URL) throws -> NSAttributedString {
@@ -628,15 +628,6 @@ private final class Ahead {
         if ahead { last = p }
         lock.unlock()
         if ahead { tell(p) }
-    }
-}
-
-/// PDFKit's reader, for a PDF's text.
-enum PDFReader {
-    static func document(_ file: URL) -> String? {
-        guard let doc = PDFDocument(url: file) else { return nil }
-        if doc.isLocked, !doc.unlock(withPassword: "") { return nil }
-        return doc.string ?? ""
     }
 }
 
