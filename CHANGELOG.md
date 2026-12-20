@@ -19,6 +19,8 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   and the island doesn't open.
 - The same was so while the island is paused. The keys are macOS' then, with its
   popup.
+- An end-to-end test failed now and then: its keys come faster than any keyboard's,
+  and macOS then and again makes one step of them for ⌘Z. It allows for that now.
 - After this: `make test` 694 tests in 98 suites, `make e2e` 67 in 7.
 
 ### Fixed: the closed island was in the screenshots
