@@ -686,9 +686,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         if isOpen, !pointerInside { scheduleClose() }
     }
 
-    func dropped(_ urls: [URL], on action: Action?) {
+    func dropped(_ urls: [URL]) {
         draggingIn = false
-        panels[active]?.dropped(urls, on: action)
+        panels[active]?.dropped(urls)
         canvas.needsDisplay = true
     }
 

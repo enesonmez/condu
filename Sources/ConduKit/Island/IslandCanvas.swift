@@ -68,7 +68,7 @@ protocol CanvasOwner: AnyObject {
     func fieldFocus(changed id: String?)
     func dragEntered(_ urls: [URL]) -> Bool
     func dragExited()
-    func dropped(_ urls: [URL], on action: Action?)
+    func dropped(_ urls: [URL])
     func dragItems(_ action: Action) -> [NSPasteboardWriting]
     func dragOperations(_ action: Action) -> NSDragOperation
     func dragEnded(_ action: Action, operation: NSDragOperation)
@@ -437,10 +437,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         let files = urls(sender)
         guard !files.isEmpty else { return false }
-        let p = convert(sender.draggingLocation, from: nil)
-        let region = hits.at(Double(p.x - origin.x), Double(p.y - origin.y))
         setHovered(nil)
-        owner?.dropped(files, on: region?.action)
+        owner?.dropped(files)
         return true
     }
 

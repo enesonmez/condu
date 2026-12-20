@@ -120,20 +120,20 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         let t = Tab()
         t.twoShots()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture)), URL(fileURLWithPath: t.file("harbour.png"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture)), URL(fileURLWithPath: t.file("harbour.png"))])
         #expect(t.state["offers"] as? [String] == ["PNG", "JPG", "HEIC", "PDF", "TIFF", "BMP"])
         let p = t.draw("ready")
         for to in ["png", "jpg", "heic", "pdf", "tiff", "bmp"] {
             #expect(p?.hits.region(for: Action("tools.to", to)) != nil, "\(to) can be pressed")
         }
-        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture))])
         t.draw("ready-one")
     }
 
     @Test func readyWithAFilmMP3IsShownButCantBePressed() {
         let t = Tab()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file(longFilm))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file(longFilm))])
         let p = t.draw("ready-film")
         #expect(p?.hits.region(for: Action("tools.to", "mp4")) != nil)
         #expect(!t.click(p, "tools.to:mp3"))
@@ -144,7 +144,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
     @Test func aSheetWithoutLibreOfficeOffersOnlyToGetIt() {
         let t = Tab()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file(longSheet))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file(longSheet))])
         let p = t.draw("ready-sheet")
         #expect(!(p?.hits.regions.contains { $0.action.id == "tools.to" } ?? true))
         #expect(t.click(p, "tools.office"))
@@ -161,7 +161,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
     @Test func runningAt42PercentAndDone() {
         let t = Tab()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture))])
         let scripted = t.converter
         scripted.parts = [0.2, 0.42]
         var seen: [String: Any] = [:]
@@ -183,7 +183,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         let t = Tab()
         t.panel.opened()
         let names = [longPicture, "harbour.png", "broken.heic", "lighthouse.webp"]
-        t.panel.dropped(names.map { URL(fileURLWithPath: t.file($0)) }, on: nil)
+        t.panel.dropped(names.map { URL(fileURLWithPath: t.file($0)) })
         t.converter.outcome = { files, _, _, _ in
             ConvertOutcome(made: [files[0] + ".jpg", files[1] + ".jpg"], failed: [files[2], files[3]], why: Tools.Why.unreadablePicture)
         }
@@ -197,7 +197,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
     @Test func troubleAndAnotherFolder() {
         let t = Tab()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file(longPicture))])
         t.converter.outcome = { files, _, _, folder in
             folder == nil ? ConvertOutcome(failed: files, why: Tools.Why.cantWriteFolder, needsFolder: true) : ConvertOutcome(made: [folder!.path + "/x.jpg"])
         }
@@ -225,12 +225,12 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         let t = Tab()
         t.twoShots()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file(longFilm))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file(longFilm))])
         t.draw("ready-tr")
         let u = Tab()
         u.screen.permissionNow = .unasked
         u.panel.opened()
-        u.panel.dropped([URL(fileURLWithPath: u.file(longSheet))], on: nil)
+        u.panel.dropped([URL(fileURLWithPath: u.file(longSheet))])
         _ = u.click(Draw.panel(u.panel, "tools/scratch-tr"), "tools.area")
         u.draw("permission-tr")
     }
@@ -398,7 +398,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         #expect(t.panel.accepts([notes, png]))
         #expect(!t.panel.accepts([notes]))
         #expect(!t.panel.accepts([URL(string: "https://example.com/a.png")!]))
-        t.panel.dropped([notes], on: nil)
+        t.panel.dropped([notes])
         #expect(t.state["state"] as? String == "empty" && t.state["trouble"] as? String == "That kind of file can't be converted")
         t.draw("empty-trouble")
         // Closing forgets what went wrong.
@@ -409,7 +409,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
     @Test func droppedConvertedAndShown() {
         let t = Tab()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))])
         #expect(t.state["state"] as? String == "ready" && t.state["kind"] as? String == "picture" && t.state["files"] as? Int == 1)
         #expect(t.state["offers"] as? [String] == ["JPG", "HEIC", "PDF", "TIFF", "BMP"])
         #expect(t.click(t.draw("scratch"), "tools.to:jpg"))
@@ -451,11 +451,11 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         t.host.services.slots["converter"] = conv as Converter
         t.panel.opened()
         held.release()
-        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))])
         #expect(t.click(t.draw("scratch"), "tools.to:jpg"))
         #expect(t.state["state"] as? String == "running")
         // Files dropped meanwhile wait: the running job keeps its own.
-        t.panel.dropped([URL(fileURLWithPath: t.file("other.png"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file("other.png"))])
         #expect(t.state["trouble"] as? String == "Wait for this one first" && t.state["files"] as? Int == 1)
         t.draw("running-wait")
         let p = t.draw("scratch")
@@ -472,7 +472,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         t.host.services.slots["work"] = held.work()
         t.host.services.slots["converter"] = conv as Converter
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file("clip.mov"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file("clip.mov"))])
         #expect(t.click(t.draw("scratch"), "tools.to:mp4"))
         // It goes on while the island is closed.
         t.panel.closed()
@@ -487,7 +487,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         let held = Held()
         t.host.services.slots["work"] = held.work()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))])
         #expect(t.click(t.draw("scratch"), "tools.to:jpg"))
         t.panel.closed()
         held.release()
@@ -498,7 +498,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
     @Test func aFolderThatCantBeWrittenToLetsTheUserChooseAnother() {
         let t = Tab()
         t.panel.opened()
-        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))])
         t.converter.outcome = { files, _, to, folder in
             guard let folder = folder else { return ConvertOutcome(failed: files, why: Tools.Why.cantWriteFolder, needsFolder: true) }
             return ConvertOutcome(made: [folder.appendingPathComponent("holiday." + to.ending).path])
@@ -519,7 +519,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
         #expect(t.converter.asked.map(\.folder) == [nil, elsewhere])
         #expect(t.state["madeNames"] as? [String] == ["holiday.heic"])
         // New files forget it.
-        t.panel.dropped([URL(fileURLWithPath: t.file("other.png"))], on: nil)
+        t.panel.dropped([URL(fileURLWithPath: t.file("other.png"))])
         #expect(t.state["folderChosen"] as? Bool == false && t.state["needsFolder"] as? Bool == false)
     }
 }

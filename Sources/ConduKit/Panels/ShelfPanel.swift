@@ -96,7 +96,7 @@ final class ShelfPanel: Panel {
         urls.contains { $0.isFileURL }
     }
 
-    override func dropped(_ urls: [URL], on action: Action?) {
+    override func dropped(_ urls: [URL]) {
         load()
         if shelf.add(urls.filter(\.isFileURL).map(\.path)) > 0 {
             kept.save(shelf)

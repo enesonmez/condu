@@ -194,11 +194,7 @@ final class ControlServer {
             guard island.dragEntered(urls) else { return fail("no tab takes these files") }
             island.finishAnimation()
             island.canvas.display()
-            let on = (a["on"] as? String).map { Action(parsing: $0) }
-            if let on = on, island.canvas.hits.region(for: on) == nil {
-                return fail("nothing to drop on called \(on); there is: \(hitNames().joined(separator: " "))")
-            }
-            island.dropped(urls, on: on)
+            island.dropped(urls)
             island.canvas.display()
             return state()
         case "shot":

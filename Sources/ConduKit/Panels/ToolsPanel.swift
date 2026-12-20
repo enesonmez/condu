@@ -234,7 +234,7 @@ final class ToolsPanel: Panel {
         onView && urls.contains { $0.isFileURL && Tools.kind(of: $0.path) != nil }
     }
 
-    override func dropped(_ urls: [URL], on action: Action?) {
+    override func dropped(_ urls: [URL]) {
         takeFiles(urls.filter(\.isFileURL).map(\.path))
     }
 
