@@ -93,6 +93,9 @@ public final class KeychainSeal: Sealer {
             key = SymmetricKey(data: have)
             return key
         }
+        // One that is there and can't be read isn't replaced: what it sealed would be lost.
+        let fm = FileManager.default
+        guard !fm.fileExists(atPath: url.path) || fm.isReadableFile(atPath: url.path) else { return nil }
         let fresh = SymmetricKey(size: .bits256)
         do {
             try gate.writePrivate(fresh.withUnsafeBytes { Data($0) }, to: url)
