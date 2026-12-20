@@ -50,12 +50,14 @@ final class ControlServer {
             for (i, b) in bytes.enumerated() { raw[i] = b }
         }
         let size = socklen_t(MemoryLayout<sockaddr_un>.size)
+        // For this user alone (0600) from its first moment, not only once it stands there.
+        let usual = umask(0o177)
         let bound = withUnsafePointer(to: &addr) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, size) } }
+        umask(usual)
         guard bound == 0, listen(fd, 4) == 0 else {
             close(fd)
             return
         }
-        chmod(path, 0o600)
         let src = DispatchSource.makeReadSource(fileDescriptor: fd, queue: .main)
         src.setEventHandler { [weak self] in self?.accept(fd) }
         src.setCancelHandler { close(fd) }

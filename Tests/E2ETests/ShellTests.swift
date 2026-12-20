@@ -261,6 +261,10 @@ import Testing
         try app.send("close")
         let allowed: Set<String> = ["config.toml", "s", "state.json", "shot.png"]
         for f in app.dataFiles() { #expect(allowed.contains(f), "unexpected file \(f)") }
+        // The door the tests come in by is open to this user only, and what is made after it has the usual rights.
+        func mode(_ path: String) throws -> Int? { try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int }
+        #expect(try mode(app.socket) == 0o600)
+        #expect(try mode(app.data.appendingPathComponent("state.json").path) != 0o600)
     }
 
     @Test func aSecondStartWithUnknownArgumentsSaysSoAndQuits() throws {
