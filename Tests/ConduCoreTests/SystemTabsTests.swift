@@ -444,6 +444,9 @@ private func app(_ name: String) -> FrontApp {
         #expect(tiles.first { $0.id == .mic }?.kind == .settings, "no microphone: nothing to switch")
         #expect(tiles.first { $0.id == .battery }?.detail == "No battery")
         s.wifiOn = true
+        s.wifiJoined = true
+        let nameless = ControlsLogic.tiles(s).first { $0.id == .wifi }
+        #expect(nameless?.label == "Wi-Fi" && nameless?.detail == "Connected", "joined, though macOS doesn't tell the name")
         s.wifiName = "Harbour Guest"
         s.bluetoothOn = true
         s.bluetoothConnected = ["Headphones"]
@@ -514,9 +517,23 @@ private func app(_ name: String) -> FrontApp {
         let bt = ControlsLogic.bluetoothPopup("Headphones", connected: true, battery: 80)
         #expect(bt.title == "Headphones" && bt.body == "Connected · 80%" && bt.kind == .message)
         #expect(ControlsLogic.bluetoothPopup("Headphones", connected: false, battery: nil).body == "Disconnected")
+        let unnamed = ControlsLogic.bluetoothPopup(nil, connected: true, battery: nil)
+        #expect(unnamed.title == "Bluetooth" && unnamed.body == "Connected" && unnamed.kind == .message)
         #expect(ControlsLogic.wifiPopup("Harbour Guest", connected: true).title == "Harbour Guest")
         #expect(ControlsLogic.wifiPopup(nil, connected: false).title == "Wi-Fi")
         #expect(ControlsLogic.powerPopup(Battery(percent: 64, charging: true, pluggedIn: true)).title == "64%")
+    }
+
+    @Test func aNetworkJoinedOrLeftIsNewsWithOrWithoutItsName() {
+        #expect(ControlsLogic.wifiChange((false, nil), (true, "Cafe")) == true)
+        #expect(ControlsLogic.wifiChange((false, nil), (true, nil)) == true)
+        #expect(ControlsLogic.wifiChange((true, nil), (false, nil)) == false)
+        #expect(ControlsLogic.wifiChange((true, "Cafe"), (true, "Library")) == true, "from one network to another")
+        #expect(ControlsLogic.wifiChange((true, "Cafe"), (true, "Cafe")) == nil)
+        #expect(ControlsLogic.wifiChange((false, nil), (false, nil)) == nil)
+        // The Location permission was given, or taken back: the same network.
+        #expect(ControlsLogic.wifiChange((true, nil), (true, "Cafe")) == nil)
+        #expect(ControlsLogic.wifiChange((true, "Cafe"), (true, nil)) == nil)
     }
 
     @Test func onlyTheChargerGoingInOrOutAndDevicesComingOrGoingAreNews() {

@@ -235,8 +235,8 @@ Bunlar da tasarım kararlarıdır; etkileri ölçülmedi:
   Sekme açık ve bir şey çalıyorken süre için saniyede iki kez yeniden çizilir;
   başka zaman zamanlayıcı yoktur. Kapalı adadaki üç çubuğu macOS'in pencere
   sunucusu oynatır (ölçümü yukarıda).
-- Mac'ten gelen pop-up'lar için yoklama yoktur: Core Audio, I/O Kit, CoreWLAN
-  ve IOBluetooth değişikliği kendileri bildirir; her biri yalnızca pop-up'ı
+- Mac'ten gelen pop-up'lar için yoklama yoktur: Core Audio, I/O Kit (pil ve
+  giriş aygıtları), CoreWLAN ve IOBluetooth değişikliği kendileri bildirir; her biri yalnızca pop-up'ı
   açıkken dinlenir.
 - Bildirim Merkezi yoklanmaz: dosyası değişince (0,6 sn bekletilerek) ve sekme
   açılınca okunur; ayar kapalıyken hiç okunmaz.

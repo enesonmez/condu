@@ -10,6 +10,21 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the Wi-Fi and Bluetooth popups that never came
+
+Both found by hand on 2026-12-20.
+
+- Without the Location permission macOS tells no network's name, and without a
+  name there was no popup and no word why. Joining and leaving are now said
+  without the permission too ("Wi-Fi", "Connected"), with it by the network's
+  name. The Wi-Fi tile says "Connected" as well.
+- A Bluetooth permission that had to be given again (after a rebuild) did not
+  reach the popups until a setting changed, the Space changed or the Mac woke.
+- A Bluetooth keyboard, mouse, headset or speaker coming or going is now said
+  before the permission is given, without its name, from what macOS lists in
+  public (the I/O Registry and Core Audio). Nothing brings up a question.
+- After this: `make test` 594 tests in 92 suites, `make e2e` 57 in 7.
+
 ### Changed: the documents
 
 - The same facts stood in up to nine documents, and some copies had gone stale.
@@ -53,7 +68,9 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 - The volume keys and Caps Lock, on 2026-12-19: without Accessibility macOS
   answers the keys and the island shows the level too; with it only the island
   does, noticed without a restart. Sixteen presses from silence to full, the
-  quarter step, mute, and the keys Condu leaves alone.
+  quarter step, mute, and the keys Condu leaves alone. On 2026-12-20: with the
+  settings switched off the keys are macOS' again; the popups for the charger
+  and the microphone.
 
 ### Added: your apps in Search
 

@@ -1322,7 +1322,14 @@ extension FakeHost {
         let token = audio.watch { _ in }
         audio.unwatch(token)
         if let b = MacPower().battery() { #expect((0...100).contains(b.percent)) }
-        _ = MacWifi().on
+        // Wi-Fi: whether a network is joined, which macOS tells without Location; Bluetooth: what can be seen without its permission.
+        let wifi = MacWifi()
+        if wifi.on != true { #expect(!wifi.joined) }
+        if wifi.name != nil { #expect(wifi.joined) }
+        let wireless = MacWireless()
+        #expect(wireless.connected() == wireless.connected() && !wireless.connected().contains(""))
+        for _ in 0..<3 { wireless.unwatch(wireless.watch { _ in }) }
+        #expect(MacWireless.mark("AA:0B:1C") == MacWireless.mark("aa-0b-1c"), "one device, whichever list it is in")
         _ = MacAppearance().dark
         let keys = MacKeys()
         if !keys.trusted { #expect(!keys.start { _ in false }, "without the permission no key is listened to") }
@@ -1344,7 +1351,7 @@ extension FakeHost {
     @Test func theVolumeShowsWhenItChangesAndOnlyThen() {
         let host = FakeHost()
         let (popups, mac) = made(host)
-        #expect(popups.listening == ["audio", "power"], "by default: nothing that needs a permission")
+        #expect(popups.listening == ["audio", "power", "wireless"], "by default: nothing that needs a permission")
         mac.say(.volume)
         #expect(host.popups.isEmpty, "told, but nothing changed")
         mac.setVolume(0.6)
@@ -1371,7 +1378,7 @@ extension FakeHost {
         #expect(mac.press(.volumeUp(fine: false)) == false)
         mac.isTrusted = true
         popups.follow(Config().popups)
-        #expect(popups.listening == ["audio", "power", "keys"])
+        #expect(popups.listening == ["audio", "power", "wireless", "keys"])
         #expect(mac.press(.volumeUp(fine: false)), "taken: macOS doesn't show its own popup as well")
         #expect(mac.level == 0.5625)
         #expect(host.popups.last?.kind == .level(0.5625))
@@ -1403,7 +1410,7 @@ extension FakeHost {
     @Test func theChargerWifiAndBluetoothSayWhenTheyComeAndGo() {
         let host = FakeHost()
         let (popups, mac) = made(host, "[popups]\nwifi = true\nbluetooth_gone = true\n")
-        #expect(popups.listening == ["audio", "power", "wifi"], "Bluetooth not before its list was used")
+        #expect(popups.listening == ["audio", "power", "wifi", "wireless"], "the devices by name not before their list was used")
         mac.power = Battery(percent: 63, charging: false, pluggedIn: false)
         mac.sayPower()
         #expect(host.popups.isEmpty, "a percent less is no news")
@@ -1421,7 +1428,7 @@ extension FakeHost {
         // The Bluetooth list was used: from now on devices say when they come and go.
         host.keep("controls.json", ["bluetooth": true])
         NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil)
-        #expect(popups.listening.contains("bluetooth"))
+        #expect(popups.listening == ["audio", "bluetooth", "power", "wifi"], "one way or the other, never both")
         mac.paired[0].connected = true
         mac.sayBluetooth()
         #expect(host.popups.last?.title == "Headphones" && host.popups.last?.body == "Connected")
@@ -1430,5 +1437,83 @@ extension FakeHost {
         #expect(host.popups.last?.body == "Disconnected")
         popups.follow(PopupsConfig.none)
         #expect(popups.listening.isEmpty && !mac.bluetoothWatched)
+    }
+
+    @Test func withoutThePermissionsWifiAndBluetoothAreSaidWithoutNames() {
+        let host = FakeHost()
+        let mac = host.services.scriptControls()
+        mac.names = false
+        mac.bluetoothPermission = .unasked
+        mac.wifiName = "Harbour Guest"
+        mac.paired = [BluetoothDevice(id: "aa-01", name: "Headphones", connected: false), BluetoothDevice(id: "aa-02", name: "Mouse", connected: true)]
+        let popups = SystemPopups(services: host.services, gate: host.gate) { host.show($0) }
+        popups.follow(Config.parse("[popups]\nwifi = true\nbluetooth_gone = true\n").0.popups)
+        mac.sayWifi()
+        mac.sayWireless()
+        #expect(host.popups.isEmpty, "what was there at the start is no news")
+        mac.wifiOn = false
+        mac.sayWifi()
+        #expect(host.popups.last?.title == "Wi-Fi" && host.popups.last?.body == "Disconnected")
+        mac.wifiOn = true
+        mac.sayWifi()
+        #expect(host.popups.last?.title == "Wi-Fi" && host.popups.last?.body == "Connected")
+        mac.sayWifi()
+        #expect(host.popups.count == 2, "said once")
+        // Location is allowed: the network's name is no news, the next change has it.
+        mac.names = true
+        mac.sayWifi()
+        #expect(host.popups.count == 2)
+        mac.wifiOn = false
+        mac.sayWifi()
+        #expect(host.popups.last?.title == "Harbour Guest" && host.popups.last?.body == "Disconnected")
+        mac.paired[0].connected = true
+        mac.sayWireless()
+        #expect(host.popups.last?.title == "Bluetooth" && host.popups.last?.body == "Connected")
+        mac.paired[0].connected = false
+        mac.sayWireless()
+        #expect(host.popups.last?.title == "Bluetooth" && host.popups.last?.body == "Disconnected")
+        #expect(host.popups.count == 5)
+        #expect(mac.bluetoothQuestions == 0 && !mac.bluetoothWatched && !mac.did.contains("devices"), "Bluetooth itself was left alone")
+        popups.follow(Config.parse("[popups]\nbluetooth_gone = false\n").0.popups)
+        mac.paired[1].connected = false
+        mac.sayWireless()
+        #expect(host.popups.count == 5, "a device going away is off by default")
+        popups.stop()
+        #expect(popups.listening.isEmpty)
+    }
+
+    /// With the real IOBluetooth the first call waits until the user has answered macOS.
+    final class WaitsForTheAnswer: BluetoothSource {
+        let mac: ScriptedControls
+        init(_ mac: ScriptedControls) { self.mac = mac }
+        var permission: Permission { mac.bluetoothPermission }
+        var on: Bool? { mac.bluetoothOn }
+        func devices() -> [BluetoothDevice] { mac.devices() }
+        func connect(_ id: String) -> Bool { mac.connect(id) }
+        func disconnect(_ id: String) -> Bool { mac.disconnect(id) }
+        func watch(_ changed: @escaping (()) -> Void) -> Int {
+            mac.bluetoothPermission = .allowed
+            return mac.watchBluetooth(changed)
+        }
+        func unwatch(_ token: Int) { mac.unwatch(token) }
+    }
+
+    @Test func aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups() {
+        let host = FakeHost()
+        host.keep("controls.json", ["bluetooth": true])
+        let (popups, mac) = made(host)
+        mac.bluetoothPermission = .unasked
+        host.services.slots["bluetooth"] = WaitsForTheAnswer(mac) as BluetoothSource
+        popups.follow(Config.parse("").0.popups)
+        #expect(popups.listening.contains("wireless") && !popups.listening.contains("bluetooth"))
+        let panel = ControlsPanel(host: host)
+        panel.opened()
+        panel.act(Action("ctl.tile", "bluetooth"))
+        #expect(popups.listening.contains("bluetooth") && !popups.listening.contains("wireless"))
+        mac.paired[0].connected = true
+        mac.sayBluetooth()
+        #expect(host.popups.last?.title == "Headphones")
+        panel.closed()
+        popups.stop()
     }
 }

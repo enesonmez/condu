@@ -7,6 +7,9 @@
 // keys itself, so macOS' own popup doesn't show as well. Without it nothing
 // is taken from macOS: the level still shows here when it changes.
 // Each source is listened to only while its popup is switched on.
+//
+// Wi-Fi and Bluetooth need no permission to be said: without Location or
+// Bluetooth the popup has no name in it, with it the network's or device's own.
 
 import AppKit
 import ConduCore
@@ -21,8 +24,9 @@ final class SystemPopups {
     private var lastMuted = false
     private var lastMic: Bool?
     private var lastBattery: Battery?
-    private var lastWifi: (on: Bool?, name: String?) = (nil, nil)
+    private var lastWifi: (joined: Bool, name: String?) = (false, nil)
     private var lastDevices: [BluetoothDevice] = []
+    private var lastWireless: Set<String> = []
     private var keys = false
     private var observer: NSObjectProtocol?
 
@@ -57,13 +61,20 @@ final class SystemPopups {
             return self.services.power.watch { [weak self] _ in self?.power() }
         } stop: { self.services.power.unwatch($0) }
         want("wifi", c.wifi) {
-            self.lastWifi = (self.services.wifi.on, self.services.wifi.name)
+            self.lastWifi = (self.services.wifi.joined, self.services.wifi.name)
             return self.services.wifi.watch { [weak self] _ in self?.wifi() }
         } stop: { self.services.wifi.unwatch($0) }
-        // Bluetooth only once the user has used its list in Quick Controls, and while macOS allows it: it
-        // may have forgotten that (Condu was rebuilt), and listening would then make it ask at the start.
+        // The devices by name only once the user has used their list in Quick Controls, and while macOS allows
+        // it: it may have forgotten that (Condu was rebuilt), and listening would then make it ask at the start.
+        // Until then what can be seen without asking, without names.
         let used = Kept<ControlsPanel.Kept>("controls.json", gate: gate).load(ControlsPanel.Kept()).bluetooth
-        want("bluetooth", (c.bluetooth || c.bluetoothGone) && used && services.bluetooth.permission == .allowed) {
+        let wanted = c.bluetooth || c.bluetoothGone
+        let named = wanted && used && services.bluetooth.permission == .allowed
+        want("wireless", wanted && !named) {
+            self.lastWireless = self.services.wireless.connected()
+            return self.services.wireless.watch { [weak self] _ in self?.wireless() }
+        } stop: { self.services.wireless.unwatch($0) }
+        want("bluetooth", named) {
             self.lastDevices = self.services.bluetooth.devices()
             return self.services.bluetooth.watch { [weak self] _ in self?.bluetooth() }
         } stop: { self.services.bluetooth.unwatch($0) }
@@ -175,12 +186,21 @@ final class SystemPopups {
     }
 
     private func wifi() {
-        let now = (on: services.wifi.on, name: services.wifi.name)
+        let now = (joined: services.wifi.joined, name: services.wifi.name)
+        // Just joined and the name still on its way: macOS tells again when it is there.
+        if now.joined, now.name == nil, services.wifi.namesAllowed { return }
         defer { lastWifi = now }
-        guard config.wifi else { return }
-        let was = lastWifi.on == true && lastWifi.name != nil, isNow = now.on == true && now.name != nil
-        if isNow, !was || now.name != lastWifi.name { show(ControlsLogic.wifiPopup(now.name, connected: true)) } else if was, !isNow {
-            show(ControlsLogic.wifiPopup(lastWifi.name, connected: false))
+        guard config.wifi, let joined = ControlsLogic.wifiChange(lastWifi, now) else { return }
+        show(ControlsLogic.wifiPopup(joined ? now.name : lastWifi.name, connected: joined))
+    }
+
+    private func wireless() {
+        let now = services.wireless.connected()
+        defer { lastWireless = now }
+        if !now.subtracting(lastWireless).isEmpty {
+            if config.bluetooth { show(ControlsLogic.bluetoothPopup(nil, connected: true, battery: nil)) }
+        } else if !lastWireless.subtracting(now).isEmpty, config.bluetoothGone {
+            show(ControlsLogic.bluetoothPopup(nil, connected: false, battery: nil))
         }
     }
 

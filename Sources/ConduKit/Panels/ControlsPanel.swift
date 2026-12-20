@@ -21,7 +21,7 @@ final class ControlsPanel: Panel {
         case none, wifi, bluetooth
     }
 
-    /// Posted when the Bluetooth list was used for the first time, and when macOS has then allowed it.
+    /// Posted when Bluetooth may have become readable: its list was opened, or macOS has then allowed it.
     static let usedBluetooth = NSNotification.Name("dev.condu.mac.usedBluetooth")
 
     private var state = ControlsState()
@@ -114,6 +114,7 @@ final class ControlsPanel: Panel {
         next.micMuted = audio.micMuted
         next.wifiOn = s.wifi.on
         next.wifiName = s.wifi.name
+        next.wifiJoined = s.wifi.joined
         next.dark = s.appearance.dark
         next.battery = s.power.battery()
         if readsBluetooth {
@@ -399,8 +400,11 @@ final class ControlsPanel: Panel {
             }
             scroll.jump(to: 0)
             // (Not listened to before its list was used, nor while macOS hadn't allowed it.)
-            if !tokens.contains(where: { $0.0 == "bluetooth" }) { watch() }
-            if first { NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil) }
+            let listened = tokens.contains { $0.0 == "bluetooth" }
+            if !listened { watch() }
+            // Also when the list was used long ago: macOS may have forgotten its permission, and `watch` above
+            // then waited for the user's answer, so that nobody else has heard of it.
+            if first || !listened { NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil) }
             read()
             paceLists()
         case .dark:

@@ -247,6 +247,7 @@ public enum AppServices {
             case "mic"?: mac.say(.mic)
             case "wifi"?: mac.sayWifi()
             case "bluetooth"?: mac.sayBluetooth()
+            case "wireless"?: mac.sayWireless()
             case "power"?: mac.sayPower()
             case "key up"?: took = mac.press(.volumeUp(fine: false))
             case "key down"?: took = mac.press(.volumeDown(fine: false))

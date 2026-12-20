@@ -286,13 +286,20 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - **Names of Wi-Fi networks** are something macOS counts as your location: it
   gives them to an app only with the Location permission. Condu makes macOS
   ask for it only when you press "Allow…" in the Wi-Fi list. Condu never asks
-  macOS where you are, and the names are neither kept nor sent.
+  macOS where you are, and the names are neither kept nor sent. Without the
+  permission Condu still knows whether a network is joined, not which.
 - **Bluetooth** is not touched until you open the Bluetooth list for the
   first time; macOS asks you then, and only then: if it has forgotten your
   answer, Condu waits until you open the list again. After that Condu reads the names and
   addresses of your paired devices and whether each is connected, while the
   tab is open and for the "device connected" popup. Only the fact that you
   opened the list is kept (`controls.json`).
+- **Until then, for that popup,** Condu looks at macOS' list of connected
+  keyboards, mice and the like and at the sound devices, which need no
+  permission, only to see whether one that is connected over Bluetooth came or
+  went. It tells them apart by the number macOS lists for them, which is held
+  in memory only; their names are not read for this. Nothing is looked at with both
+  Bluetooth popups switched off.
 - **What Condu changes, and only when you press it:** the volume and mute,
   the output in use, the microphone's mute, Wi-Fi on or off, a Bluetooth
   device connected or disconnected, light or dark. Each is done with the

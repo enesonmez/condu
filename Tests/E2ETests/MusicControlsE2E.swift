@@ -191,10 +191,37 @@ import Testing
         #expect(try app.send("service", ["controls": [:] as [String: Any]]).strings("listening").contains("bluetooth"))
     }
 
+    @Test func wifiAndBluetoothPopUpWithoutTheirNamesUntilMacOSTellsThem() throws {
+        let app = try Condu(config: "[popups]\nwifi = true\nbluetooth_gone = true\n")
+        func tell(_ what: [String: Any]) throws -> [String: Any] { try app.send("service", ["controls": what]) }
+        var said = try tell(Self.mac.merging(["names": false, "bluetoothPermission": "unasked", "say": "wifi"]) { a, _ in a })
+        #expect(said.strings("listening").contains("wireless") && !said.strings("listening").contains("bluetooth"))
+        try app.send("clock", ["advance": 4.0])
+        said = try tell(["wifiOn": false, "say": "wifi"])
+        #expect(said.dict("popup").string("title") == "Wi-Fi" && said.dict("popup").string("body") == "Disconnected")
+        said = try tell(["wifiOn": true, "say": "wifi"])
+        #expect(said.dict("popup").string("title") == "Wi-Fi" && said.dict("popup").string("body") == "Connected")
+        #expect(pictureHasContent(try app.shot()))
+        said = try tell(["devices": [["id": "aa-01", "name": "Headphones", "connected": true]], "say": "wireless"])
+        #expect(said.dict("popup").string("title") == "Bluetooth" && said.dict("popup").string("body") == "Connected")
+        #expect(said["bluetoothQuestions"] as? Int == 0 && !said.strings("did").contains("devices"))
+        // Both are allowed: from now on by name.
+        said = try tell(["names": true, "say": "wifi"])
+        said = try tell(["wifiOn": false, "say": "wifi"])
+        #expect(said.dict("popup").string("title") == "Harbour Guest")
+        try app.open("controls")
+        try app.click("ctl.tile:bluetooth")
+        _ = try tell(["bluetoothPermission": "allowed"])
+        #expect(try app.waitPanel("controls") { $0["devices"] as? Int == 1 })
+        try app.send("close")
+        said = try tell(["devices": [["id": "aa-01", "name": "Headphones", "connected": false]], "say": "bluetooth"])
+        #expect(said.dict("popup").string("title") == "Headphones" && said.dict("popup").string("body") == "Disconnected")
+    }
+
     @Test func theMacsOwnChangesPopUpAndTheVolumeKeysAreTakenOnlyWithThePermission() throws {
         let app = try Condu()
         var said = try app.send("service", ["controls": Self.mac.merging(["follow": true]) { a, _ in a }])
-        #expect(said.strings("listening") == ["audio", "power"], "by default nothing that needs a permission")
+        #expect(said.strings("listening") == ["audio", "power", "wireless"], "by default nothing that needs a permission")
         #expect(said.bool("keys") == false)
         // The level changed elsewhere: it shows.
         said = try app.send("service", ["controls": ["volume": 0.75, "say": "volume"]])
@@ -219,7 +246,7 @@ import Testing
         said = try app.send("service", ["controls": ["battery": ["percent": 64, "pluggedIn": true], "say": "power"]])
         #expect(said.dict("popup").string("title") == "64%")
         // Switched off in config.toml: the keys are macOS' again and nothing is listened to.
-        try app.writeConfig("[popups]\nvolume = false\nmic = false\npower = false\ncaps_lock = false\n")
+        try app.writeConfig("[popups]\nvolume = false\nmic = false\npower = false\ncaps_lock = false\nbluetooth = false\n")
         #expect(try app.wait { _ in (try? app.send("service", ["controls": [:] as [String: Any]]).strings("listening").isEmpty) == true })
         said = try app.send("service", ["controls": ["say": "key up"]])
         #expect(said["took"] as? Bool == false)

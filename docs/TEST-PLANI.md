@@ -195,7 +195,7 @@ Mac'e hiç dokunmaz.
 | Betikli bağdaştırıcı | Yerine geçtiği | Test ona ne söyler, ondan ne okur |
 |---|---|---|
 | `ScriptedMusic` | `MacMusic` | hangi çalar çalışıyor, sorulunca ne yanıt veriyor (parça, "bir şey çalmıyor", "izin yok"), kapak; `say` ile çaların bildirimi. Okunan: `asked` (kime soruldu), `sent` (hangi düğme söylendi) |
-| `ScriptedControls` (+ `ScriptedBluetooth`, `ScriptedPower`) | `MacAudio`, `MacWifi`, `MacBluetooth`, `MacPower`, `MacAppearance`, `MacKeys` | ses düzeyi, sessiz, çıkışlar, mikrofon, Wi-Fi açık mı ve adı, menzildeki ağlar, adlara izin var mı, eşleşmiş aygıtlar, pil, koyu mu, Erişilebilirlik verilmiş mi; "macOS izin vermedi" durumları (`refusesPower`, `refusesConnect`, `refusesDark`); `press` ile tuş. Okunan: `did` (Mac'ten sırayla ne istendi) |
+| `ScriptedControls` (+ `ScriptedBluetooth`, `ScriptedWireless`, `ScriptedPower`) | `MacAudio`, `MacWifi`, `MacBluetooth`, `MacWireless`, `MacPower`, `MacAppearance`, `MacKeys` | ses düzeyi, sessiz, çıkışlar, mikrofon, Wi-Fi açık mı ve adı, menzildeki ağlar, adlara izin var mı, eşleşmiş aygıtlar, pil, koyu mu, Erişilebilirlik verilmiş mi; "macOS izin vermedi" durumları (`refusesPower`, `refusesConnect`, `refusesDark`); `press` ile tuş. Okunan: `did` (Mac'ten sırayla ne istendi) |
 | `ScriptedProcesses` | `MacProcesses` | sırayla verilecek ölçümler, hangi uygulama sonlandırılabilir, hangisi inatçı. Okunan: `quits`, `forced` |
 | `ScriptedUsage` | `MacUsage` | önde hangi uygulama var, neler çalışıyor, kaç ms'dir dokunulmadı, ekranı açık tutan bir şey var mı; `say` ile "öne geldi / gitti / döndü" |
 | `ScriptedNotices` | `MacNotices` | merkezin "içeriği" ya da sorun (`needsAccess`, `unreadable`); `say` ile "dosya değişti". Okunan: `reads` (kaç kez okundu) |
@@ -230,7 +230,8 @@ birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak oku
   ancak listesi açıldıktan sonra sorulur ve aygıtlar oradan bağlanır.
 - **Mac'ten gelen pop-up'lar** (`SystemPopupsTests`): ses yalnızca değişince
   gösterilir; ses tuşları yalnızca izin **ve** ayar varken alınır; şarj
-  aleti, Wi-Fi ve Bluetooth gelip gidince söyler.
+  aleti, Wi-Fi ve Bluetooth gelip gidince söyler, izin yokken adsız; macOS
+  çağrıyı beklettiği sırada verilen Bluetooth izni pop-up'lara da ulaşır.
 
 Faz 4'ün çizimleri de olağan ve en dar genişlikte, açık temada ve Türkçe
 çizilir.
@@ -316,7 +317,7 @@ saklamaz; hiçbiri izin istemez ve hiçbir şeyi değiştirmez.
 |---|---|---|
 | `theRealMacCanBeMeasured` | `MacProcesses.sample()` iki kez, 0,25 sn arayla | saat ilerledi, işlemci sayaçları arttı, bellek 1 GB'tan büyük ve kullanılan ≤ toplam, 10'dan çok süreç ve testin kendisi aralarında, paylar 0–100 arası. Var olmayan bir uygulama ve Finder "sonlandırılamaz" çıkar; hiçbir şey sonlandırılmaz |
 | `theRealMacSaysWhatIsInFrontWithoutBeingAskedInALoop` | `MacUsage`'ın çağrıları | yalnızca yanıt verdikleri; ne yanıt verdikleri (öndeki uygulamanın adı) bakılmaz |
-| `theRealSwitchesCanBeReadWithoutTouchingThem` | `MacAudio` (düzey, sessiz, mikrofon, çıkışlar, dinleyici ekle/çıkar), `MacPower`, `MacWifi().on`, `MacAppearance().dark`, `MacKeys().trusted` | düzey 0–1 arası, en çok bir varsayılan çıkış, yüzde 0–100; Erişilebilirlik verilmemişse tuş dinlemesinin **başlamadığı**. Bluetooth'a hiç dokunulmaz |
+| `theRealSwitchesCanBeReadWithoutTouchingThem` | `MacAudio` (düzey, sessiz, mikrofon, çıkışlar, dinleyici ekle/çıkar), `MacPower`, `MacWifi` (`on`, `joined`, `name`), `MacWireless` (bak, dinleyici ekle/çıkar), `MacAppearance().dark`, `MacKeys().trusted` | düzey 0–1 arası, en çok bir varsayılan çıkış, yüzde 0–100; Erişilebilirlik verilmemişse tuş dinlemesinin **başlamadığı**; Wi-Fi kapalıyken bağlı, adı varken bağlı değil denmediği. IOBluetooth'a hiç dokunulmaz |
 | `theCentresDatabaseIsReadWithoutBeingChanged` | `MacNotices`, ama **testin kendi oluşturduğu** bir veritabanına karşı | beklenen düzendeki kayıtlar okunur, sözcüksüz kayıtlar atılır, dosya okunduktan sonra bayt bayt aynıdır; olmayan dosya "erişim gerek", başka bir veritabanı "okunamıyor" der. Kullanıcının gerçek Bildirim Merkezi'ne bakılmaz |
 
 `NetTabsTests` içinde davranış olarak sınananlar:
@@ -513,7 +514,9 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
    `did` listesinden okunur).
 5. macOS'in unuttuğu Bluetooth izni açılışta sorulmaz, listesi açılınca sorulur
    ve liste yanıttan sonra kendiliğinden dolar.
-6. Mac'in kendi değişiklikleri pop-up olur ve ses tuşları yalnızca izin
+6. Wi-Fi ve Bluetooth, izin verilene kadar pop-up'ta adsız, sonra adıyla
+   söylenir.
+7. Mac'in kendi değişiklikleri pop-up olur ve ses tuşları yalnızca izin
    varken alınır.
 
 Araçlar (`ToolsE2E.swift`):
@@ -700,6 +703,7 @@ test duruyor:
 |---|---|
 | Adında rakam olan SVG öznitelikleri (`x1`, `x2`) okunmuyordu; geçişler düz renk çıkıyordu | `SVGPictures.aPictureIsDrawnInItsColours` |
 | İngilizce olmayan macOS'te uygulama yalnızca çevrilmiş adıyla bulunuyordu | `anAppIsFoundByItsNameInTheUsersLanguageAndByItsFile`, E2E `searchFindsAnAppOpensItAndRemembersIt` |
+| Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu (elle denerken bulundu) | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
 | Pano sekmesinin çipleri uzun sözcüklü dillerde dar genişliğe sığmıyor, son ikisi hiç çizilmiyordu | `TabsInTurkish.everyBuiltTabFitsInTurkish` |
 
@@ -950,13 +954,17 @@ Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
       (Condu onları almıyor). (19 Aralık 2026: parlaklık ve çal/duraklat.)
 - [x] `TS-4` Caps Lock açılıp kapanınca tek sözcüklük pop-up; yazı yazarken hiçbir
       gecikme ya da kayıp tuş yok. (19 Aralık 2026)
-- [ ] `TS-5` `[popups] take_volume_keys = false`: tuşlar yine macOS'in; `volume =
+- [x] `TS-5` `[popups] take_volume_keys = false`: tuşlar yine macOS'in; `volume =
       false` ve `caps_lock = false`: Condu hiçbir tuşu dinlemiyor.
+      (20 Aralık 2026, MacBook Air M2, macOS 26.3.1.)
 - [ ] `TS-6` Kendi düzeyi olmayan bir çıkışta (bazı ekran hoparlörleri) tuşlar
       macOS'e bırakılıyor.
 - [ ] `TS-7` Şarj aleti takılıp çıkarılınca, mikrofon sessize alınınca pop-up;
-      `[popups] wifi = true` iken ağa katılınca ve ayrılınca; Bluetooth
-      listesi kullanıldıktan sonra bir aygıt bağlanınca.
+      `[popups] wifi = true` iken ağa katılınca ve ayrılınca; bir Bluetooth
+      aygıtı bağlanınca ve (`bluetooth_gone = true` iken) ayrılınca. Son ikisi
+      izin yokken "Wi-Fi" ve "Bluetooth" diye, izin varken adıyla. (20 Aralık
+      2026, MacBook Air M2, macOS 26.3.1: şarj aleti ve mikrofon tamam. Wi-Fi
+      ve Bluetooth çıkmadı; aynı gün düzeltildi, yeniden denenecek.)
 - [ ] `TS-8` Uygulama yeniden derlendikten sonra Erişilebilirlik izni duruyor mu.
 
 Görev Yöneticisi:

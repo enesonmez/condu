@@ -63,12 +63,12 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 591 unit and drawing tests and 56 end-to-end tests, and all of them pass.
+are 594 unit and drawing tests and 57 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,267 KB
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,288 KB
 (3,344 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything
@@ -236,10 +236,11 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   percent) and Caps Lock as one word; a Bluetooth device connecting, a Wi-Fi
   network joined or left and a new notification as two lines (a click opens
   the tab). **Settings, Popups** switches each one; a Wi-Fi network and a
-  Bluetooth device going away are off at first. Caps Lock needs macOS'
-  Accessibility permission, Bluetooth shows only once you have opened the
-  Bluetooth list in Quick Controls, and notifications only once you switched
-  them on in their tab; see [Permissions](#permissions). The brightness keys
+  Bluetooth device going away are off at first. Wi-Fi and
+  Bluetooth are said without any permission, only without a name; with
+  Location and Bluetooth allowed, the network's or the device's name is there.
+  Caps Lock needs macOS' Accessibility permission, and notifications show only
+  once you switched them on in their tab; see [Permissions](#permissions). The brightness keys
   are left to macOS.
 
   <img src="docs/pictures/popup.png" width="404" alt="A reminder shown by the closed island">
@@ -433,8 +434,8 @@ app.
 | **Automation**, for System Events | switching dark mode | macOS asks the first time you press the Dark mode tile | the tile says macOS did not let it; nothing is shown as switched |
 | **Accessibility** | answering the volume and mute keys in place of macOS, and the Caps Lock popup | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Data & about** has a button that opens the page), Condu notices within a few seconds when you got there by that button, otherwise the next time it starts or wakes | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup |
 | **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
-| **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works |
-| **Bluetooth** | listing your paired devices, connecting and disconnecting one, the popup when one connects | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings |
+| **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works, and the popup says "Wi-Fi" in place of the name |
+| **Bluetooth** | listing your paired devices, connecting and disconnecting one, their names in the popup | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings; the popup says "Bluetooth" in place of the name, for keyboards, mice, headphones and speakers |
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
 | **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says how to allow it and has a button that opens that page. macOS closes and reopens Condu before it counts the permission |
 
@@ -616,7 +617,7 @@ take_volume_keys = true   # answer the volume keys itself; only with Accessibili
 mic = true
 caps_lock = true          # only with Accessibility
 power = true              # the charger going in or out
-bluetooth = true          # a device connects; only once you used the Bluetooth list
+bluetooth = true          # a device connects; by name once you used the Bluetooth list
 bluetooth_gone = false
 wifi = false
 notifications = true      # only with [notifications] system = true

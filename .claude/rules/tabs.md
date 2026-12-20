@@ -126,9 +126,10 @@ is added once for users who have their own `panels` list.
 - **Wallpapers** holds the cards of the section on view in memory, and drops
   them when the section changes and when the tab closes; they are read again
   from `wallpapers/small/`.
-- **Quick Controls** posts `ControlsPanel.usedBluetooth` when the Bluetooth
-  list was used for the first time; `SystemPopups` listens to Bluetooth from
-  then on.
+- **Quick Controls** posts `ControlsPanel.usedBluetooth` whenever Bluetooth may
+  have become readable (its list was opened, macOS' question was answered);
+  `SystemPopups` then listens to it by name, until then through
+  `services.wireless`.
 - **Tools** takes a drop only while it is the tab on view. The island asks the
   tab in front first and then the others in the order of the tab row, and Tools
   comes before the File shelf: if it said yes at any time, it would take every

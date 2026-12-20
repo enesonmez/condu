@@ -225,7 +225,7 @@ public final class MacAudio: AudioSource {
 /// again when it is to be taken away, and Core Audio says it worked all the
 /// same. The listeners then doubled at every change of device, until one
 /// press of the microphone tile kept Condu busy for nine seconds.
-private final class AudioEar {
+final class AudioEar {
     private static let lock = NSLock()
     private static var all: [Int: () -> Void] = [:]
     private static var next = 0
@@ -282,6 +282,8 @@ public protocol WifiSource: AnyObject {
     var on: Bool? { get }
     /// The network joined; nil when none, or when macOS doesn't tell (it counts names as the user's location).
     var name: String? { get }
+    /// Whether a network is joined. macOS tells this without the Location permission.
+    var joined: Bool { get }
     /// False when macOS didn't let Condu switch it.
     func setPower(_ on: Bool) -> Bool
     /// The networks in range. Slow: done in the background.
@@ -302,6 +304,8 @@ public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationMan
 
     public var on: Bool? { interface?.powerOn() }
     public var name: String? { interface.flatMap { $0.powerOn() ? $0.ssid() : nil } }
+    /// The strength of the signal is 0 while no network is joined (so Apple's description says).
+    public var joined: Bool { interface.map { $0.powerOn() && ($0.rssiValue() != 0 || $0.ssid() != nil) } ?? false }
 
     public func setPower(_ on: Bool) -> Bool {
         guard let i = interface else { return false }
@@ -338,6 +342,7 @@ public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationMan
         client.delegate = self
         try? client.startMonitoringEvent(with: .powerDidChange)
         try? client.startMonitoringEvent(with: .ssidDidChange)
+        try? client.startMonitoringEvent(with: .linkDidChange)
         return token
     }
 
@@ -354,6 +359,10 @@ public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationMan
     }
 
     public func ssidDidChangeForWiFiInterface(withName interfaceName: String) {
+        DispatchQueue.main.async { [weak self] in self?.watchers.tell(()) }
+    }
+
+    public func linkDidChangeForWiFiInterface(withName interfaceName: String) {
         DispatchQueue.main.async { [weak self] in self?.watchers.tell(()) }
     }
 }
@@ -661,6 +670,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     private let audioWatchers = Watchers<AudioChange>()
     private let wifiWatchers = Watchers<Void>()
     private let bluetoothWatchers = Watchers<Void>()
+    private let wirelessWatchers = Watchers<Void>()
     private let powerWatchers = Watchers<Void>()
     private var keyHandler: ((KeyEvent) -> Bool)?
 
@@ -701,6 +711,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     // Wi-Fi
     public var on: Bool? { wifiOn }
     public var name: String? { wifiOn == true && names ? wifiName : nil }
+    public var joined: Bool { wifiOn == true && wifiName != nil }
     public func setPower(_ on: Bool) -> Bool {
         did.append("wifi \(on)")
         guard !refusesPower, wifiOn != nil else { return false }
@@ -738,6 +749,9 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public func watchBluetooth(_ changed: @escaping (()) -> Void) -> Int { bluetoothWatchers.add(changed) }
     public func sayBluetooth() { bluetoothWatchers.tell(()) }
     public var bluetoothWatched: Bool { !bluetoothWatchers.isEmpty }
+    /// The same devices as they are seen without the permission (`ScriptedWireless`).
+    public func watchWireless(_ changed: @escaping (()) -> Void) -> Int { wirelessWatchers.add(changed) }
+    public func sayWireless() { wirelessWatchers.tell(()) }
 
     public func battery() -> Battery? { power }
     public func watchPower(_ changed: @escaping (()) -> Void) -> Int { powerWatchers.add(changed) }
@@ -747,6 +761,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
         audioWatchers.remove(token)
         wifiWatchers.remove(token)
         bluetoothWatchers.remove(token)
+        wirelessWatchers.remove(token)
         powerWatchers.remove(token)
     }
 
@@ -801,6 +816,7 @@ public extension Services {
         slots["audio"] = mac as AudioSource
         slots["wifi"] = mac as WifiSource
         slots["bluetooth"] = ScriptedBluetooth(mac) as BluetoothSource
+        slots["wireless"] = ScriptedWireless(mac) as WirelessSource
         slots["power"] = ScriptedPower(mac) as PowerSource
         slots["appearance"] = mac as AppearanceSource
         slots["keys"] = mac as KeySource

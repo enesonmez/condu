@@ -28,7 +28,8 @@ section 17. Here is how to write the code.
   `power`: the Quick Controls tab and `SystemPopups`) gives a token back from
   `watch` and takes it in `unwatch`. The Mac is listened to while there is at
   least one listener (`Watchers`). The ones with a single listener (`music`,
-  `usage`, `notices`) have a plain `watch` and `unwatch`.
+  `usage`, `notices`) have a plain `watch` and `unwatch`. `wireless` also works
+  with tokens; only `SystemPopups` listens to it.
 - `SystemPopups` listens to a source only while its popup is switched on.
 
 ## Slow work and requests
@@ -124,6 +125,13 @@ section 17. Here is how to write the code.
   tab says so. Do not add guesses. Nothing read from it goes to disk, to the log
   or into `debugState()`. `[notifications] system` is false by default, because
   the first read is what touches a file macOS guards.
+- **The first IOBluetooth call holds the main thread until the user has answered
+  macOS' question**, so the permission is already there when the call returns
+  and nobody saw it change. Tell the others afterwards
+  (`ControlsPanel.usedBluetooth`).
+- **What needs no permission:** whether Wi-Fi is joined (`rssiValue`, not
+  `ssid`), and Bluetooth keyboards, mice and sound devices coming and going
+  (`MacWireless`). A popup without a name is better than none.
 - **There is no public way** to read the graphics processor's load or a
   Bluetooth device's battery, or to switch Bluetooth itself, Night Shift, Focus
   or the brightness (rule 2). Do not look for one again.

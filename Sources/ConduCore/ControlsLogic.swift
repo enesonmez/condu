@@ -74,6 +74,8 @@ public struct ControlsState: Equatable {
     public var micMuted: Bool?
     public var wifiOn: Bool?
     public var wifiName: String?
+    /// A network is joined, whether or not macOS tells its name.
+    public var wifiJoined = false
     public var bluetoothOn: Bool?
     public var bluetoothConnected: [String] = []
     public var dark = false
@@ -119,7 +121,7 @@ public enum ControlsLogic {
         let bt = s.bluetoothConnected
         var out: [ControlTile] = [
             ControlTile(id: .wifi, symbols: [s.wifiOn == false ? "wifi.slash" : "wifi"], label: wifiName ?? "Wi-Fi", plain: wifiName != nil, on: s.wifiOn == true,
-                        kind: .list, detail: s.wifiOn == false ? "Off" : (wifiName == nil ? "" : "Connected")),
+                        kind: .list, detail: s.wifiOn == false ? "Off" : (wifiName != nil || (s.wifiOn == true && s.wifiJoined) ? "Connected" : "")),
             ControlTile(id: .bluetooth, symbols: ["dot.radiowaves.left.and.right", "antenna.radiowaves.left.and.right"],
                         label: bt.count == 1 ? bt[0] : "Bluetooth", plain: bt.count == 1, on: s.bluetoothOn == true, kind: .list,
                         detail: s.bluetoothOn == false ? "Off" : (bt.count > 1 ? "\(bt.count)" : (bt.count == 1 ? "Connected" : ""))),
@@ -213,10 +215,11 @@ public enum ControlsLogic {
         Popup(kind: .word, symbols: [on ? "capslock.fill" : "capslock"], title: on ? tr("On") : tr("Off"), body: tr("Caps Lock"), key: "caps")
     }
 
-    public static func bluetoothPopup(_ name: String, connected: Bool, battery: Int?) -> Popup {
+    /// Without a name (macOS doesn't tell it without the Bluetooth permission) it says only that something came or went.
+    public static func bluetoothPopup(_ name: String?, connected: Bool, battery: Int?) -> Popup {
         let word = connected ? (battery.map { "\(tr("Connected")) · \($0)%" } ?? tr("Connected")) : tr("Disconnected")
-        return Popup(kind: .message, symbols: ["dot.radiowaves.left.and.right", "antenna.radiowaves.left.and.right"], title: name, body: word,
-                     action: Action("tab", PanelID.controls.rawValue), key: "bluetooth.\(name)")
+        return Popup(kind: .message, symbols: ["dot.radiowaves.left.and.right", "antenna.radiowaves.left.and.right"], title: name?.isEmpty == false ? name! : tr("Bluetooth"),
+                     body: word, action: Action("tab", PanelID.controls.rawValue), key: "bluetooth.\(name ?? "")")
     }
 
     public static func wifiPopup(_ name: String?, connected: Bool) -> Popup {
@@ -233,6 +236,15 @@ public enum ControlsLogic {
     public static func powerChanged(_ before: Battery?, _ now: Battery?) -> Bool {
         guard let b = before, let n = now else { return false }
         return b.pluggedIn != n.pluggedIn
+    }
+
+    /// What is worth a popup between two looks at Wi-Fi: true for a network joined, false for one left. A name
+    /// macOS begins or stops telling (the Location permission) is no other network.
+    public static func wifiChange(_ before: (joined: Bool, name: String?), _ now: (joined: Bool, name: String?)) -> Bool? {
+        guard now.joined else { return before.joined ? false : nil }
+        guard before.joined else { return true }
+        if let was = before.name, let name = now.name, was != name { return true }
+        return nil
     }
 
     /// The Bluetooth devices that came or went between two looks: (device, connected now).

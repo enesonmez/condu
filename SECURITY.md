@@ -368,15 +368,16 @@ to allow the rest.
 | Automation: System Events | switching dark mode | pressing the Dark mode tile for the first time | the tile says macOS did not let it |
 | Accessibility | taking the volume and mute keys; the Caps Lock popup | nothing: never requested. **Settings, Data & about** has a button that opens the page | the level still shows when it changes, beside macOS' own popup; no Caps Lock popup |
 | Full Disk Access | reading Notification Centre, read only | nothing: never requested. The tab and **Settings, Notifications** have a button that opens the page | the tab lists only Condu's own notices and says why |
-| Location | the names of Wi-Fi networks (macOS counts these as location; no position is ever asked for) | pressing "Allow…" in the Wi-Fi list | the list says macOS does not tell the names; the Wi-Fi switch still works |
-| Bluetooth | the list of paired devices, connecting, disconnecting, the popup when one connects | opening the Bluetooth list; IOBluetooth is not touched before that, nor while macOS would have to ask (`CBManager.authorization`) | the list says so and how to allow it |
+| Location | the names of Wi-Fi networks (macOS counts these as location; no position is ever asked for) | pressing "Allow…" in the Wi-Fi list | the list says macOS does not tell the names; the Wi-Fi switch still works; the popup has no name in it |
+| Bluetooth | the list of paired devices, connecting, disconnecting, the names in the popup | opening the Bluetooth list; IOBluetooth is not touched before that, nor while macOS would have to ask (`CBManager.authorization`) | the list says so and how to allow it; the popup has no name in it: it goes by the I/O Registry and Core Audio, read only (`Wireless.swift`) |
 | Screen Recording | screenshots: macOS' tool shows other apps' windows only if the app that started it has this permission | pressing **Area** or **Screen**, or the screenshot key (`CGRequestScreenCaptureAccess`), and never opening the tab; where it stands is looked up before every picture (`CGPreflightScreenCaptureAccess`) and nothing about it is remembered | no picture is taken; the tile says how to allow it and has a button that opens the page; macOS needs a restart of Condu to count the permission |
 
 Nothing else the tabs do (reading the clipboard, asking the Mac's index for
 file names, the hot key, drag and drop, making the Keychain item, requests to the
 internet, changing the desktop picture, measuring the Mac, being told which
 app is in front, reading and setting the volume, reading the battery and
-whether Wi-Fi is on) brings up a prompt from macOS. One more prompt can come
+whether Wi-Fi is on and joined, seeing a Bluetooth keyboard or headset come
+and go) brings up a prompt from macOS. One more prompt can come
 from macOS on its own: with `theme = "wallpaper"` Condu reads the desktop's
 picture, and if that file is in the Desktop, Documents or Downloads folder,
 in iCloud Drive or on another drive, macOS asks the user whether Condu may

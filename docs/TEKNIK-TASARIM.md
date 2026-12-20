@@ -453,7 +453,7 @@ söyler ve onlardan ne istendiğini geri verir (`AppServices.e2e`):
 | `processes` | uygulamalar (yol, işlemci ms'si, bellek MB'ı; 600 ölçüm üretilir), `endable`, `stubborn` | `quits`, `forced` |
 | `notices` | `list` (uygulama, başlık, metin) ya da `problem` (`needsAccess`, `unreadable`); `say` | `reads`, `watched` |
 | `music` | çalışan çalarlar (`running`), çaların yanıtı, `notAllowed`, `unasked`, kullanıcının yanıtı (`reply`); `say` ile çaların bildirimi | `sent`, `asked`, `requested`, `surprises`, `watched` |
-| `controls` | ses, sessiz, mikrofon, Wi-Fi, ağlar, aygıtlar, çıkışlar, pil, `trusted`, `refusesDark`; `say`: `volume`, `mic`, `wifi`, `bluetooth`, `power`, `key up`, `key down`, `key mute`, `caps on` | `did`, `listening`, `keys`, `took`, gösterilen pop-up |
+| `controls` | ses, sessiz, mikrofon, Wi-Fi, ağlar, aygıtlar, çıkışlar, pil, `trusted`, `refusesDark`; `say`: `volume`, `mic`, `wifi`, `bluetooth`, `wireless`, `power`, `key up`, `key down`, `key mute`, `caps on` | `did`, `listening`, `keys`, `took`, gösterilen pop-up |
 | `screen` (Faz 5) | `permissionNow` ve `answer` (`allowed`, `unasked`, `refused`; izin şimdi ne ve macOS'in sorusuna ne yanıt verir), `result` (`taken`, `cancelled`, `failed`) | `questions`, `captures` |
 | `picker` (Faz 5) | macOS'in dosya penceresinin sıradaki seçimi: `files` (yollar), `folder` (boş dize: vazgeçti) | `asked` |
 | `runner` (Faz 5) | hiçbir şey; yalnızca sorulur | `ran`: başlatılması istenen programlar, boş olmalıdır |
@@ -510,6 +510,7 @@ bağdaştırıcılar:
 | `services.audio` | `AudioSource` → `MacAudio` | Core Audio: ana ses düzeyi, sessiz, varsayılan çıkış ve giriş, dinleyiciler |
 | `services.wifi` | `WifiSource` → `MacWifi` | CoreWLAN: güç, ağ adı, tarama; CoreLocation yalnızca adlar için izin sormak |
 | `services.bluetooth` | `BluetoothSource` → `MacBluetooth` | IOBluetooth: eşleşmiş aygıtlar, bağla, ayır, bağlanma/ayrılma bildirimleri |
+| `services.wireless` | `WirelessSource` → `MacWireless` | I/O Registry'nin giriş aygıtları (`IOHIDDevice`) ve Core Audio aygıtları: Bluetooth'la bağlı olanların gelişi ve gidişi, izinsiz ve adsız |
 | `services.power` | `PowerSource` → `MacPower` | I/O Kit güç kaynakları |
 | `services.appearance` | `AppearanceSource` → `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanını okur; System Events ile değiştirir |
 | `services.keys` | `KeySource` → `MacKeys` | `CGEventTap`; `AXIsProcessTrusted()` |
@@ -522,7 +523,7 @@ bağdaştırıcılar:
 | `services.converter(gate)` | `Converter` → `MacConverter` (testte `ScriptedConverter`; `--e2e`'de gerçeği) | ImageIO, AVFoundation, PDFKit, AppKit belge okuyucuları; LibreOffice `runner` ile |
 
 Ses, Wi-Fi, Bluetooth, pil, açık/koyu ve tuşların testteki ikizi tek bir
-nesnedir: `ScriptedControls` (`services.scriptControls()` altısını birden
+nesnedir: `ScriptedControls` (`services.scriptControls()` yedisini birden
 koyar).
 Genel kısayollar (`System/Hotkeys.swift`) bir hizmet değil, tek bir paylaşılan
 nesnedir ve `AppServices` tarafından yönetilir.
@@ -987,7 +988,7 @@ Koddaki karşılığı:
 
 Ses, Wi-Fi, Bluetooth ve pili hem Hızlı Kontroller sekmesi (açıkken) hem
 `SystemPopups` (pop-up'ı açık olduğu sürece) dinler. Bu dört bağdaştırıcının
-`watch` çağrısı bir jeton döndürür, `unwatch` o jetonu alır; `Watchers<Event>`
+ve yalnızca `SystemPopups`'ın dinlediği `wireless`'ın `watch` çağrısı bir jeton döndürür, `unwatch` o jetonu alır; `Watchers<Event>`
 dinleyicileri tutar. macOS, en az bir dinleyici varken dinlenir; sonuncusu
 gidince dinleme kapanır (Core Audio dinleyicileri, CoreWLAN olay izleme,
 IOBluetooth bildirim kayıtları, I/O Kit'in güç kaynağı run loop kaynağı
@@ -1085,8 +1086,9 @@ Kurallar:
 | Bağdaştırıcı | API | Okur | Değiştirir |
 |---|---|---|---|
 | `MacAudio` | Core Audio (`AudioObjectGetPropertyData` / `SetPropertyData`; dinleyiciler düz işlev biçimiyle, `AudioEar`) | kullanılan çıkışın ana ses düzeyi (`'vmvc'`) ve sessiz durumu, ses çıkışları ve adları, varsayılan girişin sessiz durumu | düzey, sessiz, varsayılan çıkış, mikrofonun sessiz durumu |
-| `MacWifi` | CoreWLAN (`CWWiFiClient`, `CWInterface`); CoreLocation yalnızca izin durumu ve sorusu için | güç, bağlı ağın adı, menzildeki ağlar (`scanForNetworks`; arka planda) | güç (`setPower`) |
+| `MacWifi` | CoreWLAN (`CWWiFiClient`, `CWInterface`); CoreLocation yalnızca izin durumu ve sorusu için | güç, bir ağa bağlı mı (`rssiValue`; Konum izni istemez), bağlı ağın adı, menzildeki ağlar (`scanForNetworks`; arka planda) | güç (`setPower`) |
 | `MacBluetooth` | IOBluetooth | denetleyicinin gücü, eşleşmiş aygıtlar (ad, adres, bağlı mı), bağlanma/ayrılma bildirimleri | aygıt bağlantısı (`openConnection`, `closeConnection`; arka planda) |
+| `MacWireless` (`Wireless.swift`) | I/O Registry (`IOServiceAddMatchingNotification`), Core Audio (`kAudioDevicePropertyTransportType`) | Bluetooth'la bağlı klavye, fare, kulaklık ve hoparlörler: her biri için yalnızca iki bakışı karşılaştırmaya yarayan bir işaret; değişiklikten 0,8 sn sonra bakılır | (hiçbir şey) |
 | `MacPower` | I/O Kit güç kaynakları (`IOPSCopyPowerSourcesInfo`) | yerleşik pilin yüzdesi, şarj oluyor mu, şarj aleti takılı mı | (hiçbir şey) |
 | `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanı (okuma); System Events'e AppleScript (3 sn zaman aşımı) | koyu mu | açık/koyu |
 | `MacKeys` | `AXIsProcessTrusted()`, `CGEvent.tapCreate` | izin var mı; üst sıradaki medya tuşları ve Caps Lock | ses/sessiz tuşunu macOS'ten alır |
@@ -1128,14 +1130,18 @@ kapalı olsa da çalışır.
 
 - **Her kaynak yalnızca pop-up'ı açıkken dinlenir** (`want`): ses ve mikrofon
   (`volume` ya da `mic`), pil (`power`), Wi-Fi (`wifi`, varsayılan kapalı),
-  Bluetooth (`bluetooth` ya da `bluetooth_gone`; **ve** kullanıcı Bluetooth
-  listesini bir kez kullanmışsa ve macOS'in izni varsa;
-  `ControlsPanel.usedBluetooth` bildirimi gelince yeniden bakılır).
+  Bluetooth (`bluetooth` ya da `bluetooth_gone`). Kullanıcı Bluetooth
+  listesini bir kez kullanmışsa **ve** macOS'in izni varsa `services.bluetooth`
+  dinlenir; yoksa `services.wireless`. İkisi birden dinlenmez;
+  `ControlsPanel.usedBluetooth` bildirimi gelince yeniden bakılır.
 - **Ne haberdir.** Ses: düzey ya da sessiz durumu gerçekten değiştiyse (başka
   bir çıkışa geçmek haber değildir). Mikrofon: sessiz durumu değiştiyse. Pil:
   yalnızca şarj aleti takılıp çıkınca (`ControlsLogic.powerChanged`). Wi-Fi:
-  bir ağa katılınca ya da ayrılınca. Bluetooth: iki bakış arasında bağlanan
-  ve (ayarı açıksa) ayrılan aygıtlar (`bluetoothChanges`).
+  bir ağa katılınca ya da ayrılınca (`ControlsLogic.wifiChange`); Konum izni
+  yoksa pop-up'ta ağın adı yerine "Wi-Fi" yazar, iznin verilmesi haber
+  değildir. Bluetooth: iki bakış arasında bağlanan
+  ve (ayarı açıksa) ayrılan aygıtlar (`bluetoothChanges`); izin yoksa ad
+  yerine "Bluetooth" yazar.
 - **Biçim.** Ses `level` türündedir; mikrofon, Caps Lock ve şarj tek
   sözcüklüktür (`word`); Wi-Fi ve Bluetooth iki satırlıktır (`message`) ve
   tıklanınca Hızlı Kontroller'i açar. Hiçbiri `canWait` değildir: ada
