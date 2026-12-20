@@ -112,7 +112,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         refreshTheme()
         lookAround(animated: false)
         scheduleClock()
-        scheduleFollow()
     }
 
     public func shutdown() {
@@ -149,7 +148,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         syncPanels()
         panels.values.forEach { $0.configChanged() }
         refreshTheme()
-        scheduleFollow()
         lookAround(animated: true)
     }
 
@@ -169,6 +167,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// Finds the island's place anew. What hid it may be over: then a popup that waited begins.
     func lookAround(animated: Bool) {
         pickScreen()
+        scheduleFollow()
         relayout(animated: animated)
         advancePopups()
     }
@@ -197,11 +196,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     /// With several screens and "follow", looks now and then which one the pointer is on.
+    /// (Called at every look around: a screen may be plugged in or pulled out at any time.)
     private func scheduleFollow() {
+        let wanted = config.general.follow == .follow && NSScreen.screens.count > 1
+        guard wanted != (followTimer != nil) else { return }
         followTimer?.invalidate()
-        followTimer = nil
-        guard config.general.follow == .follow, NSScreen.screens.count > 1 else { return }
-        followTimer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: true) { [weak self] _ in
+        followTimer = !wanted ? nil : Timer.main(0.6, repeats: true, tolerance: 0.2) { [weak self] _ in
             guard let self = self, !self.isOpen, let under = Screens.underPointer(), Screens.id(under) != self.screen.id
             else { return }
             self.lookAround(animated: false)

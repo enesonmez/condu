@@ -130,7 +130,7 @@ bildiriyorsa ona göre yerleşir.
 ekran, `primary` ise ana ekran, `fixed` ise `general.fixed_screen` ile adı verilen
 ekran (yoksa ana ekran). Birden çok ekran varken ve `follow` seçiliyken, ada
 kapalıyken 0,6 saniyede bir imlecin hangi ekranda olduğuna bakılır; tek ekranda bu
-zamanlayıcı hiç kurulmaz. Ekran düzeni, etkin Space ve öndeki uygulama değişince
+zamanlayıcı yoktur, ikinci ekran takılınca kurulur ve çıkarılınca durur. Ekran düzeni, etkin Space ve öndeki uygulama değişince
 0,35 sn beklenip yeniden yerleşilir.
 
 ### Boyutlar
