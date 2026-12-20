@@ -865,8 +865,9 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [x] `KD-10` Arama: "iş", "izin" ve tek sözcüklük bir dosya adı bulunuyor.
 
 İşaretliler 20 Aralık 2026, MacBook Air M2, macOS 26.3.1. Aynı turda Ayarlar'da dil
-değiştirilince sayfa adları ve başlık da hemen değişti. `KD-2` ilk denemede geçmedi:
-ada tam ekranda gizlenmiyordu (bölüm 8); düzeltmeden sonra yeniden denenecek.
+değiştirilince sayfa adları ve başlık da hemen değişti. `KD-2`'nin tam ekran yarısı
+ilk denemede geçmedi (ada tam ekranda gizlenmiyordu, bölüm 8), düzeltmeden sonra
+geçti; kilit yarısı denenmedi.
 
 ### Faz sonu gerçek girdi turu
 

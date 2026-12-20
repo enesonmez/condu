@@ -158,8 +158,7 @@ thing yet**. "Not proven yet" below lists it.
     question was not seen.
 - **Some fixes of 20 December 2026** need what a test cannot have: a screen
   plugged in later or a second one of the same size, a Mac that really sleeps or
-  is locked, an app that goes into full screen and back, macOS' question about dark
-  mode, Music and Spotify open at once. They are the open ones of `KD-1` to `KD-10`
+  is locked, macOS' question about dark mode, Music and Spotify open at once. They are the open ones of `KD-1` to `KD-10`
   in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
 - The tabs have been driven through the app's test channel, which goes through
   the same code as the mouse and the keyboard, but not by hand yet. That

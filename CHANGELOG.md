@@ -17,7 +17,8 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   without a fullscreen app, and macOS keeps the menu bar's window there in full
   screen too. It goes by the backdrop macOS puts behind a fullscreen app now, which
   also tells two apps side by side. While the island is hidden, ⌥Space does not
-  open Search either.
+  open Search either. Tried by hand: the island goes, and a reminder that waited
+  shows on leaving full screen.
 - After this: `make test` 681 tests in 98 suites, `make e2e` 64 in 7.
 
 ### Fixed: what a first look at the whole code found
