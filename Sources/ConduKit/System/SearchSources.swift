@@ -65,15 +65,12 @@ public final class MacSearchSources: NSObject, SearchSources {
 
     public func files(_ text: String, _ done: @escaping ([String]) -> Void) {
         cancelFiles()
-        let words = text.split(whereSeparator: \.isWhitespace).map(String.init).filter { !$0.isEmpty }
-        guard !words.isEmpty else {
+        guard let named = MacSearchSources.named(text) else {
             done([])
             return
         }
         let q = NSMetadataQuery()
-        q.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: words.map {
-            NSPredicate(format: "%K CONTAINS[cd] %@", NSMetadataItemFSNameKey, $0)
-        })
+        q.predicate = named
         q.searchScopes = [NSMetadataQueryUserHomeScope]
         q.sortDescriptors = [NSSortDescriptor(key: NSMetadataItemFSContentChangeDateKey, ascending: false)]
         observer = NotificationCenter.default.addObserver(forName: .NSMetadataQueryDidFinishGathering, object: q, queue: .main) { [weak self] _ in
@@ -94,6 +91,17 @@ public final class MacSearchSources: NSObject, SearchSources {
         }
         query = q
         q.start()
+    }
+
+    /// What Spotlight is asked: every word in the name, in one of its spellings. It throws, which would end the app,
+    /// at an "and" or an "or" of a single thing. Nil for no word at all. (Internal, for the tests.)
+    static func named(_ text: String) -> NSPredicate? {
+        func joined(_ type: NSCompoundPredicate.LogicalType, _ parts: [NSPredicate]) -> NSPredicate? {
+            parts.count < 2 ? parts.first : NSCompoundPredicate(type: type, subpredicates: parts)
+        }
+        return joined(.and, text.split(whereSeparator: \.isWhitespace).compactMap { word in
+            joined(.or, SearchRank.spellings(String(word)).map { NSPredicate(format: "%K CONTAINS[cd] %@", NSMetadataItemFSNameKey, $0) })
+        })
     }
 
     public func cancelFiles() {

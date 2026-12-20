@@ -115,6 +115,12 @@ import Testing
         #expect(SearchRank.results(query: "notes", apps: local, pages: [], files: [], home: "").first?.kind == .web)
     }
 
+    @Test func spotlightIsAskedForEverySpellingOnce() {
+        #expect(SearchRank.spellings("notes") == ["notes"])
+        #expect(SearchRank.spellings("isparta") == ["isparta", "ısparta"])
+        #expect(SearchRank.spellings("İş") == ["İş", "is", "ıs"])
+    }
+
     @Test func caseAccentsAndTheDotOfAnIMakeNoDifference() {
         let pairs = [("izin", "İzin formu.pdf"), ("iş", "İş Bankası"), ("is", "İş Bankası"), ("istanbul", "İstanbul"), ("muzik", "Müzik"),
                      ("MÜZİK", "müzik"), ("ısparta", "Isparta"), ("isparta", "Isparta"), ("igdir", "Iğdır"), ("cağrı", "ÇAĞRI")]

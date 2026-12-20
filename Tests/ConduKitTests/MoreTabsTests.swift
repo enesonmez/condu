@@ -200,6 +200,16 @@ extension FakeHost {
         #expect(asked.asked == ["notes"])
     }
 
+    /// Nothing is looked for: the question is only made. Spotlight throws at one it doesn't take, and that ends the tests.
+    @Test func theQuestionToSpotlightIsOneItTakes() throws {
+        for text in ["notes", "isparta", "read me", "İş raporu"] {
+            let query = NSMetadataQuery()
+            query.predicate = try #require(MacSearchSources.named(text))
+            query.searchScopes = [NSMetadataQueryUserHomeScope]
+        }
+        #expect(MacSearchSources.named("  ") == nil)
+    }
+
     @Test func theSelectedResultStaysSelectedWhenFilesArriveLater() {
         let host = FakeHost()
         let sources = host.fakeSources()

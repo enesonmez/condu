@@ -54,6 +54,16 @@ public enum SearchRank {
     /// Files of one name shown at most.
     static let sameName = 2
 
+    /// The ways Spotlight is asked for a typed word: as it is, without its accents, and that with a dotless i. On a
+    /// Mac set to Turkish it takes "I" for "ı" alone, so "isparta" would not find "Isparta".
+    /// shortcut: "muzik" doesn't find the file "Müzik" there, ask for more spellings if somebody misses it.
+    public static func spellings(_ word: String) -> [String] {
+        let plain = word.folded
+        return [word, plain, plain.replacingOccurrences(of: "i", with: "ı")].reduce(into: []) {
+            if !$0.contains($1) { $0.append($1) }
+        }
+    }
+
     /// How well `name` answers `query` (already `folded`), lower being better; nil: not at all.
     static func score(_ name: String, _ query: String) -> Int? {
         if query.isEmpty { return nil }
