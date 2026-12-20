@@ -1168,6 +1168,37 @@ extension FakeHost {
         mac.say(.volume)
     }
 
+    @Test func theIslandGoesOnWhileMacOSAsksWhetherDarkModeMayBeSwitched() throws {
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        mac.darkPermission = .unasked
+        var waiting: [() -> Void] = []
+        host.services.work.run = { waiting.append($0) }
+        panel.opened()
+        panel.act(Action("ctl.tile", "dark"))
+        #expect(mac.did.isEmpty && waiting.count == 1, "asked in the background, the script not run yet")
+        #expect(panel.debugState()["dark"] as? Bool == false && panel.debugState()["note"] as? Bool == false)
+        // Pressed again while the question stands: once is enough.
+        panel.act(Action("ctl.tile", "dark"))
+        #expect(waiting.count == 1)
+        // The answer is yes.
+        mac.darkPermission = .allowed
+        waiting.removeFirst()()
+        #expect(mac.did == ["ask for system events", "dark true"])
+        #expect(mac.isDark && panel.debugState()["dark"] as? Bool == true && panel.debugState()["note"] as? Bool == false)
+        // From then on at once.
+        panel.act(Action("ctl.tile", "dark"))
+        #expect(waiting.isEmpty && !mac.isDark)
+        // The answer is no: no script that would bring up the question once more, and the tab says how to allow it.
+        mac.darkPermission = .unknown
+        panel.act(Action("ctl.tile", "dark"))
+        mac.darkPermission = .refused
+        waiting.removeFirst()()
+        #expect(mac.did.last == "ask for system events" && !mac.isDark)
+        #expect(panel.debugState()["dark"] as? Bool == false && panel.debugState()["note"] as? Bool == true)
+        panel.closed()
+    }
+
     @Test func aMacWithoutSomeOfItStillDraws() {
         TestClock.set()
         defer { TestClock.reset() }

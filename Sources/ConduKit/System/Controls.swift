@@ -528,12 +528,13 @@ public final class MacPower: PowerSource {
 
 public protocol AppearanceSource: AnyObject {
     var dark: Bool { get }
-    /// Switches the Mac between light and dark. The first time, macOS asks
-    /// the user (Automation, System Events). False when it didn't work.
+    /// Switches the Mac between light and dark, on the main thread. False when it didn't work.
+    /// Only once it is allowed: otherwise macOS asks the user, and the main thread waits for the answer.
     func setDark(_ dark: Bool) -> Bool
     /// Whether Condu may tell System Events to. Never makes macOS ask; `unknown` while System Events isn't running.
     var permission: Permission { get }
-    /// Lets macOS ask, if nobody has answered yet, and waits for the answer: never on the main thread.
+    /// Starts System Events if need be, lets macOS ask if nobody has answered yet, and waits for the answer: never on
+    /// the main thread.
     func request() -> Permission
 }
 
@@ -543,7 +544,23 @@ public final class MacAppearance: AppearanceSource {
     public init() {}
 
     public var permission: Permission { Automation.look(MacAppearance.systemEvents, asking: false) }
-    public func request() -> Permission { Automation.look(MacAppearance.systemEvents, asking: true) }
+    public func request() -> Permission {
+        start()
+        return Automation.look(MacAppearance.systemEvents, asking: true)
+    }
+
+    /// While System Events isn't running, macOS neither says nor asks whether it may be told something; the script would start
+    /// it, and the question would come up on the main thread after all.
+    private func start() {
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: MacAppearance.systemEvents).isEmpty,
+              let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: MacAppearance.systemEvents) else { return }
+        let quietly = NSWorkspace.OpenConfiguration()
+        quietly.activates = false
+        quietly.addsToRecentItems = false
+        let started = DispatchSemaphore(value: 0)
+        NSWorkspace.shared.openApplication(at: app, configuration: quietly) { _, _ in started.signal() }
+        _ = started.wait(timeout: .now() + 3)
+    }
 
     public var dark: Bool {
         // What macOS itself keeps for every app to read: there while dark, gone while light.

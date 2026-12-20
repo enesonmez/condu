@@ -29,6 +29,8 @@ final class ControlsPanel: Panel {
     private var networks: [WifiNetwork] = []
     private var devices: [BluetoothDevice] = []
     private var looking = false
+    /// macOS' question about System Events may be on the screen.
+    private var asking = false
     private var busy: Set<String> = []
     private var note: (words: String, until: Int)?
     private var kept = Kept()
@@ -411,10 +413,7 @@ final class ControlsPanel: Panel {
             read()
             paceLists()
         case .dark:
-            let want = !state.dark
-            if s.appearance.setDark(want) { state.dark = want } else {
-                say(tr("macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation."))
-            }
+            if s.appearance.permission == .allowed { setDark(!state.dark, allowed: true) } else { askForDark(!state.dark) }
         case .mic:
             guard let muted = state.micMuted else {
                 openSettings(.sound)
@@ -425,6 +424,29 @@ final class ControlsPanel: Panel {
         case .nightShift, .display: openSettings(.displays)
         case .focus: openSettings(.focus)
         case .battery: openSettings(.battery)
+        }
+    }
+
+    private func setDark(_ want: Bool, allowed: Bool) {
+        if allowed, s.appearance.setDark(want) { state.dark = want } else {
+            say(tr("macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation."))
+        }
+    }
+
+    /// The user's click: macOS may ask now. Its window waits for the answer, so in the background; the script, which must run
+    /// on the main thread, only once it is sure not to bring it up.
+    private func askForDark(_ want: Bool) {
+        guard !asking else { return }
+        asking = true
+        let appearance = s.appearance, work = s.work
+        work.run { [weak self] in
+            let answer = appearance.request()
+            work.main {
+                guard let self = self else { return }
+                self.asking = false
+                self.setDark(want, allowed: answer == .allowed)
+                self.host.redraw()
+            }
         }
     }
 

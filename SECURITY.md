@@ -261,13 +261,15 @@ yet".
   the internet or from a player becomes part of a script.
 - **A player is never started.** Before any script Condu looks whether that
   player runs; one that does not is not addressed. (System Events is macOS'
-  own helper without a window; macOS starts it when it is addressed.)
+  own helper without a window; Condu has macOS start it, in the background,
+  when the Dark mode tile is pressed and it isn't running.)
 - A player is asked only once the user has allowed it. Before every script
   Condu looks whether it may (`AEDeterminePermissionToAutomateTarget` without
   asking); macOS' question comes only from "Allow…" in the Music tab or one of
   the player's buttons. Until then only the notices the players send to every
   app are used. System Events is addressed only when the Dark mode tile is
-  pressed.
+  pressed, and the script runs only once macOS has said yes: the question is
+  waited for in the background.
 - Scripts run on the main thread, as Apple requires, with a timeout written
   into each (2 seconds for the players, 3 for System Events), so a player
   that does not answer cannot hold the app for long.

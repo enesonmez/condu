@@ -1128,8 +1128,11 @@ Sekme:
   public API ile açılıp kapatılamaz: liste bunu söyler, "More Bluetooth
   settings" sayfayı açar. Aygıt pili gösterilmez (public API yok; `battery`
   alanı modelde durur ama `MacBluetooth` doldurmaz).
-- **Karanlık mod:** macOS reddederse sekme bunu, nasıl izin verileceğiyle
-  birlikte söyler ve kutucuk değişmez.
+- **Karanlık mod:** izin belliyse betik hemen çalışır. Değilse `request` arka
+  planda System Events'i (çalışmıyorsa) başlatır, macOS'e sordurur ve yanıtı
+  bekler; betik ancak "evet"ten sonra, ana iş parçacığında çalışır. O sırada
+  ikinci tıklama bir şey yapmaz. macOS reddederse sekme bunu, nasıl izin
+  verileceğiyle birlikte söyler ve kutucuk değişmez.
 - **Yalnızca açıkken.** `opened()` dinlemeyi kurar ve okur, `closed()`
   dinlemeyi kaldırır ve listeleri boşaltır. Kapalıyken sekme hiçbir şeyi
   dinlemez.
