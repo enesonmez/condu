@@ -77,6 +77,15 @@ open class Panel {
         host.redraw()
     }
 
+    /// Draws once more when `ms` are over: for a note or a question that goes away by itself. (Asking for
+    /// frames until then would draw the whole tab 60 times a second.)
+    final func redraw(after ms: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(ms + 20)) { [weak self] in
+            guard let self = self, self.host.isOpen else { return }
+            self.host.redraw()
+        }
+    }
+
     /// Files dragged over the island: whether this tab takes them.
     open func accepts(_ urls: [URL]) -> Bool { false }
     open func dropped(_ urls: [URL], on action: Action?) {}

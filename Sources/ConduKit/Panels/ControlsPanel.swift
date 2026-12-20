@@ -200,7 +200,6 @@ final class ControlsPanel: Panel {
                 p.fill(pill, RGBA(0x14, 0x14, 0x16, 0xF2), radius: 12)
                 p.text(n.words, in: Rect(x: pill.x + 14, y: pill.y + 6, w: size.w + 2, h: size.h + 4), size: 11, weight: .semibold, color: Painter.orange,
                        align: .centre, lines: 3, top: true)
-                p.requestFrame()
             } else {
                 note = nil
             }
@@ -379,6 +378,7 @@ final class ControlsPanel: Panel {
 
     private func say(_ words: String) {
         note = (words, nowMs + 4000)
+        redraw(after: 4000)
     }
 
     private func openSettings(_ page: SystemSettings.Page) {

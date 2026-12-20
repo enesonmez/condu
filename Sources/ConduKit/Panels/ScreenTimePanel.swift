@@ -133,9 +133,7 @@ final class ScreenTimePanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         load()
         let today = self.today
-        if clearArmed != nil {
-            if clearAsked { p.requestFrame() } else { clearArmed = nil }
-        }
+        if !clearAsked { clearArmed = nil }
         let (left, rest) = r.cutLeft(min(206, r.w * 0.44))
         let (head, afterHead) = left.cutTop(26)
         drawHead(p, head, today)
@@ -254,6 +252,7 @@ final class ScreenTimePanel: Panel {
                 save()
             } else {
                 clearArmed = nowMs
+                redraw(after: ScreenTime.clearConfirmMs)
             }
         default: return
         }

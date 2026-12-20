@@ -169,9 +169,7 @@ final class NotificationsPanel: Panel {
     }
 
     override func draw(_ p: Painter, _ r: Rect) {
-        if clearArmed != nil {
-            if clearAsked { p.requestFrame() } else { clearArmed = nil }
-        }
+        if !clearAsked { clearArmed = nil }
         let (head, body) = r.cutTop(24)
         let groups = store.grouped()
         drawHead(p, head, count: store.items.count)
@@ -300,6 +298,7 @@ final class NotificationsPanel: Panel {
                 scroll.jump(to: 0)
             } else {
                 clearArmed = nowMs
+                redraw(after: Notices.clearConfirmMs)
             }
         case "notice.mute":
             let muted = host.config.notifications.mute

@@ -155,7 +155,6 @@ final class WallpapersPanel: Panel {
         if said == nil, let n = note {
             if n.until > nowMs {
                 said = n.words
-                p.requestFrame()
             } else {
                 note = nil
             }
@@ -292,6 +291,7 @@ final class WallpapersPanel: Panel {
             host.setConfig(table: "wallpapers", key: "daily", value: ConfigEdit.literal(on))
             trouble = nil
             note = (on ? trf("A new picture from “{}” every day", tr(section.title)) : tr("No new picture every day"), nowMs + 2600)
+            redraw(after: 2600)
             pace()
             if on {
                 dailyAt = nil
