@@ -38,13 +38,6 @@ public enum PresenceRules {
         size == .slim && !live && idle == .hidden
     }
 
-    /// The area that counts as "on the island" while it is open: its rectangle
-    /// plus the strip above it up to the screen's top edge, so resting there
-    /// doesn't close it.
-    public static func hoverZone(_ island: Rect) -> Rect {
-        Rect(x: island.x, y: min(0, island.y), w: island.w, h: island.maxY - min(0, island.y))
-    }
-
     /// The area that counts as "on" the closed island. A thin line is hard to
     /// hit, so it catches the pointer in a strip at least `catchH` tall and
     /// `catchW` wide.

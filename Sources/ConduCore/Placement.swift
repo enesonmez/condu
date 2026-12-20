@@ -64,7 +64,6 @@ public enum SizeClass: String, CaseIterable {
     case popup
     case expanded
 
-    public var isPopup: Bool { self == .level || self == .popup }
     public var isClosed: Bool { self == .slim || self == .idle || self == .collapsed || self == .music }
 }
 
@@ -183,11 +182,6 @@ public enum Placement {
         }
         return IslandLayout(rect: rect, shoulder: s, radius: radius, topInset: topInset, leftEar: leftEar,
                             rightEar: rightEar, hanging: hanging)
-    }
-
-    /// The rectangle that holds the island at every size: where its window may ever be.
-    public static func frame(_ screen: ScreenInfo, _ cfg: IslandConfig) -> Rect {
-        SizeClass.allCases.map { layout(screen, cfg, $0).rect }.reduce(nil) { $0?.union($1) ?? $1 } ?? .zero
     }
 
     /// Which screen the island goes on.

@@ -232,7 +232,6 @@ import Testing
     @Test func aTildeMeansTheHomeFolder() {
         for usual in [true, false] {
             #expect(Tools.shotFolder("~/Desktop/Shots", home: home, dataDir: data, usualData: usual).path == "/Users/someone/Desktop/Shots")
-            #expect(Tools.shotFolder("~", home: home, dataDir: data, usualData: usual).path == "/Users/someone")
         }
     }
 

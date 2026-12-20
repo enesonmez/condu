@@ -168,8 +168,6 @@ import Testing
         let got2 = s.add(["/b", "/c", ""])
         #expect(got2 == 1)
         #expect(s.paths == ["/c", "/a", "/b"])
-        s.remove("/a")
-        #expect(s.paths == ["/c", "/b"])
         #expect(s.dropMissing { $0 == "/b" })
         #expect(s.paths == ["/b"])
         #expect(!s.dropMissing { _ in true })

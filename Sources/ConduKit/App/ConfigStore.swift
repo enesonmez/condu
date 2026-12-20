@@ -70,12 +70,6 @@ public final class ConfigStore {
         return true
     }
 
-    public func remove(table: String, key: String) {
-        let next = ConfigEdit.remove(text, table: table, key: key)
-        guard next != text, (try? gate.write(next, to: url)) != nil else { return }
-        if reload() { onChange?() }
-    }
-
     /// Tells `onChange` when the file is edited. The folder is watched, not
     /// the file: editors write a new file and move it over the old one.
     public func watch() {

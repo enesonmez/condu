@@ -54,11 +54,6 @@ public struct HitMap: Equatable {
 
     public init() {}
 
-    public mutating func clear() {
-        regions.removeAll(keepingCapacity: true)
-        clips.removeAll()
-    }
-
     /// Regions added until `popClip` only count inside `rect` (a scrolling list).
     public mutating func pushClip(_ rect: Rect) {
         clips.append(rect)

@@ -42,7 +42,6 @@ public struct RGBA: Equatable, Hashable, Codable {
     }
 
     public static let white = RGBA(0xFF, 0xFF, 0xFF)
-    public static let black = RGBA(0, 0, 0)
 }
 
 public enum Backdrop: String, Equatable {
@@ -113,15 +112,6 @@ public struct Theme: Equatable {
             ("rose", glass(0x34, 0x13, 0x28, RGBA(0xFF, 0x98, 0xC8))),
             ("violet", glass(0x22, 0x18, 0x3A, RGBA(0xBE, 0xA6, 0xFF))),
         ]
-    }
-
-    /// A dark theme from a picture's main colour: that colour, darkened, as
-    /// the tint, and a brighter one of the same hue as the accent.
-    public static func fromPicture(_ c: RGBA) -> Theme {
-        let (h, s, _) = hsv(c)
-        let tint = rgb(h: h, s: min(s, 0.55), v: 0.20)
-        let accent = rgb(h: h, s: clamp(s, 0.35, 0.60), v: 1.0)
-        return Theme(tint: RGBA(tint.r, tint.g, tint.b, 0xB8), accent: accent)
     }
 
     static func hsv(_ c: RGBA) -> (h: Double, s: Double, v: Double) {

@@ -80,10 +80,7 @@ public final class I18n {
            let text = try? String(contentsOf: folder.appendingPathComponent("\(lang.rawValue).txt"), encoding: .utf8) {
             loaded = I18n.parse(text)
         }
-        lock.lock()
-        self.lang = lang
-        table = loaded
-        lock.unlock()
+        use(lang, entries: loaded)
     }
 
     public func use(_ lang: Lang, entries: [String: String]) {

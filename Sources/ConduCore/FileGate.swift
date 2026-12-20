@@ -35,7 +35,6 @@ public final class FileGate {
     public let tempDir: URL
     public let home: URL
     private let lock = NSLock()
-    private var granted: [String] = []
     private var bundle: String?
 
     /// The gate the app uses. Set once at the start (`open`); tests make their own.
@@ -107,14 +106,6 @@ public final class FileGate {
 
     // MARK: Asking
 
-    /// A folder or file the user picked for results. System places are still refused.
-    public func grant(_ url: URL) {
-        let path = FileGate.resolved(url).path
-        lock.lock()
-        if !granted.contains(path) { granted.append(path) }
-        lock.unlock()
-    }
-
     /// Lets Condu replace its own bundle; only the updater asks for this.
     public func grantOwnBundle(_ url: URL?) {
         lock.lock()
@@ -129,14 +120,12 @@ public final class FileGate {
     public func allows(_ url: URL) -> Bool {
         let path = FileGate.resolved(url).path
         lock.lock()
-        let grants = granted
         let own = bundle
         lock.unlock()
 
         if isOurs(path) { return true }
-        if let own = own, FileGate.isInside(path, own) || path == own + ".new" || path == own + ".old" { return true }
-        if isNobodys(path) { return false }
-        return grants.contains { FileGate.isInside(path, $0) }
+        guard let own = own else { return false }
+        return FileGate.isInside(path, own) || path == own + ".new" || path == own + ".old"
     }
 
     /// Condu's own places. (Looked at first: the temporary folder lives under /private/var.)

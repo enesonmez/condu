@@ -27,42 +27,26 @@ func homeGate() -> FileGate {
         #expect(gate.allows(gate.launchAgent))
     }
 
-    @Test func systemPlacesAreRefusedWhateverElseIsAllowed() {
+    @Test func systemPlacesAreRefused() {
         let (gate, _) = testGate()
         let system = [
             "/System/Library/CoreServices/x", "/Library/Preferences/com.apple.x.plist", "/usr/local/bin/x", "/bin/x",
             "/sbin/x", "/etc/hosts", "/private/etc/hosts", "/private/var/db/x", "/var/root/x", "/opt/homebrew/x",
             "/Applications/Safari.app/Contents/x", "/dev/null", "/",
         ]
-        for path in system {
-            #expect(!gate.allows(URL(fileURLWithPath: path)), "\(path)")
-            // Not even when somebody picked it as a place for results.
-            gate.grant(URL(fileURLWithPath: path).deletingLastPathComponent())
-            #expect(!gate.allows(URL(fileURLWithPath: path)), "\(path), though picked")
-        }
+        for path in system { #expect(!gate.allows(URL(fileURLWithPath: path)), "\(path)") }
     }
 
     @Test func otherAppsSettingsInTheLibraryAreRefused() {
         let gate = homeGate()
         let library = gate.home.appendingPathComponent("Library")
-        gate.grant(gate.home)
         for path in ["Preferences/com.apple.dock.plist", "LaunchAgents/other.plist", "Application Support/Other/x",
                      "Group Containers/group.com.apple.usernoted/db2/db"] {
             #expect(!gate.allows(library.appendingPathComponent(path)), "\(path)")
         }
         #expect(!gate.allows(gate.home), "the home folder itself is not a file to write")
-        #expect(gate.allows(gate.home.appendingPathComponent("Desktop/shot.png")), "but what is in it, once picked")
-    }
-
-    @Test func aFolderTheUserPickedIsAllowedAndOnlyThat() {
-        let gate = homeGate()
-        let docs = gate.home.appendingPathComponent("Documents")
-        #expect(!gate.allows(docs.appendingPathComponent("report.pdf")), "nothing is allowed unasked")
-        gate.grant(docs)
-        #expect(gate.allows(docs.appendingPathComponent("report.pdf")))
-        #expect(gate.allows(docs.appendingPathComponent("sub/report.pdf")))
-        #expect(!gate.allows(gate.home.appendingPathComponent("Desktop/report.pdf")))
-        #expect(!gate.allows(gate.home.appendingPathComponent("Documents2/report.pdf")), "not a folder that only starts alike")
+        #expect(!gate.allows(gate.home.appendingPathComponent("Documents/report.pdf")), "nor is anything of the user's in it")
+        #expect(!gate.allows(URL(fileURLWithPath: gate.dataDir.path + "2/x")), "not a folder that only starts alike")
     }
 
     @Test func aLinkOutOfTheDataFolderDoesNotOpenTheGate() throws {
@@ -130,8 +114,6 @@ func homeGate() -> FileGate {
         #expect(kept.load([]) == [])
         #expect(kept.save([Note(text: "milk"), Note(text: "çay")]))
         #expect(kept.load([]) == [Note(text: "milk"), Note(text: "çay")])
-        kept.delete()
-        #expect(kept.load([]) == [])
     }
 
     @Test func aBrokenFileIsPutAsideNotLost() throws {
@@ -223,6 +205,7 @@ func homeGate() -> FileGate {
         let third = try gate.deliver(result("three"), to: picked, base: "report", ext: "pdf")
         #expect([first, second, third].map(\.lastPathComponent) == ["report.pdf", "report 2.pdf", "report 3.pdf"])
         #expect(text(first) == "one" && text(second) == "two" && text(third) == "three", "nothing was written over")
+        #expect(!gate.allows(first), "handing something over opens no folder for anything else")
     }
 
     @Test func whatIsThereIsNeverReplacedWhateverItIs() throws {
@@ -257,6 +240,7 @@ func homeGate() -> FileGate {
         let (_, _, result) = made()
         let gate = homeGate()
         for path in ["/System/Library", "/Library/Preferences", "/usr/local/bin", "/etc", "/Applications/Safari.app/Contents", "/",
+                     "/bin", "/sbin", "/dev", "/private/etc", "/Users/condu-nobody/Library/LaunchAgents",
                      "/Users/condu-nobody/Library/Preferences", "/private/var/db", "/opt/homebrew/bin"] {
             #expect(!gate.canDeliver(to: URL(fileURLWithPath: path)), "\(path)")
             #expect(throws: FileGateError.self) { try gate.deliver(result("x"), to: URL(fileURLWithPath: path), base: "a", ext: "txt") }

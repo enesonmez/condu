@@ -89,7 +89,6 @@ convert, a folder the user chose with "Choose a folder…", or the screenshots
 folder of the settings (`~/Pictures/Screenshots` at first; with `--data-dir`
 a folder inside the data folder). The refusal list above applies here too:
 system places and `~/Library` are refused whoever picked them (`canDeliver`).
-(`grant`, the older way to allow a place, is still not called for any.)
 
 More rules:
 

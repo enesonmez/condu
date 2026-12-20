@@ -37,10 +37,6 @@ public struct Kept<T: Codable> {
         }
     }
 
-    public func delete() {
-        try? gate.remove(url)
-    }
-
     static var encoder: JSONEncoder {
         let e = JSONEncoder()
         e.outputFormatting = [.prettyPrinted, .sortedKeys]

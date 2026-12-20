@@ -114,8 +114,6 @@ enum Screens {
                     #expect(l.radius <= l.rect.h / 2 + 0.01)
                     #expect(Rect(x: 0, y: 0, w: l.rect.w, h: l.rect.h).holds(l.content))
                 }
-                let frame = Placement.frame(screen, c)
-                for size in SizeClass.allCases { #expect(frame.holds(Placement.layout(screen, c, size).rect)) }
             }
         }
     }
@@ -218,8 +216,6 @@ enum Screens {
         #expect(PresenceRules.catchZone(line) == Rect(x: 630, y: 0, w: 120, h: 6))
         let pill = Rect(x: 600, y: 0, w: 200, h: 34)
         #expect(PresenceRules.catchZone(pill) == pill)
-        let floating = Rect(x: 600, y: 40, w: 200, h: 260)
-        #expect(PresenceRules.hoverZone(floating) == Rect(x: 600, y: 0, w: 200, h: 300))
     }
 }
 

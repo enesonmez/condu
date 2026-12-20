@@ -29,10 +29,6 @@ public struct Shelf: Codable, Equatable {
         return added
     }
 
-    public mutating func remove(_ path: String) {
-        paths.removeAll { $0 == path }
-    }
-
     /// Without the files that are no longer where they were. Those on a disk that is away stay: they come back with it.
     public mutating func dropMissing(exists: (String) -> Bool) -> Bool {
         let before = paths.count

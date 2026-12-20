@@ -301,8 +301,8 @@ tutar.
   `DispatchSource` ile izler (dosyayı değil: düzenleyiciler yeni dosya yazıp
   eskisinin üstüne taşır). Değişiklik 0,2 sn bekletilip okunur; gerçekten bir şey
   değiştiyse `onChange` çağrılır.
-- **`ConfigEdit.set/remove`:** metinde tek bir `anahtar = değer` satırını
-  değiştirir, ekler ya da siler. Yorumlar, sıra, satır sonu biçimi ve değerin
+- **`ConfigEdit.set`:** metinde tek bir `anahtar = değer` satırını
+  değiştirir ya da ekler. Yorumlar, sıra, satır sonu biçimi ve değerin
   ardındaki yorum (`# koyu olsun`) korunur. Eksik tablo dosyanın sonuna eklenir.
 - **Güvenlik ağı:** `ConfigStore.set`, yeni metni önce ayrıştırır; sorun sayısı
   artıyorsa dosyaya yazmaz.

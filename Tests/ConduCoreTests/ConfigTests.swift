@@ -112,7 +112,7 @@ import Testing
         #expect(c.resolvedTheme(notch: false) == Theme())
     }
 
-    @Test func theUsersOwnThemesAreReadAndListedLast() {
+    @Test func theUsersOwnThemesAreRead() {
         let (c, problems) = Config.parse("""
         theme = "mine"
         [themes.mine]
@@ -121,8 +121,6 @@ import Testing
         accent = "#FF8800"
         """)
         #expect(problems.isEmpty)
-        #expect(c.themeNames.first == "auto")
-        #expect(c.themeNames.last == "mine")
         let t = c.resolvedTheme(notch: false)
         #expect(t.tint == RGBA(0x10, 0x18, 0x20))
         #expect(t.accent == RGBA(0xFF, 0x88, 0))
@@ -161,8 +159,6 @@ import Testing
 
     @Test func panelsKeepTheirOrderWithoutUnknownsOrDuplicates() {
         #expect(PanelID.order(["notes", "Music", "bogus", "notes"]) == [.notes, .music])
-        #expect(PanelID.reordered(["music", "bogus", "notes", "todo"], shown: [.todo, .music, .notes])
-            == ["todo", "bogus", "music", "notes"])
         #expect(PanelID.with(["music", "notes"], adding: .calendar) == ["music", "calendar", "notes"])
     }
 }
@@ -220,13 +216,6 @@ import Testing
     @Test func aKeyOfTheSameNameInAnotherTableIsLeftAlone() {
         let src = "[a]\nx = 1\n[b]\nx = 2\n"
         #expect(ConfigEdit.set(src, table: "b", key: "x", value: "3") == "[a]\nx = 1\n[b]\nx = 3\n")
-    }
-
-    @Test func removingTakesOnlyThatKey() {
-        let out = ConfigEdit.remove(text, table: "island", key: "idle")
-        #expect(!out.contains("idle"))
-        #expect(out.contains("expanded_w = 560"))
-        #expect(ConfigEdit.remove(text, table: "island", key: "nothing") == text)
     }
 
     @Test func textIsWrittenSoThatItReadsBackTheSame() throws {

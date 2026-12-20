@@ -186,8 +186,6 @@ public struct History: Equatable {
         let peak = values.reduce(floor, max)
         return values.map { peak > 0 ? $0 / peak : 0 }
     }
-
-    public var last: Double? { values.last }
 }
 
 /// Where ending an app stands.

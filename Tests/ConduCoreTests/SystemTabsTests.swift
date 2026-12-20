@@ -203,7 +203,6 @@ private func app(_ name: String) -> FrontApp {
         for _ in 0..<100 { h.push(200) }
         #expect(h.points(floor: 100).count == TaskLogic.history)
         #expect(h.points(floor: 100).last == 1)
-        #expect(h.last == 200)
         #expect(History().points(floor: 0).isEmpty)
     }
 

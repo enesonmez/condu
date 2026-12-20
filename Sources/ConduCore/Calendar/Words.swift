@@ -198,13 +198,6 @@ public enum ReminderWords {
         return nil
     }
 
-    enum Found {
-        case none
-        case day(Day, tonight: Bool)
-        /// A date was written that never comes (31 February): no day at all.
-        case never
-    }
-
     /// A day in the words. `time`: where the time was found; short names of
     /// weekdays count only next to it ("fri 3pm", not "sun cream").
     static func findDay(_ w: inout Words, time: Int?, today: Day) -> (Day, Bool)? {

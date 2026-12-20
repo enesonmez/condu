@@ -179,12 +179,6 @@ public struct Config: Equatable {
     /// The tabs to show, in order.
     public var panelOrder: [PanelID] { PanelID.order(panels) }
 
-    /// All theme names: the built-in ones first, then the user's own, sorted.
-    public var themeNames: [String] {
-        let built = Theme.builtins().map(\.name)
-        return [Theme.autoName] + built + themes.keys.filter { !built.contains($0) && $0 != Theme.autoName }.sorted()
-    }
-
     /// The colours to draw with. `notch` picks what "auto" means; `wallpaper`
     /// and `systemAccent` are what the Mac says, when it has been asked.
     public func resolvedTheme(notch: Bool, wallpaper: Theme? = nil, systemAccent: RGBA? = nil) -> Theme {

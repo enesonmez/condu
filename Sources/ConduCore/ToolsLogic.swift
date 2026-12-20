@@ -245,7 +245,6 @@ public extension Tools {
     /// "~/x" is `home/x`; a full path is itself. Anything else (a path that starts nowhere) is the usual place.
     static func shotFolder(_ setting: String, home: URL, dataDir: URL, usualData: Bool) -> URL {
         let s = setting.trimmingCharacters(in: .whitespaces)
-        if s == "~" { return home }
         if s.hasPrefix("~/") {
             return home.appendingPathComponent(String(s.dropFirst(2)), isDirectory: true)
         }

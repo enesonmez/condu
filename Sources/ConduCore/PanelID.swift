@@ -64,22 +64,6 @@ public enum PanelID: String, CaseIterable, Codable {
         return out
     }
 
-    /// `names` with the tabs in `shown` put in that order; the others
-    /// (unknown ones, tabs this Mac can't offer) stay where they are.
-    public static func reordered(_ names: [String], shown: [PanelID]) -> [String] {
-        var next = shown.map(\.rawValue).makeIterator()
-        var out: [String] = []
-        for name in names {
-            if let id = PanelID(rawValue: name.lowercased()), shown.contains(id) {
-                if let n = next.next() { out.append(n) }
-            } else {
-                out.append(name)
-            }
-        }
-        while let n = next.next() { out.append(n) }
-        return out
-    }
-
     /// `list` with `name` after the tab it usually comes after (or the next one before that which is there).
     public static func with(_ list: [String], adding name: PanelID) -> [String] {
         var out = list.filter { $0 != name.rawValue }

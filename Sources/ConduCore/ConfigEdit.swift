@@ -62,29 +62,6 @@ public enum ConfigEdit {
         return lines.joined(separator: nl) + nl
     }
 
-    /// `text` without `key` in `[table]`; unchanged when it isn't there.
-    public static func remove(_ text: String, table: String, key: String) -> String {
-        let nl = text.contains("\r\n") ? "\r\n" : "\n"
-        var lines = splitLines(text)
-        var i = 0
-        if !table.isEmpty {
-            guard let header = lines.firstIndex(where: { headerName($0) == table }) else { return text }
-            i = header + 1
-        }
-        while i < lines.count, !isHeader(lines[i]) {
-            if let k = keyOf(lines[i]) {
-                let last = valueEnd(lines, i)
-                if k == key {
-                    lines.removeSubrange(i...last)
-                    return lines.joined(separator: nl) + (lines.isEmpty ? "" : nl)
-                }
-                i = last
-            }
-            i += 1
-        }
-        return text
-    }
-
     // MARK: TOML literals
 
     public static func literal(_ s: String) -> String {
