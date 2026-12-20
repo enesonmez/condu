@@ -50,6 +50,8 @@ final class FakeHost: PanelHost {
         services.slots["picker"] = ScriptedPicker() as FilePicker
         // And no file is converted for real unless a test asks for the real converter by name.
         services.slots["converter"] = ScriptedConverter() as Converter
+        // Nor is anything heard: the real sound wakes "Hey Siri" and with it the microphone.
+        services.chime.play = { _ in }
     }
 
     deinit {
