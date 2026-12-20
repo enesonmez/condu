@@ -132,6 +132,19 @@ import Testing
         #expect(try app.open("notes").doubles("rect")[2] <= 1470)
     }
 
+    @Test func aMissingQuoteChangesNothingAndIsNotWrittenOver() throws {
+        let app = try Condu(config: "theme = \"black\"\npanels = [\"notes\", \"todo\"]\n")
+        let broken = "theme = \"black\npanels = [\"notes\"]\n"
+        try app.writeConfig(broken)
+        #expect(try app.ask("setting", ["id": "theme", "value": "forest"])["written"] as? Bool != true)
+        #expect(try app.readConfig() == broken)
+        #expect(try app.send("config").strings("problems").count == 1)
+        let s = try app.state()
+        #expect(s.strings("tabs") == ["notes", "todo"] && s.dict("theme").string("tint") == "#000000")
+        try app.writeConfig("theme = \"black\"\npanels = [\"notes\"]\n")
+        #expect(try app.wait { $0.strings("tabs") == ["notes"] })
+    }
+
     @Test func settingsWriteOneKeyAndKeepTheComments() throws {
         let text = "# my own notes about this file\ntheme = \"black\"  # dark, please\n\n[island]\n# how wide\nexpanded_w = 600\n"
         let app = try Condu(config: text)
