@@ -86,9 +86,9 @@ public final class MacAudio: AudioSource {
     private func read<T: Numeric>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ start: T) -> T? {
         var a = addr, value = start
         var size = UInt32(MemoryLayout<T>.size)
-        guard AudioObjectHasProperty(object, &a),
-              withUnsafeMutablePointer(to: &value, { AudioObjectGetPropertyData(object, &a, 0, nil, &size, $0) }) == noErr else { return nil }
-        return value
+        guard AudioObjectHasProperty(object, &a) else { return nil }
+        let status = withUnsafeMutablePointer(to: &value) { AudioObjectGetPropertyData(object, &a, 0, nil, &size, $0) }
+        return status == noErr ? value : nil
     }
 
     private func write<T: Numeric>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ value: T) {

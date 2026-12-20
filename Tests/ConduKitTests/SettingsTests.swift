@@ -94,7 +94,9 @@ import Testing
         let root = try #require(mac.settings.window?.contentView)
         let list = try #require(Self.all(NSTableView.self, in: root).first)
         func names() -> [String] {
-            (0..<list.numberOfRows).compactMap { (list.view(atColumn: 0, row: $0, makeIfNecessary: true)?.subviews.last as? NSTextField)?.stringValue }
+            (0..<list.numberOfRows).compactMap { row in
+                (list.view(atColumn: 0, row: row, makeIfNecessary: true)?.subviews.last as? NSTextField)?.stringValue
+            }
         }
         #expect(names() == SettingsModel.pages().map(\.title) && mac.settings.window?.title == "Condu Settings")
         I18n.shared.use(.tr, folder: AppResources.url("lang"))
@@ -103,7 +105,8 @@ import Testing
         #expect(names().first == "Genel" && names() == SettingsModel.pages().map { tr($0.title) })
         #expect(mac.settings.window?.title == tr("Condu Settings") && tr("Condu Settings") != "Condu Settings")
         // And the page on view stays.
-        #expect(list.selectedRow == SettingsModel.pages().firstIndex { $0.id == "popups" } && mac.settings.needs["popups.caps_lock"] != nil)
+        #expect(list.selectedRow == SettingsModel.pages().firstIndex { $0.id == "popups" })
+        #expect(mac.settings.needs["popups.caps_lock"] != nil)
     }
 
     /// The window as the app has it, showing what its own changes did to the file.
@@ -155,13 +158,15 @@ import Testing
         editor = try #require(w.firstResponder as? NSTextView)
         let copy = try control(NSSwitch.self, "screenshots.copy", w)
         #expect(copy.state == .off)
-        #expect(written(w) == "screenshots.folder" && editor.string == "~/Pictures/Shots" && editor.selectedRange() == NSRange(location: 2, length: 3))
+        #expect(written(w) == "screenshots.folder" && editor.string == "~/Pictures/Shots")
+        #expect(editor.selectedRange() == NSRange(location: 2, length: 3))
         #expect(mac.settings.store.config.screenshots.folder.isEmpty, "not finished yet, so not taken")
         mac.draw("tools", "settings/tools-writing")
         // A permission taken back meanwhile does it no harm either.
         mac.states[.screenRecording] = .refused
         mac.settings.lookAtPermissions()
-        #expect(mac.changes == 2 && written(w) == "screenshots.folder" && (w.firstResponder as? NSTextView)?.string == "~/Pictures/Shots")
+        #expect(mac.changes == 2 && written(w) == "screenshots.folder")
+        #expect((w.firstResponder as? NSTextView)?.string == "~/Pictures/Shots")
         // Another page is opened: it counts as finished.
         mac.settings.prepare(page: "general")
         aTurn()
