@@ -225,6 +225,10 @@ Found by hand on 2026-12-20.
 - Once more after the fixes, on 2026-12-20: macOS' question about dark mode, with
   the island and the volume keys going on while it waits; Music and Spotify open
   at once, each with its own cover, and all that was tried with them before.
+- The lock and sleep, on 2026-12-20: a reminder that came while the Mac was locked
+  shows once after unlocking; one that came during sleep, and a timer that ran
+  out then, are said once on waking, with the timer's sound, and the closed island
+  shows the right time at once.
 
 ### Added: your apps in Search
 

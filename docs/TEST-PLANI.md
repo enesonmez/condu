@@ -770,8 +770,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [ ] `GN-2` Arama'daki uygulama satırı: "Add" ile uygulamalar seçiliyor; satırda doğru
       simgeler, çalışanların altında nokta; tıklamak açıyor ve macOS "değiştirmesi
       engellendi" demiyor; "Edit" ile çıkarılan satırdan gidiyor.
-- [ ] `GN-3` Mac uyurken zamanı gelen hatırlatıcı uyanınca bir kez söyleniyor; uykuda
-      süresi dolan sayaç uyanınca bitmiş görünüyor ve söylüyor.
+- [x] `GN-3` Mac uyurken zamanı gelen hatırlatıcı uyanınca bir kez söyleniyor; uykuda
+      süresi dolan sayaç uyanınca bitmiş görünüyor ve söylüyor. (20 Aralık 2026,
+      macOS 26.3.1.)
 - [ ] `GN-4` Uzun süre açık kalma: en az sekiz saat, arada ses aygıtı birkaç kez
       değişerek ve Mac bir kez uyuyarak. Ada takılmıyor; bellek ve işlemci
       baştakiyle aynı düzeyde (sayılar [footprint.md](footprint.md)'ye yazılır).
@@ -843,10 +844,10 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 
 - [ ] `KD-1` `follow` kipinde, Condu açıkken ikinci ekran takılınca ada imleci
       izliyor; iki ekran aynı boyuttaysa kapalı ada da geçiyor.
-- [ ] `KD-2` Tam ekran bir uygulamadayken zamanı gelen hatırlatıcı, tam ekrandan
+- [x] `KD-2` Tam ekran bir uygulamadayken zamanı gelen hatırlatıcı, tam ekrandan
       çıkınca görünüyor. Mac kilitliyken geleni, kilit açılınca (en geç bir
       dakika içinde) görünüyor.
-- [ ] `KD-3` Mac uyuyup uyanınca kapalı ada hemen doğru saati gösteriyor.
+- [x] `KD-3` Mac uyuyup uyanınca kapalı ada hemen doğru saati gösteriyor.
 - [x] `KD-4` Menüden "Restart Condu", birkaç kez: her seferinde Condu geri geliyor,
       ⌥Space çalışıyor.
 - [x] `KD-5` Karanlık mod kutucuğu, izin sıfırlandıktan sonra (`tccutil reset
@@ -867,7 +868,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 İşaretliler 20 Aralık 2026, MacBook Air M2, macOS 26.3.1. Aynı turda Ayarlar'da dil
 değiştirilince sayfa adları ve başlık da hemen değişti. `KD-2`'nin tam ekran yarısı
 ilk denemede geçmedi (ada tam ekranda gizlenmiyordu, bölüm 8), düzeltmeden sonra
-geçti; kilit yarısı denenmedi.
+geçti; kilit yarısı da aynı gün geçti.
 
 Denetim, daha önce işaretlenmiş bazı maddelerin kodunu da değiştirdi. `MZ-3`–`MZ-7`
 (`KD-6` ile) ve `HK-5` (`KD-5` ile) aynı gün yeni derlemeyle yinelendi ve geçti;
@@ -903,7 +904,7 @@ Faz 2 için bekleyenler:
       soruyor ve izin verilince okunuyor.
 - [ ] `YS-7` Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
       söylemesi.
-- [ ] `YS-8` Sayaç bitince "Glass" sesinin çalması.
+- [x] `YS-8` Sayaç bitince "Glass" sesinin çalması. (20 Aralık 2026.)
 
 Faz 3 için bekleyenler:
 
