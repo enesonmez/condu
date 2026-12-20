@@ -651,6 +651,37 @@ extension FakeHost {
         #expect(kept.items.map(\.kind) == [.text, .image], "the list is in the order of copying")
     }
 
+    @Test func smallPicturesAreMadeInTheBackgroundOncePerFile() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        board.copy(PasteboardContent(png: Self.png(400, 300, .red)))
+        panel.look()
+        panel.opened()
+        let release = held(host)
+        var asked = 0
+        let run = host.services.work.run
+        host.services.work.run = { asked += 1; run($0) }
+        Draw.panel(panel, "clipboard/picture-waiting")
+        Draw.panel(panel, "clipboard/picture-waiting")
+        #expect(panel.debugState()["thumbs"] as? Int == 0, "nothing is read while drawing")
+        #expect(asked == 1, "asked once per file, not at every draw")
+        release()
+        #expect(panel.debugState()["thumbs"] as? Int == 1)
+        Draw.panel(panel, "clipboard/picture-there")
+        #expect(asked == 1)
+
+        // An answer that comes after the tab was closed is let go.
+        panel.act(Action("clip.clear"))
+        board.copy(PasteboardContent(png: Self.png(30, 20, .blue)))
+        panel.look()
+        release()
+        Draw.panel(panel, "clipboard/picture-waiting")
+        panel.closed()
+        release()
+        #expect(panel.debugState()["thumbs"] as? Int == 0)
+        panel.stop()
+    }
+
     @Test func aTIFFPictureIsKeptAsPNG() throws {
         let host = FakeHost()
         let (panel, board) = made(host)

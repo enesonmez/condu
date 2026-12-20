@@ -16,6 +16,9 @@ final class ClipboardPanel: Panel {
     private var lastCount = -1
     private let saver = Debounce(0.6)
     private var thumbs: [String: NSImage] = [:]
+    /// The files a small picture was asked for, so that each is asked for once; and which opening of the tab asked.
+    private var asked: Set<String> = []
+    private var sitting = 0
     /// A picture is being made off the main thread: what is copied next waits, so the list stays in the order of copying.
     private var making = false
     /// Counts the times the history stopped, so that a picture made before that is let go.
@@ -27,6 +30,8 @@ final class ClipboardPanel: Panel {
 
     /// The longest text kept; more is cut off.
     static let longestText = 100_000
+    /// The longest side of a small picture, in pixels: about three times what the list shows.
+    static let thumbSide = 96
 
     init(host: PanelHost) {
         super.init(id: .clipboard, host: host)
@@ -154,6 +159,7 @@ final class ClipboardPanel: Panel {
         for f in files where !needed.contains(f) {
             try? host.gate.remove(folder.appendingPathComponent(f))
             thumbs[f] = nil
+            asked.remove(f)
         }
     }
 
@@ -195,6 +201,8 @@ final class ClipboardPanel: Panel {
     override func closed() {
         saver.flush()
         thumbs.removeAll()
+        asked.removeAll()
+        sitting += 1
     }
 
     // MARK: Drawing
@@ -282,6 +290,20 @@ final class ClipboardPanel: Panel {
         }
     }
 
+    /// The small picture of a file, made in the background and asked for once; the tab draws it when it is there.
+    private func lookForThumb(_ file: String) {
+        guard thumbs[file] == nil, asked.insert(file).inserted else { return }
+        let url = folder.appendingPathComponent(file), sitting = self.sitting, work = host.services.work
+        work.run {
+            let small = PictureTools.small(url, side: ClipboardPanel.thumbSide)
+            work.main { [weak self] in
+                guard let self = self, sitting == self.sitting, let cg = small else { return }
+                self.thumbs[file] = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+                self.host.redraw()
+            }
+        }
+    }
+
     private func drawRow(_ p: Painter, _ item: ClipItem, _ row: Rect) {
         let id = String(item.id)
         p.card(row, radius: 10)
@@ -291,7 +313,7 @@ final class ClipboardPanel: Panel {
         var main = "", sub = ""
         switch item.kind {
         case .image:
-            if thumbs[item.file] == nil { thumbs[item.file] = NSImage(contentsOf: folder.appendingPathComponent(item.file)) }
+            lookForThumb(item.file)
             if let img = thumbs[item.file] { p.image(img, in: box, radius: 6) } else { p.symbol("photo", in: box, size: 16, color: p.subtext) }
             main = tr("Picture")
             sub = "\(item.width) × \(item.height)"
@@ -416,7 +438,8 @@ final class ClipboardPanel: Panel {
         var kinds: [String: Int] = [:]
         for i in store.items { kinds[i.kind.rawValue, default: 0] += 1 }
         return ["count": store.items.count, "kinds": kinds, "pinned": store.items.filter(\.pinned).count,
-                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "locked": locked, "shown": store.shown(tab, query: query).count]
+                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "locked": locked, "shown": store.shown(tab, query: query).count,
+                "thumbs": thumbs.count]
     }
 }
 
