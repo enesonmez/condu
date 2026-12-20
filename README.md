@@ -124,10 +124,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
   display was tried, with the lid open and closed.)
-- **Phase 4 against the real Mac.** Really ending an app from the Task Manager
-  was only driven with a stand-in, because it would change your Mac. And the real
-  Notification Centre was read on macOS 26.3.1 only; its file has no documented
-  layout, and on a macOS that keeps it differently the tab says it can't read it.
+- **Phase 4 against the real Mac.** The real Notification Centre was read on
+  macOS 26.3.1 only; its file has no documented layout, and on a macOS that keeps
+  it differently the tab says it can't read it.
 - What *was* run against the real Mac, read only: measuring processors,
   memory, disks, network and processes; the calls that say which app is in
   front and how long nobody touched the Mac; reading the volume, the sound
@@ -703,6 +702,15 @@ ask "what is playing on this Mac". Condu listens to the two players that
 announce it themselves, Apple's Music and Spotify, and asks those two. A
 video or a song in a browser tab is invisible to it, and it will not use a
 private framework to change that.
+
+**Why does the Task Manager say something else than Activity Monitor?** They
+count differently. Condu adds up all the processes of an app: an editor or a
+browser is often twenty of them, and Activity Monitor gives each a line of its
+own. The memory of one process is the same measure in both. For the processor,
+100% in Condu is the whole Mac, every core of it, both in a row and in the graph
+at the top; in Activity Monitor's list 100% is one core. With eight cores an app
+at 8% there is at 1% here. Condu's number is of the last second, so it also jumps
+more.
 
 **Why is there no graphics processor in the Task Manager?** macOS documents no
 call that says how busy it is. Rather than read numbers from places nobody

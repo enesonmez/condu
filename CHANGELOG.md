@@ -251,6 +251,11 @@ Found by hand on 2026-12-20.
   the tab switched off, the copy and the sound on and off, another folder, the two
   small pictures opened and dragged out; and Screen Recording never asked for,
   refused, given, and taken back.
+- The Task Manager and Screen time, on 2026-12-20: next to Activity Monitor,
+  which counts differently (the README says how); an app with unsaved work asked
+  to quit, then forced; time counted for the app in front, not while nobody
+  touches the Mac, but on during a film; a day's apps, the bin, and the tab
+  switched off.
 
 ### Added: your apps in Search
 

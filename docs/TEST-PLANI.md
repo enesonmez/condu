@@ -1050,25 +1050,30 @@ Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
 
 Görev Yöneticisi:
 
-- [ ] `GY-1` Dört grafik ve liste Etkinlik İzleyici ile aşağı yukarı örtüşüyor; bir
+- [x] `GY-1` Dört grafik ve liste Etkinlik İzleyici ile aşağı yukarı örtüşüyor; bir
       tarayıcı ve yardımcıları tek satır.
-- [ ] `GY-2` Sekme kapalıyken ölçüm yok (Etkinlik İzleyici'de Condu'nun işlemci payı
+- [x] `GY-2` Sekme kapalıyken ölçüm yok (Etkinlik İzleyici'de Condu'nun işlemci payı
       düşüyor).
-- [ ] `GY-3` Kaydedilmemiş belgesi olan bir uygulamada × → "End": uygulama kaydetmeyi
+- [x] `GY-3` Kaydedilmemiş belgesi olan bir uygulamada × → "End": uygulama kaydetmeyi
       soruyor, zorlanmıyor; 3 saniye sonra "Force end" çıkıyor ve ancak
       basılınca zorluyor; "Cancel" her adımda vazgeçiyor.
-- [ ] `GY-4` Finder, Dock, Condu ve çıplak programlarda × yok.
+- [x] `GY-4` Finder, Dock, Condu ve çıplak programlarda × yok.
+
+Dördü de 20 Aralık 2026, MacBook Air M2, macOS 26.3.1. `GY-1`'de sayılar bire bir
+aynı değildir ve bu hata değildir: ikisi farklı sayar
+([TEKNIK-TASARIM.md](TEKNIK-TASARIM.md#görev-yöneticisi)).
 
 Ekran süresi:
 
-- [ ] `ES-1` Uygulamalar arasında geçince süreler doğru uygulamaya yazılıyor; ekran
+- [x] `ES-1` Uygulamalar arasında geçince süreler doğru uygulamaya yazılıyor; ekran
       kapanınca, Mac uyuyunca ve 2 dakika dokunulmayınca sayım duruyor; video
       oynarken sürüyor.
 - [x] `ES-2` `screentime.json` içinde yalnızca uygulama adları, uygulama yolları ve
       milisaniyeler var; pencere başlığı yok. (19 Aralık 2026: üç günlük gerçek
       dosyanın yapısına bakıldı.)
-- [ ] `ES-3` 7 günlük çubuklar ve bir güne tıklama; çöp kutusu ikinci tıklamada her
-      şeyi unutuyor; sekme Ayarlar'da kapatılınca sayım duruyor.
+- [x] `ES-3` 7 günlük çubuklar ve bir güne tıklama; çöp kutusu ikinci tıklamada her
+      şeyi unutuyor; sekme Ayarlar'da kapatılınca sayım duruyor. (20 Aralık 2026,
+      `ES-1` ile birlikte, macOS 26.3.1; silme ayrı bir veri klasöründe.)
 
 Bildirimler (Tam Disk Erişimi):
 

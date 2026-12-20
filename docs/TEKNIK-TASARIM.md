@@ -1237,10 +1237,22 @@ kapalı olsa da çalışır.
   vermez; belgelenmemiş kayıt anahtarlarından okumak yerine kutucuk bırakıldı.
 - **Satırlar** (`TaskLogic.group`): bir programın yolundaki en dıştaki `.app`
   klasörü o programın uygulamasıdır; bir tarayıcı ve yardımcıları tek satır
-  olur. `.app` içinde olmayan program çıplak bir satırdır. İşlemci payı iki
-  örnek arasındaki işlemci süresinden, bütün çekirdeklere bölünerek hesaplanır;
-  süreç kimliği (numara + başlangıç zamanı) yeniden kullanılan numaraları
-  ayırır. En çok 60 satır.
+  olur. `.app` içinde olmayan program çıplak bir satırdır. En çok 60 satır.
+- **İşlemci hesabı.** Satırda: iki örnek arasında sürecin harcadığı işlemci
+  süresi (`ri_user_time` + `ri_system_time`) ÷ (geçen süre × çekirdek sayısı) ×
+  100; uygulamanın süreçleri toplanır. Yani %100, Mac'in bütün çekirdekleridir
+  (`TaskLogic.cpuPercent`). Önceki örnekte olmayan süreç ilk seferinde 0 sayılır;
+  süreç kimliği (numara + başlangıç zamanı) yeniden kullanılan numaraları ayırır.
+  CPU kutusunda: bütün çekirdeklerin çalışan tikleri ÷ bütün tikler, aynı ölçekte.
+- **Bellek hesabı.** Satırda: uygulamanın bütün süreçlerinin fiziksel ayak izinin
+  (`ri_phys_footprint`) toplamı. RAM kutusunda: (uygulamaların sayfaları + sabit
+  sayfalar + sıkıştırılmış sayfalar − boşaltılabilir sayfalar) ÷ takılı bellek;
+  macOS'in hazır tuttuğu dosya önbelleği sayılmaz.
+- **Etkinlik İzleyicisi ile fark bilerek.** O, her süreci ayrı satırda gösterir ve
+  %100'ü tek çekirdek sayar; süreç başına bellek aynı ölçüdür. 20 Aralık 2026'da
+  (8 çekirdek) aynı beş saniyede bir uygulama onun ölçeğiyle %3,7, Condu'da %0,46;
+  en büyük süreci 470 MB, 20 sürecinin toplamı 2,6 GB idi. Onun ölçeğine geçmek o
+  gün konuşuldu, kullanıcı uygulama toplamını ve Mac'in payını seçti.
 - **Sıra ve arama:** işlemciye ya da belleğe göre (`[taskmgr] sort`; sütun
   adına tıklama ayarı yazar); "Find an app" kutusu adın başını, bir sözcüğün
   başını, içinde geçmeyi ya da harflerin sırasını eşleştirir.
