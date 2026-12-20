@@ -314,6 +314,10 @@ Found by hand on 2026-12-20.
   a link that is a web page or there already; a place that doesn't exist; and all
   that goes online with Wi-Fi off. The calendars read again on opening the tab, and
   the notes and their sound, were tried the same evening.
+- Wallpapers, on 2026-12-20, on two screens: all sections, a picture put up and the
+  user's own back, one that moves, one in Downloads without a question, the colours
+  of the theme "Wallpaper" with that question answered with no, and a second Space,
+  which keeps its own.
 
 ### Added: your apps in Search
 

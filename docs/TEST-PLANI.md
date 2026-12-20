@@ -720,6 +720,8 @@ test duruyor:
 | "Disconnect"e basınca iş bitmeden "Working on it…" kalkıyordu (elle denerken bulundu) | `ControlsTab.bluetoothIsAskedOnlyOnceItsListWasOpenedAndDevicesConnectFromThere` |
 | **Ada tam ekran uygulamalarda gizlenmiyordu**: menü çubuğunun penceresi tam ekranda da duruyor, testler ise tam ekranı yalnızca varsayıyordu (elle denerken bulundu) | `PresenceTests.anAppInFullScreenIsToldFromOneThatFillsTheDesktop` (bu Mac'te ölçülen pencerelerle) |
 | Kapalı ada ekran görüntüsüne giriyordu: yalnızca açık ada kapatılıyor, testler de yalnızca buna bakıyordu (elle denerken bulundu) | `ToolsTab…theIslandIsOutOfThePictureAndComesBackHoweverItEnds`, `whileAPictureOfTheScreenIsTakenItStaysAwayAndAReminderWaits` |
+| "Yours" hareketli bir duvar kağıdı yerine macOS'in varsayılanını koyuyordu: macOS hepsi için aynı dosyayı bildiriyor (elle denerken bulundu) | `aWallpaperThatMovesIsNotMistakenForThePictureMacOSNamesForIt`, `aScreenWithAnOrdinaryPictureGetsItBackThoughTheOtherHadOneThatMoves` |
+| Bildirimler sekmesi, görünmez harflerle doldurulmuş e-posta önizlemeleri varken ağır çekimde açılıyordu (elle denerken bulundu) | `aRecordOfTheCentreIsReadWithItsTitleSubtitleAndBody` (hızı değil, doldurmanın ayıklandığını sınar) |
 | **Arama tek sözcükle hiç dosya bulmuyordu**: Spotlight tek parçalı bir "ve" sorusunda istisna atıyor, gerçek soru hiçbir testte kurulmuyordu (kod denetiminde, gerçeğine sorunca bulundu) | `SearchTab.theQuestionToSpotlightIsOneItTakes` |
 | Hemen biten bir programın son sözü ara sıra yitiyordu; iki test arada bir bu yüzden kalıyordu | `TheOnlyDoorForPrograms.whatAQuickProgramSaysLastIsNotLost` |
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
@@ -937,25 +939,30 @@ Faz 3 için bekleyenler:
 - [x] `AG-6` Hava durumu: "Town or city" alanına yazıp Return; Esc alanı bırakıyor;
       sıcaklığa tıklamak °C/°F değiştiriyor; olmayan bir yer adı ve ağ
       kapalıyken ayrı ayrı söyleniyor.
-- [ ] `AG-7` Duvar Kağıtları: dokuz bölümün her birinde kartlar geliyor ve
+- [x] `AG-7` Duvar Kağıtları: dokuz bölümün her birinde kartlar geliyor ve
       kaydırılıyor; bir karta tıklayınca resim **gerçek masaüstüne** konuyor,
       kartta halka ve onay işareti çıkıyor; birkaç ekran varsa hepsinde.
-- [ ] `AG-8` "Yours" kullanıcının kendi duvar kağıdını geri koyuyor: düz bir resim
+- [x] `AG-8` "Yours" kullanıcının kendi duvar kağıdını geri koyuyor: düz bir resim
       dosyasıyla; dinamik bir sistem duvar kağıdıyla (tam eski haline dönüyor
       mu?); hareketli bir duvar kağıdıyla. Kullanıcının dosyası yerinde ve
       değişmemiş.
-- [ ] `AG-9` Başka bir Space'te duvar kağıdı değiştirildiğinde ne oluyor; Condu'nun
+- [x] `AG-9` Başka bir Space'te duvar kağıdı değiştirildiğinde ne oluyor; Condu'nun
       koyduğu 12'den eski bir resmi hâlâ gösteren bir Space resmini yitiriyor
       mu.
-- [ ] `AG-10` Kullanıcının duvar kağıdı Masaüstü, Belgeler ya da İndirilenler
+- [x] `AG-10` Kullanıcının duvar kağıdı Masaüstü, Belgeler ya da İndirilenler
       klasöründeyken sekme izin sorusu çıkarmıyor (kart çizilmiyor).
 - [ ] `AG-11` "Her gün yeni duvar kağıdı" açıkken ertesi gün ada kapalıyken yeni resim
       geliyor; kullanıcı kendi resmini geri koyduysa o gün yeniden konmuyor.
-- [ ] `AG-12` `theme = "wallpaper"`: ada rengini masaüstünün resminden alıyor; resim
+- [x] `AG-12` `theme = "wallpaper"`: ada rengini masaüstünün resminden alıyor; resim
       korunan bir klasördeyken macOS'in sorusu çıkıyor, "hayır" denince başka
       hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir
       sonraki Space değişiminde ya da uyanışta güncelleniyor.
 - [x] `AG-13` Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
+
+`AG-7`–`AG-10` ve `AG-12` 20 Aralık 2026, MacBook Air M2, macOS 26.3.1, iki
+ekranla. `AG-8`: düz bir resim tek tıklamayla geri geliyor; hareketli duvar
+kağıtları geri konamıyor (Sonoma Ufuk yerine Tahoe geldi, düzeltildi: bölüm 8).
+`AG-9`: öteki Space değişmiyor; 12'den eski bir resmin durumu denenmedi.
 
 `AG-1`–`AG-4`, `AG-6` ve `AG-13` 20 Aralık 2026, MacBook Air M2, macOS 26.3.1;
 Google ve Outlook ile. Todoist denenmedi.
