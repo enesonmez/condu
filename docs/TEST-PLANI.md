@@ -844,7 +844,9 @@ Dördü de 20 Aralık 2026: MacBook Air M2, macOS 26.3.1, HDMI ile 1920 × 1080
 Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 
 - [ ] `KD-1` `follow` kipinde, Condu açıkken ikinci ekran takılınca ada imleci
-      izliyor; iki ekran aynı boyuttaysa kapalı ada da geçiyor.
+      izliyor; iki ekran aynı boyuttaysa kapalı ada da geçiyor. (20 Aralık 2026:
+      ilk yarısı geçti, ekran çıkarılıp yeniden takılarak da; aynı boyutta iki
+      ekran yok, ikinci yarısı denenmedi.)
 - [x] `KD-2` Tam ekran bir uygulamadayken zamanı gelen hatırlatıcı, tam ekrandan
       çıkınca görünüyor. Mac kilitliyken geleni, kilit açılınca (en geç bir
       dakika içinde) görünüyor.
@@ -872,8 +874,9 @@ ilk denemede geçmedi (ada tam ekranda gizlenmiyordu, bölüm 8), düzeltmeden s
 geçti; kilit yarısı da aynı gün geçti.
 
 Denetim, daha önce işaretlenmiş bazı maddelerin kodunu da değiştirdi. `MZ-3`–`MZ-7`
-(`KD-6` ile) ve `HK-5` (`KD-5` ile) aynı gün yeni derlemeyle yinelendi ve geçti;
-`HE-2` ve `HE-3` `KD-1` ile birlikte yinelenecek.
+(`KD-6` ile), `HK-5` (`KD-5` ile), `HE-2` ve `HE-3` (`KD-1` ile) aynı gün yeni
+derlemeyle yinelendi ve geçti. Harici ekranda tam ekran bir uygulama varken ada
+yalnızca orada gizlendi.
 
 ### Faz sonu gerçek girdi turu
 
@@ -1114,8 +1117,10 @@ Ekran görüntüsü (Ekran Kaydı):
       resmi ve Condu değil).
 - [ ] `EG-5` Seçicide Boşluk ile pencere; Esc ile vazgeçince hiçbir şey söylenmiyor ve
       hiçbir dosya yok; ada resme girmeden kapanıyor (0,4 saniye).
-- [ ] `EG-6` **Screen** adanın bulunduğu ekranı alıyor; birden çok ekranla doğru
-      ekran, ve imleci izleyen ayarla ada başka ekrana geçince o ekran.
+- [x] `EG-6` **Screen** adanın bulunduğu ekranı alıyor; birden çok ekranla doğru
+      ekran, ve imleci izleyen ayarla ada başka ekrana geçince o ekran. (20 Aralık
+      2026, macOS 26.3.1: ilk denemede kapalı ada resme girdi, düzeltmeden sonra
+      girmedi; **Area** ile de.)
 - [ ] `EG-7` Resim `~/Pictures/Screenshots` içine "Screenshot 2026-… at …png" adıyla
       giriyor; aynı saniyede ikinci resim " 2" alıyor; panoya da kopyalanıyor
       (`copy = true`) ve Pano sekmesinde görünüyor; `copy = false` ve `sound =

@@ -237,6 +237,9 @@ Found by hand on 2026-12-20.
   shows once after unlocking; one that came during sleep, and a timer that ran
   out then, are said once on waking, with the timer's sound, and the closed island
   shows the right time at once.
+- A display plugged in while Condu runs, on 2026-12-20: the island goes to it with
+  the pointer, and stays away from it alone while an app is full screen there. A
+  picture of either screen, an area, and leaving the picker with Escape.
 
 ### Added: your apps in Search
 

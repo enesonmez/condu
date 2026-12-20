@@ -133,13 +133,11 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   front and how long nobody touched the Mac; reading the volume, the sound
   outputs, the microphone, the battery, whether Wi-Fi is on and light or
   dark. And one change: the real volume moved by a quarter of a step and back.
-- **Phase 5 against the real Mac.** Tried by hand on 19 December 2026 and
+- **Phase 5 against the real Mac.** Tried by hand on 19 and 20 December 2026 and
   working: giving the Screen Recording permission, macOS closing and reopening
   Condu, picking an area with macOS' own picker, and a picture that shows the
   other apps on the screen. Still only driven with stand-ins and drawing tests:
-  - a window picked with Space, leaving the picker with Esc, whether 0.4
-    seconds is always enough for the island to be out of the picture, and a
-    whole screen with more than one display;
+  - a window picked with Space;
   - the screenshot key itself, macOS' file window, dropping files from Finder
     onto the Tools tab and dragging a screenshot out with a real mouse;
   - **LibreOffice.** It is not installed on the test Mac and the real program
@@ -152,9 +150,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   - macOS may ask once whether Condu may use your Desktop, Documents or
     Downloads folder when a result is put beside an original there. That
     question was not seen.
-- **One fix of 20 December 2026** needs what a test cannot have: a screen plugged
-  in later, and a second one of the same size (`KD-1` in
-  [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in Turkish).
+- **One fix of 20 December 2026** needs what nobody had at hand: a second screen
+  of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
+  Turkish).
 - The tabs have been driven through the app's test channel, which goes through
   the same code as the mouse and the keyboard, but not by hand yet. That
   matters most for things the channel cannot do for real: dragging a file
