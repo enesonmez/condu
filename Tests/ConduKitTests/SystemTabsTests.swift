@@ -1259,6 +1259,23 @@ extension FakeHost {
         #expect(Draw.click(panel, p, "ctl.bt:aa-01"))
         #expect(mac.did.contains("disconnect aa-01") && !mac.paired[0].connected)
         p = Draw.panel(panel, "controls/bluetooth-changed")
+        // macOS says "done" at once and the device follows later: until then the row says that it is being worked on.
+        mac.bluetoothLag = 4
+        var busy: [Int] = []
+        host.services.work.pause = { _ in
+            busy.append(panel.debugState()["busy"] as? Int ?? 0)
+            if busy.count == 1 { Draw.panel(panel, "controls/bluetooth-disconnecting") }
+        }
+        #expect(Draw.click(panel, p, "ctl.bt:aa-02"))
+        #expect(busy.count >= 2 && busy.allSatisfy { $0 == 1 }, "\(busy)")
+        #expect(!mac.paired[1].connected && panel.debugState()["busy"] as? Int == 0 && panel.debugState()["note"] as? Bool == false)
+        // One that never does: said, after ten seconds at most.
+        mac.bluetoothLag = 1000
+        busy = []
+        panel.act(Action("ctl.bt", "aa-02"))
+        #expect(busy.count == ControlsLogic.linkLooks && panel.debugState()["busy"] as? Int == 0)
+        #expect(panel.debugState()["note"] as? Bool == true)
+        mac.bluetoothLag = 0
         // A device that doesn't answer: said, and nothing shown as done.
         mac.refusesConnect = true
         panel.act(Action("ctl.bt", "aa-03"))

@@ -483,9 +483,22 @@ final class ControlsPanel: Panel {
     private func link(_ id: String) {
         guard let d = devices.first(where: { $0.id == id }), !busy.contains(id) else { return }
         busy.insert(id)
+        host.redraw()
         let bluetooth = s.bluetooth, work = s.work, name = d.name, connect = !d.connected
         work.run { [weak self] in
-            let ok = connect ? bluetooth.connect(id) : bluetooth.disconnect(id)
+            var ok = connect ? bluetooth.connect(id) : bluetooth.disconnect(id)
+            // macOS says "done" at once and takes a second or two to do it (to disconnect, above all):
+            // "Working on it…" stays until the device really is where it was told to be.
+            func there() -> Bool { work.onMain { bluetooth.devices().first { $0.id == id }?.connected == connect } }
+            var looks = 0
+            while ok, !there() {
+                looks += 1
+                work.pause(ControlsLogic.linkEvery)
+                if looks >= ControlsLogic.linkLooks {
+                    ok = there()
+                    break
+                }
+            }
             work.main {
                 guard let self = self else { return }
                 self.busy.remove(id)

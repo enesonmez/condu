@@ -115,6 +115,9 @@ public enum ControlsLogic {
     public static let fineStep = 1.0 / 64
     /// How often the lists are looked at again while they are open (seconds).
     public static let listEvery = 8.0
+    /// A device that was told to connect or disconnect: looked at this often (seconds), and this many times at most.
+    public static let linkEvery = 0.2
+    public static let linkLooks = 50
 
     public static func tiles(_ s: ControlsState) -> [ControlTile] {
         let wifiName = s.wifiOn == true ? s.wifiName : nil

@@ -690,6 +690,9 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public private(set) var bluetoothQuestions = 0
     public var paired: [BluetoothDevice] = []
     public var refusesConnect = false
+    /// How many looks later a device that was told to connect or disconnect has done so. macOS says "done" at once.
+    public var bluetoothLag = 0
+    private var late: (id: String, connected: Bool, looks: Int)?
     public var power: Battery?
     public var isDark = false
     public var refusesDark = false
@@ -767,6 +770,10 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
             if bluetoothPermission == .unasked { bluetoothQuestions += 1 }
             return []
         }
+        if let l = late {
+            late = l.looks > 1 ? (l.id, l.connected, l.looks - 1) : nil
+            if late == nil, let i = paired.firstIndex(where: { $0.id == l.id }) { paired[i].connected = l.connected }
+        }
         return paired
     }
     public func connect(_ id: String) -> Bool { link(id, true) }
@@ -774,6 +781,10 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     private func link(_ id: String, _ connected: Bool) -> Bool {
         did.append("\(connected ? "connect" : "disconnect") \(id)")
         guard !refusesConnect, let i = paired.firstIndex(where: { $0.id == id }) else { return false }
+        guard bluetoothLag == 0 else {
+            late = (id, connected, bluetoothLag)
+            return true
+        }
         paired[i].connected = connected
         bluetoothWatchers.tell(())
         return true

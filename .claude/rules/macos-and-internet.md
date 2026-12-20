@@ -78,6 +78,8 @@ section 17. Here is how to write the code.
 - **Keep one `CLLocationManager`.** A new one says "not determined" until macOS
   has answered, a moment later, through its delegate; until then the permission
   is `.unknown`, not `.unasked`.
+- **IOBluetooth says "done" before it is**: after `closeConnection` a headset
+  stays connected for a second or two. Wait until the device says so.
 - **macOS asks once.** After a "no" a button that asks does nothing either:
   look the permission up and open System Settings when it is `.refused`.
 - **Signature.** Signed ad hoc, every build is another app to macOS: the old

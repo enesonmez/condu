@@ -42,6 +42,8 @@ Found by hand on 2026-12-20.
 - After a restart the Wi-Fi list asked again for a Location permission that had
   been given: macOS answers a moment after it is first asked, and Condu asked
   anew, and read too early, at every look.
+- "Disconnect" in the Bluetooth list says "Working on it…" until the device is
+  really gone; macOS says "done" at once and takes a second or two.
 - A Bluetooth permission given again (after a rebuild) would not have reached
   the popups until a setting changed, the Space changed or the Mac woke. (Found
   while looking for the above, in a test.)
