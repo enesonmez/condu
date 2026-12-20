@@ -362,9 +362,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
   reads your own wallpaper only to draw its card, and not at all when it is in
   one of those folders.
 - **The size of your largest screen in pixels:** pictures are cut to it.
-- **Whether the Mac is locked:** when the island has something to say, Condu
-  looks whether macOS' login window is in front; a reminder then waits until
-  you are back.
+- **Whether the Mac is locked:** when the island has something to say, and when
+  another app comes to the front, Condu looks whether macOS' login window is in
+  front (yes or no); a reminder then waits until you are back.
 - **⌥Space, and ⌃⇧4 while the Tools tab is on:** macOS tells Condu when that
   one combination is pressed. Through
   this Condu sees no other key, and it listens to no typing outside its own
