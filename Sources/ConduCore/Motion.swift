@@ -46,6 +46,67 @@ public struct Spring: Equatable {
     }
 }
 
+/// The island's shape on its way from one size to the next.
+public struct ShapeAnim {
+    public struct Shape: Equatable {
+        public var rect: Rect
+        public var radius: Double
+        public var shoulder: Double
+
+        public init(rect: Rect = .zero, radius: Double = 0, shoulder: Double = 0) {
+            self.rect = rect
+            self.radius = radius
+            self.shoulder = shoulder
+        }
+    }
+
+    private var x = Spring(0), y = Spring(0), w = Spring(0), h = Spring(0), radius = Spring(0), shoulder = Spring(0)
+    public private(set) var from = Shape()
+    public private(set) var goal = Shape()
+
+    public init() {}
+
+    public var current: Shape {
+        Shape(rect: Rect(x: x.value, y: y.value, w: max(1, w.value), h: max(1, h.value)), radius: max(0, radius.value),
+              shoulder: max(0, shoulder.value))
+    }
+
+    public var settled: Bool {
+        x.settled && y.settled && w.settled && h.settled && radius.settled && shoulder.settled
+    }
+
+    public mutating func jump(to s: Shape) {
+        from = s
+        goal = s
+        x.jump(to: s.rect.x)
+        y.jump(to: s.rect.y)
+        w.jump(to: s.rect.w)
+        h.jump(to: s.rect.h)
+        radius.jump(to: s.radius)
+        shoulder.jump(to: s.shoulder)
+    }
+
+    public mutating func go(to s: Shape) {
+        from = current
+        goal = s
+        x.target = s.rect.x
+        y.target = s.rect.y
+        w.target = s.rect.w
+        h.target = s.rect.h
+        radius.target = s.radius
+        shoulder.target = s.shoulder
+    }
+
+    public mutating func step(_ dt: Double) {
+        x.step(dt)
+        y.step(dt)
+        w.step(dt)
+        h.step(dt)
+        radius.step(dt)
+        shoulder.step(dt)
+    }
+}
+
 /// A scroll position that glides to where the wheel wants it and stays within its limits.
 public struct Scroll: Equatable {
     public private(set) var spring = Spring(0, stiffness: 260, damping: 1)

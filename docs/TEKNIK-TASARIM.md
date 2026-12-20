@@ -58,7 +58,7 @@ kadar gereken her şey doğrudan geri çağrılarla çözüldü.
 
 `ConduApp.main()` (`Sources/ConduKit/App/ConduApp.swift`):
 
-1. `LaunchOptions.parse`: `--data-dir <klasör>`, `--settings`, `--version`,
+1. `LaunchOptions.parse` (`ConduCore`): `--data-dir <klasör>`, `--settings`, `--version`,
    `--help`, `--e2e <soket>`, `--replaces <süreç>`. Bilinmeyen argümanda yardım
    yazılır, çıkış kodu 2.
    macOS'in kendi eklediği argümanlar (`-NS…`, `-psn…`, `-Apple…`) yok sayılır.
@@ -211,7 +211,7 @@ alan odaklanınca alır.
 - `Spring` (`ConduCore/Motion.swift`): sönümlü yay; sertlik 320, sönüm 0,82.
   Uzun adımlar 1/240 sn'lik parçalara bölünür, böylece takılan bir kare yayı
   savurmaz.
-- `ShapeAnim`: x, y, genişlik, yükseklik, köşe yarıçapı ve omuz için altı yay.
+- `ShapeAnim` (aynı dosyada): x, y, genişlik, yükseklik, köşe yarıçapı ve omuz için altı yay.
 - Kare zamanlayıcısı 60 Hz'dir ve yalnızca bir şey hareket ederken çalışır; her
   şey durunca iptal edilir. Durağan adada kare zamanlayıcısı çalışmaz; saat
   gösterilirken yalnızca dakika değişince, Mac uyanınca ve saati ayarlanınca
