@@ -189,6 +189,22 @@ import Testing
     }
 }
 
+@Suite struct PanelTests {
+    /// What makes a note or "Clear all?" go away: nothing else would draw then.
+    @Test func aTabIsDrawnOnceMoreWhenItsNoteIsOver() {
+        let host = FakeHost(), panel = Panel(id: .notes, host: host)
+        func drawnAgain() -> Int {
+            let before = host.redraws
+            panel.redraw(after: 0)
+            Thread.sleep(forTimeInterval: 0.1)
+            return DispatchQueue.main.sync { host.redraws - before }
+        }
+        #expect(drawnAgain() == 1)
+        host.isOpen = false
+        #expect(drawnAgain() == 0, "nobody sees it")
+    }
+}
+
 /// The text fields are put in place after a draw, on the main thread's next turn. (The test runs beside that thread.)
 @Suite struct FieldTests {
     /// Never shown, and never asks for the keyboard of the Mac the tests run on.
