@@ -114,6 +114,10 @@ import Testing
         #expect(s.dict("theme").string("tint") != "#000000")
         // A tab that is switched off can't be opened.
         #expect(try app.ask("open", ["tab": "music"])["ok"] as? Bool == false)
+        // The open one is switched off: the tab that takes its place is opened, so it measures.
+        try app.writeConfig("panels = [\"taskmgr\"]\n")
+        #expect(try app.wait { $0.string("tab") == "taskmgr" })
+        #expect(try app.panel("taskmgr").bool("measuring"))
     }
 
     @Test func aBrokenConfigIsReportedAndTheRestStillApplies() throws {

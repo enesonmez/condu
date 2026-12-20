@@ -131,6 +131,33 @@ import Testing
         #expect(!island.isOpen && island.focusNext == nil)
     }
 
+    @Test func theTabThatTakesTheOpenPlaceOfOneSwitchedOffIsOpened() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Told(id: .notes, host: $0) }, .todo: { Told(id: .todo, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.store.set(table: "", key: "panels", value: "[\"notes\", \"todo\"]")
+        // Open before it has a screen, hidden by an app from then on: so no window shows.
+        island.expand()
+        island.fullscreenOverride = true
+        island.configChanged()
+        island.switchTo(.todo)
+        let notes = try #require(island.panel(.notes) as? Told), todo = try #require(island.panel(.todo) as? Told)
+        #expect(todo.told == ["opened"])
+        notes.told = []
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.configChanged()
+        #expect(island.active == .notes && notes.told == ["opened"] && todo.told == ["opened", "closed"])
+        // Another tab called for while it is open: the one before it is closed.
+        island.store.set(table: "", key: "panels", value: "[\"notes\", \"todo\"]")
+        island.configChanged()
+        island.expand(.todo)
+        #expect(notes.told == ["opened", "closed"] && (island.panel(.todo) as? Told)?.told == ["opened"])
+    }
+
     @Test func aFieldAskedForBeforeItClosedTakesNoKeyboardWhenItOpensAgain() {
         let island = island()
         defer { island.shutdown() }

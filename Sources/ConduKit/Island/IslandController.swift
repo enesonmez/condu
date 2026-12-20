@@ -149,7 +149,18 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             panels[id] = p
             p.start()
         }
-        if !wanted.contains(active) { active = wanted.first ?? .music }
+        if !wanted.contains(active) { bring(wanted.first ?? .music) }
+    }
+
+    /// Puts another tab in front. One that is seen is told that it is opened or closed.
+    private func bring(_ tab: PanelID) {
+        if isOpen {
+            panels[active]?.closed()
+            canvas.removeFields()
+            canvas.resetPointer()
+        }
+        active = tab
+        if isOpen { panels[active]?.opened() }
     }
 
     public func panel(_ id: PanelID) -> Panel? { panels[id] }
@@ -494,11 +505,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // MARK: Opening and closing
 
     public func expand(_ tab: PanelID? = nil, keyboard: Bool = false) {
-        if let tab = tab, config.panelOrder.contains(tab), tab != active {
-            if isOpen { panels[active]?.closed() }
-            active = tab
-            if isOpen { panels[active]?.opened() }
-        }
+        if let tab = tab, config.panelOrder.contains(tab), tab != active { bring(tab) }
         closeTimer?.invalidate()
         guard !isOpen else {
             canvas.needsDisplay = true
@@ -810,11 +817,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             return
         }
         guard panel != active else { return }
-        panels[active]?.closed()
-        canvas.removeFields()
-        canvas.resetPointer()
-        active = panel
-        panels[active]?.opened()
+        bring(panel)
         // The tab was clicked: its field may take the keyboard.
         if let field = panels[active]?.keyboardField { focus(field) }
         canvas.needsDisplay = true
