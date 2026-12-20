@@ -62,9 +62,14 @@ final class WeatherTile: WidgetTile {
                 }
             }
             work.main {
-                // Asked for another place meanwhile: this answer is not wanted any more.
-                guard let self = self, self.place == place else { return }
+                guard let self = self else { return }
                 self.waiting = false
+                // Another place meanwhile: this answer is not wanted any more, the new place's is.
+                guard self.place == place, self.found == known else {
+                    if self.host.isOpen { self.ask() }
+                    self.host.redraw()
+                    return
+                }
                 self.found = spot
                 switch answer {
                 case .success(let r):

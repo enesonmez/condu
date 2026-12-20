@@ -190,3 +190,21 @@ extension FakeHost {
         Kept<T>(name, gate: gate).load(fallback)
     }
 }
+
+/// Work that waits until the test lets it go: for what happens while an answer is still under way.
+final class HeldWork {
+    private var jobs: [() -> Void] = []
+
+    init(_ host: FakeHost) {
+        let work = Work.inline
+        work.run = { [unowned self] in self.jobs.append($0) }
+        host.services.slots["work"] = work
+    }
+
+    /// Does what waits, but not what that asks for in turn.
+    func release() {
+        let now = jobs
+        jobs = []
+        now.forEach { $0() }
+    }
+}

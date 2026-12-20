@@ -409,6 +409,47 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    @Test func aPlaceChangedWhileTheOldOneIsAskedAboutIsAskedForNext() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[widgets]\nplace = \"Lisbon\"\n")
+        let net = host.fakeNet { url in
+            Data((url.contains("name=Porto") ? WeatherTab.place.replacingOccurrences(of: "Lisbon", with: "Porto")
+                    : url.contains("geocoding") ? WeatherTab.place : WeatherTab.forecast()).utf8)
+        }
+        let held = HeldWork(host)
+        let (panel, tile) = made(host)
+        func waiting() -> Bool? { (panel.debugState()["weather"] as? [String: Any])?["waiting"] as? Bool }
+        panel.opened()
+        panel.act(Action("weather.edit"))
+        panel.fieldCommitted("weather.place", "Porto")
+        held.release()
+        #expect(tile.report == nil && waiting() == true, "Lisbon's weather is not wanted any more: Porto is asked about")
+        held.release()
+        #expect(tile.report?.place == "Porto" && waiting() == false)
+        // The same name with a position of its own is another place too.
+        TestClock.advance(minutes: 31)
+        panel.opened()
+        host.setConfig(table: "widgets", key: "latitude", value: "41.15")
+        host.setConfig(table: "widgets", key: "longitude", value: "-8.61")
+        panel.configChanged()
+        held.release()
+        #expect(tile.report == nil && waiting() == true)
+        held.release()
+        #expect(tile.report?.place == "Porto" && net.asked.last?.contains("latitude=41.15&longitude=-8.61") == true)
+        // Cleared meanwhile: nothing more is asked, and the field is there to type in.
+        TestClock.advance(minutes: 31)
+        panel.opened()
+        host.setConfig(table: "widgets", key: "place", value: "\"\"")
+        panel.configChanged()
+        let asked = net.asked.count
+        held.release()
+        held.release()
+        #expect(net.asked.count == asked + 1 && tile.report == nil && waiting() == false)
+        #expect(Draw.panel(panel, "weather/cleared")?.hits.region(for: Action("weather.edit")) != nil)
+        panel.stop()
+    }
+
     @Test func everySkyAndLongNamesFitTheTile() {
         TestClock.set()
         defer { TestClock.reset() }
