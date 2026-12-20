@@ -88,6 +88,24 @@ import Testing
         mac.draw("tools", "settings/tools")
     }
 
+    @Test func anotherLanguageShowsInTheWholeWindowAtOnce() throws {
+        let mac = Mac()
+        mac.settings.prepare(page: "popups")
+        let root = try #require(mac.settings.window?.contentView)
+        let list = try #require(Self.all(NSTableView.self, in: root).first)
+        func names() -> [String] {
+            (0..<list.numberOfRows).compactMap { (list.view(atColumn: 0, row: $0, makeIfNecessary: true)?.subviews.last as? NSTextField)?.stringValue }
+        }
+        #expect(names() == SettingsModel.pages().map(\.title) && mac.settings.window?.title == "Condu Settings")
+        I18n.shared.use(.tr, folder: AppResources.url("lang"))
+        defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
+        mac.settings.refresh()
+        #expect(names().first == "Genel" && names() == SettingsModel.pages().map { tr($0.title) })
+        #expect(mac.settings.window?.title == tr("Condu Settings") && tr("Condu Settings") != "Condu Settings")
+        // And the page on view stays.
+        #expect(list.selectedRow == SettingsModel.pages().firstIndex { $0.id == "popups" } && mac.settings.needs["popups.caps_lock"] != nil)
+    }
+
     @Test func inTurkishEveryWordIsThereAndFits() throws {
         I18n.shared.use(.tr, folder: AppResources.url("lang"))
         defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }

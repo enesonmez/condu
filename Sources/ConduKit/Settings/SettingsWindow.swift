@@ -60,8 +60,11 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// The settings changed (here or in the file): show what they are now.
     public func refresh() {
-        guard window != nil else { return }
-        fill()
+        guard let window = window else { return }
+        // The language may be another one now. (Read again, the list has nothing selected.)
+        window.title = tr("Condu Settings")
+        list.reloadData()
+        select(pageIndex)
     }
 
     // MARK: Permissions
