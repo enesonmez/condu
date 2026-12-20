@@ -134,7 +134,8 @@ public enum Notices {
             body = body.isEmpty ? sub : sub + "\n" + body
         }
         guard !title.isEmpty || !body.isEmpty else { return nil }
-        let since2001 = delivered ?? (data["date"] as? NSNumber)?.doubleValue ?? 0
+        // (A date no calendar has would be too big for an Int later.)
+        let since2001 = [delivered, (data["date"] as? NSNumber)?.doubleValue].compactMap { $0 }.first { abs($0) < 1e11 } ?? 0
         let bundle = (data["app"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? appID
         return Notice(id: id, appID: bundle, app: appName(bundle), title: String(title.prefix(200)), body: String(body.prefix(600)),
                       at: since2001 + 978_307_200)

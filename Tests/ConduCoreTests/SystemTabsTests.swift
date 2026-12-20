@@ -308,6 +308,8 @@ private func app(_ name: String) -> FrontApp {
         #expect(onlyBody?.at == 978_307_201)
         let sub = Notices.read(id: 7, appID: "a.b", data: ["req": ["subt": "Only this"]], delivered: 0, appName: name)
         #expect(sub?.title == "Only this" && sub?.body == "")
+        let odd = Notices.read(id: 7, appID: "a.b", data: ["req": ["titl": "x"], "date": Double.infinity], delivered: 1e300, appName: name)
+        #expect(odd?.at == sub?.at, "a date no calendar has is none")
         #expect(Notices.read(id: 8, appID: "a.b", data: ["req": [:]], delivered: 0, appName: name) == nil)
         #expect(Notices.read(id: 9, appID: "a.b", data: [:], delivered: 0, appName: name) == nil)
         let long = Notices.read(id: 10, appID: "a.b", data: ["req": ["titl": String(repeating: "t", count: 900), "body": String(repeating: "b", count: 5000)]],
