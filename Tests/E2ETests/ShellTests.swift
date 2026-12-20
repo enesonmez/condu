@@ -155,6 +155,12 @@ import Testing
         #expect(popups.dict("popups.caps_lock").string("text") == "Accessibility is allowed")
         var said = try app.send("service", ["controls": [:] as [String: Any]])
         #expect(said.bool("keys") && said["bluetoothQuestions"] as? Int == 0)
+        // Taken back while the keys are listened to: they are let go at once, and the line says what is missing.
+        said = try app.send("service", ["controls": ["losesTrust": true]])
+        #expect(!said.bool("keys") && !said.strings("listening").contains("keys"))
+        #expect(try needs("popups").dict("popups.caps_lock").string("button") == "Open System Settings…")
+        try app.send("service", ["controls": ["trusted": true]])
+        _ = try needs("popups")
         // One nobody has answered yet: macOS' question, from the list it belongs to.
         #expect(try needs("permissions").dict("permission.bluetooth").string("button") == "Allow…")
         _ = try needs("permissions", press: "permission.bluetooth")

@@ -63,12 +63,12 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 599 unit and drawing tests and 58 end-to-end tests, and all of them pass.
+are 604 unit and drawing tests and 58 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,321 KB
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,322 KB
 (3,344 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything

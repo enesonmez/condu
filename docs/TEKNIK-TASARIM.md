@@ -1161,6 +1161,13 @@ kapalı olsa da çalışır.
   ayrıca kullanıcı Ayarlar'daki düğmeyle Erişilebilirlik sayfasını açtıysa beş
   dakika boyunca üç saniyede bir bakılır (`SystemPopups.expectTrust`), böylece
   izin verilince yeniden başlatmak gerekmez.
+- **Dinleyici izinden uzun yaşamaz** (`System/Keys.swift`). İzin kapatılınca
+  macOS olayları dinleyiciden geçirmeyi sürdürür ama çıkanı reddeder: hiçbir
+  tıklama hiçbir uygulamaya ulaşmaz. Bu yüzden dinleyici varken izne saniyede
+  bir, olay gerektirmeyen bir zamanlayıcıyla bakılır; izin yoksa dinleyicinin
+  portu geçersiz kılınır (`CFMachPortInvalidate`) ve `lost` ile
+  `SystemPopups`'a söylenir. macOS'in kapattığı dinleyici yalnızca izin varken
+  yeniden açılır. Yalnızca Caps Lock isteniyorsa dinleyici `.listenOnly`'dir.
 - **Dinleyicinin gördüğü.** Maske iki olay türüdür: üst sıradaki medya
   tuşlarının gönderdiği sistem olayı ve değiştirici tuş bayraklarının
   değişimi. Olağan tuş basışları maskede yoktur; yazılan hiçbir şey Condu'ya

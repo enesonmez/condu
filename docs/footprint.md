@@ -271,5 +271,6 @@ Boşta sessizliğin bilinen iki istisnası vardır:
   zamanlayıcı da sayım da kalkar.
 
 Erişilebilirlik izni verilmişse bir üçüncüsü eklenir: olay dinleyicisi her
-medya tuşu ve her değiştirici tuş değişiminde uygulamayı uyandırır; maliyeti
-ölçülmedi.
+medya tuşu ve her değiştirici tuş değişiminde uygulamayı uyandırır; ayrıca iznin
+durduğuna saniyede bir bakılır (bakışı 20 Aralık 2026'da 0,013 ms ölçüldü).
+Olayların maliyeti ölçülmedi.

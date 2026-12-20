@@ -228,6 +228,7 @@ public enum AppServices {
             if let v = told["muted"] as? Bool { mac.isMuted = v }
             if let v = told["micMuted"] as? Bool { mac.mic = v }
             if let v = told["trusted"] as? Bool { mac.isTrusted = v }
+            if told["losesTrust"] as? Bool == true { mac.loseTrust() }
             if let v = told["wifiName"] as? String { mac.wifiName = v.isEmpty ? nil : v }
             if let v = told["wifiOn"] as? Bool { mac.wifiOn = v }
             if let v = told["names"] as? Bool { mac.names = v }
@@ -263,7 +264,7 @@ public enum AppServices {
             }
             if told["follow"] as? Bool == true { popups?.follow(app.store.config.popups) }
             app.island.finishAnimation()
-            var out: [String: Any] = ["ok": true, "did": mac.did, "listening": popups?.listening ?? [], "keys": mac.listensToKeys,
+            var out: [String: Any] = ["ok": true, "did": mac.did, "listening": popups?.listening ?? [], "keys": mac.listensToKeys, "takesKeys": mac.takesKeys,
                                       "bluetoothQuestions": mac.bluetoothQuestions]
             if let t = took { out["took"] = t }
             if let p = app.island.popup { out["popup"] = ["title": p.title, "body": p.body] }

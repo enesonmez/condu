@@ -1371,7 +1371,7 @@ extension FakeHost {
         #expect(MacWireless.mark("AA:0B:1C") == MacWireless.mark("aa-0b-1c"), "one device, whichever list it is in")
         _ = MacAppearance().dark
         let keys = MacKeys()
-        if !keys.trusted { #expect(!keys.start { _ in false }, "without the permission no key is listened to") }
+        if !keys.trusted { #expect(!keys.start(taking: true, { _ in false }, lost: {}), "without the permission no key is listened to") }
         keys.stop()
     }
 }
@@ -1438,12 +1438,31 @@ extension FakeHost {
         popups.follow(Config.parse("[popups]\ntake_volume_keys = false\ncaps_lock = false\n").0.popups)
         #expect(!mac.listensToKeys)
         popups.follow(Config.parse("[popups]\ntake_volume_keys = false\n").0.popups)
-        #expect(mac.listensToKeys, "Caps Lock alone still needs the keys")
+        #expect(mac.listensToKeys && !mac.takesKeys, "Caps Lock alone still needs the keys, but can't take any")
         let before = host.popups.count
         #expect(mac.press(.volumeUp(fine: false)) == false)
         #expect(host.popups.count == before && mac.level == 0.5)
         popups.stop()
         #expect(!mac.listensToKeys)
+    }
+
+    @Test func withoutThePermissionNoKeyIsHeldAnyLonger() {
+        let host = FakeHost()
+        let (popups, mac) = made(host)
+        mac.isTrusted = true
+        popups.follow(Config().popups)
+        #expect(mac.takesKeys && popups.listening.contains("keys"))
+        // Switched off in System Settings: noticed by the listener itself…
+        mac.loseTrust()
+        #expect(!mac.listensToKeys && !popups.listening.contains("keys"))
+        mac.isTrusted = true
+        popups.again()
+        #expect(mac.takesKeys, "given again: the keys work again")
+        // …and by every look at the permissions.
+        mac.isTrusted = false
+        popups.again()
+        #expect(!mac.listensToKeys && !popups.listening.contains("keys"))
+        popups.stop()
     }
 
     @Test func theChargerWifiAndBluetoothSayWhenTheyComeAndGo() {

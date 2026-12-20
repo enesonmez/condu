@@ -70,6 +70,13 @@ section 17. Here is how to write the code.
   when `SystemPopups` starts, when the Mac wakes, when the settings change, and
   every three seconds for five minutes after the user pressed the Settings
   button that opens that page (`SystemPopups.expectTrust`).
+- **An event tap that can take events freezes the Mac if it outlives the
+  permission.** `MacKeys` (`Keys.swift`) looks every second and tears it down
+  with `CFMachPortInvalidate`. Never switch a tap back on without
+  `AXIsProcessTrusted()`, never add a second one elsewhere, and use
+  `.listenOnly` for what is never taken. Trying by hand what happens when the
+  permission is switched off needs a way out that needs no input, started
+  before: `(sleep 60; killall Condu) &`.
 - **The hardened runtime refuses some questions in silence** (Location, Apple
   Events, microphone, camera, contacts, calendars, photos) unless
   `Resources/Condu.entitlements` names them: the button then does nothing and

@@ -290,6 +290,15 @@ yet".
 - Installed only while a popup needs it: `[popups] volume` together with
   `take_volume_keys`, or `caps_lock`. Otherwise there is no tap, with or
   without the permission. A Condu started with `--e2e` never installs one.
+- **It never outlives the permission.** A tap that can take events is a gate in
+  the way of everything the user does, and macOS goes on sending events through
+  it after Accessibility was switched off, while it refuses what comes out: no
+  click or key reaches any app. (Seen on macOS 26.3.1 on 20 December 2026; the
+  Mac had to be restarted.) So while there is a tap the permission is looked up
+  every second by a timer, which needs no event to run; without it the tap's
+  port is invalidated, which macOS can't refuse. A tap macOS switched off is
+  switched on again only with the permission. For Caps Lock alone, which is
+  never taken, the tap only listens.
 - The tap is given a mask of **two kinds of events and no others**: the
   system-defined events the top-row media keys send, and changes of the
   modifier flags. Ordinary key-down and key-up events are not in the mask:

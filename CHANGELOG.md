@@ -10,6 +10,18 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the Mac froze when Accessibility was switched off
+
+- Switching Accessibility off for Condu while it ran left no click or key
+  reaching any app until the Mac was restarted (found by hand on 2026-12-20,
+  macOS 26.3.1). Condu answers the volume keys through an event tap, which
+  stayed when the permission went, and macOS refused everything that came
+  through it. The permission is now looked up every second while there is a tap,
+  and without it the tap is torn down. For Caps Lock alone the tap only listens.
+  Tried again by hand the same day: the keys went back to macOS, nothing froze.
+- Tests that set the clock back failed on a Mac started minutes before.
+- After this: `make test` 604 tests in 94 suites, `make e2e` 58 in 7.
+
 ### Added: Settings say which permission is missing
 
 - A setting that needs a permission from macOS (the volume keys, Caps Lock, the

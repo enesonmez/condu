@@ -228,6 +228,8 @@ birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak oku
   kısmı olmayan Mac (pilsiz, mikrofonsuz, Wi-Fi'siz) yine çizilir; Wi-Fi
   listesi menzildeki ağları gösterir ve Wi-Fi'yi açıp kapatır; Bluetooth
   ancak listesi açıldıktan sonra sorulur ve aygıtlar oradan bağlanır.
+- **Tuş dinleyicisi** (`TheKeysGate`, gerçek dinleyici yerine ikizi): izin
+  gidince olay gelmese de bir saniye içinde kalkar ve bir daha açılmaz.
 - **Mac'ten gelen pop-up'lar** (`SystemPopupsTests`): ses yalnızca değişince
   gösterilir; ses tuşları yalnızca izin **ve** ayar varken alınır; şarj
   aleti, Wi-Fi ve Bluetooth gelip gidince söyler, izin yokken adsız; macOS
@@ -708,6 +710,8 @@ test duruyor:
 |---|---|
 | Adında rakam olan SVG öznitelikleri (`x1`, `x2`) okunmuyordu; geçişler düz renk çıkıyordu | `SVGPictures.aPictureIsDrawnInItsColours` |
 | İngilizce olmayan macOS'te uygulama yalnızca çevrilmiş adıyla bulunuyordu | `anAppIsFoundByItsNameInTheUsersLanguageAndByItsFile`, E2E `searchFindsAnAppOpensItAndRemembersIt` |
+| **Condu açıkken Erişilebilirlik izni kapatılınca Mac dondu**, yeniden başlatmak gerekti: tuş dinleyicisi izinden uzun yaşıyordu (elle denerken bulundu) | `TheKeysGate`, `SystemPopupsTests.withoutThePermissionNoKeyIsHeldAnyLonger`; gerçek dinleyici `TS-9` ile elle denendi |
+| Yeni açılmış bir Mac'te saati geriye alan testler takılıyordu (Mac'in açık kaldığı süre sıfırın altına düşüyordu) | `TestClock.set` (`Now.ranBefore`) |
 | Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
 | Konum izni verilmişken Condu yeniden açılınca "izin yok" diyordu: her bakışta yeni bir `CLLocationManager` açılıyor, macOS yanıtlamadan okunuyordu (elle denerken bulundu) | yalnızca arayüzü: `ControlsTab`, `controls/wifi-names-unknown`; `MacWifi`'nin kendisi `HK-3` ile |
 | "Disconnect"e basınca iş bitmeden "Working on it…" kalkıyordu (elle denerken bulundu) | `ControlsTab.bluetoothIsAskedOnlyOnceItsListWasOpenedAndDevicesConnectFromThere` |
@@ -778,9 +782,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       "Unlock…" ile geliyor. İkinci sürüm çıkınca.
 - [ ] `GN-9` Kaldırma: PRIVACY'deki adımlardan sonra Giriş Öğeleri'nde, Anahtar
       Zinciri'nde ve `~/Library` altında Condu'dan bir şey kalmıyor.
-- [ ] `GN-10` Ayarlar'daki izin satırları: izin kapatılıp açılınca satır birkaç saniye
+- [x] `GN-10` Ayarlar'daki izin satırları: izin kapatılıp açılınca satır birkaç saniye
       içinde kendiliğinden değişiyor; düğmeler doğru sayfayı açıyor; İzinler
-      sayfası Sistem Ayarları'ndakiyle örtüşüyor.
+      sayfası Sistem Ayarları'ndakiyle örtüşüyor. (20 Aralık 2026, macOS 26.3.1.)
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 
@@ -938,20 +942,18 @@ Hızlı Kontroller:
       (`coreaudiod`: "failed to start"), Condu'yla ilgisi görünmüyor.)
 - [x] `HK-2` Mikrofon kutucuğu mikrofonu sessize alıyor ve geri açıyor. (20 Aralık
       2026, MacBook Air M2, macOS 26.3.1.)
-- [ ] `HK-3` Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
+- [x] `HK-3` Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
       "Allow…" macOS'in Konum sorusunu çıkarıyor; izinden sonra menzildeki
       ağlar geliyor, bağlı olan başta; 8 saniyede bir yenileniyor; üstteki
       anahtar Wi-Fi'yi gerçekten kapatıp açıyor; "More Wi-Fi settings" doğru
       sayfayı açıyor. Soruya "hayır" denmişse düğme Sistem Ayarları'nın Konum
-      sayfasını açıyor. (20 Aralık 2026: "hayır" dışında hepsi
-      tamam. Condu yeniden açılınca verilmiş izin görülmüyordu; düzeltildi,
-      yeniden denenecek.)
+      sayfasını açıyor. (20 Aralık 2026, macOS 26.3.1; "hayır"
+      yalnızca testlerde denendi.)
 - [x] `HK-4` Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
       da) macOS Bluetooth sorusu çıkmıyor;
       basınca (soruyorsa) soruyor; eşleşmiş aygıtlar listeleniyor; "Connect"
       ve "Disconnect" çalışıyor, kapalı ya da uzaktaki aygıtta sekme söylüyor;
-      Bluetooth kapalıyken liste bunu söylüyor. (20 Aralık 2026, macOS 26.3.1. "Disconnect"te
-      iş bitmeden yazı kalkıyordu: düzeltildi, `GN-10` ile birlikte bakılacak.)
+      Bluetooth kapalıyken liste bunu söylüyor. (20 Aralık 2026, macOS 26.3.1.)
 - [x] `HK-5` Karanlık mod (Otomasyon: System Events): ilk basışta macOS soruyor;
       "hayır"da sekme söylüyor ve kutucuk değişmiyor; "evet"te Mac gerçekten
       koyu/açık oluyor ve kutucuk izliyor. (20 Aralık 2026, macOS 26.3.1.)
@@ -985,6 +987,11 @@ Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
       2026, MacBook Air M2, macOS 26.3.1.)
 - [x] `TS-8` Uygulama yeniden derlendikten sonra Erişilebilirlik izni duruyor mu.
       (20 Aralık 2026, aynı sertifikayla imzalı derleme: duruyor.)
+- [x] `TS-9` Condu açıkken Erişilebilirlik kapatılınca fare ve klavye çalışmayı
+      sürdürüyor, en geç iki saniyede; ses tuşları macOS'e dönüyor; izin geri
+      verilince yine adada. **Önce Terminal'de `(sleep 60; killall Condu) &`**:
+      giriş kilitlenirse bir dakikada kendiliğinden açılır. (20 Aralık 2026,
+      macOS 26.3.1: düzeltmeden önce Mac dondu, sonra sorun çıkmadı.)
 
 Görev Yöneticisi:
 

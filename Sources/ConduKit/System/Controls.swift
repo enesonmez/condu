@@ -1,13 +1,13 @@
 // The Mac's own switches, for Quick Controls and the short popups: sound
 // (Core Audio), Wi-Fi (CoreWLAN), Bluetooth devices (IOBluetooth), the
-// battery (I/O Kit's power sources), light and dark (System Events), and
-// the volume keys (an event tap). Each stands behind a protocol; all of them
+// battery (I/O Kit's power sources) and light and dark (System Events); the
+// volume keys are in Keys.swift. Each stands behind a protocol; all of them
 // change only what a user may change in System Settings without an
 // administrator, and only when the user presses something.
 //
 // What needs a permission is never asked for from here on its own: the
 // names of Wi-Fi networks (Location), Bluetooth, System Events
-// (Automation), the volume keys (Accessibility). Without it the thing
+// (Automation). Without it the thing
 // simply isn't there, and the tab says how to allow it.
 
 import AppKit
@@ -562,103 +562,6 @@ public final class MacAppearance: AppearanceSource {
     }
 }
 
-// MARK: The volume keys and Caps Lock
-
-public enum KeyEvent: Equatable {
-    case volumeUp(fine: Bool)
-    case volumeDown(fine: Bool)
-    case mute
-    case capsLock(Bool)
-}
-
-public protocol KeySource: AnyObject {
-    /// Whether macOS lets Condu see these keys (Accessibility). Never asks.
-    var trusted: Bool { get }
-    /// Starts listening; `on` says whether the key was taken (then macOS
-    /// doesn't act on it, and doesn't show its own popup). False when not trusted.
-    func start(_ on: @escaping (KeyEvent) -> Bool) -> Bool
-    func stop()
-}
-
-public final class MacKeys: KeySource {
-    private var tap: CFMachPort?
-    private var source: CFRunLoopSource?
-    fileprivate var handler: ((KeyEvent) -> Bool)?
-    /// macOS' numbers for the keys on the top row.
-    private static let soundUp = 0, soundDown = 1, mute = 7
-    /// macOS' number for the kind of event those keys send.
-    private static let systemDefined: UInt32 = 14
-
-    public init() {}
-
-    public var trusted: Bool { AXIsProcessTrusted() }
-
-    public func start(_ on: @escaping (KeyEvent) -> Bool) -> Bool {
-        stop()
-        guard trusted else { return false }
-        handler = on
-        let mask = CGEventMask(1 << MacKeys.systemDefined) | CGEventMask(1 << CGEventType.flagsChanged.rawValue)
-        let me = Unmanaged.passUnretained(self).toOpaque()
-        guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
-                                           callback: { _, type, event, context in
-                                               guard let context = context else { return Unmanaged.passUnretained(event) }
-                                               let keys = Unmanaged<MacKeys>.fromOpaque(context).takeUnretainedValue()
-                                               return keys.seen(type, event) ? nil : Unmanaged.passUnretained(event)
-                                           }, userInfo: me) else {
-            handler = nil
-            return false
-        }
-        tap = port
-        source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
-        if let s = source { CFRunLoopAddSource(CFRunLoopGetMain(), s, .commonModes) }
-        CGEvent.tapEnable(tap: port, enable: true)
-        return true
-    }
-
-    public func stop() {
-        if let s = source { CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .commonModes) }
-        if let t = tap { CGEvent.tapEnable(tap: t, enable: false) }
-        source = nil
-        tap = nil
-        handler = nil
-    }
-
-    /// True when the key was taken and macOS should not see it.
-    private func seen(_ type: CGEventType, _ event: CGEvent) -> Bool {
-        // macOS switches a tap off when it was slow once: on again.
-        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let t = tap { CGEvent.tapEnable(tap: t, enable: true) }
-            return false
-        }
-        guard let handler = handler else { return false }
-        if type == .flagsChanged {
-            if event.getIntegerValueField(.keyboardEventKeycode) == 57 { _ = handler(.capsLock(event.flags.contains(.maskAlphaShift))) }
-            return false
-        }
-        guard type.rawValue == MacKeys.systemDefined, let ns = NSEvent(cgEvent: event), ns.subtype.rawValue == 8 else { return false }
-        let key = (ns.data1 & 0xFFFF_0000) >> 16
-        let down = ((ns.data1 & 0xFF00) >> 8) == 0xA
-        let fine = ns.modifierFlags.contains(.shift) && ns.modifierFlags.contains(.option)
-        let what: KeyEvent
-        switch key {
-        case MacKeys.soundUp: what = .volumeUp(fine: fine)
-        case MacKeys.soundDown: what = .volumeDown(fine: fine)
-        case MacKeys.mute: what = .mute
-        default: return false
-        }
-        // The key going up belongs to the key going down: taken or left together.
-        if down {
-            let took = handler(what)
-            if took { taken.insert(key) } else { taken.remove(key) }
-            return took
-        }
-        return taken.contains(key)
-    }
-
-    /// The keys whose last press was taken.
-    private var taken: Set<Int> = []
-}
-
 public extension Services {
     var audio: AudioSource { self.get("audio") { MacAudio() as AudioSource } }
     var wifi: WifiSource { self.get("wifi") { MacWifi() as WifiSource } }
@@ -708,6 +611,9 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     private let wirelessWatchers = Watchers<Void>()
     private let powerWatchers = Watchers<Void>()
     private var keyHandler: ((KeyEvent) -> Bool)?
+    private var keysLost: (() -> Void)?
+    /// Whether the keys are listened to in a way that can take them from macOS.
+    public private(set) var takesKeys = false
 
     public init() {}
 
@@ -825,12 +731,25 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
 
     // Keys
     public var trusted: Bool { isTrusted }
-    public func start(_ on: @escaping (KeyEvent) -> Bool) -> Bool {
+    public func start(taking: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool {
         guard isTrusted else { return false }
         keyHandler = on
+        keysLost = lost
+        takesKeys = taking
         return true
     }
-    public func stop() { keyHandler = nil }
+    public func stop() {
+        keyHandler = nil
+        keysLost = nil
+        takesKeys = false
+    }
+    /// As if the user had switched Accessibility off while the keys are listened to.
+    public func loseTrust() {
+        isTrusted = false
+        let lost = keysLost
+        stop()
+        lost?()
+    }
     public var listensToKeys: Bool { keyHandler != nil }
     /// As if the key had been pressed; whether it was taken from macOS.
     public func press(_ key: KeyEvent) -> Bool { keyHandler?(key) ?? false }
