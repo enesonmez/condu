@@ -77,6 +77,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.syncStatusItem()
         }
         store.watch()
+        if options.e2eSocket != nil { island.heedOnlyTests() }
         island.start()
         syncStatusItem()
         AppServices.start(self)

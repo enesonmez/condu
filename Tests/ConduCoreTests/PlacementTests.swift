@@ -165,6 +165,25 @@ enum Screens {
 }
 
 @Suite struct PresenceTests {
+    /// As measured on 20 December 2026, macOS 26.3.1: a MacBook Air's own screen and one beside it. The menu bar's
+    /// window is there in full screen too, and the app's is no larger than one that fills the desktop.
+    @Test func anAppInFullScreenIsToldFromOneThatFillsTheDesktop() {
+        let own = Rect(x: 0, y: 0, w: 1470, h: 956), beside = Rect(x: 1470, y: 0, w: 1920, h: 1080)
+        let bars = [SeenWindow(.menuBar, Rect(x: 0, y: 0, w: 1470, h: 33)),
+                    SeenWindow(.menuBar, Rect(x: 1470, y: 0, w: 1920, h: 30))]
+        let filled = bars + [SeenWindow(.app, Rect(x: 0, y: 33, w: 1470, h: 923)),
+                             SeenWindow(.app, Rect(x: 1470, y: 30, w: 1920, h: 1050))]
+        let backdrop = [SeenWindow(.fullscreenBackdrop, own)]
+        #expect(!PresenceRules.isFullscreen(filled, on: own))
+        #expect(PresenceRules.isFullscreen(filled + backdrop, on: own))
+        #expect(!PresenceRules.isFullscreen(filled + backdrop, on: beside), "only the screen it is on")
+        // Two apps side by side in full screen: neither covers the screen alone.
+        let halves = [SeenWindow(.app, Rect(x: 0, y: 33, w: 734, h: 923)), SeenWindow(.app, Rect(x: 736, y: 33, w: 734, h: 923))]
+        #expect(PresenceRules.isFullscreen(bars + halves + backdrop, on: own))
+        // Without a menu bar's window, a covered screen is enough; an empty one is not.
+        #expect(PresenceRules.isFullscreen([SeenWindow(.app, own)], on: own) && !PresenceRules.isFullscreen([], on: own))
+    }
+
     @Test func fullscreenHidesOnlyWhenAsked() {
         var c = IslandConfig()
         #expect(PresenceRules.presence(fullscreen: true, paused: false, cfg: c) == .hidden)

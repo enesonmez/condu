@@ -593,10 +593,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     var e2ePointer: Bool?
 
     /// The tests' island heeds only the tests: whoever works at the Mac
-    /// meanwhile clicks through it, and neither opens nor closes it.
+    /// meanwhile clicks through it, and neither opens nor closes it, nor
+    /// hides it with an app in full screen. (Said before it starts.)
     func heedOnlyTests() {
         e2ePointer = false
         lockedOverride = false
+        fullscreenOverride = false
         window.ignoresMouseEvents = true
     }
 

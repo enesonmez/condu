@@ -10,7 +10,32 @@ public enum Presence: Equatable {
     case normal
 }
 
+/// A window on the screen, as far as it matters to the island: what it is and where, never what it is called.
+public struct SeenWindow: Equatable {
+    public enum Kind { case app, menuBar, fullscreenBackdrop }
+    public var kind: Kind
+    /// From the top left of the main screen.
+    public var rect: Rect
+
+    public init(_ kind: Kind, _ rect: Rect) {
+        self.kind = kind
+        self.rect = rect
+    }
+}
+
 public enum PresenceRules {
+    /// Whether an app has the screen at `area` to itself.
+    public static func isFullscreen(_ windows: [SeenWindow], on area: Rect) -> Bool {
+        let here = windows.filter { $0.rect.intersects(area) && $0.rect.w >= area.w - 2 }
+        // macOS' own sign of it. The menu bar is none: under a notch its window stays in full screen.
+        if here.contains(where: { $0.kind == .fullscreenBackdrop }) { return true }
+        // Under a notch a fullscreen window starts below it.
+        let covered = here.contains {
+            $0.kind == .app && $0.rect.maxY >= area.maxY - 2 && $0.rect.y <= area.y + 40 && $0.rect.h >= area.h - 40
+        }
+        return covered && !here.contains { $0.kind == .menuBar && $0.rect.y <= area.y + 1 }
+    }
+
     /// Decides how the island shows given what is on its screen.
     public static func presence(fullscreen: Bool, paused: Bool, cfg: IslandConfig) -> Presence {
         if paused { return .hidden }

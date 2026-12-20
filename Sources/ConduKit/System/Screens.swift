@@ -50,32 +50,27 @@ public enum Screens {
         return NSRect(x: f.minX + CGFloat(r.x), y: f.maxY - CGFloat(r.y) - CGFloat(r.h), width: CGFloat(r.w), height: CGFloat(r.h))
     }
 
-    /// Whether an app has `screen` to itself: there is no menu bar on it, and a
-    /// window covers it. Only sizes and layers are read, no names.
+    /// Whether an app has `screen` to itself. Only sizes, layers and whose they are is read, no names.
     public static func isFullscreen(_ screen: NSScreen) -> Bool {
-        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-            as? [[String: Any]] else { return false }
-        // Quartz counts from the top left of the main screen.
-        let mainH = NSScreen.screens.first?.frame.height ?? screen.frame.height
-        let f = screen.frame
-        let area = CGRect(x: f.minX, y: mainH - f.maxY, width: f.width, height: f.height)
-        var menuBar = false, covering = false
-        let me = ProcessInfo.processInfo.processIdentifier
-        for w in list {
-            guard let b = w[kCGWindowBounds as String] as? [String: CGFloat], let layer = w[kCGWindowLayer as String] as? Int
-            else { continue }
-            if let pid = w[kCGWindowOwnerPID as String] as? Int32, pid == me { continue }
-            let r = CGRect(x: b["X"] ?? 0, y: b["Y"] ?? 0, width: b["Width"] ?? 0, height: b["Height"] ?? 0)
-            guard r.intersects(area) else { continue }
-            if layer == Int(CGWindowLevelForKey(.mainMenuWindow)), r.width >= area.width - 2, r.minY <= area.minY + 1 {
-                menuBar = true
-            }
-            // Under a notch a fullscreen window starts below it.
-            if layer == 0, r.width >= area.width - 2, r.maxY >= area.maxY - 2, r.minY <= area.minY + 40,
-               r.height >= area.height - 40 {
-                covering = true
+        let list = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+        let windows = list.compactMap { w -> SeenWindow? in
+            guard let b = w[kCGWindowBounds as String] as? [String: Double], let layer = w[kCGWindowLayer as String] as? Int,
+                  let pid = w[kCGWindowOwnerPID as String] as? Int32, pid != ProcessInfo.processInfo.processIdentifier
+            else { return nil }
+            let rect = Rect(x: b["X"] ?? 0, y: b["Y"] ?? 0, w: b["Width"] ?? 0, h: b["Height"] ?? 0)
+            switch layer {
+            case 0: return SeenWindow(.app, rect)
+            case Int(CGWindowLevelForKey(.mainMenuWindow)): return SeenWindow(.menuBar, rect)
+            // The Dock's process draws it, just above the desktop's picture; other apps put moving wallpapers there.
+            case Int(CGWindowLevelForKey(.desktopWindow)) + 1:
+                return NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.apple.dock"
+                    ? SeenWindow(.fullscreenBackdrop, rect) : nil
+            default: return nil
             }
         }
-        return covering && !menuBar
+        // Quartz counts from the top left of the main screen.
+        let mainH = NSScreen.screens.first?.frame.height ?? screen.frame.height, f = screen.frame
+        let area = Rect(x: Double(f.minX), y: Double(mainH - f.maxY), w: Double(f.width), h: Double(f.height))
+        return PresenceRules.isFullscreen(windows, on: area)
     }
 }

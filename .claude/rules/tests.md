@@ -67,8 +67,9 @@ the Mac's, no network: the test hands them in.
   key does through the socket.
 - While E2E runs, the island opens and closes at the top of the screen. The
   user's own Condu and its data are not touched. The tests' island heeds only
-  the tests (`heedOnlyTests`): before, a click anywhere on the Mac closed it and
-  failed whichever test ran.
+  the tests (`heedOnlyTests`), not the pointer, the lock or an app in full
+  screen: before, a click anywhere on the Mac closed it and failed whichever
+  test ran.
 
 ## What no test may do
 

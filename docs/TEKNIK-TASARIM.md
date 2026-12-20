@@ -179,8 +179,11 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
   yerinde durur; oraya gelen imleç adayı açar.
 
 Tam ekran denetimi (`Screens.isFullscreen`): ekrandaki pencereler
-`CGWindowListCopyWindowInfo` ile listelenir; o ekranda menü çubuğu penceresi yoksa
-ve ekranı kaplayan sıfırıncı katmanda bir pencere varsa tam ekrandır. Yalnızca
+`CGWindowListCopyWindowInfo` ile listelenir, kararı `PresenceRules.isFullscreen`
+verir. macOS'in o ekrana serdiği tam ekran arka planı (Dock sürecinin, masaüstü
+resminin bir üst katmanındaki penceresi) varsa tam ekrandır; bu işaret yoksa,
+menü çubuğu penceresi olmayan ve bir pencerenin kapladığı ekran. Menü çubuğu tek
+başına işaret değildir: çentikli ekranda penceresi tam ekranda da durur. Yalnızca
 sınırlar, katman ve sahibin süreç numarası okunur; pencere adı okunmaz, bu yüzden
 Ekran Kaydı izni gerekmez.
 

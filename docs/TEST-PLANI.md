@@ -718,6 +718,7 @@ test duruyor:
 | Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
 | Konum izni verilmişken Condu yeniden açılınca "izin yok" diyordu: her bakışta yeni bir `CLLocationManager` açılıyor, macOS yanıtlamadan okunuyordu (elle denerken bulundu) | yalnızca arayüzü: `ControlsTab`, `controls/wifi-names-unknown`; `MacWifi`'nin kendisi `HK-3` ile |
 | "Disconnect"e basınca iş bitmeden "Working on it…" kalkıyordu (elle denerken bulundu) | `ControlsTab.bluetoothIsAskedOnlyOnceItsListWasOpenedAndDevicesConnectFromThere` |
+| **Ada tam ekran uygulamalarda gizlenmiyordu**: menü çubuğunun penceresi tam ekranda da duruyor, testler ise tam ekranı yalnızca varsayıyordu (elle denerken bulundu) | `PresenceTests.anAppInFullScreenIsToldFromOneThatFillsTheDesktop` (bu Mac'te ölçülen pencerelerle) |
 | **Arama tek sözcükle hiç dosya bulmuyordu**: Spotlight tek parçalı bir "ve" sorusunda istisna atıyor, gerçek soru hiçbir testte kurulmuyordu (kod denetiminde, gerçeğine sorunca bulundu) | `SearchTab.theQuestionToSpotlightIsOneItTakes` |
 | Hemen biten bir programın son sözü ara sıra yitiyordu; iki test arada bir bu yüzden kalıyordu | `TheOnlyDoorForPrograms.whatAQuickProgramSaysLastIsNotLost` |
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |

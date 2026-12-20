@@ -10,6 +10,16 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the island did not hide for fullscreen apps
+
+- "Hide for fullscreen apps" is on from the start and did nothing on a Mac with a
+  notch (found by hand on 2026-12-20): Condu took a screen with a menu bar for one
+  without a fullscreen app, and macOS keeps the menu bar's window there in full
+  screen too. It goes by the backdrop macOS puts behind a fullscreen app now, which
+  also tells two apps side by side. While the island is hidden, ⌥Space does not
+  open Search either.
+- After this: `make test` 681 tests in 98 suites, `make e2e` 64 in 7.
+
 ### Fixed: what a first look at the whole code found
 
 The code was read through for the first time (2026-12-20), and what it did wrong
