@@ -52,8 +52,8 @@ public struct PopupQueue: Equatable {
 
     public init() {}
 
-    /// A new popup. `busy` is whether the island is open, hidden or paused:
-    /// then it is dropped, unless it can wait. True when what shows has changed.
+    /// A new popup. `busy` is whether the island is open, hidden or paused, or
+    /// the Mac locked: then it is dropped, unless it can wait. True when what shows has changed.
     @discardableResult
     public mutating func push(_ p: Popup, nowMs: UInt64, busy: Bool) -> Bool {
         if busy {

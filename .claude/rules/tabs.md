@@ -95,7 +95,8 @@ is added once for users who have their own `panels` list.
 
 ## The closed island and popups
 
-- A popup that arrives while the island is open, hidden or paused is dropped.
+- A popup that arrives while the island is open, hidden or paused, or while the
+  Mac is locked, is dropped.
   One that must be seen says `canWait: true` and is shown later.
 - A word popup (`Popup.Kind.word`) has room for one word and shows its
   **title** only: the title is the state ("Muted", "64%"), the body names the

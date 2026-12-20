@@ -36,8 +36,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     public private(set) var isOpen = false
     public private(set) var paused = false
     public private(set) var fullscreen = false
-    /// Tests say whether an app is fullscreen instead of looking.
+    /// Tests say whether an app is fullscreen, and whether the Mac is locked, instead of looking.
     var fullscreenOverride: Bool?
+    var lockedOverride: Bool?
     private var popups = PopupQueue()
     private var popupTimer: Timer?
     private var pointerInside = false
@@ -91,6 +92,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         nc.addObserver(self, selector: #selector(resignedKey), name: NSWindow.didResignKeyNotification, object: window)
         let ws = NSWorkspace.shared.notificationCenter
         ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        // (Also how the Mac being locked and unlocked is told: the login window comes to the front and goes.)
         ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         ws.addObserver(self, selector: #selector(motionChanged), name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
         DistributedNotificationCenter.default().addObserver(
@@ -155,7 +157,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     // MARK: Screen, theme, presence
 
-    @objc private func environmentChanged() {
+    @objc func environmentChanged() {
         // Windows are still moving when the notice comes: look once they have settled.
         guard !needsRelayout else { return }
         needsRelayout = true
@@ -238,7 +240,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         PresenceRules.presence(fullscreen: fullscreen, paused: paused, cfg: config.island)
     }
 
-    private var busy: Bool { isOpen || presence == .hidden }
+    /// A popup can't be seen on the island now, or nobody is there to see it.
+    private var busy: Bool { isOpen || presence == .hidden || (lockedOverride ?? Screens.locked) }
 
     /// The size the island should have now.
     private func wantedSize() -> SizeClass {
@@ -580,6 +583,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// meanwhile clicks through it, and neither opens nor closes it.
     func heedOnlyTests() {
         e2ePointer = false
+        lockedOverride = false
         window.ignoresMouseEvents = true
     }
 

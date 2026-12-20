@@ -265,8 +265,10 @@ söyler.
   başlık, alt satır).
 - Aynı anda bir pop-up gösterilir. Aynı `key`'i taşıyan yenisi eskisinin yerine
   geçer ve süresi baştan başlar (ses seviyesinin her adımı).
-- Ada açık, gizli ya da duraklatılmışken gelen pop-up atılır; `canWait` olanı
-  kuyruğa girer (en fazla 8) ve ada boşalınca gösterilir.
+- Ada açık, gizli ya da duraklatılmışken, ya da Mac kilitliyken gelen pop-up
+  atılır; `canWait` olanı kuyruğa girer (en fazla 8) ve ada boşalınca gösterilir.
+  Kilit, macOS'in giriş penceresinin (`com.apple.loginwindow`) öne gelmesinden
+  anlaşılır (`Screens.locked`); kuyruk öndeki uygulama değişince de ilerler.
 - Bekleyebilen bir pop-up (hatırlatıcı) bekleyemeyen biri (ses) tarafından
   itilmez.
 - Süre `popups.duration_ms` (varsayılan 1500); ileti türü bunun üç katı kalır.
@@ -440,7 +442,7 @@ JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; 
 | `click`, `press` | adı verilen isabet bölgesine bas (press: sürükleyerek) |
 | `type`, `key`, `scroll`, `drop` | alana yaz; tuş; tekerlek; dosya bırak |
 | `shot` | adanın görselini PNG olarak yaz (yol `FileGate`'ten geçer) |
-| `popup`, `clock`, `fullscreen`, `pause` | pop-up göster; saati ileri sar; tam ekran say; duraklat |
+| `popup`, `clock`, `fullscreen`, `lock`, `pause` | pop-up göster; saati ileri sar; tam ekran say; Mac'i kilitli say; duraklat |
 | `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
 | `panel`, `opened`, `service`, `quit` | sekmenin özeti (`debugState`); açılmak istenen bağlantılar; uygulama hizmetleri; çık |
 

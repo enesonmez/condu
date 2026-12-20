@@ -226,6 +226,11 @@ final class ControlServer {
             island.lookAround(animated: true)
             island.finishAnimation()
             return state()
+        case "lock":
+            island.lockedOverride = a["on"] as? Bool ?? true
+            // As when macOS says that another app came to the front.
+            island.environmentChanged()
+            return [:]
         case "pause":
             island.setPaused(a["on"] as? Bool ?? true)
             return state()

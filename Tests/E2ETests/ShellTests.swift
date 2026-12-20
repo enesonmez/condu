@@ -217,6 +217,21 @@ import Testing
         #expect(try app.wait { $0.dict("popup").string("title") == "Call mum" })
     }
 
+    @Test func aReminderWaitsUntilTheMacIsUnlocked() throws {
+        let app = try Condu()
+        try app.send("popup", ["title": "Stand-up", "wait": true])
+        // Locked while it shows: nobody sees it, so it goes and comes back.
+        try app.send("lock", ["on": true])
+        #expect(try app.wait(2) { $0["popup"] == nil })
+        try app.send("popup", ["title": "Call mum", "wait": true])
+        try app.send("popup", ["kind": "level", "title": "Volume"])
+        #expect(try app.state()["popup"] == nil)
+        try app.send("lock", ["on": false])
+        #expect(try app.wait(2) { $0.dict("popup").string("title") == "Stand-up" })
+        try app.send("clock", ["advance": 30.0])
+        #expect(try app.state().dict("popup").string("title") == "Call mum")
+    }
+
     @Test func pausingHidesItUntilShownAgain() throws {
         let app = try Condu()
         #expect(!(try app.send("pause", ["on": true]).bool("visible")))

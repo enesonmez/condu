@@ -1,5 +1,6 @@
 // What the Mac's screens are like, measured: whether there is a notch and how
-// large, how tall the menu bar is. Nothing here knows model names.
+// large, how tall the menu bar is. Nothing here knows model names. Also whether
+// an app has a screen to itself, and whether the Mac is locked.
 
 import AppKit
 import ConduCore
@@ -43,6 +44,9 @@ public enum Screens {
         let p = NSEvent.mouseLocation
         return NSScreen.screens.first { NSMouseInRect(p, $0.frame, false) }
     }
+
+    /// Whether the Mac is locked: macOS' login window is the app in front.
+    public static var locked: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.loginwindow" }
 
     /// A rectangle laid out from the screen's top left, as AppKit wants it (from the bottom left of the main screen).
     public static func appKit(_ r: Rect, on screen: NSScreen) -> NSRect {

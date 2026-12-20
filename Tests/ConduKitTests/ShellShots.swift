@@ -78,4 +78,15 @@ import Testing
         island.setPaused(false)
         #expect(island.popup == reminder)
     }
+
+    @Test func whileTheMacIsLockedAReminderWaits() {
+        let island = island()
+        defer { island.shutdown() }
+        island.lockedOverride = true
+        island.show(reminder)
+        #expect(island.popup == nil)
+        island.lockedOverride = false
+        island.timeJumped()
+        #expect(island.popup == reminder)
+    }
 }
