@@ -276,6 +276,17 @@ private func app(_ name: String) -> FrontApp {
         #expect(s.items.map(\.id) == [-1])
     }
 
+    @Test func condusOwnNoticesAreKeptUpToTheLimitOldestFirstAndTheCentresAreLeftAlone() {
+        var s = NoticeStore()
+        _ = s.sync([n(7, "Mail", 10)])
+        for i in 1...(Notices.most + 5) { s.upsert(Notice(id: -i, appID: "dev.condu.mac", app: "Condu", title: "t", body: "", at: Double(100 + i))) }
+        let own = s.items.filter { $0.id < 0 }
+        #expect(own.count == Notices.most)
+        #expect(!own.contains { $0.id >= -5 }, "the five oldest are gone")
+        #expect(own.contains { $0.id == -(Notices.most + 5) }, "the newest stays")
+        #expect(s.items.contains { $0.id == 7 })
+    }
+
     @Test func onlyWhatIsNewAfterTheFirstLookPopsUpAndNotFromMutedApps() {
         let fresh = [n(1, "Mail", 10), n(2, "Chat", 30)]
         #expect(Notices.popups(fresh, muted: [], primed: false).isEmpty, "what was there at the start isn't news")

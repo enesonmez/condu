@@ -42,6 +42,13 @@ public struct NoticeStore: Equatable {
             return false
         }
         items.append(n)
+        // Condu's own are kept by Condu: the oldest go beyond the same number the centre's are cut to.
+        if n.id < 0 {
+            let own = items.filter { $0.id < 0 }
+            if own.count > Notices.most, let oldest = own.min(by: { ($0.at, -$0.id) < ($1.at, -$1.id) }) {
+                items.removeAll { $0.id == oldest.id }
+            }
+        }
         return true
     }
 
@@ -81,7 +88,7 @@ public enum Notices {
     public static let badgeMost = 9
     /// The second click on "Clear all" within this long does it (ms).
     public static let clearConfirmMs = 3000
-    /// Notices kept in the list at most; the oldest go.
+    /// Most notices of the centre (its read is cut to this) and, as well, of Condu's own that are kept; the oldest go.
     public static let most = 200
     /// How long after a change in the centre's file it is read again (seconds).
     public static let settle = 0.6
