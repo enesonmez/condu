@@ -31,15 +31,11 @@ public extension Desktop {
 public final class MacDesktop: Desktop {
     public init() {}
 
-    private static func id(_ screen: NSScreen) -> String {
-        (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber).map { $0.stringValue } ?? screen.localizedName
-    }
-
     public func slots() -> [DeskSlot] {
         NSScreen.screens.map { s in
             let url = NSWorkspace.shared.desktopImageURL(for: s)
             let options = NSWorkspace.shared.desktopImageOptions(for: s) ?? [:]
-            var slot = DeskSlot(screen: MacDesktop.id(s), path: url?.isFileURL == true ? url.map { FileGate.resolved($0).path } ?? "" : "")
+            var slot = DeskSlot(screen: Screens.id(s), path: url?.isFileURL == true ? url.map { FileGate.resolved($0).path } ?? "" : "")
             slot.scaling = (options[.imageScaling] as? NSNumber)?.intValue
             slot.clipping = (options[.allowClipping] as? NSNumber)?.boolValue
             return slot
@@ -47,7 +43,7 @@ public final class MacDesktop: Desktop {
     }
 
     public func set(_ slot: DeskSlot) -> Bool {
-        guard let screen = NSScreen.screens.first(where: { MacDesktop.id($0) == slot.screen }), !slot.path.isEmpty else { return false }
+        guard let screen = NSScreen.screens.first(where: { Screens.id($0) == slot.screen }), !slot.path.isEmpty else { return false }
         // A picture of ours fills the screen; the user's own goes back as it was.
         let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
             .imageScaling: NSNumber(value: slot.scaling ?? Int(NSImageScaling.scaleProportionallyUpOrDown.rawValue)),
