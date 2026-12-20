@@ -140,7 +140,7 @@ final class SearchPanel: Panel {
         p.card(top, radius: 10)
         let (glass, fieldArea) = top.inset(dx: 6, dy: 4).cutLeft(24)
         p.symbol("magnifyingglass", in: glass, size: 12, color: p.subtext, weight: .medium)
-        p.field("search.q", in: fieldArea.inset(dx: 2, dy: 3), text: query, placeholder: picking ? tr("Find an app") : tr("Apps, settings, files, or a sum"), focus: false)
+        p.field("search.q", in: fieldArea.inset(dx: 2, dy: 3), text: query, placeholder: picking ? tr("Find an app") : tr("Apps, settings, files, or a sum"))
 
         var list = rest.cutTop(6).1
         if picking {

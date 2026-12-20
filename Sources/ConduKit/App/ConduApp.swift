@@ -197,8 +197,4 @@ public enum SystemSettings {
         case focus = "x-apple.systempreferences:com.apple.preference.notifications?focus"
         case battery = "x-apple.systempreferences:com.apple.preference.battery"
     }
-
-    public static func open(_ page: Page) {
-        if let url = URL(string: page.rawValue) { NSWorkspace.shared.open(url) }
-    }
 }

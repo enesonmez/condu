@@ -13,18 +13,15 @@ public enum DateText {
         DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: Locale.current)?.contains("a") ?? false
     }()
 
-    private static var formatters: [String: DateFormatter] = [:]
-    private static let lock = NSLock()
+    private static var formatters: [Lang: DateFormatter] = [:]
 
-    /// One formatter per language: making one is slow and a draw of the Calendar asks ten times. The language may change while the app runs.
+    /// One for each language spoken so far: making one is slow, and a draw of the Calendar asks ten times.
     private static func symbols() -> DateFormatter {
-        lock.lock()
-        defer { lock.unlock() }
-        let language = I18n.shared.lang.rawValue
-        if let have = formatters[language] { return have }
+        let lang = I18n.shared.lang
+        if let have = formatters[lang] { return have }
         let f = DateFormatter()
         f.locale = locale
-        formatters[language] = f
+        formatters[lang] = f
         return f
     }
 

@@ -485,10 +485,10 @@ public final class Painter {
     /// A place to type. Live, the view puts a real text field there (with the
     /// keyboard, selection and undo macOS gives it); in a picture, the text.
     public func field(_ id: String, in r: Rect, text value: String, placeholder: String = "", multiline: Bool = false,
-                      size: Double = 13, focus: Bool = false) {
+                      size: Double = 13) {
         note(r, "field \(id)")
         fields.append(FieldRequest(id: id, rect: r, text: value, placeholder: placeholder, multiline: multiline,
-                                   size: size, focus: focus))
+                                   size: size, focus: false))
         guard !live else { return }
         if value.isEmpty {
             text(placeholder, in: r, size: size, color: subtext, lines: multiline ? 20 : 1, top: multiline)

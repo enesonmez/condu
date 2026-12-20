@@ -22,7 +22,7 @@ them, do not build the feature; write down the situation.
 2. **Public APIs only.** No private frameworks, no `dlopen`, no
    `NSClassFromString`, no undocumented calls. A tile with no public
    counterpart opens the matching page of System Settings
-   (`SystemSettings.open`).
+   (`SystemSettings.Page`).
 3. **System files are not touched.** No administrator rights, no `sudo`, no
    privileged helper, no system extension. Nothing is written to other apps'
    settings (no `defaults write`, no `CFPreferencesSet…`).
