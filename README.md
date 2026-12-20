@@ -63,13 +63,13 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 605 unit and drawing tests and 58 end-to-end tests, and all of them pass.
+are 680 unit and drawing tests and 64 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,322 KB
-(3,344 KB on disk) of the 10,240 KB it may be.
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,362 KB
+(3,444 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -112,8 +112,6 @@ thing yet**. "Not proven yet" below lists it.
   tiles open System Settings instead. See [Questions](#questions).
 - Joining a Wi-Fi network from the list is not offered; the list only shows
   what is in range.
-- A switch of a later phase (looking for updates) is in the Settings window
-  already; it is saved but does nothing yet.
 - Texts that are new in Condu are translated into Turkish only so far; in the
   other ten languages they still show in English.
 - The reminder line and the dates in a task are read in English only ("call mum
@@ -158,6 +156,11 @@ thing yet**. "Not proven yet" below lists it.
   - macOS may ask once whether Condu may use your Desktop, Documents or
     Downloads folder when a result is put beside an original there. That
     question was not seen.
+- **Some fixes of 20 December 2026** need what a test cannot have: a screen
+  plugged in later or a second one of the same size, a Mac that really sleeps or
+  is locked, macOS' question about dark mode, Music and Spotify open at once,
+  "Restart Condu" from the menu. They are `KD-1` to `KD-10` in
+  [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
 - The tabs have been driven through the app's test channel, which goes through
   the same code as the mouse and the keyboard, but not by hand yet. That
   matters most for things the channel cannot do for real: dragging a file
@@ -253,7 +256,8 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   **Permissions** page lists them all.
 - **Live `config.toml`.** Edit the file in any editor and the island follows at
   once. A typo never stops it: the problem is listed in Settings, Data & about,
-  and the default is used.
+  and the default is used for that line. If the file can't be read as a whole, the
+  settings in force stay and nothing is written into it until it is mended.
 - **A menu bar icon.** It can be switched off; opening Condu again then brings
   up Settings.
 - **12 languages**, following the Mac or picked in Settings: English, Deutsch,
@@ -490,8 +494,8 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Type a place into the weather tile | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com` once for where the place is, then `api.open-meteo.com`): when you open the Widgets tab, at most every 30 minutes | the place's name, then its position rounded to two decimals |
 | Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
 | Switch "a new wallpaper every day" on | the same service, for the chosen section: looked at when Condu starts, every hour and when the day changes; the day's picture goes up once | the same |
-| Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when Music or Spotify starts another song while the Music tab is switched on, with the island open or closed; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice | the song's title, artist, album and length |
-| Open the Music tab while Spotify plays | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once per song, and only after you have allowed Condu to ask Spotify | a request for that picture; nothing else |
+| Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when Music or Spotify starts another song while the Music tab is switched on, with the island open or closed; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
+| Open the Music tab while Spotify plays | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once each time a song comes into view, and only after you have allowed Condu to ask Spotify | a request for that picture; nothing else |
 
 How every one of these requests is made: over https only, and a redirect is
 followed only to https; no cookies, no cache on disk, no stored sign-in, never
@@ -538,7 +542,7 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 | Which tab was open last | `state.json` |
 | Notes (at most 100) | `notes.json` |
 | Tasks (at most 300) | `todos.json` |
-| Reminders, until a week after their time (at most 200) | `reminders.json` |
+| Reminders, until a week after their time, once they were said (at most 200) | `reminders.json` |
 | The last 10 things opened from Search | `search.json` |
 | The apps you picked for the row in Search | `apps.json` |
 | Where the files on the shelf are (at most 60; never the files themselves) | `shelf.json` |
@@ -583,7 +587,8 @@ with any clipboard manager. So:
 - What a password manager marks as private (the `org.nspasteboard` markers) is
   not kept at all. If you switch on **Keep copies from password managers too**,
   such text is sealed (AES-GCM, key in your login Keychain) before it is
-  written, shown as dots and never searched.
+  written, shown as dots and never searched; a private picture or file is still
+  not kept.
 - **Settings, Clipboard** switches the history off (`enabled = false` under
   `[clipboard]`), and `max_items` and `max_images_mb` set how much is kept. The
   trash button in the tab clears everything that is not pinned.

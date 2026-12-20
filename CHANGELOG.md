@@ -10,6 +10,81 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: what a first look at the whole code found
+
+The code was read through for the first time (2026-12-20), and what it did wrong
+was mended. Nearly every fix has a test that was seen to fail without it; what
+only a real screen, sleep or lock can show waits to be tried by hand
+(docs/TEST-PLANI.md, `KD-1` to `KD-10`).
+
+Lost without a word:
+
+- A note longer than 20,000 characters lost what was written after that. A
+  deleted note could come back through a last key in its field.
+- A `config.toml` with a letter in an old encoding was taken for empty and
+  written over by the next switch, and one forgotten quote put every setting back
+  to its default, the clipboard history among them. A file that can't be read as a
+  whole now changes nothing and is not written into; Settings says on every page
+  what is wrong, and a button in a tab that could change nothing says so. An edit
+  is noticed however the editor saves it (nano writes into the file that is there).
+- A reminder that came due more than a week before Condu ran again was never said.
+- Files on the shelf, and things opened from Search, were forgotten when their
+  disk was only unplugged.
+- A data file that can't be opened is put aside as `.bad`, not written over.
+
+Condu ended, or could end:
+
+- At every start, on a far too big number in `config.toml`.
+- On an impossible number from a music player, the weather service, a calendar's
+  repeating rule or a notification's date.
+- "Restart Condu" could leave no Condu at all.
+
+Did the wrong thing:
+
+- Search found no file by a single word: Spotlight refuses a question put that
+  way, and no test had asked it. Names are found whatever their accents and the dot on
+  the i ("iş" finds "İş Bankası"), also in the Task Manager and the clipboard. The
+  result you went down to stays selected when files arrive a moment later.
+- A reminder that came while an app was full screen or Condu paused did not show
+  when that ended; one that came while the Mac was locked was over before anybody
+  saw it. Both wait now.
+- The island did not follow the pointer to a screen plugged in later, nor between
+  two screens of the same size.
+- The closed island could show the old time after sleep or after the clock was
+  set. Followed calendars are read soon after waking if the last time is half an
+  hour ago.
+- "in 24 hours" was 9:00 the next day; hours and minutes now count from now.
+- A music player that was busy for a moment lost its song on the island. With
+  Music and Spotify both open the cover could be missing or the other's, and
+  opening the tab could change which of the two showed. Lyrics
+  that did not come are asked for again when the tab is opened.
+- The weather tile could stay at "Looking outside…" until a restart.
+- Settings: the page names stayed in the old language; Tab, a click into another
+  field and switches used from the keyboard lost the keyboard; "Look for updates"
+  and "Look now" did nothing and are gone until there is an updater.
+- Notifications went silent when macOS replaced the file they are read from, and
+  after a read that failed old ones counted as new.
+- ⌥Space over a full-screen app could take the keyboard later.
+- With `keep_private`, a private picture or list of files was kept unsealed. Only
+  text is kept now.
+- The converter could lose what a quick program said last.
+
+Slower or heavier than it need be:
+
+- The island stood still while a large copied picture was turned into PNG, while
+  a network drive out of reach was asked for its size, and while macOS asked
+  whether Condu may switch dark mode.
+- One PDF of forty 12-megapixel photos took 1,746 MB of memory at its peak; now
+  218 MB (measured on the Mac named in the README).
+- With `idle = "hidden"` the closed island could go on being drawn 60 times a
+  second; a tab was drawn as often for as long as a note stood in it.
+- Covers are kept at the size they are shown in.
+
+`make gates` catches more ways round the rules about files and programs. Code
+nothing used is gone, and so are copies: the timers, the question with a button,
+the test's held-back work. After this: `make test` 680 tests in 98 suites,
+`make e2e` 64 in 7, 3,362 KB in files.
+
 ### Fixed: the song's title on the closed island
 
 - "Show the song's title on the closed island" made the island wider and left the

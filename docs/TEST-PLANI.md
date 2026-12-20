@@ -194,7 +194,7 @@ Mac'e hiç dokunmaz.
 
 | Betikli bağdaştırıcı | Yerine geçtiği | Test ona ne söyler, ondan ne okur |
 |---|---|---|
-| `ScriptedMusic` | `MacMusic` | hangi çalar çalışıyor, sorulunca ne yanıt veriyor (parça, "bir şey çalmıyor", "izin yok"), kapak; `say` ile çaların bildirimi. Okunan: `asked` (kime soruldu), `sent` (hangi düğme söylendi) |
+| `ScriptedMusic` | `MacMusic` | hangi çalar çalışıyor, sorulunca ne yanıt veriyor (parça, "bir şey çalmıyor", yanıt yok, "izin yok"), kapak; `say` ile çaların bildirimi. Okunan: `asked` (kime soruldu), `sent` (hangi düğme söylendi) |
 | `ScriptedControls` (+ `ScriptedBluetooth`, `ScriptedWireless`, `ScriptedPower`) | `MacAudio`, `MacWifi`, `MacBluetooth`, `MacWireless`, `MacPower`, `MacAppearance`, `MacKeys` | ses düzeyi, sessiz, çıkışlar, mikrofon, Wi-Fi açık mı ve adı, menzildeki ağlar, adlara izin var mı, eşleşmiş aygıtlar, pil, koyu mu, Erişilebilirlik verilmiş mi; "macOS izin vermedi" durumları (`refusesPower`, `refusesConnect`, `refusesDark`); `press` ile tuş. Okunan: `did` (Mac'ten sırayla ne istendi) |
 | `ScriptedProcesses` | `MacProcesses` | sırayla verilecek ölçümler, hangi uygulama sonlandırılabilir, hangisi inatçı. Okunan: `quits`, `forced` |
 | `ScriptedUsage` | `MacUsage` | önde hangi uygulama var, neler çalışıyor, kaç ms'dir dokunulmadı, ekranı açık tutan bir şey var mı; `say` ile "öne geldi / gitti / döndü" |
@@ -718,6 +718,8 @@ test duruyor:
 | Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
 | Konum izni verilmişken Condu yeniden açılınca "izin yok" diyordu: her bakışta yeni bir `CLLocationManager` açılıyor, macOS yanıtlamadan okunuyordu (elle denerken bulundu) | yalnızca arayüzü: `ControlsTab`, `controls/wifi-names-unknown`; `MacWifi`'nin kendisi `HK-3` ile |
 | "Disconnect"e basınca iş bitmeden "Working on it…" kalkıyordu (elle denerken bulundu) | `ControlsTab.bluetoothIsAskedOnlyOnceItsListWasOpenedAndDevicesConnectFromThere` |
+| **Arama tek sözcükle hiç dosya bulmuyordu**: Spotlight tek parçalı bir "ve" sorusunda istisna atıyor, gerçek soru hiçbir testte kurulmuyordu (kod denetiminde, gerçeğine sorunca bulundu) | `SearchTab.theQuestionToSpotlightIsOneItTakes` |
+| Hemen biten bir programın son sözü ara sıra yitiyordu; iki test arada bir bu yüzden kalıyordu | `TheOnlyDoorForPrograms.whatAQuickProgramSaysLastIsNotLost` |
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
 | Pano sekmesinin çipleri uzun sözcüklü dillerde dar genişliğe sığmıyor, son ikisi hiç çizilmiyordu | `TabsInTurkish.everyBuiltTabFitsInTurkish` |
 
@@ -737,8 +739,8 @@ yalnızca testlerin kendi boşlukları durur:
   bırakmak (AppKit sürükleme oturumu), Finder'dan adaya dosya sürüklemek (`drop`
   komutu yolları doğrudan verir) ve genel kısayola basmak (test kopyası onu
   kaydetmez; `RegisterEventHotKey` hiçbir testte çalışmaz).
-- **Gerçek dosya araması.** `NSMetadataQuery` hiçbir testte çalışmaz; bilerek,
-  kullanıcının dosya adları okunmasın diye.
+- **Gerçek dosya araması.** Soru kurulur ama `NSMetadataQuery` hiçbir testte
+  başlatılmaz; bilerek, kullanıcının dosya adları okunmasın diye.
 - Gerçek sürücü çıkarma ve gerçek ses çalma (sahte kaynak; ses yalnızca
   kaydedilir).
 - Otomatik başlatma (`SMAppService`, eski sürümlerde LaunchAgent).
@@ -833,6 +835,33 @@ Her sürüm için (11, 12, 13, 14, 15):
 
 Dördü de 20 Aralık 2026: MacBook Air M2, macOS 26.3.1, HDMI ile 1920 × 1080
 (ölçeksiz) bir ekran; `HE-1` kapak kapatılarak.
+
+### Kod denetiminden sonra (20 Aralık 2026)
+
+Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
+
+- [ ] `KD-1` `follow` kipinde, Condu açıkken ikinci ekran takılınca ada imleci
+      izliyor; iki ekran aynı boyuttaysa kapalı ada da geçiyor.
+- [ ] `KD-2` Tam ekran bir uygulamadayken zamanı gelen hatırlatıcı, tam ekrandan
+      çıkınca görünüyor. Mac kilitliyken geleni, kilit açılınca (en geç bir
+      dakika içinde) görünüyor.
+- [ ] `KD-3` Mac uyuyup uyanınca kapalı ada hemen doğru saati gösteriyor.
+- [ ] `KD-4` Menüden "Restart Condu", birkaç kez: her seferinde Condu geri geliyor,
+      ⌥Space çalışıyor.
+- [ ] `KD-5` Karanlık mod kutucuğu, izin sıfırlandıktan sonra (`tccutil reset
+      AppleEvents dev.condu.mac`, Music ve Spotify iznini de geri alır): macOS
+      sorarken ada ve ses tuşları çalışmayı sürdürüyor; "evet" ve "hayır" ayrı
+      ayrı.
+- [ ] `KD-6` Music ve Spotify ikisi de açık: biri çalıp duraklatılınca, öteki
+      sürdürülünce kapalı adada ve sekmede doğru kapak.
+- [ ] `KD-7` Ayarlar, Araçlar: kısayol alanına yazıp Tab'a basmak ya da klasör
+      alanına tıklamak; yazmaya orada devam edilebiliyor.
+- [ ] `KD-8` `config.toml` içinde bir tırnak silinip kaydediliyor: ayarlar olduğu
+      gibi kalıyor, Ayarlar nedenini söylüyor, dosyaya dokunulmuyor;
+      düzeltilince her şey sürüyor.
+- [ ] `KD-9` Büyük bir ekran görüntüsü kopyalanınca ada takılmıyor, resim listede
+      sırasında duruyor.
+- [ ] `KD-10` Arama: "iş", "izin" ve tek sözcüklük bir dosya adı bulunuyor.
 
 ### Faz sonu gerçek girdi turu
 
