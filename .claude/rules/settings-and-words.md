@@ -17,8 +17,11 @@ paths:
    `values()`. The row's id has the form `table.key`.
 3. `everyRowHasItsOwnIdAndAValue` and `everyEditIsAcceptedByTheConfig` in
    `ShellLogicTests` cover the new row by themselves; they must stay green.
-4. The label the user sees is shown with `tr`, so it needs its lines in the
-   language files.
+4. If it needs a permission of macOS, name it in the row (`needs:`): the window
+   then says below it whether it is there. A permission Condu did not use before
+   is a new case of `Need` (`Permission.swift`) and of `PermissionDesk`.
+5. The label the user sees is shown with `tr`, so it needs its lines in the
+   language files (`inTurkishEveryWordIsThereAndFits` stops one without Turkish).
 
 To change a key in the file from code, use `host.setConfig(table:key:value:)`
 or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`). Only

@@ -247,7 +247,10 @@ final class ControlServer {
             return s
         case "settings":
             if a["open"] as? Bool ?? true { app.settings.show(page: a["page"] as? String) } else { app.settings.close() }
-            return ["visible": app.settings.isVisible]
+            // What stands below the page's settings about macOS' permissions, and a press on the button there.
+            if let id = a["press"] as? String { app.settings.pressNeed(id) }
+            app.settings.lookAtPermissions()
+            return ["visible": app.settings.isVisible, "needs": app.settings.needs.mapValues { ["text": $0.text, "button": $0.button ?? ""] }]
         case "config":
             var out: [String: Any] = [:]
             for (k, v) in SettingsModel.values(app.store.config) {

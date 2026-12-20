@@ -372,8 +372,8 @@ to allow the rest.
 |---|---|---|---|
 | Automation: Music, Spotify | the place in the song, the cover, the player's volume, the buttons | pressing "Allow…" in the Music tab, or one of that player's buttons, while it runs | title, artist and album from the players' notices; the buttons change nothing |
 | Automation: System Events | switching dark mode | pressing the Dark mode tile for the first time | the tile says macOS did not let it |
-| Accessibility | taking the volume and mute keys; the Caps Lock popup | nothing: never requested. **Settings, Data & about** has a button that opens the page | the level still shows when it changes, beside macOS' own popup; no Caps Lock popup |
-| Full Disk Access | reading Notification Centre, read only | nothing: never requested. The tab and **Settings, Notifications** have a button that opens the page | the tab lists only Condu's own notices and says why |
+| Accessibility | taking the volume and mute keys; the Caps Lock popup | nothing: never requested. **Settings, Popups** and **Permissions** have a button that opens the page | the level still shows when it changes, beside macOS' own popup; no Caps Lock popup |
+| Full Disk Access | reading Notification Centre, read only | nothing: never requested. The tab, **Settings, Notifications** and **Permissions** have a button that opens the page | the tab lists only Condu's own notices and says why |
 | Location | the names of Wi-Fi networks (macOS counts these as location; no position is ever asked for) | pressing "Allow…" in the Wi-Fi list | the list says macOS does not tell the names; the Wi-Fi switch still works; the popup has no name in it |
 | Bluetooth | the list of paired devices, connecting, disconnecting, the names in the popup | opening the Bluetooth list; IOBluetooth is not touched before that, nor while macOS would have to ask (`CBManager.authorization`) | the list says so and how to allow it; the popup has no name in it: it goes by the I/O Registry and Core Audio, read only (`Wireless.swift`) |
 | Screen Recording | screenshots: macOS' tool shows other apps' windows only if the app that started it has this permission | pressing **Area** or **Screen**, or the screenshot key (`CGRequestScreenCaptureAccess`), and never opening the tab; where it stands is looked up before every picture (`CGPreflightScreenCaptureAccess`) and nothing about it is remembered | no picture is taken; the tile says how to allow it and has a button that opens the page; macOS needs a restart of Condu to count the permission |
@@ -398,6 +398,13 @@ bring up a question, and not remembered: macOS ties it to the very build it was
 given to, so after a rebuild or an update it may be gone, and a remembered
 "yes" would bring up the question out of nowhere. The one thing kept is that
 the Bluetooth list was used, `{"bluetooth": true}` in `controls.json`.
+
+**Settings** shows below each setting whether the permission it needs is there,
+and all of them on its Permissions page. Looking brings up no question. The
+button does, for one nobody has answered yet ("Allow…"); for any other it opens
+the page of System Settings. Full Disk Access is known only from reading
+Notification Centre, so with the Mac's notifications switched off the page says
+that it isn't used, and nothing is read to find out.
 
 ## What the app reads outside its own folder
 

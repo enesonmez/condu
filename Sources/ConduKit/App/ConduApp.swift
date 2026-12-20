@@ -64,6 +64,11 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings = SettingsController(store: store)
         settings.onAction = { [weak self] in self?.settingsAction($0) }
         settings.onLoginItem = { LoginItem.set($0) }
+        let desk = PermissionDesk(island: island)
+        settings.permission = { desk.state($0) }
+        settings.onPermission = { [weak self] in desk.press($0) { self?.settings.lookAtPermissions() } }
+        // Given in System Settings meanwhile: the popups heed it at once too.
+        settings.onPermissionsChanged = { AppServices.permissionsChanged() }
 
         store.onChange = { [weak self] in
             guard let self = self else { return }
@@ -170,11 +175,6 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch key {
         case "open-data": NSWorkspace.shared.activateFileViewerSelecting([store.url])
         case "open-config": NSWorkspace.shared.open(store.url)
-        case "open-full-disk-access": SystemSettings.open(.fullDiskAccess)
-        case "open-accessibility":
-            SystemSettings.open(.accessibility)
-            AppServices.accessibilityMayChange()
-        case "open-automation": SystemSettings.open(.automation)
         default: AppServices.settingsAction(key, self)
         }
     }

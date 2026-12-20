@@ -62,6 +62,12 @@ final class NotificationsPanel: Panel {
         }
     }
 
+    /// Whether Notification Centre can be read (Full Disk Access). Known only from reading it, which is not done just to know.
+    var access: Permission {
+        guard system, primed || problem != nil else { return .unknown }
+        return problem == .needsAccess ? .refused : .allowed
+    }
+
     private func listen() {
         source.watch { [weak self] in
             guard let self = self else { return }

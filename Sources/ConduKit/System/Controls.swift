@@ -523,10 +523,19 @@ public protocol AppearanceSource: AnyObject {
     /// Switches the Mac between light and dark. The first time, macOS asks
     /// the user (Automation, System Events). False when it didn't work.
     func setDark(_ dark: Bool) -> Bool
+    /// Whether Condu may tell System Events to. Never makes macOS ask; `unknown` while System Events isn't running.
+    var permission: Permission { get }
+    /// Lets macOS ask, if nobody has answered yet, and waits for the answer: never on the main thread.
+    func request() -> Permission
 }
 
 public final class MacAppearance: AppearanceSource {
+    private static let systemEvents = "com.apple.systemevents"
+
     public init() {}
+
+    public var permission: Permission { Automation.look(MacAppearance.systemEvents, asking: false) }
+    public func request() -> Permission { Automation.look(MacAppearance.systemEvents, asking: true) }
 
     public var dark: Bool {
         // What macOS itself keeps for every app to read: there while dark, gone while light.
@@ -674,6 +683,8 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public var power: Battery?
     public var isDark = false
     public var refusesDark = false
+    /// What macOS says about System Events.
+    public var darkPermission = Permission.allowed
     public var isTrusted = false
     /// Everything that was asked of the Mac, in order.
     public private(set) var did: [String] = []
@@ -783,6 +794,12 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
         guard !refusesDark else { return false }
         isDark = dark
         return true
+    }
+
+    public var permission: Permission { darkPermission }
+    public func request() -> Permission {
+        did.append("ask for system events")
+        return darkPermission
     }
 
     // Keys

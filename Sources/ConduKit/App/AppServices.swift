@@ -144,6 +144,10 @@ public enum AppServices {
         popups?.expectTrust()
     }
 
+    static func permissionsChanged() {
+        popups?.again()
+    }
+
     /// A button in Settings that the app itself doesn't know.
     static func settingsAction(_ key: String, _ app: ConduApp) {
         switch key {
@@ -230,6 +234,7 @@ public enum AppServices {
             if let v = told["namesRefused"] as? Bool { mac.namesRefused = v }
             if let v = (told["bluetoothPermission"] as? String).flatMap(Permission.init(rawValue:)) { mac.bluetoothPermission = v }
             if let v = told["refusesDark"] as? Bool { mac.refusesDark = v }
+            if let v = (told["darkPermission"] as? String).flatMap(Permission.init(rawValue:)) { mac.darkPermission = v }
             if let list = told["networks"] as? [[String: Any]] {
                 mac.found = list.map { WifiNetwork(name: $0["name"] as? String ?? "", signal: $0["signal"] as? Int ?? -60, secured: $0["secured"] as? Bool ?? true) }
             }

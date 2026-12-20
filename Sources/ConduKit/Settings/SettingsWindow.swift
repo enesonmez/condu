@@ -2,6 +2,11 @@
 // rows of switches, choices and sliders at the right. Every change is written
 // straight into config.toml, which the island already watches, so there is no
 // "Apply" and nothing to forget.
+//
+// Below a setting that needs a permission of macOS stands whether it is there,
+// with a button while it isn't; the Permissions page lists them all. While the
+// window is open they are looked up again every two seconds, so what the user
+// changes in System Settings beside it shows here by itself.
 
 import AppKit
 import ConduCore
@@ -12,6 +17,12 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     public var onAction: ((String) -> Void)?
     /// "Start when I log in" is a switch of macOS, not only a line in the file.
     public var onLoginItem: ((Bool) -> Bool)?
+    /// Where a permission stands; looking must not bring up a question.
+    public var permission: (Need) -> Permission = { _ in .unknown }
+    /// The button beside a permission was pressed.
+    public var onPermission: ((Need) -> Void)?
+    /// One of those on view was given or taken back.
+    public var onPermissionsChanged: (() -> Void)?
     public private(set) var window: NSWindow?
 
     private let pages = SettingsModel.pages()
@@ -20,6 +31,9 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     private let content = NSStackView()
     private let scroll = NSScrollView()
     private var controls: [String: NSView] = [:]
+    /// What is said about permissions on the page on view, by row.
+    public private(set) var needs: [String: NeedLine] = [:]
+    private var looks: Timer?
 
     public init(store: ConfigStore) {
         self.store = store
@@ -28,10 +42,16 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     public var isVisible: Bool { window?.isVisible ?? false }
 
     public func show(page: String? = nil) {
-        if window == nil { build() }
-        if let page = page, let i = pages.firstIndex(where: { $0.id == page }) { select(i) }
+        prepare(page: page)
+        lookNowAndThen()
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Makes the window ready without showing it. (Internal, for the tests.)
+    func prepare(page: String? = nil) {
+        if window == nil { build() } else { lookAtPermissions() }
+        if let page = page, let i = pages.firstIndex(where: { $0.id == page }) { select(i) }
     }
 
     public func close() {
@@ -42,6 +62,73 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     public func refresh() {
         guard window != nil else { return }
         fill()
+    }
+
+    // MARK: Permissions
+
+    private func lines() -> [String: NeedLine] {
+        let values = SettingsModel.values(store.config)
+        var out: [String: NeedLine] = [:]
+        for row in pages[pageIndex].rows { out[row.id] = SettingsModel.line(row, values[row.id], permission) }
+        return out
+    }
+
+    /// Looks the permissions of the page on view up again; the page is laid out anew only when one changed.
+    public func lookAtPermissions() {
+        guard window != nil, !needs.isEmpty, lines() != needs else { return }
+        fill()
+        onPermissionsChanged?()
+    }
+
+    private func lookNowAndThen() {
+        guard looks == nil else { return }
+        let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.lookAtPermissions() }
+        t.tolerance = 0.5
+        RunLoop.main.add(t, forMode: .common)
+        looks = t
+    }
+
+    @objc private func needPressed(_ sender: NSButton) {
+        if let id = sender.identifier?.rawValue { pressNeed(id) }
+    }
+
+    /// The button below the row `id`. (Also the way the tests press it.)
+    public func pressNeed(_ id: String) {
+        guard needs[id]?.button != nil, let need = SettingsModel.row(id)?.needs else { return }
+        onPermission?(need)
+    }
+
+    /// "✓ Accessibility is allowed", or what is missing and the button for it.
+    private func needView(_ id: String, _ line: NeedLine) -> NSView {
+        let names: [NeedLine.Mark: (String, NSColor)] = [.good: ("checkmark.circle.fill", .systemGreen), .missing: ("exclamationmark.triangle.fill", .systemOrange),
+                                                         .plain: ("info.circle", .secondaryLabelColor)]
+        let (symbol, colour) = names[line.mark] ?? ("info.circle", .secondaryLabelColor)
+        let icon = NSImageView()
+        icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 11, weight: .regular)
+        icon.contentTintColor = colour
+        icon.setContentHuggingPriority(.required, for: .horizontal)
+        icon.setContentCompressionResistancePriority(.required, for: .horizontal)
+        let text = NSTextField(wrappingLabelWithString: line.text)
+        text.font = NSFont.systemFont(ofSize: 11)
+        text.textColor = line.mark == .missing ? .labelColor : .secondaryLabelColor
+        text.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        var views: [NSView] = [icon, text]
+        if let title = line.button {
+            let b = NSButton(title: title, target: self, action: #selector(needPressed(_:)))
+            b.controlSize = .small
+            b.bezelStyle = .rounded
+            b.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+            b.identifier = NSUserInterfaceItemIdentifier(id)
+            b.setContentCompressionResistancePriority(.required, for: .horizontal)
+            b.setContentHuggingPriority(.required, for: .horizontal)
+            views.append(b)
+        }
+        let stack = NSStackView(views: views)
+        stack.spacing = 5
+        stack.alignment = .centerY
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        return stack
     }
 
     // MARK: Building
@@ -137,6 +224,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         content.arrangedSubviews.forEach { $0.removeFromSuperview() }
         controls.removeAll()
         let page = pages[pageIndex]
+        needs = lines()
         let values = SettingsModel.values(store.config)
 
         let title = NSTextField(labelWithString: tr(page.title))
@@ -207,16 +295,26 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             rule.trailingAnchor.constraint(equalTo: box.trailingAnchor),
             rule.bottomAnchor.constraint(equalTo: box.bottomAnchor),
         ])
+        var lowest: NSView = label
         if let d = detail {
             NSLayoutConstraint.activate([
                 d.leadingAnchor.constraint(equalTo: box.leadingAnchor),
                 d.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 2),
                 d.trailingAnchor.constraint(lessThanOrEqualTo: trailing, constant: -12),
-                d.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -10),
             ])
-        } else {
-            label.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -11).isActive = true
+            lowest = d
         }
+        if let line = needs[row.id] {
+            let v = needView(row.id, line)
+            box.addSubview(v)
+            NSLayoutConstraint.activate([
+                v.leadingAnchor.constraint(equalTo: box.leadingAnchor),
+                v.topAnchor.constraint(equalTo: lowest.bottomAnchor, constant: 5),
+                v.trailingAnchor.constraint(lessThanOrEqualTo: box.trailingAnchor),
+            ])
+            lowest = v
+        }
+        lowest.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: lowest === label ? -11 : -10).isActive = true
         return box
     }
 
@@ -333,6 +431,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     public func windowWillClose(_ notification: Notification) {
         window?.makeFirstResponder(nil)
+        looks?.invalidate()
+        looks = nil
     }
 }
 

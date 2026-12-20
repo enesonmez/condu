@@ -396,8 +396,16 @@ solda sayfa listesi, sağda satırlar.
 - Sekme anahtarları `panels` listesini yeniden yazar; sekme, olağan sırasındaki
   yerine eklenir.
 - Dosyada karşılığı olmayan satırlar (`action` tablosu) uygulamaya iletilir:
-  veri klasörünü Finder'da göstermek, `config.toml`'u açmak, Sistem Ayarları'nın
-  bir sayfasını açmak.
+  veri klasörünü Finder'da göstermek, `config.toml`'u açmak.
+- **İzin satırı.** macOS izni isteyen satırın `needs` alanı (`Need`,
+  `ConduCore/Permission.swift`) vardır; `SettingsModel.line` iznin durumundan
+  satırın altındaki yazıyı, işareti ve düğmeyi çıkarır (`NeedLine`). İzin şartsa
+  eksikliği uyarıdır; yalnızca ad ekliyorsa (Konum, Bluetooth) bilgidir; ayar
+  kapalıyken düğme yoktur. "Permissions" sayfası (`permission` tablosu) bütün
+  `Need`'leri sıralar. Durumu ve düğmenin işini `PermissionDesk` (`ConduKit`)
+  bilir: `unasked` ise macOS'e sordurur, değilse Sistem Ayarları'nın sayfasını
+  açar. Pencere açıkken iki saniyede bir bakılır; değişen bir şey varsa sayfa
+  yeniden dizilir ve `SystemPopups` da yeniden bakar.
 - "Start when I log in" hem dosyaya yazılır hem `LoginItem.set` ile macOS'e
   bildirilir; macOS reddederse anahtar geri döner.
 
@@ -427,7 +435,7 @@ JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; 
 | `type`, `key`, `scroll`, `drop` | alana yaz; tuş; tekerlek; dosya bırak |
 | `shot` | adanın görselini PNG olarak yaz (yol `FileGate`'ten geçer) |
 | `popup`, `clock`, `fullscreen`, `pause` | pop-up göster; saati ileri sar; tam ekran say; duraklat |
-| `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat; geçerli değerler ve sorunlar |
+| `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
 | `panel`, `opened`, `service`, `quit` | sekmenin özeti (`debugState`); açılmak istenen bağlantılar; uygulama hizmetleri; çık |
 
 Komutlar yeni bir yol açmaz: tıklama, çizilen bölgeler arasında aranır ve gerçek

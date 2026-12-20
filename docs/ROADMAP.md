@@ -42,9 +42,7 @@ A phase closes when all of these hold:
 
 - All the settings pages.
 - The translation of the texts specific to Condu into the other ten languages,
-  and a test that every key in the code is in the language files. The labels of
-  the Settings window (`SettingsModel.swift`) belong to it: most of them are
-  missing in Turkish too, found while trying by hand on 19 December 2026.
+  and a test that every key in the code is in the language files.
 - Testing start at login (off by default; it is written but was never tried).
 - The update check (off by default; the flow stays off until an address is
   set).

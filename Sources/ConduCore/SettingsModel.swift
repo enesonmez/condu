@@ -45,15 +45,18 @@ public struct SettingRow: Equatable {
     public let label: String
     public let detail: String
     public let control: SettingControl
+    /// The permission of macOS it needs, or that adds something to it: said below it.
+    public let needs: Need?
 
     public var id: String { table.isEmpty ? key : "\(table).\(key)" }
 
-    public init(_ table: String, _ key: String, _ label: String, _ detail: String = "", _ control: SettingControl) {
+    public init(_ table: String, _ key: String, _ label: String, _ detail: String = "", _ control: SettingControl, needs: Need? = nil) {
         self.table = table
         self.key = key
         self.label = label
         self.detail = detail
         self.control = control
+        self.needs = needs
     }
 }
 
@@ -68,6 +71,8 @@ public enum SettingsModel {
     /// Tables that are not in config.toml: their rows are handled by the app.
     public static let tabsTable = "tabs"
     public static let actionTable = "action"
+    /// Nor are these: each is one of macOS' permissions.
+    public static let permissionTable = "permission"
 
     public static func pages() -> [SettingsPage] {
         let languages = [SettingChoice("system", "Same as the Mac")] + Lang.allCases.map { SettingChoice($0.rawValue, $0.nativeName) }
@@ -114,12 +119,12 @@ public enum SettingsModel {
             SettingsPage(id: "popups", title: "Popups", symbol: "bubble.left", rows: [
                 SettingRow("popups", "volume", "Volume", "", .toggle),
                 SettingRow("popups", "take_volume_keys", "Show it instead of the Mac's own volume popup",
-                           "Needs Accessibility: Condu then answers the volume keys itself.", .toggle),
+                           "Condu then answers the volume keys itself.", .toggle, needs: .accessibility),
                 SettingRow("popups", "mic", "Microphone", "", .toggle),
-                SettingRow("popups", "caps_lock", "Caps Lock", "", .toggle),
-                SettingRow("popups", "bluetooth", "A Bluetooth device connects", "", .toggle),
+                SettingRow("popups", "caps_lock", "Caps Lock", "", .toggle, needs: .accessibility),
+                SettingRow("popups", "bluetooth", "A Bluetooth device connects", "", .toggle, needs: .bluetooth),
                 SettingRow("popups", "bluetooth_gone", "A Bluetooth device goes away", "", .toggle),
-                SettingRow("popups", "wifi", "A Wi-Fi network is joined or left", "", .toggle),
+                SettingRow("popups", "wifi", "A Wi-Fi network is joined or left", "", .toggle, needs: .location),
                 SettingRow("popups", "power", "The charger is plugged in or pulled", "", .toggle),
                 SettingRow("popups", "notifications", "New notifications", "", .toggle),
                 SettingRow("popups", "duration_ms", "Stay for", "", .slider(min: 500, max: 5000, step: 250, unit: "ms")),
@@ -151,7 +156,7 @@ public enum SettingsModel {
                 SettingRow("search", "apps", "Show a row of my apps", "The ones you pick, while nothing is typed.", .toggle),
             ]),
             SettingsPage(id: "tools", title: "Tools", symbol: "wrench.and.screwdriver", rows: [
-                SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4")),
+                SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4"), needs: .screenRecording),
                 SettingRow("screenshots", "folder", "Screenshots folder", "Empty: Pictures/Screenshots in your home folder.",
                            .text(placeholder: "~/Pictures/Screenshots")),
                 SettingRow("screenshots", "copy", "Copy each screenshot", "", .toggle),
@@ -166,19 +171,18 @@ public enum SettingsModel {
             ]),
             SettingsPage(id: "notifications", title: "Notifications", symbol: "bell", rows: [
                 SettingRow("notifications", "system", "Show the Mac's notifications",
-                           "Reads what Notification Centre holds. Needs Full Disk Access.", .toggle),
-                SettingRow(actionTable, "open-full-disk-access", "Full Disk Access", "", .button(title: "Open System Settings…")),
+                           "Reads what Notification Centre holds.", .toggle, needs: .fullDisk),
             ]),
+            SettingsPage(id: "permissions", title: "Permissions", symbol: "lock.shield", rows: [
+                SettingRow(actionTable, "permissions", "What macOS lets Condu do",
+                           "Condu works without any of these; only what needs one is missing.", .info),
+            ] + Need.allCases.map { SettingRow(permissionTable, $0.rawValue, $0.title, $0.purpose, .info, needs: $0) }),
             SettingsPage(id: "about", title: "Data & about", symbol: "info.circle", rows: [
                 SettingRow(actionTable, "version", "Condu", "", .info),
                 SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",
                            .button(title: "Show in Finder")),
                 SettingRow(actionTable, "open-config", "config.toml", "Every setting, as text.", .button(title: "Open")),
                 SettingRow(actionTable, "check-update", "Updates", "", .button(title: "Look now")),
-                SettingRow(actionTable, "open-accessibility", "Accessibility", "For the volume keys.",
-                           .button(title: "Open System Settings…")),
-                SettingRow(actionTable, "open-automation", "Automation", "For Music, Spotify and dark mode.",
-                           .button(title: "Open System Settings…")),
             ]),
         ]
     }
@@ -186,6 +190,17 @@ public enum SettingsModel {
     public static func row(_ id: String) -> SettingRow? {
         for page in pages() { if let r = page.rows.first(where: { $0.id == id }) { return r } }
         return nil
+    }
+
+    /// What is said below a row about the permission it needs; nil when it needs none.
+    public static func line(_ row: SettingRow, _ value: SettingValue?, _ permission: (Need) -> Permission) -> NeedLine? {
+        guard let need = row.needs else { return nil }
+        if row.table == permissionTable { return .listed(need, permission(need)) }
+        switch value {
+        case .bool(let on)?: return .below(need, permission(need), on: on)
+        case .string(let s)?: return .below(need, permission(need), on: !s.isEmpty)
+        default: return .below(need, permission(need), on: true)
+        }
     }
 
     /// Every setting's value, by row id, as the config has it now.

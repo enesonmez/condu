@@ -129,9 +129,41 @@ import Testing
         let rows = SettingsModel.pages().flatMap(\.rows)
         #expect(Set(rows.map(\.id)).count == rows.count)
         let values = SettingsModel.values(Config())
-        for row in rows where row.table != SettingsModel.actionTable {
+        for row in rows where row.table != SettingsModel.actionTable && row.table != SettingsModel.permissionTable {
             #expect(values[row.id] != nil, "no value for \(row.id)")
         }
+    }
+
+    @Test func aSettingSaysWhichPermissionItNeedsAndWhetherItIsThere() throws {
+        func line(_ id: String, _ on: Bool, _ p: Permission) throws -> NeedLine? {
+            SettingsModel.line(try #require(SettingsModel.row(id)), .bool(on), { _ in p })
+        }
+        // Nothing happens without it: said, with the way to it.
+        let caps = try #require(try line("popups.caps_lock", true, .refused))
+        #expect(caps == NeedLine(mark: .missing, text: "Needs a permission from macOS: Accessibility", button: "Open System Settings…"))
+        #expect(try line("popups.caps_lock", true, .allowed) == NeedLine(mark: .good, text: "Accessibility is allowed", button: nil))
+        // Switched off, nothing is missing.
+        let off = try #require(try line("popups.caps_lock", false, .refused))
+        #expect(off.mark == .plain && off.button == nil && off.text == caps.text)
+        // It works without it, only without the name; macOS can still be made to ask.
+        let wifi = try #require(try line("popups.wifi", true, .unasked))
+        #expect(wifi.mark == .plain && wifi.button == "Allow…" && wifi.text.contains("Location"))
+        #expect(try line("popups.volume", true, .refused) == nil, "needs none")
+        // A key that is set needs it, an empty one doesn't.
+        let key = try #require(SettingsModel.row("screenshots.hotkey"))
+        #expect(SettingsModel.line(key, .string("ctrl+shift+4"), { _ in .refused })?.mark == .missing)
+        #expect(SettingsModel.line(key, .string(""), { _ in .refused })?.button == nil)
+    }
+
+    @Test func thePermissionsPageListsEachOfThem() {
+        let rows = SettingsModel.pages().first { $0.id == "permissions" }?.rows.filter { $0.table == SettingsModel.permissionTable } ?? []
+        #expect(rows.compactMap(\.needs) == Need.allCases)
+        let used = Set(SettingsModel.pages().flatMap(\.rows).compactMap(\.needs))
+        #expect(used == Set(Need.allCases))
+        #expect(NeedLine.listed(.location, .allowed) == NeedLine(mark: .good, text: "Allowed", button: nil))
+        #expect(NeedLine.listed(.location, .unasked).button == "Allow…")
+        #expect(NeedLine.listed(.accessibility, .refused) == NeedLine(mark: .missing, text: "Not allowed", button: "Open System Settings…"))
+        #expect(NeedLine.listed(.music, .unknown).mark == .plain && NeedLine.listed(.fullDisk, .unknown).text != NeedLine.listed(.music, .unknown).text)
     }
 
     @Test func aChoiceShowsTheValueTheConfigHas() {

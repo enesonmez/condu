@@ -10,6 +10,19 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Added: Settings say which permission is missing
+
+- A setting that needs a permission from macOS (the volume keys, Caps Lock, the
+  Mac's notifications, the screenshot key) says below it whether it is there,
+  with a button while it isn't: "Allow…" while macOS can still ask, otherwise the
+  page of System Settings. For Wi-Fi and Bluetooth it says what the permission
+  adds. What is changed in System Settings shows within a few seconds.
+- A new page, Permissions, lists them all, with what each is for. The buttons for
+  Accessibility and Automation moved there from Data & about.
+- Every text of the Settings window is in Turkish now, and a test sees to it: more
+  than fifty were not.
+- After this: `make test` 599 tests in 93 suites, `make e2e` 58 in 7.
+
 ### Fixed: the Wi-Fi and Bluetooth popups that never came
 
 Found by hand on 2026-12-20.

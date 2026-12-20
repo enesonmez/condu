@@ -129,10 +129,39 @@ import Testing
 
     @Test func theSettingsWindowOpensOnEveryPage() throws {
         let app = try Condu()
-        for page in ["general", "appearance", "tabs", "popups", "about"] {
+        for page in ["general", "appearance", "tabs", "popups", "notifications", "tools", "permissions", "about"] {
             #expect(try app.send("settings", ["open": true, "page": page]).bool("visible"))
         }
         #expect(!(try app.send("settings", ["open": false]).bool("visible")))
+    }
+
+    @Test func theSettingsSayWhichPermissionIsMissingAndLeadToIt() throws {
+        let app = try Condu()
+        try app.send("service", ["controls": ["trusted": false, "bluetoothPermission": "unasked"]])
+        func needs(_ page: String, press: String? = nil) throws -> [String: Any] {
+            var say: [String: Any] = ["open": true, "page": page]
+            if let p = press { say["press"] = p }
+            return try app.send("settings", say).dict("needs")
+        }
+        var popups = try needs("popups")
+        #expect(popups.dict("popups.caps_lock").string("button") == "Open System Settings…")
+        #expect(popups["popups.volume"] == nil)
+        // The button opens the page; nothing is asked by looking.
+        _ = try needs("popups", press: "popups.caps_lock")
+        #expect(try app.opened() == ["x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"])
+        // Given meanwhile: the line changes and the keys work at once.
+        try app.send("service", ["controls": ["trusted": true]])
+        popups = try needs("popups")
+        #expect(popups.dict("popups.caps_lock").string("text") == "Accessibility is allowed")
+        var said = try app.send("service", ["controls": [:] as [String: Any]])
+        #expect(said.bool("keys") && said["bluetoothQuestions"] as? Int == 0)
+        // One nobody has answered yet: macOS' question, from the list it belongs to.
+        #expect(try needs("permissions").dict("permission.bluetooth").string("button") == "Allow…")
+        _ = try needs("permissions", press: "permission.bluetooth")
+        said = try app.send("service", ["controls": [:] as [String: Any]])
+        #expect((said["bluetoothQuestions"] as? Int ?? 0) > 0)
+        #expect(try app.panel("controls").string("detail") == "bluetooth")
+        try app.send("settings", ["open": false])
     }
 
     @Test func aPopupShowsAndGoesAway() throws {

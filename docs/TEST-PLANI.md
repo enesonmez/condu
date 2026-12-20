@@ -233,6 +233,10 @@ birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak oku
   aleti, Wi-Fi ve Bluetooth gelip gidince söyler, izin yokken adsız; macOS
   çağrıyı beklettiği sırada verilen Bluetooth izni pop-up'lara da ulaşır.
 
+- **Ayarlar penceresi** (`SettingsWindowTests`): gösterilmeden kurulup çizilir;
+  izin satırları ve İzinler sayfası doğru durumu söyler; Türkçede her sayfanın
+  her sözcüğü vardır ve pencereye sığar.
+
 Faz 4'ün çizimleri de olağan ve en dar genişlikte, açık temada ve Türkçe
 çizilir.
 
@@ -440,7 +444,8 @@ Kabuk (`ShellTests.swift`):
 6. `config.toml` düzenlenince değişiklik hemen uygulanır.
 7. Bozuk ayar bildirilir, geri kalanı yine uygulanır.
 8. Ayarlar tek anahtar yazar ve yorumları korur.
-9. Ayarlar penceresi her sayfada açılır.
+9. Ayarlar penceresi her sayfada açılır; eksik izni söyler, düğmesi sayfasını
+   açar ya da macOS'e sordurur, verilen izin kendiliğinden görünür.
 10. Pop-up görünür ve gider.
 11. Tam ekran uygulamada gizlenir ve geri gelir.
 12. Duraklatınca yeniden gösterilene kadar gizli kalır.
@@ -771,6 +776,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       "Unlock…" ile geliyor. İkinci sürüm çıkınca.
 - [ ] `GN-9` Kaldırma: PRIVACY'deki adımlardan sonra Giriş Öğeleri'nde, Anahtar
       Zinciri'nde ve `~/Library` altında Condu'dan bir şey kalmıyor.
+- [ ] `GN-10` Ayarlar'daki izin satırları: izin kapatılıp açılınca satır birkaç saniye
+      içinde kendiliğinden değişiyor; düğmeler doğru sayfayı açıyor; İzinler
+      sayfası Sistem Ayarları'ndakiyle örtüşüyor.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 

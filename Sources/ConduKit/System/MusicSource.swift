@@ -44,11 +44,6 @@ public final class MacMusic: NSObject, MusicSource {
     /// What each player calls its notice; a test uses names of its own.
     private let notices: [MusicPlayer: String]
     private var quits: NSObjectProtocol?
-    /// macOS' number for "this app may not send Apple events to that one".
-    private static let notPermitted = -1743
-    /// And for "the user would have to be asked first".
-    private static let wouldAsk = -1744
-
     public override init() {
         notices = Dictionary(uniqueKeysWithValues: MusicPlayer.allCases.map { ($0, $0.notice) })
         super.init()
@@ -93,21 +88,8 @@ public final class MacMusic: NSObject, MusicSource {
         heard?(player, info)
     }
 
-    public func permission(_ player: MusicPlayer) -> Permission { look(player, asking: false) }
-    public func request(_ player: MusicPlayer) -> Permission { look(player, asking: true) }
-
-    private func look(_ player: MusicPlayer, asking: Bool) -> Permission {
-        guard running(player) else { return .unknown }
-        let target = NSAppleEventDescriptor(bundleIdentifier: player.bundleID)
-        guard let address = target.aeDesc else { return .unknown }
-        let status = AEDeterminePermissionToAutomateTarget(address, AEEventClass(typeWildCard), AEEventID(typeWildCard), asking)
-        switch Int(status) {
-        case 0: return .allowed
-        case MacMusic.notPermitted: return .refused
-        case MacMusic.wouldAsk: return .unasked
-        default: return .unknown
-        }
-    }
+    public func permission(_ player: MusicPlayer) -> Permission { Automation.look(player.bundleID, asking: false) }
+    public func request(_ player: MusicPlayer) -> Permission { Automation.look(player.bundleID, asking: true) }
 
     /// Runs a script; what it gave back, and macOS' error number (0 for none).
     private func run(_ source: String) -> (NSAppleEventDescriptor?, Int) {
@@ -131,7 +113,7 @@ public final class MacMusic: NSObject, MusicSource {
     public func ask(_ player: MusicPlayer) -> MusicAnswer {
         guard running(player) else { return .notRunning }
         let (result, error) = run(MusicLogic.askScript(player))
-        if error == MacMusic.notPermitted { return .notAllowed }
+        if error == Automation.notPermitted { return .notAllowed }
         guard error == 0, let list = result else { return .nothing }
         guard let track = MusicLogic.read(answer: MacMusic.values(list), from: player, nowMs: Int(Now.uptimeMs)) else { return .nothing }
         return .track(track)

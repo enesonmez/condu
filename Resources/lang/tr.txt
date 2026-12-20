@@ -853,3 +853,90 @@ Show a row of my apps	Uygulamalarım için bir satır göster
 The ones you pick, while nothing is typed.	Sizin seçtikleriniz, kutu boşken.
 Your apps: {} of {}	Uygulamalarınız: {} / {}
 Add	Ekle
+Same as the Mac	Mac ile aynı
+Start when I log in	Oturum açınca başlat
+Show the menu bar icon	Menü çubuğu simgesini göster
+Without it, open Condu again from Applications to get to Settings.	Simge yokken Ayarlar'a ulaşmak için Condu'yu Uygulamalar'dan yeniden açın.
+With several screens: where the island goes.	Birden çok ekranda adanın nerede duracağı.
+Where the pointer is	İmlecin olduğu ekran
+The main screen	Ana ekran
+Only once an address for updates is set.	Yalnızca güncelleme adresi ayarlandıktan sonra.
+Colours	Renkler
+Automatic is black on a notch, so the two are one, and glass elsewhere.	Otomatik, çentikte siyahtır ve onunla bütünleşir; başka yerde camdır.
+Use the Mac's accent colour	Mac'in vurgu rengini kullan
+How much of what is behind shows through.	Arkadakilerin ne kadar görüneceği.
+Hanging from the edge	Kenardan sarkan
+When nothing is going on	Bir şey olmuyorken
+Hide for fullscreen apps	Tam ekran uygulamalarda gizle
+Show the song's title on the closed island	Şarkının adını kapalı adada göster
+Stay a thin line while music plays	Müzik çalarken ince çizgi olarak kal
+Width when open	Açıkken genişlik
+Height when open	Açıkken yükseklik
+Opens after	Açılma gecikmesi
+How long the pointer has to rest on it.	İmlecin üzerinde ne kadar duracağı.
+Closes after	Kapanma gecikmesi
+Show it instead of the Mac's own volume popup	Mac'in kendi ses göstergesi yerine bunu göster
+Condu then answers the volume keys itself.	Ses tuşlarına o zaman Condu yanıt verir.
+A Bluetooth device connects	Bluetooth aygıtı bağlanınca
+A Bluetooth device goes away	Bluetooth aygıtı ayrılınca
+A Wi-Fi network is joined or left	Wi-Fi ağına bağlanınca ya da ağdan ayrılınca
+The charger is plugged in or pulled	Şarj aleti takılınca ya da çıkarılınca
+New notifications	Yeni bildirimler
+Stay for	Ekranda kalma süresi
+Player	Çalar
+Whichever plays	Hangisi çalıyorsa
+Spotify	Spotify
+Asks LRCLIB with the song's title and artist.	LRCLIB'e şarkının ve sanatçının adıyla sorar.
+Say so ten minutes before an event	Etkinlikten on dakika önce haber ver
+Week starts on	Haftanın ilk günü
+As the region says	Bölge ayarına göre
+Monday	Pazartesi
+Sunday	Pazar
+Saturday	Cumartesi
+Google Calendar, Outlook or Todoist, by their secret link.	Google Takvim, Outlook ya da Todoist, gizli bağlantılarıyla.
+Manage…	Yönet…
+Keep what I copy	Kopyaladıklarımı sakla
+Keep at most	En çok sakla
+Keep copies from password managers too	Parola yöneticilerinden kopyalananları da sakla
+They are encrypted for your account. Off: they are left out.	Hesabınız için şifrelenir. Kapalıyken hiç alınmazlar.
+Key	Tuş
+Such as alt+space or cmd+shift+k; empty for none.	Örneğin alt+space ya da cmd+shift+k; boşsa tuş yok.
+Find files too	Dosyaları da bul
+Place for the weather	Hava durumu için yer
+Only this goes to Open-Meteo.	Open-Meteo'ya yalnızca bu gider.
+Istanbul	İstanbul
+°C	°C
+°F	°F
+A new wallpaper every day	Her gün yeni bir duvar kağıdı
+Show the Mac's notifications	Mac'in bildirimlerini göster
+Reads what Notification Centre holds.	Bildirim Merkezi'ndekileri okur.
+Condu	Condu
+Your data	Verileriniz
+Settings, notes, history: all of it is in one folder.	Ayarlar, notlar, geçmiş: hepsi tek bir klasörde.
+Show in Finder	Finder'da göster
+Every setting, as text.	Bütün ayarlar, metin olarak.
+Look now	Şimdi bak
+Permissions	İzinler
+What macOS lets Condu do	macOS'in Condu'ya izin verdikleri
+Condu works without any of these; only what needs one is missing.	Condu bunların hiçbiri olmadan da çalışır; yalnızca izni gereken özellik eksik kalır.
+Full Disk Access	Tam Disk Erişimi
+Screen Recording	Ekran Kaydı
+Automation: Music	Otomasyon: Müzik
+Automation: Spotify	Otomasyon: Spotify
+Automation: System Events	Otomasyon: System Events
+For the volume keys and Caps Lock.	Ses tuşları ve Caps Lock için.
+For the notifications of other apps. Condu only reads them.	Diğer uygulamaların bildirimleri için. Condu bunları yalnızca okur.
+For screenshots that show other apps.	Diğer uygulamaların da göründüğü ekran görüntüleri için.
+For the names of Wi-Fi networks. Condu never asks where you are.	Wi-Fi ağlarının adları için. Condu nerede olduğunuzu hiç sormaz.
+For your devices by name, and to connect them.	Aygıtlarınızın adları ve onları bağlamak için.
+For the cover, the place in the song and the buttons.	Kapak resmi, şarkıdaki yer ve düğmeler için.
+For switching dark mode.	Koyu modu değiştirmek için.
+With the Location permission the network's name is shown too.	Konum izni verirseniz ağın adı da gösterilir.
+With the Bluetooth permission the device's name is shown too.	Bluetooth izni verirseniz aygıtın adı da gösterilir.
+{} is allowed	{} izni var
+Needs a permission from macOS: {}	macOS'ten izin gerekiyor: {}
+Allowed	İzin var
+Not allowed	İzin yok
+Not asked yet	Henüz sorulmadı
+Not used: the Mac's notifications are switched off	Kullanılmıyor: Mac'in bildirimleri kapalı
+Can't be told while that app isn't running	O uygulama çalışmıyorken bilinemez
