@@ -19,6 +19,8 @@ final class SearchPanel: Panel {
     private var files: [String] = []
     private var filesFor = ""
     private var recents: [SearchResult] = []
+    /// Recents on a disk that is unplugged: kept in the file, not shown.
+    private var away = Set<String>()
     private var loaded = false
     /// The picked apps, all of them; `row` has the ones that are there now.
     private var picked: [SearchResult] = []
@@ -52,6 +54,7 @@ final class SearchPanel: Panel {
         selected = 0
         let src = sources
         recents = SearchRecents.existing(recents) { src.exists($0) }
+        away = Set(recents.filter { $0.kind != .page && !src.exists($0.target) }.map(\.target))
         lookAtRow()
         refresh()
         src.apps { [weak self] found in
@@ -99,7 +102,7 @@ final class SearchPanel: Panel {
             results = AppRow.choices(apps, query: q)
         } else if q.isEmpty {
             // What is in the row isn't said twice.
-            results = recents.filter { r in !row.contains { $0.target == r.target } }
+            results = recents.filter { r in !away.contains(r.target) && !row.contains { $0.target == r.target } }
         } else {
             let src = sources
             results = SearchRank.results(query: q, apps: apps, pages: SettingsPages.results(modern: modern),

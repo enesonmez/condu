@@ -243,6 +243,24 @@ extension FakeHost {
         #expect((panel.debugState()["results"] as? [String]) == ["page:Sound"])
     }
 
+    @Test func aFileOfAnUnpluggedDiskIsKeptInTheRecentsButNotShown() {
+        let host = FakeHost()
+        let stick = SearchResult(kind: .file, name: "plan.txt", target: "/Volumes/Stick/plan.txt")
+        host.keep("search.json", [stick, SearchResult(kind: .file, name: "old.txt", target: "/Users/me/old.txt")])
+        let sources = host.fakeSources()
+        sources.gone = ["/Volumes/Stick", "/Volumes/Stick/plan.txt", "/Users/me/old.txt"]
+        let panel = SearchPanel(host: host)
+        panel.opened()
+        #expect((panel.debugState()["results"] as? [String]) == [])
+        type(panel, "calc")
+        #expect(panel.key(.enter(command: false)))
+        let kept: [SearchResult] = host.kept("search.json", [])
+        #expect(kept.map(\.name) == ["Calculator", "plan.txt"], "the file that is really gone is dropped, the one on the stick stays")
+        sources.gone = []
+        panel.opened()
+        #expect((panel.debugState()["results"] as? [String])?.count == 2, "the disk is back, so is its file")
+    }
+
     @Test func hotKeysAreReadAndShown() {
         #expect(Hotkeys.parse("alt+space") != nil)
         #expect(Hotkeys.parse("ctrl+shift+4") != nil)

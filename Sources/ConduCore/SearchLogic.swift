@@ -131,9 +131,10 @@ public enum SearchRecents {
         return Array(out.prefix(most))
     }
 
-    /// Without what is no longer there (a file moved, an app removed).
+    /// Without what is no longer there (a file moved, an app removed). What sits on a disk that is only
+    /// unplugged stays: it comes back with the disk.
     public static func existing(_ list: [SearchResult], exists: (String) -> Bool) -> [SearchResult] {
-        list.filter { $0.kind == .page || exists($0.target) }
+        list.filter { $0.kind == .page || exists($0.target) || Shelf.isAway($0.target, exists: exists) }
     }
 }
 
