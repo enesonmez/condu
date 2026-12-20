@@ -456,10 +456,10 @@ JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; 
 | `ping`, `state` | sürüm; adanın durumu (açık mı, boyut, sekme, dikdörtgenler, tema, ekran ölçüleri, isabet bölgeleri, alanlar, dil) |
 | `hover`, `open`, `close`, `finish` | imleci içeri/dışarı say; sekme aç; kapat; animasyonu bitir |
 | `click`, `press` | adı verilen isabet bölgesine bas (press: sürükleyerek) |
-| `type`, `key`, `scroll`, `drop` | alana yaz; tuş; tekerlek; dosya bırak |
+| `type`, `key`, `keyboard`, `scroll`, `drop` | alana yaz; adanın tuşu; uygulamaya gerçek bir tuş basışı gönder (kısayollar için); tekerlek; dosya bırak |
 | `shot` | adanın görselini PNG olarak yaz (yol `FileGate`'ten geçer) |
-| `popup`, `clock`, `fullscreen`, `lock`, `pause` | pop-up göster; saati ileri sar; tam ekran say; Mac'i kilitli say; duraklat |
-| `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
+| `popup`, `clock`, `fullscreen`, `lock`, `emoji`, `pause` | pop-up göster; saati ileri sar; tam ekran say; Mac'i kilitli say; emoji penceresini açık say; duraklat |
+| `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), klasör seçtir (`folder`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
 | `panel`, `opened`, `service`, `quit` | sekmenin özeti (`debugState`); açılmak istenen bağlantılar; uygulama hizmetleri; çık |
 
 Komutlar yeni bir yol açmaz: tıklama, çizilen bölgeler arasında aranır ve gerçek
@@ -1527,7 +1527,7 @@ tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
 
 Oturum açılışında başlatma bağdaştırıcısı (`System/LoginItem.swift`) yazıldı:
 macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate` üzerinden yazılan
-kullanıcı LaunchAgent'ı. Henüz sınanmadı.
+kullanıcı LaunchAgent'ı. İlki macOS 26.3.1'de elle denendi, ikincisi denenmedi.
 
 ## 23. Uyumluluk stratejisi
 

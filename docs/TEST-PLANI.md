@@ -446,17 +446,21 @@ Kabuk (`ShellTests.swift`):
 4. Her sekme açılır ve bir şey çizer.
 5. Son açık sekme yeniden başlatmada hatırlanır.
 6. `config.toml` düzenlenince değişiklik hemen uygulanır.
-7. Bozuk ayar bildirilir, geri kalanı yine uygulanır.
+7. Bozuk ayar bildirilir, geri kalanı yine uygulanır; eksik bir tırnak hiçbir
+   şeyi değiştirmez ve dosyanın üzerine yazılmaz.
 8. Ayarlar tek anahtar yazar ve yorumları korur.
 9. Ayarlar penceresi her sayfada açılır; eksik izni söyler, düğmesi sayfasını
-   açar ya da macOS'e sordurur, verilen izin kendiliğinden görünür.
+   açar ya da macOS'e sordurur, verilen izin kendiliğinden görünür. Takvim
+   sekmesi kapalıyken "Manage…" bunu söyler.
 10. Pop-up görünür ve gider.
-11. Tam ekran uygulamada gizlenir ve geri gelir.
+11. Tam ekran uygulamada gizlenir ve geri gelir; bu sırada ya da Mac kilitliyken
+    gelen hatırlatıcı bekler.
 12. Duraklatınca yeniden gösterilene kadar gizli kalır.
 13. Ayardaki dili konuşur.
 14. Veri klasöründe yalnızca kendi dosyaları olur.
 15. Bilinmeyen bağımsız değişkenle ikinci başlatma bunu söyler ve çıkar.
 16. Lisans metinleri paketin içindedir.
+17. Bir liste kayarken kapanan ada artık çizilmez.
 
 Yerel sekmeler (`LocalTabsE2E.swift`):
 
@@ -485,20 +489,25 @@ Yeni sekmeler (`MoreTabsE2E.swift`):
 8. Pano geçmişi kapatılıp açılabilir.
 9. Sayaç kapalı adada sürer ve bitince söyler (saat ileri sarılarak).
 10. Seçilen uygulamalar Arama'da bir satırda durur ve tek tıklamayla açılır.
+11. ⌘A ve ⌘Z adanın alanlarında çalışır (gerçek tuş basışlarıyla).
+12. Bir alan için emoji seçilirken ada açık kalır, sonra klavye alana döner;
+    klavyeyi başka bir pencere alınca kapanır.
 
 Ağ (`NetE2E.swift`; sonuncusu istenmedikçe atlanır):
 
 1. Sahte sunucu verilmeden kimseye hiçbir şey sorulmaz ve sekmeler bunu
    söyler.
-2. Bir takvim bağlantısıyla takip edilir ve bir etkinlik yaklaşınca ada
-   söyler (saat ileri sarılarak).
+2. Bir takvim bağlantısıyla takip edilir; bir etkinlik yaklaşınca ve başlayınca
+   ada sesle söyler (saat ileri sarılarak); sekme bir süre sonra açılınca takvim
+   yeniden okunur.
 3. Kilitli bir takvim düğmeye basılana kadar bekler, açılışta hiçbir şey
    sormaz.
 4. Ayarlar'daki düğme takvim listesine götürür.
 5. Takvim olmayan şey reddedilir ve bu Mac'ten hiçbir şey çıkmaz.
 6. Hava durumu yalnızca bir yer yazıldıktan sonra sorulur.
 7. Duvar kağıtları listelenir, ekrana göre kesilir ve (hatırlanan) masaüstüne
-   konur.
+   konur; hareketli bir duvar kağıdını değiştirmek iki tıklama ister ve "Yours"
+   Sistem Ayarları'nı açar.
 8. Her gün yeni duvar kağıdı, ada kapalıyken konur.
 9. Ada renklerini masaüstünün resminden alır.
 10. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
@@ -518,7 +527,8 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
    çıkarır; düğmeler çalara söylenir ve hemen görünür; sekme kapalıyken
    hiçbir şey tıklamaz; eski `music.json` silinir ve yenisi yazılmaz.
 2. Kapalı adadaki üç çubuk, parça çaldığı sürece hareket eder.
-3. Otomasyon izni yokken Müzik sekmesi nasıl izin verileceğini söyler.
+3. Otomasyon izni yokken Müzik sekmesi nasıl izin verileceğini söyler; yanıt
+   vermeyen çaların şarkısı yitmez.
 4. Hızlı Kontroller Mac'i açıkken okur ve basılanı çevirir (betikli Mac'in
    `did` listesinden okunur).
 5. macOS'in unuttuğu Bluetooth izni açılışta sorulmaz, listesi açılınca sorulur
@@ -531,7 +541,7 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
 Araçlar (`ToolsE2E.swift`):
 
 1. Düğmeyle ve tuşla (`{"hotkey": "screenshot"}`) alınan ekran görüntüsü
-   testin kendi klasörüne girer, ada resme girmemek için kapanır, macOS'e hiçbir
+   testin kendi klasörüne girer, ada resim boyunca ekrandan kalkıp geri gelir, macOS'e hiçbir
    şey sorulmaz (izin zaten betikle verilmiş), sekme son iki resmi gösterir ve
    birine tıklamak onu açar.
 2. İzin yokken: sekmeyi açmak macOS'e hiçbir şey sordurmaz; **Area**'ya basmak
@@ -546,7 +556,9 @@ Araçlar (`ToolsE2E.swift`):
 4. Salt-okunur bir klasördeki dosya için klasör seçtirilir ve sonuç seçilen
    klasörde çıkar (asıl klasörde hiçbir şey olmaz); macOS'in penceresinden
    seçilen dosyalar da aynı yoldan alınır.
-5. Bütün bunlar boyunca hiçbir program başlatılmaz (`{"runner": true}`
+5. Ekran görüntüsü klasörü Ayarlar'daki menüden seçilir; yazılamayacak bir klasör
+   alınmaz ve ada bunu söyler.
+6. Bütün bunlar boyunca hiçbir program başlatılmaz (`{"runner": true}`
    boş döner).
 
 Şarkı sözlerinin uçtan uca senaryosu **yoktur**: sözlerin istenmesi ve
@@ -750,6 +762,7 @@ yalnızca testlerin kendi boşlukları durur:
 - Gerçek sürücü çıkarma ve gerçek ses çalma (sahte kaynak; ses yalnızca
   kaydedilir).
 - Otomatik başlatma (`SMAppService`, eski sürümlerde LaunchAgent).
+- macOS'in emoji penceresi: testte açıkmış gibi sayılır.
 - macOS'in hiçbir izin sorusu testte çıkmaz; klasör izni soruları da.
 - Şarkı sözleri derlenmiş uygulamada uçtan uca sürülmez (birim ve çizim
   düzeyinde sınanır).

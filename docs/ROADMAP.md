@@ -43,7 +43,8 @@ A phase closes when all of these hold:
 - All the settings pages.
 - The translation of the texts specific to Condu into the other ten languages,
   and a test that every key in the code is in the language files.
-- Testing start at login (off by default; it is written but was never tried).
+- Testing start at login on macOS 11 and 12, which need another way than 13 and
+  later (off by default; tried on macOS 26.3.1 only).
 - The update check (off by default; the flow stays off until an address is
   set), and with it its two rows in Settings: the switch "Look for updates"
   (`[general] updates`, which the file knows already) and the button "Look now".

@@ -71,7 +71,7 @@ a tiny screenshot with macOS' own tool and deletes it. When each was last run is
 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,383 KB
 (3,464 KB on disk) of the 10,240 KB it may be.
 
-**Read this before you rely on phases 4 and 5.** In the tests, everything
+**How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
 tells it, so that no test reads your notifications, asks your music player,
 flips a switch of your Mac, takes a key from you or starts a program. That
@@ -112,6 +112,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   tiles open System Settings instead. See [Questions](#questions).
 - Joining a Wi-Fi network from the list is not offered; the list only shows
   what is in range.
+- **VoiceOver can't read the island yet:** it draws its tabs itself and doesn't tell
+  macOS what is in them. The Settings window is an ordinary one.
 - Texts that are new in Condu are translated into Turkish only so far; in the
   other ten languages they still show in English.
 - The reminder line and the dates in a task are read in English only ("call mum
@@ -124,18 +126,10 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
   display was tried, with the lid open and closed.)
-- **Phase 4 against the real Mac.** The real Notification Centre was read on
-  macOS 26.3.1 only; its file has no documented layout, and on a macOS that keeps
-  it differently the tab says it can't read it.
-- What *was* run against the real Mac, read only: measuring processors,
-  memory, disks, network and processes; the calls that say which app is in
-  front and how long nobody touched the Mac; reading the volume, the sound
-  outputs, the microphone, the battery, whether Wi-Fi is on and light or
-  dark. And one change: the real volume moved by a quarter of a step and back.
-- **Phase 5 against the real Mac.** Tried by hand on 19 and 20 December 2026 and
-  working: giving the Screen Recording permission, macOS closing and reopening
-  Condu, picking an area with macOS' own picker, and a picture that shows the
-  other apps on the screen. Still only driven with stand-ins and drawing tests:
+- The real Notification Centre was read on macOS 26.3.1 only; its file has no
+  documented layout, and on a macOS that keeps it differently the tab says it
+  can't read it.
+- **The converter.** Only driven with stand-ins and by the tests so far:
   - macOS' window for picking files and dropping files from Finder onto the Tools
     tab;
   - **LibreOffice.** It is not installed on the test Mac and the real program
@@ -152,20 +146,20 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
 - What else is left to try by hand: the picture of the day, a drive that is
-  ejected, private copies kept sealed, and the converter. The open boxes of section 10 in
-  [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
-  same things pass through the app's test channel.
+  ejected, private copies kept sealed, and the converter. The open boxes of
+  section 10 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the
+  whole list; the same things pass through the app's test channel.
 - **Saying "Deny" to the Keychain question.** The rest was done by hand on the
   test Mac: after a rebuild Condu started without a question, **Unlock…**
   brought up macOS' window once, and after "Always Allow" the next start
   needed neither. "Deny" was only tried with a stand-in.
-- A public Google calendar was read for real. Outlook and Todoist links were
-  not tried with real accounts; their quirks (Outlook's own names for time
-  zones, for one) are covered by made-up files.
+- Google and Outlook calendars were read with real accounts. A Todoist link was
+  not; it is covered by made-up files.
 - The picture services are other people's. Their addresses, limits and
   answers can change, and a section may then stay empty until Condu is
   updated.
-- "Start when I log in" is wired to macOS but has not been tested.
+- "Start when I log in" works on macOS 26.3.1. macOS 11 and 12 need another way
+  of doing it, which nobody has tried.
 - Memory and processor use have not been measured, apart from what the moving
   bars of a song cost. One look at the built app running for 10 seconds with a
   temporary data folder showed no program started by it, no network
@@ -297,7 +291,7 @@ tried against, see [Status](#status).
 | <img src="docs/pictures/clipboard.png" width="420" alt="The Clipboard tab"> | **Clipboard.** The text, links, pictures and files you copied while Condu ran: click one to copy it again, pin it, search, or drag it out. What a password manager marks as private is not kept at all. On by default; **Settings, Clipboard** switches it off. More under [Your data](#your-data). |
 | <img src="docs/pictures/widgets.png" width="420" alt="The Widgets tab"> | **Widgets.** Three tiles. **Weather:** click "Town or city", type a place and press Return; until then nothing is asked. It shows the temperature now, the sky in words and what it feels like, today's low and high and the next three days. A click on the temperature switches °C and °F. From [Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30 minutes. **Drives:** how full they are (a click opens one in Finder, the eject button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45 a click away. |
 | <img src="docs/pictures/timer-closed.png" width="283" alt="The closed island showing a running timer"> | **The timer goes on while the island is closed**, which then shows the time left. It survives a restart, and when it ends the Mac plays a short sound and the island says so. |
-| <img src="docs/pictures/wallpapers.png" width="420" alt="The Wallpapers tab: nine sections as chips and the section's pictures as cards"> | **Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and Minimal (from Wallhaven: only pictures marked safe for work, at least as large as your screen), Today (Bing's picture of the day and the days before it) and Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it to your screen and puts it on every screen; the card on your desktop has a ring and a tick. **Yours**, always the second card, puts your own wallpaper back: Condu only remembers where it is and never copies or changes the file. The round arrow at the right makes the section on view give a new picture every day, also while the island is closed. Nothing is fetched before you open this tab for the first time. |
+| <img src="docs/pictures/wallpapers.png" width="420" alt="The Wallpapers tab: nine sections as chips and the section's pictures as cards"> | **Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and Minimal (from Wallhaven: only pictures marked safe for work, at least as large as your screen), Today (Bing's picture of the day and the days before it) and Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it to your screen and puts it on every screen; the card on your desktop has a ring and a tick. **Yours**, always the second card, puts your own wallpaper back: Condu only remembers where it is and never copies or changes the file. One that moves can't be put back; see [Questions](#questions). The round arrow at the right makes the section on view give a new picture every day, also while the island is closed. Nothing is fetched before you open this tab for the first time. |
 | <img src="docs/pictures/taskmgr.png" width="420" alt="The Task Manager tab: four small graphs and a list of apps with their memory and processor use"> | **Task Manager.** Four small graphs of the last 60 readings: processors, memory, disks and network. Under them the apps that use the most, by processor or by memory (click the column's name), each app with all its helpers counted as one row, and a "Find an app" box. The Mac is measured once a second while this tab is open and not at all otherwise. The × ends an app: it asks "End" or "Cancel" first, End asks the app to quit the way its own Quit does (so it can still ask you to save), and only if it is still there three seconds later "Force end" is offered, which takes one more click. Only your own apps that sit in the Dock can be ended, never Finder, the Dock or Condu itself, and never a bare program. |
 | <img src="docs/pictures/screentime.png" width="420" alt="The Screen time tab: today's total, seven bars for the last seven days and a list of apps"> | **Screen time.** How long each app was in front today, on a day you pick from the seven bars, or over the last 7 days, and how long it ran behind the others ("+… background"). Counted while the tab is switched on, with the island open or closed; time the Mac slept or nobody was there (two minutes without keys or mouse, unless a video or a call keeps the screen on) is not counted. Kept for 14 days as names of apps and minutes, nothing else. The bin forgets everything, on the second click. **Settings, Tabs** switches the counting off with the tab. |
 | <img src="docs/pictures/notifications.png" width="420" alt="The Notifications tab: notifications grouped by app, each with a bell and a close button"> | **Notifications.** What Notification Centre holds, grouped by app, newest first. The bell beside an app mutes its popups in the island, × takes one off this list, "Clear all" asks once more. Nothing here changes Notification Centre itself: it is only read. **Off until you switch it on** in the tab, because reading it needs Full Disk Access, which only you can give in System Settings; the tab has a button that opens that page. New ones pop up in the island once, and the closed island counts the unread ones. Condu's own reminders, event notes and ended timers are listed here too, under "Condu", with or without that permission. |
@@ -391,8 +385,6 @@ before macOS acts, and macOS allows that only to an app you added under
 Privacy & Security, Accessibility. Condu never asks for that; it only looks
 whether it was given, every few seconds while the keys are wanted. What it is
 handed then, and what it does not see, is under [Permissions](#permissions).
-⌥Space and ⌃⇧4 themselves have not been tried on a real keyboard yet; see
-[Status](#status).
 
 ## Permissions
 
@@ -668,9 +660,8 @@ list under System Settings, Privacy & Security.
 
 **Which calendars work?** Any that gives you a private `https://` or
 `webcal://` link to an iCalendar file. The tab has the steps for Google
-Calendar, Outlook and Todoist. A public Google calendar has been read for
-real; Outlook and Todoist are covered by made-up files only so far. Condu only
-reads: it cannot add or change an event. If it says the link is a web page,
+Calendar, Outlook and Todoist. Google and Outlook were tried with real accounts;
+Todoist is covered by made-up files only so far. Condu only reads: it cannot add or change an event. If it says the link is a web page,
 you probably copied the calendar's public page instead of its secret address.
 
 **Why can't it put my moving wallpaper back?** Condu puts your own wallpaper back

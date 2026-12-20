@@ -426,11 +426,13 @@ that: nothing outside Condu's own folder is changed by it. The macOS call behind
 each source is in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md), section 17
 (in Turkish). Two things people ask about:
 
-- The **size and layer** of the windows on screen are read, to tell whether an
-  app is full screen; their names and contents are not, so this needs no Screen
-  Recording permission.
+- The **size and layer** of the windows on screen and the app they belong to are
+  read, to tell whether an app is full screen and whether macOS' window for emoji
+  is open; their names and contents are not, so this needs no Screen Recording
+  permission.
 - While the island is open Condu is told that somewhere else was clicked (to
-  close the island), not where or on what. Keystrokes are not listened to.
+  close the island), not on what. Where the pointer is then is looked at only to
+  see whether it is over that window for emoji. Keystrokes are not listened to.
 
 ## How Phase 5 starts a program and writes for the user
 
