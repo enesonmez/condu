@@ -85,6 +85,21 @@ import Testing
         #expect(kept.map(\.id) == [3, 2, 1])
     }
 
+    @Test func aDeletedNoteDoesNotComeBackThroughItsField() {
+        let host = FakeHost()
+        host.keep("notes.json", [Self.some[0]])
+        let panel = NotesPanel(host: host)
+        panel.opened()
+        panel.fieldChanged("note.1", "Shopping\nmilk")
+        panel.act(Action("note.delete"))
+        #expect(panel.debugState()["waiting"] as? Bool == false, "nothing is left to be saved")
+        // The field is still on the screen until the next draw, and a last key reaches it.
+        panel.fieldChanged("note.1", "Shopping\nmilk!")
+        panel.closed()
+        #expect(panel.debugState()["count"] as? Int == 0)
+        #expect(host.kept("notes.json", Self.some).isEmpty)
+    }
+
     @Test func theNoteBeingWrittenInGoesToTheTop() {
         let host = FakeHost()
         host.keep("notes.json", Self.some)

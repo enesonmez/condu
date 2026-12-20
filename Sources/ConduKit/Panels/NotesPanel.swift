@@ -8,6 +8,8 @@ final class NotesPanel: Panel {
     private var notes: [Note] = []
     /// The note in the editor; one that is still blank is not in the file.
     private var current: Int?
+    /// No id is given twice: a deleted note's field, still on the screen, would write into the new one.
+    private var nextID = 1
     private var loaded = false
     private let saver = Debounce(0.5)
     private var kept: Kept<[Note]> { Kept("notes.json", gate: host.gate) }
@@ -20,6 +22,7 @@ final class NotesPanel: Panel {
         guard !loaded else { return }
         loaded = true
         notes = Notes.tidied(kept.load([]))
+        nextID = Notes.nextID(notes)
     }
 
     private func save() {
@@ -46,9 +49,9 @@ final class NotesPanel: Panel {
         if let blank = notes.first(where: { $0.isBlank }) {
             current = blank.id
         } else if notes.count < Notes.most {
-            let note = Note(id: Notes.nextID(notes), text: "", atMs: DateText.nowMs)
-            notes.insert(note, at: 0)
-            current = note.id
+            notes.insert(Note(id: nextID, text: "", atMs: DateText.nowMs), at: 0)
+            current = nextID
+            nextID += 1
         }
         if focus, let id = current { host.focus("note.\(id)") }
     }
@@ -109,7 +112,7 @@ final class NotesPanel: Panel {
             notes.removeAll { $0.id == id }
             current = notes.first?.id
             if current == nil { newNote(focus: false) }
-            saver.flush()
+            saver.cancel()
             save()
         default: break
         }
