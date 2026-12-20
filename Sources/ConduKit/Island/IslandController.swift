@@ -633,7 +633,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             let action = popups.current?.action
             popups.dismiss()
             popupTimer?.invalidate()
-            if let action = action { perform(action) } else { relayout(animated: true) }
+            if let action = action { perform(action) } else {
+                relayout(animated: true)
+                advancePopups()
+            }
         default:
             panels[active]?.press(press)
         }

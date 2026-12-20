@@ -99,6 +99,16 @@ import Testing
         #expect(island.popup?.title == "Nothing was changed" && island.config.music.lyrics)
     }
 
+    @Test func theNextPopupShowsWhenTheOneBeforeItIsClicked() {
+        let island = island()
+        defer { island.shutdown() }
+        island.show(reminder)
+        island.show(Popup(kind: .message, symbols: ["bell"], title: "Call mum", canWait: true))
+        #expect(island.popup == reminder)
+        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero, clicks: 1))
+        #expect(island.popup?.title == "Call mum")
+    }
+
     @Test func whileTheMacIsLockedAReminderWaits() {
         let island = island()
         defer { island.shutdown() }
