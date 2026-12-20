@@ -9,7 +9,8 @@ import Foundation
 public final class LyricsSource {
     private let net: NetSource
     private let work: Work
-    /// The last answers, by track: a song that comes round again is not asked for again.
+    /// The last answers, by track: a song that comes round again is not asked for again. (Without its length:
+    /// a player's notice and its own answer give that a moment apart.)
     private var known: [TrackQuery: [LyricLine]] = [:]
     private var order: [TrackQuery] = []
     private static let most = 30
@@ -22,7 +23,9 @@ public final class LyricsSource {
     /// The timed lines of a track, on the main thread; empty when there are
     /// none, or on any error.
     public func fetch(_ query: TrackQuery, _ done: @escaping ([LyricLine]) -> Void) {
-        if let have = known[query] {
+        var song = query
+        song.durationMs = 0
+        if let have = known[song] {
             done(have)
             return
         }
@@ -30,17 +33,17 @@ public final class LyricsSource {
         work.run { [weak self] in
             let lines = Lyrics.lookUp(query) { net.json($0) }
             work.main {
-                self?.remember(query, lines)
+                self?.remember(song, lines)
                 done(lines)
             }
         }
     }
 
-    private func remember(_ query: TrackQuery, _ lines: [LyricLine]) {
+    private func remember(_ song: TrackQuery, _ lines: [LyricLine]) {
         // What wasn't found is asked for again another time: the service may have been down.
         guard !lines.isEmpty else { return }
-        if known[query] == nil { order.append(query) }
-        known[query] = lines
+        if known[song] == nil { order.append(song) }
+        known[song] = lines
         while order.count > LyricsSource.most { known[order.removeFirst()] = nil }
     }
 }

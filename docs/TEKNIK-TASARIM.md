@@ -1076,8 +1076,10 @@ Kurallar:
   değişince, kapağı yoksa, o çalara yeniden sorulur. Kapak yalnızca bellekte,
   en çok 264 piksele küçültülmüş olarak durur.
 - **Sözler.** `[music] lyrics = true` iken gösterilen parça değişince
-  `LyricsSource`'tan istenir; sekme son 20 parçanınkini tutar. Söylenen satır
-  ve bir sonraki çizilir; sözü olmayan parçada "No lyrics for this track".
+  `LyricsSource`'tan istenir; sekme yalnızca o parçanınkini tutar, öncekileri
+  `LyricsSource` hatırlar. Söz gelmediyse sekme açılınca yeniden istenir (servis
+  o an yanıt vermemiş olabilir). Söylenen satır ve bir sonraki çizilir; sözü
+  olmayan parçada "No lyrics for this track".
 - **Kapalı ada** (`isLive`, `drawClosed`): bir şey çalarken çentiğin solundaki
   kulakta kapak (kapak yoksa nota), sağındakinde üç çubuk; çentiksiz ekranda
   hapın içinde kapak, başlık ve çubuklar. Kapalı adanın boyutu `restSize`

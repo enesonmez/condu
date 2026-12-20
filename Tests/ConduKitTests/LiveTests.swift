@@ -53,6 +53,9 @@ private let live = ProcessInfo.processInfo.environment["CONDU_LIVE_NET"] == "1"
         #expect(got.count == 2 && got[0] == got[1] && got[0].count == 2)
         #expect(net.asked.count == 1, "the second time it is known")
         #expect(net.hosts == ["lrclib.net"])
+        // The player's notice and its own answer differ by a moment in how long the song is.
+        source.fetch(TrackQuery(title: "June", artist: "Ada", album: "Months", durationMs: 199_999)) { got.append($0) }
+        #expect(got.count == 3 && net.asked.count == 1, "still the same song")
         // One that wasn't found is asked for again another time.
         net.answers = { _ in nil }
         let other = TrackQuery(title: "July", artist: "Ada")

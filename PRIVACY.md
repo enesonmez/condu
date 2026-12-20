@@ -390,15 +390,14 @@ request today's Condu can make:
 | Type a place for the weather | [Open-Meteo](https://open-meteo.com): `geocoding-api.open-meteo.com`, `api.open-meteo.com` | the name once per run of Condu; the weather when the Widgets tab is opened, at most every 30 minutes (after a failure, again after 20 seconds) | the place's name; then its position, rounded to two decimals |
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour and when the day changes; the day's picture is fetched once | the same |
-| Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when Music or Spotify starts another song, while the Music tab is switched on, with the island open or closed; answers for the last songs stay in memory | the song's title, artist, album and length |
+| Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when Music or Spotify starts another song, while the Music tab is switched on, with the island open or closed; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Use the Music tab while Spotify plays | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once each time a song comes into view, after you have allowed Condu to ask Spotify | a request for the cover's picture, at the address Spotify itself gave |
 
 With `latitude` and `longitude` given under `[widgets]`, the name is not sent;
 only the position is.
 
 Nothing you typed goes to the picture services. With lyrics on, LRCLIB learns
-which songs are played on this Mac, one request per song; that is why it is off
-until you ask for it.
+which songs are played on this Mac; that is why it is off until you ask for it.
 
 Every request goes over https only, carries no cookie, no sign-in and no
 referrer, and names the app (`User-Agent: Condu/0.1.0`) but not the languages

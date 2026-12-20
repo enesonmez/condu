@@ -27,8 +27,8 @@ final class MusicPanel: Panel {
     private var expected: (player: MusicPlayer, key: String, timer: Timer)?
     /// The song whose cover was asked for last, and the picture once it is there.
     private(set) var cover: (key: String, image: NSImage?)?
-    private var lyrics: [String: [LyricLine]] = [:]
-    private var lyricsOrder: [String] = []
+    /// The song whose lyrics were asked for last, and its lines once the answer is there. (`LyricsSource` remembers more.)
+    private var lyrics: (key: String, lines: [LyricLine]?)?
     /// What was shown when it was last looked at (`changed`).
     private var before: Track?
     private var lastShown: Int?
@@ -43,6 +43,7 @@ final class MusicPanel: Panel {
 
     private var shown: Track? { MusicLogic.pick(Array(tracks.values), preferred: host.config.music.player) }
     private func art(_ t: Track) -> NSImage? { cover?.key == t.key ? cover?.image : nil }
+    private func lines(_ t: Track) -> [LyricLine]? { lyrics?.key == t.key ? lyrics?.lines : nil }
 
     // MARK: Listening, with the island closed too
 
@@ -121,8 +122,8 @@ final class MusicPanel: Panel {
             lastShown = nil
             dragging = nil
             if cover?.key != shown?.key { cover = nil }
-            wantLyrics()
         }
+        wantLyrics()
         if isLive != (was?.playing == true) { host.liveChanged() }
         pace()
         host.redraw()
@@ -199,20 +200,18 @@ final class MusicPanel: Panel {
     }
 
     private func wantLyrics() {
-        guard host.config.music.lyrics, let t = shown, !t.title.isEmpty, lyrics[t.key] == nil else { return }
+        guard host.config.music.lyrics, let t = shown, !t.title.isEmpty, lyrics?.key != t.key else { return }
         let key = t.key
+        lyrics = (key, nil)
         host.services.lyrics.fetch(t.query) { [weak self] lines in
-            guard let self = self else { return }
-            if self.lyrics[key] == nil { self.lyricsOrder.append(key) }
-            self.lyrics[key] = lines
-            while self.lyricsOrder.count > 20 { self.lyrics[self.lyricsOrder.removeFirst()] = nil }
+            guard let self = self, self.lyrics?.key == key else { return }
+            self.lyrics = (key, lines)
             if self.open { self.host.redraw() }
         }
     }
 
     /// Another player may have been chosen, or the lyrics switched on.
     override func configChanged() {
-        wantLyrics()
         changed()
     }
 
@@ -259,6 +258,8 @@ final class MusicPanel: Panel {
     override func opened() {
         open = true
         for player in MusicPlayer.allCases { refresh(player) }
+        // No lyrics came: the service may have been down, so it is asked again.
+        if lyrics?.lines?.isEmpty == true { lyrics = nil }
         changed()
     }
 
@@ -381,7 +382,7 @@ final class MusicPanel: Panel {
             return
         }
         guard host.config.music.lyrics, r.h >= 30 else { return }
-        guard let lines = lyrics[t.key] else { return }
+        guard let lines = lines(t) else { return }
         guard !lines.isEmpty else {
             p.text(tr("No lyrics for this track"), in: r.cutTop(20).0, size: 11.5, color: p.subtext, align: .centre)
             return
@@ -474,7 +475,7 @@ final class MusicPanel: Panel {
             out["positionMs"] = MusicLogic.position(t, nowMs: nowMs)
             out["durationMs"] = t.durationMs
             if let v = t.volume { out["volume"] = v }
-            if let lines = lyrics[t.key] {
+            if let lines = lines(t) {
                 out["lyrics"] = lines.count
                 if let i = Lyrics.currentLine(lines, at: MusicLogic.position(t, nowMs: nowMs)) { out["line"] = i }
             }

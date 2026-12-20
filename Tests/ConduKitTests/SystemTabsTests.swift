@@ -797,6 +797,57 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func lyricsThatDidNotComeAreAskedForAgainWhenTheTabIsOpened() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[music]\nlyrics = true\n")
+        var up = false
+        let net = host.fakeNet { _ in up ? Data(#"{"syncedLyrics":"\#(MusicTab.lrc)"}"#.utf8) : nil }
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        #expect(panel.debugState()["lyrics"] as? Int == 0)
+        // Once: not at every notice, nor at every change in the settings.
+        let asked = net.asked.count
+        source.say(.music, MusicTab.notice)
+        host.setConfig(table: "music", key: "player", value: "\"music\"")
+        panel.configChanged()
+        #expect(asked > 0 && net.asked.count == asked)
+        up = true
+        panel.closed()
+        panel.opened()
+        #expect(panel.debugState()["lyrics"] as? Int == 4, "the service was only down")
+        // A song that comes round again needs no request.
+        net.forget()
+        source.answers[.music] = .track(MusicTab.playing(title: "Low Tide"))
+        panel.opened()
+        #expect(net.asked.count == 1)
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        #expect(net.asked.count == 1 && panel.debugState()["lyrics"] as? Int == 4)
+        panel.stop()
+    }
+
+    @Test func anAnswerForTheSongBeforeIsNotShownWithTheNextOne() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[music]\nlyrics = true\n")
+        let net = host.fakeNet { $0.contains("Paper") ? Data(#"{"syncedLyrics":"\#(MusicTab.lrc)"}"#.utf8) : nil }
+        let held = HeldWork(host)
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        panel.opened()
+        source.answers[.music] = .track(MusicTab.playing(title: "Unheard"))
+        panel.opened()
+        held.release()
+        #expect(net.asked.filter { $0.contains("Paper") }.count == 1, "asked for once, though the tab was opened twice")
+        #expect(panel.debugState()["lyrics"] as? Int == 0, "Unheard has none, whatever came for Paper Boats")
+        panel.stop()
+    }
+
     @Test func noLyricsAreAskedForWhileTheyAreSwitchedOff() {
         TestClock.set()
         defer { TestClock.reset() }
