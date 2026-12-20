@@ -7,7 +7,9 @@
 // What holds for every conversion: the original is only read; the new file
 // is made in a work folder of Condu's own (`FileGate.workFolder`) and then
 // handed over with `FileGate.deliver`, which never writes over anything; and
-// nothing is asked of the internet. A job that is stopped or fails leaves
+// Condu itself asks nothing of the internet (LibreOffice, another program,
+// may load what a file names, such as a linked picture: not tried, it is not
+// installed here; `PRIVACY.md`). A job that is stopped or fails leaves
 // nothing behind in the user's folder: the work folder goes when the job is
 // over, whatever happened.
 //

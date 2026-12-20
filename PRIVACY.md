@@ -219,7 +219,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
   convert a spreadsheet, a presentation or a PDF into Word: on a copy of the
   file in that temporary folder, with a settings folder of its own, so it uses
   none of your LibreOffice settings. LibreOffice is another program with its
-  own privacy rules. If it is not installed the tab says so and has a chip
+  own privacy rules (see "What goes online"). If it is not installed the tab says so and has a chip
   that opens libreoffice.org's download page in your browser; Condu itself
   asks nothing.
 - macOS may ask once whether Condu may use your Desktop, Documents or
@@ -417,7 +417,11 @@ browser then connects as it always does:
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page | a visit; nothing from Condu |
 | "Get LibreOffice" in the Tools tab, shown only when LibreOffice is not installed | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
 
-The Tools tab asks the internet nothing itself.
+The Tools tab asks the internet nothing itself. LibreOffice, which it starts for
+spreadsheets, presentations and a PDF into Word, is another program: it may load
+what a file names, such as a linked picture, from the internet. That has not
+been tried (LibreOffice is not installed on the Mac Condu was written on), and
+Condu does not stop it.
 
 ## Planned
 
