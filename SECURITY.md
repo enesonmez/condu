@@ -608,7 +608,8 @@ switch that turns it off.
 
 **Private copies, only if the user asks.** With `[clipboard] keep_private =
 true`, text that a password manager marked as private is sealed before it
-reaches the disk (`Sources/ConduKit/System/Seal.swift`):
+reaches the disk (`Sources/ConduKit/System/Seal.swift`). Only text: a private
+picture or list of files is not kept at all (only text is sealed):
 
 - CryptoKit AES-GCM with a 256-bit key made on this Mac.
 - The key is a generic password in the login Keychain (service `dev.condu.mac`,

@@ -1,7 +1,8 @@
 // The Clipboard tab: what was copied (text, links, pictures, files), to copy
 // back, pin, search or drag out. The history is kept in the data folder
 // (clipboard.json, pictures in clipboard/). What a password manager marks as
-// private is not kept at all, unless the user asks for it; then it is sealed.
+// private is not kept at all, unless the user asks for it; then its text is sealed
+// (a picture or files of such a copy are never kept).
 
 import AppKit
 import ConduCore
@@ -83,7 +84,8 @@ final class ClipboardPanel: Panel {
         lastCount = count
         let cfg = host.config.clipboard
         guard let c = board.read(pictures: cfg.maxImagesMB > 0), !c.transient else { return }
-        if c.concealed, !cfg.keepPrivate { return }
+        // A private copy is kept, sealed, only as text: a picture or files would lie on the disk in the clear.
+        if c.concealed, !cfg.keepPrivate || c.text == nil || !c.files.isEmpty { return }
         let item: ClipItem
         if !c.files.isEmpty {
             item = ClipItem(kind: .files, text: c.files.joined(separator: "\n"))

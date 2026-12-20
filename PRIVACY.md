@@ -124,6 +124,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - **Keeping private copies is your choice.** With **Keep copies from password
   managers too** on (`keep_private`, off at first) such text is sealed with
   AES-GCM before it is written, shown as dots in the list and never searched.
+  Only text: a private picture or list of files is still not kept at all.
   The key is kept in your login Keychain as "Condu key for calendar links and private copies", so another
   account or another Mac cannot read what was sealed. Until something has to
   be sealed (such a copy, or the link of a calendar you follow), Condu puts

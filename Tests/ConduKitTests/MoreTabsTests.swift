@@ -559,6 +559,18 @@ extension FakeHost {
         #expect(panel.debugState()["count"] as? Int == 1)
     }
 
+    @Test func onlyTextOfAPrivateCopyIsKeptEvenWhenAsked() {
+        let host = FakeHost(config: "[clipboard]\nkeep_private = true\n")
+        let (panel, board) = made(host)
+        board.copy(PasteboardContent(png: Self.png(40, 30, .red), concealed: true))
+        panel.look()
+        board.copy(PasteboardContent(files: ["\(FakeSources.home)/Documents/secret.pdf"], concealed: true))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 0, "a private picture or list of files is kept unsealed otherwise")
+        #expect(pictureFiles(host).isEmpty)
+        panel.stop()
+    }
+
     @Test func copyingBackPinningAndDeleting() throws {
         defer { TestClock.reset() }
         let host = FakeHost()
