@@ -909,7 +909,7 @@ extension FakeHost {
         panel.act(Action("music.play"))
         #expect(source.sent.isEmpty && panel.isLive, "the button wasn't taken, and nothing is shown as done")
         // Another song in its notice: it shows at once, and the player is asked again for the rest.
-        source.say(.music, ["Player State": "Playing", "Name": "Lighthouse", "Artist": "The Lanterns", "Album": "Low Tide", "Total Time": 200_000])
+        source.say(.music, MusicTab.notice.merging(["Name": "Lighthouse"]) { _, b in b })
         #expect(title() == "Lighthouse" && cover() == false)
         #expect(!panel.lookForChange(), "still no answer: looked for once more later")
         #expect(title() == "Lighthouse")
@@ -1013,7 +1013,8 @@ extension FakeHost {
         panel.configChanged()
         state = panel.debugState()
         #expect(state["player"] as? String == "music", "the one the user chose, though it is paused")
-        #expect(state["cover"] as? Bool == true && host.liveChanges == 2, "with its cover; the closed island has nothing that plays to show")
+        #expect(state["cover"] as? Bool == true, "with its cover")
+        #expect(host.liveChanges == 2, "the closed island has nothing that plays to show")
         Draw.panel(panel, "music/chosen-player")
         // A cover from anywhere else is not fetched.
         var odd = MusicTab.playing(.spotify, title: "August", artist: "Ada")
@@ -1035,7 +1036,8 @@ extension FakeHost {
     }
 
     static func july(_ state: String) -> [String: Any] {
-        ["Player State": state, "Name": "July", "Artist": "Ada", "Album": "Low Tide", "Duration": 214_000, "Playback Position": 20.0]
+        ["Player State": state, "Name": "July", "Artist": "Ada", "Album": "Low Tide", "Duration": 214_000,
+         "Playback Position": 20.0]
     }
 
     @Test func theCoverComesBackWithThePlayerThatGoesOn() {
@@ -1043,12 +1045,20 @@ extension FakeHost {
         defer { TestClock.reset() }
         let host = FakeHost()
         let (panel, source, net) = both(host)
-        func shows(_ title: String) -> Bool { panel.debugState()["title"] as? String == title && panel.debugState()["cover"] as? Bool == true }
+        func shows(_ title: String) -> Bool {
+            let state = panel.debugState()
+            return state["title"] as? String == title && state["cover"] as? Bool == true
+        }
         func say(_ player: MusicPlayer, _ playing: Bool) {
             TestClock.advance(minutes: 0.1)
-            source.answers[player] = .track(player == .music ? MusicTab.playing(playing: playing) : MusicTab.playing(.spotify, title: "July", artist: "Ada", playing: playing))
             let state = playing ? "Playing" : "Paused"
-            source.say(player, player == .spotify ? MusicTab.july(state) : MusicTab.notice.merging(["Player State": state]) { _, b in b })
+            if player == .spotify {
+                source.answers[player] = .track(MusicTab.playing(.spotify, title: "July", artist: "Ada", playing: playing))
+                source.say(player, MusicTab.july(state))
+            } else {
+                source.answers[player] = .track(MusicTab.playing(playing: playing))
+                source.say(player, MusicTab.notice.merging(["Player State": state]) { _, b in b })
+            }
         }
         say(.spotify, true)
         #expect(shows("July"))
@@ -1099,7 +1109,8 @@ extension FakeHost {
             source.players = [t.player]
             source.answers[t.player] = .track(t)
             panel.opened()
-            #expect(panel.cover?.image.map { max($0.size.width, $0.size.height) } == 264, "\(t.player): three pixels for each of the tab's 88 points")
+            let side = panel.cover?.image.map { max($0.size.width, $0.size.height) }
+            #expect(side == 264, "\(t.player): three pixels for each of the tab's 88 points")
         }
         panel.stop()
     }

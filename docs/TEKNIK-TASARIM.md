@@ -498,8 +498,7 @@ bağlantı aç, Finder'da göster, ayar yaz, sekme değiştir, alana odaklan).
 (bugün böyle bir sekme yoktur; sınıf, ileride eklenecek bir sekme için durur).
 Kayıtlı sekmeler (15): `music`, `notes`, `todo`, `calendar`, `ai`, `search`,
 `shelf`, `clipboard`, `wallpapers`, `screentime`, `taskmgr`, `notifications`,
-`controls`, `tools` (Faz 5), `widgets` (kayıt sırasında `WeatherTile` ona
-bağlanır).
+`controls`, `tools` (Faz 5), `widgets`.
 Ayarlarda kapatılan sekme durdurulur ve bırakılır (`syncPanels`): `stop()`
 çağrılır, zamanlayıcıları ve izleyicileri kalmaz.
 
@@ -748,9 +747,8 @@ klasöründe düz dosyadır.
   saniyede bir zamanlayıcı vardır, çalışmıyorken hiçbiri. Sekme `isLive` der;
   kapalı ada kalan süreyi gösterir. Bitince "Glass" sistem sesi çalınır ve
   bekleyebilen bir pop-up gösterilir; tıklanınca sekme açılır.
-- **Hava durumu.** `WidgetTile` protokolü, hava durumu kutucuğunun (`weather`)
-  bağlandığı yerdir; `PanelRegistry` kayıt sırasında `WeatherTile`'ı bağlar.
-  Sekme artık üç kutucuk çizer: hava durumu (en geniş), sürücüler, sayaç. Dar
+- **Hava durumu.** Kutucuğu (`WeatherTile`) sekme kendisi kurar. Sekme üç
+  kutucuk çizer: hava durumu (en geniş), sürücüler, sayaç. Dar
   sayaç kutucuğunda duraklat ve sıfırla düğmeleri sözcük yerine işaret
   gösterir; dar sürücü kutucuğu yalnızca "… free" der. Kutucuğun kendisi bölüm
   19'dadır.

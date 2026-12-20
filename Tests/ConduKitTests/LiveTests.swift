@@ -79,13 +79,12 @@ private let live = ProcessInfo.processInfo.environment["CONDU_LIVE_NET"] == "1"
 @Suite(.enabled(if: live, "set CONDU_LIVE_NET=1 to ask the real services")) struct LiveNet {
     @Test func theWeatherServiceAnswersAsExpected() {
         let net = URLNet()
-        let london = offMain { Weather.lookUp("London") { net.json($0) } }
+        let london = offMain { Weather.find("London") { net.json($0) }.flatMap { Weather.report(at: $0) { net.json($0) } } }
         let r = try? london.get()
         #expect(r?.place == "London")
         #expect(r?.country == "GB")
         #expect(r?.days.count == Weather.days + 1)
-        let nowhere = offMain { Weather.lookUp("Qqzzxxyyvv") { net.json($0) } }
-        if case .failure(let t) = nowhere { #expect(t == .noSuchPlace) } else { Issue.record("a place nobody knows was found") }
+        #expect(offMain { Weather.find("Qqzzxxyyvv") { net.json($0) } } == .failure(.noSuchPlace))
     }
 
     @Test func everyWallpaperSectionGivesPicturesThatCanBeCutToTheScreen() {

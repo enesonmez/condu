@@ -15,10 +15,10 @@ final class WidgetsPanel: Panel {
     private var asked = 0
     private var observers: [NSObjectProtocol] = []
     private var kept: Kept<Countdown> { Kept("timer.json", gate: host.gate) }
-    /// The weather tile, when there is one (see `WeatherTile`).
-    var weather: WidgetTile?
+    let weather: WeatherTile
 
     init(host: PanelHost) {
+        weather = WeatherTile(host: host)
         super.init(id: .widgets, host: host)
     }
 
@@ -32,7 +32,7 @@ final class WidgetsPanel: Panel {
 
     override func start() {
         load()
-        weather?.start()
+        weather.start()
         observers = [NotificationCenter.default.addObserver(forName: ControlServer.clockMoved, object: nil, queue: .main) { [weak self] _ in
             self?.tick()
         }]
@@ -44,7 +44,6 @@ final class WidgetsPanel: Panel {
         second = nil
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers = []
-        weather?.stop()
     }
 
     private func tick() {
@@ -91,14 +90,14 @@ final class WidgetsPanel: Panel {
     override func opened() {
         load()
         readDrives()
-        weather?.opened()
+        weather.opened()
         host.services.volumes.watch { [weak self] in self?.readDrives() }
     }
 
     override func closed() {
         host.services.volumes.unwatch()
         asked += 1
-        weather?.closed()
+        weather.closed()
     }
 
     /// In the background: one that is out of reach (on the network) can hold the answer up for long.
@@ -122,20 +121,14 @@ final class WidgetsPanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         load()
         let gap = 8.0
-        if let weather = weather {
-            // The weather has the most to say; the timer needs room for its ring.
-            let room = r.w - 2 * gap
-            let (first, rest) = r.cutLeft((room * 0.40).rounded())
-            let (second, third) = rest.cutLeft(gap).1.cutLeft((room * 0.26).rounded())
-            p.card(first)
-            weather.draw(p, first.inset(dx: 10, dy: 8))
-            drawDrives(p, second)
-            drawTimer(p, third.cutLeft(gap).1)
-        } else {
-            let (timer, rest) = r.cutRight(min(190, r.w * 0.4))
-            drawDrives(p, rest.cutRight(gap).1)
-            drawTimer(p, timer)
-        }
+        // The weather has the most to say; the timer needs room for its ring.
+        let room = r.w - 2 * gap
+        let (first, rest) = r.cutLeft((room * 0.40).rounded())
+        let (second, third) = rest.cutLeft(gap).1.cutLeft((room * 0.26).rounded())
+        p.card(first)
+        weather.draw(p, first.inset(dx: 10, dy: 8))
+        drawDrives(p, second)
+        drawTimer(p, third.cutLeft(gap).1)
     }
 
     private func drawDrives(_ p: Painter, _ r: Rect) {
@@ -236,8 +229,8 @@ final class WidgetsPanel: Panel {
     }
 
     override func act(_ action: Action) {
-        if action.id.hasPrefix("weather."), let w = weather {
-            w.act(action)
+        if action.id.hasPrefix("weather.") {
+            weather.act(action)
             host.redraw()
             return
         }
@@ -275,45 +268,26 @@ final class WidgetsPanel: Panel {
     }
 
     override func fieldChanged(_ id: String, _ text: String) {
-        weather?.fieldChanged(id, text)
+        weather.fieldChanged(id, text)
     }
 
     override func fieldCommitted(_ id: String, _ text: String) {
-        weather?.fieldCommitted(id, text)
+        weather.fieldCommitted(id, text)
     }
 
     override func configChanged() {
-        weather?.configChanged()
+        weather.configChanged()
     }
 
     override func key(_ key: Key) -> Bool {
-        weather?.key(key) ?? false
+        weather.key(key)
     }
 
-    override var holdsOpen: Bool { weather?.holdsOpen ?? false }
+    override var holdsOpen: Bool { weather.holdsOpen }
 
     override func debugState() -> [String: Any] {
         load()
-        var out: [String: Any] = ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: DateText.nowMs), "totalMs": countdown.totalMs,
-                                  "drives": drives?.count ?? 0]
-        if let w = weather { out["weather"] = w.debugState() }
-        return out
+        return ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: DateText.nowMs), "totalMs": countdown.totalMs,
+                "drives": drives?.count ?? 0, "weather": weather.debugState()]
     }
-}
-
-/// A tile of the Widgets tab that lives in a file of its own (the weather).
-protocol WidgetTile: AnyObject {
-    func start()
-    func stop()
-    func opened()
-    func closed()
-    func draw(_ p: Painter, _ r: Rect)
-    func act(_ action: Action)
-    func fieldChanged(_ id: String, _ text: String)
-    func fieldCommitted(_ id: String, _ text: String)
-    func configChanged()
-    func key(_ key: Key) -> Bool
-    /// The island stays open though the pointer has left (its field has the keyboard).
-    var holdsOpen: Bool { get }
-    func debugState() -> [String: Any]
 }

@@ -313,10 +313,8 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
     func made(_ host: FakeHost) -> (WidgetsPanel, WeatherTile) {
         host.fakeVolumes()
         let panel = WidgetsPanel(host: host)
-        let tile = WeatherTile(host: host)
-        panel.weather = tile
         panel.start()
-        return (panel, tile)
+        return (panel, panel.weather)
     }
 
     @Test func nothingIsAskedUntilAPlaceIsTyped() {

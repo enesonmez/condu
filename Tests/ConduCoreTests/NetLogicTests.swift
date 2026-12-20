@@ -97,10 +97,11 @@ private func json(_ text: String) -> Any? {
 
     @Test func thePlaceIsLookedUpThenItsWeatherAndOnlyThose() {
         var asked: [String] = []
-        let got = Weather.lookUp("São Paulo") { url in
+        func answer(_ url: String) -> Any? {
             asked.append(url)
             return json(url.contains("geocoding") ? WeatherTests.hit : WeatherTests.answer)
         }
+        let got = Weather.find("São Paulo", json: answer).flatMap { Weather.report(at: $0, json: answer) }
         #expect((try? got.get())?.place == "London")
         #expect(asked == ["https://geocoding-api.open-meteo.com/v1/search?name=S%C3%A3o%20Paulo&count=1&language=en&format=json",
                           "https://api.open-meteo.com/v1/forecast?latitude=51.50&longitude=-0.12&current=temperature_2m,apparent_temperature,weather_code,is_day"
@@ -109,21 +110,10 @@ private func json(_ text: String) -> Any? {
     }
 
     @Test func whatGoesWrongIsToldApart() {
-        func trouble(_ r: Result<WeatherReport, WeatherTrouble>) -> WeatherTrouble? {
-            if case .failure(let t) = r { return t }
-            return nil
-        }
-        #expect(trouble(Weather.lookUp("x") { _ in nil }) == .offline)
-        #expect(trouble(Weather.lookUp("Qqzzxxyyvv") { _ in json("{}") }) == .noSuchPlace)
-        #expect(trouble(Weather.lookUp("London") { $0.contains("geocoding") ? json(WeatherTests.hit) : nil }) == .offline)
-        // With a position from the settings the place isn't looked up at all.
-        var asked = 0
-        let known = Weather.lookUp("Home", known: WeatherPlace(name: "Home", country: "", latitude: 10, longitude: 20)) { _ in
-            asked += 1
-            return json(WeatherTests.answer)
-        }
-        #expect((try? known.get())?.place == "Home")
-        #expect(asked == 1)
+        #expect(Weather.find("x") { _ in nil } == .failure(.offline))
+        #expect(Weather.find("Qqzzxxyyvv") { _ in json("{}") } == .failure(.noSuchPlace))
+        let london = WeatherPlace(name: "London", country: "GB", latitude: 51.5, longitude: -0.12)
+        #expect(Weather.report(at: london) { _ in nil } == .failure(.offline))
     }
 
     @Test func weatherIsAskedAgainAfterHalfAnHourOrSoonerAfterAFailure() {

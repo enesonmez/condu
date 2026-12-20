@@ -779,6 +779,8 @@ extension FakeHost {
         TestClock.advance(minutes: 10.5)
         p = Draw.panel(panel, "widgets/running")
         Draw.panel(panel, "widgets/running-narrow", w: Draw.narrow.w)
+        // In an island made wider (`expanded_w`) the timer's buttons have room for their words.
+        Draw.panel(panel, "widgets/running-wide", w: 700)
         #expect(abs((panel.debugState()["leftMs"] as? Int ?? 0) - (15 * 60_000 + 30_000)) < 2000)
 
         // The closed island shows what is left, on a notch and without one.
@@ -797,6 +799,7 @@ extension FakeHost {
         #expect(Draw.click(panel, p, "timer.pause"))
         TestClock.advance(minutes: 30)
         p = Draw.panel(panel, "widgets/paused")
+        Draw.panel(panel, "widgets/paused-wide", w: 700)
         #expect(!panel.isLive)
         #expect(abs((panel.debugState()["leftMs"] as? Int ?? 0) - (15 * 60_000 + 30_000)) < 2000)
         #expect(Draw.click(panel, p, "timer.start"))
@@ -860,7 +863,9 @@ extension FakeHost {
         let (panel, volumes, _) = made(host)
         func drives() -> Int? { panel.debugState()["drives"] as? Int }
         func picture() -> Data? {
-            Painter.picture(width: 508, height: 210, theme: host.theme) { panel.draw($0, Rect(x: 0, y: 0, w: 508, h: 210)) }.image?.dataProvider?.data as Data?
+            let room = Rect(x: 0, y: 0, w: 508, h: 210)
+            let drawn = Painter.picture(width: room.w, height: room.h, theme: host.theme) { panel.draw($0, room) }
+            return drawn.image?.dataProvider?.data as Data?
         }
         #expect(volumes.reads == 0 && drives() == 0)
         let before = picture()

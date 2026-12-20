@@ -6,7 +6,7 @@
 import AppKit
 import ConduCore
 
-final class WeatherTile: WidgetTile {
+final class WeatherTile {
     private unowned let host: PanelHost
     private(set) var report: WeatherReport?
     private var trouble: WeatherTrouble?
@@ -49,18 +49,8 @@ final class WeatherTile: WidgetTile {
         let (place, known) = (self.place, self.found)
         let net = host.services.net, work = host.services.work
         work.run { [weak self] in
-            var spot = known
-            let answer: Result<WeatherReport, WeatherTrouble>
-            if let at = spot {
-                answer = Weather.report(at: at, json: { net.json($0) })
-            } else {
-                switch Weather.find(place, json: { net.json($0) }) {
-                case .failure(let t): answer = .failure(t)
-                case .success(let at):
-                    spot = at
-                    answer = Weather.report(at: at, json: { net.json($0) })
-                }
-            }
+            let spot = known.map(Result.success) ?? Weather.find(place, json: { net.json($0) })
+            let answer = spot.flatMap { Weather.report(at: $0, json: { net.json($0) }) }
             work.main {
                 guard let self = self else { return }
                 self.waiting = false
@@ -70,7 +60,7 @@ final class WeatherTile: WidgetTile {
                     self.host.redraw()
                     return
                 }
-                self.found = spot
+                self.found = try? spot.get()
                 switch answer {
                 case .success(let r):
                     self.report = r
@@ -83,7 +73,6 @@ final class WeatherTile: WidgetTile {
     }
 
     func start() { follow() }
-    func stop() {}
 
     func opened() {
         follow()
@@ -100,6 +89,7 @@ final class WeatherTile: WidgetTile {
         if host.isOpen { ask() }
     }
 
+    /// The island stays open though the pointer has left: the field has the keyboard.
     var holdsOpen: Bool { editing }
 
     // MARK: Drawing

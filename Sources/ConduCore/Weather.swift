@@ -194,15 +194,4 @@ public enum Weather {
         }
         return .success(report)
     }
-
-    /// Asks for the weather at `asked`: where it is, then what it is like
-    /// there. With a `known` place (found before, or a position from the
-    /// settings) the place isn't looked up again.
-    public static func lookUp(_ asked: String, known: WeatherPlace? = nil, json: (String) -> Any?) -> Result<WeatherReport, WeatherTrouble> {
-        if let place = known { return report(at: place, json: json) }
-        switch find(asked, json: json) {
-        case .failure(let t): return .failure(t)
-        case .success(let place): return report(at: place, json: json)
-        }
-    }
 }

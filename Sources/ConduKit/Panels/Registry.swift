@@ -20,11 +20,7 @@ public enum PanelRegistry {
             .taskmgr: { TaskPanel(host: $0) },
             .notifications: { NotificationsPanel(host: $0) },
             .controls: { ControlsPanel(host: $0) },
-            .widgets: {
-                let p = WidgetsPanel(host: $0)
-                p.weather = WeatherTile(host: $0)
-                return p
-            },
+            .widgets: { WidgetsPanel(host: $0) },
         ]
         PanelFactory.makers = m
     }
