@@ -337,9 +337,7 @@ public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationMan
     public var namesPermission: Permission {
         // Location Services switched off for the whole Mac: System Settings is the place for that too.
         guard CLLocationManager.locationServicesEnabled() else { return .refused }
-        let status: CLAuthorizationStatus
-        if #available(macOS 11.0, *) { status = location.authorizationStatus } else { status = CLLocationManager.authorizationStatus() }
-        switch status {
+        switch location.authorizationStatus {
         case .authorizedAlways, .authorized: return .allowed
         // (Should macOS never say it, two seconds are enough to believe it.)
         case .notDetermined: return told || Date().timeIntervalSince(madeAt) > 2 ? .unasked : .unknown

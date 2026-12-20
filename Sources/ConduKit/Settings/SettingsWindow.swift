@@ -165,7 +165,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         list.dataSource = self
         list.delegate = self
         list.backgroundColor = .clear
-        if #available(macOS 11.0, *) { list.style = .sourceList }
+        list.style = .sourceList
         let listScroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 190, height: 520))
         listScroll.documentView = list
         listScroll.drawsBackground = false
