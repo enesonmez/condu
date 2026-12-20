@@ -15,6 +15,10 @@ final class ClipboardPanel: Panel {
     private var lastCount = -1
     private let saver = Debounce(0.6)
     private var thumbs: [String: NSImage] = [:]
+    /// A picture is being made off the main thread: what is copied next waits, so the list stays in the order of copying.
+    private var making = false
+    /// Counts the times the history stopped, so that a picture made before that is let go.
+    private var turn = 0
     private var kept: Kept<ClipStore> { Kept("clipboard.json", gate: host.gate) }
     private var folder: URL { host.gate.dataDir.appendingPathComponent("clipboard", isDirectory: true) }
     private var board: Clipboard { host.services.pasteboard }
@@ -47,6 +51,7 @@ final class ClipboardPanel: Panel {
     override func stop() {
         timer?.invalidate()
         timer = nil
+        turn += 1
         saver.flush()
     }
 
@@ -65,20 +70,21 @@ final class ClipboardPanel: Panel {
         } else if !wanted, let t = timer {
             t.invalidate()
             timer = nil
+            turn += 1
         }
     }
 
     /// Takes what is on the clipboard now, if it is new.
     func look() {
         // Not while the history is switched off.
-        guard timer != nil else { return }
+        guard timer != nil, !making else { return }
         let count = board.changeCount
         guard count != lastCount else { return }
         lastCount = count
-        guard let c = board.read(), !c.transient else { return }
         let cfg = host.config.clipboard
+        guard let c = board.read(pictures: cfg.maxImagesMB > 0), !c.transient else { return }
         if c.concealed, !cfg.keepPrivate { return }
-        var item: ClipItem
+        let item: ClipItem
         if !c.files.isEmpty {
             item = ClipItem(kind: .files, text: c.files.joined(separator: "\n"))
         } else if let text = c.text {
@@ -90,20 +96,55 @@ final class ClipboardPanel: Panel {
             } else {
                 item = ClipItem(kind: ClipItem.isLink(cut) ? .link : .text, text: ClipItem.isLink(cut) ? cut.trimmingCharacters(in: .whitespacesAndNewlines) : cut)
             }
-        } else if let png = c.png, cfg.maxImagesMB > 0 {
-            let name = KeychainSeal.fingerprint(png) + ".png"
-            let rep = NSBitmapImageRep(data: png)
-            do { try host.gate.write(png, to: folder.appendingPathComponent(name)) } catch { return }
-            item = ClipItem(kind: .image, file: name, bytes: png.count, width: rep?.pixelsWide ?? 0, height: rep?.pixelsHigh ?? 0,
-                            mark: "image:\(name)")
+        } else if cfg.maxImagesMB > 0, c.png != nil || c.tiff != nil {
+            keepPicture(png: c.png, tiff: c.tiff)
+            return
         } else {
             return
         }
-        item.atMs = DateText.nowMs
-        let dropped = store.add(item, maxItems: cfg.maxItems, maxImageBytes: cfg.maxImagesMB * 1024 * 1024)
-        remove(files: dropped)
+        add(item, atMs: DateText.nowMs)
+    }
+
+    private func add(_ new: ClipItem, atMs: Int) {
+        var item = new
+        item.atMs = atMs
+        let cfg = host.config.clipboard
+        remove(files: store.add(item, maxItems: cfg.maxItems, maxImageBytes: cfg.maxImagesMB * 1024 * 1024))
         saver.schedule { [weak self] in self?.save() }
         if host.isOpen { host.redraw() }
+    }
+
+    /// A picture is turned into PNG, fingerprinted, measured and written in the background: that costs
+    /// a good part of a second for a large one. Only then is it added, if it is still wanted.
+    private func keepPicture(png: Data?, tiff: Data?) {
+        making = true
+        let at = DateText.nowMs, turn = self.turn
+        let folder = self.folder, gate = host.gate, work = host.services.work
+        work.run {
+            let made = ClipboardPanel.makePicture(png: png, tiff: tiff, into: folder, gate: gate)
+            work.main { [weak self] in
+                guard let self = self else { return }
+                self.making = false
+                let wanted = self.timer != nil && turn == self.turn && self.host.config.clipboard.maxImagesMB > 0
+                guard let item = made else { return }
+                if wanted { self.add(item, atMs: at) } else { self.remove(files: [item.file]) }
+            }
+        }
+    }
+
+    /// The picture as a PNG file in `folder`, and the item for it; nil if it is no picture, too large, or not written.
+    private static func makePicture(png: Data?, tiff: Data?, into folder: URL, gate: FileGate) -> ClipItem? {
+        guard let data = png ?? tiff.flatMap(Self.pngFromTIFF), data.count <= MacPasteboard.biggestPicture,
+              let source = CGImageSourceCreateWithData(data as CFData, nil), let size = PictureTools.pixelSize(source) else { return nil }
+        let name = KeychainSeal.fingerprint(data) + ".png"
+        do { try gate.write(data, to: folder.appendingPathComponent(name)) } catch { return nil }
+        return ClipItem(kind: .image, file: name, bytes: data.count, width: size.w, height: size.h, mark: "image:\(name)")
+    }
+
+    private static func pngFromTIFF(_ tiff: Data) -> Data? {
+        guard let source = CGImageSourceCreateWithData(tiff as CFData, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        return ConvertPictures.encode(image, as: "public.png")
     }
 
     private func remove(files: [String]) {

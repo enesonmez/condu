@@ -125,7 +125,8 @@ public final class MacSearchSources: NSObject, SearchSources {
 /// The clipboard, to read what was copied and to copy something back.
 public protocol Clipboard: AnyObject {
     var changeCount: Int { get }
-    func read() -> PasteboardContent?
+    /// What is on it now. Without `pictures` a picture's bytes aren't even taken.
+    func read(pictures: Bool) -> PasteboardContent?
     func write(_ content: PasteboardContent)
 }
 
@@ -134,15 +135,19 @@ public struct PasteboardContent: Equatable {
     public var files: [String] = []
     /// A picture, as PNG.
     public var png: Data?
+    /// A picture as it came, in TIFF; only read off the clipboard, turned into PNG later and away from the main thread.
+    public var tiff: Data?
     /// A password manager said not to keep this.
     public var concealed = false
     /// Something an app put there for a moment (not the user's copy).
     public var transient = false
 
-    public init(text: String? = nil, files: [String] = [], png: Data? = nil, concealed: Bool = false, transient: Bool = false) {
+    public init(text: String? = nil, files: [String] = [], png: Data? = nil, tiff: Data? = nil, concealed: Bool = false,
+                transient: Bool = false) {
         self.text = text
         self.files = files
         self.png = png
+        self.tiff = tiff
         self.concealed = concealed
         self.transient = transient
     }
@@ -169,7 +174,7 @@ public final class MacPasteboard: Clipboard {
 
     public var changeCount: Int { board.changeCount }
 
-    public func read() -> PasteboardContent? {
+    public func read(pictures: Bool) -> PasteboardContent? {
         let types = board.types ?? []
         guard !types.isEmpty else { return nil }
         var c = PasteboardContent()
@@ -183,13 +188,13 @@ public final class MacPasteboard: Clipboard {
             c.text = s
             return c
         }
+        guard pictures else { return nil }
         if let png = board.data(forType: .png), png.count <= MacPasteboard.biggestPicture {
             c.png = png
             return c
         }
-        if let tiff = board.data(forType: .tiff), tiff.count <= 4 * MacPasteboard.biggestPicture, let rep = NSBitmapImageRep(data: tiff),
-           let png = rep.representation(using: .png, properties: [:]), png.count <= MacPasteboard.biggestPicture {
-            c.png = png
+        if let tiff = board.data(forType: .tiff), tiff.count <= 4 * MacPasteboard.biggestPicture {
+            c.tiff = tiff
             return c
         }
         return nil

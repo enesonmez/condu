@@ -32,7 +32,12 @@ final class FakeSources: SearchSources {
 final class FakeBoard: Clipboard {
     var changeCount = 0
     var content: PasteboardContent?
-    func read() -> PasteboardContent? { content }
+    /// What `read` was asked for last: whether a picture's bytes were wanted.
+    var askedForPictures: Bool?
+    func read(pictures: Bool) -> PasteboardContent? {
+        askedForPictures = pictures
+        return content
+    }
     func write(_ c: PasteboardContent) {
         content = c
         changeCount += 1
@@ -587,6 +592,99 @@ extension FakeHost {
         #expect(panel.debugState()["count"] as? Int == 1, "what is pinned stays")
         Draw.panel(panel, "clipboard/only-pinned")
         panel.stop()
+    }
+
+    /// Slow work waits until the test lets it go; the answer to the main thread comes at once.
+    func held(_ host: FakeHost) -> () -> Void {
+        var jobs: [() -> Void] = []
+        host.services.work.run = { jobs.append($0) }
+        return {
+            let all = jobs
+            jobs = []
+            all.forEach { $0() }
+        }
+    }
+
+    func pictureFiles(_ host: FakeHost) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: host.gate.dataDir.appendingPathComponent("clipboard").path)) ?? [])
+    }
+
+    @Test func aPictureIsMadeInTheBackground() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        let release = held(host)
+        board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 0, "nothing of the picture is done on the calling thread")
+        release()
+        #expect(panel.debugState()["count"] as? Int == 1)
+        #expect(pictureFiles(host).count == 1)
+        panel.stop()
+        let kept: ClipStore = host.kept("clipboard.json", ClipStore())
+        #expect(kept.items.first.map { [$0.width, $0.height] } == [40, 30])
+    }
+
+    @Test func aNewerCopyWaitsForTheOlderPicture() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        let release = held(host)
+        board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
+        panel.look()
+        board.copy(PasteboardContent(text: "after the picture"))
+        panel.look()
+        release()
+        panel.look()
+        panel.stop()
+        let kept: ClipStore = host.kept("clipboard.json", ClipStore())
+        #expect(kept.items.map(\.kind) == [.text, .image], "the list is in the order of copying")
+    }
+
+    @Test func aTIFFPictureIsKeptAsPNG() throws {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        let tiff = try #require(NSBitmapImageRep(data: Self.png(40, 30, .red))?.tiffRepresentation)
+        board.copy(PasteboardContent(tiff: tiff))
+        panel.look()
+        let name = try #require(pictureFiles(host).first)
+        #expect(name.hasSuffix(".png"))
+        let file = host.gate.dataDir.appendingPathComponent("clipboard").appendingPathComponent(name)
+        #expect(try Data(contentsOf: file).prefix(4) == Data([0x89, 0x50, 0x4E, 0x47]))
+        #expect(panel.debugState()["count"] as? Int == 1)
+    }
+
+    @Test func withPicturesOffTheirBytesAreNotEvenRead() {
+        let host = FakeHost(config: "[clipboard]\nmax_images_mb = 0\n")
+        let (panel, board) = made(host)
+        board.copy(PasteboardContent(text: "text"))
+        panel.look()
+        #expect(board.askedForPictures == false)
+        panel.stop()
+    }
+
+    @Test func aPictureIsNotKeptWhenPicturesWereSwitchedOffMeanwhile() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        let release = held(host)
+        board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
+        panel.look()
+        host.setConfig(table: "clipboard", key: "max_images_mb", value: "0")
+        panel.configChanged()
+        release()
+        #expect(panel.debugState()["count"] as? Int == 0)
+        #expect(pictureFiles(host).isEmpty, "the file made for it goes again")
+        panel.stop()
+    }
+
+    @Test func aPictureIsNotKeptWhenTheHistoryWasStoppedMeanwhile() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        let release = held(host)
+        board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
+        panel.look()
+        panel.stop()
+        release()
+        #expect(panel.debugState()["count"] as? Int == 0)
+        #expect(pictureFiles(host).isEmpty)
     }
 
     @Test func thereIsAMostAndPicturesCanBeSwitchedOff() {

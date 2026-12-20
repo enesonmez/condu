@@ -432,7 +432,7 @@ final class CalendarPanel: Panel {
         case "cal.openProvider":
             if let url = URL(string: FeedProvider.all[min(provider, FeedProvider.all.count - 1)].page) { host.open(url) }
             return
-        case "cal.paste": feeds.add(host.services.pasteboard.read()?.text ?? "")
+        case "cal.paste": feeds.add(host.services.pasteboard.read(pictures: false)?.text ?? "")
         case "cal.remove":
             guard let i = Int(action.arg) else { return }
             feeds.remove(i)
