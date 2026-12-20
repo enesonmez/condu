@@ -166,7 +166,7 @@ public struct ClipStore: Codable, Equatable {
 
     /// What a tab shows for what is typed into its search. Secret text is never searched.
     public func shown(_ tab: Tab, query: String) -> [ClipItem] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let q = query.trimmingCharacters(in: .whitespaces).folded
         return items.filter { item in
             switch tab {
             case .all: break
@@ -178,7 +178,7 @@ public struct ClipStore: Codable, Equatable {
             }
             if q.isEmpty { return true }
             if item.secret || item.kind == .image { return false }
-            return item.text.lowercased().contains(q)
+            return item.text.folded.contains(q)
         }
     }
 

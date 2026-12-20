@@ -37,6 +37,14 @@ public struct SearchResult: Equatable, Codable {
     }
 }
 
+public extension String {
+    /// As what is typed is compared with a name: without case and accents, and with a dotless "ı" as "i",
+    /// so "iş" finds "İş Bankası" and "muzik" "Müzik". What is typed is folded once, not for every name.
+    var folded: String {
+        folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).replacingOccurrences(of: "ı", with: "i")
+    }
+}
+
 public enum SearchRank {
     /// Most results shown.
     public static let most = 14
@@ -46,10 +54,10 @@ public enum SearchRank {
     /// Files of one name shown at most.
     static let sameName = 2
 
-    /// How well `name` answers `query`, lower being better; nil: not at all.
-    public static func score(_ name: String, _ query: String) -> Int? {
-        let name = name.lowercased(), query = query.trimmingCharacters(in: .whitespaces).lowercased()
+    /// How well `name` answers `query` (already `folded`), lower being better; nil: not at all.
+    static func score(_ name: String, _ query: String) -> Int? {
         if query.isEmpty { return nil }
+        let name = name.folded
         if name == query { return 0 }
         if name.hasPrefix(query) { return 10 }
         let words = name.split(whereSeparator: { !($0.isLetter || $0.isNumber) }).map(String.init)
@@ -77,6 +85,7 @@ public enum SearchRank {
                                files: [String], home: String, isFolder: (String) -> Bool = { _ in false }) -> [SearchResult] {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return [] }
+        let typed = q.folded
         var out: [SearchResult] = []
         if let v = Calc.eval(q) { out.append(SearchResult(kind: .answer, name: Calc.shown(v), target: Calc.shown(v))) }
 
@@ -85,18 +94,25 @@ public enum SearchRank {
         for app in apps {
             // An app is found by its name in the user's language and by the name of its file ("Calculator").
             let file = ((app.target as NSString).lastPathComponent as NSString).deletingPathExtension
-            if let s = [score(app.name, q), score(file, q)].compactMap({ $0 }).min() { scored.append((s, order, app)); order += 1 }
+            if let s = [score(app.name, typed), score(file, typed)].compactMap({ $0 }).min() {
+                scored.append((s, order, app))
+                order += 1
+            }
         }
         for page in pages {
             // A page is also found by what people call it, and by its name in the user's language.
             let names = [page.result.name, tr(page.result.name)] + page.words
-            if let s = names.compactMap({ score($0, q) }).min() { scored.append((s + pageAfter, order, page.result)); order += 1 }
+            if let s = names.compactMap({ score($0, typed) }).min() {
+                scored.append((s + pageAfter, order, page.result))
+                order += 1
+            }
         }
         var sameName: [String: Int] = [:]
         for path in files {
             let name = (path as NSString).lastPathComponent
             // "notes" is "Notes.pdf" by name as much as it is the app Notes.
-            guard let s = [score(name, q), score((name as NSString).deletingPathExtension, q)].compactMap({ $0 }).min() else { continue }
+            let bare = (name as NSString).deletingPathExtension
+            guard let s = [score(name, typed), score(bare, typed)].compactMap({ $0 }).min() else { continue }
             let key = name.lowercased()
             sameName[key, default: 0] += 1
             if sameName[key, default: 0] > SearchRank.sameName { continue }

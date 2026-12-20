@@ -179,11 +179,10 @@ private func app(_ name: String) -> FrontApp {
         #expect(TaskLogic.matchScore("Web Browser", "rows") == 2)
         #expect(TaskLogic.matchScore("Web Browser", "wbr") == 3)
         #expect(TaskLogic.matchScore("Web Browser", "xyz") == nil)
-        #expect(TaskLogic.matchScore("Web Browser", "  ") == nil)
         let rows = [row("Notes", cpu: 0, mem: 10), row("Web Browser", cpu: 0, mem: 900), row("Browser Tools", cpu: 0, mem: 20)]
         #expect(TaskLogic.find(rows, "bro").map(\.name) == ["Browser Tools", "Web Browser"])
         #expect(TaskLogic.find(rows, "o").map(\.name) == ["Web Browser", "Browser Tools", "Notes"], "equal matches: the bigger first")
-        #expect(TaskLogic.find(rows, "zzz").isEmpty)
+        #expect(TaskLogic.find(rows, "zzz").isEmpty && TaskLogic.find(rows, "  ").isEmpty)
     }
 
     @Test func sizesAndRatesAreShort() {

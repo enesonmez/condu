@@ -115,6 +115,22 @@ import Testing
         #expect(SearchRank.results(query: "notes", apps: local, pages: [], files: [], home: "").first?.kind == .web)
     }
 
+    @Test func caseAccentsAndTheDotOfAnIMakeNoDifference() {
+        let pairs = [("izin", "İzin formu.pdf"), ("iş", "İş Bankası"), ("is", "İş Bankası"), ("istanbul", "İstanbul"), ("muzik", "Müzik"),
+                     ("MÜZİK", "müzik"), ("ısparta", "Isparta"), ("isparta", "Isparta"), ("igdir", "Iğdır"), ("cağrı", "ÇAĞRI")]
+        for (typed, name) in pairs {
+            let app = SearchResult(kind: .app, name: name, target: "/Applications/X.app")
+            #expect(SearchRank.results(query: typed, apps: [app], pages: [], files: [], home: "").first?.name == name, "\(typed)")
+            #expect(SearchRank.results(query: typed, apps: [], pages: [], files: ["/a/\(name)"], home: "").first?.name == name, "\(typed)")
+            var c = ClipStore()
+            c.add(ClipItem(kind: .text, text: "x \(name)"), maxItems: 10, maxImageBytes: 0)
+            #expect(c.shown(.all, query: typed).count == 1, "\(typed)")
+            let row = TaskRow(key: "/x", name: name, pids: [], cpu: 0, memory: 0, isApp: true)
+            #expect(TaskLogic.find([row], typed).count == 1, "\(typed)")
+        }
+        #expect(SearchRank.results(query: "şarj", apps: apps, pages: [], files: [], home: "").count == 1, "what isn't there still isn't")
+    }
+
     @Test func aSumIsAnsweredFirst() {
         let r = SearchRank.results(query: "200*15%", apps: apps, pages: [], files: [], home: "")
         #expect(r.first == SearchResult(kind: .answer, name: "30", target: "30"))

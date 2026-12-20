@@ -114,11 +114,11 @@ public enum TaskLogic {
         return Array(rows.values)
     }
 
-    /// How well `name` matches what was typed: 0 from its start, 1 from the
+    /// How well `name` matches what was typed (`q`, already `folded`): 0 from its start, 1 from the
     /// start of one of its words, 2 anywhere, 3 its letters in order; nil: not at all.
-    public static func matchScore(_ name: String, _ typed: String) -> Int? {
-        let name = name.lowercased(), q = typed.trimmingCharacters(in: .whitespaces).lowercased()
+    static func matchScore(_ name: String, _ q: String) -> Int? {
         guard !q.isEmpty else { return nil }
+        let name = name.folded
         if name.hasPrefix(q) { return 0 }
         if name.split(whereSeparator: { !($0.isLetter || $0.isNumber) }).contains(where: { $0.hasPrefix(q) }) { return 1 }
         if name.contains(q) { return 2 }
@@ -132,8 +132,9 @@ public enum TaskLogic {
 
     /// Of every row, the `n` that match what was typed best; equal matches, the bigger first.
     public static func find(_ rows: [TaskRow], _ typed: String, _ n: Int = most) -> [TaskRow] {
+        let q = typed.trimmingCharacters(in: .whitespaces).folded
         let found: [(Int, TaskRow)] = rows.compactMap { r in
-            let scores = [matchScore(r.name, typed), matchScore(fallbackName(r.key), typed)].compactMap { $0 }
+            let scores = [matchScore(r.name, q), matchScore(fallbackName(r.key), q)].compactMap { $0 }
             return scores.min().map { ($0, r) }
         }
         return found.sorted { a, b in (a.0, b.1.memory, a.1.key) < (b.0, a.1.memory, b.1.key) }.prefix(n).map { $0.1 }
