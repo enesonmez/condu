@@ -262,14 +262,17 @@ public enum ICS {
         func repeats(_ rule: String, from: Int, to: Int) -> [When]? {
             guard let rule = RepeatRule(rule) else { return nil }
             let zone = start.zone
-            let skipped = Set(self.skipped.compactMap { $0.onClocks(of: zone) })
+            let skipped = Set(self.skipped.filter { !$0.date }.compactMap { $0.onClocks(of: zone) })
+            // One without a time takes out the whole day, also of an event that has one.
+            let days = Set(self.skipped.filter { $0.date }.map { $0.at })
             let inUTC: (Int) -> Int? = { at in
                 if case .named(let z) = zone { return Zones.utc(clock: at, in: z) }
                 return at
             }
             // Wide of the window: local time is at most a day from UTC.
             let times = rule.times(first: start.at, from: (from - dayMin) * 60, to: (to + dayMin) * 60, most: mostTimes, utc: inUTC)
-            return times.filter { !skipped.contains($0) }.map { When(at: $0, zone: zone, date: start.date) }
+            return times.filter { !skipped.contains($0) && !days.contains(WallClock.floorDiv($0, 86_400) * 86_400) }
+                .map { When(at: $0, zone: zone, date: start.date) }
         }
     }
 

@@ -22,7 +22,7 @@ public enum Zones {
 
     /// A zone as a calendar file names it; nil for one nobody knows.
     public static func named(_ name: String) -> TimeZone? {
-        // Some write a path before the name: "/mozilla.org/20050126_1/Europe/Berlin".
+        // Some write a path before the name: "/mozilla.org/20050126_1/Europe/Berlin", "tzone://Microsoft/Utc".
         var tails = [Substring(name)]
         var rest = Substring(name)
         while let slash = rest.firstIndex(of: "/") {
@@ -30,9 +30,9 @@ public enum Zones {
             tails.append(rest)
         }
         for t in tails where !t.isEmpty {
-            if let z = usual(String(t)) { return z }
+            if let z = usual(String(t)) ?? windows(String(t)) { return z }
         }
-        return windows(name)
+        return nil
     }
 
     /// How far the zone's clocks are ahead of UTC at `utc` (seconds since 1970).
@@ -78,6 +78,7 @@ public enum Zones {
         "Magallanes Standard Time": "America/Punta_Arenas", "Saint Pierre Standard Time": "America/Miquelon",
         "Bahia Standard Time": "America/Bahia", "UTC-02": "Etc/GMT+2", "Mid-Atlantic Standard Time": "Etc/GMT+2",
         "Azores Standard Time": "Atlantic/Azores", "Cape Verde Standard Time": "Atlantic/Cape_Verde", "UTC": "Etc/UTC",
+        "Utc": "Etc/UTC",
         "GMT Standard Time": "Europe/London", "Greenwich Standard Time": "Atlantic/Reykjavik",
         "Sao Tome Standard Time": "Africa/Sao_Tome", "Morocco Standard Time": "Africa/Casablanca",
         "W. Europe Standard Time": "Europe/Berlin", "Central Europe Standard Time": "Europe/Budapest",

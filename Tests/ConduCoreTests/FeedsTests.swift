@@ -270,6 +270,10 @@ private func ymd(_ t: Int) -> String {
         #expect(Zones.usual("Asia/Kolkata") == Zones.usual("Asia/Kolkata"))
         #expect(Zones.named("/mozilla.org/20050126_1/Europe/Berlin")?.identifier == "Europe/Berlin")
         #expect(Zones.named("India Standard Time")?.identifier == "Asia/Kolkata")
+        // As Outlook writes them.
+        #expect(Zones.named("tzone://Microsoft/Utc")?.secondsFromGMT() == 0)
+        #expect(Zones.named("tzone://Microsoft/India Standard Time")?.identifier == "Asia/Kolkata")
+        #expect(Zones.named("tzone://Microsoft/Custom") == nil)
     }
 
     @Test func everyWindowsNameLeadsToAZoneThisMacKnows() {
@@ -400,6 +404,14 @@ private func all(_ text: String) -> [CalEvent] {
         let e = all(cal("BEGIN:VEVENT\r\nUID:w\r\nSUMMARY:Gym\r\nDTSTART:20261201T180000Z\r\nDTEND:20261201T190000Z\r\nRRULE:FREQ=WEEKLY;COUNT=4\r\nEXDATE:20261208T180000Z\r\nEND:VEVENT\r\n"))
         #expect(e.map { $0.start } == [1, 15, 22].map { day(2026, 12, $0) + 18 * 60 })
         #expect(e.allSatisfy { $0.end - $0.start == 60 && $0.title == "Gym" })
+    }
+
+    @Test func aSkippedDayWrittenWithoutATimeTakesOutThatDay() {
+        // 1:30 in Berlin is still the day before in UTC: the day is the event's own.
+        for start in ["DTSTART;TZID=Europe/Berlin:20261201T013000", "DTSTART;VALUE=DATE:20261201"] {
+            let e = all(cal("BEGIN:VEVENT\r\nUID:w\r\n\(start)\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nEXDATE;VALUE=DATE:20261208,20261209\r\nEND:VEVENT\r\n"))
+            #expect(e.count == 2 && e.allSatisfy { ![7, 8].contains(WallClock.day(of: $0.start).day) }, "\(start)")
+        }
     }
 
     @Test func aRepeatingAllDayEventAndOneWithoutEndStayInTheWindow() {
