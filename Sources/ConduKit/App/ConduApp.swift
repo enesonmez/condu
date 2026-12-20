@@ -205,5 +205,7 @@ public enum SystemSettings {
         case sound = "x-apple.systempreferences:com.apple.preference.sound"
         case focus = "x-apple.systempreferences:com.apple.preference.notifications?focus"
         case battery = "x-apple.systempreferences:com.apple.preference.battery"
+        /// (Asked for on macOS 14 and later only.)
+        case wallpaper = "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension"
     }
 }

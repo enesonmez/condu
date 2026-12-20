@@ -969,8 +969,13 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   kartlar silinir.
 - **Sekme açılmadan** hiçbir şey sorulmaz ("her gün" açık değilse).
 - **Sınırlar.** macOS yalnızca öndeki Space'in resmini değiştirir ve diğer
-  Space'lerin ne gösterdiğini söylemez. Dinamik ya da hareketli bir sistem duvar
-  kağıdı public API ile tam eski haline dönmeyebilir.
+  Space'lerin ne gösterdiğini söylemez. Hareketli duvar
+  kağıtlarının (macOS 14 ve sonrası) hepsi için aynı yer tutucu dosyayı bildirir
+  (`Desktop.standIn`, `DefaultDesktop.heic`'in gösterdiği yer; 20 Aralık 2026'da
+  macOS 26.3.1'de Sonoma Ufuk seçiliyken görüldü). Bu dosya kullanıcının resmi
+  sayılmaz: kartta çizilmez, masaüstüne konmaz, "Wallpaper" renkleri ondan alınmaz.
+  Böyle bir duvar kağıdını değiştirmek altı saniye içinde ikinci tıklamayı ister
+  (`WallpapersPanel.mayChange`); "Yours" Sistem Ayarları'nı açar.
 
 ### Masaüstünün resminden renk
 

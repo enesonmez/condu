@@ -322,6 +322,23 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         desk = try app.send("service", ["desktop": true])
         #expect(desk.strings("shown") == [own])
 
+        // One that moves: macOS names the same file for all of them. It takes two clicks, and "Yours" leads to System Settings.
+        try app.send("close")
+        try app.send("service", ["desktop": "/System/Moving.heic"])
+        try app.open("wallpapers")
+        #expect(try app.waitPanel("wallpapers", 10) { $0.bool("moving") })
+        try app.click("wall.pick:wh-abcd33-jpg")
+        #expect(try app.send("service", ["desktop": true]).strings("shown") == ["/System/Moving.heic"])
+        try app.click("wall.pick:wh-abcd33-jpg")
+        #expect(try app.waitPanel("wallpapers", 10) { $0.string("current") == "wh-abcd33-jpg" && !$0.bool("changing") })
+        try app.click("wall.pick:yours")
+        #expect(try app.wait { $0.dict("popup").string("title") == "Choose your wallpaper again" })
+        #expect(try app.opened().last?.contains("Wallpaper-Settings") == true)
+        #expect(try app.send("service", ["desktop": true]).strings("shown") == [file.path])
+        try app.send("service", ["desktop": own])
+        try app.open("wallpapers")
+        #expect(try app.waitPanel("wallpapers", 10) { !$0.bool("moving") && $0["cards"] as? Int == 5 })
+
         // Another section, the picture of the day: another list from another service.
         try app.click("wall.section:today")
         #expect(try app.waitPanel("wallpapers", 10) { $0.string("first") == "OHR.Dunes_EN-US1" && $0["cards"] as? Int == 1 })

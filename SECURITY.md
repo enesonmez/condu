@@ -224,8 +224,10 @@ folder. Before the first change Condu remembers, for every screen, the path of
 the user's own picture and how it was fitted (`wallpapers/kept.json`); if
 that cannot be written, nothing is changed. The user's file is never copied,
 moved, changed or deleted, and "Yours" gives macOS that same path again. What
-the public call cannot promise: macOS changes only the Space in front, and a
-dynamic or animated system wallpaper may come back as a still picture.
+the public call cannot do: macOS changes only the Space in front, and for a
+wallpaper that moves it names one file that stands for them all. That file is
+never put up; Condu asks for a second click before it changes such a wallpaper,
+and "Yours" opens System Settings.
 
 About dragging out with "Move": Condu only offers the file and says that a
 move is allowed. The app the file is dropped on (Finder, usually) does the

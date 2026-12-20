@@ -95,6 +95,12 @@ public enum AppServices {
             return
         }
         guard let path = app.island.services.desktop.slots().first(where: { !$0.path.isEmpty })?.path else { return }
+        // Of a wallpaper that moves macOS doesn't say which it is: colours of another would be wrong.
+        guard path != app.island.services.desktop.standIn else {
+            seenPicture = path
+            app.island.setWallpaperTheme(nil)
+            return
+        }
         let written = (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date
         let stamp = "\(path) \(written?.timeIntervalSince1970 ?? 0)"
         guard stamp != seenPicture else { return }

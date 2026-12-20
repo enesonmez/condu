@@ -63,7 +63,7 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 690 unit and drawing tests and 65 end-to-end tests, and all of them pass.
+are 692 unit and drawing tests and 65 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
@@ -151,17 +151,10 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
-- Most of what is left to try by hand: the wallpapers in all their cases, a drive that is ejected, a password manager,
+- Most of what is left to try by hand: the picture of the day, a drive that is ejected, a password manager,
   starting at login, and the converter. The open boxes of section 10 in
   [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
   same things pass through the app's test channel.
-- **"Yours" has not been tried with a dynamic or animated wallpaper.**
-  Putting a picture on a real desktop works: it was done by hand in the app on
-  the test Mac, and the one test that uses the real desktop puts a picture up
-  and the one before it back. But in both cases what came back was an
-  ordinary picture file. The test Mac's own wallpaper is one of macOS' aerial
-  ones, and whether macOS gives that back exactly as it was through the
-  public call has not been tried.
 - **Saying "Deny" to the Keychain question.** The rest was done by hand on the
   test Mac: after a rebuild Condu started without a question, **Unlock…**
   brought up macOS' window once, and after "Always Allow" the next start
@@ -680,12 +673,11 @@ real; Outlook and Todoist are covered by made-up files only so far. Condu only
 reads: it cannot add or change an event. If it says the link is a web page,
 you probably copied the calendar's public page instead of its secret address.
 
-**Why did my dynamic wallpaper not come back the same?** Condu puts your own
-wallpaper back by giving macOS the file it showed before and how it was
-fitted, which is all the public call offers. A wallpaper that changes with the
-time of day, or an animated one, may come back as a still picture. System
-Settings, Wallpaper sets it again. This has not been tried on a real desktop
-yet; see [Status](#status).
+**Why can't it put my moving wallpaper back?** Condu puts your own wallpaper back
+by giving macOS the file it showed before. For the ones that move (macOS 14 and
+later) macOS names the same file to every app, whichever of them it is, so there
+is nothing to go back to. Condu says so before it changes one: that takes a second
+click. "Yours" then opens System Settings, Wallpaper, where you choose it again.
 
 **Why is there no card for my own wallpaper?** If its file is in your Desktop,
 Documents or Downloads folder, in iCloud Drive or on another drive, macOS

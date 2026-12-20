@@ -842,6 +842,10 @@ Into {}	Şuraya: {}
 Needs LibreOffice (free)	LibreOffice (ücretsiz) gerekir
 Pictures/Screenshots	Resimler/Screenshots
 Play the camera sound	Deklanşör sesini çal
+Condu can't bring this moving wallpaper back. Click again to change it.	Bu duvar kağıdı geri getirilemez. Değiştirmek için yeniden tıklayın.
+Choose your wallpaper again	Duvar kağıdınızı yeniden seçin
+Choose the wallpaper of {}	{} için duvar kağıdı seçin
+macOS doesn't tell which moving one it was.	macOS hangi hareketli duvar kağıdı olduğunu söylemiyor.
 Screenshots folder	Ekran görüntüleri klasörü
 That PDF has no text	Bu PDF'te metin yok
 That film has no sound	Bu videoda ses yok

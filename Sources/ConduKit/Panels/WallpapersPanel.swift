@@ -27,6 +27,9 @@ final class WallpapersPanel: Panel {
     private var current: WallPick?
     private var changes = WallChanges()
     private var trouble: String?
+    /// The user's own wallpaper is one Condu can't put back, and until when a second click changes it all the same (ms).
+    private var moving = false
+    private var warned: Int?
     /// A word about what a click did, and until when it shows (ms).
     private var note: (words: String, until: Int)?
     /// The picture of the day: when it was last seen to, and for what.
@@ -118,9 +121,17 @@ final class WallpapersPanel: Panel {
         switch n {
         case .pictures(let s, let p): shelves[s, default: Shelf()].pictures = p
         case .current(let c): current = c
+        case .moving(let m):
+            moving = m
+            if m { cards[.yours] = nil }
         case .card(let pick, let image):
             guard open else { return }
             cards[pick] = image
+        case .pickAgain(let screen):
+            if let url = URL(string: SystemSettings.Page.wallpaper.rawValue) { host.open(url) }
+            host.collapse()
+            host.show(Popup(kind: .message, symbols: ["photo"], title: screen.map { trf("Choose the wallpaper of {}", $0) } ?? tr("Choose your wallpaper again"),
+                            body: tr("macOS doesn't tell which moving one it was."), canWait: true))
         case .looked(let s, let why):
             shelves[s, default: Shelf()].looking = false
             shelves[s, default: Shelf()].looked = (nowMs, today, why == nil)
@@ -267,6 +278,20 @@ final class WallpapersPanel: Panel {
 
     // MARK: What happens
 
+    /// Whether the wallpaper may be changed now. One that moves is gone for good when Condu changes it: that takes a second click.
+    private func mayChange() -> Bool {
+        guard moving, current == .yours else { return true }
+        if let until = warned, until > nowMs {
+            warned = nil
+            return true
+        }
+        warned = nowMs + 6000
+        trouble = nil
+        note = (tr("Condu can't bring this moving wallpaper back. Click again to change it."), nowMs + 6000)
+        redraw(after: 6000)
+        return false
+    }
+
     override func act(_ action: Action) {
         switch action.id {
         case "wall.section":
@@ -282,11 +307,13 @@ final class WallpapersPanel: Panel {
         case "wall.pick":
             let pick = WallPick(name: action.arg)
             if changes.running == nil, current == pick { return }
+            guard mayChange() else { break }
             trouble = nil
             note = nil
             if let now = changes.click(pick) { jobs.choose(now) }
         case "wall.daily":
             let on = daily != section
+            guard !on || mayChange() else { break }
             host.setConfig(table: "wallpapers", key: "section", value: ConfigEdit.literal(section.rawValue))
             host.setConfig(table: "wallpapers", key: "daily", value: ConfigEdit.literal(on))
             trouble = nil
@@ -309,7 +336,7 @@ final class WallpapersPanel: Panel {
     override func debugState() -> [String: Any] {
         let shelf = shelves[section] ?? Shelf()
         var out: [String: Any] = ["section": section.rawValue, "pictures": shelf.pictures.count, "cards": cards.count, "looking": shelf.looking,
-                                  "changing": changes.marked != nil, "daily": daily?.rawValue ?? "", "dailyRunning": dailyRunning,
+                                  "changing": changes.marked != nil, "daily": daily?.rawValue ?? "", "dailyRunning": dailyRunning, "moving": moving,
                                   "first": shelf.pictures.first?.id ?? ""]
         if let c = current { out["current"] = c.name }
         if let t = trouble { out["trouble"] = t }

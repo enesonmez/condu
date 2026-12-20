@@ -766,6 +766,65 @@ private func pixelSize(_ url: URL) -> [Int] {
         panel.stop()
     }
 
+    @Test func aWallpaperThatMovesIsNotMistakenForThePictureMacOSNamesForIt() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        host.fakeNet(WallpapersTab.services)
+        // Another picture than the user's, though it can be read: what macOS names for every one that moves.
+        let named = own(host, "stand-in.jpg")
+        host.desk.standIn = named
+        let panel = WallpapersPanel(host: host)
+        panel.start()
+        panel.opened()
+        #expect(panel.debugState()["cards"] as? Int == 9, "no picture on \"Yours\"")
+        // It would be gone for good: the first click only says so.
+        panel.act(Action("wall.pick", "wh-abcd33-jpg"))
+        #expect(host.desk.sets.isEmpty)
+        Draw.panel(panel, "wallpapers/moving")
+        Draw.panel(panel, "wallpapers/moving-narrow", w: Draw.narrow.w)
+        TestClock.advance(minutes: 1)
+        inTurkish {
+            panel.act(Action("wall.pick", "wh-abcd33-jpg"))
+            Draw.panel(panel, "tr/wallpapers-moving-narrow", w: Draw.narrow.w)
+        }
+        #expect(host.desk.sets.isEmpty, "too late for a second one: it is a first again")
+        panel.act(Action("wall.daily"))
+        #expect(host.config.wallpapers.daily && host.desk.sets.count == 1, "the second does it, whichever")
+        // "Yours" never puts the stand-in up.
+        panel.act(Action("wall.pick", "yours"))
+        #expect(host.desk.sets.count == 1 && host.desk.shown.first?.path != named)
+        #expect(host.opened.last?.absoluteString.contains("Wallpaper-Settings") == true)
+        #expect(host.popups.last?.title == "Choose your wallpaper again" && panel.debugState()["trouble"] == nil)
+        panel.closed()
+        panel.opened()
+        #expect(panel.debugState()["cards"] as? Int == 9)
+        // Another one of ours takes no second click.
+        panel.act(Action("wall.pick", "wh-abcd55-jpg"))
+        #expect(host.desk.sets.count == 2)
+        panel.stop()
+    }
+
+    @Test func aScreenWithAnOrdinaryPictureGetsItBackThoughTheOtherHadOneThatMoves() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        host.fakeNet(WallpapersTab.services)
+        let mine = own(host)
+        host.desk.shown.append(DeskSlot(screen: "2", path: "/System/Moving.heic"))
+        let panel = WallpapersPanel(host: host)
+        panel.start()
+        panel.opened()
+        panel.act(Action("wall.pick", "wh-abcd33-jpg"))
+        #expect(host.desk.sets.isEmpty, "one of the two would be gone")
+        panel.act(Action("wall.pick", "wh-abcd33-jpg"))
+        let ours = host.desk.shown.map(\.path)
+        panel.act(Action("wall.pick", "yours"))
+        #expect(host.desk.shown.map(\.path) == [mine, ours[1]] && host.opened.count == 1)
+        #expect(host.popups.map(\.title) == ["Choose the wallpaper of Screen 2"], "it says for which screen")
+        panel.stop()
+    }
+
     @Test func theDesktopThatReportsTheOldPictureForAMomentIsWaitedFor() {
         TestClock.set()
         defer { TestClock.reset() }

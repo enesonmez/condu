@@ -17,6 +17,18 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   leaves the screen now until macOS' tool is done, whether a picture was taken
   or not; a popup that comes meanwhile waits.
 
+### Fixed: "Yours" put up another wallpaper than the user's
+
+- For the wallpapers that move (macOS 14 and later) macOS names one and the same
+  file to every app, whichever was chosen. Condu took it for the user's own: the
+  card showed macOS' default, and "Yours" put that up (found by hand on 2026-12-20
+  with Sonoma Horizon). Which one it was can't be learned from a public call, so:
+  the card has no picture, "Yours" opens System Settings, Wallpaper and says why
+  (with several screens: for which, the others get theirs back), and changing such a wallpaper takes a second click. The colours of the theme
+  "Wallpaper" aren't taken from that file either.
+- Four new texts, in Turkish too; the other ten languages follow in Phase 6.
+- After this: `make test` 692 tests in 98 suites, `make e2e` 65 in 7.
+
 ### Fixed: the Notifications tab opened slowly with some mails in it
 
 - Mails such as OneDrive's fill their preview up with hundreds of letters nobody

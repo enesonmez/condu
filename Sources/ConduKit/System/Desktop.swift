@@ -15,8 +15,13 @@ public protocol Desktop: AnyObject {
     func slots() -> [DeskSlot]
     /// Puts the picture file on one screen; false when macOS didn't take it.
     func set(_ slot: DeskSlot) -> Bool
+    /// What the user knows a screen by.
+    func name(_ screen: String) -> String
     /// The largest screen's size in pixels: pictures are cut to it.
     var screenSize: PixelSize { get }
+    /// What macOS names for every wallpaper that moves: one and the same file, whichever of them it is. So none can be put back.
+    /// Nil where there are no such wallpapers (before macOS 14).
+    var standIn: String? { get }
 }
 
 public extension Desktop {
@@ -58,12 +63,21 @@ public final class MacDesktop: Desktop {
         }
     }
 
+    public func name(_ screen: String) -> String {
+        NSScreen.screens.first { Screens.id($0) == screen }?.localizedName ?? ""
+    }
+
     public var screenSize: PixelSize {
         let sizes = NSScreen.screens.map { s -> PixelSize in
             let scale = s.backingScaleFactor
             return PixelSize(max(1, Int((s.frame.width * scale).rounded())), max(1, Int((s.frame.height * scale).rounded())))
         }
         return sizes.max { $0.w * $0.h < $1.w * $1.h } ?? PixelSize(1920, 1080)
+    }
+
+    public var standIn: String? {
+        guard #available(macOS 14.0, *) else { return nil }
+        return FileGate.resolved(URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic")).path
     }
 }
 
@@ -72,6 +86,7 @@ public final class MacDesktop: Desktop {
 public final class MemoryDesktop: Desktop {
     public var shown: [DeskSlot]
     public var size: PixelSize
+    public var standIn: String? = "/System/Moving.heic"
     /// The paths put up, in order.
     public private(set) var sets: [String] = []
     /// Set to make macOS "not take" a picture.
@@ -114,6 +129,7 @@ public final class MemoryDesktop: Desktop {
         return true
     }
 
+    public func name(_ screen: String) -> String { "Screen \(screen)" }
     public var screenSize: PixelSize { size }
 }
 

@@ -14,6 +14,10 @@ enum WallNews {
     /// What the desktop shows.
     case current(WallPick)
     case card(WallPick, NSImage)
+    /// Whether the user's own is one that moves: macOS doesn't say which, so Condu can't put it back.
+    case moving(Bool)
+    /// Such a one was on this screen (nil: on all there are), and only System Settings can put it there again.
+    case pickAgain(String?)
     /// The section's list is up to date, or why not.
     case looked(WallSection, String?)
     /// A change is done, or why not.
@@ -107,7 +111,7 @@ final class WallpaperJobs {
 
     /// Fills a section: what is kept at once, then (with `refresh`) what is new.
     func look(_ section: WallSection, refresh: Bool) {
-        let slots = desktop.slots(), size = desktop.screenSize
+        let slots = desktop.slots(), size = desktop.screenSize, standIn = desktop.standIn
         let today = WallClock.today().number
         let home = gate.home.path
         work.inTurn { [self] in
@@ -117,9 +121,10 @@ final class WallpaperJobs {
             let now = WallDesk.current(slots, folder: folder.path)
             send(.current(now))
             // The user's own: on the desktop, or where it was when ours went up.
-            let remembered = readKept()?.yours.first { !$0.path.isEmpty }?.path
-            let own = now == .yours ? slots.first { !$0.path.isEmpty }?.path ?? remembered : remembered
-            if let path = own, WallDesk.readsWithoutAsking(path, home: home) { sendCard(.yours, URL(fileURLWithPath: path)) }
+            let shown = now == .yours ? slots.map(\.path).filter { !$0.isEmpty } : []
+            let own = shown.isEmpty ? readKept()?.yours.map(\.path).filter { !$0.isEmpty } ?? [] : shown
+            send(.moving(own.contains { $0 == standIn }))
+            if let path = own.first(where: { $0 != standIn }), WallDesk.readsWithoutAsking(path, home: home) { sendCard(.yours, URL(fileURLWithPath: path)) }
             for p in known.pictures { sendCard(.picture(p.id), smallFile(p.id)) }
             if refresh { send(.looked(section, lookForNew(section, known, size: size, today: today))) }
         }
@@ -222,18 +227,23 @@ final class WallpaperJobs {
         WallDesk.settled(done, now: { work.onMain { desktop.slots() } }, pause: { work.pause(WallDesk.settleStep) })
     }
 
-    /// The user's own wallpaper again, from where it was.
+    /// The user's own wallpaper again, from where it was. A screen that had one that moves is left as it is: the file macOS
+    /// named for it is another picture.
     private func putBack() -> String? {
-        var wanted: [DeskSlot] = []
+        var wanted: [DeskSlot] = [], moving: [String] = []
         let trouble: String? = work.onMain {
             guard let kept = readKept() else { return WallpaperJobs.notKept }
             guard kept.yours.contains(where: { !$0.path.isEmpty }) else { return WallpaperJobs.noOwn }
             wanted = WallDesk.ownSlots(kept, now: desktop.slots())
+            moving = wanted.filter { $0.path == desktop.standIn }.map { desktop.name($0.screen) }
+            wanted.removeAll { $0.path == desktop.standIn }
             var ok = true
             for s in wanted where !s.path.isEmpty { ok = desktop.set(s) && ok }
             return ok ? nil : WallpaperJobs.notSet
         }
         if let t = trouble { return t }
+        if let first = moving.first { send(.pickAgain(wanted.isEmpty ? nil : first)) }
+        guard !wanted.isEmpty else { return nil }
         let folder = self.folder.path
         return settled({ WallDesk.ownIsBack($0, wanted: wanted, folder: folder) }) ? nil : WallpaperJobs.notSet
     }
