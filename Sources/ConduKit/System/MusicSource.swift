@@ -14,8 +14,10 @@ import ConduCore
 
 public enum MusicAnswer: Equatable {
     case track(Track)
-    /// The player runs and plays nothing.
+    /// The player says it has stopped.
     case nothing
+    /// It runs, but didn't say: too busy, or between two songs. What was known of it still holds.
+    case noAnswer
     /// macOS didn't let Condu ask (Automation is not allowed).
     case notAllowed
     case notRunning
@@ -113,10 +115,15 @@ public final class MacMusic: NSObject, MusicSource {
     public func ask(_ player: MusicPlayer) -> MusicAnswer {
         guard running(player) else { return .notRunning }
         let (result, error) = run(MusicLogic.askScript(player))
+        return MacMusic.answer(result.map(MacMusic.values), error: error, from: player)
+    }
+
+    /// What a script's result or macOS' error number means. (Internal, for the tests.)
+    static func answer(_ values: [Any]?, error: Int, from player: MusicPlayer) -> MusicAnswer {
         if error == Automation.notPermitted { return .notAllowed }
-        guard error == 0, let list = result else { return .nothing }
-        guard let track = MusicLogic.read(answer: MacMusic.values(list), from: player, nowMs: Int(Now.uptimeMs)) else { return .nothing }
-        return .track(track)
+        guard error == 0, let values = values else { return .noAnswer }
+        if let track = MusicLogic.read(answer: values, from: player, nowMs: Int(Now.uptimeMs)) { return .track(track) }
+        return values.first as? String == "stopped" ? .nothing : .noAnswer
     }
 
     public func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool {
@@ -179,7 +186,7 @@ public final class ScriptedMusic: MusicSource {
 
     public func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool {
         if permission(player) == .unasked { surprises += 1 }
-        guard permission(player) == .allowed, answers[player] != .notAllowed else { return false }
+        guard permission(player) == .allowed, answers[player] != .notAllowed, answers[player] != .noAnswer else { return false }
         switch command {
         case .playPause: sent.append("\(player.rawValue) playPause")
         case .next: sent.append("\(player.rawValue) next")

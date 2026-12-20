@@ -1053,6 +1053,10 @@ Kurallar:
   söylediğini göstermeye devam eder, altında nasıl izin verileceğini yazar ve
   Otomasyon sayfasını açan düğmeyi çizer. Çalara ulaşamayan bir düğme ekranda
   hiçbir şeyi değiştirmez (`send` başarısızsa `refresh` ile yeniden sorulur).
+- **Yanıt vermeyen çaların parçası unutulmaz** (`MusicAnswer.noAnswer`: süre
+  aşımı ya da -1743 dışında bir hata). Son bilinen gösterilir; bildirimi başka
+  bir parça söylediyse çalara "sonraki"deki gibi yeniden sorulur. Parça yalnızca
+  çalar "durdum" derse ya da kapanırsa gider (`nothing`, `notRunning`).
 - **Hangi çalar gösterilir** (`MusicLogic.pick`): `[music] player` `music` ya
   da `spotify` ise ve o çaların bir şeyi varsa o; `auto` ise çalan, yoksa en
   son duyulan.

@@ -841,6 +841,53 @@ extension FakeHost {
         #expect(source.surprises == 0)
     }
 
+    @Test func aPlayerThatDoesNotAnswerKeepsItsSong() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        func title() -> String? { panel.debugState()["title"] as? String }
+        func cover() -> Bool? { panel.debugState()["cover"] as? Bool }
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        // Busy for a moment: what it said last still holds.
+        source.answers[.music] = .noAnswer
+        panel.opened()
+        #expect(title() == "Paper Boats" && panel.isLive && cover() == true)
+        panel.act(Action("music.play"))
+        #expect(source.sent.isEmpty && panel.isLive, "the button wasn't taken, and nothing is shown as done")
+        // Another song in its notice: it shows at once, and the player is asked again for the rest.
+        source.say(.music, ["Player State": "Playing", "Name": "Lighthouse", "Artist": "The Lanterns", "Album": "Low Tide", "Total Time": 200_000])
+        #expect(title() == "Lighthouse" && cover() == false)
+        #expect(!panel.lookForChange(), "still no answer: looked for once more later")
+        #expect(title() == "Lighthouse")
+        source.answers[.music] = .track(MusicTab.playing(title: "Lighthouse", pos: 800))
+        #expect(panel.lookForChange() && cover() == true)
+        // Only a player that says it has stopped has nothing to show.
+        source.answers[.music] = .nothing
+        panel.opened()
+        #expect(title() == nil && !panel.isLive)
+        // The first song it is heard with, too.
+        source.answers[.music] = .noAnswer
+        source.say(.music, MusicTab.notice)
+        #expect(title() == "Paper Boats" && cover() == false)
+        source.answers[.music] = .track(MusicTab.playing())
+        #expect(panel.lookForChange() && cover() == true)
+        panel.stop()
+    }
+
+    @Test func whatAPlayerSaysIsToldFromNoAnswer() {
+        let song: [Any] = ["playing", 61.0, 214.0, 70.0, "Paper Boats", "The Lanterns", "Low Tide"]
+        #expect(MacMusic.answer(song, error: 0, from: .music) != .nothing)
+        #expect(MacMusic.answer(["stopped"], error: 0, from: .music) == .nothing)
+        #expect(MacMusic.answer(nil, error: -1743, from: .music) == .notAllowed)
+        // Took too long; has no song to name just now; said something else.
+        #expect(MacMusic.answer(nil, error: -1712, from: .music) == .noAnswer)
+        #expect(MacMusic.answer(nil, error: -1728, from: .spotify) == .noAnswer)
+        #expect(MacMusic.answer([], error: 0, from: .spotify) == .noAnswer)
+    }
+
     /// The real listener, with a notice name of the test's own. macOS holds
     /// notices back from an app that was in front once; that is set by hand here.
     @Test func aPlayersNoticeArrivesAlsoWhenCondusTurnInFrontIsOver() {

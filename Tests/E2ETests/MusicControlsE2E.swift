@@ -127,6 +127,20 @@ import Testing
         #expect(try app.panel("music").bool("playing"))
     }
 
+    @Test func aPlayerThatDoesNotAnswerKeepsItsSong() throws {
+        let app = try Condu()
+        try app.send("service", ["music": ["running": ["music"], "music": Self.song]])
+        try app.open("music")
+        #expect(try app.panel("music").string("title") == "Paper Boats")
+        try app.send("close")
+        try app.send("service", ["music": ["noAnswer": ["music"]]])
+        try app.open("music")
+        try app.click("music.play")
+        let m = try app.panel("music")
+        #expect(m.string("title") == "Paper Boats" && m.bool("playing"), "nothing is forgotten, and nothing is shown as done")
+        #expect(try app.send("service", ["music": [:] as [String: Any]]).strings("sent").isEmpty)
+    }
+
     static let mac: [String: Any] = [
         "volume": 0.5, "wifiName": "Harbour Guest", "outputs": ["Speakers", "Headphones"],
         "networks": [["name": "Harbour Guest", "signal": -50], ["name": "Cafe", "signal": -70, "secured": false]],

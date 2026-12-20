@@ -277,6 +277,7 @@ public enum AppServices {
             for player in MusicPlayer.allCases {
                 if (told["unasked"] as? [String])?.contains(player.rawValue) == true { source.permissions[player] = .unasked }
                 if (told["notAllowed"] as? [String])?.contains(player.rawValue) == true { source.answers[player] = .notAllowed }
+                if (told["noAnswer"] as? [String])?.contains(player.rawValue) == true { source.answers[player] = .noAnswer }
                 guard let t = told[player.rawValue] as? [String: Any] else { continue }
                 var track = Track(player: player)
                 track.title = t["title"] as? String ?? ""

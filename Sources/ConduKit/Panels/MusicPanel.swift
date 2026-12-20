@@ -64,11 +64,11 @@ final class MusicPanel: Panel {
             tracks[player] = MusicLogic.merged(t, over: old, nowMs: nowMs)
             // Another song: its cover and its exact place are the player's to tell.
             if old?.key != t.key {
-                refresh(player)
-                // Asked this early a player may still name the song before: the notice knows better.
-                if let o = old, tracks[player]?.key == o.key {
+                let answered = refresh(player)
+                // Asked this early a player may not answer, or still name the song before: the notice knows better.
+                if !answered || (old != nil && tracks[player]?.key == old?.key) {
                     tracks[player] = t
-                    expectChange(player, from: o.key)
+                    expectChange(player, from: old?.key ?? "")
                 }
             }
         } else {
@@ -123,31 +123,35 @@ final class MusicPanel: Panel {
     }
 
     /// Asks a player itself, if it may be asked: its place in the song, its volume, the cover.
-    private func refresh(_ player: MusicPlayer) {
+    /// False when it didn't answer: then what was known of it stays.
+    @discardableResult
+    private func refresh(_ player: MusicPlayer) -> Bool {
         refused.remove(player)
         waiting.remove(player)
         guard source.running(player) else {
             tracks[player] = nil
-            return
+            return true
         }
         switch source.permission(player) {
         case .allowed: break
         case .unasked:
             waiting.insert(player)
-            return
+            return true
         case .refused:
             refused.insert(player)
-            return
+            return true
         // (It is just starting: its own notice comes when something plays.)
-        case .unknown: return
+        case .unknown: return true
         }
         switch source.ask(player) {
         case .track(let t):
             tracks[player] = t
             fetchCover(t)
         case .nothing, .notRunning: tracks[player] = nil
+        case .noAnswer: return false
         case .notAllowed: refused.insert(player)
         }
+        return true
     }
 
     /// The user's click: macOS may ask now. Its window waits for the answer, so in the background.
