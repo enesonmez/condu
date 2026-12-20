@@ -263,8 +263,13 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         PresenceRules.presence(fullscreen: fullscreen, paused: paused || aside, cfg: config.island)
     }
 
+    private var locked: Bool { lockedOverride ?? Screens.locked }
+
     /// A popup can't be seen on the island now, or nobody is there to see it.
-    private var busy: Bool { isOpen || presence == .hidden || (lockedOverride ?? Screens.locked) }
+    private var busy: Bool { isOpen || presence == .hidden || locked }
+
+    /// Nothing but an app in full screen hides the island: the level a volume key set still shows, and nothing else.
+    private var onlyFullscreen: Bool { presence == .hidden && !paused && !aside && !locked }
 
     /// The size the island should have now.
     private func wantedSize() -> SizeClass {
@@ -284,7 +289,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     public func relayout(animated: Bool) {
         guard let ns = nsScreen else { return }
-        guard presence == .normal else {
+        guard presence == .normal || (onlyFullscreen && popups.current?.overFullscreen == true) else {
             ticker?.invalidate()
             ticker = nil
             placeBars(nil)
@@ -775,7 +780,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             if case .message = popup.kind, popup.canWait {
                 NotificationCenter.default.post(name: IslandController.said, object: nil, userInfo: ["title": popup.title, "body": popup.body])
             }
-            if self.popups.push(popup, nowMs: Now.uptimeMs, busy: self.busy) {
+            if self.popups.push(popup, nowMs: Now.uptimeMs, busy: self.busy, onlyFullscreen: self.onlyFullscreen) {
                 self.ring()
                 self.relayout(animated: true)
                 self.schedulePopup()
@@ -801,7 +806,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     /// Lets a popup end, or one that waited begin.
     private func advancePopups() {
-        if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy) {
+        if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy, onlyFullscreen: onlyFullscreen) {
             ring()
             relayout(animated: true)
         }

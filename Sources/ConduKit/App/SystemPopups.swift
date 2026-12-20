@@ -6,6 +6,8 @@
 // With that permission and `take_volume_keys`, Condu answers the volume
 // keys itself, so macOS' own popup doesn't show as well. Without it nothing
 // is taken from macOS: the level still shows here when it changes.
+// Taken, they must be answered where the user looks: their level shows over an
+// app in full screen too, and while the island is paused the keys are macOS'.
 // Each source is listened to only while its popup is switched on.
 //
 // Wi-Fi and Bluetooth need no permission to be said: without Location or
@@ -18,6 +20,8 @@ final class SystemPopups {
     private let services: Services
     private let gate: FileGate
     private let show: (Popup) -> Void
+    /// Whether the user put the island away: what it can't answer it doesn't take.
+    private let paused: () -> Bool
     private var config = PopupsConfig()
     private var tokens: [String: Int] = [:]
     private var lastLevel: Double?
@@ -32,9 +36,10 @@ final class SystemPopups {
     private var taken = false
     private var observer: NSObjectProtocol?
 
-    init(services: Services, gate: FileGate, show: @escaping (Popup) -> Void) {
+    init(services: Services, gate: FileGate, paused: @escaping () -> Bool = { false }, show: @escaping (Popup) -> Void) {
         self.services = services
         self.gate = gate
+        self.paused = paused
         self.show = show
         observer = NotificationCenter.default.addObserver(forName: ControlsPanel.usedBluetooth, object: nil, queue: .main) { [weak self] _ in
             guard let self = self else { return }
@@ -169,7 +174,7 @@ final class SystemPopups {
             return false
         case .volumeUp(let fine), .volumeDown(let fine):
             // An output without a level of its own is macOS' to answer.
-            guard config.volume, config.takeVolumeKeys, let level = audio.volume else { return false }
+            guard config.volume, config.takeVolumeKeys, !paused(), let level = audio.volume else { return false }
             let up: Bool
             if case .volumeUp = key { up = true } else { up = false }
             let next = ControlsLogic.stepped(level, up: up, fine: fine)
@@ -177,16 +182,22 @@ final class SystemPopups {
             audio.setVolume(next)
             lastLevel = next
             lastMuted = audio.muted
-            show(ControlsLogic.volumePopup(next, muted: audio.muted))
+            answer(next, muted: audio.muted)
             return true
         case .mute:
-            guard config.volume, config.takeVolumeKeys, let level = audio.volume else { return false }
+            guard config.volume, config.takeVolumeKeys, !paused(), let level = audio.volume else { return false }
             let muted = !audio.muted
             audio.setMuted(muted)
             lastMuted = muted
-            show(ControlsLogic.volumePopup(level, muted: muted))
+            answer(level, muted: muted)
             return true
         }
+    }
+
+    private func answer(_ level: Double, muted: Bool) {
+        var popup = ControlsLogic.volumePopup(level, muted: muted)
+        popup.overFullscreen = true
+        show(popup)
     }
 
     private func power() {

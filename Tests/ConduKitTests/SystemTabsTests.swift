@@ -1859,6 +1859,23 @@ extension FakeHost {
         #expect(host.popups.count == 3)
     }
 
+    @Test func aPausedIslandLeavesTheVolumeKeysToMacOS() {
+        let host = FakeHost()
+        let mac = host.services.scriptControls()
+        mac.level = 0.5
+        mac.isTrusted = true
+        var paused = true
+        let popups = SystemPopups(services: host.services, gate: host.gate, paused: { paused }) { host.show($0) }
+        popups.follow(Config().popups)
+        defer { popups.stop() }
+        #expect(mac.press(.volumeUp(fine: false)) == false)
+        #expect(mac.press(.mute) == false)
+        #expect(mac.level == 0.5 && !mac.isMuted && host.popups.isEmpty)
+        paused = false
+        #expect(mac.press(.volumeUp(fine: false)))
+        #expect(host.popups.last?.overFullscreen == true, "the answer to a key is seen in full screen too")
+    }
+
     @Test func theVolumeKeysAreTakenOnlyWithThePermissionAndTheSetting() {
         let host = FakeHost()
         let (popups, mac) = made(host)

@@ -63,13 +63,13 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 692 unit and drawing tests and 67 end-to-end tests, and all of them pass.
+are 694 unit and drawing tests and 67 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,383 KB
-(3,464 KB on disk) of the 10,240 KB it may be.
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,385 KB
+(3,468 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -198,7 +198,8 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
 - **Several screens.** On the screen the pointer is on, the main one, or a
   fixed one.
 - **Fullscreen.** The island hides while an app has the screen to itself, and
-  ⌥Space does not open it there. That can be switched off in **Settings,
+  ⌥Space does not open it there. Only the level shows for a moment when Condu
+  answers a volume key (below). Hiding can be switched off in **Settings,
   Appearance**.
 - **Popups.** The island shows a level, a word or a two-line message for a
   moment, one at a time, and keeps the ones that must be seen until it is
@@ -222,8 +223,8 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   System Settings, Privacy & Security, Accessibility, Condu answers the
   volume and mute keys itself (a sixteenth per press as a Mac does, a quarter
   of that with ⇧⌥; louder takes mute away), and macOS' own popup no longer
-  shows as well. `take_volume_keys = false` under `[popups]` leaves the keys
-  to macOS even then.
+  shows as well. While the island is paused the keys are macOS' again.
+  `take_volume_keys = false` under `[popups]` leaves them to macOS always.
 
 - **Settings.** A normal Mac window, opened from the menu bar icon. Every
   change is written straight into `config.toml`, one key at a time, so your

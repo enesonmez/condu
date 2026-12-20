@@ -26,6 +26,8 @@ public struct Popup: Equatable {
     public var key: String
     /// A sound goes with it when it shows.
     public var sound: Bool
+    /// Shown even while an app in full screen hides the island: the answer to a key the user pressed.
+    public var overFullscreen = false
 
     public init(kind: Kind, symbols: [String], title: String, body: String = "", action: Action? = nil,
                 canWait: Bool = false, key: String = "", sound: Bool = false) {
@@ -56,10 +58,11 @@ public struct PopupQueue: Equatable {
     public init() {}
 
     /// A new popup. `busy` is whether the island is open, hidden or paused, or
-    /// the Mac locked: then it is dropped, unless it can wait. True when what shows has changed.
+    /// the Mac locked: then it is dropped, unless it can wait. `onlyFullscreen` is whether nothing but
+    /// an app in full screen makes it so. True when what shows has changed.
     @discardableResult
-    public mutating func push(_ p: Popup, nowMs: UInt64, busy: Bool) -> Bool {
-        if busy {
+    public mutating func push(_ p: Popup, nowMs: UInt64, busy: Bool, onlyFullscreen: Bool = false) -> Bool {
+        if busy, !(onlyFullscreen && p.overFullscreen) {
             if p.canWait { wait(p) }
             return false
         }
@@ -85,9 +88,10 @@ public struct PopupQueue: Equatable {
     /// Call when time has passed or the island became free. `messageFactor`
     /// is how much longer text stays than a level. True when what shows has changed.
     @discardableResult
-    public mutating func tick(nowMs: UInt64, durationMs: Int, busy: Bool, messageFactor: Double = 3) -> Bool {
+    public mutating func tick(nowMs: UInt64, durationMs: Int, busy: Bool, onlyFullscreen: Bool = false, messageFactor: Double = 3) -> Bool {
         var changed = false
         if let c = current {
+            let busy = busy && !(onlyFullscreen && c.overFullscreen)
             let stay = c.size == .popup ? Double(durationMs) * messageFactor : Double(durationMs)
             if busy || Double(nowMs - min(nowMs, since)) >= stay {
                 // One that must be seen and was cut short comes back later.

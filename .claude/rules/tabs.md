@@ -97,7 +97,8 @@ is added once for users who have their own `panels` list.
 
 - A popup that arrives while the island is open, hidden or paused, or the Mac is
   locked, is dropped.
-  One that must be seen says `canWait: true` and is shown later.
+  One that must be seen says `canWait: true` and is shown later. Only the
+  answer to a volume key (`overFullscreen`) shows over an app in full screen.
 - A word popup (`Popup.Kind.word`) has room for one word and shows its
   **title** only: the title is the state ("Muted", "64%"), the body names the
   thing ("Microphone") and is not drawn.

@@ -54,6 +54,26 @@ import Testing
         #expect(q.current == reminder)
     }
 
+    @Test func overAnAppInFullScreenOnlyTheAnswerToAKeyShows() {
+        var q = PopupQueue(), answer = volume
+        answer.overFullscreen = true
+        let dropped = q.push(volume, nowMs: 0, busy: true, onlyFullscreen: true)
+        let waits = q.push(reminder, nowMs: 0, busy: true, onlyFullscreen: true)
+        #expect(!dropped && !waits && q.current == nil)
+        let shown = q.push(answer, nowMs: 0, busy: true, onlyFullscreen: true)
+        #expect(shown && q.current == answer)
+        let early = q.tick(nowMs: 500, durationMs: 1000, busy: true, onlyFullscreen: true)
+        #expect(!early && q.current == answer)
+        let over = q.tick(nowMs: 1000, durationMs: 1000, busy: true, onlyFullscreen: true)
+        #expect(over && q.current == nil && q.waiting == [reminder], "what waits goes on waiting")
+        // Anything else in the way (the Mac is locked, the island paused) ends it.
+        q.push(answer, nowMs: 2000, busy: true, onlyFullscreen: true)
+        let cut = q.tick(nowMs: 2100, durationMs: 1000, busy: true)
+        #expect(cut && q.current == nil)
+        let refused = q.push(answer, nowMs: 2200, busy: true)
+        #expect(!refused)
+    }
+
     @Test func aReminderIsNotPushedAsideByTheVolume() {
         var q = PopupQueue()
         q.push(reminder, nowMs: 0, busy: false)

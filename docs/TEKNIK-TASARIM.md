@@ -168,7 +168,8 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 `PresenceRules` (`ConduCore/Presence.swift`):
 
 - `presence`: duraklatılmışsa, ekranın resmi çekiliyorsa ya da (tam ekran ve `hide_in_fullscreen`) ise
-  `hidden`, değilse `normal`. Gizliyken pencere ekrandan kaldırılır.
+  `hidden`, değilse `normal`. Gizliyken pencere ekrandan kaldırılır; tek istisna
+  tam ekranda ses tuşuna verilen yanıttır (bölüm 9).
 - `restSize`: kapalı adanın boyutu. Canlı bir şey yoksa `idle` ayarına göre
   `slim` (line, hidden), `idle` (clock) ya da `collapsed` (pill). Canlı bir şey
   (müzik) varsa `music_line` → `slim`, `music_title` → `music`, yoksa `collapsed`.
@@ -278,6 +279,10 @@ söyler.
   atılır; `canWait` olanı kuyruğa girer (en fazla 8) ve ada boşalınca gösterilir.
   Kilit, macOS'in giriş penceresinin (`com.apple.loginwindow`) öne gelmesinden
   anlaşılır (`Screens.locked`); kuyruk öndeki uygulama değişince de ilerler.
+- Adayı gizleyen yalnızca tam ekran bir uygulamaysa (`onlyFullscreen`),
+  `overFullscreen` olan pop-up yine gösterilir ve süresi bitince ada yeniden
+  kalkar; o sırada ada açılmaz, bekleyenler beklemeyi sürdürür. Bunu yalnızca
+  Condu'nun yanıtladığı ses tuşları taşır: macOS'in göstergesi o zaman çıkmaz.
 - Bekleyebilen bir pop-up (hatırlatıcı) bekleyemeyen biri (ses) tarafından
   itilmez.
 - Süre `popups.duration_ms` (varsayılan 1500); ileti türü bunun üç katı kalır.

@@ -10,6 +10,17 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: in full screen nobody showed the volume
+
+- With Accessibility and `take_volume_keys` Condu answers the volume keys and
+  macOS' own popup stays away, but the island hides for an app in full screen, so
+  the level was nowhere (found while watching a film on 2026-12-20). The island now
+  shows it there for a moment after a volume or mute key. Nothing else shows there,
+  and the island doesn't open.
+- The same was so while the island is paused. The keys are macOS' then, with its
+  popup.
+- After this: `make test` 694 tests in 98 suites, `make e2e` 67 in 7.
+
 ### Fixed: the closed island was in the screenshots
 
 - Only the open island was closed before a picture was taken, so the closed one

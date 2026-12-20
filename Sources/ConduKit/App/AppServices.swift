@@ -50,7 +50,8 @@ public enum AppServices {
             },
         ]
         syncWallpaperTheme(app)
-        popups = SystemPopups(services: app.island.services, gate: app.store.gate) { [weak app] in app?.island.show($0) }
+        popups = SystemPopups(services: app.island.services, gate: app.store.gate, paused: { [weak app] in app?.island.paused == true },
+                              show: { [weak app] in app?.island.show($0) })
         popups?.follow(app.store.config.popups)
     }
 
