@@ -124,8 +124,8 @@ thing yet**. "Not proven yet" below lists it.
 - Condu has only been *run* on one machine: a MacBook Air M2 (Mac14,2) with
   macOS 26.3.1. It is built for macOS 11.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
-  has started it on macOS 11 to 15, on a Mac without a notch or with an
-  external display.
+  has started it on macOS 11 to 15 or on a Mac without a notch. (One external
+  display was tried, with the lid open and closed.)
 - **Phase 4 against the real Mac.** These were driven with stand-ins and
   drawn by the drawing tests, and never tried for real, because each needs a
   permission only you can give or would change your Mac:

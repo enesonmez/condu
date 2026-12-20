@@ -824,11 +824,14 @@ Her sürüm için (11, 12, 13, 14, 15):
 
 ### Harici ekran
 
-- [ ] `HE-1` Yalnızca harici ekran bağlıyken ada o ekranda.
-- [ ] `HE-2` İki ekranla: `follow` kipinde ada imlecin olduğu ekrana geçiyor;
+- [x] `HE-1` Yalnızca harici ekran bağlıyken ada o ekranda.
+- [x] `HE-2` İki ekranla: `follow` kipinde ada imlecin olduğu ekrana geçiyor;
       `primary` kipinde ana ekranda kalıyor.
-- [ ] `HE-3` Ekran takılıp çıkarılınca ada kayboluyor ya da yanlış yerde kalmıyor.
-- [ ] `HE-4` Farklı ölçekli (Retina ve Retina olmayan) ekranlarda çizim net.
+- [x] `HE-3` Ekran takılıp çıkarılınca ada kayboluyor ya da yanlış yerde kalmıyor.
+- [x] `HE-4` Farklı ölçekli (Retina ve Retina olmayan) ekranlarda çizim net.
+
+Dördü de 20 Aralık 2026: MacBook Air M2, macOS 26.3.1, HDMI ile 1920 × 1080
+(ölçeksiz) bir ekran; `HE-1` kapak kapatılarak.
 
 ### Faz sonu gerçek girdi turu
 
