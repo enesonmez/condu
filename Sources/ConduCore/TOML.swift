@@ -35,7 +35,7 @@ public struct TOMLError: Error, Equatable, CustomStringConvertible {
 
 public enum TOML {
     public static func parse(_ text: String) throws -> [String: TOMLValue] {
-        var root = Node()
+        let root = Node()
         var path: [PathStep] = []
         let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         var i = 0
