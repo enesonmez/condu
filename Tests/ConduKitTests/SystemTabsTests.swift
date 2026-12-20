@@ -640,6 +640,51 @@ extension FakeHost {
         try Data("plain text".utf8).write(to: folder.appendingPathComponent("text"))
         if case .success = MacNotices(file: folder.appendingPathComponent("text")).read() { Issue.record("read a text file as the centre's") }
     }
+
+    /// A made-up file in a temporary folder: never the real centre.
+    @Test func theWatchFollowsAFileThatWasReplacedOrIsAwayForAWhile() throws {
+        let folder = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-watch-\(UUID().uuidString.prefix(6))")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("db")
+        try Data("one".utf8).write(to: file)
+        let queue = DispatchQueue(label: "condu.test.watch")
+        let source = MacNotices(file: file, settle: 0.05, queue: queue)
+        var told = 0
+        source.watch { told += 1 }
+        defer { source.unwatch() }
+        // `told` is only changed on `queue`; reading it through the queue waits for what came before.
+        func count() -> Int { queue.sync { told } }
+        func wait(_ s: Double = 0.4) { Thread.sleep(forTimeInterval: s) }
+        func append() throws {
+            let h = try FileHandle(forWritingTo: file)
+            h.seekToEndOfFile()
+            h.write(Data("more".utf8))
+            try h.close()
+        }
+        try append()
+        wait()
+        #expect(count() >= 1)
+        // macOS replaces the file: it is said, and the new one is watched.
+        try FileManager.default.removeItem(at: file)
+        wait()
+        #expect(count() >= 2, "the deletion is told")
+        try Data("two".utf8).write(to: file)
+        wait()
+        let afterReplace = count()
+        try append()
+        wait()
+        #expect(count() > afterReplace, "a change of the new file is noticed")
+        // Away for a while, then back.
+        try FileManager.default.removeItem(at: file)
+        wait(0.3)
+        try Data("three".utf8).write(to: file)
+        wait(0.6)
+        let before = count()
+        try append()
+        wait()
+        #expect(count() > before, "a file that came back late is watched again")
+    }
 }
 
 extension FakeHost {

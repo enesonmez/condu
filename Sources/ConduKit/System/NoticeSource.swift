@@ -34,10 +34,18 @@ public final class MacNotices: NoticeSource {
     private var source: DispatchSourceFileSystemObject?
     private var names: [String: String] = [:]
     private let lock = NSLock()
+    /// How long to wait before looking again for a file that was deleted or replaced; it doubles while the file stays away.
+    private let settle: TimeInterval
+    /// Where `changed` is called: the main queue; tests give their own.
+    private let queue: DispatchQueue
+    /// Counts the watches: a look that was waiting for an older one does nothing.
+    private var watches = 0
 
     /// `file`: the centre's database; nil to look in the places macOS keeps it.
-    public init(file: URL? = nil) {
+    public init(file: URL? = nil, settle: TimeInterval = 1, queue: DispatchQueue = .main) {
         self.file = file ?? MacNotices.find()
+        self.settle = settle
+        self.queue = queue
     }
 
     /// Where macOS keeps the centre's database: in the user's group
@@ -111,19 +119,41 @@ public final class MacNotices: NoticeSource {
 
     public func watch(_ changed: @escaping () -> Void) {
         unwatch()
-        guard let file = file else { return }
+        attach(changed, watch: watches, retryAfter: nil)
+    }
+
+    /// Opens the file beside the database, or the database, and tells `changed` of what happens to it. When it
+    /// was deleted or replaced the open one is useless: tell, and start again after a moment. `retryAfter` is
+    /// set once that happened: a file that is still away is looked for again, slower each time.
+    private func attach(_ changed: @escaping () -> Void, watch: Int, retryAfter: TimeInterval?) {
+        guard let file = file, watch == watches else { return }
         // What the centre writes goes into the file beside the database first.
         let wal = file.path + "-wal"
         let fd = open(FileManager.default.fileExists(atPath: wal) ? wal : file.path, O_EVTONLY)
-        guard fd >= 0 else { return }
-        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .extend, .delete, .rename], queue: .main)
-        s.setEventHandler(handler: changed)
+        guard fd >= 0 else {
+            if let wait = retryAfter { later(changed, watch, min(wait * 2, 30)) }
+            return
+        }
+        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .extend, .delete, .rename], queue: queue)
+        s.setEventHandler { [weak self, weak s] in
+            changed()
+            guard let self = self, let s = s, !s.data.isDisjoint(with: [.delete, .rename]), watch == self.watches else { return }
+            s.cancel()
+            self.later(changed, watch, self.settle)
+        }
         s.setCancelHandler { close(fd) }
         s.resume()
         source = s
     }
 
+    private func later(_ changed: @escaping () -> Void, _ watch: Int, _ wait: TimeInterval) {
+        queue.asyncAfter(deadline: .now() + wait) { [weak self] in
+            self?.attach(changed, watch: watch, retryAfter: wait)
+        }
+    }
+
     public func unwatch() {
+        watches += 1
         source?.cancel()
         source = nil
     }
