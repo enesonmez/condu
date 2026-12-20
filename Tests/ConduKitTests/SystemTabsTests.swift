@@ -347,6 +347,40 @@ private func app(_ name: String) -> FrontApp {
         #expect(panel.debugState()["end"] as? String == "idle")
     }
 
+    @Test func aReadingThatComesBackAfterTheTabClosedIsDropped() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, _) = made(host)
+        var late: [() -> Void] = []
+        let work = Work.inline
+        work.main = { late.append($0) }
+        host.services.slots["work"] = work
+        panel.opened()
+        panel.closed()
+        late.forEach { $0() }
+        late = []
+        // Reopened: the first reading is only a first one, not an average over the time in between.
+        panel.opened()
+        late.forEach { $0() }
+        #expect(panel.debugState()["measured"] as? Bool == false)
+        late = []
+        panel.measure()
+        late.forEach { $0() }
+        #expect(panel.debugState()["measured"] as? Bool == true)
+    }
+
+    @Test func theAppsThatCanBeEndedAreAskedOncePerReadingNotOncePerRow() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        panel.opened()
+        for _ in 0..<3 { panel.measure() }
+        #expect(source.endAsked == 0, "the sample brings the set; no row is asked on its own")
+        #expect(panel.debugState()["endable"] as? Int == 4)
+    }
+
     @Test func theRealMacCanBeMeasured() {
         // Counts only: which programs run on this Mac is not looked at.
         let source = MacProcesses()
@@ -370,6 +404,7 @@ private func app(_ name: String) -> FrontApp {
         #expect(!source.canEnd("/Applications/No Such App At All.app"))
         #expect(source.quit("/Applications/No Such App At All.app") == 0)
         #expect(!source.canEnd("/System/Library/CoreServices/Finder.app"))
+        #expect(!first.endable.contains("/System/Library/CoreServices/Finder.app"))
         #expect(!source.alive("/Applications/No Such App At All.app"))
     }
 }

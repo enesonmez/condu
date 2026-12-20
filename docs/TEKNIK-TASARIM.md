@@ -1241,7 +1241,7 @@ kapalı olsa da çalışır.
   × yalnızca sonlandırılabilir satırda çizilir: kullanıcının kendi, Dock'ta
   yeri olan uygulaması (`activationPolicy == .regular`); Condu'nun kendisi,
   Finder, Dock, loginwindow ve SystemUIServer asla; çıplak program asla.
-  Düğmeye basıldığı anda bir kez daha bakılır (`canEnd`). Sinyal gönderilmez,
+  Hangilerinin olduğu her ölçümde tek geçişte bulunur (`SystemSample.endable`). Düğmeye basıldığı anda bir kez daha bakılır (`canEnd`). Sinyal gönderilmez,
   `kill` kullanılmaz, yönetici yoktur. Akış sürerken ada açık kalır
   (`holdsOpen`); adımlar her ölçümle ilerler.
 

@@ -15,6 +15,8 @@ final class TaskPanel: Panel {
     private var cpuNow = 0.0, memoryShare = 0.0, diskRate: UInt64 = 0, netRate: UInt64 = 0
     private var measured = false
     private var measuring = false
+    /// Counts the looks: one that comes back after the tab closed is dropped, not taken as the last one.
+    private var looks = 0
     private var timer: Timer?
     private var find = ""
     private var end = EndState.idle
@@ -57,6 +59,8 @@ final class TaskPanel: Panel {
         disk = History()
         net = History()
         end = .idle
+        looks += 1
+        measuring = false
     }
 
     private func arm(_ after: Double) {
@@ -72,11 +76,12 @@ final class TaskPanel: Panel {
     func measure() {
         guard !measuring else { return }
         measuring = true
+        let look = looks
         let source = self.source, work = host.services.work
         work.run { [weak self] in
             let sample = source.sample()
             work.main {
-                guard let self = self else { return }
+                guard let self = self, self.looks == look else { return }
                 self.measuring = false
                 self.take(sample)
             }
@@ -100,7 +105,7 @@ final class TaskPanel: Panel {
             measured = true
         }
         before = Dictionary(s.procs.map { ($0.id, $0.cpuNs) }, uniquingKeysWith: { a, _ in a })
-        endable = Set(rows.filter { $0.isApp && source.canEnd($0.key) }.map { $0.key })
+        endable = Set(rows.filter { $0.isApp && s.endable.contains($0.key) }.map { $0.key })
         // The flow of ending an app goes on with every look.
         end = end.step(.tick, nowMs: nowMs)
         if case .confirm = end {} else if let key = end.target, !source.alive(key) {

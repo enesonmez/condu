@@ -29,6 +29,8 @@ public struct SystemSample {
     public var cpus = 1
     /// The names macOS shows for the apps that run, by their folder.
     public var names: [String: String] = [:]
+    /// The apps among them that may be ended from here, by their folder (found in the same pass as the names).
+    public var endable: Set<String> = []
 
     public init() {}
 }
@@ -36,7 +38,7 @@ public struct SystemSample {
 public protocol ProcessSource: AnyObject {
     /// Measures the Mac. Slow enough to be done in the background.
     func sample() -> SystemSample
-    /// Whether the row is an app of the user's own that may be ended from here.
+    /// Whether the row is an app of the user's own that may be ended from here (for one app; a sample says it for all).
     func canEnd(_ key: String) -> Bool
     /// Asks the app to quit, as its own Quit would; how many were asked.
     func quit(_ key: String) -> Int
@@ -71,7 +73,9 @@ public final class MacProcesses: ProcessSource {
         s.netBytes = netBytes()
         s.procs = processes()
         for app in NSWorkspace.shared.runningApplications {
-            if let path = app.bundleURL?.path, let name = app.localizedName { s.names[path] = name }
+            guard let path = app.bundleURL?.path else { continue }
+            if let name = app.localizedName { s.names[path] = name }
+            if MacProcesses.mayEnd(app) { s.endable.insert(path) }
         }
         return s
     }
@@ -157,10 +161,12 @@ public final class MacProcesses: ProcessSource {
         return out
     }
 
+    private static func mayEnd(_ app: NSRunningApplication) -> Bool {
+        app.activationPolicy == .regular && !keep.contains(app.bundleIdentifier ?? "")
+    }
+
     private func apps(_ key: String) -> [NSRunningApplication] {
-        NSWorkspace.shared.runningApplications.filter { app in
-            app.bundleURL?.path == key && app.activationPolicy == .regular && !MacProcesses.keep.contains(app.bundleIdentifier ?? "")
-        }
+        NSWorkspace.shared.runningApplications.filter { $0.bundleURL?.path == key && MacProcesses.mayEnd($0) }
     }
 
     public func canEnd(_ key: String) -> Bool { !apps(key).isEmpty }
@@ -185,6 +191,8 @@ public final class ScriptedProcesses: ProcessSource {
     public var endable: Set<String> = []
     public private(set) var quits: [String] = []
     public private(set) var forced: [String] = []
+    /// How many times a single app was asked about.
+    public private(set) var endAsked = 0
     /// An app that doesn't quit when asked.
     public var stubborn: Set<String> = []
     private var taken = 0
@@ -194,12 +202,16 @@ public final class ScriptedProcesses: ProcessSource {
     public func sample() -> SystemSample {
         guard !samples.isEmpty else { return SystemSample() }
         var s = samples[min(taken, samples.count - 1)]
+        s.endable = endable
         if taken >= samples.count { s.atNs += UInt64(taken - samples.count + 1) * 1_000_000_000 }
         taken += 1
         return s
     }
 
-    public func canEnd(_ key: String) -> Bool { endable.contains(key) }
+    public func canEnd(_ key: String) -> Bool {
+        endAsked += 1
+        return endable.contains(key)
+    }
 
     public func quit(_ key: String) -> Int {
         quits.append(key)
