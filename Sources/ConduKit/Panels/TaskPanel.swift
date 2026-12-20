@@ -34,7 +34,6 @@ final class TaskPanel: Panel {
         super.init(id: .taskmgr, host: host)
     }
 
-
     // MARK: Measuring, only while open
 
     override func opened() {
