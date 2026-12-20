@@ -851,6 +851,14 @@ private func pixelSize(_ url: URL) -> [Int] {
         #expect(PictureTools.cut(tall, to: PixelSize(100_000, 100_000)) == nil)
     }
 
+    @Test func aPictureOfTooManyPixelsIsRefusedBeforeItIsUnpacked() {
+        // A small file can say it holds gigabytes of pixels: the size is read from its properties first.
+        let small = landscapeJPEG(600, 900, hue: 10)
+        #expect(PictureTools.cut(small, to: PixelSize(64, 36), mostPixels: 600 * 900) != nil)
+        #expect(PictureTools.cut(small, to: PixelSize(64, 36), mostPixels: 600 * 900 - 1) == nil)
+        #expect(PictureTools.mostPixels == 200_000_000)
+    }
+
     @Test func aPicturesMainColourBecomesTheIslandsTheme() throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-colours-\(UUID().uuidString.prefix(6)).jpg")
         defer { try? FileManager.default.removeItem(at: url) }

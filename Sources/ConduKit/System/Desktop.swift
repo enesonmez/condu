@@ -122,10 +122,15 @@ public final class MemoryDesktop: Desktop {
 }
 
 public enum PictureTools {
+    /// The most pixels a picture may have to be cut: what is downloaded is limited in bytes, but a small file
+    /// can unpack to gigabytes.
+    public static let mostPixels = 200_000_000
+
     /// The picture in `data`, cut from its middle to exactly `size` and
-    /// written as a JPEG; nil when it is no picture.
-    public static func cut(_ data: Data, to size: PixelSize) -> Data? {
+    /// written as a JPEG; nil when it is no picture or has more than `mostPixels`.
+    public static func cut(_ data: Data, to size: PixelSize, mostPixels: Int = PictureTools.mostPixels) -> Data? {
         guard size.w > 0, size.h > 0, size.w <= 16_384, size.h <= 16_384, let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let own = pixelSize(source), own.w <= mostPixels / own.h,
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width > 0, image.height > 0 else { return nil }
         guard let ctx = CGContext(data: nil, width: size.w, height: size.h, bitsPerComponent: 8, bytesPerRow: 0,
                                   space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
