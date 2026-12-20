@@ -141,3 +141,39 @@ import Testing
         #expect(island.focusNext == nil)
     }
 }
+
+/// The text fields are put in place after a draw, on the main thread's next turn. (The test runs beside that thread.)
+@Suite struct FieldTests {
+    /// Never shown, and never asks for the keyboard of the Mac the tests run on.
+    private final class Window: NSWindow {
+        override func makeKey() {}
+    }
+
+    @Test func aFieldGetsTheKeyboardThoughTheTabIsDrawnAgainBeforeItIsThere() {
+        func field(focus: Bool) -> FieldRequest {
+            FieldRequest(id: "a.field", rect: Rect(x: 0, y: 0, w: 100, h: 20), text: "", placeholder: "", multiline: false,
+                         size: 13, focus: focus)
+        }
+        let window: Window = DispatchQueue.main.sync {
+            _ = NSApplication.shared
+            let window = Window(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: .borderless, backing: .buffered, defer: true)
+            window.isReleasedWhenClosed = false
+            window.contentView = IslandCanvas(frame: .zero)
+            return window
+        }
+        func draw(_ focus: Bool) { (window.contentView as? IslandCanvas)?.setFields([field(focus: focus)]) }
+        func keyboard() -> Bool { (window.firstResponder as? NSView).map { $0 !== window.contentView } ?? false }
+        DispatchQueue.main.sync {
+            draw(true)
+            draw(false)
+            #expect(!keyboard(), "nothing is put in place while drawing")
+        }
+        DispatchQueue.main.sync {
+            #expect(keyboard())
+            // Asked for once: the user may take it elsewhere, and the next draw leaves it there.
+            window.makeFirstResponder(window.contentView)
+            draw(false)
+        }
+        DispatchQueue.main.sync { #expect(!keyboard()) }
+    }
+}

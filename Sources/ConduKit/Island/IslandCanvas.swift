@@ -239,6 +239,9 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     /// The fields the tab asked for at the last draw. Views are made, moved
     /// and removed afterwards, never while drawing.
     func setFields(_ wanted: [FieldRequest]) {
+        var wanted = wanted
+        // One draw asks for the keyboard; another may come before the field is there to take it.
+        for i in wanted.indices where requests.contains(where: { $0.focus && $0.id == wanted[i].id }) { wanted[i].focus = true }
         guard wanted != requests else { return }
         requests = wanted
         DispatchQueue.main.async { [weak self] in self?.syncFields() }
@@ -274,6 +277,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
                 w.makeFirstResponder(target)
             }
         }
+        for i in requests.indices { requests[i].focus = false }
     }
 
     private func editable(_ view: NSView) -> NSView? {
