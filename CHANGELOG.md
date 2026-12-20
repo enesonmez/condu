@@ -247,6 +247,10 @@ Found by hand on 2026-12-20.
 - A display plugged in while Condu runs, on 2026-12-20: the island goes to it with
   the pointer, and stays away from it alone while an app is full screen there. A
   picture of either screen, an area, and leaving the picker with Escape.
+- The rest of screenshots, on 2026-12-20: a window, ⌃⇧4 from another app and with
+  the tab switched off, the copy and the sound on and off, another folder, the two
+  small pictures opened and dragged out; and Screen Recording never asked for,
+  refused, given, and taken back.
 
 ### Added: your apps in Search
 

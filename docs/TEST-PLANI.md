@@ -1103,36 +1103,41 @@ görüldü).
 
 Ekran görüntüsü (Ekran Kaydı):
 
-- [ ] `EG-1` İzin **hiç sorulmamışken** Araçlar sekmesini açmak macOS'in hiçbir
+- [x] `EG-1` İzin **hiç sorulmamışken** Araçlar sekmesini açmak macOS'in hiçbir
       sorusunu çıkarmıyor (ada son kullanılan sekmede açılır; sekme Araçlar
       olsa bile).
-- [ ] `EG-2` **Area** ya da **Screen**'e basınca macOS'in Ekran Kaydı sorusu çıkıyor;
+- [x] `EG-2` **Area** ya da **Screen**'e basınca macOS'in Ekran Kaydı sorusu çıkıyor;
       "Hayır"da sekme nasıl izin verileceğini söylüyor, "Open System Settings…" Gizlilik ve Güvenlik →
       Ekran Kaydı sayfasını açıyor, hiçbir resim alınmıyor.
-- [ ] `EG-3` Ekran görüntüsü tuşuna (⌃⇧4) basılınca aynı soru; ada kapalıyken de
+- [x] `EG-3` Ekran görüntüsü tuşuna (⌃⇧4) basılınca aynı soru; ada kapalıyken de
       adanın Araçlar sekmesinde açılıp notu göstermesi.
 - [x] `EG-4` İzin verilip Condu yeniden başlatıldıktan sonra: **Area** macOS'in kendi
       seçicisini açıyor, sürükleyerek alan seçiliyor, dosya klasöre düşüyor;
       **başka uygulamaların pencereleri resimde görünüyor** (yalnızca masaüstü
       resmi ve Condu değil).
-- [ ] `EG-5` Seçicide Boşluk ile pencere; Esc ile vazgeçince hiçbir şey söylenmiyor ve
+- [x] `EG-5` Seçicide Boşluk ile pencere; Esc ile vazgeçince hiçbir şey söylenmiyor ve
       hiçbir dosya yok; ada resme girmeden kapanıyor (0,4 saniye).
 - [x] `EG-6` **Screen** adanın bulunduğu ekranı alıyor; birden çok ekranla doğru
       ekran, ve imleci izleyen ayarla ada başka ekrana geçince o ekran. (20 Aralık
       2026, macOS 26.3.1: ilk denemede kapalı ada resme girdi, düzeltmeden sonra
       girmedi; **Area** ile de.)
-- [ ] `EG-7` Resim `~/Pictures/Screenshots` içine "Screenshot 2026-… at …png" adıyla
+- [x] `EG-7` Resim `~/Pictures/Screenshots` içine "Screenshot 2026-… at …png" adıyla
       giriyor; aynı saniyede ikinci resim " 2" alıyor; panoya da kopyalanıyor
       (`copy = true`) ve Pano sekmesinde görünüyor; `copy = false` ve `sound =
       false` ile ikisi de olmuyor; `folder` ayarı başka bir klasörü
       kullanıyor.
-- [ ] `EG-8` Sekmedeki son iki küçük resim doğru; tıklamak Önizleme'de açıyor;
+- [x] `EG-8` Sekmedeki son iki küçük resim doğru; tıklamak Önizleme'de açıyor;
       sürüklemek başka bir uygulamaya bırakıyor.
-- [ ] `EG-9` Başka bir uygulamadayken ⌃⇧4: seçici açılıyor; başka bir uygulama bu
+- [x] `EG-9` Başka bir uygulamadayken ⌃⇧4: seçici açılıyor; başka bir uygulama bu
       bileşimi tutuyorsa ada bunu bir kez söylüyor. Araçlar sekmesi Ayarlar'da
       kapatılınca tuş kayıtlı değil.
-- [ ] `EG-10` Ekran Kaydı izni sonradan geri alınınca bir sonraki basışta sekme yine
+- [x] `EG-10` Ekran Kaydı izni sonradan geri alınınca bir sonraki basışta sekme yine
       izni söylüyor; Condu hiçbir şey hatırlamadan yeniden bakıyor.
+
+`EG-4` dışındakiler 20 Aralık 2026, MacBook Air M2, macOS 26.3.1; izin `tccutil
+reset ScreenCapture dev.condu.mac` ile sıfırlanarak. Klasör, Ayarlar'daki menüden
+macOS'in penceresiyle seçildi; sistem klasörü alınmadı. Denenmeyenler: aynı
+saniyede ikinci resim (`EG-7`) ve bileşimi başka bir uygulamanın tutması (`EG-9`).
 
 Dönüştürücü:
 

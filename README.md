@@ -137,9 +137,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   working: giving the Screen Recording permission, macOS closing and reopening
   Condu, picking an area with macOS' own picker, and a picture that shows the
   other apps on the screen. Still only driven with stand-ins and drawing tests:
-  - a window picked with Space;
-  - the screenshot key itself, macOS' file window, dropping files from Finder
-    onto the Tools tab and dragging a screenshot out with a real mouse;
+  - macOS' window for picking files and dropping files from Finder onto the Tools
+    tab;
   - **LibreOffice.** It is not installed on the test Mac and the real program
     was never run. Only Condu's side is proven, with a stand-in that plays
     LibreOffice;
@@ -157,8 +156,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   the same code as the mouse and the keyboard, but not by hand yet. That
   matters most for things the channel cannot do for real: dragging a file
   out of the shelf or out of the clipboard list into another app, dragging
-  files from Finder onto the island, and pressing ⌥Space or ⌃⇧4 itself (the tests'
-  copy of the app does not register the key, so it takes none from you).
+  files from Finder onto the island, and pressing ⌥Space itself (the tests' copy
+  of the app does not register the key, so it takes none from you).
 - **"Yours" has not been tried with a dynamic or animated wallpaper.**
   Putting a picture on a real desktop works: it was done by hand in the app on
   the test Mac, and the one test that uses the real desktop puts a picture up
