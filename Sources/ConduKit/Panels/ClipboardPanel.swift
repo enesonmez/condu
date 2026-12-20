@@ -30,8 +30,8 @@ final class ClipboardPanel: Panel {
 
     /// The longest text kept; more is cut off.
     static let longestText = 100_000
-    /// The longest side of a small picture, in pixels: about three times what the list shows.
-    static let thumbSide = 96
+    /// How large a small picture is made, by its longest side: the shorter one fills the list's 32 points, also of a strip.
+    static func thumbSide(_ w: Int, _ h: Int) -> Int { min(1024, 64 * max(w, h, 1) / max(1, min(w, h))) }
 
     init(host: PanelHost) {
         super.init(id: .clipboard, host: host)
@@ -129,8 +129,8 @@ final class ClipboardPanel: Panel {
         let folder = self.folder, gate = host.gate, work = host.services.work
         work.run {
             let made = ClipboardPanel.makePicture(png: png, tiff: tiff, into: folder, gate: gate)
-            work.main { [weak self] in
-                guard let self = self else { return }
+            // (Not weak: should the tab be switched off meanwhile, somebody still has to take the file away.)
+            work.main {
                 self.making = false
                 let wanted = self.timer != nil && turn == self.turn && self.host.config.clipboard.maxImagesMB > 0
                 guard let item = made else { return }
@@ -291,11 +291,12 @@ final class ClipboardPanel: Panel {
     }
 
     /// The small picture of a file, made in the background and asked for once; the tab draws it when it is there.
-    private func lookForThumb(_ file: String) {
+    private func lookForThumb(_ item: ClipItem) {
+        let file = item.file, side = ClipboardPanel.thumbSide(item.width, item.height)
         guard thumbs[file] == nil, asked.insert(file).inserted else { return }
         let url = folder.appendingPathComponent(file), sitting = self.sitting, work = host.services.work
         work.run {
-            let small = PictureTools.small(url, side: ClipboardPanel.thumbSide)
+            let small = PictureTools.small(url, side: side)
             work.main { [weak self] in
                 guard let self = self, sitting == self.sitting, let cg = small else { return }
                 self.thumbs[file] = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
@@ -313,7 +314,7 @@ final class ClipboardPanel: Panel {
         var main = "", sub = ""
         switch item.kind {
         case .image:
-            lookForThumb(item.file)
+            lookForThumb(item)
             if let img = thumbs[item.file] { p.image(img, in: box, radius: 6) } else { p.symbol("photo", in: box, size: 16, color: p.subtext) }
             main = tr("Picture")
             sub = "\(item.width) × \(item.height)"

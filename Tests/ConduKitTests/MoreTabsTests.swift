@@ -778,6 +778,32 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func aPictureLeavesNoFileWhenItsTabWasSwitchedOffMeanwhile() {
+        let host = FakeHost()
+        // As with the real queues: the work is over and forgotten before its answer reaches the main thread.
+        var slow: [() -> Void] = [], answers: [() -> Void] = []
+        let work = Work.inline
+        work.run = { slow.append($0) }
+        work.main = { answers.append($0) }
+        host.services.slots["work"] = work
+        do {
+            // As the island does it: stopped and let go.
+            let (panel, board) = made(host)
+            board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
+            panel.look()
+            panel.stop()
+        }
+        while !slow.isEmpty { slow.removeFirst()() }
+        #expect(pictureFiles(host).count == 1)
+        answers.forEach { $0() }
+        #expect(pictureFiles(host).isEmpty)
+    }
+
+    @Test func aStripIsMadeLargeEnoughToFillItsSquare() {
+        #expect(ClipboardPanel.thumbSide(1600, 1000) == 102 && ClipboardPanel.thumbSide(64, 64) == 64)
+        #expect(ClipboardPanel.thumbSide(1600, 100) == 1024 && ClipboardPanel.thumbSide(0, 0) == 64)
+    }
+
     @Test func aPictureIsNotKeptWhenTheHistoryWasStoppedMeanwhile() {
         let host = FakeHost()
         let (panel, board) = made(host)
