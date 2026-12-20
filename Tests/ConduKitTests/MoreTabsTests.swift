@@ -955,6 +955,17 @@ extension FakeHost {
         volumes.changed?()
         held.release()
         #expect(drives() == 3)
+        held.release()
+        // One that hangs is asked once, however often the tab is opened meanwhile.
+        let asked = volumes.reads
+        for _ in 0..<5 {
+            panel.closed()
+            panel.opened()
+        }
+        held.release()
+        #expect(volumes.reads == asked + 1)
+        held.release()
+        #expect(volumes.reads == asked + 2, "and once more, as the answer may be old")
         // Closed before the answer came: it is left alone.
         volumes.list.removeLast()
         panel.opened()

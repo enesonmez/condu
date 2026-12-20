@@ -11,8 +11,9 @@ final class WidgetsPanel: Panel {
     private var second: Timer?
     /// Nil until they were read once.
     private var drives: [VolumeInfo]?
-    /// Counts the times they were asked for, so that only the last answer is taken.
-    private var asked = 0
+    private var open = false
+    /// They are being read; and whether that was asked for again meanwhile.
+    private var reading = false, again = false
     private var observers: [NSObjectProtocol] = []
     private var kept: Kept<Countdown> { Kept("timer.json", gate: host.gate) }
     let weather: WeatherTile
@@ -89,6 +90,7 @@ final class WidgetsPanel: Panel {
 
     override func opened() {
         load()
+        open = true
         readDrives()
         weather.opened()
         host.services.volumes.watch { [weak self] in self?.readDrives() }
@@ -96,22 +98,25 @@ final class WidgetsPanel: Panel {
 
     override func closed() {
         host.services.volumes.unwatch()
-        asked += 1
+        open = false
         weather.closed()
     }
 
-    /// In the background: one that is out of reach (on the network) can hold the answer up for long.
+    /// In the background: one that is out of reach (on the network) can hold the answer up for long, so one reading at a time.
     private func readDrives() {
-        asked += 1
-        let mine = asked
+        again = reading
+        guard !reading else { return }
+        reading = true
         let volumes = host.services.volumes, work = host.services.work
         work.run { [weak self] in
             let found = volumes.volumes()
             work.main {
-                // Asked again since, or the tab was closed: this answer isn't wanted any more.
-                guard let self = self, self.asked == mine else { return }
+                guard let self = self else { return }
+                self.reading = false
+                guard self.open else { return }
                 self.drives = found
                 self.host.redraw()
+                if self.again { self.readDrives() }
             }
         }
     }
