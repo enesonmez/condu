@@ -60,7 +60,7 @@ paths:
    `badge`. To keep the island open while a field has the keyboard:
    `holdsOpen`. Work that must go on while the island is closed lives in
    `start()` and `stop()`. Files dragged onto the island go to the tab whose
-   `accepts(_:)` says yes (`dropped(_:on:)`); a region made with `p.hit(…,
+   `accepts(_:)` says yes (`dropped(_:)`); a region made with `p.hit(…,
    draggable: true)` can be dragged out (`dragItems`, `dragOperations`,
    `dragEnded`).
 10. `debugState()` gives the summary E2E looks at: counts and names, never
@@ -95,7 +95,8 @@ is added once for users who have their own `panels` list.
 
 ## The closed island and popups
 
-- A popup that arrives while the island is open, hidden or paused is dropped.
+- A popup that arrives while the island is open, hidden or paused, or the Mac is
+  locked, is dropped.
   One that must be seen says `canWait: true` and is shown later.
 - A word popup (`Popup.Kind.word`) has room for one word and shows its
   **title** only: the title is the state ("Muted", "64%"), the body names the

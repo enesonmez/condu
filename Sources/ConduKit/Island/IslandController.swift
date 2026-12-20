@@ -496,6 +496,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         clockTimer = Timer.main(next, repeats: false, tolerance: 0.5) { [weak self] _ in
             guard let self = self else { return }
             if !self.isOpen, self.size == .idle, self.window.isVisible { self.canvas.needsDisplay = true }
+            // Should nobody have said that the Mac was unlocked, what waits for it begins now.
+            self.advancePopups()
             self.scheduleClock()
         }
     }
