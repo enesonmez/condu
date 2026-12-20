@@ -151,8 +151,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
-- Most of what is left to try by hand: the picture of the day, a drive that is ejected, a password manager,
-  starting at login, and the converter. The open boxes of section 10 in
+- What else is left to try by hand: the picture of the day, a drive that is
+  ejected, private copies kept sealed, and the converter. The open boxes of section 10 in
   [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
   same things pass through the app's test channel.
 - **Saying "Deny" to the Keychain question.** The rest was done by hand on the

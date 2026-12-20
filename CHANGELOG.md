@@ -329,6 +329,9 @@ Found by hand on 2026-12-20.
   user's own back, one that moves, one in Downloads without a question, the colours
   of the theme "Wallpaper" with that question answered with no, and a second Space,
   which keeps its own.
+- Typing, on 2026-12-20: Turkish letters, emoji and the shortcuts for text. Also
+  starting at login, a password that stays out of the clipboard's list, and macOS'
+  settings for less motion, less transparency and more contrast.
 
 ### Added: your apps in Search
 

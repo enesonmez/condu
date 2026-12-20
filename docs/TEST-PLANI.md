@@ -722,6 +722,8 @@ test duruyor:
 | Kapalı ada ekran görüntüsüne giriyordu: yalnızca açık ada kapatılıyor, testler de yalnızca buna bakıyordu (elle denerken bulundu) | `ToolsTab…theIslandIsOutOfThePictureAndComesBackHoweverItEnds`, `whileAPictureOfTheScreenIsTakenItStaysAwayAndAReminderWaits` |
 | "Yours" hareketli bir duvar kağıdı yerine macOS'in varsayılanını koyuyordu: macOS hepsi için aynı dosyayı bildiriyor (elle denerken bulundu) | `aWallpaperThatMovesIsNotMistakenForThePictureMacOSNamesForIt`, `aScreenWithAnOrdinaryPictureGetsItBackThoughTheOtherHadOneThatMoves` |
 | Bildirimler sekmesi, görünmez harflerle doldurulmuş e-posta önizlemeleri varken ağır çekimde açılıyordu (elle denerken bulundu) | `aRecordOfTheCentreIsReadWithItsTitleSubtitleAndBody` (hızı değil, doldurmanın ayıklandığını sınar) |
+| ⌘C, ⌘V, ⌘X, ⌘A, ⌘Z ve emoji kısayolu hiçbir yazı alanında çalışmıyordu: uygulamanın menüsü yoktu, testler yazıyı alana doğrudan koyuyordu (elle denerken bulundu) | E2E `theShortcutsForTextWorkInTheIslandsFields` |
+| Emoji seçmeye giderken ada kapanıyordu (elle denerken bulundu) | E2E `theIslandStaysOpenWhileAnEmojiIsPickedForAField` |
 | **Arama tek sözcükle hiç dosya bulmuyordu**: Spotlight tek parçalı bir "ve" sorusunda istisna atıyor, gerçek soru hiçbir testte kurulmuyordu (kod denetiminde, gerçeğine sorunca bulundu) | `SearchTab.theQuestionToSpotlightIsOneItTakes` |
 | Hemen biten bir programın son sözü ara sıra yitiyordu; iki test arada bir bu yüzden kalıyordu | `TheOnlyDoorForPrograms.whatAQuickProgramSaysLastIsNotLost` |
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
@@ -767,7 +769,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 
 ### Genel: açılış, süreklilik, erişilebilirlik
 
-- [ ] `GN-1` Otomatik başlatma: Ayarlar'da açılınca Condu, Sistem Ayarları → Giriş
+- [x] `GN-1` Otomatik başlatma: Ayarlar'da açılınca Condu, Sistem Ayarları → Giriş
       Öğeleri'nde görünüyor; oturum kapatılıp açılınca başlıyor; kapatılınca
       listeden çıkıyor ve başlamıyor.
 - [x] `GN-2` Arama'daki uygulama satırı: "Add" ile uygulamalar seçiliyor; satırda doğru
@@ -781,7 +783,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       baştakiyle aynı düzeyde (sayılar [footprint.md](footprint.md)'ye yazılır).
       (19 Aralık 2026: 9 saat 45 dakika açık kaldı, araya bir uyku girdi, bellek
       ve işlemci düşük; ses aygıtı değiştirilerek denenmedi.)
-- [ ] `GN-5` "Hareketi azalt", "Saydamlığı azalt" ve "Kontrastı artır" açıkken ada
+- [x] `GN-5` "Hareketi azalt", "Saydamlığı azalt" ve "Kontrastı artır" açıkken ada
       okunuyor ve bozulmuyor.
 - [ ] `GN-6` VoiceOver açıkken sekmeler ve düğmeler okunuyor ve basılabiliyor.
       **Bugün geçmez:** ada erişilebilirlik bilgisi vermiyor; önce yazılmalı.
@@ -882,8 +884,8 @@ yalnızca orada gizlendi.
 
 ### Faz sonu gerçek girdi turu
 
-- [ ] `GG-1` Gerçek fareyle açma, sekme değiştirme (tıklama ve kaydırma), kapatma.
-- [ ] `GG-2` Gerçek klavyeyle yazma; Türkçe karakterler ve emoji klavyesi.
+- [x] `GG-1` Gerçek fareyle açma, sekme değiştirme (tıklama ve kaydırma), kapatma.
+- [x] `GG-2` Gerçek klavyeyle yazma; Türkçe karakterler ve emoji klavyesi.
 - [ ] `GG-3` O fazda gelen her özelliğin bir kez gerçek kullanımı ve ekran görüntüsü.
 
 Faz 2 kapısında bu tur denendi ama yapılamadı: ekranı süren araç, Dock'ta
@@ -912,7 +914,9 @@ Faz 2 için bekleyenler:
       söylemesi.
 - [x] `YS-8` Sayaç bitince "Glass" sesinin çalması. (20 Aralık 2026.)
 
-`YS-1`–`YS-5` ve `GN-2` 20 Aralık 2026, MacBook Air M2, macOS 26.3.1.
+`YS-1`–`YS-5`, `GN-1`, `GN-2`, `GN-5`, `GG-1` ve `GG-2` 20 Aralık 2026, MacBook
+Air M2, macOS 26.3.1. `YS-6`'nın ilk yarısı da (parola yöneticisinden kopyalanan
+listeye girmiyor) görüldü; `keep_private` denenmedi. `YS-7` için USB bellek yoktu.
 Denenmeyenler: ⌥Space'i başka bir uygulamanın tutması (`YS-1`) ve `~/Library`
 altındaki bir adı aramak (`YS-5`).
 
