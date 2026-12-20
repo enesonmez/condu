@@ -144,6 +144,8 @@ public final class MacNotices: NoticeSource {
         s.setCancelHandler { close(fd) }
         s.resume()
         source = s
+        // What was written since the old file went was heard by nobody.
+        if retryAfter != nil { changed() }
     }
 
     private func later(_ changed: @escaping () -> Void, _ watch: Int, _ wait: TimeInterval) {

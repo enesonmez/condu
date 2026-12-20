@@ -20,9 +20,9 @@ final class NotificationsPanel: Panel {
     private var open = false
     private var nextOwn = -1
     private var clearArmed: Int?
-    /// By app; an app that has no picture is remembered too, so it isn't looked for at every draw.
     /// The setting the centre is read by now; a change of any other setting leaves it alone.
     private var followed = false
+    /// By app; one that has no picture is remembered too, so it isn't looked for at every draw.
     private var icons: [String: NSImage?] = [:]
     private var observers: [NSObjectProtocol] = []
     let settle = Debounce(Notices.settle)
