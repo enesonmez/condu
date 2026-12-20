@@ -61,6 +61,29 @@ func homeGate() -> FileGate {
         #expect(!FileManager.default.fileExists(atPath: outside.appendingPathComponent("a.plist").path))
     }
 
+    /// The gate takes such a link for a file that isn't there yet; what keeps a write inside is that it
+    /// replaces the link instead of following it, and that no folder is made through one.
+    @Test func aLinkToWhatIsNotThereLeadsNowhereEither() throws {
+        let (gate, root) = testGate()
+        let fm = FileManager.default
+        let outside = root.appendingPathComponent("home/Library/Preferences")
+        try fm.createDirectory(at: outside, withIntermediateDirectories: true)
+        let source = gate.dataDir.appendingPathComponent("source"), file = gate.dataDir.appendingPathComponent("a.json")
+        let folder = gate.dataDir.appendingPathComponent("sub"), inside = folder.appendingPathComponent("x")
+        try gate.write("ours", to: source)
+        try fm.createSymbolicLink(at: file, withDestinationURL: outside.appendingPathComponent("a.plist"))
+        try fm.createSymbolicLink(at: folder, withDestinationURL: outside.appendingPathComponent("new"))
+        #expect(throws: (any Error).self) { try gate.copy(source, to: file) }
+        #expect(throws: (any Error).self) { try gate.move(source, to: file) }
+        #expect(throws: (any Error).self) { try gate.write("x", to: inside) }
+        #expect(throws: (any Error).self) { try gate.copy(source, to: inside) }
+        #expect(throws: (any Error).self) { try gate.move(source, to: inside) }
+        #expect(throws: (any Error).self) { try gate.makeDirectory(inside) }
+        try gate.write("x", to: file)
+        #expect(try fm.attributesOfItem(atPath: file.path)[.type] as? FileAttributeType == .typeRegular, "the link is gone")
+        #expect(try fm.contentsOfDirectory(atPath: outside.path).isEmpty)
+    }
+
     @Test func dotsInAPathDoNotLeadOut() {
         let (gate, _) = testGate()
         let sneaky = URL(fileURLWithPath: gate.dataDir.path + "/../home/Library/Preferences/x.plist")
