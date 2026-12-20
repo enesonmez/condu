@@ -278,9 +278,9 @@ extension Condu {
     @Test func aTimerRunsOnTheClosedIslandAndSaysWhenItIsOver() throws {
         let app = try Condu()
         try app.open("widgets")
+        #expect(try app.waitPanel("widgets") { ($0["drives"] as? Int ?? 0) >= 1 }, "this Mac's own disk is listed")
         var w = try app.panel("widgets")
         #expect(w.string("timer") == "idle")
-        #expect((w["drives"] as? Int ?? 0) >= 1, "this Mac's own disk is listed")
         #expect(pictureHasContent(try app.shot()))
         try app.click("timer.set:15")
         try app.click("timer.less")

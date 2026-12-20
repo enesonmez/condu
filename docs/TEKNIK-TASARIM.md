@@ -734,8 +734,9 @@ klasöründe düz dosyadır.
 `WidgetsPanel` + `Countdown` (`ConduCore/ShelfClip.swift`) + `VolumeSource`
 (`MacVolumes`) + `Chime`.
 
-- **Sürücüler.** Sekme açılınca bağlı birimler okunur (ad, toplam ve boş alan,
-  çıkarılabilir mi); birim takılıp çıkarılınca liste yenilenir
+- **Sürücüler.** Sekme açılınca bağlı birimler arka planda okunur (ad, toplam ve
+  boş alan, çıkarılabilir mi; erişilemeyen bir ağ sürücüsü yanıtı uzun süre
+  tutabilir); birim takılıp çıkarılınca liste yenilenir
   (`NSWorkspace` bildirimleri, yalnızca sekme açıkken). Tıklama birimi Finder'da
   açar. Çıkarılabilir birimde çıkarma düğmesi vardır; macOS reddederse ada
   "… is in use" der. Doluluk %75'i geçince turuncu, %90'ı geçince kırmızı

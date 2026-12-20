@@ -55,7 +55,11 @@ final class FakeVolumes: VolumeSource {
     var ejected: [String] = []
     var ejectWorks = true
     var changed: (() -> Void)?
-    func volumes() -> [VolumeInfo] { list }
+    private(set) var reads = 0
+    func volumes() -> [VolumeInfo] {
+        reads += 1
+        return list
+    }
     func watch(_ changed: @escaping () -> Void) { self.changed = changed }
     func unwatch() { changed = nil }
     func eject(_ path: String, _ done: @escaping (Bool) -> Void) {
@@ -846,6 +850,45 @@ extension FakeHost {
         panel.closed()
         panel.opened()
         Draw.panel(panel, "widgets/no-drives")
+        panel.stop()
+    }
+
+    /// A network drive out of reach holds the answer up for long: the island must not wait for it.
+    @Test func theDrivesAreReadWithoutHoldingTheIslandUp() throws {
+        let host = FakeHost()
+        let held = HeldWork(host)
+        let (panel, volumes, _) = made(host)
+        func drives() -> Int? { panel.debugState()["drives"] as? Int }
+        func picture() -> Data? {
+            Painter.picture(width: 508, height: 210, theme: host.theme) { panel.draw($0, Rect(x: 0, y: 0, w: 508, h: 210)) }.image?.dataProvider?.data as Data?
+        }
+        #expect(volumes.reads == 0 && drives() == 0)
+        let before = picture()
+        // A drive comes while the first answer is under way; then one answer is enough.
+        volumes.changed?()
+        held.release()
+        #expect(drives() == 3)
+        // Closed before the answer came: it is left alone.
+        volumes.list.removeLast()
+        panel.opened()
+        panel.closed()
+        let redraws = host.redraws
+        held.release()
+        #expect(drives() == 3 && host.redraws == redraws)
+        panel.opened()
+        held.release()
+        #expect(drives() == 2)
+        // Ejected, and read again in the background too.
+        let reads = volumes.reads
+        panel.act(Action("drive.eject", "1"))
+        #expect(volumes.ejected.count == 1 && volumes.reads == reads)
+        held.release()
+        #expect(drives() == 1)
+        // "No drives found" is said only once that is known.
+        volumes.list = []
+        volumes.changed?()
+        held.release()
+        #expect(drives() == 0 && picture() != before)
         panel.stop()
     }
 }

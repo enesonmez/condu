@@ -9,7 +9,10 @@ final class WidgetsPanel: Panel {
     private var countdown = Countdown()
     private var loaded = false
     private var second: Timer?
-    private var drives: [VolumeInfo] = []
+    /// Nil until they were read once.
+    private var drives: [VolumeInfo]?
+    /// Counts the times they were asked for, so that only the last answer is taken.
+    private var asked = 0
     private var observers: [NSObjectProtocol] = []
     private var kept: Kept<Countdown> { Kept("timer.json", gate: host.gate) }
     /// The weather tile, when there is one (see `WeatherTile`).
@@ -87,18 +90,31 @@ final class WidgetsPanel: Panel {
 
     override func opened() {
         load()
-        drives = host.services.volumes.volumes()
+        readDrives()
         weather?.opened()
-        host.services.volumes.watch { [weak self] in
-            guard let self = self else { return }
-            self.drives = self.host.services.volumes.volumes()
-            self.host.redraw()
-        }
+        host.services.volumes.watch { [weak self] in self?.readDrives() }
     }
 
     override func closed() {
         host.services.volumes.unwatch()
+        asked += 1
         weather?.closed()
+    }
+
+    /// In the background: one that is out of reach (on the network) can hold the answer up for long.
+    private func readDrives() {
+        asked += 1
+        let mine = asked
+        let volumes = host.services.volumes, work = host.services.work
+        work.run { [weak self] in
+            let found = volumes.volumes()
+            work.main {
+                // Asked again since, or the tab was closed: this answer isn't wanted any more.
+                guard let self = self, self.asked == mine else { return }
+                self.drives = found
+                self.host.redraw()
+            }
+        }
     }
 
     // MARK: Drawing
@@ -127,6 +143,7 @@ final class WidgetsPanel: Panel {
         let inner = r.inset(dx: 10, dy: 8)
         let (head, list) = inner.cutTop(18)
         p.heading(tr("Drives"), in: head)
+        guard let drives = drives else { return }
         guard !drives.isEmpty else {
             p.text(tr("No drives found"), in: list.cutTop(24).0, size: 11.5, color: p.subtext)
             return
@@ -213,6 +230,11 @@ final class WidgetsPanel: Panel {
 
     // MARK: What happens
 
+    private func drive(_ action: Action) -> VolumeInfo? {
+        guard let i = Int(action.arg), let drives = drives, drives.indices.contains(i) else { return nil }
+        return drives[i]
+    }
+
     override func act(_ action: Action) {
         if action.id.hasPrefix("weather."), let w = weather {
             w.act(action)
@@ -229,21 +251,19 @@ final class WidgetsPanel: Panel {
         case "timer.more": countdown.set(ms: countdown.totalMs + 60_000)
         case "timer.set": countdown.set(ms: (Int(action.arg) ?? 5) * 60_000)
         case "drive.open":
-            guard let i = Int(action.arg), drives.indices.contains(i) else { return }
-            host.open(URL(fileURLWithPath: drives[i].path))
+            guard let d = drive(action) else { return }
+            host.open(URL(fileURLWithPath: d.path))
             host.collapse()
             return
         case "drive.eject":
-            guard let i = Int(action.arg), drives.indices.contains(i) else { return }
-            let name = drives[i].name
-            host.services.volumes.eject(drives[i].path) { [weak self] ok in
+            guard let d = drive(action) else { return }
+            host.services.volumes.eject(d.path) { [weak self] ok in
                 guard let self = self else { return }
-                self.drives = self.host.services.volumes.volumes()
+                self.readDrives()
                 if !ok {
-                    self.host.show(Popup(kind: .message, symbols: ["eject"], title: trf("{} is in use", name),
+                    self.host.show(Popup(kind: .message, symbols: ["eject"], title: trf("{} is in use", d.name),
                                          body: tr("Close what is open on it and try again."), key: "eject"))
                 }
-                self.host.redraw()
             }
             return
         default: return
@@ -275,7 +295,7 @@ final class WidgetsPanel: Panel {
     override func debugState() -> [String: Any] {
         load()
         var out: [String: Any] = ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: DateText.nowMs), "totalMs": countdown.totalMs,
-                                  "drives": drives.count]
+                                  "drives": drives?.count ?? 0]
         if let w = weather { out["weather"] = w.debugState() }
         return out
     }
