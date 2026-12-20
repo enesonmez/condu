@@ -20,7 +20,8 @@ final class NotificationsPanel: Panel {
     private var open = false
     private var nextOwn = -1
     private var clearArmed: Int?
-    private var icons: [String: NSImage] = [:]
+    /// By app; an app that has no picture is remembered too, so it isn't looked for at every draw.
+    private var icons: [String: NSImage?] = [:]
     private var observers: [NSObjectProtocol] = []
     private let settle = Debounce(Notices.settle)
     private var source: NoticeSource { host.services.notices }
@@ -278,9 +279,10 @@ final class NotificationsPanel: Panel {
     private func icon(_ n: Notice) -> NSImage? {
         guard n.id >= 0 else { return nil }
         if let have = icons[n.appID] { return have }
+        guard icons.count < 100 else { return nil }
         let files = host.services.files
-        guard icons.count < 100, let path = source.appPath(n.appID), files.exists(path), let image = files.icon(path) else { return nil }
-        icons[n.appID] = image
+        let image = source.appPath(n.appID).flatMap { files.exists($0) ? files.icon($0) : nil }
+        icons[n.appID] = .some(image)
         return image
     }
 

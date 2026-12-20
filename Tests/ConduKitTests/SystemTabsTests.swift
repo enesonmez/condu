@@ -481,6 +481,21 @@ extension FakeHost {
         #expect(!source.watched)
     }
 
+    @Test func anAppThatIsGoneIsLookedForOnceNotAtEveryDraw() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[notifications]\nsystem = true\n")
+        let apps = host.fakeApps()
+        apps.gone = ["/Applications/Chat.app"]
+        let source = host.fakeNotices()
+        source.answer = .success(NotificationsTab.some(Now.date.timeIntervalSince1970))
+        let panel = NotificationsPanel(host: host)
+        panel.start()
+        panel.opened()
+        for _ in 0..<3 { Draw.panel(panel, "notifications/gone-app") }
+        #expect(source.pathsAsked > 0 && source.pathsAsked <= 3, "each app of the list asked about once, found or not")
+    }
+
     @Test func whatWasThereAtTheStartIsNotNewsAndTheFileIsNotReadAtEveryWrite() {
         TestClock.set()
         defer { TestClock.reset() }

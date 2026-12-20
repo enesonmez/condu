@@ -163,6 +163,8 @@ public final class MacNotices: NoticeSource {
 public final class ScriptedNotices: NoticeSource {
     public var answer: Result<[Notice], NoticeProblem> = .success([])
     public private(set) var reads = 0
+    /// How many times an app's place was asked for.
+    public private(set) var pathsAsked = 0
     private var changed: (() -> Void)?
 
     public init() {}
@@ -172,7 +174,10 @@ public final class ScriptedNotices: NoticeSource {
         return answer
     }
 
-    public func appPath(_ appID: String) -> String? { "/Applications/\(Notices.fallbackName(appID)).app" }
+    public func appPath(_ appID: String) -> String? {
+        pathsAsked += 1
+        return "/Applications/\(Notices.fallbackName(appID)).app"
+    }
     public func watch(_ changed: @escaping () -> Void) { self.changed = changed }
     public func unwatch() { changed = nil }
     public var watched: Bool { changed != nil }
