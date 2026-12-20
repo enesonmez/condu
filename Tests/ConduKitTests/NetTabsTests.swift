@@ -130,6 +130,16 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    @Test func namesOfDaysAndMonthsFollowTheLanguageAsItChanges() {
+        #expect(DateText.weekdayLong(0) == "Monday" && DateText.monthName(3) == "March" && DateText.monthName(3, short: true) == "Mar")
+        inTurkish {
+            #expect(DateText.weekdayLong(0) == "Pazartesi" && DateText.monthName(3) == "Mart")
+            #expect(DateText.weekdayShort(6) == "Paz")
+        }
+        #expect(DateText.weekdayLong(0) == "Monday", "back in English the cached names of Turkish are not used")
+        #expect(DateText.monthName(0).isEmpty && DateText.monthName(13).isEmpty)
+    }
+
     @Test func aPastedLinkIsCheckedAndThenFollowed() throws {
         TestClock.set()
         defer { TestClock.reset() }
