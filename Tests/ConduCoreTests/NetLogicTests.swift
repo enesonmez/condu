@@ -80,6 +80,13 @@ private func json(_ text: String) -> Any? {
         #expect(Weather.parsePlace(json(#"{"results":[{"name":"X","latitude":true,"longitude":1}]}"#)) == nil, "true is no number")
     }
 
+    @Test func numbersNoWeatherHasAreNoAnswer() {
+        let hot = WeatherTests.answer.replacingOccurrences(of: "9.0", with: "1e300")
+        #expect(Weather.parseReport(WeatherTests.london, json(hot)) == nil)
+        let far = WeatherTests.answer.replacingOccurrences(of: "2026-12-07", with: "9223372036854775807-12-07")
+        #expect(Weather.parseReport(WeatherTests.london, json(far))?.days.map(\.day) == [Day(year: 2026, month: 12, day: 6)])
+    }
+
     @Test func degreesRoundInEitherUnit() {
         #expect(Weather.degrees(9.4, fahrenheit: false) == "9°")
         #expect(Weather.degrees(-0.4, fahrenheit: false) == "0°")

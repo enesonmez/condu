@@ -139,13 +139,13 @@ public enum Weather {
     // MARK: Reading the answers
 
     private static func number(_ v: Any?) -> Double? {
-        // A true or false is no number, though JSON's reader hands both out as one type.
-        guard let n = v as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() else { return nil }
+        // A true or false is no number, though JSON's reader hands both out as one type; nor is one too big to be shown.
+        guard let n = v as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(), abs(n.doubleValue) < 1e9 else { return nil }
         return n.doubleValue
     }
 
     private static func whole(_ v: Any?) -> Int? {
-        guard let d = number(v), d == d.rounded(), abs(d) < 1e9 else { return nil }
+        guard let d = number(v), d == d.rounded() else { return nil }
         return Int(d)
     }
 
@@ -159,7 +159,8 @@ public enum Weather {
     /// "2026-12-07"
     static func parseDay(_ s: String) -> Day? {
         let parts = s.split(separator: "-", omittingEmptySubsequences: false).map { Int($0) }
-        guard parts.count == 3, let y = parts[0], let m = parts[1], let d = parts[2], (1...12).contains(m), (1...31).contains(d) else { return nil }
+        guard parts.count == 3, let y = parts[0], let m = parts[1], let d = parts[2],
+              (1...9999).contains(y), (1...12).contains(m), (1...31).contains(d) else { return nil }
         return Day(year: y, month: m, day: d)
     }
 
