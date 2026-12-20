@@ -82,18 +82,20 @@ public final class MacAudio: AudioSource {
         AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: 0)
     }
 
-    private func read<T>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ start: T) -> T? {
+    /// Only numbers: Core Audio fills in plain bytes.
+    private func read<T: Numeric>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ start: T) -> T? {
         var a = addr, value = start
         var size = UInt32(MemoryLayout<T>.size)
-        guard AudioObjectHasProperty(object, &a), AudioObjectGetPropertyData(object, &a, 0, nil, &size, &value) == noErr else { return nil }
+        guard AudioObjectHasProperty(object, &a),
+              withUnsafeMutablePointer(to: &value, { AudioObjectGetPropertyData(object, &a, 0, nil, &size, $0) }) == noErr else { return nil }
         return value
     }
 
-    private func write<T>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ value: T) {
-        var a = addr, v = value
+    private func write<T: Numeric>(_ object: AudioObjectID, _ addr: AudioObjectPropertyAddress, _ value: T) {
+        var a = addr
         var settable: DarwinBoolean = false
         guard AudioObjectHasProperty(object, &a), AudioObjectIsPropertySettable(object, &a, &settable) == noErr, settable.boolValue else { return }
-        AudioObjectSetPropertyData(object, &a, 0, nil, UInt32(MemoryLayout<T>.size), &v)
+        _ = withUnsafePointer(to: value) { AudioObjectSetPropertyData(object, &a, 0, nil, UInt32(MemoryLayout<T>.size), $0) }
     }
 
     private var outputDevice: AudioObjectID? {

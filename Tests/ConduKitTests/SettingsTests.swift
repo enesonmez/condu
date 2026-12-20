@@ -206,9 +206,11 @@ import Testing
         let slider = try control(NSSlider.self, "popups.duration_ms", w)
         // As while the slider is dragged or a menu is open: the file changes, and a permission is given.
         RunLoop.main.perform(inModes: [.eventTracking]) {
-            mac.states[.accessibility] = .allowed
-            mac.settings.lookAtPermissions()
-            mac.settings.store.set(table: "popups", key: "mic", value: "false")
+            MainActor.assumeIsolated {
+                mac.states[.accessibility] = .allowed
+                mac.settings.lookAtPermissions()
+                mac.settings.store.set(table: "popups", key: "mic", value: "false")
+            }
         }
         aTurn(.eventTracking)
         #expect(!mac.settings.store.config.popups.mic && slider.window === w && mac.changes == 0)
