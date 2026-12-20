@@ -59,11 +59,13 @@ kadar gereken her şey doğrudan geri çağrılarla çözüldü.
 `ConduApp.main()` (`Sources/ConduKit/App/ConduApp.swift`):
 
 1. `LaunchOptions.parse`: `--data-dir <klasör>`, `--settings`, `--version`,
-   `--help`, `--e2e <soket>`. Bilinmeyen argümanda yardım yazılır, çıkış kodu 2.
+   `--help`, `--e2e <soket>`, `--replaces <süreç>`. Bilinmeyen argümanda yardım
+   yazılır, çıkış kodu 2.
    macOS'in kendi eklediği argümanlar (`-NS…`, `-psn…`, `-Apple…`) yok sayılır.
 2. **Tek kopya:** `--data-dir` ve `--e2e` verilmemişse ve aynı paket kimliğiyle
    başka bir kopya çalışıyorsa, ona "Ayarlar'ı aç" dağıtık bildirimi gönderilir ve
-   yeni kopya çıkar.
+   yeni kopya çıkar. "Restart Condu" yeni kopyayı eskisi daha çalışırken başlatır ve
+   ona `--replaces` ile eskinin süreç numarasını verir; o kopya sayılmaz.
 3. Veri klasörü belirlenir; `FileGate.canHoldData` kabul etmezse çıkılır.
    `FileGate.open(dataDir:)` kapıyı kurar; veri ve geçici klasör oluşturulur.
 4. `ConfigStore` `config.toml`'u okur (yoksa yorumlardan oluşan bir başlangıç

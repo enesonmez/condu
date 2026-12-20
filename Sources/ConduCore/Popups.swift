@@ -119,6 +119,8 @@ public struct LaunchOptions: Equatable {
     public var dataDir: String?
     /// The socket the end-to-end tests drive the app through. Never open otherwise.
     public var e2eSocket: String?
+    /// The process of the Condu this one takes over from ("Restart Condu"): it is on its way out.
+    public var replaces: Int32?
     public var openSettings = false
     public var showVersion = false
     public var showHelp = false
@@ -138,6 +140,9 @@ public struct LaunchOptions: Equatable {
             case "--e2e":
                 i += 1
                 if i < args.count { o.e2eSocket = args[i] } else { o.unknown.append(a) }
+            case "--replaces":
+                i += 1
+                if i < args.count, let pid = Int32(args[i]) { o.replaces = pid } else { o.unknown.append(a) }
             case "--settings": o.openSettings = true
             case "--version", "-v": o.showVersion = true
             case "--help", "-h": o.showHelp = true
@@ -157,5 +162,6 @@ public struct LaunchOptions: Equatable {
       --settings            open Settings at the start
       --version             print the version
       --e2e <socket>        test mode: take commands from this socket
+      --replaces <process>  take over from this Condu, which is quitting (Restart Condu)
     """
 }

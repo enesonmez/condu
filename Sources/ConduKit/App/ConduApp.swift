@@ -38,8 +38,9 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     public func applicationDidFinishLaunching(_ notification: Notification) {
         // One Condu per data folder: a second start of the normal one only opens Settings there.
         if options.dataDir == nil, options.e2eSocket == nil, let id = Bundle.main.bundleIdentifier {
-            let me = ProcessInfo.processInfo.processIdentifier
-            if NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: { $0.processIdentifier != me }) {
+            let notCounted = [ProcessInfo.processInfo.processIdentifier, options.replaces]
+            let running = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+            if running.contains(where: { !notCounted.contains($0.processIdentifier) }) {
                 DistributedNotificationCenter.default().postNotificationName(
                     ConduApp.showSettings, object: nil, userInfo: nil, deliverImmediately: true)
                 NSApp.terminate(nil)
@@ -156,8 +157,9 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard url.pathExtension == "app" else { return }
         let cfg = NSWorkspace.OpenConfiguration()
         cfg.createsNewApplicationInstance = true
-        if let dir = options.dataDir { cfg.arguments = ["--data-dir", dir] }
-        // The new one starts once this one is gone: it would find itself running otherwise.
+        // The new one finds this one still running: it is told not to count it, or both would quit.
+        cfg.arguments = ["--replaces", String(ProcessInfo.processInfo.processIdentifier)]
+        if let dir = options.dataDir { cfg.arguments += ["--data-dir", dir] }
         island.shutdown()
         store.stop()
         NSWorkspace.shared.openApplication(at: url, configuration: cfg) { _, _ in

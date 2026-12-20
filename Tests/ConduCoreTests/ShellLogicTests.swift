@@ -124,6 +124,15 @@ import Testing
         #expect(LaunchOptions.parse(["--help"]).showHelp)
     }
 
+    /// "Restart Condu" starts the new one while the old one still runs: the new one is told which one that is.
+    @Test func aRestartedOneKnowsWhichOneItReplaces() {
+        let o = LaunchOptions.parse(["--data-dir", "/tmp/x", "--replaces", "4321"])
+        #expect(o.replaces == 4321 && o.dataDir == "/tmp/x" && o.unknown.isEmpty)
+        #expect(LaunchOptions.parse([]).replaces == nil)
+        #expect(LaunchOptions.parse(["--replaces"]).unknown == ["--replaces"])
+        #expect(LaunchOptions.parse(["--replaces", "me"]).unknown == ["--replaces"])
+    }
+
     @Test func whatIsNotKnownIsNamed() {
         #expect(LaunchOptions.parse(["--frobnicate"]).unknown == ["--frobnicate"])
         #expect(LaunchOptions.parse(["--data-dir"]).unknown == ["--data-dir"])
