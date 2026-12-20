@@ -63,7 +63,7 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 604 unit and drawing tests and 58 end-to-end tests, and all of them pass.
+are 605 unit and drawing tests and 58 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
@@ -406,11 +406,9 @@ permission if that has not been given.
 The volume keys are different: to answer them Condu has to be handed them
 before macOS acts, and macOS allows that only to an app you added under
 Privacy & Security, Accessibility. Condu never asks for that; it only looks
-whether it was given: when it starts, when the Mac wakes, when a setting
-changes, while **Settings** shows it (Popups, Permissions), and for a few
-minutes after you pressed the button there that opens that page. What it is
+whether it was given, every few seconds while the keys are wanted. What it is
 handed then, and what it does not see, is under [Permissions](#permissions).
-The key itself has not been tried on a real keyboard yet; see
+⌥Space and ⌃⇧4 themselves have not been tried on a real keyboard yet; see
 [Status](#status).
 
 ## Permissions
@@ -430,7 +428,7 @@ app.
 |---|---|---|---|
 | **Automation**, for Music and for Spotify | the exact place in the song, the cover, the player's volume, and the buttons (play, next, seek) | macOS asks, once for each player, when you press "Allow…" in the Music tab or one of that player's buttons; opening the tab asks nothing | the tab shows title, artist and album from the player's own notices and says how to allow the rest; the buttons change nothing |
 | **Automation**, for System Events | switching dark mode | macOS asks the first time you press the Dark mode tile | the tile says macOS did not let it; nothing is shown as switched |
-| **Accessibility** | answering the volume and mute keys in place of macOS, and the Caps Lock popup | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Popups** and **Settings, Permissions** have a button that opens the page), Condu notices within a few seconds when you got there by that button, otherwise the next time it starts or wakes | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup |
+| **Accessibility** | answering the volume and mute keys in place of macOS, and the Caps Lock popup | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Popups** and **Settings, Permissions** have a button that opens the page), Condu notices within a few seconds | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup |
 | **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works, and the popup says "Wi-Fi" in place of the name |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, their names in the popup | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings; the popup says "Bluetooth" in place of the name, for keyboards, mice, headphones and speakers |
@@ -774,10 +772,8 @@ seconds later. No administrator rights are used, so nothing that belongs to
 the system or to another user can be ended.
 
 **I allowed Accessibility and the volume keys still show macOS' popup.** Condu
-looks for that permission when it starts, when the Mac wakes and when a
-setting changes, and for a few minutes after you opened the page with the
-button in **Settings, Permissions**, which also shows whether it is there. If you got there another way, choose
-**Restart Condu** in the menu bar icon's menu.
+notices within a few seconds. **Settings, Permissions** shows whether it is
+there; if macOS' list says it is and Condu doesn't, see the next answer.
 
 **macOS asks for a permission again and again, though it is switched on.** The
 entry in System Settings belongs to an earlier build of Condu, and switching it

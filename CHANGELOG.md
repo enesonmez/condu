@@ -19,8 +19,10 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   through it. The permission is now looked up every second while there is a tap,
   and without it the tap is torn down. For Caps Lock alone the tap only listens.
   Tried again by hand the same day: the keys went back to macOS, nothing froze.
+- Accessibility given straight in System Settings is noticed within a few seconds;
+  before, only when one got there by Condu's own button.
 - Tests that set the clock back failed on a Mac started minutes before.
-- After this: `make test` 604 tests in 94 suites, `make e2e` 58 in 7.
+- After this: `make test` 605 tests in 94 suites, `make e2e` 58 in 7.
 
 ### Added: Settings say which permission is missing
 

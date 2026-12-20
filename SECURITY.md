@@ -285,8 +285,8 @@ yet".
 - Installed only if `AXIsProcessTrusted()` says the user added Condu under
   Privacy & Security, Accessibility. Condu never requests that permission
   and never brings up its question; it only looks: when it starts, when the Mac
-  wakes, when the settings change, and for five minutes after the user pressed
-  the button in Settings that opens that page.
+  wakes, when the settings change, and every three seconds while a popup needs
+  the tap and the permission isn't there.
 - Installed only while a popup needs it: `[popups] volume` together with
   `take_volume_keys`, or `caps_lock`. Otherwise there is no tap, with or
   without the permission. A Condu started with `--e2e` never installs one.

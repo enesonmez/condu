@@ -86,18 +86,22 @@ final class SystemPopups {
             // (Anew when the permission went away, and when only listening is enough or no longer is: `Keys.swift`.)
             if keys, taking != taken || !services.keys.trusted { stopKeys() }
             if !keys {
-                keys = services.keys.start(taking: taking, { [weak self] key in self?.key(key) ?? false }, lost: { [weak self] in self?.keys = false })
+                keys = services.keys.start(taking: taking, { [weak self] key in self?.key(key) ?? false }, lost: { [weak self] in self?.lostKeys() })
                 taken = taking
             }
         } else if keys {
             stopKeys()
         }
+        waitForTrust(!keys && (taking || c.capsLock))
     }
 
     func stop() {
-        trust?.invalidate()
-        trust = nil
         follow(PopupsConfig.none)
+    }
+
+    private func lostKeys() {
+        keys = false
+        waitForTrust(true)
     }
 
     private func stopKeys() {
@@ -106,25 +110,23 @@ final class SystemPopups {
     }
 
     private var trust: Timer?
+    /// How often the permission is looked up while the keys are wanted and it isn't there.
+    static let trustEvery: TimeInterval = 3
 
-    /// The user was sent to System Settings to allow the keys: looks every
-    /// few seconds, for five minutes at most, whether that has happened, so
-    /// the keys work without Condu being started again. Otherwise the
-    /// permission is looked at only when Condu starts, wakes or its settings change.
-    func expectTrust() {
-        trust?.invalidate()
-        guard !keys else { return }
-        var looks = 0
-        let t = Timer(timeInterval: 3, repeats: true) { [weak self] timer in
-            guard let self = self else { return timer.invalidate() }
-            looks += 1
-            self.follow(self.config)
-            if self.keys || looks >= 100 {
-                timer.invalidate()
-                self.trust = nil
-            }
+    /// The user may allow the keys at any time and in any way (macOS tells nobody): while they are wanted and
+    /// not allowed the permission is looked up every few seconds, which takes macOS a hundredth of a millisecond.
+    private func waitForTrust(_ wait: Bool) {
+        guard wait else {
+            trust?.invalidate()
+            trust = nil
+            return
         }
-        t.tolerance = 1
+        guard trust == nil else { return }
+        let t = Timer(timeInterval: SystemPopups.trustEvery, repeats: true) { [weak self] _ in
+            guard let self = self, self.services.keys.trusted else { return }
+            self.follow(self.config)
+        }
+        t.tolerance = SystemPopups.trustEvery / 3
         RunLoop.main.add(t, forMode: .common)
         trust = t
     }

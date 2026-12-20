@@ -62,6 +62,5 @@ struct PermissionDesk {
         case .music, .spotify, .systemEvents: page = .automation
         }
         if let url = URL(string: page.rawValue) { island.open(url) }
-        if need == .accessibility { AppServices.accessibilityMayChange() }
     }
 }

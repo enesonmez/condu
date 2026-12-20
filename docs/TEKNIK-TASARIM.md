@@ -1158,9 +1158,9 @@ kapalı olsa da çalışır.
   `services.keys.start` denenir; `MacKeys` yalnızca `AXIsProcessTrusted()`
   doğruysa bir olay dinleyicisi kurar, değilse hiçbir şey yapmaz ve hiçbir
   soru çıkarmaz. İzne başlangıçta, Mac uyanınca ve ayar değişince bakılır;
-  ayrıca kullanıcı Ayarlar'daki düğmeyle Erişilebilirlik sayfasını açtıysa beş
-  dakika boyunca üç saniyede bir bakılır (`SystemPopups.expectTrust`), böylece
-  izin verilince yeniden başlatmak gerekmez.
+  ayrıca tuşlar isteniyor ama izin yoksa üç saniyede bir bakılır
+  (`SystemPopups.trustEvery`): izin hangi yoldan verilirse verilsin macOS bunu
+  kimseye haber vermez.
 - **Dinleyici izinden uzun yaşamaz** (`System/Keys.swift`). İzin kapatılınca
   macOS olayları dinleyiciden geçirmeyi sürdürür ama çıkanı reddeder: hiçbir
   tıklama hiçbir uygulamaya ulaşmaz. Bu yüzden dinleyici varken izne saniyede

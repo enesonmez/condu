@@ -228,6 +228,8 @@ birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak oku
   kısmı olmayan Mac (pilsiz, mikrofonsuz, Wi-Fi'siz) yine çizilir; Wi-Fi
   listesi menzildeki ağları gösterir ve Wi-Fi'yi açıp kapatır; Bluetooth
   ancak listesi açıldıktan sonra sorulur ve aygıtlar oradan bağlanır.
+- **Erişilebilirlik izni** hangi yoldan verilirse verilsin birkaç saniyede
+  görülür; tuşlar istenmiyorsa bakılmaz (`SystemPopupsTests`).
 - **Tuş dinleyicisi** (`TheKeysGate`, gerçek dinleyici yerine ikizi): izin
   gidince olay gelmese de bir saniye içinde kalkar ve bir daha açılmaz.
 - **Mac'ten gelen pop-up'lar** (`SystemPopupsTests`): ses yalnızca değişince

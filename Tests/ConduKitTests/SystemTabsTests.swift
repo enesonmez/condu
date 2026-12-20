@@ -1446,6 +1446,27 @@ extension FakeHost {
         #expect(!mac.listensToKeys)
     }
 
+    @MainActor @Test func thePermissionIsNoticedHoweverItWasGiven() {
+        let host = FakeHost()
+        let (popups, mac) = made(host)
+        #expect(!mac.listensToKeys)
+        // Given in System Settings: nobody tells Condu.
+        mac.isTrusted = true
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: SystemPopups.trustEvery * 1.5))
+        #expect(mac.takesKeys && popups.listening.contains("keys"))
+        // Taken back and given again, the same.
+        mac.loseTrust()
+        mac.isTrusted = true
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: SystemPopups.trustEvery * 1.5))
+        #expect(mac.takesKeys)
+        popups.stop()
+        mac.isTrusted = false
+        popups.follow(PopupsConfig.none)
+        mac.isTrusted = true
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: SystemPopups.trustEvery * 1.5))
+        #expect(!mac.listensToKeys, "not wanted: not looked for either")
+    }
+
     @Test func withoutThePermissionNoKeyIsHeldAnyLonger() {
         let host = FakeHost()
         let (popups, mac) = made(host)

@@ -68,8 +68,8 @@ section 17. Here is how to write the code.
   tests how often macOS would have asked; the first must stay 0.
 - Accessibility is only looked at (`AXIsProcessTrusted()`), never requested:
   when `SystemPopups` starts, when the Mac wakes, when the settings change, and
-  every three seconds for five minutes after the user pressed the Settings
-  button that opens that page (`SystemPopups.expectTrust`).
+  every three seconds while the keys are wanted and not allowed
+  (`SystemPopups.trustEvery`): macOS tells nobody that it was given.
 - **An event tap that can take events freezes the Mac if it outlives the
   permission.** `MacKeys` (`Keys.swift`) looks every second and tears it down
   with `CFMachPortInvalidate`. Never switch a tap back on without

@@ -139,11 +139,6 @@ public enum AppServices {
         }
     }
 
-    /// The user pressed the button that opens the Accessibility page: the keys may be allowed in a moment.
-    static func accessibilityMayChange() {
-        popups?.expectTrust()
-    }
-
     static func permissionsChanged() {
         popups?.again()
     }
