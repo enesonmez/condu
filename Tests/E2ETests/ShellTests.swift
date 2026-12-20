@@ -152,6 +152,12 @@ import Testing
         #expect(!(try app.send("settings", ["open": false]).bool("visible")))
     }
 
+    @Test func manageCalendarsSaysSoWhenTheirTabIsSwitchedOff() throws {
+        let app = try Condu(config: "panels = [\"notes\"]\n")
+        #expect(!(try app.send("service", ["settingsAction": "calendars"]).bool("open")))
+        #expect(try app.state().dict("popup").string("title") == "The Calendar tab is switched off")
+    }
+
     @Test func theSettingsSayWhichPermissionIsMissingAndLeadToIt() throws {
         let app = try Condu()
         try app.send("service", ["controls": ["trusted": false, "bluetoothPermission": "unasked"]])

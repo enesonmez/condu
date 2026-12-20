@@ -150,7 +150,11 @@ public enum AppServices {
         switch key {
         case "calendars":
             // The list of followed calendars is in the Calendar tab.
-            guard app.store.config.panelOrder.contains(.calendar) else { return }
+            guard app.store.config.panelOrder.contains(.calendar) else {
+                app.island.show(Popup(kind: .message, symbols: ["calendar"], title: tr("The Calendar tab is switched off"),
+                                      body: tr("Switch it on in Settings, Tabs."), canWait: true))
+                return
+            }
             app.island.expand(.calendar)
             (app.island.panel(.calendar) as? CalendarPanel)?.manage()
         default: break

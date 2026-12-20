@@ -940,3 +940,5 @@ Not allowed	İzin yok
 Not asked yet	Henüz sorulmadı
 Not used: the Mac's notifications are switched off	Kullanılmıyor: Mac'in bildirimleri kapalı
 Can't be told while that app isn't running	O uygulama çalışmıyorken bilinemez
+The Calendar tab is switched off	Takvim sekmesi kapalı
+Switch it on in Settings, Tabs.	Ayarlar, Sekmeler bölümünden açabilirsiniz.

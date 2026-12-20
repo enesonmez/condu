@@ -813,7 +813,8 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
 
 - **Liste.** Seçili günün başlığının yanındaki takvim düğmesi (ya da Ayarlar →
   Calendar → "Your calendars" → "Manage…"; `AppServices.settingsAction`
-  adayı Takvim sekmesinde açar) "Your calendars" listesini sekmenin içinde
+  adayı Takvim sekmesinde açar, sekme kapalıysa bunu bir pop-up söyler) "Your
+  calendars" listesini sekmenin içinde
   açar: Google, Outlook ve Todoist çipleri, her biri için gizli bağlantıyı
   bulmanın üç adımı (`FeedProvider`), hizmetin kendi ayar sayfasını tarayıcıda
   açan düğme (`host.open`) ve "Paste link". "Done" ya da Esc geri döner. Ada
