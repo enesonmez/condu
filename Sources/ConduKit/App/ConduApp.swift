@@ -157,6 +157,8 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // The new one finds this one still running: it is told not to count it, or both would quit.
         cfg.arguments = ["--replaces", String(ProcessInfo.processInfo.processIdentifier)]
         if let dir = options.dataDir { cfg.arguments += ["--data-dir", dir] }
+        // It takes over the keys, the popups and the files: this one lets go of them first.
+        AppServices.stop()
         island.shutdown()
         store.stop()
         NSWorkspace.shared.openApplication(at: url, configuration: cfg) { _, _ in
