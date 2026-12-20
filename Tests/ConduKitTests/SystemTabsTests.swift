@@ -496,6 +496,26 @@ extension FakeHost {
         #expect(source.pathsAsked > 0 && source.pathsAsked <= 3, "each app of the list asked about once, found or not")
     }
 
+    @Test func whatWasThereBeforeIsNoNewsOnceTheCentreCanBeReadAgain() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[notifications]\nsystem = true\n")
+        host.fakeApps()
+        host.isOpen = false
+        let source = host.fakeNotices()
+        let old = NotificationsTab.some(Now.date.timeIntervalSince1970)
+        source.answer = .success(old)
+        let panel = NotificationsPanel(host: host)
+        panel.start()
+        for answer in [.failure(.unreadable), .success(old)] as [Result<[Notice], NoticeProblem>] {
+            source.answer = answer
+            source.say()
+            panel.settle.flush()
+        }
+        #expect(panel.badge == 0 && host.popups.isEmpty)
+        panel.stop()
+    }
+
     @Test func aChangeOfAnotherSettingDoesNotReadTheCentreAgain() {
         TestClock.set()
         defer { TestClock.reset() }

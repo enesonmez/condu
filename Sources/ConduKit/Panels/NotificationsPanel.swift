@@ -111,6 +111,8 @@ final class NotificationsPanel: Panel {
         case .failure(let why):
             problem = why
             _ = store.sync([])
+            // What is there once it can be read again is no news.
+            primed = false
         case .success(let list):
             // Readable now and not before (access was given meanwhile): its changes are listened to from here on.
             if problem != nil { listen() }
@@ -311,7 +313,7 @@ final class NotificationsPanel: Panel {
             host.setConfig(table: "notifications", key: "mute", value: ConfigEdit.literal(next))
         case "notice.enable":
             host.setConfig(table: "notifications", key: "system", value: ConfigEdit.literal(true))
-            follow()
+            configChanged()
         case "notice.settings":
             if let url = URL(string: SystemSettings.Page.fullDiskAccess.rawValue) { host.open(url) }
             return
