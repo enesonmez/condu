@@ -33,11 +33,17 @@ public struct Shelf: Codable, Equatable {
         paths.removeAll { $0 == path }
     }
 
-    /// Without the files that are no longer where they were.
+    /// Without the files that are no longer where they were. Those on a disk that is away stay: they come back with it.
     public mutating func dropMissing(exists: (String) -> Bool) -> Bool {
         let before = paths.count
-        paths.removeAll { !exists($0) }
+        paths.removeAll { !exists($0) && !Shelf.isAway($0, exists: exists) }
         return paths.count != before
+    }
+
+    /// Whether `path` is on a disk that isn't there just now: a stick that was pulled out, a server out of reach.
+    public static func isAway(_ path: String, exists: (String) -> Bool) -> Bool {
+        let parts = path.split(separator: "/", maxSplits: 2)
+        return parts.count == 3 && parts[0] == "Volumes" && !exists("/Volumes/\(parts[1])")
     }
 }
 

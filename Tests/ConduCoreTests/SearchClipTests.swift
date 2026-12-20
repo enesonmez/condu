@@ -172,6 +172,14 @@ import Testing
         #expect(!s.dropMissing { _ in true })
     }
 
+    @Test func aFileOnADiskThatIsAwayStaysUntilTheDiskIsBackWithoutIt() {
+        var s = Shelf(paths: ["/Volumes/Stick/plan.pdf", "/Volumes/Here/gone.txt", "/Volumes", "/gone.txt"])
+        #expect(s.dropMissing { $0 == "/Volumes/Here" })
+        #expect(s.paths == ["/Volumes/Stick/plan.pdf"])
+        #expect(s.dropMissing { $0 == "/Volumes/Stick" })
+        #expect(s.paths.isEmpty)
+    }
+
     @Test func thereIsAMost() {
         var s = Shelf()
         let got3 = s.add((0..<100).map { "/f\($0)" })

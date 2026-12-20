@@ -412,10 +412,11 @@ extension FakeHost {
     @Test func aFileThatIsGoneLeavesTheShelf() {
         let host = FakeHost()
         let urls = files(host, ["here.txt"])
-        host.keep("shelf.json", Shelf(paths: [urls[0].path, "/nowhere/gone.txt"], move: true))
+        let paths = [urls[0].path, "/nowhere/gone.txt", "/Volumes/Condu test stick/away.txt"]
+        host.keep("shelf.json", Shelf(paths: paths, move: true))
         let panel = ShelfPanel(host: host)
         panel.opened()
-        #expect(panel.debugState()["names"] as? [String] == ["here.txt"])
+        #expect(panel.debugState()["names"] as? [String] == ["here.txt", "away.txt"], "one on a disk that was pulled out stays")
         #expect(panel.debugState()["move"] as? Bool == true)
     }
 }
