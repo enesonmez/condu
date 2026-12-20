@@ -140,6 +140,8 @@ public struct FeedState {
 public enum Feeds {
     /// How often the events are fetched again (seconds).
     public static let every = 30.0 * 60
+    /// Or sooner, when the tab is opened and the last read is older than this (seconds).
+    public static let stale = 5.0 * 60
     /// The note comes this long before an event (minutes).
     public static let noteBefore = 10
     /// The days kept, around today.

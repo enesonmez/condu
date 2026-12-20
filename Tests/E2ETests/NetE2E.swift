@@ -117,8 +117,14 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         #expect(try app.waitPanel("calendar") { $0["events"] as? Int == 1 })
         #expect(stub.requests.count == 1)
         #expect(stub.requests.first?.headers["cookie"] == nil, "what the server set is not kept")
-        // Removing it forgets the link.
+        // Opening the tab reads it again, but not when that was just done.
         try app.open("calendar")
+        #expect(stub.requests.count == 1)
+        try app.send("close")
+        try app.send("clock", ["advance": 6 * 60.0])
+        try app.open("calendar")
+        #expect(try app.wait { _ in stub.requests.count == 2 })
+        // Removing it forgets the link.
         try app.click("cal.manage")
         try app.click("cal.remove:0")
         c = try app.panel("calendar")

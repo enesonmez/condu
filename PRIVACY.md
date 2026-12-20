@@ -102,7 +102,8 @@ of Bluetooth devices; the volume, the battery and the other switches.
   writes to a calendar and has no way to.
 - **What leaves your Mac:** a request for that link, to the link's own host
   (Google, Outlook, Todoist, or wherever it points): once when you paste it,
-  then at every start and every 30 minutes while Condu runs. A `webcal://`
+  then at every start, every 30 minutes while Condu runs, and when you open the
+  Calendar tab and the last time was 5 minutes ago or more. A `webcal://`
   link is asked over https. Nothing from the calendar is sent anywhere else.
 - **While you follow no calendar,** nothing is asked and no timer runs.
   Removing a calendar from the list (its x) forgets its link and its events.
@@ -389,7 +390,7 @@ request today's Condu can make:
 
 | What you do | Who is asked | When | What it gets |
 |---|---|---|---|
-| Paste a calendar's link | the link's own host | once to check it; then at every start and every 30 minutes | a request for that link |
+| Paste a calendar's link | the link's own host | once to check it; then at every start, every 30 minutes, and when the Calendar tab is opened after 5 minutes or more | a request for that link |
 | Type a place for the weather | [Open-Meteo](https://open-meteo.com): `geocoding-api.open-meteo.com`, `api.open-meteo.com` | the name once per run of Condu; the weather when the Widgets tab is opened, at most every 30 minutes (after a failure, again after 20 seconds) | the place's name; then its position, rounded to two decimals |
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour and when the day changes; the day's picture is fetched once | the same |

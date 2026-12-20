@@ -845,7 +845,8 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
   kalır. Anahtar için macOS'in sorması gerekiyorsa (`CalendarFeeds.lock`)
   sekmede rozet ve "Unlock…" düğmeli bir kart görünür. En çok 8 takvim, altı renkten biri.
 - **Okuma.** Açılışta bir kez ve sonra her 30 dakikada (`Feeds.every`; tek
-  atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur). Etkinlikler
+  atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur); sekme açılınca da,
+  son okuma 5 dakikadan eskiyse (`Feeds.stale`). Etkinlikler
   yalnızca bellekte durur: bugünden 62 gün geriye, 400 gün ileriye. Yanıt
   vermeyen takvim elindeki etkinlikleri korur (`FeedState.apply`). Hiç takvim
   yokken ne istek ne zamanlayıcı vardır.

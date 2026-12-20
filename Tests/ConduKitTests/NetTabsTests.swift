@@ -133,6 +133,33 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    @Test func openingTheTabReadsTheCalendarsAgainWhenTheLastReadIsFiveMinutesOld() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        var events = [("Stand-up", local(15 * 60))]
+        let net = host.fakeNet { $0 == CalendarFeedsTab.secret ? ics("Team", events) : nil }
+        let (panel, _) = made(host)
+        panel.opened()
+        #expect(net.asked.isEmpty, "no calendar, no question")
+        panel.act(Action("cal.manage"))
+        panel.act(Action("cal.paste"))
+        events.append(("Dentist", local(17 * 60)))
+        TestClock.advance(minutes: 4)
+        panel.closed()
+        panel.opened()
+        #expect(net.asked.count == 1, "read a moment ago")
+        TestClock.advance(minutes: 1)
+        panel.closed()
+        panel.opened()
+        #expect(net.asked.count == 2 && panel.feeds.state.events.count == 2, "the new event is there")
+        #expect((panel.feeds.again?.fireDate.timeIntervalSinceNow ?? 0) > 25 * 60, "and the half hour counts from here")
+        panel.closed()
+        panel.opened()
+        #expect(net.asked.count == 2)
+        panel.stop()
+    }
+
     @Test func namesOfDaysAndMonthsFollowTheLanguageAsItChanges() {
         #expect(DateText.weekdayLong(0) == "Monday")
         #expect(DateText.monthName(3) == "March" && DateText.monthName(3, short: true) == "Mar")

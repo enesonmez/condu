@@ -1,7 +1,7 @@
 // The calendars the user follows by their secret link (Google Calendar,
 // Outlook, Todoist): read only, never written to. The links are kept sealed
-// in calendars.json; the events are fetched now and every half hour and kept
-// in memory only. Nothing is fetched, and no timer runs, while no calendar
+// in calendars.json; the events are fetched now, every half hour, and when the tab
+// is opened after a while, and kept in memory only. Nothing is fetched, and no timer runs, while no calendar
 // is followed.
 
 import AppKit
@@ -73,9 +73,11 @@ final class CalendarFeeds {
         return state.feeds.count > before
     }
 
-    /// Looks again without asking: the key may have been unlocked elsewhere (a private copy in the Clipboard tab).
+    /// The tab was opened. An event added a moment ago shouldn't wait for the next half hour. And the key may have been
+    /// unlocked elsewhere (a private copy in the Clipboard tab): looks again without asking.
     func look() {
         load()
+        if let last = lastRead, Now.date.timeIntervalSince(last) >= Feeds.stale { fetchAll() }
         guard !unopened.isEmpty, lock != .asking else { return }
         if open() { fetchAll() }
         host.liveChanged()

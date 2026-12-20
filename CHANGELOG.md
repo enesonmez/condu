@@ -17,6 +17,14 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   leaves the screen now until macOS' tool is done, whether a picture was taken
   or not; a popup that comes meanwhile waits.
 
+### Changed: opening the Calendar reads the calendars again
+
+- A followed calendar was read at the start and every half hour only, so an event
+  just added showed late, and one less than half an hour off could pass without
+  its note. Opening the tab reads them too now, if the last read is five minutes
+  old or more.
+- After this: `make test` 686 tests in 98 suites, `make e2e` 65 in 7.
+
 ### Fixed: the question before Screen time is cleared
 
 - "Clear?" lay over "7 days" where it is a longer word, as in Turkish (found by
