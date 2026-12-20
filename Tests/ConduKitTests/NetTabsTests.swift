@@ -109,6 +109,27 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    @Test func wakingAfterHalfAnHourReadsTheCalendarsAgainButNotBefore() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let net = host.fakeNet { $0 == CalendarFeedsTab.secret ? ics("Team", [("Stand-up", local(15 * 60))]) : nil }
+        let (panel, _) = made(host)
+        panel.act(Action("cal.manage"))
+        panel.act(Action("cal.paste"))
+        #expect(net.asked.count == 1)
+        func wake() { NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil) }
+        TestClock.advance(minutes: 10)
+        wake()
+        #expect(net.asked.count == 1, "ten minutes: not yet")
+        TestClock.advance(minutes: 21)
+        wake()
+        #expect(net.asked.count == 2, "asleep past the half hour: read now, not at the end of the awake timer")
+        wake()
+        #expect(net.asked.count == 2, "and not at every wake")
+        panel.stop()
+    }
+
     @Test func aPastedLinkIsCheckedAndThenFollowed() throws {
         TestClock.set()
         defer { TestClock.reset() }

@@ -16,6 +16,8 @@ final class CalendarFeeds {
     private var soon: Timer?
     private var noted = Set<Feeds.Noted>()
     private var fetching = false
+    /// When the calendars were last read, by the clock that goes on while the Mac sleeps (the timer's does not).
+    private var lastRead: Date?
     /// Calendars whose link couldn't be opened this time: written back as they were, not lost.
     private(set) var unopened: [KeptFeed] = []
     /// Where the key stands that opens those links.
@@ -136,6 +138,12 @@ final class CalendarFeeds {
         soon = nil
     }
 
+    /// The Mac woke up: reads again if the last read is half an hour old by the clock, however long of that it slept.
+    func wake() {
+        guard !state.feeds.isEmpty, let last = lastRead, Now.date.timeIntervalSince(last) >= Feeds.every else { return }
+        fetchAll()
+    }
+
     private func schedule() {
         again?.invalidate()
         again = nil
@@ -181,6 +189,7 @@ final class CalendarFeeds {
             work.main {
                 guard let self = self else { return }
                 self.fetching = false
+                self.lastRead = Now.date
                 self.state.apply(fetched)
                 self.schedule()
                 self.check()
@@ -252,6 +261,7 @@ final class CalendarFeeds {
                         self.state.events.append(contentsOf: got.events.map { (id, $0) })
                         self.save()
                         self.state.check = .found(name: name, events: got.events.count)
+                        self.lastRead = Now.date
                         self.schedule()
                         self.check()
                     }
