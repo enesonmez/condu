@@ -1210,6 +1210,12 @@ extension FakeHost {
         mac.names = true
         mac.sayWifi()
         #expect(panel.debugState()["networks"] as? Int == 5)
+        // Right after the start macOS hasn't said yet: that is no reason to ask again for what was given.
+        mac.names = false
+        mac.namesUnknown = true
+        p = Draw.panel(panel, "controls/wifi-names-unknown")
+        #expect(!Draw.click(panel, p, "ctl.names"))
+        mac.namesUnknown = false
         // It was no: macOS doesn't ask a second time, so the button opens the page where it can be changed.
         mac.names = false
         mac.namesRefused = true

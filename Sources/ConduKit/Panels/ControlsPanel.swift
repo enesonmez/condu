@@ -302,6 +302,10 @@ final class ControlsPanel: Panel {
             return
         }
         let names = s.wifi.namesPermission
+        if names == .unknown {
+            p.text(tr("Looking…"), in: body.centred(w: body.w, h: 20), size: 12, color: p.subtext, align: .centre)
+            return
+        }
         if names != .allowed {
             // Without the names there is nothing to list.
             let (button, text) = body.cutBottom(34)

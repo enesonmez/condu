@@ -302,7 +302,17 @@ public extension WifiSource {
 
 public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationManagerDelegate {
     private let watchers = Watchers<Void>()
-    private var location: CLLocationManager?
+    /// One for as long as Condu runs. A new one says "not asked yet" until macOS has answered it a moment
+    /// later: with a new one at every look, a permission given before the last start was never seen.
+    private lazy var location: CLLocationManager = {
+        let manager = CLLocationManager()
+        manager.delegate = self
+        madeAt = Date()
+        return manager
+    }()
+    private var madeAt = Date()
+    /// macOS has said where the permission stands (it does so once by itself, right after the start).
+    private var told = false
 
     private var interface: CWInterface? { CWWiFiClient.shared().interface() }
 
@@ -326,27 +336,25 @@ public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationMan
         // Location Services switched off for the whole Mac: System Settings is the place for that too.
         guard CLLocationManager.locationServicesEnabled() else { return .refused }
         let status: CLAuthorizationStatus
-        if #available(macOS 11.0, *) { status = (location ?? CLLocationManager()).authorizationStatus } else { status = CLLocationManager.authorizationStatus() }
+        if #available(macOS 11.0, *) { status = location.authorizationStatus } else { status = CLLocationManager.authorizationStatus() }
         switch status {
         case .authorizedAlways, .authorized: return .allowed
-        case .notDetermined: return .unasked
+        // (Should macOS never say it, two seconds are enough to believe it.)
+        case .notDetermined: return told || Date().timeIntervalSince(madeAt) > 2 ? .unasked : .unknown
         default: return .refused
         }
     }
 
-    public func askForNames() {
-        let manager = location ?? CLLocationManager()
-        location = manager
-        manager.delegate = self
-        manager.requestWhenInUseAuthorization()
-    }
+    public func askForNames() { location.requestWhenInUseAuthorization() }
 
     public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        told = true
         watchers.tell(())
     }
 
     public func watch(_ changed: @escaping (()) -> Void) -> Int {
         let token = watchers.add(changed)
+        _ = location
         let client = CWWiFiClient.shared()
         client.delegate = self
         try? client.startMonitoringEvent(with: .powerDidChange)
@@ -672,6 +680,8 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public var names = true
     /// While `names` is false: the user said no, and macOS doesn't ask again.
     public var namesRefused = false
+    /// While `names` is false: macOS hasn't said yet, as in the first moment after the start.
+    public var namesUnknown = false
     public var refusesPower = false
     public var bluetoothOn: Bool? = true
     /// What macOS says about Bluetooth. While it is `unasked`, anything asked of Bluetooth brings up the question.
@@ -745,7 +755,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
         did.append("scan")
         return wifiOn == true ? found.map { WifiNetwork(name: names ? $0.name : "", signal: $0.signal, secured: $0.secured) } : []
     }
-    public var namesPermission: Permission { names ? .allowed : (namesRefused ? .refused : .unasked) }
+    public var namesPermission: Permission { names ? .allowed : (namesUnknown ? .unknown : (namesRefused ? .refused : .unasked)) }
     public func askForNames() { did.append("ask for names") }
     public func watch(_ changed: @escaping (()) -> Void) -> Int { wifiWatchers.add(changed) }
     public func sayWifi() { wifiWatchers.tell(()) }

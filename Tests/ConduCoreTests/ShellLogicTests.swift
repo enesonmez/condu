@@ -163,6 +163,7 @@ import Testing
         #expect(NeedLine.listed(.location, .allowed) == NeedLine(mark: .good, text: "Allowed", button: nil))
         #expect(NeedLine.listed(.location, .unasked).button == "Allow…")
         #expect(NeedLine.listed(.accessibility, .refused) == NeedLine(mark: .missing, text: "Not allowed", button: "Open System Settings…"))
+        #expect(NeedLine.listed(.location, .unknown).button == nil, "macOS tells in a moment")
         #expect(NeedLine.listed(.music, .unknown).mark == .plain && NeedLine.listed(.fullDisk, .unknown).text != NeedLine.listed(.music, .unknown).text)
     }
 

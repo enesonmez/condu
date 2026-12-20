@@ -132,13 +132,10 @@ thing yet**. "Not proven yet" below lists it.
   - Apple's Music (Automation). Spotify was tried by hand and works: the
     cover, the running time and the buttons; dragging the seek line was not
     tried;
-  - switching dark mode through System Events (Automation);
   - reading the real Notification Centre (Full Disk Access). Its file has no
     documented layout and was not seen on macOS 26: Condu reads it the way
     earlier macOS versions laid it out and says "can't read" when that does
     not fit;
-  - connecting and disconnecting a device from the Bluetooth list, and
-    switching Wi-Fi from the Wi-Fi list (both lists themselves were tried);
   - really ending an app from the Task Manager.
 - What *was* run against the real Mac, read only: measuring processors,
   memory, disks, network and processes; the calls that say which app is in

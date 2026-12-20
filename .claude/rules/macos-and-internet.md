@@ -75,6 +75,9 @@ section 17. Here is how to write the code.
   `Resources/Condu.entitlements` names them: the button then does nothing and
   no stand-in shows it; `locationd`'s or `tccd`'s log does. `make gates` checks
   it against `Info.plist`.
+- **Keep one `CLLocationManager`.** A new one says "not determined" until macOS
+  has answered, a moment later, through its delegate; until then the permission
+  is `.unknown`, not `.unasked`.
 - **macOS asks once.** After a "no" a button that asks does nothing either:
   look the permission up and open System Settings when it is `.refused`.
 - **Signature.** Signed ad hoc, every build is another app to macOS: the old

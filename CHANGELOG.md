@@ -39,6 +39,9 @@ Found by hand on 2026-12-20.
   `make gates` compares the two. Once the question was answered with no, the
   button opens the page of System Settings instead, because macOS does not ask
   twice; after a yes the list fills at once.
+- After a restart the Wi-Fi list asked again for a Location permission that had
+  been given: macOS answers a moment after it is first asked, and Condu asked
+  anew, and read too early, at every look.
 - A Bluetooth permission given again (after a rebuild) would not have reached
   the popups until a setting changed, the Space changed or the Mac woke. (Found
   while looking for the above, in a test.)
@@ -93,7 +96,9 @@ Found by hand on 2026-12-20.
   Bluetooth, the last two with and without a permission; the questions for
   Location and Bluetooth and the two lists after them; the volume line, mute
   and the sound outputs, and an HDMI screen whose level can't be set, where the
-  keys stay macOS'.
+  keys stay macOS'; every tile of Quick Controls, with switching Wi-Fi,
+  connecting and disconnecting a headset, and dark mode with its question
+  answered with no and then with yes.
 
 ### Added: your apps in Search
 

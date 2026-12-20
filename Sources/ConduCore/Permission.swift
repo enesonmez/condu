@@ -83,7 +83,7 @@ public struct NeedLine: Equatable {
     public static func below(_ need: Need, _ p: Permission, on: Bool) -> NeedLine {
         if p == .allowed { return NeedLine(mark: .good, text: trf("{} is allowed", tr(need.title)), button: nil) }
         let text = need.adds.map { tr($0) } ?? trf("Needs a permission from macOS: {}", tr(need.title))
-        return NeedLine(mark: on && need.adds == nil ? .missing : .plain, text: text, button: on ? button(p) : nil)
+        return NeedLine(mark: on && need.adds == nil ? .missing : .plain, text: text, button: on && !(need == .location && p == .unknown) ? button(p) : nil)
     }
 
     /// On the page that lists them all.
@@ -93,6 +93,8 @@ public struct NeedLine: Equatable {
         case .unasked: return NeedLine(mark: .plain, text: tr("Not asked yet"), button: button(p))
         case .refused: return NeedLine(mark: .missing, text: tr("Not allowed"), button: button(p))
         case .unknown:
+            // (macOS tells where Location stands a moment after the start.)
+            if need == .location { return NeedLine(mark: .plain, text: tr("Looking…"), button: nil) }
             return NeedLine(mark: .plain, text: need == .fullDisk ? tr("Not used: the Mac's notifications are switched off")
                 : tr("Can't be told while that app isn't running"), button: button(p))
         }

@@ -709,6 +709,7 @@ test duruyor:
 | Adında rakam olan SVG öznitelikleri (`x1`, `x2`) okunmuyordu; geçişler düz renk çıkıyordu | `SVGPictures.aPictureIsDrawnInItsColours` |
 | İngilizce olmayan macOS'te uygulama yalnızca çevrilmiş adıyla bulunuyordu | `anAppIsFoundByItsNameInTheUsersLanguageAndByItsFile`, E2E `searchFindsAnAppOpensItAndRemembersIt` |
 | Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
+| Konum izni verilmişken Condu yeniden açılınca "izin yok" diyordu: her bakışta yeni bir `CLLocationManager` açılıyor, macOS yanıtlamadan okunuyordu (elle denerken bulundu) | yalnızca arayüzü: `ControlsTab`, `controls/wifi-names-unknown`; `MacWifi`'nin kendisi `HK-3` ile |
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
 | Pano sekmesinin çipleri uzun sözcüklü dillerde dar genişliğe sığmıyor, son ikisi hiç çizilmiyordu | `TabsInTurkish.everyBuiltTabFitsInTurkish` |
 
@@ -934,26 +935,28 @@ Hızlı Kontroller:
       2026, MacBook Air M2, macOS 26.3.1, HDMI ekran. Çıkış değişti, ama
       ekrandan ses gelmedi: macOS'in ses hizmeti HDMI aygıtını başlatamadı
       (`coreaudiod`: "failed to start"), Condu'yla ilgisi görünmüyor.)
-- [ ] `HK-2` Mikrofon kutucuğu mikrofonu sessize alıyor ve geri açıyor.
+- [x] `HK-2` Mikrofon kutucuğu mikrofonu sessize alıyor ve geri açıyor. (20 Aralık
+      2026, MacBook Air M2, macOS 26.3.1.)
 - [ ] `HK-3` Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
       "Allow…" macOS'in Konum sorusunu çıkarıyor; izinden sonra menzildeki
       ağlar geliyor, bağlı olan başta; 8 saniyede bir yenileniyor; üstteki
       anahtar Wi-Fi'yi gerçekten kapatıp açıyor; "More Wi-Fi settings" doğru
       sayfayı açıyor. Soruya "hayır" denmişse düğme Sistem Ayarları'nın Konum
-      sayfasını açıyor. (20 Aralık 2026: soru çıktı, izinden sonra ağlar
-      listelendi; üstteki anahtar, "More Wi-Fi settings" ve "hayır" kaldı.)
-- [ ] `HK-4` Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
+      sayfasını açıyor. (20 Aralık 2026: "hayır" dışında hepsi
+      tamam. Condu yeniden açılınca verilmiş izin görülmüyordu; düzeltildi,
+      yeniden denenecek.)
+- [x] `HK-4` Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
       da) macOS Bluetooth sorusu çıkmıyor;
       basınca (soruyorsa) soruyor; eşleşmiş aygıtlar listeleniyor; "Connect"
       ve "Disconnect" çalışıyor, kapalı ya da uzaktaki aygıtta sekme söylüyor;
-      Bluetooth kapalıyken liste bunu söylüyor. (20 Aralık 2026: soru yalnızca
-      listeyle çıktı, izinden sonra aygıtlar listelendi; "Connect",
-      "Disconnect" ve kapalı Bluetooth kaldı.)
-- [ ] `HK-5` Karanlık mod (Otomasyon: System Events): ilk basışta macOS soruyor;
+      Bluetooth kapalıyken liste bunu söylüyor. (20 Aralık 2026, macOS 26.3.1. "Disconnect"te
+      iş bitmeden yazı kalkıyordu: düzeltildi, `GN-10` ile birlikte bakılacak.)
+- [x] `HK-5` Karanlık mod (Otomasyon: System Events): ilk basışta macOS soruyor;
       "hayır"da sekme söylüyor ve kutucuk değişmiyor; "evet"te Mac gerçekten
-      koyu/açık oluyor ve kutucuk izliyor.
-- [ ] `HK-6` Night Shift, Focus, Display ve Battery kutucukları doğru Sistem Ayarları
-      sayfasını açıyor (macOS 12 ve öncesinde de).
+      koyu/açık oluyor ve kutucuk izliyor. (20 Aralık 2026, macOS 26.3.1.)
+- [x] `HK-6` Night Shift, Focus, Display ve Battery kutucukları doğru Sistem Ayarları
+      sayfasını açıyor. (20 Aralık 2026, macOS 26.3.1. macOS 12 ve öncesi
+      `OS-8` ile birlikte denenecek.)
 - [ ] `HK-7` Pilsiz bir Mac'te pil kutucuğu "Power / No battery" diyor.
 
 Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
