@@ -60,7 +60,8 @@ section 17. Here is how to write the code.
 - **Never remember that a permission was given.** macOS ties it to the build,
   and after a rebuild the remembered "yes" makes it ask at the start. Look it up
   each time with a call that doesn't ask (`Permission`:
-  `MusicSource.permission`, `BluetoothSource.permission`) and let macOS ask only
+  `MusicSource.permission`, `BluetoothSource.permission`,
+  `WifiSource.namesPermission`) and let macOS ask only
   from a click (`MusicSource.request`, in `work.run`, because it waits). Only
   `{"bluetooth": true}` (the list was used) is kept, in `controls.json`.
 - `ScriptedMusic.surprises` and `ScriptedControls.bluetoothQuestions` count in
@@ -69,6 +70,13 @@ section 17. Here is how to write the code.
   when `SystemPopups` starts, when the Mac wakes, when the settings change, and
   every three seconds for five minutes after the user pressed the Settings
   button that opens that page (`SystemPopups.expectTrust`).
+- **The hardened runtime refuses some questions in silence** (Location, Apple
+  Events, microphone, camera, contacts, calendars, photos) unless
+  `Resources/Condu.entitlements` names them: the button then does nothing and
+  no stand-in shows it; `locationd`'s or `tccd`'s log does. `make gates` checks
+  it against `Info.plist`.
+- **macOS asks once.** After a "no" a button that asks does nothing either:
+  look the permission up and open System Settings when it is `.refused`.
 - **Signature.** Signed ad hoc, every build is another app to macOS: the old
   entry stays in System Settings, switched on, and is refused ("Failed to match
   existing code requirement" in `tccd`'s log), and switching it off and on

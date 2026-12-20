@@ -205,6 +205,15 @@ import Testing
         said = try tell(["devices": [["id": "aa-01", "name": "Headphones", "connected": true]], "say": "wireless"])
         #expect(said.dict("popup").string("title") == "Bluetooth" && said.dict("popup").string("body") == "Connected")
         #expect(said["bluetoothQuestions"] as? Int == 0 && !said.strings("did").contains("devices"))
+        // The button brings up macOS' question; once that was answered with no, the page of System Settings.
+        try app.open("controls")
+        try app.click("ctl.tile:wifi")
+        try app.click("ctl.names")
+        #expect(try tell([:]).strings("did").contains("ask for names"))
+        _ = try tell(["namesRefused": true])
+        try app.click("ctl.names")
+        #expect(try app.opened() == ["x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"])
+        try app.send("close")
         // Both are allowed: from now on by name.
         said = try tell(["names": true, "say": "wifi"])
         said = try tell(["wifiOn": false, "say": "wifi"])

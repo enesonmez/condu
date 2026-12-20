@@ -12,17 +12,23 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 
 ### Fixed: the Wi-Fi and Bluetooth popups that never came
 
-Both found by hand on 2026-12-20.
+Found by hand on 2026-12-20.
 
 - Without the Location permission macOS tells no network's name, and without a
   name there was no popup and no word why. Joining and leaving are now said
   without the permission too ("Wi-Fi", "Connected"), with it by the network's
   name. The Wi-Fi tile says "Connected" as well.
-- A Bluetooth permission that had to be given again (after a rebuild) did not
-  reach the popups until a setting changed, the Space changed or the Mac woke.
 - A Bluetooth keyboard, mouse, headset or speaker coming or going is now said
-  before the permission is given, without its name, from what macOS lists in
-  public (the I/O Registry and Core Audio). Nothing brings up a question.
+  without the Bluetooth permission as well, without its name, from what macOS
+  lists in public (the I/O Registry and Core Audio). Nothing brings up a question.
+- "Allow…" in the Wi-Fi list did nothing: the app's signature did not say that
+  it may ask for Location, and macOS then refuses in silence. It does now, and
+  `make gates` compares the two. Once the question was answered with no, the
+  button opens the page of System Settings instead, because macOS does not ask
+  twice; after a yes the list fills at once.
+- A Bluetooth permission given again (after a rebuild) would not have reached
+  the popups until a setting changed, the Space changed or the Mac woke. (Found
+  while looking for the above, in a test.)
 - After this: `make test` 594 tests in 92 suites, `make e2e` 57 in 7.
 
 ### Changed: the documents
@@ -69,8 +75,12 @@ Both found by hand on 2026-12-20.
   answers the keys and the island shows the level too; with it only the island
   does, noticed without a restart. Sixteen presses from silence to full, the
   quarter step, mute, and the keys Condu leaves alone. On 2026-12-20: with the
-  settings switched off the keys are macOS' again; the popups for the charger
-  and the microphone.
+  settings switched off the keys are macOS' again; the Accessibility permission
+  outlived a rebuild; the popups for the charger, the microphone, Wi-Fi and
+  Bluetooth, the last two with and without a permission; the questions for
+  Location and Bluetooth and the two lists after them; the volume line, mute
+  and the sound outputs, and an HDMI screen whose level can't be set, where the
+  keys stay macOS'.
 
 ### Added: your apps in Search
 

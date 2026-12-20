@@ -37,6 +37,7 @@ final class ControlsPanel: Panel {
     private var open = false
     private var dragging: Double?
     private var listTimer: Timer?
+    private var hadNames = false
     private var file: ConduCore.Kept<Kept> { ConduCore.Kept("controls.json", gate: host.gate) }
 
     init(host: PanelHost) {
@@ -87,6 +88,7 @@ final class ControlsPanel: Panel {
         unwatch()
         let again: () -> Void = { [weak self] in
             self?.read()
+            self?.namesCame()
             self?.host.redraw()
         }
         tokens = [("audio", s.audio.watch { _ in again() }), ("wifi", s.wifi.watch { _ in again() }), ("power", s.power.watch { _ in again() })]
@@ -142,6 +144,14 @@ final class ControlsPanel: Panel {
                 self.host.redraw()
             }
         }
+    }
+
+    /// The Location question was just answered with yes: the list fills now, not at its next look.
+    private func namesCame() {
+        guard detail == .wifi else { return }
+        let allowed = s.wifi.namesAllowed
+        defer { hadNames = allowed }
+        if allowed, !hadNames { lookForNetworks() }
     }
 
     private func paceLists() {
@@ -291,12 +301,13 @@ final class ControlsPanel: Panel {
             p.empty("wifi.slash", state.wifiOn == nil ? tr("No Wi-Fi on this Mac") : tr("Wi-Fi is off"), in: body)
             return
         }
-        if !s.wifi.namesAllowed {
+        let names = s.wifi.namesPermission
+        if names != .allowed {
             // Without the names there is nothing to list.
             let (button, text) = body.cutBottom(34)
             p.empty("location.slash", tr("macOS doesn't tell the names of networks"),
                     tr("It counts them as your location. Allow Location for Condu to list them."), in: text)
-            let label = tr("Allow…")
+            let label = names == .refused ? tr("Open System Settings…") : tr("Allow…")
             let w = p.measure(label, size: 12, weight: .medium).w + 28
             p.button(label, in: Rect(x: body.midX - w / 2, y: button.y + 2, w: w, h: 28), Action("ctl.names"), style: .accent)
             return
@@ -388,6 +399,7 @@ final class ControlsPanel: Panel {
         switch id {
         case .wifi:
             detail = .wifi
+            hadNames = s.wifi.namesAllowed
             scroll.jump(to: 0)
             lookForNetworks()
             paceLists()
@@ -452,7 +464,9 @@ final class ControlsPanel: Panel {
             } else {
                 say(tr("macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings."))
             }
-        case "ctl.names": s.wifi.askForNames()
+        case "ctl.names":
+            // (Answered with no before: macOS wouldn't ask again and the button would do nothing.)
+            if s.wifi.namesPermission == .refused { openSettings(.location) } else { s.wifi.askForNames() }
         case "ctl.allowBluetooth": openSettings(.bluetoothPrivacy)
         case "ctl.more": openSettings(detail == .bluetooth ? .bluetooth : .wifi)
         case "ctl.bt": link(action.arg)

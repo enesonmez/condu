@@ -165,10 +165,16 @@ appears in the data folder apart from the expected files.
   trust settings. Whoever gets hold of that key can sign a program that macOS
   takes for Condu on that Mac, permissions included: it belongs in no
   repository and no message.
-- Its only entitlement is `com.apple.security.automation.apple-events`: for
-  sending Apple Events to Music, Spotify and System Events. Since Phase 4 it
-  is used (see "AppleScript"). macOS still asks the user, once for each of
-  the three, before the first event goes out.
+- It has two entitlements. Each only lets macOS bring up its question, which
+  the hardened runtime otherwise refuses in silence; the user still decides.
+  - `com.apple.security.automation.apple-events`: for sending Apple Events to
+    Music, Spotify and System Events (see "AppleScript"). macOS asks once for
+    each of the three, before the first event goes out.
+  - `com.apple.security.personal-information.location`: for the names of Wi-Fi
+    networks.
+
+  `scripts/check-compat.sh` stops the build if `Info.plist` has a sentence for
+  a question the signature doesn't allow.
 - `Info.plist` carries the sentences macOS shows in its own questions: for
   Apple Events, for Location (the names of Wi-Fi networks) and for
   Bluetooth.

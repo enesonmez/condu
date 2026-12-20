@@ -1206,6 +1206,22 @@ extension FakeHost {
         inTurkish { Draw.panel(panel, "tr/controls-wifi-names-narrow", w: Draw.narrow.w) }
         #expect(Draw.click(panel, p, "ctl.names"))
         #expect(mac.did.last == "ask for names")
+        // The answer is yes: the list fills at once.
+        mac.names = true
+        mac.sayWifi()
+        #expect(panel.debugState()["networks"] as? Int == 5)
+        // It was no: macOS doesn't ask a second time, so the button opens the page where it can be changed.
+        mac.names = false
+        mac.namesRefused = true
+        panel.act(Action("ctl.back"))
+        panel.act(Action("ctl.tile", "wifi"))
+        p = Draw.panel(panel, "controls/wifi-names-refused")
+        Draw.panel(panel, "controls/wifi-names-refused-narrow", w: Draw.narrow.w)
+        inTurkish { Draw.panel(panel, "tr/controls-wifi-names-refused-narrow", w: Draw.narrow.w) }
+        let asked = mac.did.filter { $0 == "ask for names" }.count
+        #expect(Draw.click(panel, p, "ctl.names"))
+        #expect(host.opened.last?.absoluteString == "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")
+        #expect(mac.did.filter { $0 == "ask for names" }.count == asked)
         #expect(Draw.click(panel, p, "ctl.more"))
         #expect(host.opened.last?.absoluteString == "x-apple.systempreferences:com.apple.wifi-settings-extension")
         #expect(panel.key(.escape))

@@ -227,6 +227,7 @@ public enum AppServices {
             if let v = told["wifiName"] as? String { mac.wifiName = v.isEmpty ? nil : v }
             if let v = told["wifiOn"] as? Bool { mac.wifiOn = v }
             if let v = told["names"] as? Bool { mac.names = v }
+            if let v = told["namesRefused"] as? Bool { mac.namesRefused = v }
             if let v = (told["bluetoothPermission"] as? String).flatMap(Permission.init(rawValue:)) { mac.bluetoothPermission = v }
             if let v = told["refusesDark"] as? Bool { mac.refusesDark = v }
             if let list = told["networks"] as? [[String: Any]] {

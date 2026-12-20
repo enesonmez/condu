@@ -68,7 +68,7 @@ Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,288 KB
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,289 KB
 (3,344 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything
@@ -138,8 +138,8 @@ thing yet**. "Not proven yet" below lists it.
     documented layout and was not seen on macOS 26: Condu reads it the way
     earlier macOS versions laid it out and says "can't read" when that does
     not fit;
-  - the Bluetooth list, connecting and disconnecting a device; looking for
-    Wi-Fi networks, their names (Location) and switching Wi-Fi;
+  - connecting and disconnecting a device from the Bluetooth list, and
+    switching Wi-Fi from the Wi-Fi list (both lists themselves were tried);
   - really ending an app from the Task Manager.
 - What *was* run against the real Mac, read only: measuring processors,
   memory, disks, network and processes; the calls that say which app is in

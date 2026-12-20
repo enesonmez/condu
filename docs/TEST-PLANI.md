@@ -559,7 +559,7 @@ derlenmiş uygulamada sahte sunucuyla sürülmedi.
 | Betik | Sınadığı |
 |---|---|
 | `scripts/check-size.sh` | Paket ≤ 10 240 KB; hem dosya boyutları toplamı hem diskte kapladığı yer |
-| `scripts/check-compat.sh` | `minos 11.0`, yalnızca arm64, private framework bağlantısı yok |
+| `scripts/check-compat.sh` | `minos 11.0`, yalnızca arm64, private framework bağlantısı yok; `Info.plist`teki her izin cümlesinin imzada yetkisi var |
 | `scripts/check-forbidden.sh` | Kaynakta ve ikilide yasaklı çağrı yok; neye baktığı [SECURITY.md](../SECURITY.md) içinde |
 | `scripts/check-docs.py` | Belgelerde kırık bağlantı yok, test sayısı ve boyut yalnızca kendi yerinde, `CLAUDE.md` kısa, `.claude/rules/` dosyaları var olan dosyalara bakıyor |
 
@@ -703,7 +703,7 @@ test duruyor:
 |---|---|
 | Adında rakam olan SVG öznitelikleri (`x1`, `x2`) okunmuyordu; geçişler düz renk çıkıyordu | `SVGPictures.aPictureIsDrawnInItsColours` |
 | İngilizce olmayan macOS'te uygulama yalnızca çevrilmiş adıyla bulunuyordu | `anAppIsFoundByItsNameInTheUsersLanguageAndByItsFile`, E2E `searchFindsAnAppOpensItAndRemembersIt` |
-| Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu (elle denerken bulundu) | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
+| Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
 | Geçmiş kapalıyken Pano sekmesini açmak son kopyayı yine de alıyordu | `ClipboardTab.drawsOffEmptyAndFull`, E2E `clipboardHistoryCanBeSwitchedOffAndOn` |
 | Pano sekmesinin çipleri uzun sözcüklü dillerde dar genişliğe sığmıyor, son ikisi hiç çizilmiyordu | `TabsInTurkish.everyBuiltTabFitsInTurkish` |
 
@@ -920,20 +920,27 @@ Müzik (Otomasyon: Music, Spotify):
 
 Hızlı Kontroller:
 
-- [ ] `HK-1` Ses çizgisi, sessiz düğmesi ve yüzde gerçek sesi izliyor; çıkış
+- [x] `HK-1` Ses çizgisi, sessiz düğmesi ve yüzde gerçek sesi izliyor; çıkış
       listesinden bir çıkışa tıklamak kullanılan çıkışı değiştiriyor; kendi
-      düzeyi olmayan bir çıkışta "Not adjustable on this output".
+      düzeyi olmayan bir çıkışta "Not adjustable on this output". (20 Aralık
+      2026, MacBook Air M2, macOS 26.3.1, HDMI ekran. Çıkış değişti, ama
+      ekrandan ses gelmedi: macOS'in ses hizmeti HDMI aygıtını başlatamadı
+      (`coreaudiod`: "failed to start"), Condu'yla ilgisi görünmüyor.)
 - [ ] `HK-2` Mikrofon kutucuğu mikrofonu sessize alıyor ve geri açıyor.
 - [ ] `HK-3` Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
       "Allow…" macOS'in Konum sorusunu çıkarıyor; izinden sonra menzildeki
       ağlar geliyor, bağlı olan başta; 8 saniyede bir yenileniyor; üstteki
       anahtar Wi-Fi'yi gerçekten kapatıp açıyor; "More Wi-Fi settings" doğru
-      sayfayı açıyor.
+      sayfayı açıyor. Soruya "hayır" denmişse düğme Sistem Ayarları'nın Konum
+      sayfasını açıyor. (20 Aralık 2026: soru çıktı, izinden sonra ağlar
+      listelendi; üstteki anahtar, "More Wi-Fi settings" ve "hayır" kaldı.)
 - [ ] `HK-4` Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
       da) macOS Bluetooth sorusu çıkmıyor;
       basınca (soruyorsa) soruyor; eşleşmiş aygıtlar listeleniyor; "Connect"
       ve "Disconnect" çalışıyor, kapalı ya da uzaktaki aygıtta sekme söylüyor;
-      Bluetooth kapalıyken liste bunu söylüyor.
+      Bluetooth kapalıyken liste bunu söylüyor. (20 Aralık 2026: soru yalnızca
+      listeyle çıktı, izinden sonra aygıtlar listelendi; "Connect",
+      "Disconnect" ve kapalı Bluetooth kaldı.)
 - [ ] `HK-5` Karanlık mod (Otomasyon: System Events): ilk basışta macOS soruyor;
       "hayır"da sekme söylüyor ve kutucuk değişmiyor; "evet"te Mac gerçekten
       koyu/açık oluyor ve kutucuk izliyor.
@@ -957,15 +964,15 @@ Mac'ten gelen pop-up'lar ve ses tuşları (Erişilebilirlik):
 - [x] `TS-5` `[popups] take_volume_keys = false`: tuşlar yine macOS'in; `volume =
       false` ve `caps_lock = false`: Condu hiçbir tuşu dinlemiyor.
       (20 Aralık 2026, MacBook Air M2, macOS 26.3.1.)
-- [ ] `TS-6` Kendi düzeyi olmayan bir çıkışta (bazı ekran hoparlörleri) tuşlar
-      macOS'e bırakılıyor.
-- [ ] `TS-7` Şarj aleti takılıp çıkarılınca, mikrofon sessize alınınca pop-up;
+- [x] `TS-6` Kendi düzeyi olmayan bir çıkışta (bazı ekran hoparlörleri) tuşlar
+      macOS'e bırakılıyor. (20 Aralık 2026, HDMI ekran, macOS 26.3.1.)
+- [x] `TS-7` Şarj aleti takılıp çıkarılınca, mikrofon sessize alınınca pop-up;
       `[popups] wifi = true` iken ağa katılınca ve ayrılınca; bir Bluetooth
       aygıtı bağlanınca ve (`bluetooth_gone = true` iken) ayrılınca. Son ikisi
       izin yokken "Wi-Fi" ve "Bluetooth" diye, izin varken adıyla. (20 Aralık
-      2026, MacBook Air M2, macOS 26.3.1: şarj aleti ve mikrofon tamam. Wi-Fi
-      ve Bluetooth çıkmadı; aynı gün düzeltildi, yeniden denenecek.)
-- [ ] `TS-8` Uygulama yeniden derlendikten sonra Erişilebilirlik izni duruyor mu.
+      2026, MacBook Air M2, macOS 26.3.1.)
+- [x] `TS-8` Uygulama yeniden derlendikten sonra Erişilebilirlik izni duruyor mu.
+      (20 Aralık 2026, aynı sertifikayla imzalı derleme: duruyor.)
 
 Görev Yöneticisi:
 

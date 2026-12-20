@@ -288,12 +288,16 @@ public protocol WifiSource: AnyObject {
     func setPower(_ on: Bool) -> Bool
     /// The networks in range. Slow: done in the background.
     func networks() -> [WifiNetwork]
-    /// Whether macOS tells the networks' names.
-    var namesAllowed: Bool { get }
-    /// Makes macOS ask the user for it (its Location question).
+    /// Whether macOS tells the networks' names (the Location permission). Never makes it ask.
+    var namesPermission: Permission { get }
+    /// Makes macOS ask the user for it (its Location question). Once that was answered, macOS doesn't ask again.
     func askForNames()
     func watch(_ changed: @escaping (()) -> Void) -> Int
     func unwatch(_ token: Int)
+}
+
+public extension WifiSource {
+    var namesAllowed: Bool { namesPermission == .allowed }
 }
 
 public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationManagerDelegate {
@@ -318,11 +322,16 @@ public final class MacWifi: NSObject, WifiSource, CWEventDelegate, CLLocationMan
         return found.map { WifiNetwork(name: $0.ssid ?? "", signal: $0.rssiValue, secured: !$0.supportsSecurity(.none)) }
     }
 
-    public var namesAllowed: Bool {
-        guard CLLocationManager.locationServicesEnabled() else { return false }
+    public var namesPermission: Permission {
+        // Location Services switched off for the whole Mac: System Settings is the place for that too.
+        guard CLLocationManager.locationServicesEnabled() else { return .refused }
         let status: CLAuthorizationStatus
         if #available(macOS 11.0, *) { status = (location ?? CLLocationManager()).authorizationStatus } else { status = CLLocationManager.authorizationStatus() }
-        return status == .authorizedAlways || status == .authorized
+        switch status {
+        case .authorizedAlways, .authorized: return .allowed
+        case .notDetermined: return .unasked
+        default: return .refused
+        }
     }
 
     public func askForNames() {
@@ -652,6 +661,8 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public var wifiName: String?
     public var found: [WifiNetwork] = []
     public var names = true
+    /// While `names` is false: the user said no, and macOS doesn't ask again.
+    public var namesRefused = false
     public var refusesPower = false
     public var bluetoothOn: Bool? = true
     /// What macOS says about Bluetooth. While it is `unasked`, anything asked of Bluetooth brings up the question.
@@ -723,7 +734,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
         did.append("scan")
         return wifiOn == true ? found.map { WifiNetwork(name: names ? $0.name : "", signal: $0.signal, secured: $0.secured) } : []
     }
-    public var namesAllowed: Bool { names }
+    public var namesPermission: Permission { names ? .allowed : (namesRefused ? .refused : .unasked) }
     public func askForNames() { did.append("ask for names") }
     public func watch(_ changed: @escaping (()) -> Void) -> Int { wifiWatchers.add(changed) }
     public func sayWifi() { wifiWatchers.tell(()) }
