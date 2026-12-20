@@ -295,17 +295,22 @@ tutar.
   içi tablo yok. Hata satır numarasıyla bildirilir.
 - **`Config.parse`:** her anahtar isteğe bağlıdır. Bilinmeyen anahtar, yanlış
   tür ve aralık dışı değer `ConfigProblem` olarak toplanır; o anahtar için
-  varsayılan (ya da aralığa çekilmiş değer) kullanılır. Dosya hiç okunamıyorsa
-  tümü varsayılandır. Sorunlar Ayarlar'ın "Data & about" sayfasında gösterilir.
+  varsayılan (ya da aralığa çekilmiş değer) kullanılır. Dosyanın tümünü
+  kullanılmaz kılan bir sorun (söz dizimi hatası, UTF-8 olmayan metin)
+  `wholeFile` ile işaretlenir. Sorunlar Ayarlar'ın "Data & about" sayfasında
+  gösterilir.
 - **`ConfigStore`:** dosyayı açılışta okur ve veri klasörünü
   `DispatchSource` ile izler (dosyayı değil: düzenleyiciler yeni dosya yazıp
   eskisinin üstüne taşır). Değişiklik 0,2 sn bekletilip okunur; gerçekten bir şey
-  değiştiyse `onChange` çağrılır.
+  değiştiyse `onChange` çağrılır. Dosya bütünüyle kullanılamıyorsa (`stuck`)
+  o an geçerli olan ayarlar kalır (ilk açılışta varsayılanlar) ve dosyaya
+  hiçbir şey yazılmaz; dosya düzelince her şey kendiliğinden sürer.
 - **`ConfigEdit.set`:** metinde tek bir `anahtar = değer` satırını
   değiştirir ya da ekler. Yorumlar, sıra, satır sonu biçimi ve değerin
   ardındaki yorum (`# koyu olsun`) korunur. Eksik tablo dosyanın sonuna eklenir.
-- **Güvenlik ağı:** `ConfigStore.set`, yeni metni önce ayrıştırır; sorun sayısı
-  artıyorsa dosyaya yazmaz.
+- **Güvenlik ağı:** `ConfigStore.set` önce dosyayı yeniden okur (bir
+  düzenleyicinin az önce kaydettiği ezilmesin), sonra yeni metni ayrıştırır;
+  sorun sayısı artıyorsa dosyaya yazmaz.
 - **Sekme listesi:** `panels` sırayı ve hangi sekmelerin açık olduğunu tutar.
   Sonradan eklenecek sekmeler `laterPanels` ve `panels_version` ile eski listelere
   bir kez eklenir.

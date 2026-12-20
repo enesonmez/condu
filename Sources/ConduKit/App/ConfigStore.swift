@@ -1,5 +1,6 @@
 // config.toml on disk: read at the start, watched for edits (the user's or
-// Settings'), and changed one key at a time so comments and order stay.
+// Settings'), and changed one key at a time so comments and order stay. A file
+// with a mistake that spoils all of it changes nothing and is never written over.
 
 import Foundation
 import ConduCore
@@ -8,6 +9,8 @@ public final class ConfigStore {
     public private(set) var config = Config()
     public private(set) var problems: [ConfigProblem] = []
     public private(set) var text = ""
+    /// The file can't be read as it is: the settings stay as they were and nothing is written.
+    public private(set) var stuck = false
     public let gate: FileGate
     public var onChange: (() -> Void)?
 
@@ -37,37 +40,52 @@ public final class ConfigStore {
 
     """
 
+    /// Reads the file again; true when there is something new to tell.
     @discardableResult
     func reload() -> Bool {
-        let fresh = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        let (parsed, found) = Config.parse(fresh)
-        let changed = parsed != config || fresh != text
-        text = fresh
-        config = parsed
-        problems = found
-        for p in found { Log.debug("config: \(p)") }
-        return changed
+        let before = (config, text, problems)
+        if let fresh = read() {
+            let (parsed, found) = Config.parse(fresh)
+            problems = found
+            stuck = found.contains(where: \.wholeFile)
+            if !stuck { (config, text) = (parsed, fresh) }
+        } else {
+            problems = [.unreadable]
+            stuck = true
+        }
+        for p in problems { Log.debug("config: \(p)") }
+        return before != (config, text, problems)
     }
 
-    /// Sets one key (`value` is already TOML). A change the config would
-    /// reject is not written; true when it was.
+    /// The file's text: empty when there is no file, nil when there is one that can't be read.
+    private func read() -> String? {
+        do {
+            return try String(contentsOf: url, encoding: .utf8)
+        } catch CocoaError.fileReadNoSuchFile {
+            return ""
+        } catch {
+            return nil
+        }
+    }
+
+    /// Sets one key (`value` is already TOML); true when it was written. It
+    /// isn't when the config would reject the value, or while `stuck`.
     @discardableResult
     public func set(table: String, key: String, value: String) -> Bool {
-        set(table: table, [(key, value)])
+        // First what an editor saved a moment ago: that isn't written over unread.
+        let edited = reload()
+        let written = !stuck && write(table, key, value)
+        if (written && reload()) || edited { onChange?() }
+        return written
     }
 
-    @discardableResult
-    public func set(table: String, _ pairs: [(String, String)]) -> Bool {
-        var next = text
-        for (key, value) in pairs { next = ConfigEdit.set(next, table: table, key: key, value: value) }
-        let (_, found) = Config.parse(next)
-        guard found.count <= problems.count else {
-            Log.debug("config: \(table).\(pairs.map(\.0).joined(separator: ",")) not written: it would not be valid")
+    private func write(_ table: String, _ key: String, _ value: String) -> Bool {
+        let next = ConfigEdit.set(text, table: table, key: key, value: value)
+        guard Config.parse(next).1.count <= problems.count else {
+            Log.debug("config: \(table).\(key) not written: it would not be valid")
             return false
         }
-        do { try gate.write(next, to: url) } catch { return false }
-        if reload() { onChange?() }
-        return true
+        return (try? gate.write(next, to: url)) != nil
     }
 
     /// Tells `onChange` when the file is edited. The folder is watched, not

@@ -267,3 +267,72 @@ import Testing
         for word in words where !word.isEmpty && word != "config.toml" { #expect(there.contains(word), "no Turkish for \"\(word)\"") }
     }
 }
+
+/// config.toml on disk, without a window: what is used of it, and when it is written.
+@Suite struct ConfigStoreTests {
+    let host = FakeHost()
+    var url: URL { host.gate.dataDir.appendingPathComponent("config.toml") }
+
+    func write(_ bytes: Data) throws { try host.gate.write(bytes, to: url) }
+
+    /// A letter saved as Windows-1254, as an old editor does: no UTF-8.
+    static let windows = Data("[widgets]\nplace = \"Mu".utf8) + Data([0xF0]) + Data("la\"\n".utf8)
+
+    @Test(arguments: [windows, Data("[clipboard]\nenabled = false\n[notifications\n".utf8)])
+    func aBrokenFileChangesNothingAndIsNotWrittenOver(_ broken: Data) throws {
+        try write(Data("[clipboard]\nenabled = false\n[notifications]\nmute = [\"Mail\"]\n".utf8))
+        let store = ConfigStore(gate: host.gate)
+        var told = 0
+        store.onChange = { told += 1 }
+        #expect(!store.config.clipboard.enabled && !store.stuck)
+
+        try write(broken)
+        #expect(store.reload(), "Settings has something new to say")
+        #expect(store.stuck && store.problems.count == 1)
+        #expect(!store.config.clipboard.enabled && store.config.notifications.mute == ["Mail"], "what was running stays")
+        #expect(!store.set(table: "music", key: "lyrics", value: "true"))
+        #expect(try Data(contentsOf: url) == broken)
+
+        // Mended, everything goes on by itself.
+        try write(Data("[clipboard]\nenabled = false\nmax_items = 50\n".utf8))
+        #expect(store.reload())
+        #expect(!store.stuck && store.problems.isEmpty)
+        #expect(store.config.clipboard.maxItems == 50 && store.config.notifications.mute.isEmpty)
+        #expect(store.set(table: "music", key: "lyrics", value: "true") && store.config.music.lyrics && told == 1)
+    }
+
+    @Test func aFileBrokenAMomentAgoIsNotWrittenOverEither() throws {
+        try write(Data("[music]\nplayer = \"spotify\"\n".utf8))
+        let store = ConfigStore(gate: host.gate)
+        var told = 0
+        store.onChange = { told += 1 }
+        // Saved, but the store has not read it yet.
+        try write(ConfigStoreTests.windows)
+        #expect(!store.set(table: "music", key: "lyrics", value: "true"))
+        #expect(try Data(contentsOf: url) == ConfigStoreTests.windows)
+        #expect(store.stuck && store.config.music.player == "spotify" && told == 1)
+    }
+
+    @Test func brokenFromTheStartMeansTheDefaultsAndNothingIsWritten() throws {
+        try write(ConfigStoreTests.windows)
+        let store = ConfigStore(gate: host.gate)
+        #expect(store.stuck && store.config == Config())
+        #expect(!store.set(table: "music", key: "lyrics", value: "true"))
+        #expect(try Data(contentsOf: url) == ConfigStoreTests.windows)
+    }
+
+    @Test func aMissingFileIsMadeAndOneWrongValueIsNoTrouble() throws {
+        let store = ConfigStore(gate: host.gate)
+        #expect(!store.stuck && store.config == Config())
+        try host.gate.remove(url)
+        store.reload()
+        #expect(!store.stuck && store.problems.isEmpty)
+        #expect(store.set(table: "music", key: "lyrics", value: "true"))
+        #expect(try String(contentsOf: url, encoding: .utf8) == "[music]\nlyrics = true\n")
+
+        try write(Data("[island]\nexpanded_w = \"wide\"\n[music]\nlyrics = true\n".utf8))
+        store.reload()
+        #expect(!store.stuck && store.problems.count == 1 && store.config.island.expandedW == 560 && store.config.music.lyrics)
+        #expect(store.set(table: "music", key: "player", value: "\"music\""))
+    }
+}

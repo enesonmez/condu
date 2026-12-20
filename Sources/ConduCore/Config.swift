@@ -2,7 +2,8 @@
 //
 // The file is `<data folder>/config.toml`. Every key is optional; an empty
 // file means "all defaults". Unknown keys and wrong values are reported and
-// the default is used, so a typo never stops the island from starting.
+// the default is used, so a typo never stops the island from starting. What
+// becomes of a file that can't be used at all is up to `ConfigStore`.
 
 import Foundation
 
@@ -150,6 +151,10 @@ public struct UpdateConfig: Equatable {
 public struct ConfigProblem: Equatable, CustomStringConvertible {
     public let key: String
     public let message: String
+    /// It is the file as a whole that can't be used, not just this key.
+    public var wholeFile = false
+    public static let unreadable =
+        ConfigProblem(key: "", message: "config.toml can't be read: it must be text saved as UTF-8", wholeFile: true)
     public var description: String { key.isEmpty ? message : "\(key): \(message)" }
 }
 
@@ -203,9 +208,9 @@ public struct Config: Equatable {
         do {
             root = try TOML.parse(text)
         } catch let e as TOMLError {
-            return (c, [ConfigProblem(key: "", message: "config.toml, \(e.description)")])
+            return (c, [ConfigProblem(key: "", message: "config.toml, \(e.description)", wholeFile: true)])
         } catch {
-            return (c, [ConfigProblem(key: "", message: "config.toml can't be read")])
+            return (c, [.unreadable])
         }
 
         let top = Reader(root, "", problems)
