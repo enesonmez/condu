@@ -45,7 +45,8 @@ A phase closes when all of these hold:
   and a test that every key in the code is in the language files.
 - Testing start at login (off by default; it is written but was never tried).
 - The update check (off by default; the flow stays off until an address is
-  set).
+  set), and with it its two rows in Settings: the switch "Look for updates"
+  (`[general] updates`, which the file knows already) and the button "Look now".
 - Packaging (`scripts/package.sh`: `.zip`, `.dmg`).
 - Measuring memory and processor use (`scripts/measure.sh` →
   [footprint.md](footprint.md)), the 15-second look of Screen time and the

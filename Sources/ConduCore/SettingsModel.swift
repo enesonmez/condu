@@ -88,7 +88,6 @@ public enum SettingsModel {
                 SettingRow("general", "follow", "Screen", "With several screens: where the island goes.", .choice([
                     SettingChoice("follow", "Where the pointer is"), SettingChoice("primary", "The main screen"),
                 ])),
-                SettingRow("general", "updates", "Look for updates", "Only once an address for updates is set.", .toggle),
             ]),
             SettingsPage(id: "appearance", title: "Appearance", symbol: "paintbrush", rows: [
                 SettingRow("", "theme", "Colours", "Automatic is black on a notch, so the two are one, and glass elsewhere.",
@@ -182,7 +181,6 @@ public enum SettingsModel {
                 SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",
                            .button(title: "Show in Finder")),
                 SettingRow(actionTable, "open-config", "config.toml", "Every setting, as text.", .button(title: "Open")),
-                SettingRow(actionTable, "check-update", "Updates", "", .button(title: "Look now")),
             ]),
         ]
     }
@@ -211,7 +209,6 @@ public enum SettingsModel {
             "general.start_at_login": .bool(c.general.startAtLogin),
             "general.show_menu_icon": .bool(c.general.showMenuIcon),
             "general.follow": .string(c.general.follow.rawValue),
-            "general.updates": .bool(c.general.updates),
             "general.system_accent": .bool(c.general.systemAccent),
             "island.opacity": .number(c.island.opacity ?? c.resolvedTheme(notch: false).opacity),
             "island.shape": .string(c.island.shape.rawValue),

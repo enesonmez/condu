@@ -134,6 +134,13 @@ import Testing
         }
     }
 
+    /// (The updater comes in Phase 6, and the two rows with it.)
+    @Test func nothingInTheWindowIsAboutUpdatesWhileThereIsNoUpdaterAndAnOldFileStaysValid() {
+        #expect(SettingsModel.row("general.updates") == nil && SettingsModel.row("action.check-update") == nil)
+        let (config, problems) = Config.parse("[general]\nupdates = true\n")
+        #expect(config.general.updates && problems.isEmpty)
+    }
+
     @Test func aSettingSaysWhichPermissionItNeedsAndWhetherItIsThere() throws {
         func line(_ id: String, _ on: Bool, _ p: Permission) throws -> NeedLine? {
             SettingsModel.line(try #require(SettingsModel.row(id)), .bool(on), { _ in p })
