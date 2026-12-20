@@ -105,8 +105,7 @@ final class MusicPanel: Panel {
     func lookForChange() -> Bool {
         guard let e = expected, source.running(e.player), source.permission(e.player) == .allowed else { return true }
         guard case .track(let t) = source.ask(e.player), t.key != e.key else { return false }
-        tracks[e.player] = t
-        fetchCover(t)
+        keep(t)
         changed()
         return true
     }
@@ -152,13 +151,20 @@ final class MusicPanel: Panel {
         }
         switch source.ask(player) {
         case .track(let t):
-            tracks[player] = t
-            fetchCover(t)
+            keep(t)
         case .nothing, .notRunning: tracks[player] = nil
         case .noAnswer: return false
         case .notAllowed: refused.insert(player)
         }
         return true
+    }
+
+    /// What a player said when it was asked: that isn't hearing from it, so it doesn't change which one shows.
+    private func keep(_ track: Track) {
+        var t = track
+        t.heardAtMs = tracks[t.player]?.heardAtMs ?? 0
+        tracks[t.player] = t
+        fetchCover(t)
     }
 
     /// The user's click: macOS may ask now. Its window waits for the answer, so in the background.

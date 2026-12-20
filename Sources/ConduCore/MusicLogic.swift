@@ -37,6 +37,8 @@ public struct Track: Equatable {
     public var playing = false
     /// On a clock that only counts up.
     public var updatedAtMs = 0
+    /// When the player last said something by itself, on the same clock; asked, it keeps this.
+    public var heardAtMs = 0
     /// The player's own volume, 0 to 100; nil when not known.
     public var volume: Int?
     /// Where the cover is, when the player gives an address (Spotify).
@@ -100,7 +102,9 @@ public enum MusicLogic {
     /// else one that plays (the one heard from last); else the one heard from last.
     public static func pick(_ tracks: [Track], preferred: String) -> Track? {
         if let chosen = MusicPlayer(rawValue: preferred), let t = tracks.first(where: { $0.player == chosen }) { return t }
-        return tracks.max { a, b in (a.playing ? 1 : 0, a.updatedAtMs) < (b.playing ? 1 : 0, b.updatedAtMs) }
+        // (Neither heard from yet: always the same one.)
+        func rank(_ t: Track) -> (Int, Int, Int) { (t.playing ? 1 : 0, t.heardAtMs, t.player == .music ? 1 : 0) }
+        return tracks.max { rank($0) < rank($1) }
     }
 
     /// A number as a player gives it; nil for one no song has ("inf", 1e300), which would be too big for an Int.
@@ -120,6 +124,7 @@ public enum MusicLogic {
         t.album = info["Album"] as? String ?? ""
         t.playing = state == "playing"
         t.updatedAtMs = nowMs
+        t.heardAtMs = nowMs
         switch player {
         case .music:
             t.durationMs = Int(number(info["Total Time"]) ?? 0)

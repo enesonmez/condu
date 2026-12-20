@@ -1237,6 +1237,29 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func openingTheTabDoesNotChangeWhichPlayerShows() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source, net) = both(host)
+        source.answers[.spotify] = .track(MusicTab.playing(.spotify, title: "July", artist: "Ada", playing: false))
+        source.answers[.music] = .track(MusicTab.playing(playing: false))
+        // Nobody has said anything yet: one of them, and the same one every time.
+        for _ in 0..<3 {
+            TestClock.advance(minutes: 0.1)
+            panel.opened()
+            #expect(panel.debugState()["player"] as? String == "music")
+            panel.closed()
+        }
+        #expect(net.asked.isEmpty)
+        // Spotify is heard from: it stays, though Music is asked after it.
+        source.say(.spotify, MusicTab.july("Paused"))
+        TestClock.advance(minutes: 0.1)
+        panel.opened()
+        #expect(panel.debugState()["player"] as? String == "spotify")
+        panel.stop()
+    }
+
     @Test func aLargeCoverIsKeptSmall() {
         TestClock.set()
         defer { TestClock.reset() }

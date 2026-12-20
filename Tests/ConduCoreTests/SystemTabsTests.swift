@@ -329,6 +329,7 @@ private func app(_ name: String) -> FrontApp {
         t.positionMs = pos
         t.playing = playing
         t.updatedAtMs = at
+        t.heardAtMs = at
         return t
     }
 
