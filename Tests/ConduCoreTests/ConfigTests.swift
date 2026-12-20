@@ -167,6 +167,13 @@ import Testing
         #expect(PanelID.order(["notes", "Music", "bogus", "notes"]) == [.notes, .music])
         #expect(PanelID.with(["music", "notes"], adding: .calendar) == ["music", "calendar", "notes"])
     }
+
+    @Test func aTabWrittenWithACapitalCanBeSwitchedOffAndComesOnce() throws {
+        let c = Config.parse(#"panels = ["Music", "notes"]"#).0
+        let music = try #require(SettingsModel.row("\(SettingsModel.tabsTable).music"))
+        #expect(SettingsModel.edit(music, .bool(false), config: c)?.literal == #"["notes"]"#)
+        #expect(SettingsModel.edit(music, .bool(true), config: c)?.literal == #"["music", "notes"]"#)
+    }
 }
 
 @Suite struct ConfigEditTests {

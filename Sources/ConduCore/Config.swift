@@ -215,7 +215,8 @@ public struct Config: Equatable {
 
         let top = Reader(root, "", problems)
         c.theme = top.string("theme", c.theme)
-        c.panels = top.strings("panels", c.panels)
+        // Settings adds and takes out names as they are written here: "Music" is the tab "music".
+        c.panels = top.strings("panels", c.panels).map { $0.lowercased() }
         c.panelsVersion = top.int("panels_version", c.panelsVersion, 0...1000)
 
         top.table("general") { r in
