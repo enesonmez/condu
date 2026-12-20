@@ -118,6 +118,10 @@ Found by hand on 2026-12-20.
 - A second display, on 2026-12-20: the island on the main screen or on the one
   with the pointer, sharp on both, after pulling the cable and plugging it in
   again, and alone with the lid closed.
+- Music, on 2026-12-20, with Apple's Music and Spotify: no question before
+  "Allow…", its "no" and its "yes", the buttons, the seek line and the player's
+  volume, lyrics, choosing between the two, and no player started by the tab. In
+  Apple's Music a cover and the next song are still to be tried.
 
 ### Added: your apps in Search
 

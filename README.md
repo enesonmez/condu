@@ -129,9 +129,9 @@ thing yet**. "Not proven yet" below lists it.
 - **Phase 4 against the real Mac.** These were driven with stand-ins and
   drawn by the drawing tests, and never tried for real, because each needs a
   permission only you can give or would change your Mac:
-  - Apple's Music (Automation). Spotify was tried by hand and works: the
-    cover, the running time and the buttons; dragging the seek line was not
-    tried;
+  - in Apple's Music, a cover and the next and previous song: it was tried with
+    one downloaded song that has neither. The rest of it works, and so does all
+    of Spotify;
   - reading the real Notification Centre (Full Disk Access). Its file has no
     documented layout and was not seen on macOS 26: Condu reads it the way
     earlier macOS versions laid it out and says "can't read" when that does

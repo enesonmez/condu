@@ -912,30 +912,34 @@ söylüyor mu, başka hiçbir şey bozuluyor mu) ve izin **verildikten** sonra.
 
 Müzik (Otomasyon: Music, Spotify):
 
-- [ ] `MZ-1` Sekme hiç açılmamışken Music'te bir parça başlatılıyor: kapalı ada
+- [x] `MZ-1` Sekme hiç açılmamışken Music'te bir parça başlatılıyor: kapalı ada
       kapağın yerinde nota ve üç çubuk gösteriyor; çubuklar parça
       çaldığı sürece hareket ediyor, duraklatınca gidiyor; **macOS hiçbir soru
       sormuyor**.
-- [ ] `MZ-2` Sekmeyi açmak soru çıkarmıyor; "Allow…"a basınca macOS Otomasyon
+- [x] `MZ-2` Sekmeyi açmak soru çıkarmıyor; "Allow…"a basınca macOS Otomasyon
       sorusunu soruyor (yalnızca o çalar için). "Hayır": sekme başlığı ve sanatçıyı gösteriyor,
       nasıl izin verileceğini söylüyor, "Open System Settings…" doğru sayfayı
       açıyor; düğmeler ekranda hiçbir şeyi değiştirmiyor.
 - [ ] `MZ-3` "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
       önceki, sonraki, ilerleme çizgisini sürükleme ve çaların sesi çalışıyor;
-      süre geri geri gitmiyor.
-- [ ] `MZ-4` Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor. (Kapak, süre
-      ve düğmeler denendi, 17 Aralık 2026; kalan: ilerleme çizgisini sürükleme
-      ve çaların sesi.)
-- [ ] `MZ-5` İkisi birden çalarken `[music] player` ayarı hangisinin gösterildiğini
+      süre geri geri gitmiyor. (20 Aralık 2026, indirilmiş tek bir parçayla:
+      süre, çal/duraklat, çizgi ve ses tamam. Kalan: kapağı olan bir parça ve
+      sıradaki ile önceki; tek parçalık listede ikisi bir şey yapmadı.)
+- [x] `MZ-4` Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor. (17 ve
+      20 Aralık 2026.)
+- [x] `MZ-5` İkisi birden çalarken `[music] player` ayarı hangisinin gösterildiğini
       belirliyor.
-- [ ] `MZ-6` Çalar kapalıyken sekme onu **başlatmıyor**; çalar kapatılınca kapalı ada
+- [x] `MZ-6` Çalar kapalıyken sekme onu **başlatmıyor**; çalar kapatılınca kapalı ada
       saate dönüyor.
-- [ ] `MZ-7` `[music] lyrics = true`: söylenen satır ve altındaki görünüyor; sözü
+- [x] `MZ-7` `[music] lyrics = true`: söylenen satır ve altındaki görünüyor; sözü
       olmayan parçada "No lyrics for this track"; ayar kapalıyken LRCLIB'e
       istek çıkmıyor.
 - [ ] `MZ-8` `[island] music_title` ve `music_line` kapalı adanın boyutunu
       değiştiriyor; çentiksiz ekranda başlık hapın içinde.
-- [ ] `MZ-9` Tarayıcıda çalan bir şey sekmede görünmüyor (beklenen).
+- [x] `MZ-9` Tarayıcıda çalan bir şey sekmede görünmüyor (beklenen).
+
+İşaretli olanlar 20 Aralık 2026: MacBook Air M2, macOS 26.3.1. `MZ-7`'nin
+"istek çıkmıyor" kısmı yalnızca testlerde denendi.
 
 Hızlı Kontroller:
 
