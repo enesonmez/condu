@@ -151,6 +151,23 @@ private func names(_ folder: URL) -> [String] {
         #expect(try app.waitPanel("tools") { $0.string("state") == "ready" && $0["folderChosen"] as? Bool == false })
     }
 
+    @Test func theFolderForScreenshotsIsPickedInSettings() throws {
+        let app = try Condu()
+        let out = app.root.appendingPathComponent("My shots")
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        // One that nothing may be put into is refused, and said.
+        try app.send("service", ["picker": ["folder": "/System/Library"]])
+        try app.send("settings", ["page": "tools", "folder": "screenshots.folder"])
+        #expect(try app.wait { $0.dict("popup").string("title") == "That folder can't be written to" })
+        try app.send("service", ["picker": ["folder": out.path]])
+        try app.send("settings", ["page": "tools", "folder": "screenshots.folder"])
+        try app.send("settings", ["open": false])
+        try app.open("tools")
+        try app.click("tools.screen")
+        #expect(try app.wait { _ in names(out).count == 1 })
+        #expect(names(app.data.appendingPathComponent("screenshots")).isEmpty)
+    }
+
     @Test func noProgramIsEverStarted() throws {
         let app = try Condu()
         let dir = app.root.appendingPathComponent("files")

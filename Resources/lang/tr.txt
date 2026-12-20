@@ -838,9 +838,9 @@ macOS asks you once whether Condu may control it.	macOS, Condu'nun onu denetleyi
 Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Sistem Ayarları'ndan Condu'nun ekranı kaydetmesine izin verin. Zaten açıksa Condu'yu “−” ile listeden çıkarıp yeniden Alan düğmesine basın.
 Choose a folder…	Klasör seçin…
 Copy each screenshot	Her ekran görüntüsünü kopyala
-Empty: Pictures/Screenshots in your home folder.	Boş bırakılırsa ev klasörünüzdeki Resimler/Screenshots.
 Into {}	Şuraya: {}
 Needs LibreOffice (free)	LibreOffice (ücretsiz) gerekir
+Pictures/Screenshots	Resimler/Screenshots
 Play the camera sound	Deklanşör sesini çal
 Screenshots folder	Ekran görüntüleri klasörü
 That PDF has no text	Bu PDF'te metin yok

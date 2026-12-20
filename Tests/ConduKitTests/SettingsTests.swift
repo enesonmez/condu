@@ -129,7 +129,7 @@ import Testing
 
     private func aTurn(_ mode: RunLoop.Mode = .default) { RunLoop.main.run(mode: mode, before: Date(timeIntervalSinceNow: 0.05)) }
 
-    @Test func theNextFieldKeepsTheKeyboardWhenWhatWasWrittenIsTaken() throws {
+    @Test func theNextControlKeepsTheKeyboardWhenWhatWasWrittenIsTaken() throws {
         let (mac, w) = try following("tools")
         mac.states[.screenRecording] = .allowed
         mac.settings.lookAtPermissions()
@@ -137,49 +137,73 @@ import Testing
         #expect(w.makeFirstResponder(key))
         var editor = try #require(w.firstResponder as? NSTextView)
         editor.insertText("ctrl+shift+5", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
-        editor.insertTab(nil)
-        #expect(written(w) == "screenshots.folder")
+        // On to the next one, as Tab goes with keyboard navigation switched on in macOS.
+        #expect(w.makeFirstResponder(try control(NSPopUpButton.self, "screenshots.folder", w)))
         aTurn()
         #expect(mac.settings.store.config.screenshots.hotkey == "ctrl+shift+5")
-        let folder = try control(NSTextField.self, "screenshots.folder", w)
-        #expect(written(w) == "screenshots.folder" && folder.currentEditor() === w.firstResponder)
-        // And Tab finds its way among the new ones.
-        (w.firstResponder as? NSTextView)?.insertBacktab(nil)
-        #expect(written(w) == "screenshots.hotkey")
-        (w.firstResponder as? NSTextView)?.insertTab(nil)
-        #expect(written(w) == "screenshots.folder")
-        aTurn()
+        #expect(w.firstResponder === (try control(NSPopUpButton.self, "screenshots.folder", w)))
+        // And back.
+        #expect(w.makeFirstResponder(try control(NSTextField.self, "screenshots.hotkey", w)))
         // Written in and left there, with the caret in the middle: so it stays when the file is edited elsewhere.
         editor = try #require(w.firstResponder as? NSTextView)
-        editor.insertText("~/Pictures/Shots", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        editor.insertText("ctrl+shift+6", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
         editor.setSelectedRange(NSRange(location: 2, length: 3))
         #expect(mac.settings.store.set(table: "screenshots", key: "copy", value: "false"))
         aTurn()
         editor = try #require(w.firstResponder as? NSTextView)
         let copy = try control(NSSwitch.self, "screenshots.copy", w)
         #expect(copy.state == .off)
-        #expect(written(w) == "screenshots.folder" && editor.string == "~/Pictures/Shots")
+        #expect(written(w) == "screenshots.hotkey" && editor.string == "ctrl+shift+6")
         #expect(editor.selectedRange() == NSRange(location: 2, length: 3))
-        #expect(mac.settings.store.config.screenshots.folder.isEmpty, "not finished yet, so not taken")
+        #expect(mac.settings.store.config.screenshots.hotkey == "ctrl+shift+5", "not finished yet, so not taken")
         mac.draw("tools", "settings/tools-writing")
         // A permission taken back meanwhile does it no harm either.
         mac.states[.screenRecording] = .refused
         mac.settings.lookAtPermissions()
-        #expect(mac.changes == 2 && written(w) == "screenshots.folder")
-        #expect((w.firstResponder as? NSTextView)?.string == "~/Pictures/Shots")
+        #expect(mac.changes == 2 && written(w) == "screenshots.hotkey")
+        #expect((w.firstResponder as? NSTextView)?.string == "ctrl+shift+6")
         // Another page is opened: it counts as finished.
         mac.settings.prepare(page: "general")
         aTurn()
-        #expect(mac.settings.store.config.screenshots.folder == "~/Pictures/Shots")
+        #expect(mac.settings.store.config.screenshots.hotkey == "ctrl+shift+6")
         mac.settings.prepare(page: "tools")
-        let again = try control(NSTextField.self, "screenshots.folder", w)
-        #expect(again.stringValue == "~/Pictures/Shots" && written(w) == nil)
+        let again = try control(NSTextField.self, "screenshots.hotkey", w)
+        #expect(again.stringValue == "ctrl+shift+6" && written(w) == nil)
         // Going through the pages with the arrow keys leaves the keyboard with their list.
         let root = try #require(w.contentView), list = try #require(Self.all(NSTableView.self, in: root).first)
         #expect(w.makeFirstResponder(list))
         list.selectRowIndexes([0], byExtendingSelection: false)
         mac.settings.refresh()
         #expect(list.selectedRow == 0 && w.firstResponder === list)
+    }
+
+    @Test func aFolderIsPickedAndNotTyped() throws {
+        let (mac, w) = try following("tools")
+        var answer: ((URL) -> Void)?
+        var asked = 0
+        mac.settings.pickFolder = { done in
+            asked += 1
+            answer = done
+        }
+        func menu() throws -> NSPopUpButton { try control(NSPopUpButton.self, "screenshots.folder", w) }
+        func choose(_ i: Int) throws {
+            let pop = try menu()
+            pop.selectItem(at: i)
+            pop.sendAction(pop.action, to: pop.target)
+        }
+        #expect(try menu().itemTitles == ["Pictures/Screenshots", "", "Choose a folder…"])
+        // The window is open, or was left without picking: nothing changed, and the menu says so.
+        try choose(2)
+        #expect(asked == 1 && mac.settings.store.config.screenshots.folder.isEmpty)
+        #expect(try menu().titleOfSelectedItem == "Pictures/Screenshots")
+        answer?(URL(fileURLWithPath: "/Users/Shared/My shots", isDirectory: true))
+        #expect(mac.settings.store.config.screenshots.folder == "/Users/Shared/My shots")
+        #expect(try menu().titleOfSelectedItem == "My shots" && menu().toolTip == "/Users/Shared/My shots")
+        mac.draw("tools", "settings/tools-folder")
+        // And back to the usual one.
+        try choose(0)
+        #expect(mac.settings.store.config.screenshots.folder.isEmpty && asked == 1)
+        #expect(try menu().numberOfItems == 3)
     }
 
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
@@ -285,6 +309,7 @@ import Testing
             switch row.control {
             case .choice(let choices) where row.id != "general.language" && row.id != "theme": words += choices.map(\.label)
             case .button(let title): words.append(title)
+            case .folder(let usual): words += [usual, "Choose a folder…"]
             default: break
             }
         }

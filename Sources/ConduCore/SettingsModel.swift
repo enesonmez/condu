@@ -32,6 +32,8 @@ public enum SettingControl: Equatable {
     case choice([SettingChoice])
     case slider(min: Double, max: Double, step: Double, unit: String)
     case text(placeholder: String)
+    /// A folder, picked in macOS' own window; `usual` names the one that is used while none was picked.
+    case folder(usual: String)
     /// Something to do rather than to set; the row's key names it.
     case button(title: String)
     /// Words only.
@@ -156,8 +158,7 @@ public enum SettingsModel {
             ]),
             SettingsPage(id: "tools", title: "Tools", symbol: "wrench.and.screwdriver", rows: [
                 SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4"), needs: .screenRecording),
-                SettingRow("screenshots", "folder", "Screenshots folder", "Empty: Pictures/Screenshots in your home folder.",
-                           .text(placeholder: "~/Pictures/Screenshots")),
+                SettingRow("screenshots", "folder", "Screenshots folder", "", .folder(usual: "Pictures/Screenshots")),
                 SettingRow("screenshots", "copy", "Copy each screenshot", "", .toggle),
                 SettingRow("screenshots", "sound", "Play the camera sound", "", .toggle),
             ]),

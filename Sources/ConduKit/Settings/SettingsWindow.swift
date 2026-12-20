@@ -17,6 +17,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     public var onAction: ((String) -> Void)?
     /// "Start when I log in" is a switch of macOS, not only a line in the file.
     public var onLoginItem: ((Bool) -> Bool)?
+    /// Shows macOS' window for picking a folder, and hands over the one that was picked.
+    public var pickFolder: ((@escaping (URL) -> Void) -> Void)?
     /// Where a permission stands; looking must not bring up a question.
     public var permission: (Need) -> Permission = { _ in .unknown }
     /// The button beside a permission was pressed.
@@ -413,6 +415,26 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             tf.widthAnchor.constraint(equalToConstant: 170).isActive = true
             tf.delegate = self
             return tf
+        case .folder(let usual):
+            let pop = NSPopUpButton(frame: .zero, pullsDown: false)
+            pop.controlSize = .small
+            pop.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+            pop.addItem(withTitle: tr(usual))
+            pop.lastItem?.representedObject = ""
+            if case .string(let path)? = value, !path.isEmpty {
+                let item = NSMenuItem(title: (path as NSString).lastPathComponent, action: nil, keyEquivalent: "")
+                item.representedObject = path
+                pop.menu?.addItem(item)
+                pop.select(item)
+                pop.toolTip = path
+            }
+            pop.menu?.addItem(.separator())
+            // (The one without a value.)
+            pop.menu?.addItem(withTitle: tr("Choose a folder…"), action: nil, keyEquivalent: "")
+            pop.widthAnchor.constraint(lessThanOrEqualToConstant: 220).isActive = true
+            pop.target = self
+            pop.action = #selector(chosen(_:))
+            return pop
         case .button(let title):
             let b = NSButton(title: tr(title), target: self, action: #selector(clicked(_:)))
             b.controlSize = .small
@@ -447,8 +469,16 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     }
 
     @objc private func chosen(_ sender: NSPopUpButton) {
-        guard let id = sender.identifier?.rawValue, let v = sender.selectedItem?.representedObject as? String else { return }
+        guard let id = sender.identifier?.rawValue else { return }
+        guard let v = sender.selectedItem?.representedObject as? String else { return pickFolder(for: id) }
         apply(id, .string(v))
+    }
+
+    /// "Choose a folder…" in the row `id`. (Also the way the tests press it.)
+    public func pickFolder(for id: String) {
+        // Until one is picked the menu shows the folder that holds, and still does when the window is left.
+        refresh()
+        pickFolder? { [weak self] in self?.apply(id, .string($0.path)) }
     }
 
     @objc private func slid(_ sender: NSSlider) {

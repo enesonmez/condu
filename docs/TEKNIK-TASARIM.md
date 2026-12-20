@@ -401,8 +401,9 @@ Geliştirme ve test sırasında depodaki `Resources` klasörü kullanılır
 ## 14. Ayarlar penceresi
 
 `SettingsModel` (`ConduCore`) saf veridir: sayfalar, satırlar, her satırın bağlı
-olduğu tablo ve anahtar, denetim türü (anahtar, seçim, kaydırıcı, metin, düğme,
-bilgi). `SettingsController` (`ConduKit`) bunu olağan bir Mac penceresine dizer:
+olduğu tablo ve anahtar, denetim türü (anahtar, seçim, kaydırıcı, metin, klasör,
+düğme, bilgi). Klasör yazılmaz, menüden macOS'in penceresiyle seçilir;
+`FileGate.canDeliver`'ın geçirmediği klasör alınmaz ve ada bunu söyler. `SettingsController` (`ConduKit`) bunu olağan bir Mac penceresine dizer:
 solda sayfa listesi, sağda satırlar.
 
 - "Uygula" düğmesi yoktur: her değişiklik `ConfigStore.set` ile hemen dosyaya

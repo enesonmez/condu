@@ -251,6 +251,7 @@ final class ControlServer {
             if a["open"] as? Bool ?? true { app.settings.show(page: a["page"] as? String) } else { app.settings.close() }
             // What stands below the page's settings about macOS' permissions, and a press on the button there.
             if let id = a["press"] as? String { app.settings.pressNeed(id) }
+            if let id = a["folder"] as? String { app.settings.pickFolder(for: id) }
             app.settings.lookAtPermissions()
             return ["visible": app.settings.isVisible, "needs": app.settings.needs.mapValues { ["text": $0.text, "button": $0.button ?? ""] }]
         case "config":

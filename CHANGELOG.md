@@ -16,7 +16,14 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   with its clock was in it (found by hand on 2026-12-20). The whole island
   leaves the screen now until macOS' tool is done, whether a picture was taken
   or not; a popup that comes meanwhile waits.
-- After this: `make test` 684 tests in 98 suites, `make e2e` 64 in 7.
+
+### Changed: the folder for screenshots is picked, not typed
+
+- Settings, Tools has a menu in place of the field: the usual folder, the one that
+  was picked, and "Choose a folder…", which opens macOS' own window. A folder Condu
+  may not write into (a system folder, the Library) is not taken, and the island
+  says so. The key in `config.toml` is as it was.
+- After this: `make test` 685 tests in 98 suites, `make e2e` 65 in 7.
 
 ### Fixed: the island did not hide for fullscreen apps
 

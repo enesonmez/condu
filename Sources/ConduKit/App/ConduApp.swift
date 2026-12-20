@@ -63,6 +63,14 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings = SettingsController(store: store)
         settings.onAction = { [weak self] in self?.settingsAction($0) }
         settings.onLoginItem = { LoginItem.set($0) }
+        settings.pickFolder = { [weak self] done in
+            self?.island.services.picker.chooseFolder { url in
+                guard let self = self, let url = url else { return }
+                if self.store.gate.canDeliver(to: url) { return done(url) }
+                self.island.show(Popup(kind: .message, symbols: ["folder"], title: tr("That folder can't be written to"), body: url.path,
+                                       canWait: true))
+            }
+        }
         let desk = PermissionDesk(island: island)
         settings.permission = { desk.state($0) }
         settings.onPermission = { [weak self] in desk.press($0) { self?.settings.lookAtPermissions() } }
