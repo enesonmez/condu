@@ -193,6 +193,13 @@ import Testing
         #expect(got6.map(\.what) == ["missed"])
     }
 
+    @Test func oneMissedForMoreThanAWeekIsStillSaid() {
+        var r = ReminderList([Reminder(what: "long ago", at: now - 20 * 1440), Reminder(what: "done", at: now - 20 * 1440, said: true)], now: now)
+        #expect(r.next?.what == "long ago")
+        let first = r.takeDue(now: now), second = r.takeDue(now: now + 1)
+        #expect(first.map(\.what) == ["long ago"] && second.isEmpty && r.list.isEmpty)
+    }
+
     @Test func saidOnesGoAfterAWeek() {
         var r = ReminderList(now: now)
         r.add("tea", at: now + 1)

@@ -1,5 +1,6 @@
 // Reminders: said once when their time comes (or as soon as the app runs
-// again after it), and kept a week longer so the calendar still shows them.
+// again after it, however late), and kept until a week after it so the
+// calendar still shows them.
 // Pure: the list only; the waiting is done by the Calendar tab.
 
 import Foundation
@@ -33,7 +34,7 @@ public struct Reminder: Codable, Equatable {
 
 public struct ReminderList: Equatable {
     public static let most = 200
-    /// Those that were said stay in the calendar this long.
+    /// Those that were said stay in the calendar this long after their time.
     static let keep = 7 * WallClock.dayMin
 
     /// By time, the first one first.
@@ -44,7 +45,7 @@ public struct ReminderList: Equatable {
     }
 
     static func withoutOld(_ list: [Reminder], now: Int) -> [Reminder] {
-        list.filter { !($0.at <= now - keep) }
+        list.filter { !($0.said && $0.at <= now - keep) }
     }
 
     /// Those of a day, the first one first.

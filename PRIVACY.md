@@ -46,7 +46,7 @@ later phases. When a feature is added, its row moves from "Planned" to
 | The name of the tab that was last open | `state.json` | until you delete it |
 | The notes you write (at most 100) | `notes.json` | until you delete them |
 | The tasks you write (at most 300) | `todos.json` | until you delete them |
-| The reminders you write (at most 200) | `reminders.json` | until a week after their time, or until you delete them |
+| The reminders you write (at most 200) | `reminders.json` | until a week after their time, once they were said, or until you delete them |
 | The last 10 things you opened from Search: for an app or a file its name and path, for a Settings page its name | `search.json` | until 10 newer ones push it out; one that no longer exists is dropped |
 | The apps you picked for the row in Search: their names and paths | `apps.json` | until you take one out |
 | Where the files you put on the shelf are (at most 60): paths only, never the files | `shelf.json` | until you take it off the shelf, or the file is gone |
