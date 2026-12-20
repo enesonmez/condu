@@ -405,7 +405,6 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             if case .string(let s)? = value { tf.stringValue = s }
             tf.widthAnchor.constraint(equalToConstant: 170).isActive = true
             tf.delegate = self
-            tf.identifier = NSUserInterfaceItemIdentifier(row.id)
             return tf
         case .button(let title):
             let b = NSButton(title: tr(title), target: self, action: #selector(clicked(_:)))
@@ -435,17 +434,13 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         return store.set(table: edit.table, key: edit.key, value: edit.literal)
     }
 
-    private func id(_ sender: NSView) -> String? {
-        sender.identifier?.rawValue ?? sender.superview?.identifier?.rawValue
-    }
-
     @objc private func toggled(_ sender: NSSwitch) {
-        guard let id = id(sender) else { return }
+        guard let id = sender.identifier?.rawValue else { return }
         apply(id, .bool(sender.state == .on))
     }
 
     @objc private func chosen(_ sender: NSPopUpButton) {
-        guard let id = id(sender), let v = sender.selectedItem?.representedObject as? String else { return }
+        guard let id = sender.identifier?.rawValue, let v = sender.selectedItem?.representedObject as? String else { return }
         apply(id, .string(v))
     }
 
@@ -461,7 +456,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     }
 
     @objc private func clicked(_ sender: NSButton) {
-        guard let id = id(sender), let row = SettingsModel.row(id) else { return }
+        guard let id = sender.identifier?.rawValue, let row = SettingsModel.row(id) else { return }
         onAction?(row.key)
     }
 

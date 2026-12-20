@@ -169,6 +169,12 @@ import Testing
         mac.settings.prepare(page: "tools")
         let again = try control(NSTextField.self, "screenshots.folder", w)
         #expect(again.stringValue == "~/Pictures/Shots" && written(w) == nil)
+        // Going through the pages with the arrow keys leaves the keyboard with their list.
+        let root = try #require(w.contentView), list = try #require(Self.all(NSTableView.self, in: root).first)
+        #expect(w.makeFirstResponder(list))
+        list.selectRowIndexes([0], byExtendingSelection: false)
+        mac.settings.refresh()
+        #expect(list.selectedRow == 0 && w.firstResponder === list)
     }
 
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
