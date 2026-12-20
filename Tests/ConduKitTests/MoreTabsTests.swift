@@ -667,17 +667,6 @@ extension FakeHost {
         panel.stop()
     }
 
-    /// Slow work waits until the test lets it go; the answer to the main thread comes at once.
-    func held(_ host: FakeHost) -> () -> Void {
-        var jobs: [() -> Void] = []
-        host.services.work.run = { jobs.append($0) }
-        return {
-            let all = jobs
-            jobs = []
-            all.forEach { $0() }
-        }
-    }
-
     func pictureFiles(_ host: FakeHost) -> [String] {
         ((try? FileManager.default.contentsOfDirectory(atPath: host.gate.dataDir.appendingPathComponent("clipboard").path)) ?? [])
     }
@@ -685,11 +674,11 @@ extension FakeHost {
     @Test func aPictureIsMadeInTheBackground() {
         let host = FakeHost()
         let (panel, board) = made(host)
-        let release = held(host)
+        let held = HeldWork(host)
         board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
         panel.look()
         #expect(panel.debugState()["count"] as? Int == 0, "nothing of the picture is done on the calling thread")
-        release()
+        held.release()
         #expect(panel.debugState()["count"] as? Int == 1)
         #expect(pictureFiles(host).count == 1)
         panel.stop()
@@ -700,12 +689,12 @@ extension FakeHost {
     @Test func aNewerCopyWaitsForTheOlderPicture() {
         let host = FakeHost()
         let (panel, board) = made(host)
-        let release = held(host)
+        let held = HeldWork(host)
         board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
         panel.look()
         board.copy(PasteboardContent(text: "after the picture"))
         panel.look()
-        release()
+        held.release()
         panel.look()
         panel.stop()
         let kept: ClipStore = host.kept("clipboard.json", ClipStore())
@@ -718,7 +707,7 @@ extension FakeHost {
         board.copy(PasteboardContent(png: Self.png(400, 300, .red)))
         panel.look()
         panel.opened()
-        let release = held(host)
+        let held = HeldWork(host)
         var asked = 0
         let run = host.services.work.run
         host.services.work.run = { asked += 1; run($0) }
@@ -726,7 +715,7 @@ extension FakeHost {
         Draw.panel(panel, "clipboard/picture-waiting")
         #expect(panel.debugState()["thumbs"] as? Int == 0, "nothing is read while drawing")
         #expect(asked == 1, "asked once per file, not at every draw")
-        release()
+        held.release()
         #expect(panel.debugState()["thumbs"] as? Int == 1)
         Draw.panel(panel, "clipboard/picture-there")
         #expect(asked == 1)
@@ -735,10 +724,10 @@ extension FakeHost {
         panel.act(Action("clip.clear"))
         board.copy(PasteboardContent(png: Self.png(30, 20, .blue)))
         panel.look()
-        release()
+        held.release()
         Draw.panel(panel, "clipboard/picture-waiting")
         panel.closed()
-        release()
+        held.release()
         #expect(panel.debugState()["thumbs"] as? Int == 0)
         panel.stop()
     }
@@ -768,12 +757,12 @@ extension FakeHost {
     @Test func aPictureIsNotKeptWhenPicturesWereSwitchedOffMeanwhile() {
         let host = FakeHost()
         let (panel, board) = made(host)
-        let release = held(host)
+        let held = HeldWork(host)
         board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
         panel.look()
         host.setConfig(table: "clipboard", key: "max_images_mb", value: "0")
         panel.configChanged()
-        release()
+        held.release()
         #expect(panel.debugState()["count"] as? Int == 0)
         #expect(pictureFiles(host).isEmpty, "the file made for it goes again")
         panel.stop()
@@ -782,11 +771,11 @@ extension FakeHost {
     @Test func aPictureIsNotKeptWhenTheHistoryWasStoppedMeanwhile() {
         let host = FakeHost()
         let (panel, board) = made(host)
-        let release = held(host)
+        let held = HeldWork(host)
         board.copy(PasteboardContent(png: Self.png(40, 30, .red)))
         panel.look()
         panel.stop()
-        release()
+        held.release()
         #expect(panel.debugState()["count"] as? Int == 0)
         #expect(pictureFiles(host).isEmpty)
     }

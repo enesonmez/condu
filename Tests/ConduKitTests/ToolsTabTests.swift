@@ -25,23 +25,6 @@ private final class HeldConverter: Converter {
     }
 }
 
-/// Work that waits until the test lets it go, so a job can be seen while it runs.
-private final class Held {
-    var jobs: [() -> Void] = []
-
-    func work() -> Work {
-        let w = Work.inline
-        w.run = { [unowned self] in self.jobs.append($0) }
-        return w
-    }
-
-    func release() {
-        let now = jobs
-        jobs = []
-        now.forEach { $0() }
-    }
-}
-
 private struct Tab {
     let host: FakeHost
     let panel: ToolsPanel
@@ -446,8 +429,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
 
     @Test func cancelSetsTheStopFlagAndAStoppedJobSaysNothing() {
         let t = Tab()
-        let held = Held(), conv = HeldConverter()
-        t.host.services.slots["work"] = held.work()
+        let held = HeldWork(t.host), conv = HeldConverter()
         t.host.services.slots["converter"] = conv as Converter
         t.panel.opened()
         held.release()
@@ -468,8 +450,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
 
     @Test func stoppingTheAppStopsARunningJob() {
         let t = Tab()
-        let held = Held(), conv = HeldConverter()
-        t.host.services.slots["work"] = held.work()
+        let held = HeldWork(t.host), conv = HeldConverter()
         t.host.services.slots["converter"] = conv as Converter
         t.panel.opened()
         t.panel.dropped([URL(fileURLWithPath: t.file("clip.mov"))])
@@ -484,8 +465,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
 
     @Test func aJobThatEndsWhileTheTabIsClosedIsSaidLater() {
         let t = Tab()
-        let held = Held()
-        t.host.services.slots["work"] = held.work()
+        let held = HeldWork(t.host)
         t.panel.opened()
         t.panel.dropped([URL(fileURLWithPath: t.file("holiday.png"))])
         #expect(t.click(t.draw("scratch"), "tools.to:jpg"))

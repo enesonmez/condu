@@ -197,7 +197,7 @@ final class HeldWork {
 
     init(_ host: FakeHost) {
         let work = Work.inline
-        work.run = { [unowned self] in self.jobs.append($0) }
+        work.run = { self.jobs.append($0) }
         host.services.slots["work"] = work
     }
 
