@@ -1124,7 +1124,8 @@ Sekme:
   katılma yoktur (parola gerekir); "More Wi-Fi settings" macOS'in sayfasını
   açar. macOS anahtarı çevirtmezse sekme bunu söyler.
 - **Bluetooth listesi:** eşleşmiş aygıtlar, bağlılar başta, "Connect" /
-  "Disconnect" (arka planda; olmazsa sekme söyler). Bluetooth'un kendisi
+  "Disconnect" (arka planda; olmazsa sekme, o arada kapandıysa bir pop-up
+  söyler). Bluetooth'un kendisi
   public API ile açılıp kapatılamaz: liste bunu söyler, "More Bluetooth
   settings" sayfayı açar. Aygıt pili gösterilmez (public API yok; `battery`
   alanı modelde durur ama `MacBluetooth` doldurmaz).

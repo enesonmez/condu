@@ -140,7 +140,7 @@ final class ControlsPanel: Panel {
             work.main {
                 guard let self = self else { return }
                 self.looking = false
-                guard self.detail == .wifi else { return }
+                guard self.open, self.detail == .wifi else { return }
                 self.networks = ControlsLogic.networks(found, connectedTo: joined)
                 self.host.redraw()
             }
@@ -511,11 +511,16 @@ final class ControlsPanel: Panel {
             work.main {
                 guard let self = self else { return }
                 self.busy.remove(id)
-                if !ok { self.say(trf(connect ? "{} didn't connect. Is it switched on and near?" : "{} didn't disconnect.", name)) }
-                if self.open {
-                    self.read()
-                    self.host.redraw()
+                let failed = trf(connect ? "{} didn't connect. Is it switched on and near?" : "{} didn't disconnect.", name)
+                guard self.open else {
+                    if !ok {
+                        self.host.show(Popup(kind: .message, symbols: ["dot.radiowaves.left.and.right"], title: failed, canWait: true))
+                    }
+                    return
                 }
+                if !ok { self.say(failed) }
+                self.read()
+                self.host.redraw()
             }
         }
     }

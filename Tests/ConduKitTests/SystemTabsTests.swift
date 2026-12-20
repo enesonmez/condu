@@ -1290,6 +1290,43 @@ extension FakeHost {
         panel.closed()
     }
 
+    @Test func whatComesBackAfterTheTabWasClosedIsNotKeptButAFailureIsSaid() throws {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        var waiting: [() -> Void] = []
+        host.services.work.run = { waiting.append($0) }
+        panel.opened()
+        panel.act(Action("ctl.tile", "wifi"))
+        #expect(waiting.count == 1 && panel.debugState()["networks"] as? Int == 0)
+        // The island closes while the networks are looked for.
+        panel.closed()
+        waiting.removeFirst()()
+        #expect(panel.debugState()["networks"] as? Int == 0, "the old list would show first the next time")
+        panel.opened()
+        panel.act(Action("ctl.tile", "wifi"))
+        #expect(waiting.count == 1, "and they are looked for again")
+        waiting.removeFirst()()
+        #expect(panel.debugState()["networks"] as? Int == 5)
+        panel.act(Action("ctl.back"))
+        // It closes while a device is being connected, which then doesn't: a popup says so. One that does needs no word.
+        panel.act(Action("ctl.tile", "bluetooth"))
+        mac.refusesConnect = true
+        panel.act(Action("ctl.bt", "aa-02"))
+        panel.closed()
+        waiting.removeFirst()()
+        #expect(host.popups.map(\.title) == ["Keyboard didn't connect. Is it switched on and near?"])
+        #expect(panel.debugState()["note"] as? Bool == false)
+        mac.refusesConnect = false
+        panel.opened()
+        panel.act(Action("ctl.tile", "bluetooth"))
+        panel.act(Action("ctl.bt", "aa-02"))
+        panel.closed()
+        waiting.removeFirst()()
+        #expect(mac.paired[1].connected && host.popups.count == 1)
+    }
+
     @Test func bluetoothIsAskedOnlyOnceItsListWasOpenedAndDevicesConnectFromThere() throws {
         TestClock.set()
         defer { TestClock.reset() }
