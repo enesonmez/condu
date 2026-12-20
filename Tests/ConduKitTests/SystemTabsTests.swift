@@ -496,6 +496,27 @@ extension FakeHost {
         #expect(source.pathsAsked > 0 && source.pathsAsked <= 3, "each app of the list asked about once, found or not")
     }
 
+    @Test func aChangeOfAnotherSettingDoesNotReadTheCentreAgain() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[notifications]\nsystem = true\n")
+        host.fakeApps()
+        let source = host.fakeNotices()
+        let panel = NotificationsPanel(host: host)
+        panel.start()
+        #expect(source.reads == 1)
+        panel.configChanged()
+        panel.configChanged()
+        #expect(source.reads == 1, "the theme, a mute or a popup is no reason to read the file")
+        host.setConfig(table: "notifications", key: "system", value: "false")
+        panel.configChanged()
+        #expect(!source.watched)
+        host.setConfig(table: "notifications", key: "system", value: "true")
+        panel.configChanged()
+        #expect(source.reads == 2 && source.watched, "switched on: read, and listened to")
+        panel.stop()
+    }
+
     @Test func whatWasThereAtTheStartIsNotNewsAndTheFileIsNotReadAtEveryWrite() {
         TestClock.set()
         defer { TestClock.reset() }
@@ -541,12 +562,14 @@ extension FakeHost {
         panel.start()
         #expect(panel.debugState()["primed"] as? Bool == true)
         source.answer = .success(NotificationsTab.some(now))
-        panel.configChanged()
+        source.say()
+        panel.settle.flush()
         #expect(host.popups.map(\.title) == ["Calendar: Stand-up"], "one popup for what came in; nothing from the muted app")
         #expect(host.popups.first?.action == Action("tab", "notifications"))
         #expect(panel.badge == 1, "the muted one is listed but not counted as news")
         #expect(host.liveChanges >= 1)
-        panel.configChanged()
+        source.say()
+        panel.settle.flush()
         #expect(host.popups.count == 1, "said once")
         // Opening the tab takes the count away.
         panel.opened()
@@ -561,7 +584,8 @@ extension FakeHost {
         // Closing one takes it off the list; the centre is never told.
         #expect(Draw.click(panel, p, "notice.close:14"))
         #expect(panel.debugState()["count"] as? Int == 3)
-        panel.configChanged()
+        source.say()
+        panel.settle.flush()
         #expect(panel.debugState()["count"] as? Int == 3, "it stays closed while the centre still holds it")
         // The bell mutes an app, and unmutes it.
         #expect(Draw.click(panel, p, "notice.mute:Chat"))
@@ -585,7 +609,8 @@ extension FakeHost {
         host.setConfig(table: "popups", key: "notifications", value: "false")
         source.answer = .success(NotificationsTab.some(now) + [Notice(id: 20, appID: "com.example.calendar", app: "Calendar", title: "Review", body: "", at: now + 5)])
         panel.closed()
-        panel.configChanged()
+        source.say()
+        panel.settle.flush()
         #expect(host.popups.count == 1)
         #expect(panel.badge == 1)
         panel.stop()

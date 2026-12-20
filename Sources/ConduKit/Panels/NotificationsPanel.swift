@@ -21,9 +21,11 @@ final class NotificationsPanel: Panel {
     private var nextOwn = -1
     private var clearArmed: Int?
     /// By app; an app that has no picture is remembered too, so it isn't looked for at every draw.
+    /// The setting the centre is read by now; a change of any other setting leaves it alone.
+    private var followed = false
     private var icons: [String: NSImage?] = [:]
     private var observers: [NSObjectProtocol] = []
-    private let settle = Debounce(Notices.settle)
+    let settle = Debounce(Notices.settle)
     private var source: NoticeSource { host.services.notices }
 
     init(host: PanelHost) {
@@ -50,6 +52,7 @@ final class NotificationsPanel: Panel {
 
     /// Follows the setting: the centre is read only while "show the Mac's notifications" is on.
     private func follow() {
+        followed = system
         if system {
             listen()
             read()
@@ -76,7 +79,7 @@ final class NotificationsPanel: Panel {
     }
 
     override func configChanged() {
-        follow()
+        if system != followed { follow() }
         host.redraw()
     }
 
