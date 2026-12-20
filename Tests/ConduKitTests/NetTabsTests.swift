@@ -118,15 +118,18 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.act(Action("cal.manage"))
         panel.act(Action("cal.paste"))
         #expect(net.asked.count == 1)
+        func next() -> TimeInterval { panel.feeds.again?.fireDate.timeIntervalSinceNow ?? 0 }
         func wake() { NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil) }
         TestClock.advance(minutes: 10)
         wake()
-        #expect(net.asked.count == 1, "ten minutes: not yet")
+        #expect(next() > 25 * 60, "ten minutes: not yet")
         TestClock.advance(minutes: 21)
         wake()
-        #expect(net.asked.count == 2, "asleep past the half hour: read now, not at the end of the awake timer")
+        #expect((1...20).contains(next()), "asleep past the half hour: soon, not at the end of the awake timer")
+        panel.feeds.again?.fire()
+        #expect(net.asked.count == 2)
         wake()
-        #expect(net.asked.count == 2, "and not at every wake")
+        #expect(next() > 25 * 60, "and not at every wake")
         panel.stop()
     }
 

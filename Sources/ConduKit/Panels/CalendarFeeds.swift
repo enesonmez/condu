@@ -12,7 +12,8 @@ final class CalendarFeeds {
     private(set) var state = FeedState()
     private var loaded = false
     private var nextID = 1
-    private var again: Timer?
+    /// When the calendars are read next. (Internal, for the tests.)
+    private(set) var again: Timer?
     private var soon: Timer?
     private var noted = Set<Feeds.Noted>()
     private var fetching = false
@@ -138,17 +139,18 @@ final class CalendarFeeds {
         soon = nil
     }
 
-    /// The Mac woke up: reads again if the last read is half an hour old by the clock, however long of that it slept.
+    /// The Mac woke up: reads soon if the last read is half an hour old by the clock, however long of that it slept.
+    /// (Not at once: the network takes a few seconds to come back, and a failed read waits for the next half hour.)
     func wake() {
-        guard !state.feeds.isEmpty, let last = lastRead, Now.date.timeIntervalSince(last) >= Feeds.every else { return }
-        fetchAll()
+        guard let last = lastRead, Now.date.timeIntervalSince(last) >= Feeds.every else { return }
+        schedule(in: 20)
     }
 
-    private func schedule() {
+    private func schedule(in wait: TimeInterval = Feeds.every) {
         again?.invalidate()
         again = nil
         guard !state.feeds.isEmpty else { return }
-        again = Timer.main(Feeds.every, repeats: false, tolerance: 60) { [weak self] _ in self?.fetchAll() }
+        again = Timer.main(wait, repeats: false, tolerance: wait / 30) { [weak self] _ in self?.fetchAll() }
     }
 
     /// What reading one calendar needs, taken on the main thread.
