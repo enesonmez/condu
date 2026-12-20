@@ -26,11 +26,15 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     public private(set) var window: NSWindow?
 
     private let pages = SettingsModel.pages()
-    private var pageIndex = 0
+    private var pageIndex = 0 {
+        // Something half written on the page that is left counts as finished.
+        willSet { if newValue != pageIndex { window?.endEditing(for: nil) } }
+    }
     private let list = NSTableView()
     private let content = NSStackView()
     private let scroll = NSScrollView()
-    private var controls: [String: NSView] = [:]
+    /// Something was written in the field that has the keyboard, and not taken yet.
+    private var writing = false
     /// What is said about permissions on the page on view, by row.
     public private(set) var needs: [String: NeedLine] = [:]
     private var looks: Timer?
@@ -61,10 +65,20 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     /// The settings changed (here or in the file): show what they are now.
     public func refresh() {
         guard let window = window else { return }
+        // Not from under the pointer: once it is let go.
+        guard !pointerBusy else { return soon { [weak self] in self?.refresh() } }
         // The language may be another one now. (Read again, the list has nothing selected.)
         window.title = tr("Condu Settings")
         list.reloadData()
         select(pageIndex)
+    }
+
+    /// A slider is being dragged or a menu is open.
+    private var pointerBusy: Bool { RunLoop.main.currentMode == .eventTracking }
+
+    /// In the next turn of the main thread in which the pointer is free.
+    private func soon(_ job: @escaping () -> Void) {
+        RunLoop.main.perform(inModes: [.default], block: job)
     }
 
     // MARK: Permissions
@@ -78,7 +92,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// Looks the permissions of the page on view up again; the page is laid out anew only when one changed.
     public func lookAtPermissions() {
-        guard window != nil, !needs.isEmpty, lines() != needs else { return }
+        guard window != nil, !pointerBusy, !needs.isEmpty, lines() != needs else { return }
         fill()
         onPermissionsChanged?()
     }
@@ -139,6 +153,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         w.title = tr("Condu Settings")
         w.isReleasedWhenClosed = false
         w.delegate = self
+        // The controls are made anew with every change: Tab has to find the new ones.
+        w.autorecalculatesKeyViewLoop = true
         w.center()
 
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("page"))
@@ -221,8 +237,9 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// Lays out the open page's rows with the values the config has now.
     private func fill() {
+        let giveBack = takeKeyboard()
+        defer { giveBack() }
         content.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        controls.removeAll()
         let page = pages[pageIndex]
         needs = lines()
         let values = SettingsModel.values(store.config)
@@ -244,6 +261,31 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             warn.font = NSFont.systemFont(ofSize: 11)
             content.addArrangedSubview(warn)
         }
+    }
+
+    /// Takes the keyboard from the control that has it, before the page is laid out anew. What it gives back hands it to the
+    /// control that has come in its place: in a field with what is written there and not taken yet, and what is marked in it.
+    private func takeKeyboard() -> () -> Void {
+        let editor = window?.firstResponder as? NSTextView
+        guard let old = editor?.delegate as? NSTextField ?? window?.firstResponder as? NSView, let id = old.identifier,
+              old.isDescendant(of: content) else { return {} }
+        let written = writing ? editor?.string : nil, marked = editor?.selectedRange()
+        (old as? NSTextField)?.abortEditing()
+        return { [weak self] in
+            guard let self = self, let new = SettingsController.find(id, like: old, in: self.content) else { return }
+            let field = new as? NSTextField
+            if let text = written { field?.stringValue = text }
+            self.window?.layoutIfNeeded()
+            self.window?.makeFirstResponder(new)
+            if let range = marked, let editor = field?.currentEditor(), range.upperBound <= editor.string.utf16.count {
+                editor.selectedRange = range
+            }
+        }
+    }
+
+    private static func find(_ id: NSUserInterfaceItemIdentifier, like old: NSView, in view: NSView) -> NSView? {
+        if view.identifier == id, type(of: view) == type(of: old) { return view }
+        return view.subviews.lazy.compactMap { find(id, like: old, in: $0) }.first
     }
 
     private func rowView(_ row: SettingRow, _ value: SettingValue?) -> NSView {
@@ -274,7 +316,6 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             c.translatesAutoresizingMaskIntoConstraints = false
             c.identifier = NSUserInterfaceItemIdentifier(row.id)
             box.addSubview(c)
-            controls[row.id] = c
             NSLayoutConstraint.activate([
                 c.trailingAnchor.constraint(equalTo: box.trailingAnchor),
                 c.centerYAnchor.constraint(equalTo: label.centerYAnchor),
@@ -424,9 +465,16 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         onAction?(row.key)
     }
 
+    public func controlTextDidChange(_ note: Notification) {
+        writing = true
+    }
+
     public func controlTextDidEndEditing(_ note: Notification) {
+        writing = false
         guard let tf = note.object as? NSTextField, let id = tf.identifier?.rawValue else { return }
-        apply(id, .string(tf.stringValue.trimmingCharacters(in: .whitespaces)))
+        let text = tf.stringValue.trimmingCharacters(in: .whitespaces)
+        // Not at once: the page is laid out anew with it, and the keyboard is on its way to the next control.
+        soon { [weak self] in self?.apply(id, .string(text)) }
     }
 
     public func windowWillClose(_ notification: Notification) {

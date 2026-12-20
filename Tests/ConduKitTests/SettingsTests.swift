@@ -106,6 +106,119 @@ import Testing
         #expect(list.selectedRow == SettingsModel.pages().firstIndex { $0.id == "popups" } && mac.settings.needs["popups.caps_lock"] != nil)
     }
 
+    /// The window as the app has it, showing what its own changes did to the file.
+    private func following(_ page: String, _ config: String = "") throws -> (Mac, NSWindow) {
+        let mac = Mac(config)
+        mac.settings.store.onChange = { [weak mac] in mac?.settings.refresh() }
+        mac.settings.prepare(page: page)
+        return (mac, try #require(mac.settings.window))
+    }
+
+    private func control<V: NSView>(_ kind: V.Type, _ id: String, _ w: NSWindow) throws -> V {
+        let root = try #require(w.contentView)
+        return try #require(Self.all(kind, in: root).first { $0.identifier?.rawValue == id })
+    }
+
+    /// The row whose field is written in.
+    private func written(_ w: NSWindow) -> String? {
+        ((w.firstResponder as? NSTextView)?.delegate as? NSTextField)?.identifier?.rawValue
+    }
+
+    private func aTurn(_ mode: RunLoop.Mode = .default) { RunLoop.main.run(mode: mode, before: Date(timeIntervalSinceNow: 0.05)) }
+
+    @Test func theNextFieldKeepsTheKeyboardWhenWhatWasWrittenIsTaken() throws {
+        let (mac, w) = try following("tools")
+        mac.states[.screenRecording] = .allowed
+        mac.settings.lookAtPermissions()
+        let key = try control(NSTextField.self, "screenshots.hotkey", w)
+        #expect(w.makeFirstResponder(key))
+        var editor = try #require(w.firstResponder as? NSTextView)
+        editor.insertText("ctrl+shift+5", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        editor.insertTab(nil)
+        #expect(written(w) == "screenshots.folder")
+        aTurn()
+        #expect(mac.settings.store.config.screenshots.hotkey == "ctrl+shift+5")
+        let folder = try control(NSTextField.self, "screenshots.folder", w)
+        #expect(written(w) == "screenshots.folder" && folder.currentEditor() === w.firstResponder)
+        // And Tab finds its way among the new ones.
+        (w.firstResponder as? NSTextView)?.insertBacktab(nil)
+        #expect(written(w) == "screenshots.hotkey")
+        (w.firstResponder as? NSTextView)?.insertTab(nil)
+        #expect(written(w) == "screenshots.folder")
+        aTurn()
+        // Written in and left there, with the caret in the middle: so it stays when the file is edited elsewhere.
+        editor = try #require(w.firstResponder as? NSTextView)
+        editor.insertText("~/Pictures/Shots", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        editor.setSelectedRange(NSRange(location: 2, length: 3))
+        #expect(mac.settings.store.set(table: "screenshots", key: "copy", value: "false"))
+        aTurn()
+        editor = try #require(w.firstResponder as? NSTextView)
+        let copy = try control(NSSwitch.self, "screenshots.copy", w)
+        #expect(copy.state == .off)
+        #expect(written(w) == "screenshots.folder" && editor.string == "~/Pictures/Shots" && editor.selectedRange() == NSRange(location: 2, length: 3))
+        #expect(mac.settings.store.config.screenshots.folder.isEmpty, "not finished yet, so not taken")
+        mac.draw("tools", "settings/tools-writing")
+        // A permission taken back meanwhile does it no harm either.
+        mac.states[.screenRecording] = .refused
+        mac.settings.lookAtPermissions()
+        #expect(mac.changes == 2 && written(w) == "screenshots.folder" && (w.firstResponder as? NSTextView)?.string == "~/Pictures/Shots")
+        // Another page is opened: it counts as finished.
+        mac.settings.prepare(page: "general")
+        aTurn()
+        #expect(mac.settings.store.config.screenshots.folder == "~/Pictures/Shots")
+        mac.settings.prepare(page: "tools")
+        let again = try control(NSTextField.self, "screenshots.folder", w)
+        #expect(again.stringValue == "~/Pictures/Shots" && written(w) == nil)
+    }
+
+    @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
+        let (mac, w) = try following("search")
+        let key = try control(NSTextField.self, "search.hotkey", w)
+        #expect(w.makeFirstResponder(key))
+        #expect(mac.settings.store.set(table: "search", key: "hotkey", value: "\"cmd+shift+k\""))
+        #expect(written(w) == "search.hotkey" && (w.firstResponder as? NSTextView)?.string == "cmd+shift+k")
+        // The window is closed on it: nothing else is written, and nothing goes round and round.
+        let before = mac.settings.store.text
+        mac.settings.close()
+        for _ in 0..<3 { aTurn() }
+        #expect(mac.settings.store.text == before)
+    }
+
+    @Test func aSwitchAndASliderUsedWithTheKeyboardKeepIt() throws {
+        let (mac, w) = try following("appearance")
+        let shown = try control(NSSwitch.self, "island.hide_in_fullscreen", w)
+        #expect(w.makeFirstResponder(shown))
+        shown.performClick(nil)
+        let now = try control(NSSwitch.self, "island.hide_in_fullscreen", w)
+        #expect(now !== shown && w.firstResponder === now)
+        #expect(now.state == shown.state && mac.settings.store.config.island.hideInFullscreen == (now.state == .on))
+        let slider = try control(NSSlider.self, "island.expanded_w", w)
+        #expect(w.makeFirstResponder(slider))
+        slider.doubleValue = 700
+        slider.sendAction(slider.action, to: slider.target)
+        #expect(mac.settings.store.config.island.expandedW == 700)
+        let next = try control(NSSlider.self, "island.expanded_w", w)
+        #expect(next !== slider && w.firstResponder === next)
+    }
+
+    @Test func nothingIsTakenFromUnderThePointer() throws {
+        let (mac, w) = try following("popups")
+        let slider = try control(NSSlider.self, "popups.duration_ms", w)
+        // As while the slider is dragged or a menu is open: the file changes, and a permission is given.
+        RunLoop.main.perform(inModes: [.eventTracking]) {
+            mac.states[.accessibility] = .allowed
+            mac.settings.lookAtPermissions()
+            mac.settings.store.set(table: "popups", key: "mic", value: "false")
+        }
+        aTurn(.eventTracking)
+        #expect(!mac.settings.store.config.popups.mic && slider.window === w && mac.changes == 0)
+        // It is let go.
+        aTurn()
+        let mic = try control(NSSwitch.self, "popups.mic", w)
+        #expect(slider.window == nil && mic.state == .off)
+        #expect(mac.settings.needs["popups.caps_lock"]?.mark == .good)
+    }
+
     @Test func inTurkishEveryWordIsThereAndFits() throws {
         I18n.shared.use(.tr, folder: AppResources.url("lang"))
         defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }

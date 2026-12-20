@@ -393,6 +393,10 @@ solda sayfa listesi, sağda satırlar.
 
 - "Uygula" düğmesi yoktur: her değişiklik `ConfigStore.set` ile hemen dosyaya
   yazılır; ada zaten dosyayı izlediği için kendiliğinden uyar.
+- Her değişiklikten sonra açık sayfa yeniden dizilir (`fill`). Klavye, yeni
+  dizilen aynı denetime verilir; bir alanda yazılıp bitmemiş metin ve imleç
+  kalır (`takeKeyboard`). Bir kaydırıcı sürüklenirken ya da bir menü açıkken
+  dizilmez, bırakılınca dizilir.
 - Sekme anahtarları `panels` listesini yeniden yazar; sekme, olağan sırasındaki
   yerine eklenir.
 - Dosyada karşılığı olmayan satırlar (`action` tablosu) uygulamaya iletilir:
