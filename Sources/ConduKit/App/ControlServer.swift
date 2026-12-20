@@ -223,7 +223,7 @@ final class ControlServer {
             return state()
         case "fullscreen":
             island.fullscreenOverride = a["on"] as? Bool
-            island.configChanged()
+            island.lookAround(animated: true)
             island.finishAnimation()
             return state()
         case "pause":

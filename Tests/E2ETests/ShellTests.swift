@@ -189,6 +189,21 @@ import Testing
         #expect(try app.send("fullscreen", ["on": false]).bool("visible"))
     }
 
+    @Test func aReminderWaitsForWhatHidesTheIslandToEnd() throws {
+        let app = try Condu()
+        func ring(_ title: String) throws { try app.send("popup", ["title": title, "wait": true]) }
+        try app.send("fullscreen", ["on": true])
+        try ring("Stand-up")
+        #expect(try app.state()["popup"] == nil)
+        #expect(try app.send("fullscreen", ["on": false]).dict("popup").string("title") == "Stand-up")
+        // The setting that hides it, switched off while the app still has the screen to itself.
+        try app.send("clock", ["advance": 30.0])
+        try app.send("fullscreen", ["on": true])
+        try ring("Call mum")
+        try app.writeConfig("[island]\nhide_in_fullscreen = false\n")
+        #expect(try app.wait { $0.dict("popup").string("title") == "Call mum" })
+    }
+
     @Test func pausingHidesItUntilShownAgain() throws {
         let app = try Condu()
         #expect(!(try app.send("pause", ["on": true]).bool("visible")))

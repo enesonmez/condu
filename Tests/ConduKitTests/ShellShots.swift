@@ -50,3 +50,32 @@ import Testing
         }
     }
 }
+
+/// The island itself, told what happens on the Mac. It isn't started, so it has no screen and its window is made but
+/// never shown (AppKit makes one on the main thread only).
+@MainActor @Suite struct IslandTests {
+    private let host = FakeHost()
+    private let reminder = Popup(kind: .message, symbols: ["bell"], title: "Stand-up", canWait: true)
+
+    private func island() -> IslandController {
+        _ = NSApplication.shared
+        let island = IslandController(store: ConfigStore(gate: host.gate), services: host.services)
+        island.heedOnlyTests()
+        return island
+    }
+
+    @Test func aReminderThatCameWhileItWasPausedShowsOnceItIsBack() {
+        let island = island()
+        defer { island.shutdown() }
+        island.setPaused(true)
+        island.show(reminder)
+        #expect(island.popup == nil)
+        island.setPaused(false)
+        #expect(island.popup == reminder)
+        // Paused while it shows: it wasn't seen to the end, so it comes back.
+        island.setPaused(true)
+        #expect(island.popup == nil)
+        island.setPaused(false)
+        #expect(island.popup == reminder)
+    }
+}

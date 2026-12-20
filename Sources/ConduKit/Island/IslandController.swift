@@ -109,9 +109,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         active = last.flatMap { config.panelOrder.contains($0) ? $0 : nil } ?? config.panelOrder.first ?? .music
         started = true
         syncPanels()
-        pickScreen()
         refreshTheme()
-        relayout(animated: false)
+        lookAround(animated: false)
         scheduleClock()
         scheduleFollow()
     }
@@ -149,10 +148,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         I18nLoader.apply(config)
         syncPanels()
         panels.values.forEach { $0.configChanged() }
-        pickScreen()
         refreshTheme()
         scheduleFollow()
-        relayout(animated: true)
+        lookAround(animated: true)
     }
 
     // MARK: Screen, theme, presence
@@ -164,9 +162,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             guard let self = self else { return }
             self.needsRelayout = false
-            self.pickScreen()
-            self.relayout(animated: true)
+            self.lookAround(animated: true)
         }
+    }
+
+    /// Finds the island's place anew. What hid it may be over: then a popup that waited begins.
+    func lookAround(animated: Bool) {
+        pickScreen()
+        relayout(animated: animated)
+        advancePopups()
     }
 
     @objc private func appearanceChanged() {
@@ -200,8 +204,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         followTimer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: true) { [weak self] _ in
             guard let self = self, !self.isOpen, let under = Screens.underPointer(), Screens.id(under) != self.screen.id
             else { return }
-            self.pickScreen()
-            self.relayout(animated: false)
+            self.lookAround(animated: false)
         }
     }
 
@@ -560,6 +563,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         paused = p
         if p, isOpen { collapse() }
         relayout(animated: false)
+        advancePopups()
     }
 
     // MARK: CanvasOwner
