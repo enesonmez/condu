@@ -15,11 +15,19 @@ final class FakeSources: SearchSources {
                     "\(home)/Documents/Work/Reports/2026/Quarterly notes and numbers for the whole team.xlsx", "\(home)/Pictures/Notebook"]
     var gone = Set<String>()
     var asked: [String] = []
+    /// When set, the files of a search arrive when `arrive()` is called, as they do for real.
+    var holdFiles = false
+    private var arriving: (() -> Void)?
 
     func apps(_ done: @escaping ([SearchResult]) -> Void) { done(appList) }
     func files(_ query: String, _ done: @escaping ([String]) -> Void) {
         asked.append(query)
-        done(fileList.filter { ($0 as NSString).lastPathComponent.lowercased().contains(query.lowercased()) })
+        let found = fileList.filter { ($0 as NSString).lastPathComponent.lowercased().contains(query.lowercased()) }
+        if holdFiles { arriving = { done(found) } } else { done(found) }
+    }
+    func arrive() {
+        arriving?()
+        arriving = nil
     }
     func cancelFiles() {}
     func exists(_ path: String) -> Bool { !gone.contains(path) }
@@ -190,6 +198,38 @@ extension FakeHost {
         #expect(asked.asked.isEmpty)
         type(second, "notes")
         #expect(asked.asked == ["notes"])
+    }
+
+    @Test func theSelectedResultStaysSelectedWhenFilesArriveLater() {
+        let host = FakeHost()
+        let sources = host.fakeSources()
+        sources.appList += [SearchResult(kind: .app, name: "Notesnook", target: "/Applications/Notesnook.app")]
+        sources.fileList = ["\(FakeSources.home)/Desktop/notes.txt"]
+        sources.holdFiles = true
+        let panel = SearchPanel(host: host)
+        panel.opened()
+        type(panel, "notes")
+        #expect(panel.key(.down))
+        let before = panel.debugState()["results"] as? [String]
+        #expect(before?[1] == "app:Notesnook")
+        sources.arrive()
+        let after = panel.debugState()["results"] as? [String]
+        #expect(after?.firstIndex(of: "file") == 1, "the file lands above the app that was selected")
+        #expect(panel.key(.enter(command: false)))
+        #expect(host.opened.map(\.path) == ["/Applications/Notesnook.app"])
+    }
+
+    @Test func aTopRowStaysTheTopRowWhenFilesArriveLater() {
+        let host = FakeHost()
+        let sources = host.fakeSources()
+        sources.fileList = ["\(FakeSources.home)/Desktop/notes.txt"]
+        sources.holdFiles = true
+        let panel = SearchPanel(host: host)
+        panel.opened()
+        type(panel, "notes")
+        sources.arrive()
+        #expect(panel.key(.enter(command: false)))
+        #expect(host.opened.map(\.path) == ["/Applications/Notes.app"])
     }
 
     @Test func whatIsGoneLeavesTheRecents() {

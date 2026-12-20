@@ -91,7 +91,9 @@ final class SearchPanel: Panel {
         return false
     }
 
+    /// Results that arrive later (files, apps) move rows: a row the user went down to stays selected, the top one stays the top.
     private func refresh() {
+        let keep = selected > 0 && results.indices.contains(selected) ? results[selected].target : nil
         let q = query.trimmingCharacters(in: .whitespaces)
         if picking {
             results = AppRow.choices(apps, query: q)
@@ -103,6 +105,7 @@ final class SearchPanel: Panel {
             results = SearchRank.results(query: q, apps: apps, pages: SettingsPages.results(modern: modern),
                                          files: filesFor == q ? files : [], home: NSHomeDirectory()) { src.isFolder($0) }
         }
+        if let keep = keep, let at = results.firstIndex(where: { $0.target == keep }) { selected = at }
         selected = clamp(selected, 0, max(0, results.count - 1))
     }
 
