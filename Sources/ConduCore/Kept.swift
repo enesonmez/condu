@@ -20,9 +20,7 @@ public struct Kept<T: Codable> {
             return fallback
         } catch {
             Log.debug("\(url.lastPathComponent) can't be read: put aside")
-            let bad = url.appendingPathExtension("bad")
-            try? gate.remove(bad)
-            try? gate.move(url, to: bad)
+            try? gate.move(url, to: FileGate.freeName(in: gate.dataDir, base: url.lastPathComponent, ext: "bad"))
             return fallback
         }
     }

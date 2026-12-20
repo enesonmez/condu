@@ -160,6 +160,10 @@ func homeGate() -> FileGate {
         try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: bad.path)
         #expect(try String(contentsOf: bad, encoding: .utf8).contains("milk"))
         #expect(kept.load([]) == [Note(text: "new")])
+        // Once more: what was put aside first stays.
+        try fm.setAttributes([.posixPermissions: 0], ofItemAtPath: kept.url.path)
+        #expect(kept.load([]) == [])
+        #expect(try String(contentsOf: bad, encoding: .utf8).contains("milk"))
     }
 }
 
