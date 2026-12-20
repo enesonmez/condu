@@ -147,7 +147,15 @@ public enum PictureTools {
 
     /// The picture file made small: at most `side` pixels wide or high.
     public static func small(_ url: URL, side: Int) -> CGImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { small($0, side: side) }
+    }
+
+    /// The same of a picture that is no file.
+    public static func small(_ data: Data, side: Int) -> CGImage? {
+        CGImageSourceCreateWithData(data as CFData, nil).flatMap { small($0, side: side) }
+    }
+
+    private static func small(_ source: CGImageSource, side: Int) -> CGImage? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: side, kCGImageSourceShouldCacheImmediately: true,
