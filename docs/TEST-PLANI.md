@@ -847,7 +847,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       çıkınca görünüyor. Mac kilitliyken geleni, kilit açılınca (en geç bir
       dakika içinde) görünüyor.
 - [ ] `KD-3` Mac uyuyup uyanınca kapalı ada hemen doğru saati gösteriyor.
-- [ ] `KD-4` Menüden "Restart Condu", birkaç kez: her seferinde Condu geri geliyor,
+- [x] `KD-4` Menüden "Restart Condu", birkaç kez: her seferinde Condu geri geliyor,
       ⌥Space çalışıyor.
 - [ ] `KD-5` Karanlık mod kutucuğu, izin sıfırlandıktan sonra (`tccutil reset
       AppleEvents dev.condu.mac`, Music ve Spotify iznini de geri alır): macOS
@@ -855,14 +855,18 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       ayrı.
 - [ ] `KD-6` Music ve Spotify ikisi de açık: biri çalıp duraklatılınca, öteki
       sürdürülünce kapalı adada ve sekmede doğru kapak.
-- [ ] `KD-7` Ayarlar, Araçlar: kısayol alanına yazıp Tab'a basmak ya da klasör
+- [x] `KD-7` Ayarlar, Araçlar: kısayol alanına yazıp Tab'a basmak ya da klasör
       alanına tıklamak; yazmaya orada devam edilebiliyor.
-- [ ] `KD-8` `config.toml` içinde bir tırnak silinip kaydediliyor: ayarlar olduğu
+- [x] `KD-8` `config.toml` içinde bir tırnak silinip kaydediliyor: ayarlar olduğu
       gibi kalıyor, Ayarlar nedenini söylüyor, dosyaya dokunulmuyor;
       düzeltilince her şey sürüyor.
-- [ ] `KD-9` Büyük bir ekran görüntüsü kopyalanınca ada takılmıyor, resim listede
+- [x] `KD-9` Büyük bir ekran görüntüsü kopyalanınca ada takılmıyor, resim listede
       sırasında duruyor.
-- [ ] `KD-10` Arama: "iş", "izin" ve tek sözcüklük bir dosya adı bulunuyor.
+- [x] `KD-10` Arama: "iş", "izin" ve tek sözcüklük bir dosya adı bulunuyor.
+
+İşaretliler 20 Aralık 2026, MacBook Air M2, macOS 26.3.1. Aynı turda Ayarlar'da dil
+değiştirilince sayfa adları ve başlık da hemen değişti. `KD-2` ilk denemede geçmedi:
+ada tam ekranda gizlenmiyordu (bölüm 8); düzeltmeden sonra yeniden denenecek.
 
 ### Faz sonu gerçek girdi turu
 

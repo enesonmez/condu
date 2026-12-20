@@ -25,7 +25,9 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 The code was read through for the first time (2026-12-20), and what it did wrong
 was mended. Nearly every fix has a test that was seen to fail without it; what
 only a real screen, sleep or lock can show waits to be tried by hand
-(docs/TEST-PLANI.md, `KD-1` to `KD-10`).
+(docs/TEST-PLANI.md, `KD-1` to `KD-10`). Tried by hand the same day and working:
+searching files by one word and in Turkish, the keyboard and the language in
+Settings, a broken `config.toml`, a large copied picture, "Restart Condu".
 
 Lost without a word:
 
