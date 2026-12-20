@@ -25,6 +25,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     public private(set) var layout: IslandLayout
     /// The window's rectangle on the screen, from its top left.
     private var windowRect = Rect.zero
+    /// Where the screen it was last placed on is among the screens.
+    private var placedOn = NSRect.zero
     private var anim = ShapeAnim()
     private var ticker: Timer?
     private var lastFrame = 0.0
@@ -265,9 +267,11 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         }
         let newSize = wantedSize()
         let newLayout = Placement.layout(screen, config.island, newSize)
-        let moved = newLayout != layout || newSize != size || !window.isVisible
+        // (A layout counts from its screen's own corner: on another screen of the same size it is the same.)
+        let moved = newLayout != layout || newSize != size || ns.frame != placedOn || !window.isVisible
         size = newSize
         layout = newLayout
+        placedOn = ns.frame
         guard moved else {
             canvas.needsDisplay = true
             return
