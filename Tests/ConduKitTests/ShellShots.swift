@@ -89,4 +89,20 @@ import Testing
         island.timeJumped()
         #expect(island.popup == reminder)
     }
+
+    @Test func itLooksAtTheTimeAgainWhenTheClockIsSetAndWhenTheMacWakes() {
+        let island = island()
+        defer {
+            island.shutdown()
+            TestClock.reset()
+        }
+        for (centre, notice) in [(NotificationCenter.default, Notification.Name.NSSystemClockDidChange),
+                                 (NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification)] {
+            island.show(reminder)
+            Now.offset += 60
+            #expect(island.popup == reminder)
+            centre.post(name: notice, object: nil)
+            #expect(island.popup == nil, "its time is over: \(notice.rawValue)")
+        }
+    }
 }

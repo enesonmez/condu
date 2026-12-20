@@ -46,6 +46,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var openTimer: Timer?
     private var closeTimer: Timer?
     private var clockTimer: Timer?
+    private var clockNotices: [NSObjectProtocol] = []
     private var followTimer: Timer?
     private var outsideClicks: Any?
     private var focusNext: String?
@@ -98,11 +99,17 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(appearanceChanged), name: NSNotification.Name("AppleColorPreferencesChangedNotification"), object: nil,
             suspensionBehavior: .deliverImmediately)
+        // A timer stands still while the Mac sleeps, and knows nothing of a clock set by hand.
+        let jumped: (Notification) -> Void = { [weak self] _ in self?.timeJumped() }
+        clockNotices = [nc.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: .main, using: jumped),
+                        ws.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main, using: jumped)]
     }
 
     deinit {
-        NotificationCenter.default.removeObserver(self)
-        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        for centre in [NotificationCenter.default, NSWorkspace.shared.notificationCenter] {
+            centre.removeObserver(self)
+            clockNotices.forEach(centre.removeObserver)
+        }
         DistributedNotificationCenter.default().removeObserver(self)
     }
 
@@ -477,12 +484,11 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         clockTimer?.invalidate()
         let now = Now.date
         let next = 60 - now.timeIntervalSince1970.truncatingRemainder(dividingBy: 60) + 0.05
-        clockTimer = Timer.scheduledTimer(withTimeInterval: next, repeats: false) { [weak self] _ in
+        clockTimer = Timer.main(next, repeats: false, tolerance: 0.5) { [weak self] _ in
             guard let self = self else { return }
             if !self.isOpen, self.size == .idle, self.window.isVisible { self.canvas.needsDisplay = true }
             self.scheduleClock()
         }
-        clockTimer?.tolerance = 0.5
     }
 
     // MARK: Opening and closing
@@ -753,7 +759,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         }
     }
 
-    /// The clock was moved (by a test): whatever waits for a time looks again.
+    /// The Mac slept, or its clock was set (or moved by a test): whatever waits for a time looks again.
     func timeJumped() {
         advancePopups()
         scheduleClock()

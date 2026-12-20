@@ -214,7 +214,8 @@ alan odaklanınca alır.
 - `ShapeAnim`: x, y, genişlik, yükseklik, köşe yarıçapı ve omuz için altı yay.
 - Kare zamanlayıcısı 60 Hz'dir ve yalnızca bir şey hareket ederken çalışır; her
   şey durunca iptal edilir. Durağan adada kare zamanlayıcısı çalışmaz; saat
-  gösterilirken yalnızca dakika değişince yeniden çizilir.
+  gösterilirken yalnızca dakika değişince, Mac uyanınca ve saati ayarlanınca
+  yeniden çizilir (`timeJumped`).
 - İçerik, ada boyutuna ulaştıkça belirir (opaklık ilerlemenin karesi).
 - `Scroll`: tekerleğin istediği yere süzülen, sınırlarında duran kaydırma konumu.
 - `Now`: her şeyin zamanı okuduğu yer. E2E testleri `Now.offset` ile saati ileri
