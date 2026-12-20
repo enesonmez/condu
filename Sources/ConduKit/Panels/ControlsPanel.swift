@@ -514,7 +514,8 @@ final class ControlsPanel: Panel {
                 let failed = trf(connect ? "{} didn't connect. Is it switched on and near?" : "{} didn't disconnect.", name)
                 guard self.open else {
                     if !ok {
-                        self.host.show(Popup(kind: .message, symbols: ["dot.radiowaves.left.and.right"], title: failed, canWait: true))
+                        self.host.show(Popup(kind: .message, symbols: ["dot.radiowaves.left.and.right"], title: failed,
+                                             action: Action("tab", PanelID.controls.rawValue), canWait: true))
                     }
                     return
                 }
