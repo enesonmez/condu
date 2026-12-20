@@ -43,6 +43,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     var lockedOverride: Bool?
     private var popups = PopupQueue()
     private var popupTimer: Timer?
+    private var rangAt: UInt64?
     private var pointerInside = false
     private var dwell = HoverDwell()
     private var openTimer: Timer?
@@ -764,6 +765,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
                 NotificationCenter.default.post(name: IslandController.said, object: nil, userInfo: ["title": popup.title, "body": popup.body])
             }
             if self.popups.push(popup, nowMs: Now.uptimeMs, busy: self.busy) {
+                self.ring()
                 self.relayout(animated: true)
                 self.schedulePopup()
             }
@@ -788,8 +790,18 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     /// Lets a popup end, or one that waited begin.
     private func advancePopups() {
-        if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy) { relayout(animated: true) }
+        if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy) {
+            ring()
+            relayout(animated: true)
+        }
         schedulePopup()
+    }
+
+    /// The sound of a popup that has just come into view; once for several that follow each other.
+    private func ring() {
+        guard popups.current?.sound == true, rangAt.map({ Now.uptimeMs - min($0, Now.uptimeMs) > 45_000 }) ?? true else { return }
+        rangAt = Now.uptimeMs
+        services.chime.play("Ping")
     }
 
     public func open(_ url: URL) {

@@ -142,8 +142,8 @@ public enum Feeds {
     public static let every = 30.0 * 60
     /// Or sooner, when the tab is opened and the last read is older than this (seconds).
     public static let stale = 5.0 * 60
-    /// The note comes this long before an event (minutes).
-    public static let noteBefore = 10
+    /// An event that started less than this many minutes ago is still said to have started (the Mac slept).
+    static let late = 5
     /// The days kept, around today.
     static let daysBack = 62
     static let daysOn = 400
@@ -157,21 +157,33 @@ public enum Feeds {
         RGBA(0x30, 0xC8, 0xC8),
     ]
 
-    /// An event that was said to be about to begin.
+    /// A note about an event.
     public struct Noted: Hashable {
         public var start: Int
         public var title: String
+        /// How many minutes before its start the note is for; 0 when it starts.
+        public var before: Int
+    }
 
-        public init(_ e: CalEvent) {
-            start = e.start
-            title = e.title
+    /// How many minutes before an event the settings want a note.
+    public static func notes(_ c: CalendarConfig) -> [Int] {
+        (c.eventReminders ? [10] : []) + (c.eventFive ? [5] : []) + (c.eventStart ? [0] : [])
+    }
+
+    /// The notes to give now, of those not given yet: one for an event at most, the one nearest to its start whose time has
+    /// come. All-day events have none.
+    public static func due(_ events: [CalEvent], now: Int, before: [Int], noted: Set<Noted>) -> [Noted] {
+        events.filter { !$0.allDay }.compactMap { e in
+            let left = e.start - now
+            guard let b = before.filter({ $0 == 0 ? (1 - late...0).contains(left) : left > 0 && left <= $0 }).min() else { return nil }
+            let note = Noted(start: e.start, title: e.title, before: b)
+            return noted.contains(note) ? nil : note
         }
     }
 
-    /// Events that start within the next `noteBefore` minutes and were not
-    /// noted yet (all-day ones never are).
-    public static func due(_ events: [CalEvent], now: Int, noted: Set<Noted>) -> [CalEvent] {
-        events.filter { !$0.allDay && $0.start > now && $0.start - now <= noteBefore && !noted.contains(Noted($0)) }
+    /// When the next note is due.
+    public static func nextNote(_ events: [CalEvent], now: Int, before: [Int]) -> Int? {
+        events.filter { !$0.allDay }.flatMap { e in before.map { e.start - $0 } }.filter { $0 > now }.min()
     }
 
     /// The window of events kept: local minutes around today.

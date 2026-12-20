@@ -281,7 +281,7 @@ public final class MacVolumes: VolumeSource {
     }
 }
 
-/// A short sound when something is over (a timer).
+/// A short sound of macOS' own: a timer that is over, an event or a reminder.
 public final class Chime {
     public var play: (String) -> Void = { NSSound(named: NSSound.Name($0))?.play() }
     public init() {}

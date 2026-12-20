@@ -110,6 +110,10 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         #expect(try app.state()["popup"] == nil)
         let said = try app.send("clock", ["advance": 4.5 * 60])
         #expect(said.dict("popup").string("title") == "Stand-up")
+        #expect(try app.opened().contains("sound Ping"))
+        // And again when it starts.
+        let begun = try app.send("clock", ["advance": 10 * 60.0])
+        #expect(begun.dict("popup").string("title") == "Stand-up" && begun.dict("popup").string("body").hasPrefix("Started: "))
 
         // After a restart it is read again from the sealed link; no cookie comes back.
         stub.forget()

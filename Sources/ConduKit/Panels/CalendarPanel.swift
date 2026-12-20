@@ -78,7 +78,8 @@ final class CalendarPanel: Panel {
             save()
             for r in due {
                 host.show(Popup(kind: .message, symbols: ["bell.fill", "bell"], title: r.what, body: reminderBody(r, now: now),
-                                action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "reminder.\(r.at).\(r.what)"))
+                                action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "reminder.\(r.at).\(r.what)",
+                                sound: host.config.calendar.sound))
             }
             if host.isOpen { host.redraw() } else { host.liveChanged() }
         }

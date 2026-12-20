@@ -891,6 +891,10 @@ Whichever plays	Hangisi çalıyorsa
 Spotify	Spotify
 Asks LRCLIB with the song's title and artist.	LRCLIB'e şarkının ve sanatçının adıyla sorar.
 Say so ten minutes before an event	Etkinlikten on dakika önce haber ver
+Say so five minutes before an event	Etkinlikten beş dakika önce haber ver
+Say so when an event starts	Etkinlik başlayınca haber ver
+Play a sound with these and with reminders	Bunlarda ve anımsatıcılarda ses çal
+Started: {}	Başladı: {}
 Week starts on	Haftanın ilk günü
 As the region says	Bölge ayarına göre
 Monday	Pazartesi

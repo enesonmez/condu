@@ -312,22 +312,46 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         #expect(host.popups.map(\.title) == ["Design review"])
         #expect(host.popups.first?.canWait == true)
         #expect(host.popups.first?.body == DateText.time(now + 15))
+        #expect(host.popups.first?.sound == true)
         TestClock.advance(minutes: 3)
+        #expect(host.popups.count == 1, "once")
+        TestClock.advance(minutes: 7)
+        #expect(host.popups.map(\.body) == [DateText.time(now + 15), "Started: " + DateText.time(now + 15)])
+        #expect(Set(host.popups.map(\.key)).count == 1, "the one that waits gives way to the next")
         TestClock.advance(minutes: 30)
-        #expect(host.popups.count == 1, "once, and never for a whole day")
+        #expect(host.popups.count == 2, "and never for a whole day")
+        panel.stop()
+    }
+
+    @Test func fiveMinutesBeforeIsSaidWhenItIsSwitchedOnAndTheSoundCanBeOff() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[calendar]\nevent_reminders = false\nevent_5_min = true\nevent_start = false\nsound = false\n")
+        host.isOpen = false
+        let panel = CalendarPanel(host: host)
+        let now = TestClock.now
+        panel.feeds.pretend(["Work"], [(0, CalEvent(title: "Design review", start: now + 12, end: now + 72, allDay: false))])
+        panel.start()
+        TestClock.advance(minutes: 6)
+        #expect(host.popups.isEmpty)
+        TestClock.advance(minutes: 1.2)
+        #expect(host.popups.count == 1 && host.popups.first?.sound == false)
+        TestClock.advance(minutes: 10)
+        #expect(host.popups.count == 1)
         panel.stop()
     }
 
     @Test func noNoteWhenTheyAreSwitchedOff() {
         TestClock.set()
         defer { TestClock.reset() }
-        let host = FakeHost(config: "[calendar]\nevent_reminders = false\n")
+        let host = FakeHost(config: "[calendar]\nevent_reminders = false\nevent_start = false\n")
         host.isOpen = false
         let panel = CalendarPanel(host: host)
         let now = TestClock.now
         panel.feeds.pretend(["Work"], [(0, CalEvent(title: "Design review", start: now + 12, end: now + 72, allDay: false))])
         panel.start()
         TestClock.advance(minutes: 5)
+        TestClock.advance(minutes: 8)
         #expect(host.popups.isEmpty)
         panel.stop()
     }

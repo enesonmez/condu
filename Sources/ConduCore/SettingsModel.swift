@@ -138,6 +138,9 @@ public enum SettingsModel {
             ]),
             SettingsPage(id: "calendar", title: "Calendar", symbol: "calendar", rows: [
                 SettingRow("calendar", "event_reminders", "Say so ten minutes before an event", "", .toggle),
+                SettingRow("calendar", "event_5_min", "Say so five minutes before an event", "", .toggle),
+                SettingRow("calendar", "event_start", "Say so when an event starts", "", .toggle),
+                SettingRow("calendar", "sound", "Play a sound with these and with reminders", "", .toggle),
                 SettingRow("calendar", "first_weekday", "Week starts on", "", .choice([
                     SettingChoice("0", "As the region says"), SettingChoice("2", "Monday"), SettingChoice("1", "Sunday"),
                     SettingChoice("7", "Saturday"),
@@ -234,6 +237,9 @@ public enum SettingsModel {
             "music.player": .string(c.music.player),
             "music.lyrics": .bool(c.music.lyrics),
             "calendar.event_reminders": .bool(c.calendar.eventReminders),
+            "calendar.event_5_min": .bool(c.calendar.eventFive),
+            "calendar.event_start": .bool(c.calendar.eventStart),
+            "calendar.sound": .bool(c.calendar.sound),
             "calendar.first_weekday": .string(String(c.calendar.firstWeekday)),
             "clipboard.enabled": .bool(c.clipboard.enabled),
             "clipboard.max_items": .number(Double(c.clipboard.maxItems)),

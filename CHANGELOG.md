@@ -17,6 +17,19 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   leaves the screen now until macOS' tool is done, whether a picture was taken
   or not; a popup that comes meanwhile waits.
 
+### Added: a note when an event starts, and a sound
+
+- An event of a followed calendar was said once, ten minutes before, without a
+  sound. It is said when it starts too, and five minutes before if that is switched
+  on. These and your own reminders come with a short sound of macOS' own ("Ping"),
+  in the moment the popup is seen, once for several that follow each other.
+- **Settings, Calendar** has a switch for each: `event_reminders` (as before),
+  `event_5_min` (off), `event_start` and `sound` (on) under `[calendar]`. Who had
+  switched the note before events off gets the one at the start until that is
+  switched off too.
+- Four new texts, in Turkish too; the other ten languages follow in Phase 6.
+- After this: `make test` 690 tests in 98 suites, `make e2e` 65 in 7.
+
 ### Changed: opening the Calendar reads the calendars again
 
 - A followed calendar was read at the start and every half hour only, so an event
@@ -276,7 +289,8 @@ Found by hand on 2026-12-20.
 - Calendars and the weather, on 2026-12-20: Google and Outlook by their links, an
   event that repeats and one in another time zone, the note ten minutes before,
   a link that is a web page or there already; a place that doesn't exist; and all
-  that goes online with Wi-Fi off.
+  that goes online with Wi-Fi off. The calendars read again on opening the tab, and
+  the notes and their sound, were tried the same evening.
 
 ### Added: your apps in Search
 

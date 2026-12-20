@@ -24,9 +24,11 @@ public struct Popup: Equatable {
     public var canWait: Bool
     /// Popups about the same thing replace each other (every step of the volume).
     public var key: String
+    /// A sound goes with it when it shows.
+    public var sound: Bool
 
     public init(kind: Kind, symbols: [String], title: String, body: String = "", action: Action? = nil,
-                canWait: Bool = false, key: String = "") {
+                canWait: Bool = false, key: String = "", sound: Bool = false) {
         self.kind = kind
         self.symbols = symbols
         self.title = title
@@ -34,6 +36,7 @@ public struct Popup: Equatable {
         self.action = action
         self.canWait = canWait
         self.key = key.isEmpty ? title : key
+        self.sound = sound
     }
 
     public var size: SizeClass {

@@ -925,7 +925,9 @@ Faz 3 için bekleyenler:
       deniyor; aynı bağlantı ikinci kez yapıştırılınca "zaten takip ediliyor".
 - [x] `AG-3` Etkinlikler kendi gününde, takvimin renginde; tekrar eden bir etkinlik
       doğru günlerde; başka saat dilimindeki bir etkinlik doğru saatte.
-- [x] `AG-4` Bir etkinlikten on dakika önce ada söylüyor; ayar kapalıyken söylemiyor.
+- [x] `AG-4` Bir etkinlikten on ve (açıksa) beş dakika önce ve başlarken ada sesle
+      söylüyor, sonuncusunda "Started: …" diye; hatırlatıcı da sesli; ayarları
+      kapalıyken söylemiyor ya da sessiz söylüyor.
 - [ ] `AG-5` Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
       key for calendar links and private copies" oluşuyor; `calendars.json`
       içinde bağlantı düz metin değil; uygulama yeniden başlatılınca takvimler
@@ -956,7 +958,7 @@ Faz 3 için bekleyenler:
 - [x] `AG-13` Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
 
 `AG-1`–`AG-4`, `AG-6` ve `AG-13` 20 Aralık 2026, MacBook Air M2, macOS 26.3.1;
-Google ve Outlook ile. Todoist ve etkinlik ayarı kapalıyken susma denenmedi.
+Google ve Outlook ile. Todoist denenmedi.
 `AG-5`'in bağlantı şifreli, açılışta pencere yok ve takvimler geri geliyor yanları
 görüldü; "Unlock…" görülmedi (aynı sertifikayla imzalı derleme onu istemiyor).
 

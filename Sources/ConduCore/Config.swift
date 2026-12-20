@@ -91,7 +91,14 @@ public struct AIConfig: Equatable {
 }
 
 public struct CalendarConfig: Equatable {
+    /// Ten minutes before an event.
     public var eventReminders = true
+    /// Five minutes before.
+    public var eventFive = false
+    /// When it starts.
+    public var eventStart = true
+    /// A sound with those and with the user's own reminders.
+    public var sound = true
     /// 0 = as the region says, 1 = Sunday … 7 = Saturday.
     public var firstWeekday = 0
 }
@@ -274,6 +281,9 @@ public struct Config: Equatable {
         }
         top.table("calendar") { r in
             c.calendar.eventReminders = r.bool("event_reminders", c.calendar.eventReminders)
+            c.calendar.eventFive = r.bool("event_5_min", c.calendar.eventFive)
+            c.calendar.eventStart = r.bool("event_start", c.calendar.eventStart)
+            c.calendar.sound = r.bool("sound", c.calendar.sound)
             c.calendar.firstWeekday = r.int("first_weekday", c.calendar.firstWeekday, 0...7)
         }
         top.table("clipboard") { r in

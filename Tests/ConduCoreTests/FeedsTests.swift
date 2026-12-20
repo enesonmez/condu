@@ -553,11 +553,37 @@ private func all(_ text: String) -> [CalEvent] {
 
     @Test func theNoteComesWithinTenMinutesOfTheStartAndOnlyOnce() {
         let events = [ev(1000), ev(1005), ev(1011), ev(990), ev(1003, allDay: true)]
+        func due(_ now: Int, _ noted: Set<Feeds.Noted> = []) -> [Int] { Feeds.due(events, now: now, before: [10], noted: noted).map(\.start) }
+        #expect(due(1000) == [1005], "not one already begun, too far off or all day")
+        let noted: Set = [Feeds.Noted(start: 1005, title: "e1005", before: 10)]
+        #expect(due(1000, noted).isEmpty, "noted once")
+        #expect(due(1001, noted) == [1011], "now 10 minutes away")
+    }
+
+    @Test func eachNoteOfAnEventComesInItsTurnAndNeverTwoAtOnce() {
+        let events = [ev(1000), ev(1000, allDay: true)]
         var noted = Set<Feeds.Noted>()
-        #expect(Feeds.due(events, now: 1000, noted: noted).map { $0.start } == [1005], "not one already begun, too far off or all day")
-        noted.insert(Feeds.Noted(ev(1005)))
-        #expect(Feeds.due(events, now: 1000, noted: noted).isEmpty, "noted once")
-        #expect(Feeds.due(events, now: 1001, noted: noted).map { $0.start } == [1011], "now 10 minutes away")
+        func said(_ now: Int, _ before: [Int]) -> [Int] {
+            let due = Feeds.due(events, now: now, before: before, noted: noted)
+            noted.formUnion(due)
+            return due.map(\.before)
+        }
+        #expect((988...1006).map { said($0, [10, 5, 0]) }.enumerated().filter { !$0.1.isEmpty }.map { [$0.0 + 988] + $0.1 }
+                == [[990, 10], [995, 5], [1000, 0]])
+        noted = []
+        #expect(said(997, [10, 5, 0]) == [5] && said(997, [10, 5, 0]).isEmpty, "found late: only the nearest one")
+        noted = []
+        #expect(said(997, [0]).isEmpty && said(1004, [0]) == [0], "the Mac slept over the start")
+        noted = []
+        #expect(said(1005, [10, 5, 0]).isEmpty && said(1002, [10, 5]).isEmpty && said(995, []).isEmpty)
+        #expect(Feeds.nextNote(events, now: 988, before: [10, 5, 0]) == 990 && Feeds.nextNote(events, now: 990, before: [10, 5, 0]) == 995)
+        #expect(Feeds.nextNote(events, now: 990, before: [10, 0]) == 1000 && Feeds.nextNote(events, now: 1000, before: [10, 5, 0]) == nil)
+    }
+
+    @Test func theSettingsSayWhichNotesThereAre() {
+        func notes(_ text: String) -> [Int] { Feeds.notes(Config.parse("[calendar]\n" + text).0.calendar) }
+        #expect(notes("") == [10, 0] && notes("event_5_min = true") == [10, 5, 0])
+        #expect(notes("event_reminders = false\nevent_start = false") == [])
     }
 
     @Test func anEventIsOnEveryDayItTouches() {

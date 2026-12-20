@@ -204,23 +204,26 @@ final class CalendarFeeds {
 
     // MARK: The note before an event
 
-    /// Says which events are about to begin, and waits for the next one.
+    /// Says which events are about to begin or have begun, and waits for the next one.
     func check() {
         soon?.invalidate()
         soon = nil
-        guard host.config.calendar.eventReminders, !state.events.isEmpty else { return }
+        let config = host.config.calendar, before = Feeds.notes(config)
+        guard !before.isEmpty, !state.events.isEmpty else { return }
         let now = WallClock.minutes()
         let events = state.events.map { $0.event }
-        for e in Feeds.due(events, now: now, noted: noted) {
-            noted.insert(Feeds.Noted(e))
-            host.show(Popup(kind: .message, symbols: ["calendar"], title: String(e.title.prefix(200)), body: DateText.time(e.start),
-                            action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "event.\(e.start).\(e.title.prefix(40))"))
+        for n in Feeds.due(events, now: now, before: before, noted: noted) {
+            noted.insert(n)
+            // (Words that stay true: it may have to wait before it is seen. One that waits gives way to the next about its event.)
+            let time = DateText.time(n.start)
+            host.show(Popup(kind: .message, symbols: ["calendar"], title: String(n.title.prefix(200)), body: n.before == 0 ? trf("Started: {}", time) : time,
+                            action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "event.\(n.start).\(n.title.prefix(40))",
+                            sound: config.sound))
         }
         // Old ones need not be remembered.
         noted = noted.filter { $0.start > now - 60 }
         // Only for the next one, however far off it is: no looking at the clock in between.
-        let next = events.filter { !$0.allDay && $0.start - Feeds.noteBefore > now }.map { $0.start - Feeds.noteBefore }.min()
-        guard let at = next else { return }
+        guard let at = Feeds.nextNote(events, now: now, before: before) else { return }
         soon = Timer.when(at) { [weak self] _ in self?.check() }
     }
 

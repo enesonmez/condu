@@ -63,13 +63,13 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 686 unit and drawing tests and 65 end-to-end tests, and all of them pass.
+are 690 unit and drawing tests and 65 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,365 KB
-(3,448 KB on disk) of the 10,240 KB it may be.
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,383 KB
+(3,464 KB on disk) of the 10,240 KB it may be.
 
 **Read this before you rely on phases 4 and 5.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -215,7 +215,7 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   Appearance**.
 - **Popups.** The island shows a level, a word or a two-line message for a
   moment, one at a time, and keeps the ones that must be seen until it is
-  free. Condu's own: a reminder, an event that is ten minutes away, a timer
+  free. Condu's own: a reminder, an event that is near or starts, a timer
   that ended, "Copied". From your Mac: the volume and mute as a level; the
   microphone muted or on, the charger going in or out (with the battery's
   percent) and Caps Lock as one word; a Bluetooth device connecting, a Wi-Fi
@@ -294,7 +294,7 @@ tried against, see [Status](#status).
 | <img src="docs/pictures/music-closed.png" width="420" alt="The closed island while a song plays: the cover and the title at the left of the notch, the artist and three bars at the right"> | **While something plays, the closed island shows it:** the cover at the left of the notch and three moving bars at the right; on a screen without a notch both in the pill. The bars move for as long as the song plays, and stand still if you switched on macOS' "Reduce motion". At first the closed island keeps its usual small size. `music_title = true` under `[island]` ("Show the song's title on the closed island" in Settings) makes it wider while music plays and adds the title and the artist, which is what this picture shows; `music_line = true` keeps it a thin line instead. |
 | <img src="docs/pictures/notes.png" width="420" alt="The Notes tab"> | **Notes.** The notes at the left, the open one at the right. Whatever you write is saved by itself; a note is called by its first line. At most 100 notes. |
 | <img src="docs/pictures/todo.png" width="420" alt="The Todo tab"> | **Todo.** Write a task and press Return. A day or time in the words ("pay rent friday") becomes its date; overdue ones turn red, done ones fold away under "3 done". |
-| <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so when the time comes, open or closed. One that was due while Condu was off is said at the next start. The events of the calendars you follow show on their day in their calendar's colour, all-day ones first, mixed with your reminders by time; ten minutes before one begins the island says so, once (**Settings, Calendar** switches that off). Under a day there are up to three dots: one for a reminder, then one for each calendar. The arrow keys walk through the days. |
+| <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so with a short sound when the time comes; while it is open it waits until you close it. One that was due while Condu was off is said at the next start. The events of the calendars you follow show on their day in their calendar's colour, all-day ones first, mixed with your reminders by time; the island says so with a short sound ten minutes before one begins and when it starts (**Settings, Calendar** switches each of the two, a third note five minutes before, and the sound). Under a day there are up to three dots: one for a reminder, then one for each calendar. The arrow keys walk through the days. |
 | <img src="docs/pictures/calendars.png" width="420" alt="The list “Your calendars” in the Calendar tab"> | **Your calendars.** The small calendar button beside the day's title (or **Settings, Calendar, Your calendars, Manage…**) opens this list. Pick Google, Outlook or Todoist for three steps to its secret link and a button that opens its settings page in your browser; copy the link and press **Paste link**. Condu checks it first and says in words what it found. Up to 8 calendars, read only: Condu never writes to one. They are read again every 30 minutes, and when you open the tab after a while; one that stops answering keeps the events it had. Repeating events, moved and cancelled ones and time zones are followed. The link is a secret and is kept sealed; see [Your data](#your-data). |
 | <img src="docs/pictures/search.png" width="420" alt="The Search tab with results for “no”"> | **Search** (⌥Space). Apps, pages of System Settings and files by name. Return opens, ⌘Return shows a file in Finder, the arrows move. With nothing typed: a row of up to seven apps of your choice and the last 10 things you opened from here. Files come from the Mac's own index (Spotlight's), by name only, from your home folder without its Library; `files = false` under `[search]` switches that off. "Search the web for …" is always the last row and opens your browser. |
 | <img src="docs/pictures/search-apps.png" width="420" alt="The Search tab with nothing typed: a row of seven apps, dots under those that run, and the things opened lately"> | **Your apps in Search.** Press **Add** (later **Edit**), tick the apps you use most, then **Done**. They wait above the list while nothing is typed: a click opens an app or brings it to the front, a dot says it was running when the tab opened, and dragging one along the row moves it. ⌥Space and a click, and you are there. `apps = false` under `[search]` hides the row. It has nothing to do with the macOS Dock, which is neither read nor changed. |
@@ -634,6 +634,9 @@ sound = true              # play macOS' camera sound
 
 [calendar]
 event_reminders = true    # say so ten minutes before an event of a followed calendar
+event_5_min = false       # five minutes before
+event_start = true        # and when it starts
+sound = true              # a sound with these and with your reminders
 
 [widgets]
 place = ""                # town or city for the weather; empty asks nothing

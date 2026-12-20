@@ -107,6 +107,33 @@ import Testing
         #expect(island.paused && island.popup == nil)
     }
 
+    @Test func theSoundComesWithThePopupNotBeforeItAndOnceForSeveral() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        var heard: [String] = []
+        host.services.chime.play = { heard.append($0) }
+        let island = island()
+        defer { island.shutdown() }
+        func event(_ title: String, sound: Bool = true) -> Popup { Popup(kind: .message, symbols: ["calendar"], title: title, canWait: true, sound: sound) }
+        island.show(event("Quiet", sound: false))
+        #expect(heard.isEmpty)
+        Now.offset += 10
+        island.timeJumped()
+        island.setPaused(true)
+        island.show(event("Stand-up"))
+        island.show(event("Dentist"))
+        #expect(heard.isEmpty, "nobody sees it yet")
+        island.setPaused(false)
+        #expect(island.popup?.title == "Stand-up" && heard == ["Ping"])
+        Now.offset += 10
+        island.timeJumped()
+        #expect(island.popup?.title == "Dentist" && heard == ["Ping"], "right after the other")
+        Now.offset += 60
+        island.timeJumped()
+        island.show(event("Lunch"))
+        #expect(heard == ["Ping", "Ping"])
+    }
+
     @Test func aButtonThatCanChangeNothingSaysSo() throws {
         let island = island()
         defer { island.shutdown() }

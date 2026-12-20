@@ -327,7 +327,7 @@ Tablolar: üst düzey (`theme`, `panels`, `panels_version`), `[general]`,
 `fixed_screen` ve `system_accent`, `[island]`, `[themes]`,
 `popups.duration_ms`; Faz 2'nin sekmeleri için `[search]` (`hotkey`, `files`),
 `[clipboard]`, `[ai]` ve `calendar.first_weekday`; Faz 3 ile
-`calendar.event_reminders`, `[widgets]` içinden `place`, `unit`, `latitude` ve
+`calendar.event_reminders`, `event_5_min`, `event_start` ve `sound`, `[widgets]` içinden `place`, `unit`, `latitude` ve
 `longitude`, `[wallpapers]` içinden `daily` ve `section`; Faz 4 ile `[popups]`'ın tamamı
 (`volume`, `take_volume_keys`, `mic`, `caps_lock`, `bluetooth`,
 `bluetooth_gone`, `wifi`, `power`, `notifications`), `[music]` (`player`,
@@ -850,11 +850,20 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
   yalnızca bellekte durur: bugünden 62 gün geriye, 400 gün ileriye. Yanıt
   vermeyen takvim elindeki etkinlikleri korur (`FeedState.apply`). Hiç takvim
   yokken ne istek ne zamanlayıcı vardır.
-- **Etkinlikten önce not.** Tüm gün sürmeyen bir etkinlikten 10 dakika önce ada
-  bir kez söyler (`canWait` olan ileti pop-up'ı; tıklanınca Takvim açılır).
+- **Etkinlik uyarıları.** Tüm gün sürmeyen bir etkinliği ada 10 dakika önce ve
+  başlarken, istenirse 5 dakika önce de söyler (`canWait` olan ileti pop-up'ı;
+  tıklanınca Takvim açılır). Bir bakışta etkinlik başına en çok bir uyarı verilir,
+  başlangıca en yakını (`Feeds.due`); bekleyen uyarı aynı etkinliğin sonrakine yer
+  bırakır. Başlayalı 5 dakika olmamış etkinlik de söylenir (Mac uyumuş olabilir).
   Bunun için saate aralıklarla bakılmaz: `check()` yalnızca sıradaki etkinlik
-  için tek bir zamanlayıcı kurar, ne kadar uzakta olursa olsun.
-  `[calendar] event_reminders` (varsayılan açık) kapatır.
+  uyarı için tek bir zamanlayıcı kurar, ne kadar uzakta olursa olsun. `[calendar]`
+  anahtarları: `event_reminders` (10 dk, açık), `event_5_min` (kapalı),
+  `event_start` (açık).
+- **Ses.** `[calendar] sound` (açık) etkinlik uyarılarına ve hatırlatıcılara
+  macOS'in "Ping" sesini ekler. Sesi sekme değil ada çalar, pop-up göründüğü anda
+  (`Popup.sound`, `IslandController.ring`): beklemişse ses de beklemiştir. Art arda
+  gelenlerde 45 saniyede bir kez çalar. Odak modunu tanımaz: macOS onu izin
+  istemeden söylemez.
 - **Sekme kapalıyken.** Okuma ve not `start()`/`stop()` içindedir; Takvim
   sekmesi Ayarlar'da kapatılırsa ikisi de durur.
 
