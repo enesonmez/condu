@@ -103,7 +103,7 @@ public enum Placement {
     /// Room for the time or the day beside a notch.
     static let notchIdleEar = 62.0
     /// Room for a cover or an equaliser beside a notch.
-    static let notchEar = 40.0
+    public static let notchEar = 40.0
     static let notchLevelEar = 92.0
     /// Edge of the screen the open island keeps free on each side.
     static let screenMargin = 8.0

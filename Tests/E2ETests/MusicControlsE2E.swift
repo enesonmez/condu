@@ -56,6 +56,12 @@ import Testing
         #expect(abs(((try app.panel("music")["positionMs"] as? NSNumber)?.intValue ?? 0) - 127_000) < 2500)
         try app.send("close")
         #expect(try app.panel("music").bool("ticking") == false)
+        // With room for the title, which is there, and another one looks different.
+        try app.writeConfig("[island]\nmusic_title = true\n")
+        #expect(try app.wait { $0.string("size") == "music" })
+        #expect(pictureHasContent(try app.shot()))
+        try app.writeConfig("")
+        #expect(try app.wait { $0.string("size") == "collapsed" })
         // The player stops: the closed island goes back to the clock.
         try app.send("service", ["music": ["say": ["player": "music", "Player State": "Stopped"]]])
         #expect(try app.panel("music").bool("playing") == false)

@@ -222,9 +222,20 @@ final class MusicPanel: Panel {
                 p.symbol("music.note", in: spot, size: side * 0.62, color: p.accent)
             }
         }
-        if layout.leftEar.w > 0, layout.rightEar.w > 0 {
+        guard host.config.island.musicTitle else {
             drawArt(layout.leftEar)
             p.rhythm(in: layout.rightEar)
+            return true
+        }
+        // The island is wider for the words (`SizeClass.music`): the cover and the bars go to its ends.
+        if layout.rightEar.x > layout.leftEar.maxX + 1 {
+            // A notch between them: the title on one side, who sings it on the other.
+            let (art, title) = layout.leftEar.cutLeft(Placement.notchEar)
+            let (barsR, artist) = layout.rightEar.cutRight(Placement.notchEar)
+            drawArt(art)
+            p.rhythm(in: barsR)
+            p.text(t.title, in: title.inset(dx: 3, dy: 0), size: 11.5, weight: .medium)
+            p.text(t.artist, in: artist.inset(dx: 3, dy: 0), size: 11.5, weight: .medium, color: p.subtext, align: .right)
         } else {
             let body = layout.body.inset(dx: 8, dy: 0)
             let (art, rest) = body.cutLeft(body.h)

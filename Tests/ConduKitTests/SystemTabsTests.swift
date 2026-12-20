@@ -938,13 +938,37 @@ extension FakeHost {
         panel.closed()
         let notch = ScreenInfo(id: "n", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 32, scale: 2, isBuiltin: true)
         let plain = ScreenInfo(id: "p", width: 1920, height: 1080, notchX: 0, notchWidth: 0, notchHeight: 0, menuBarHeight: 24, scale: 2, isBuiltin: false)
-        for (name, screen) in [("notch", notch), ("plain", plain)] {
-            let layout = Placement.layout(screen, host.config.island, .music)
+        for (name, screen, size) in [("notch", notch, SizeClass.collapsed), ("plain", plain, .collapsed), ("notch-title", notch, .music), ("plain-title", plain, .music)] {
+            host.setConfig(table: "island", key: "music_title", value: size == .music ? "true" : "false")
+            let layout = Placement.layout(screen, host.config.island, size)
             let image = Draw.picture("music/closed-\(name)", w: layout.rect.w, h: layout.rect.h, theme: host.theme) { p in
                 p.fill(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), host.theme.tint.alpha(1), radius: layout.radius)
                 #expect(panel.drawClosed(p, layout))
             }
             #expect(image.map(Draw.colours) ?? 0 > 3)
+        }
+        // The title and who sings it are there when the island made room for them, and only then.
+        func closed(_ title: String, _ artist: String, _ screen: ScreenInfo, _ size: SizeClass) -> Data? {
+            host.setConfig(table: "island", key: "music_title", value: size == .music ? "true" : "false")
+            source.answers[.music] = .track(MusicTab.playing(title: title, artist: artist))
+            panel.opened()
+            panel.closed()
+            let l = Placement.layout(screen, host.config.island, size)
+            return Painter.picture(width: l.rect.w, height: l.rect.h, theme: host.theme) { p in #expect(panel.drawClosed(p, l)) }.image?.dataProvider?.data as Data?
+        }
+        for screen in [notch, plain] {
+            let one = closed("Paper Boats", "The Lanterns", screen, .music)
+            #expect(one != nil && one != closed("Low Tide", "The Lanterns", screen, .music), "the title on \(screen.id)")
+            #expect(one != closed("Paper Boats", "Ada", screen, .music), "the artist on \(screen.id)")
+        }
+        for screen in [notch, plain] {
+            #expect(closed("Paper Boats", "The Lanterns", screen, .collapsed) == closed("Low Tide", "Ada", screen, .collapsed), "not asked for, not shown")
+            let long = Placement.layout(screen, host.config.island, .music)
+            _ = closed("A Song With a Title That Goes On and On", "An Orchestra With a Long Name as Well", screen, .music)
+            Draw.picture("music/closed-\(screen.id)-long", w: long.rect.w, h: long.rect.h, theme: host.theme) { p in
+                p.fill(Rect(x: 0, y: 0, w: long.rect.w, h: long.rect.h), host.theme.tint.alpha(1), radius: long.radius)
+                #expect(panel.drawClosed(p, long))
+            }
         }
         // Paused, the closed island goes back to the clock.
         panel.act(Action("music.play"))

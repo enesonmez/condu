@@ -27,7 +27,7 @@ copy wallpapers/chosen wallpapers
 copy tools/ready tools
 copy widgets/closed-notch timer-closed
 copy music/lyrics music
-copy music/closed-notch music-closed
+copy music/closed-notch-title music-closed
 copy controls/tiles controls
 copy controls/wifi controls-wifi
 copy taskmgr/by-cpu taskmgr

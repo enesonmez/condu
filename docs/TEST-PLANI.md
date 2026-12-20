@@ -712,6 +712,7 @@ test duruyor:
 |---|---|
 | Adında rakam olan SVG öznitelikleri (`x1`, `x2`) okunmuyordu; geçişler düz renk çıkıyordu | `SVGPictures.aPictureIsDrawnInItsColours` |
 | İngilizce olmayan macOS'te uygulama yalnızca çevrilmiş adıyla bulunuyordu | `anAppIsFoundByItsNameInTheUsersLanguageAndByItsFile`, E2E `searchFindsAnAppOpensItAndRemembersIt` |
+| "Şarkının adını kapalı adada göster" adayı genişletiyor, adı çizmiyordu (elle denerken bulundu) | `MusicTab.theClosedIslandShowsWhatPlays` |
 | **Condu açıkken Erişilebilirlik izni kapatılınca Mac dondu**, yeniden başlatmak gerekti: tuş dinleyicisi izinden uzun yaşıyordu (elle denerken bulundu) | `TheKeysGate`, `SystemPopupsTests.withoutThePermissionNoKeyIsHeldAnyLonger`; gerçek dinleyici `TS-9` ile elle denendi |
 | Yeni açılmış bir Mac'te saati geriye alan testler takılıyordu (Mac'in açık kaldığı süre sıfırın altına düşüyordu) | `TestClock.set` (`Now.ranBefore`) |
 | Bluetooth izni sonradan yeniden verilince pop-up'lar bunu öğrenmiyordu | `SystemPopupsTests.aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups` |
@@ -920,11 +921,11 @@ Müzik (Otomasyon: Music, Spotify):
       sorusunu soruyor (yalnızca o çalar için). "Hayır": sekme başlığı ve sanatçıyı gösteriyor,
       nasıl izin verileceğini söylüyor, "Open System Settings…" doğru sayfayı
       açıyor; düğmeler ekranda hiçbir şeyi değiştirmiyor.
-- [ ] `MZ-3` "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
+- [x] `MZ-3` "Evet"ten sonra: kapak, parçadaki yer ve ses geliyor; çal/duraklat,
       önceki, sonraki, ilerleme çizgisini sürükleme ve çaların sesi çalışıyor;
-      süre geri geri gitmiyor. (20 Aralık 2026, indirilmiş tek bir parçayla:
-      süre, çal/duraklat, çizgi ve ses tamam. Kalan: kapağı olan bir parça ve
-      sıradaki ile önceki; tek parçalık listede ikisi bir şey yapmadı.)
+      süre geri geri gitmiyor. (20 Aralık 2026, Apple Music üyeliği
+      olmadan, kapağı olan indirilmiş parçalardan bir listeyle. Tek parçalık
+      listede sıradaki ve önceki bir şey yapmaz.)
 - [x] `MZ-4` Aynısı Spotify ile; kapak Spotify'ın sunucusundan geliyor. (17 ve
       20 Aralık 2026.)
 - [x] `MZ-5` İkisi birden çalarken `[music] player` ayarı hangisinin gösterildiğini
@@ -934,8 +935,9 @@ Müzik (Otomasyon: Music, Spotify):
 - [x] `MZ-7` `[music] lyrics = true`: söylenen satır ve altındaki görünüyor; sözü
       olmayan parçada "No lyrics for this track"; ayar kapalıyken LRCLIB'e
       istek çıkmıyor.
-- [ ] `MZ-8` `[island] music_title` ve `music_line` kapalı adanın boyutunu
-      değiştiriyor; çentiksiz ekranda başlık hapın içinde.
+- [x] `MZ-8` `[island] music_title` ve `music_line` kapalı adanın boyutunu
+      değiştiriyor; `music_title` ile çentikte solda şarkının, sağda sanatçının
+      adı, çentiksiz ekranda ikisi hapın içinde yan yana.
 - [x] `MZ-9` Tarayıcıda çalan bir şey sekmede görünmüyor (beklenen).
 
 İşaretli olanlar 20 Aralık 2026: MacBook Air M2, macOS 26.3.1. `MZ-7`'nin

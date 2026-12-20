@@ -10,6 +10,13 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the song's title on the closed island
+
+- "Show the song's title on the closed island" made the island wider and left the
+  room empty, on every screen (found by hand on 2026-12-20). The title stands
+  beside the cover now and the artist beside the bars; without a notch both stand
+  together.
+
 ### Fixed: the Mac froze when Accessibility was switched off
 
 - Switching Accessibility off for Condu while it ran left no click or key
@@ -120,8 +127,7 @@ Found by hand on 2026-12-20.
   again, and alone with the lid closed.
 - Music, on 2026-12-20, with Apple's Music and Spotify: no question before
   "Allow…", its "no" and its "yes", the buttons, the seek line and the player's
-  volume, lyrics, choosing between the two, and no player started by the tab. In
-  Apple's Music a cover and the next song are still to be tried.
+  volume, lyrics, choosing between the two, and no player started by the tab.
 
 ### Added: your apps in Search
 
