@@ -268,19 +268,24 @@ public final class MacConverter: Converter {
     /// One PDF of the pictures, a page each; one that can't be read is left out and said.
     private func picturesPDF(_ files: [String], into result: URL, stop: StopFlag, part: (Double) -> Void,
                              skipped: inout [(file: String, why: String)]) throws -> Made {
-        var images: [CGImage] = []
+        guard let book = ConvertPictures.PDFPages() else { throw ConvertFailure(Tools.Why.unwritablePicture) }
+        var pages = 0
         for (i, file) in files.enumerated() {
             if stop.isSet { throw ConvertStopped() }
-            if let image = ConvertPictures.read(URL(fileURLWithPath: file)) {
-                images.append(image)
-            } else {
-                skipped.append((file, Tools.Why.unreadablePicture))
+            // One picture at a time: read, kept as a JPEG, drawn, and let go before the next is read.
+            let done: Bool? = autoreleasepool {
+                ConvertPictures.read(URL(fileURLWithPath: file)).map { book.add($0) }
+            }
+            switch done {
+            case nil: skipped.append((file, Tools.Why.unreadablePicture))
+            case true?: pages += 1
+            case false?: throw ConvertFailure(Tools.Why.unwritablePicture)
             }
             part(0.8 * Double(i + 1) / Double(files.count))
         }
-        guard !images.isEmpty else { throw ConvertFailure(Tools.Why.unreadablePicture) }
+        guard pages > 0 else { throw ConvertFailure(Tools.Why.unreadablePicture) }
         if stop.isSet { throw ConvertStopped() }
-        guard let data = ConvertPictures.pdf(images) else { throw ConvertFailure(Tools.Why.unwritablePicture) }
+        let data = book.finish()
         try keep(data, result)
         return .file(result)
     }

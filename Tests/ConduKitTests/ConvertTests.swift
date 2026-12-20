@@ -372,6 +372,15 @@ private let red = [255, 0, 0], blue = [0, 0, 255], white = [255, 255, 255]
         #expect(bench.names() == ["bad.png", "tall.jpg", "wide.pdf", "wide.png"])
     }
 
+    @Test func picturesThatCantBeReadMakeNoPDF() {
+        let bench = ConvertBench()
+        let one = bench.put(Data("not a picture".utf8), "one.png")
+        let two = bench.put(Data((0..<64).map { UInt8($0) }), "two.png")
+        let out = bench.convert([one, two], .picture, .pdf)
+        #expect(out.made.isEmpty && Set(out.failed) == [one, two] && out.why == Tools.Why.unreadablePicture)
+        #expect(bench.names() == ["one.png", "two.png"])
+    }
+
     @Test func nothingIsEverOverwritten() throws {
         let bench = ConvertBench()
         let a = bench.put(Sample.png(20, 20), "a.png")

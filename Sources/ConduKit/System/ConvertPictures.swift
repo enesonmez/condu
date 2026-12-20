@@ -78,25 +78,38 @@ enum ConvertPictures {
         return CGImageDestinationFinalize(dest) && data.length > 0 ? data as Data : nil
     }
 
-    /// One PDF of `images`, a page each in its picture's shape (the long side
-    /// an A4 sheet's), every picture kept as a JPEG: Core Graphics puts the
-    /// JPEG's own bytes into the file, so it isn't stored as raw pixels.
-    static func pdf(_ images: [CGImage]) -> Data? {
-        let data = NSMutableData()
-        guard !images.isEmpty, let consumer = CGDataConsumer(data: data as CFMutableData),
-              let ctx = CGContext(consumer: consumer, mediaBox: nil, nil) else { return nil }
-        for image in images {
+    /// A PDF made a picture at a time: a page each in its picture's shape (the
+    /// long side an A4 sheet's), every picture kept as a JPEG: Core Graphics
+    /// puts the JPEG's own bytes into the file, so it isn't stored as raw
+    /// pixels. Only those JPEGs are held in memory, never the pictures
+    /// themselves, so that a hundred photos need no more room than one.
+    final class PDFPages {
+        private let data = NSMutableData()
+        private let ctx: CGContext
+
+        init?() {
+            guard let consumer = CGDataConsumer(data: data as CFMutableData), let ctx = CGContext(consumer: consumer, mediaBox: nil, nil)
+            else { return nil }
+            self.ctx = ctx
+        }
+
+        /// Adds `image` as the next page; false if it couldn't be made one.
+        func add(_ image: CGImage) -> Bool {
             guard let jpeg = encode(image, as: "public.jpeg"), let provider = CGDataProvider(data: jpeg as CFData),
                   let page = CGImage(jpegDataProviderSource: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
-            else { return nil }
+            else { return false }
             let size = Tools.pageSize(pictureWidth: image.width, pictureHeight: image.height)
             var box = CGRect(x: 0, y: 0, width: size.width, height: size.height)
             ctx.beginPage(mediaBox: &box)
             ctx.draw(page, in: box)
             ctx.endPage()
+            return true
         }
-        ctx.closePDF()
-        return data as Data
+
+        func finish() -> Data {
+            ctx.closePDF()
+            return data as Data
+        }
     }
 
     /// Page `index` (from 1) of `pdf` as a picture: on white, upright as the
