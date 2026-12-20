@@ -962,6 +962,7 @@ extension FakeHost {
         panel.configChanged()
         state = panel.debugState()
         #expect(state["player"] as? String == "music", "the one the user chose, though it is paused")
+        #expect(state["cover"] as? Bool == true && host.liveChanges == 2, "with its cover; the closed island has nothing that plays to show")
         Draw.panel(panel, "music/chosen-player")
         // A cover from anywhere else is not fetched.
         var odd = MusicTab.playing(.spotify, title: "August", artist: "Ada")
@@ -971,6 +972,67 @@ extension FakeHost {
         host.setConfig(table: "music", key: "player", value: "\"auto\"")
         panel.opened()
         #expect(net.asked.isEmpty)
+        panel.stop()
+    }
+
+    /// Both players open, Spotify with "July" (its notice) and Music with "Paper Boats" (`notice`).
+    func both(_ host: FakeHost) -> (MusicPanel, ScriptedMusic, FakeNet) {
+        let net = host.fakeNet { $0 == "https://i.scdn.co/image/cover1" ? landscapeJPEG(300, 300, hue: 120, seed: 1) : nil }
+        let (panel, source) = made(host)
+        source.players = [.music, .spotify]
+        return (panel, source, net)
+    }
+
+    static func july(_ state: String) -> [String: Any] {
+        ["Player State": state, "Name": "July", "Artist": "Ada", "Album": "Low Tide", "Duration": 214_000, "Playback Position": 20.0]
+    }
+
+    @Test func theCoverComesBackWithThePlayerThatGoesOn() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source, net) = both(host)
+        func shows(_ title: String) -> Bool { panel.debugState()["title"] as? String == title && panel.debugState()["cover"] as? Bool == true }
+        func say(_ player: MusicPlayer, _ playing: Bool) {
+            TestClock.advance(minutes: 0.1)
+            source.answers[player] = .track(player == .music ? MusicTab.playing(playing: playing) : MusicTab.playing(.spotify, title: "July", artist: "Ada", playing: playing))
+            let state = playing ? "Playing" : "Paused"
+            source.say(player, player == .spotify ? MusicTab.july(state) : MusicTab.notice.merging(["Player State": state]) { _, b in b })
+        }
+        say(.spotify, true)
+        #expect(shows("July"))
+        say(.music, true)
+        say(.spotify, false)
+        #expect(shows("Paper Boats"))
+        say(.music, false)
+        say(.spotify, true)
+        #expect(shows("July"), "the same song as before, but another cover was shown meanwhile")
+        say(.spotify, false)
+        say(.music, true)
+        #expect(shows("Paper Boats"))
+        // Music is quit: Spotify's song shows, paused, with its cover.
+        source.players = [.spotify]
+        source.say(.music, ["Player State": "Stopped"])
+        #expect(shows("July"))
+        #expect(net.asked.count == 3 && source.surprises == 0)
+        panel.stop()
+    }
+
+    @Test func onlyTheCoverOfTheSongShownIsFetched() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source, net) = both(host)
+        source.answers[.spotify] = .track(MusicTab.playing(.spotify, title: "July", artist: "Ada"))
+        source.answers[.music] = .track(MusicTab.playing(playing: false))
+        source.say(.spotify, MusicTab.july("Playing"))
+        for _ in 0..<2 {
+            TestClock.advance(minutes: 0.1)
+            panel.opened()
+            #expect(panel.debugState()["player"] as? String == "spotify" && panel.debugState()["cover"] as? Bool == true)
+            panel.closed()
+        }
+        #expect(net.asked.count == 1, "opening the tab fetches nothing again")
         panel.stop()
     }
 

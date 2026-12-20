@@ -1071,7 +1071,10 @@ Kurallar:
   bir adres verir; adres `NetRules.allowed`'dan geçer ve yalnızca Spotify'ın
   kendi resim sunucularındaysa (`MusicLogic.artAllowed`: `i.scdn.co`,
   `*.scdn.co`, `*.spotifycdn.com`) `Net` ile, en çok 3 MB olarak getirilir.
-  Kapak yalnızca bellekte durur.
+  Yalnızca gösterilen parçanın kapağı istenir, çalar parçanın adını söyledikten
+  hemen sonra (parça değişirken eskisinin kapağını verebilir). Gösterilen çalar
+  değişince, kapağı yoksa, o çalara yeniden sorulur. Kapak yalnızca bellekte
+  durur.
 - **Sözler.** `[music] lyrics = true` iken gösterilen parça değişince
   `LyricsSource`'tan istenir; sekme son 20 parçanınkini tutar. Söylenen satır
   ve bir sonraki çizilir; sözü olmayan parçada "No lyrics for this track".

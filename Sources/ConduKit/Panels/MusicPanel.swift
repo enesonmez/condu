@@ -25,9 +25,12 @@ final class MusicPanel: Panel {
     private var asking: MusicPlayer?
     /// A player that was told to go to another song, the song it had then, and the timer that looks.
     private var expected: (player: MusicPlayer, key: String, timer: Timer)?
-    private var cover: (key: String, image: NSImage)?
+    /// The song whose cover was asked for last, and the picture once it is there.
+    private var cover: (key: String, image: NSImage?)?
     private var lyrics: [String: [LyricLine]] = [:]
     private var lyricsOrder: [String] = []
+    /// What was shown when it was last looked at (`changed`).
+    private var before: Track?
     private var lastShown: Int?
     private var dragging: Double?
     private var open = false
@@ -39,6 +42,7 @@ final class MusicPanel: Panel {
     }
 
     private var shown: Track? { MusicLogic.pick(Array(tracks.values), preferred: host.config.music.player) }
+    private func art(_ t: Track) -> NSImage? { cover?.key == t.key ? cover?.image : nil }
 
     // MARK: Listening, with the island closed too
 
@@ -57,8 +61,6 @@ final class MusicPanel: Panel {
     }
 
     private func heard(_ player: MusicPlayer, _ info: [String: Any]) {
-        let wasLive = isLive
-        let before = shown?.key
         if let t = MusicLogic.read(notice: info, from: player, nowMs: nowMs) {
             let old = tracks[player]
             tracks[player] = MusicLogic.merged(t, over: old, nowMs: nowMs)
@@ -79,7 +81,7 @@ final class MusicPanel: Panel {
                 refused.remove(player)
             }
         }
-        changed(from: before, wasLive: wasLive)
+        changed()
     }
 
     /// Another song is on its way: looks for it a few times, half a second
@@ -102,22 +104,26 @@ final class MusicPanel: Panel {
     func lookForChange() -> Bool {
         guard let e = expected, source.running(e.player), source.permission(e.player) == .allowed else { return true }
         guard case .track(let t) = source.ask(e.player), t.key != e.key else { return false }
-        let before = shown?.key, wasLive = isLive
         tracks[e.player] = t
         fetchCover(t)
-        changed(from: before, wasLive: wasLive)
+        changed()
         return true
     }
 
-    /// What follows from another song, or from playing starting or stopping.
-    private func changed(from before: String?, wasLive: Bool) {
-        if shown?.key != before {
+    /// What follows from another song or another player, or from playing starting or stopping.
+    private func changed() {
+        let was = before
+        // The other player's song shows now and its cover wasn't asked for. (A player on its way to another
+        // song would still hand out the old cover: there `lookForChange` asks.)
+        if let t = shown, t.player != was?.player, cover?.key != t.key, expected?.player != t.player { refresh(t.player) }
+        before = shown
+        if shown?.key != was?.key {
             lastShown = nil
             dragging = nil
             if cover?.key != shown?.key { cover = nil }
             wantLyrics()
         }
-        if isLive != wasLive { host.liveChanged() }
+        if isLive != (was?.playing == true) { host.liveChanged() }
         pace()
         host.redraw()
     }
@@ -164,17 +170,18 @@ final class MusicPanel: Panel {
             work.main {
                 guard let self = self else { return }
                 self.asking = nil
-                let before = self.shown?.key, wasLive = self.isLive
                 self.refresh(player)
-                self.changed(from: before, wasLive: wasLive)
+                self.changed()
                 if answer == .allowed { then() }
             }
         }
         host.redraw()
     }
 
+    /// Only for a song its player has just named: a moment after a change it still hands out the old cover.
     private func fetchCover(_ t: Track) {
-        guard cover?.key != t.key else { return }
+        guard t.key == shown?.key, art(t) == nil else { return }
+        cover = (t.key, nil)
         switch t.player {
         case .music:
             if let data = source.cover(), let image = NSImage(data: data) { cover = (t.key, image) }
@@ -205,9 +212,10 @@ final class MusicPanel: Panel {
         }
     }
 
+    /// Another player may have been chosen, or the lyrics switched on.
     override func configChanged() {
         wantLyrics()
-        host.redraw()
+        changed()
     }
 
     // MARK: The closed island
@@ -219,7 +227,7 @@ final class MusicPanel: Panel {
         func drawArt(_ r: Rect) {
             let side = min(r.w, r.h) - 8
             let spot = r.centred(w: side, h: side)
-            if let c = cover, c.key == t.key { p.image(c.image, in: spot, radius: side * 0.24) } else {
+            if let image = art(t) { p.image(image, in: spot, radius: side * 0.24) } else {
                 p.symbol("music.note", in: spot, size: side * 0.62, color: p.accent)
             }
         }
@@ -252,9 +260,8 @@ final class MusicPanel: Panel {
 
     override func opened() {
         open = true
-        let before = shown?.key, wasLive = isLive
         for player in MusicPlayer.allCases { refresh(player) }
-        changed(from: before, wasLive: wasLive)
+        changed()
     }
 
     override func closed() {
@@ -296,8 +303,8 @@ final class MusicPanel: Panel {
     }
 
     private func drawArt(_ p: Painter, _ r: Rect, _ t: Track) {
-        if let c = cover, c.key == t.key {
-            p.image(c.image, in: r, radius: 16)
+        if let image = art(t) {
+            p.image(image, in: r, radius: 16)
             if !t.playing { p.fill(r, RGBA(0, 0, 0, 0x5C), radius: 16) }
         } else {
             p.fill(r, p.veil(0.08), radius: 16)
@@ -416,16 +423,15 @@ final class MusicPanel: Panel {
             allow(t.player) { [weak self] in self?.send(command) }
             return
         }
-        let wasLive = isLive
         guard source.send(command, to: t.player) else {
             // Not taken: asked again, which also tells whether Condu is allowed at all.
             refresh(t.player)
-            changed(from: t.key, wasLive: wasLive)
+            changed()
             return
         }
         tracks[t.player] = MusicLogic.after(command, t, nowMs: nowMs)
         lastShown = nil
-        changed(from: t.key, wasLive: wasLive)
+        changed()
         if command == .next || command == .previous { expectChange(t.player, from: t.key) }
     }
 
@@ -462,8 +468,8 @@ final class MusicPanel: Panel {
     }
 
     override func debugState() -> [String: Any] {
-        var out: [String: Any] = ["playing": isLive, "players": tracks.count, "refused": refused.count, "waiting": waiting.count, "cover": cover != nil,
-                                  "ticking": timer != nil]
+        var out: [String: Any] = ["playing": isLive, "players": tracks.count, "refused": refused.count, "waiting": waiting.count,
+                                  "cover": shown.flatMap(art) != nil, "ticking": timer != nil]
         if let t = shown {
             out["player"] = t.player.rawValue
             out["title"] = t.title
