@@ -57,11 +57,7 @@ public struct PopupQueue: Equatable {
     @discardableResult
     public mutating func push(_ p: Popup, nowMs: UInt64, busy: Bool) -> Bool {
         if busy {
-            if p.canWait {
-                waiting.removeAll { $0.key == p.key }
-                waiting.append(p)
-                if waiting.count > PopupQueue.waitingMost { waiting.removeFirst() }
-            }
+            if p.canWait { wait(p) }
             return false
         }
         if let c = current, c.key != p.key, c.canWait, !p.canWait {
@@ -69,12 +65,18 @@ public struct PopupQueue: Equatable {
             return false
         }
         if let c = current, c.key != p.key, p.canWait, c.canWait {
-            waiting.append(p)
+            wait(p)
             return false
         }
         current = p
         since = nowMs
         return true
+    }
+
+    private mutating func wait(_ p: Popup) {
+        waiting.removeAll { $0.key == p.key }
+        waiting.append(p)
+        if waiting.count > PopupQueue.waitingMost { waiting.removeFirst() }
     }
 
     /// Call when time has passed or the island became free. `messageFactor`

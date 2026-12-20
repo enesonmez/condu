@@ -91,6 +91,16 @@ import Testing
         #expect(q.waiting.last?.title == "r29")
     }
 
+    @Test func noMoreThanAFewWaitBehindTheOneThatShows() {
+        var q = PopupQueue()
+        q.push(reminder, nowMs: 0, busy: false)
+        for i in 0..<30 { q.push(Popup(kind: .message, symbols: [], title: "r\(i)", canWait: true), nowMs: 0, busy: false) }
+        #expect(q.current == reminder && q.waiting.count == PopupQueue.waitingMost)
+        // Said again while it waits: once is enough.
+        q.push(Popup(kind: .message, symbols: [], title: "r29", body: "newer", canWait: true), nowMs: 0, busy: false)
+        #expect(q.waiting.filter { $0.title == "r29" }.map(\.body) == ["newer"])
+    }
+
     @Test func aClickTakesItAway() {
         var q = PopupQueue()
         q.push(reminder, nowMs: 0, busy: false)
