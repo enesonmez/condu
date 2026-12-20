@@ -103,10 +103,10 @@ public enum MusicLogic {
         return tracks.max { a, b in (a.playing ? 1 : 0, a.updatedAtMs) < (b.playing ? 1 : 0, b.updatedAtMs) }
     }
 
+    /// A number as a player gives it; nil for one no song has ("inf", 1e300), which would be too big for an Int.
     private static func number(_ v: Any?) -> Double? {
-        if let n = v as? NSNumber { return n.doubleValue }
-        if let s = v as? String { return Double(s.replacingOccurrences(of: ",", with: ".")) }
-        return nil
+        let n = (v as? NSNumber)?.doubleValue ?? (v as? String).flatMap { Double($0.replacingOccurrences(of: ",", with: ".")) }
+        return n.flatMap { abs($0) < 1e12 ? $0 : nil }
     }
 
     /// What a player's notice says. Nil when it says the player has stopped

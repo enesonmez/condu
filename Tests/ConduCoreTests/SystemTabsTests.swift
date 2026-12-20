@@ -386,6 +386,12 @@ private func app(_ name: String) -> FrontApp {
         let spotify = MusicLogic.read(answer: ["playing", 3.0, 180_000, 100, "July", "Ada", "Months", "https://i.scdn.co/image/abc"], from: .spotify, nowMs: 9)
         #expect(spotify?.durationMs == 180_000 && spotify?.artAddress == "https://i.scdn.co/image/abc")
         #expect(MusicLogic.read(answer: ["playing", 3.0, 180_000, 100, "July", "Ada", "Months", "http://elsewhere/x"], from: .spotify, nowMs: 9)?.artAddress == "")
+        for odd in ["inf", "nan", "1e300", "-1e300"] {
+            let t = MusicLogic.read(answer: ["playing", odd, odd, odd, "June", "Ada", "Months"], from: .music, nowMs: 9)
+            #expect(t?.title == "June" && t?.positionMs == 0 && t?.durationMs == 0 && t?.volume == nil, "\(odd)")
+        }
+        let notice: [String: Any] = ["Player State": "Playing", "Name": "July", "Duration": Double.infinity, "Playback Position": 1e300]
+        #expect(MusicLogic.read(notice: notice, from: .spotify, nowMs: 9)?.positionMs == 0)
         #expect(MusicLogic.read(answer: ["stopped"], from: .music, nowMs: 0) == nil)
         #expect(MusicLogic.read(answer: [], from: .music, nowMs: 0) == nil)
     }
