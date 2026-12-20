@@ -162,6 +162,7 @@ enum TestClock {
     static func set(_ day: Day = monday, hour: Int = 14, minute: Int = 5) {
         let wanted = WallClock.date(minutes: day.number * 1440 + hour * 60 + minute)
         Now.offset = wanted.timeIntervalSince(Date())
+        Now.ranBefore = max(0, -Now.offset)
     }
 
     static func advance(minutes: Double) {
@@ -171,6 +172,7 @@ enum TestClock {
 
     static func reset() {
         Now.offset = 0
+        Now.ranBefore = 0
     }
 
     static var now: Int { WallClock.minutes() }

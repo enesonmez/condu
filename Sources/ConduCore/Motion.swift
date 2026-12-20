@@ -93,9 +93,12 @@ public struct Scroll: Equatable {
 public enum Now {
     /// Seconds added to the real clock (the end-to-end tests set this).
     public static var offset: TimeInterval = 0
+    /// Seconds the Mac is said to have run already. A test that sets the clock back by days needs them on a Mac that
+    /// was only just started: the time it has run would be less than nothing, and stand still.
+    public static var ranBefore: TimeInterval = 0
 
     public static var date: Date { Date().addingTimeInterval(offset) }
 
     /// Milliseconds that only count up, for dwell times and animations.
-    public static var uptimeMs: UInt64 { UInt64(max(0, ProcessInfo.processInfo.systemUptime + offset) * 1000) }
+    public static var uptimeMs: UInt64 { UInt64(max(0, ProcessInfo.processInfo.systemUptime + ranBefore + offset) * 1000) }
 }
