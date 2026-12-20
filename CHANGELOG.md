@@ -220,7 +220,11 @@ Found by hand on 2026-12-20.
   26.3.1: nothing read and nothing asked before "Switch on"; with Full Disk
   Access the list, by app, and no old one announced as new; a new one shown once,
   and not from a muted app; × and "Clear all" leave the centre as it is; nothing
-  of it in the data folder.
+  of it in the data folder. Without the permission the tab says so and opens its
+  page.
+- Once more after the fixes, on 2026-12-20: macOS' question about dark mode, with
+  the island and the volume keys going on while it waits; Music and Spotify open
+  at once, each with its own cover, and all that was tried with them before.
 
 ### Added: your apps in Search
 

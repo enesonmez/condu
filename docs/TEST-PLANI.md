@@ -849,11 +849,11 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [ ] `KD-3` Mac uyuyup uyanınca kapalı ada hemen doğru saati gösteriyor.
 - [x] `KD-4` Menüden "Restart Condu", birkaç kez: her seferinde Condu geri geliyor,
       ⌥Space çalışıyor.
-- [ ] `KD-5` Karanlık mod kutucuğu, izin sıfırlandıktan sonra (`tccutil reset
+- [x] `KD-5` Karanlık mod kutucuğu, izin sıfırlandıktan sonra (`tccutil reset
       AppleEvents dev.condu.mac`, Music ve Spotify iznini de geri alır): macOS
       sorarken ada ve ses tuşları çalışmayı sürdürüyor; "evet" ve "hayır" ayrı
       ayrı.
-- [ ] `KD-6` Music ve Spotify ikisi de açık: biri çalıp duraklatılınca, öteki
+- [x] `KD-6` Music ve Spotify ikisi de açık: biri çalıp duraklatılınca, öteki
       sürdürülünce kapalı adada ve sekmede doğru kapak.
 - [x] `KD-7` Ayarlar, Araçlar: kısayol alanına yazıp Tab'a basmak ya da klasör
       alanına tıklamak; yazmaya orada devam edilebiliyor.
@@ -869,9 +869,9 @@ değiştirilince sayfa adları ve başlık da hemen değişti. `KD-2`'nin tam ek
 ilk denemede geçmedi (ada tam ekranda gizlenmiyordu, bölüm 8), düzeltmeden sonra
 geçti; kilit yarısı denenmedi.
 
-Denetim, daha önce işaretlenmiş bazı maddelerin kodunu da değiştirdi. Onlar eski
-derlemeyle denenmişti, şunlarla birlikte yinelenir: `HE-2` ve `HE-3` (`KD-1`),
-`MZ-3`–`MZ-7` (`KD-6`), `HK-5` (`KD-5`).
+Denetim, daha önce işaretlenmiş bazı maddelerin kodunu da değiştirdi. `MZ-3`–`MZ-7`
+(`KD-6` ile) ve `HK-5` (`KD-5` ile) aynı gün yeni derlemeyle yinelendi ve geçti;
+`HE-2` ve `HE-3` `KD-1` ile birlikte yinelenecek.
 
 ### Faz sonu gerçek girdi turu
 
@@ -1069,7 +1069,7 @@ Bildirimler (Tam Disk Erişimi):
 
 - [x] `BL-1` Yeni kurulumda sekme "Show your Mac's notifications here?" diyor ve
       **hiçbir şey okunmuyor**, macOS hiçbir şey sormuyor.
-- [ ] `BL-2` "Switch on"dan sonra, izin yokken: sekme Tam Disk Erişimi gerektiğini
+- [x] `BL-2` "Switch on"dan sonra, izin yokken: sekme Tam Disk Erişimi gerektiğini
       söylüyor, düğme doğru sayfayı açıyor; Condu'nun kendi hatırlatıcıları
       yine listeleniyor.
 - [x] `BL-3` İzin verildikten sonra **bu macOS'te** (26) liste geliyor mu, yoksa
