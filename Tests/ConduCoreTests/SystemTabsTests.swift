@@ -312,9 +312,16 @@ private func app(_ name: String) -> FrontApp {
         #expect(odd?.at == sub?.at, "a date no calendar has is none")
         #expect(Notices.read(id: 8, appID: "a.b", data: ["req": [:]], delivered: 0, appName: name) == nil)
         #expect(Notices.read(id: 9, appID: "a.b", data: [:], delivered: 0, appName: name) == nil)
+        for pad in ["\u{200C}\u{00A0}", "\u{034F}\u{200C}\u{00AD} ", "\u{034F} ", "\u{FEFF}", "\u{200B}", "\n\n  "] {
+            let mail = Notices.read(id: 11, appID: "a.b", data: ["req": ["titl": "Photos", "body": "Your day\(String(repeating: pad, count: 300))See it"]],
+                                    delivered: 0, appName: name)
+            #expect(mail?.body == "Your day See it", "filled up with \(pad.unicodeScalars.map { String($0.value, radix: 16) })")
+        }
+        let joined = "👨\u{200D}👩\u{200D}👧 می\u{200C}خواهم\nnext"
+        #expect(Notices.read(id: 12, appID: "a.b", data: ["req": ["body": joined]], delivered: 0, appName: name)?.body == joined, "what joins letters stays")
         let long = Notices.read(id: 10, appID: "a.b", data: ["req": ["titl": String(repeating: "t", count: 900), "body": String(repeating: "b", count: 5000)]],
                                 delivered: 0, appName: name)
-        #expect(long?.title.count == 200 && long?.body.count == 600)
+        #expect(long?.title.count == 200 && long?.body.count == 300)
         #expect(Notices.fallbackName("com.example.photos") == "Photos")
     }
 }

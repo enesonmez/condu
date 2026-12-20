@@ -115,6 +115,10 @@ public enum Notices {
         open ? 0 : unread + fresh
     }
 
+    /// Two or more spaces and letters nobody sees in a row. Mails are filled up with hundreds of them, so that only their first
+    /// line shows in a preview, and they take far longer to draw than words. (One alone stays: it joins emoji and letters.)
+    private static let filler = "[\\s\\u00A0\\u00AD\\u034F\\u200B-\\u200D\\u2060\\uFEFF]{2,}"
+
     /// One record of the centre's database as a notice. `data` is the
     /// record's property list, already read; `delivered` its date in the
     /// centre's own count (seconds since 2001). Nil for one without words.
@@ -122,9 +126,8 @@ public enum Notices {
         let req = data["req"] as? [String: Any] ?? [:]
         func text(_ key: String) -> String {
             // Words come as text, or as a list whose first is the text.
-            if let s = req[key] as? String { return s }
-            if let list = req[key] as? [Any], let s = list.first as? String { return s }
-            return ""
+            let s = req[key] as? String ?? (req[key] as? [Any])?.first as? String ?? ""
+            return s.replacingOccurrences(of: filler, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
         }
         var title = text("titl"), body = text("body")
         let sub = text("subt")
@@ -137,7 +140,8 @@ public enum Notices {
         // (A date no calendar has would be too big for an Int later.)
         let since2001 = [delivered, (data["date"] as? NSNumber)?.doubleValue].compactMap { $0 }.first { abs($0) < 1e11 } ?? 0
         let bundle = (data["app"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? appID
-        return Notice(id: id, appID: bundle, app: appName(bundle), title: String(title.prefix(200)), body: String(body.prefix(600)),
+        // (Two lines are shown of it.)
+        return Notice(id: id, appID: bundle, app: appName(bundle), title: String(title.prefix(200)), body: String(body.prefix(300)),
                       at: since2001 + 978_307_200)
     }
 

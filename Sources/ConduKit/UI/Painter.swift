@@ -250,11 +250,16 @@ public final class Painter {
         let para = NSMutableParagraphStyle()
         para.alignment = align == .left ? .left : align == .centre ? .center : .right
         para.lineBreakMode = lines == 1 ? .byTruncatingTail : .byWordWrapping
-        return NSAttributedString(string: s, attributes: [
+        // Copied into a string of AppKit's own: to shorten a long text with "…" it is read letter by letter, which in one of
+        // Swift's is several times slower once it has a letter like "ş".
+        let a = NSMutableAttributedString()
+        a.mutableString.append(s)
+        a.addAttributes([
             .font: Painter.font(size, weight, digits: digits),
             .foregroundColor: color.ns,
             .paragraphStyle: para,
-        ])
+        ], range: NSRange(location: 0, length: a.length))
+        return a
     }
 
     /// How much room `s` takes when it may be `width` wide.

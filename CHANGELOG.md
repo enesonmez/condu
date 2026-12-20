@@ -17,6 +17,17 @@ finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
   leaves the screen now until macOS' tool is done, whether a picture was taken
   or not; a popup that comes meanwhile waits.
 
+### Fixed: the Notifications tab opened slowly with some mails in it
+
+- Mails such as OneDrive's fill their preview up with hundreds of letters nobody
+  sees. They were drawn with the rest, at every one of the 60 frames a second the
+  island takes to open: a preview of 60 letters took 1.2 to 1.9 ms with them and
+  0.03 without (found by hand on 2026-12-20). They are taken out as a notification
+  is read, and 300 letters of it are kept, not 600; two lines are shown.
+- A long text with letters such as "ş" was several times slower to shorten with
+  "…" than one without, in every tab. With twenty long Turkish notifications a
+  frame of the tab went from 10.9 to 3.1 ms.
+
 ### Added: a note when an event starts, and a sound
 
 - An event of a followed calendar was said once, ten minutes before, without a
