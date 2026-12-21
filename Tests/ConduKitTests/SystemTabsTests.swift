@@ -487,6 +487,68 @@ extension FakeHost {
         #expect(!source.watched)
     }
 
+    @Test func oneReadOrDismissedElsewhereIsNoLongerCountedOnTheClosedIsland() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[notifications]\nsystem = true\n")
+        host.isOpen = false
+        let all = NotificationsTab.some(Now.date.timeIntervalSince1970)
+        let (panel, source) = made(host)
+        source.answer = .success(all)
+        source.say()
+        panel.settle.flush()
+        #expect(panel.badge == 4)
+        let told = host.liveChanges
+        // Two of them read in their app: the centre no longer holds them.
+        source.answer = .success(all.filter { $0.id != 12 && $0.id != 13 })
+        source.say()
+        panel.settle.flush()
+        #expect(panel.badge == 2)
+        #expect(host.liveChanges > told, "the closed island is told")
+        panel.opened()
+        #expect(panel.badge == 0)
+        Draw.panel(panel, "notifications/read-elsewhere")
+        panel.closed()
+        panel.stop()
+    }
+
+    @Test func aClosedNotificationStaysClosedAfterARestartAndOnlyItsNumberAndTimeAreKept() throws {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[notifications]\nsystem = true\n")
+        let all = NotificationsTab.some(Now.date.timeIntervalSince1970)
+        var (panel, source) = made(host)
+        source.answer = .success(all)
+        source.say()
+        panel.settle.flush()
+        panel.opened()
+        NotificationCenter.default.post(name: IslandController.said, object: nil, userInfo: ["title": "Tea", "body": "14:15"])
+        let p = Draw.panel(panel, "notifications/before-restart")
+        #expect(Draw.click(panel, p, "notice.close:14"))
+        panel.act(Action("notice.close", "-1"))
+        let kept = host.kept("notices-closed.json", [Int: Double]())
+        #expect(kept == [14: all[3].at], "Condu's own are not kept: they are numbered anew at every start")
+        let text = try String(contentsOf: host.gate.dataDir.appendingPathComponent("notices-closed.json"), encoding: .utf8)
+        #expect(!text.contains("Stand-up") && !text.contains("Calendar") && !text.contains("Tea"), "nothing of what it said")
+        panel.closed()
+        panel.stop()
+        // Condu starts again; the centre still holds them all.
+        source = host.fakeNotices()
+        source.answer = .success(all)
+        panel = NotificationsPanel(host: host)
+        panel.start()
+        panel.opened()
+        #expect(panel.debugState()["count"] as? Int == 3)
+        Draw.panel(panel, "notifications/after-restart")
+        // Dismissed in the centre: forgotten in the file too.
+        source.answer = .success(Array(all.prefix(3)))
+        source.say()
+        panel.settle.flush()
+        #expect(host.kept("notices-closed.json", [14: 0.0]).isEmpty)
+        panel.closed()
+        panel.stop()
+    }
+
     @Test func anAppThatIsGoneIsLookedForOnceNotAtEveryDraw() {
         TestClock.set()
         defer { TestClock.reset() }

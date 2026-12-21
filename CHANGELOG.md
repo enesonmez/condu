@@ -10,6 +10,27 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: closed notifications came back, and the count missed ones read elsewhere
+
+- A notification closed in the Notifications tab came back after Condu was
+  quit and opened again (found by hand on 2026-12-21, with Antigravity's):
+  which were closed was kept in memory only. Now `notices-closed.json` keeps, for each of the centre's, its number
+  and when it came, and nothing it says. The time is there because the centre
+  may give a freed number to a new notification. A number is forgotten once
+  the centre no longer holds it; a centre that can't be read, or is switched
+  off, forgets none.
+- One read in its app or in Notification Centre left the list but not the
+  count on the closed island, which fell only when the tab was opened (found
+  the same day). The count is now the unseen ones still listed.
+- Not fixed: Antigravity's were listed although Notification Centre showed
+  none, because its notifications are switched off in System Settings and
+  macOS keeps them in its file all the same. Leaving out those with `style` 0
+  was tried and taken back: Mail's, shown only in Notification Centre, have 0
+  too.
+- Tried by hand the same day: closed Antigravity notifications stayed closed
+  after a restart, and one read in Mail left the count. After this: `make test`
+  703 tests in 98 suites, `make e2e` 69 in 7.
+
 ### Fixed: a file dropped for the Tools tab went to the File shelf
 
 - With the Tools tab in front, a picture dragged from Finder opened the File

@@ -143,7 +143,38 @@ import Testing
         try app.send("close")
         try app.send("clock", ["advance": 65.0])
         #expect(try app.panel("notifications")["own"] as? Int == 1)
-        // Nothing of a notification is written to disk.
-        #expect(!app.dataFiles().contains { $0.lowercased().contains("notif") || $0.lowercased().contains("notice") })
+        // Of a notification only which were closed is written to disk, by number and time.
+        #expect(app.dataFiles().filter { $0.lowercased().contains("notif") || $0.lowercased().contains("notice") } == ["notices-closed.json"])
+        let kept = try String(contentsOf: app.data.appendingPathComponent("notices-closed.json"), encoding: .utf8)
+        #expect(!kept.contains("Mira") && !kept.contains("Chat") && !kept.contains("icons"))
+    }
+
+    @Test func aNotificationReadElsewhereLeavesTheCountAndOneClosedStaysClosedAfterARestart() throws {
+        let app = try Condu(config: "[notifications]\nsystem = true\n")
+        func say(_ ids: [Int]) throws {
+            let all: [Int: [String: Any]] = [1: ["id": 1, "app": "Chat", "title": "Sam", "body": "Lunch?", "at": 1_000.0],
+                                             2: ["id": 2, "app": "Mail", "title": "Invoice", "body": "Due Friday", "at": 2_000.0],
+                                             3: ["id": 3, "app": "Chat", "title": "Mira", "body": "The icons are in", "at": 3_000.0]]
+            try app.send("service", ["notices": ["list": ids.compactMap { all[$0] }, "say": true]])
+        }
+        // Three come with the island closed; one of them is read in its app.
+        try say([1, 2, 3])
+        #expect(try app.waitPanel("notifications") { $0["unread"] as? Int == 3 })
+        try say([1, 3])
+        #expect(try app.waitPanel("notifications") { $0["unread"] as? Int == 2 && $0["count"] as? Int == 2 })
+        // One is closed in the tab; Condu quits and starts again while the centre still holds it.
+        try app.open("notifications")
+        try app.click("notice.close:3")
+        #expect(try app.panel("notifications")["kept"] as? Int == 1)
+        // (Switched off meanwhile, so that the scripted centre is told what it holds before it is read again.)
+        try app.writeConfig("[notifications]\nsystem = false\n")
+        #expect(try app.waitPanel("notifications") { $0["system"] as? Bool == false })
+        try app.restart()
+        try say([1, 3])
+        try app.writeConfig("[notifications]\nsystem = true\n")
+        try app.open("notifications")
+        #expect(try app.waitPanel("notifications") { $0["primed"] as? Bool == true && $0["count"] as? Int == 1 })
+        #expect(try app.panel("notifications")["kept"] as? Int == 1)
+        #expect(pictureHasContent(try app.shot()))
     }
 }

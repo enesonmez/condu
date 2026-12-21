@@ -503,7 +503,7 @@ söyler ve onlardan ne istendiğini geri verir (`AppServices.e2e`):
 |---|---|---|
 | `usage` | önde hangi uygulama (`front`), neler çalışıyor (`running`), `idleMs`; `say`: `front`, `away`, `back` | `watched` |
 | `processes` | uygulamalar (yol, işlemci ms'si, bellek MB'ı; 600 ölçüm üretilir), `endable`, `stubborn` | `quits`, `forced` |
-| `notices` | `list` (uygulama, başlık, metin) ya da `problem` (`needsAccess`, `unreadable`); `say` | `reads`, `watched` |
+| `notices` | `list` (uygulama, başlık, metin, isteğe bağlı `at`) ya da `problem` (`needsAccess`, `unreadable`); `say` | `reads`, `watched` |
 | `music` | çalışan çalarlar (`running`), çaların yanıtı, `notAllowed`, `unasked`, kullanıcının yanıtı (`reply`); `say` ile çaların bildirimi | `sent`, `asked`, `requested`, `surprises`, `watched` |
 | `controls` | ses, sessiz, mikrofon, Wi-Fi, ağlar, aygıtlar, çıkışlar, pil, `trusted`, `refusesDark`; `say`: `volume`, `mic`, `wifi`, `bluetooth`, `wireless`, `power`, `key up`, `key down`, `key mute`, `caps on` | `did`, `listening`, `keys`, `took`, gösterilen pop-up |
 | `screen` (Faz 5) | `permissionNow` ve `answer` (`allowed`, `unasked`, `refused`; izin şimdi ne ve macOS'in sorusuna ne yanıt verir), `result` (`taken`, `cancelled`, `failed`) | `questions`, `captures` |
@@ -1385,19 +1385,34 @@ kapalı olsa da çalışır.
   Okuma arka plandadır; bir okuma sürerken gelen istek sıraya girer. İzin
   sonradan verilirse ilk başarılı okumada izleme yeniden kurulur.
 - **Liste** (`NoticeStore`): uygulamaya göre gruplu, en yeni önce. × bir
-  bildirimi bu listeden çıkarır ve merkez onu tuttuğu sürece geri getirmez;
-  "Clear all" 3 saniye içinde ikinci kez basılınca hepsini çıkarır. Merkezin
-  kendisi değişmez. Merkezin artık tutmadığı bildirim listeden de düşer.
+  bildirimi bu listeden çıkarır ve merkez onu tuttuğu sürece geri getirmez,
+  Condu yeniden başlasa da; "Clear all" 3 saniye içinde ikinci kez basılınca
+  hepsini çıkarır. Merkezin kendisi değişmez. Merkezin artık tutmadığı
+  bildirim listeden de düşer.
+- **Kapatılanlar** (`NoticeStore.closed`): merkezin numarası → geldiği zaman.
+  Merkezin numaraları SQLite satır numaralarıdır ve en büyüğü silinince yeni
+  gelene yeniden verilebilir; yalnız numarayla, Condu kapalıyken o numarayı
+  alan yeni bir bildirim gizli kalırdı. Numara aynı, zaman başkaysa yeni
+  bildirimdir. Yalnız merkezinkiler `notices-closed.json`'a yazılır (Condu'nun
+  kendi bildirimleri her açılışta -1'den yeniden numaralanır), o da yalnız
+  değişince. Başarılı bir okumada merkezin artık tutmadığı numara unutulur;
+  okunamayan ya da kapatılan bir merkez (`dropCentre`) kapatılanları
+  unutturmaz.
 - **Pop-up ve sayaç:** ilk okumada orada olanlar haber değildir (`primed`).
   Sonra gelenlerden, sessize alınmamış uygulamalarınkilerin en yenisi bir kez
   pop-up olur (`[popups] notifications`; bir patlamada birden çok pop-up
   çıkmaz). Zil, uygulamayı `[notifications] mute` listesine ekler ya da
   çıkarır. Kapalı ada okunmamışları sayar (en çok 9); sekme açılınca sıfırlanır.
+  Sayılan bir sayı değil, listedeki görülmemişlerin numaralarıdır
+  (`NoticeStore.unseen`): uygulamasında ya da merkezde okunan bildirim
+  listeden düşünce sayıdan da düşer. Önce düz bir sayaçtı ve yalnızca sekme
+  açılınca azalıyordu (21 Aralık 2026'da elle bulundu).
 - **Condu'nun kendi bildirimleri:** `IslandController.said` ile gelen
   hatırlatıcı, yaklaşan etkinlik ve biten sayaç "Condu" başlığı altında aynı
   listede durur (eksi numaralarla), ayar kapalıyken de. Sessize alınamazlar.
-- **Saklanan:** hiçbir şey. Liste yalnızca bellektedir; bildirimlerden hiçbir
-  şey diske ya da günlüğe yazılmaz, `debugState()` yalnızca sayıları verir.
+- **Saklanan:** liste yalnızca bellektedir. Diske yalnızca kapatılanların
+  numarası ve zamanı gider (yukarıda); bildirimin uygulaması, başlığı ve
+  metni diske ya da günlüğe yazılmaz, `debugState()` yalnızca sayıları verir.
 
 ### Testte
 

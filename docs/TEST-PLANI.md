@@ -99,7 +99,10 @@ Faz 4'ün birim testlerinin sınadıkları, takım takım:
   okumadan itibaren kutusunu doldurur; **bir uygulamadan önce çıkması istenir
   ve yalnızca ikinci bir "evet"ten sonra zorlanır** (`EndState`).
 - **Bildirimler:** bir bildirim yalnızca bir kez yenidir; uygulamaya göre,
-  en yeni önce gruplanır; kapatılan listeden çıkar ve dışarıda kalır; merkez
+  en yeni önce gruplanır; kapatılan listeden çıkar ve dışarıda kalır, Condu
+  kapatılanları dosyadan okuyarak başladığında da; aynı numarayla gelen yeni bildirim gösterilir;
+  merkez okunamayınca kapatılanlar unutulmaz; görülmemişler yalnızca
+  listede durdukça sayılır; merkez
   yeniden okununca Condu'nun kendi bildirimleri kalır; yalnızca ilk bakıştan
   sonra gelenler ve sessize alınmamış uygulamalarınkiler pop-up olur;
   merkezin bir kaydı başlığı, alt başlığı ve metniyle okunur.
@@ -218,7 +221,9 @@ birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak oku
 - **Bildirimler:** kullanıcı açana kadar merkez hiç okunmaz; başlangıçta
   orada olan haber değildir ve dosya her yazışta yeniden okunmaz; yeni
   bildirim ada kapalıyken pop-up olur, uygulaması sessize alınmışsa olmaz;
-  merkezin veritabanı değiştirilmeden okunur (aşağıda).
+  başka yerde okunan sayıdan düşer; kapatılan yeniden başlatmadan sonra da
+  kapalı kalır ve dosyaya yalnızca numarası ve zamanı yazılır, Condu'nun
+  kendisininki yazılmaz; merkezin veritabanı değiştirilmeden okunur (aşağıda).
 - **Müzik:** "Allow…"a ya da çaların bir düğmesine basılmadan macOS soru
   çıkarmaz (`surprises` 0 kalır), izin unutulunca da; parça
   kapağı, ilerleme çizgisi ve düğmeleriyle çizilir; sözler açıkken söylenen
@@ -524,6 +529,9 @@ Sistem sekmeleri (`SystemTabsE2E.swift`):
    sorulduktan sonra sonlandırır (betikli süreçler; inatçı uygulamada "Force
    end").
 3. Bildirimler açılana kadar kapalıdır; açılınca listelenir ve söylenir.
+4. Başka yerde okunan bildirim kapalı adanın sayısından düşer; sekmede
+   kapatılan, merkez onu tutarken uygulama yeniden başlayınca da kapalı kalır
+   (ayar arada kapatılır, betikli merkez ilk okumadan önce doldurulsun diye).
 
 Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
 
@@ -1162,6 +1170,18 @@ Bildirimler (Tam Disk Erişimi):
 İşaretliler 20 Aralık 2026, MacBook Air M2, macOS 26.3.1: liste geliyor, izin
 verilince eski bildirimler adada belirmiyor. `BL-6`'da klasöre bakıldı;
 `CONDU_LOG` çıktısı izlenmedi, bildirim kodunda loglama satırı olmadığı görüldü.
+
+21 Aralık 2026'da elle bulunan iki hata düzeltildi ve aynı gün elle denendi
+(MacBook Air M2, macOS 26.3.1):
+
+- [x] `BL-8` Condu'da × ile kapatılan (merkezde duran) bir bildirim, Condu'dan
+      çıkıp yeniden açınca geri gelmiyor. Veri klasöründe yalnızca
+      `notices-closed.json` var, içinde yalnızca sayılar.
+- [x] `BL-9` Ada kapalıyken gelen bir bildirim uygulamasında okununca kapalı
+      adadaki sayı düşüyor (Condu açılmadan).
+
+`BL-6` karar günündeki durumu anlatır; o gün veri klasöründe bildirimlere dair
+dosya yoktu.
 
 Faz 5 için bekleyenler (işaretliler 19 Aralık 2026'da yapıldı). Ekran Kaydı için üç durum denenmeli:
 izin **hiç sorulmamışken**, **reddedilmişken** ve **verilmişken**. Her birinde

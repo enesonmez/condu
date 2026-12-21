@@ -263,7 +263,44 @@ private func app(_ name: String) -> FrontApp {
         #expect(s.items.map(\.id) == [3])
         #expect(s.closed.isEmpty)
         s.closeAll()
-        #expect(s.items.isEmpty && s.closed == [3])
+        #expect(s.items.isEmpty && s.closed == [3: 40])
+    }
+
+    @Test func aClosedOneStaysClosedFromAKeptListButANewOneWithItsNumberShows() {
+        var s = NoticeStore(closed: [1: 10])
+        #expect(s.sync([n(1, "Mail", 10), n(2, "Chat", 30)]).map(\.id) == [2])
+        // The centre gave the number again, to one that came later.
+        #expect(s.sync([n(1, "Mail", 50), n(2, "Chat", 30)]).map(\.id) == [1])
+        #expect(s.closed.isEmpty)
+    }
+
+    @Test func whatTheCentreCanNoLongerShowGoesButWhichWereClosedIsKept() {
+        var s = NoticeStore()
+        _ = s.sync([n(1, "Mail", 10), n(2, "Chat", 30)])
+        s.close(1)
+        s.markUnseen([2])
+        s.dropCentre()
+        #expect(s.items.isEmpty && s.unseen.isEmpty)
+        #expect(s.sync([n(1, "Mail", 10), n(2, "Chat", 30)]).map(\.id) == [2], "readable again: the closed one stays closed")
+    }
+
+    @Test func theUnseenAreCountedOnlyWhileListed() {
+        var s = NoticeStore()
+        _ = s.sync([n(1, "Mail", 10), n(2, "Chat", 30), n(3, "Chat", 40)])
+        s.upsert(Notice(id: -1, appID: "dev.condu.mac", app: "Condu", title: "Tea", body: "", at: 50))
+        s.markUnseen([1, 2, 3, -1, 9])
+        #expect(s.unseen == [1, 2, 3, -1], "one that is not listed is not counted")
+        // Read in its app: the centre no longer holds it.
+        _ = s.sync([n(2, "Chat", 30), n(3, "Chat", 40)])
+        #expect(s.unseen == [2, 3, -1])
+        s.close(3)
+        s.close(-1)
+        #expect(s.unseen == [2])
+        s.seeAll()
+        #expect(s.unseen.isEmpty)
+        s.markUnseen([2])
+        s.closeAll()
+        #expect(s.unseen.isEmpty)
     }
 
     @Test func condusOwnNoticesStayWhenTheCentreIsReadAgain() {
@@ -293,8 +330,6 @@ private func app(_ name: String) -> FrontApp {
         #expect(Notices.popups(fresh, muted: ["chat"], primed: true).map(\.id) == [1])
         #expect(Notices.muted(["Mail"], with: "mail") == ["Mail"])
         #expect(Notices.muted(["Mail"], with: "Chat") == ["Mail", "Chat"])
-        #expect(Notices.unread(2, fresh: 3, open: false) == 5)
-        #expect(Notices.unread(2, fresh: 3, open: true) == 0)
     }
 
     @Test func aRecordOfTheCentreIsReadWithItsTitleSubtitleAndBody() {

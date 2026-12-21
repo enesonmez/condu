@@ -4,7 +4,9 @@
 //
 // Reading the centre needs Full Disk Access, which only the user can give;
 // until then the tab shows Condu's own and says how to allow the rest.
-// Nothing of a notification is written to disk or to the log.
+// Nothing of a notification is written to the log; to disk goes only which
+// of the centre's were closed here (its number and when it came), so that they
+// stay closed after a restart.
 
 import AppKit
 import ConduCore
@@ -16,7 +18,6 @@ final class NotificationsPanel: Panel {
     private var primed = false
     private var reading = false
     private var again = false
-    private var unread = 0
     private var open = false
     private var nextOwn = -1
     private var clearArmed: Int?
@@ -27,6 +28,9 @@ final class NotificationsPanel: Panel {
     private var observers: [NSObjectProtocol] = []
     let settle = Debounce(Notices.settle)
     private var source: NoticeSource { host.services.notices }
+    private var kept: Kept<[Int: Double]> { Kept("notices-closed.json", gate: host.gate) }
+    /// What the file holds, so that it is written only when that changes.
+    private var keptClosed: [Int: Double] = [:]
 
     init(host: PanelHost) {
         super.init(id: .notifications, host: host)
@@ -37,6 +41,9 @@ final class NotificationsPanel: Panel {
     // MARK: Listening, with the island closed too
 
     override func start() {
+        // Condu's own are numbered anew at every start: only the centre's are kept.
+        keptClosed = kept.load([:]).filter { $0.key >= 0 }
+        store = NoticeStore(closed: keptClosed)
         observers = [NotificationCenter.default.addObserver(forName: IslandController.said, object: nil, queue: .main) { [weak self] note in
             self?.own(note.userInfo?["title"] as? String ?? "", note.userInfo?["body"] as? String ?? "")
         }]
@@ -61,7 +68,7 @@ final class NotificationsPanel: Panel {
             settle.cancel()
             problem = nil
             primed = false
-            _ = store.sync([])
+            store.dropCentre()
         }
     }
 
@@ -107,10 +114,12 @@ final class NotificationsPanel: Panel {
 
     private func take(_ answer: Result<[Notice], NoticeProblem>) {
         guard system else { return }
+        let before = badge
+        defer { if badge != before { host.liveChanged() } }
         switch answer {
         case .failure(let why):
             problem = why
-            _ = store.sync([])
+            store.dropCentre()
             // What is there once it can be read again is no news.
             primed = false
         case .success(let list):
@@ -120,7 +129,8 @@ final class NotificationsPanel: Panel {
             let fresh = store.sync(list)
             let news = Notices.popups(fresh, muted: host.config.notifications.mute, primed: primed)
             primed = true
-            noteFresh(news.count)
+            noteFresh(news.map { $0.id })
+            keep()
             if host.config.popups.notifications {
                 // The newest of them, in words; never more than one popup for a burst.
                 if let n = news.max(by: { $0.at < $1.at }) {
@@ -137,25 +147,34 @@ final class NotificationsPanel: Panel {
     private func own(_ title: String, _ body: String) {
         guard !title.isEmpty else { return }
         store.upsert(Notice(id: nextOwn, appID: FileGate.bundleID, app: "Condu", title: title, body: body, at: Now.date.timeIntervalSince1970))
+        let before = badge
+        noteFresh([nextOwn])
         nextOwn -= 1
-        noteFresh(1)
+        if badge != before { host.liveChanged() }
         if open { host.redraw() }
     }
 
-    private func noteFresh(_ n: Int) {
-        let before = unread
-        unread = Notices.unread(unread, fresh: n, open: open)
-        if unread != before { host.liveChanged() }
+    /// New ones are counted until the tab is looked at; while it is open they are seen.
+    private func noteFresh(_ ids: [Int]) {
+        if !open { store.markUnseen(ids) }
     }
 
-    override var badge: Int { min(unread, Notices.badgeMost) }
+    /// Writes which of the centre's were closed, when that changed.
+    private func keep() {
+        let now = store.closed.filter { $0.key >= 0 }
+        guard now != keptClosed else { return }
+        keptClosed = now
+        kept.save(now)
+    }
+
+    override var badge: Int { min(store.unseen.count, Notices.badgeMost) }
 
     // MARK: The tab
 
     override func opened() {
         open = true
-        if unread != 0 {
-            unread = 0
+        if !store.unseen.isEmpty {
+            store.seeAll()
             host.liveChanged()
         }
         clearArmed = nil
@@ -298,10 +317,12 @@ final class NotificationsPanel: Panel {
         case "notice.close":
             guard let id = Int(action.arg) else { return }
             store.close(id)
+            keep()
         case "notice.clear":
             if clearAsked {
                 clearArmed = nil
                 store.closeAll()
+                keep()
                 scroll.jump(to: 0)
             } else {
                 clearArmed = nowMs
@@ -323,7 +344,7 @@ final class NotificationsPanel: Panel {
     }
 
     override func debugState() -> [String: Any] {
-        var out: [String: Any] = ["count": store.items.count, "groups": store.grouped().count, "unread": unread, "system": system, "primed": primed,
+        var out: [String: Any] = ["count": store.items.count, "groups": store.grouped().count, "unread": store.unseen.count, "kept": keptClosed.count, "system": system, "primed": primed,
                                   "clearAsked": clearAsked, "own": store.items.filter { $0.id < 0 }.count]
         switch problem {
         case .needsAccess?: out["problem"] = "needsAccess"

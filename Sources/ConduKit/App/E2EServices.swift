@@ -62,7 +62,8 @@ extension AppServices {
                 if let list = told["list"] as? [[String: Any]] {
                     source.answer = .success(list.enumerated().map { i, n in
                         Notice(id: n["id"] as? Int ?? i + 1, appID: "com.example.\((n["app"] as? String ?? "app").lowercased())", app: n["app"] as? String ?? "App",
-                               title: n["title"] as? String ?? "", body: n["body"] as? String ?? "", at: Now.date.timeIntervalSince1970 - Double(i))
+                               title: n["title"] as? String ?? "", body: n["body"] as? String ?? "",
+                               at: n["at"] as? Double ?? Now.date.timeIntervalSince1970 - Double(i))
                     })
                 }
             }

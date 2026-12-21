@@ -28,15 +28,23 @@ public struct Notice: Equatable {
 
 public struct NoticeStore: Equatable {
     public private(set) var items: [Notice] = []
-    /// Closed in the tab: not shown again while the centre still holds them.
-    public private(set) var closed: Set<Int> = []
+    /// Closed in the tab, with the time each came: not shown again while the centre still holds them. The time tells
+    /// them from a new one that got a closed one's number (the centre may give a number again once it is free).
+    public private(set) var closed: [Int: Double] = [:]
+    /// Listed, and not seen yet in the open tab: the closed island counts them.
+    public private(set) var unseen: Set<Int> = []
 
-    public init() {}
+    public init(closed: [Int: Double] = [:]) {
+        self.closed = closed
+    }
 
     /// Adds or refreshes one; true when it was not there before.
     @discardableResult
     public mutating func upsert(_ n: Notice) -> Bool {
-        guard !closed.contains(n.id) else { return false }
+        if let at = closed[n.id] {
+            guard at != n.at else { return false }
+            closed[n.id] = nil
+        }
         if let i = items.firstIndex(where: { $0.id == n.id }) {
             items[i] = n
             return false
@@ -47,6 +55,7 @@ public struct NoticeStore: Equatable {
             let own = items.filter { $0.id < 0 }
             if own.count > Notices.most, let oldest = own.min(by: { ($0.at, -$0.id) < ($1.at, -$1.id) }) {
                 items.removeAll { $0.id == oldest.id }
+                unseen.remove(oldest.id)
             }
         }
         return true
@@ -54,13 +63,25 @@ public struct NoticeStore: Equatable {
 
     /// Takes one off the list. The centre itself is not changed.
     public mutating func close(_ id: Int) {
+        if let n = items.first(where: { $0.id == id }) { closed[id] = n.at }
         items.removeAll { $0.id == id }
-        closed.insert(id)
+        unseen.remove(id)
     }
 
     public mutating func closeAll() {
-        closed.formUnion(items.map { $0.id })
+        for n in items { closed[n.id] = n.at }
         items = []
+        unseen = []
+    }
+
+    /// Those listed are counted as not seen yet.
+    public mutating func markUnseen(_ ids: [Int]) {
+        unseen.formUnion(ids.filter { id in items.contains { $0.id == id } })
+    }
+
+    /// The tab was looked at: everything listed is seen.
+    public mutating func seeAll() {
+        unseen = []
     }
 
     /// Items per app, newest first; apps ordered by their newest item.
@@ -78,8 +99,16 @@ public struct NoticeStore: Equatable {
     public mutating func sync(_ current: [Notice]) -> [Notice] {
         let ids = Set(current.map { $0.id })
         items.removeAll { $0.id >= 0 && !ids.contains($0.id) }
-        closed = closed.filter { $0 < 0 || ids.contains($0) }
+        // Read or dismissed elsewhere: no longer counted.
+        unseen = unseen.filter { $0 < 0 || ids.contains($0) }
+        closed = closed.filter { $0.key < 0 || ids.contains($0.key) }
         return current.filter { upsert($0) }
+    }
+
+    /// The centre can't be read, or is not to be: what it held goes, and which of it were closed is kept.
+    public mutating func dropCentre() {
+        items.removeAll { $0.id >= 0 }
+        unseen = unseen.filter { $0 < 0 }
     }
 }
 
@@ -107,12 +136,6 @@ public enum Notices {
     /// only after the first look (what was already there at the start isn't news).
     public static func popups(_ fresh: [Notice], muted: [String], primed: Bool) -> [Notice] {
         primed ? fresh.filter { !isMuted($0.app, muted) } : []
-    }
-
-    /// Unread notifications after `fresh` new ones: they add up while the
-    /// tab is closed, and are all seen while it is open.
-    public static func unread(_ unread: Int, fresh: Int, open: Bool) -> Int {
-        open ? 0 : unread + fresh
     }
 
     /// Two or more spaces and letters nobody sees in a row. Mails are filled up with hundreds of them, so that only their first

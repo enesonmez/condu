@@ -144,7 +144,11 @@ section 17. Here is how to write the code.
   opens it read-only; when a query does not fit it says `.unreadable` and the
   tab says so. Do not add guesses. Nothing read from it goes to disk, to the log
   or into `debugState()`. `[notifications] system` is false by default, because
-  the first read is what touches a file macOS guards.
+  the first read is what touches a file macOS guards. macOS keeps the
+  notifications of an app whose notifications are switched off, and the file
+  does not tell them apart: on macOS 26.3.1 `presented` was 0 for shown and
+  hidden ones alike, and `style` 0 for both a switched-off app and Mail shown
+  only in Notification Centre (tried 21 December 2026). Do not filter on them.
 - **The first IOBluetooth call holds the main thread until the user has answered
   macOS' question**, so the permission is already there when the call returns
   and nobody saw it change. Tell the others afterwards

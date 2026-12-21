@@ -62,6 +62,7 @@ later phases. When a feature is added, its row moves from "Planned" to
 | Screen time: for each day and app, the app's name and the milliseconds it was in front and it ran behind others; and for each app where it is on disk (for its icon) | `screentime.json` | 14 days; or until you press the bin in the tab twice |
 | That you have opened the Bluetooth list: `{"bluetooth": true}` and nothing else | `controls.json` | until you delete it |
 | Which apps' notifications should not pop up (their names), if you muted any | `config.toml` (`mute` under `[notifications]`) | until you unmute them |
+| Which of Notification Centre's notifications you closed in the tab: the centre's number for each and when it came, nothing of what it says or which app sent it | `notices-closed.json` | until Notification Centre no longer holds that notification |
 | The folder for screenshots, if you changed it | `config.toml` (`folder` under `[screenshots]`) | until you clear it |
 
 All of it is in the `~/Library/Application Support/Condu/` folder, in plain
@@ -84,7 +85,8 @@ start), the weather, and where your place is. Your own wallpaper's file is
 never copied, moved or changed; only its path is remembered.
 
 Also never written to disk, and gone when Condu quits: your notifications
-(the tab's list, at most 200, is in memory only); what plays, its cover and
+(the tab's list, at most 200, is in memory only; only which you closed is
+kept, as above); what plays, its cover and
 its lyrics; what the Task Manager measured; the names of Wi-Fi networks and
 of Bluetooth devices; the volume, the battery and the other switches.
 
@@ -244,10 +246,14 @@ of Bluetooth devices; the volume, the battery and the other switches.
   newest one is shown once as a popup in the island (unless you muted that
   app, or switched "New notifications" off under **Settings, Popups**), and
   the closed island shows how many are unread.
-- **What is kept:** nothing. The list is in memory only. Nothing of a
-  notification is written to disk, and nothing of it goes into the debug
-  output or into what the tests can read (those get counts only). The one
-  thing that is kept is the list of apps you muted, in `config.toml`.
+- **What is kept:** the list is in memory only. To disk goes only which of
+  the centre's you closed in the tab (`notices-closed.json`): for each, the
+  centre's number and when it came, so that it stays closed after Condu
+  starts again. Its app, title and words are not written. A number is
+  forgotten once the centre no longer holds that notification. Nothing of a
+  notification goes into the debug output or into what the tests can read
+  (those get counts only). The other thing kept is the list of apps you
+  muted, in `config.toml`.
 - The file is read again when macOS changes it and when you open the tab.
 - Condu's own reminders, event notes and ended timers are listed in the same
   tab under "Condu", whether or not the rest is switched on. They are not
