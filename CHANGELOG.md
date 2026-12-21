@@ -383,6 +383,15 @@ Found by hand on 2026-12-20.
 - Typing, on 2026-12-20: Turkish letters, emoji and the shortcuts for text. Also
   starting at login, a password that stays out of the clipboard's list, and macOS'
   settings for less motion, less transparency and more contrast.
+- The converter, on 2026-12-21, with real files: a camera's HEIC, four photos
+  into one PDF, a three-minute 1080p film (cancelled, then 720p and M4A), an MP3
+  and a FLAC, a `.docx` and an old `.doc`, a 120-page PDF and one with a
+  password. Files dropped from Finder and picked in macOS' window, a second
+  result named "… 2", the originals byte for byte the same, a read-only folder,
+  system folders refused, the LibreOffice chip opening the download page, a
+  job that goes on while the island is closed, a quit in the middle and its
+  folder swept a day later, and no child processes. Not tried: LibreOffice
+  itself and a Mac that cannot write HEIC; macOS asked no folder question.
 
 ### Added: your apps in Search
 

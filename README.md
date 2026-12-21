@@ -68,8 +68,8 @@ Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,385 KB
-(3,468 KB on disk) of the 10,240 KB it may be.
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,404 KB
+(3,484 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -132,26 +132,22 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - The real Notification Centre was read on macOS 26.3.1 only; its file has no
   documented layout, and on a macOS that keeps it differently the tab says it
   can't read it.
-- **The converter.** Only driven with stand-ins and by the tests so far:
-  - macOS' window for picking files and dropping files from Finder onto the Tools
-    tab;
+- **The converter.** Tried by hand with real files; what is left:
   - **LibreOffice.** It is not installed on the test Mac and the real program
     was never run. Only Condu's side is proven, with a stand-in that plays
     LibreOffice;
-  - real-world files. The converter was tried on files the tests make
-    themselves (small pictures, a one-second film, a half-second tone, short
-    documents and PDFs), not on a camera's HEIC, a long film, a large PDF or a
-    `.doc` from Word. A Mac that cannot write HEIC was not tried either;
+  - a Mac that cannot write HEIC;
   - macOS may ask once whether Condu may use your Desktop, Documents or
-    Downloads folder when a result is put beside an original there. That
-    question was not seen.
+    Downloads folder when a result is put beside an original there. On the
+    test Mac it did not ask, so saying no to it was not tried, nor a
+    removable drive.
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
 - What else is left to try by hand: the picture of the day, a drive that is
-  ejected, private copies kept sealed, and the converter. The open boxes of
-  section 10 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the
-  whole list; the same things pass through the app's test channel.
+  ejected, private copies kept sealed, and the converter's LibreOffice. The
+  open boxes of section 10 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in
+  Turkish) are the whole list; the same things pass through the app's test channel.
 - **Saying "Deny" to the Keychain question.** The rest was done by hand on the
   test Mac: after a rebuild Condu started without a question, **Unlock…**
   brought up macOS' window once, and after "Always Allow" the next start

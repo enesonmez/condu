@@ -1209,27 +1209,27 @@ saniyede ikinci resim (`EG-7`) ve bileşimi başka bir uygulamanın tutması (`E
 
 Dönüştürücü:
 
-- [ ] `DN-1` Finder'dan Araçlar sekmesi önde iken adaya bir resim bırakmak "Make
+- [x] `DN-1` Finder'dan Araçlar sekmesi önde iken adaya bir resim bırakmak "Make
       it…" biçimlerini gösteriyor; başka bir sekme önde iken aynı bırakma Dosya
       rafına gidiyor.
-- [ ] `DN-2` **Choose files** macOS'in dosya penceresini açıyor; seçilenler
+- [x] `DN-2` **Choose files** macOS'in dosya penceresini açıyor; seçilenler
       alınıyor.
-- [ ] `DN-3` Her tür için bir gerçek dosya: bir kameranın HEIC'i (PNG, JPG, PDF);
-      birkaç JPG tek PDF; uzun bir film (MP4, MP4 720p, M4A; iptal edilebilir
-      ve iptalde yarım dosya kalmıyor); bir MP3 ve bir FLAC (M4A, WAV; **MP3
-      soluk ve basılamıyor**); Word'den gelen bir `.docx` ve bir eski `.doc`
+- [x] `DN-3` Her tür için bir gerçek dosya: bir kameranın HEIC'i (PNG, JPG, PDF,
+      TIFF, BMP); birkaç JPG tek PDF; uzun bir film (MP4, MP4 720p, M4A; iptal
+      edilebilir ve iptalde yarım dosya kalmıyor); bir MP3 ve bir FLAC (M4A, WAV;
+      FLAC'ta **MP3 soluk ve basılamıyor**, MP3'te MP3 çipi hiç yok); Word'den gelen bir `.docx` ve bir eski `.doc`
       (PDF, Metin, RTF); çok sayfalı büyük bir PDF (Metin, JPG sayfaları
       klasörü, parolalı bir PDF'te söylenen neden).
-- [ ] `DN-4` Sonuç asıl dosyanın yanında, adı boş: ikinci dönüştürmede "… 2";
+- [x] `DN-4` Sonuç asıl dosyanın yanında, adı boş: ikinci dönüştürmede "… 2";
       asıl dosya bayt bayt aynı; **Show it** Finder'da seçili gösteriyor.
 - [ ] `DN-5` Masaüstü, Belgeler ya da İndirilenler'deki bir dosyanın yanına sonuç
       konurken macOS bir klasör sorusu sorarsa ne diyor; "Hayır"da sekme
       "Choose a folder…" sunuyor ve seçilen klasör çalışıyor. Salt-okunur bir
       klasör ve çıkarılabilir bir sürücü için de.
-- [ ] `DN-6` Sistem klasörleri ve Kitaplık seçilince reddediliyor.
+- [x] `DN-6` Sistem klasörleri ve Kitaplık seçilince reddediliyor.
 - [ ] `DN-7` HEIC yazamayan bir Mac'te HEIC çipi basılınca sekme bir neden söylüyor
       ("This file can't be made into that format") ve hiçbir şey bırakmıyor.
-- [ ] `DN-8` LibreOffice **kurulu değilken** bir `.xlsx` ya da `.pptx`: kutucuk "Needs
+- [x] `DN-8` LibreOffice **kurulu değilken** bir `.xlsx` ya da `.pptx`: kutucuk "Needs
       LibreOffice (free)" diyor ve çip libreoffice.org'un indirme sayfasını
       **tarayıcıda** açıyor; Condu internete kendisi bir şey sormuyor.
 - [ ] `DN-9` LibreOffice `/Applications` içinde **kuruluyken** (sekme açılırken ya da
@@ -1238,10 +1238,24 @@ Dönüştürücü:
       PDF ve JPG sayfaları, bir PDF Word; iş sırasında kullanıcının açık
       LibreOffice'i etkilenmiyor ve kendi ayarlarına dokunulmuyor; 120 saniyeyi
       aşan iş "LibreOffice took too long" diyor; iptal LibreOffice'i bitiriyor.
-- [ ] `DN-10` Çalışan bir iş sırasında ada kapatılıp açılıyor: iş sürüyor, bitince
-      pop-up söylüyor; uygulama kapatılırken iş duruyor ve geçici iş klasörü
-      kalmıyor.
-- [ ] `DN-11` Çıkış bir işi ortada bıraktıktan sonraki ilk Araçlar sekmesi açılışında
+- [x] `DN-10` Çalışan bir iş sırasında ada kapatılıp açılıyor: iş sürüyor, bitince
+      pop-up söylüyor; uygulama kapatılırken iş duruyor ve kullanıcının
+      klasöründe yarım dosya kalmıyor. Geçici iş klasörü macOS'in geçici
+      klasöründe kalıyor; `DN-11` onu bir gün sonra siliyor.
+- [x] `DN-11` Çıkış bir işi ortada bıraktıktan sonraki ilk Araçlar sekmesi açılışında
       bir günden eski iş klasörü siliniyor (daha yenisi silinmiyor).
-- [ ] `DN-12` Araçlar sekmesi kapalıyken Etkinlik İzleyici'de Condu'nun çocuk süreci
+- [x] `DN-12` Araçlar sekmesi kapalıyken Etkinlik İzleyici'de Condu'nun çocuk süreci
       yok; açıkken de bir şey çalıştırmadıkça yok.
+
+Hepsi 21 Aralık 2026, MacBook Air M2, macOS 26.3.1; dosyalar İndirilenler'deki
+bir klasördeydi ve 13 asıl dosya bayt bayt aynı kaldı. İlk denemede `DN-1`
+geçmedi: ada imleç Finder'a gidince kapanıyordu ve Araçlar dosyayı yalnızca
+açıkken alıyordu; düzeltmeden sonra geçti. Rapor PDF'inin metninde "i" yerine
+"#" çıktı; PDFKit'in kendisi de öyle okuyor, test için yapılan dosyada o harfin
+karşılığı yazılı değil (Condu'nun yaptığı bir PDF'in metni doğru). `DN-11`:
+kapatılan işin klasörünün tarihi iki gün geriye alındı, yanına boş ve yeni bir
+klasör kondu; açılışta yalnızca eskisi gitti. `DN-12`: Condu'nun çocuk süreçleri
+iki dakika boyunca her saniye `pgrep -P` ile sayıldı. Açık kalanlar: `DN-5`
+(İndirilenler'e de Masaüstü'ne de soru sorulmadan konuldu, "Hayır" yolu ve
+çıkarılabilir sürücü görülmedi; salt-okunur klasör geçti), `DN-7` (bu Mac HEIC
+yazabiliyor), `DN-9` (LibreOffice kurulu değil).
