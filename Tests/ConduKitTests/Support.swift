@@ -89,15 +89,22 @@ enum Draw {
     @discardableResult
     static func panel(_ panel: Panel, _ name: String, w: Double = usual.w, h: Double = usual.h, theme: Theme? = nil,
                       order: [PanelID] = PanelID.standard, sourceLocation: SourceLocation = #_sourceLocation) -> Painter? {
-        let theme = theme ?? panel.host.theme
+        // Pictures for the README stand on a landscape (`Scene.swift`).
+        let theme = theme ?? (shooting ? readme : panel.host.theme)
         let shoulder = 12.0, top = 32.0, tabRow = IslandController.tabRowH
         let width = w + 28 + 2 * shoulder, height = top + tabRow + 4 + h + 12
-        let (image, painter) = Painter.picture(width: width, height: height, theme: theme) { p in
-            let shape = IslandShape.path(Rect(x: shoulder, y: 0, w: width - 2 * shoulder, h: height), radius: 22, shoulder: shoulder,
-                                         hanging: true)
-            p.ctx.addPath(shape)
-            p.ctx.setFillColor(theme.tint.alpha(1).cg)
-            p.ctx.fillPath()
+        let mx = shooting ? around.side : 0, mb = shooting ? around.below : 0
+        let (image, painter) = Painter.picture(width: width + 2 * mx, height: height + mb, theme: theme) { p in
+            // As in the island: the shape includes the shoulders, and the tab sits 14 points inside its body.
+            let shape = IslandShape.path(Rect(x: mx, y: 0, w: width, h: height), radius: 22, shoulder: shoulder, hanging: true)
+            if shooting {
+                backdrop(p, w: width + 2 * mx, h: height + mb, shape: shape, theme: theme)
+                p.ctx.translateBy(x: CGFloat(mx), y: 0)
+            } else {
+                p.ctx.addPath(shape)
+                p.ctx.setFillColor(theme.tint.alpha(1).cg)
+                p.ctx.fillPath()
+            }
             let c = Rect(x: shoulder, y: top, w: width - 2 * shoulder, h: height - top)
             Tabs.draw(p, Rect(x: c.x + 10, y: c.y + 4, w: c.w - 20, h: tabRow - 4), order, active: panel.id, badges: [:])
             let body = Rect(x: c.x + 14, y: c.y + tabRow + 4, w: w, h: h)

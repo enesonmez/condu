@@ -1298,8 +1298,7 @@ extension FakeHost {
         for (name, screen, size) in [("notch", notch, SizeClass.collapsed), ("plain", plain, .collapsed), ("notch-title", notch, .music), ("plain-title", plain, .music)] {
             host.setConfig(table: "island", key: "music_title", value: size == .music ? "true" : "false")
             let layout = Placement.layout(screen, host.config.island, size)
-            let image = Draw.picture("music/closed-\(name)", w: layout.rect.w, h: layout.rect.h, theme: host.theme) { p in
-                p.fill(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), host.theme.tint.alpha(1), radius: layout.radius)
+            let image = Draw.closed("music/closed-\(name)", layout, on: screen, theme: host.theme) { p in
                 #expect(panel.drawClosed(p, layout))
             }
             #expect(image.map(Draw.colours) ?? 0 > 3)

@@ -174,6 +174,7 @@ Bugün olanlar:
 | Dosya | Takımlar |
 |---|---|
 | `ShellShots.swift` | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
+| `Scene.swift` | README resimlerinin arka planı: testin kendi çizdiği manzara ve üstünde cam ada (yalnızca `CONDU_SHOTS` varken) |
 | `LocalTabsTests.swift` | Notlar, Todo, Takvim |
 | `MoreTabsTests.swift` | Arama, AI, SVG görselleri, Raf, Pano, Widget'lar, Türkçe |
 | `NetTabsTests.swift` | Takip edilen takvimler, hava durumu, Duvar Kağıtları, resim araçları |

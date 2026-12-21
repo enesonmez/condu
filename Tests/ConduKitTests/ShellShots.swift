@@ -20,9 +20,13 @@ import Testing
     }
 
     @Test func everyThemeDrawsReadableText() {
-        for (name, theme) in Theme.builtins() {
+        // Each as it comes, on the Notes tab; "Wallpaper" with the colours of the README's landscape.
+        for (name, theme) in Theme.builtins(wallpaper: Draw.shooting ? Draw.sceneTheme() : nil) {
             let host = FakeHost(theme: name)
-            Draw.panel(ComingPanel(id: .notes, host: host), "themes/\(name)", theme: theme)
+            host.keep("notes.json", NotesTab.some)
+            let notes = NotesPanel(host: host)
+            notes.opened()
+            Draw.panel(notes, "themes/\(name)", theme: theme)
             // Text has to stand out from what is behind it.
             let contrast = abs(theme.text.luminance - theme.tint.luminance)
             #expect(contrast > 0.35, "\(name): text \(theme.text.hex) on \(theme.tint.hex)")
@@ -41,8 +45,7 @@ import Testing
         for (name, screen) in [("notch", notch), ("plain", plain)] {
             for (i, popup) in popups.enumerated() {
                 let layout = Placement.layout(screen, IslandConfig(), popup.size)
-                let image = Draw.picture("popups/\(name)-\(i)", w: layout.rect.w, h: layout.rect.h, theme: theme) { p in
-                    p.fill(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), theme.tint.alpha(1))
+                let image = Draw.closed("popups/\(name)-\(i)", layout, on: screen, theme: theme) { p in
                     PopupDrawing.draw(p, popup, layout, notch: screen.hasNotch && layout.hanging)
                 }
                 #expect(image.map(Draw.colours) ?? 0 > 2)

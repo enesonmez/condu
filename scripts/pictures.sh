@@ -34,6 +34,15 @@ copy taskmgr/by-cpu taskmgr
 copy screentime/today screentime
 copy notifications/some notifications
 copy popups/notch-2 popup
+copy themes/wallpaper theme-wallpaper
+copy themes/glass theme-glass
+copy themes/mono theme-mono
+copy themes/black theme-black
+copy themes/graphite theme-graphite
 copy themes/light theme-light
 copy themes/ocean theme-ocean
+copy themes/forest theme-forest
+copy themes/sunset theme-sunset
+copy themes/rose theme-rose
+copy themes/violet theme-violet
 echo "pictures: $(ls "$to" | wc -l | tr -d ' ') files in $to, $(du -sk "$to" | cut -f1) KB"

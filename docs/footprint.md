@@ -83,8 +83,8 @@ sonundan beri toplam yaklaşık 1 700 000 bayt ekledi (738 048 B'tan
 2 438 208 B'a). Faz 6'nın işleri benzer ölçüde büyütse bile paket sınırın çok
 altında kalır. Bu bir tahmindir, ölçüm değil.
 
-Depodaki `docs/pictures/` klasörü (README'nin görselleri, 24 dosya, diskte
-1 692 KB) uygulama paketine girmez ve bu sınıra sayılmaz.
+Depodaki `docs/pictures/` klasörü (README'nin görselleri, 34 dosya, diskte
+8 460 KB) uygulama paketine girmez ve bu sınıra sayılmaz.
 
 ### Veri klasörü
 

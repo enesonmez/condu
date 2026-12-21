@@ -252,9 +252,14 @@ the Mac wakes; a change made elsewhere shows at the next of those moments.
 With this set macOS may ask whether Condu may read the folder your picture is
 in.
 
-| Light | Ocean |
-|---|---|
-| <img src="docs/pictures/theme-light.png" width="420" alt="The island in the Light colours"> | <img src="docs/pictures/theme-ocean.png" width="420" alt="The island in the Ocean colours"> |
+Each set as it comes (Wallpaper with the colours of the landscape behind it):
+
+| | | |
+|---|---|---|
+| <img src="docs/pictures/theme-wallpaper.png" width="280" alt="The Notes tab in the Wallpaper colours"><br>Wallpaper | <img src="docs/pictures/theme-glass.png" width="280" alt="The Notes tab in the Glass colours"><br>Glass | <img src="docs/pictures/theme-mono.png" width="280" alt="The Notes tab in the Mono colours"><br>Mono |
+| <img src="docs/pictures/theme-black.png" width="280" alt="The Notes tab in the Black colours"><br>Black | <img src="docs/pictures/theme-graphite.png" width="280" alt="The Notes tab in the Graphite colours"><br>Graphite | <img src="docs/pictures/theme-light.png" width="280" alt="The Notes tab in the Light colours"><br>Light |
+| <img src="docs/pictures/theme-ocean.png" width="280" alt="The Notes tab in the Ocean colours"><br>Ocean | <img src="docs/pictures/theme-forest.png" width="280" alt="The Notes tab in the Forest colours"><br>Forest | <img src="docs/pictures/theme-sunset.png" width="280" alt="The Notes tab in the Sunset colours"><br>Sunset |
+| <img src="docs/pictures/theme-rose.png" width="280" alt="The Notes tab in the Rose colours"><br>Rose | <img src="docs/pictures/theme-violet.png" width="280" alt="The Notes tab in the Violet colours"><br>Violet |  |
 
 A set of your own is a few lines in `config.toml`:
 
@@ -273,7 +278,8 @@ accent = "#BEA6FF"
 
 These fifteen work today. The pictures are drawn by the app's own drawing
 tests with made-up content (`make pictures`): no song, network, app or
-notification in them is anybody's. For what each tab has and has not been
+notification in them is anybody's. They show the Forest colours at 50 %
+opacity, on a landscape the tests draw themselves. For what each tab has and has not been
 tried against, see [Status](#status).
 
 | | |

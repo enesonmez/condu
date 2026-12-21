@@ -871,8 +871,7 @@ extension FakeHost {
         for (name, screen) in [("notch", notch), ("plain", plain)] {
             let layout = Placement.layout(screen, IslandConfig(), .collapsed)
             var drew = false
-            Draw.picture("widgets/closed-\(name)", w: layout.rect.w, h: layout.rect.h, theme: host.theme) { painter in
-                painter.fill(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), RGBA(0, 0, 0))
+            Draw.closed("widgets/closed-\(name)", layout, on: screen, theme: host.theme, fill: RGBA(0, 0, 0)) { painter in
                 drew = panel.drawClosed(painter, layout)
             }
             #expect(drew)
