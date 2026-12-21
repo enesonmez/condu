@@ -234,8 +234,8 @@ final class ToolsPanel: Panel {
     // MARK: Files coming in and going out
 
     override func accepts(_ urls: [URL]) -> Bool {
-        // Only while it is the tab on view: files held over the island otherwise open the File shelf, as they always did.
-        onView && urls.contains { $0.isFileURL && Tools.kind(of: $0.path) != nil }
+        // The island asks only the tab in front (`dragEntered`); behind it the File shelf takes them.
+        urls.contains { $0.isFileURL && Tools.kind(of: $0.path) != nil }
     }
 
     override func dropped(_ urls: [URL]) {

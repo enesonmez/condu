@@ -211,8 +211,10 @@ fare olayı izleyicisi) onu hemen kapatır; izleyici yalnızca ada açıkken kur
 
 **Dosya sürükleme.** Ada penceresi dosya adreslerini kabul eder
 (`registerForDraggedTypes([.fileURL])`). Üzerine dosya sürüklenince ada açılır
-ve dosyaları alan sekme öne gelir: önce açık sekmeye, sonra sıradaki sekmelere
-`accepts(urls)` sorulur (bugün yalnızca Raf evet der). Bırakılınca
+ve dosyaları alan sekme öne gelir: `accepts(urls)` önce öndeki sekmeye (ada
+kapalıysa en son açık olana), sonra yalnızca Raf'a sorulur. Bugün Araçlar ve Raf
+evet der. Ada bu sırada çoğu zaman kapalıdır, çünkü imleç dosyayı almak için
+Finder'a gitmiştir; bu yüzden sekmenin "önde miyim" bilgisine bakılmaz. Bırakılınca
 `dropped(urls, on:)` çağrılır. Dışarı sürükleme, `p.hit(…, draggable: true)` ile
 çizilmiş bir bölgeden başlar; sekme `dragItems` ile ne verileceğini,
 `dragOperations` ile kopya mı taşıma mı olduğunu söyler, `dragEnded` sonucu

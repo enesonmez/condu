@@ -765,9 +765,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     func dragEntered(_ urls: [URL]) -> Bool {
-        // Files held over the island open it on the tab that takes them.
-        let order = config.panelOrder
-        let taker = ([active] + order).first { panels[$0]?.accepts(urls) == true }
+        // Files held over the island open the tab in front if it takes them, else the File shelf.
+        // The island is usually closed by then: the pointer went to Finder for them.
+        let taker = [active, .shelf].first { panels[$0]?.accepts(urls) == true }
         guard let tab = taker else { return false }
         draggingIn = true
         expand(tab)

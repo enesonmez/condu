@@ -553,7 +553,8 @@ Araçlar (`ToolsE2E.swift`):
    söyler ve düğmesi doğru Sistem Ayarları sayfasını açar; ada kapalıyken
    tuşa basmak adayı Araçlar sekmesinde açar ki not görülsün (ve bir soru daha
    sordurur); ekran görüntüsü klasörü hiç oluşmaz.
-3. Gerçek resimler asıl dosyanın yanına dönüştürülür; **asıl dosya bayt bayt
+3. Araçlar sekmesi en son açıkken kapalı adaya bırakılan resim Araçlar'a gider,
+   Notlar sekmesi en son açıkken Raf'a gider. Gerçek resimler asıl dosyanın yanına dönüştürülür; **asıl dosya bayt bayt
    aynı kalır ve hiçbir şey ezilmez** (aynısı ikinci kez dönüştürülünce "holiday
    2.jpg" olur, ilki aynı kalır); iki resim "holiday.pdf" adında tek PDF olur;
    "Show it" Finder'da gösterilecek dosyayı söyler.

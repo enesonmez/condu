@@ -132,9 +132,10 @@ is added once for users who have their own `panels` list.
   have become readable (its list was opened, macOS' question was answered);
   `SystemPopups` then listens to it by name, until then through
   `services.wireless`.
-- **Tools** takes a drop only while it is the tab on view. The island asks the
-  tab in front first and then the others in the order of the tab row, and Tools
-  comes before the File shelf: if it said yes at any time, it would take every
-  picture a user drops for the shelf. It also says yes only to a file whose
+- **Tools** takes a drop only when it is the tab in front. The island decides
+  that (`dragEntered`): it asks the tab in front and then only the File shelf.
+  Do not make a tab check whether it is open: the island is usually closed by
+  the time a file arrives, because the pointer went to Finder to get it, and
+  every tab is closed then. Tools says yes only to a file whose
   kind it knows (`Tools.kind(of:)`). It looks for LibreOffice when it opens and
   when files come in (`hasOffice`), not at every draw.

@@ -396,10 +396,11 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
 }
 
 @Suite(.serialized) struct ToolsTabConverter {
-    @Test func filesAreTakenOnlyWhileTheTabIsOnViewAndOnlyWhenTheyCanBeConverted() {
+    @Test func filesAreTakenOnlyWhenTheyCanBeConverted() {
         let t = Tab()
         let png = URL(fileURLWithPath: t.file("holiday.png")), notes = URL(fileURLWithPath: t.file("notes.md"))
-        #expect(!t.panel.accepts([png]), "closed, the File shelf takes them as before")
+        // Closed too: the island has closed by the time a file comes from Finder, and it asks only the tab in front.
+        #expect(t.panel.accepts([png]))
         t.panel.opened()
         #expect(t.panel.accepts([notes, png]))
         #expect(!t.panel.accepts([notes]))

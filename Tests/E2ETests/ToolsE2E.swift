@@ -92,8 +92,10 @@ private func names(_ folder: URL) -> [String] {
         try original.write(to: holiday)
         try madeUpPNG(false).write(to: harbour)
 
+        // As from Finder: the island closed when the pointer went to get the file.
         try app.open("tools")
-        try app.send("drop", ["paths": [holiday.path]])
+        try app.send("close")
+        #expect(try app.send("drop", ["paths": [holiday.path]]).string("tab") == "tools")
         var t = try app.panel("tools")
         #expect(t.string("state") == "ready" && t.strings("offers").contains("JPG"))
         try app.click("tools.to:jpg")
@@ -121,6 +123,11 @@ private func names(_ folder: URL) -> [String] {
         #expect(names(dir) == ["harbour.png", "holiday 2.jpg", "holiday.jpg", "holiday.pdf", "holiday.png"])
         try app.click("tools.show")
         #expect(try app.opened() == ["reveal " + dir.appendingPathComponent("holiday.pdf").path])
+
+        // Behind another tab the same picture goes to the File shelf.
+        try app.open("notes")
+        try app.send("close")
+        #expect(try app.send("drop", ["paths": [holiday.path]]).string("tab") == "shelf")
     }
 
     @Test func aFolderThatCantBeWrittenToLeadsToOneTheUserChooses() throws {

@@ -10,6 +10,16 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: a file dropped for the Tools tab went to the File shelf
+
+- With the Tools tab in front, a picture dragged from Finder opened the File
+  shelf instead (found by hand on 2026-12-21). The island had closed when the
+  pointer went to Finder, and Tools took files only while it was open. Now the
+  island decides: the tab in front (the last one open) is asked first, then the
+  File shelf. The E2E test dropped files only on an open island; it now closes
+  the island first, and failed before the fix.
+- After this: `make test` 698 tests in 98 suites, `make e2e` 68 in 7.
+
 ### Fixed: the closed island covered the menus of long apps
 
 - With the clock, the closed island is the notch with an ear on each side, and
