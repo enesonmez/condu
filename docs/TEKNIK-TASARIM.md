@@ -968,7 +968,13 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 - **Her gün yeni resim.** Çiplerin sağındaki yuvarlak ok görünen bölümü seçer
   (`[wallpapers] daily = true`, `section`). Bölümün o günkü ilk resmi günde bir
   kez konur, ada kapalıyken de: Condu başlarken, saatte bir ve gün değişince
-  bakılır (`start()` içinde; ayar kapalıyken saatlik zamanlayıcı yoktur). Aynı
+  bakılır, Space değişince de (`start()` içinde; ayar kapalıyken saatlik
+  zamanlayıcı yoktur). Bir ekranda tam ekran bir uygulama varken
+  (`Desktop.fullscreen`) konmaz: macOS resmi öndeki Space'e, yani o uygulamanın
+  geçici Space'ine koyar ve uygulama tam ekrandan çıkınca resim onunla gider
+  (21 Aralık 2026'da macOS'in duvar kağıdı kaydında görüldü). İş bunu
+  `WallpaperJobs.later` diye bildirir, kullanıcıya bir şey denmez; tam ekrandan
+  çıkış bir Space değişimidir, resim o zaman konur. Aynı
   resim iki kez konmaz (`kept.json` içindeki `daily`), yani kendi resmine dönen
   kullanıcı o gün rahat bırakılır.
 - **Dosyalar** (`wallpapers/`): `list-<bölüm>.json` (günün listesi), `small/`

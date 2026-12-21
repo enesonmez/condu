@@ -509,7 +509,8 @@ Ağ (`NetE2E.swift`; sonuncusu istenmedikçe atlanır):
 7. Duvar kağıtları listelenir, ekrana göre kesilir ve (hatırlanan) masaüstüne
    konur; hareketli bir duvar kağıdını değiştirmek iki tıklama ister ve "Yours"
    Sistem Ayarları'nı açar.
-8. Her gün yeni duvar kağıdı, ada kapalıyken konur.
+8. Her gün yeni duvar kağıdı, ada kapalıyken konur; bir uygulama tam ekrandayken
+   değil, tam ekran bitince.
 9. Ada renklerini masaüstünün resminden alır.
 10. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
 
@@ -735,6 +736,7 @@ test duruyor:
 | Kapalı ada ekran görüntüsüne giriyordu: yalnızca açık ada kapatılıyor, testler de yalnızca buna bakıyordu (elle denerken bulundu) | `ToolsTab…theIslandIsOutOfThePictureAndComesBackHoweverItEnds`, `whileAPictureOfTheScreenIsTakenItStaysAwayAndAReminderWaits` |
 | "Yours" hareketli bir duvar kağıdı yerine macOS'in varsayılanını koyuyordu: macOS hepsi için aynı dosyayı bildiriyor (elle denerken bulundu) | `aWallpaperThatMovesIsNotMistakenForThePictureMacOSNamesForIt`, `aScreenWithAnOrdinaryPictureGetsItBackThoughTheOtherHadOneThatMoves` |
 | Bildirimler sekmesi, görünmez harflerle doldurulmuş e-posta önizlemeleri varken ağır çekimde açılıyordu (elle denerken bulundu) | `aRecordOfTheCentreIsReadWithItsTitleSubtitleAndBody` (hızı değil, doldurmanın ayıklandığını sınar) |
+| **Günün duvar kağıdı masaüstüne gelmiyordu:** gece yarısı tam ekran bir video açıktı, macOS resmi onun geçici Space'ine koydu (elle denerken bulundu) | `WallpapersTab.thePictureOfTheDayWaitsWhileAnAppHasAScreenToItself`, E2E `aNewWallpaperEveryDayGoesUpWithTheIslandClosed` |
 | ⌘C, ⌘V, ⌘X, ⌘A, ⌘Z ve emoji kısayolu hiçbir yazı alanında çalışmıyordu: uygulamanın menüsü yoktu, testler yazıyı alana doğrudan koyuyordu (elle denerken bulundu) | E2E `theShortcutsForTextWorkInTheIslandsFields` |
 | Emoji seçmeye giderken ada kapanıyordu (elle denerken bulundu) | E2E `theIslandStaysOpenWhileAnEmojiIsPickedForAField` |
 | **Arama tek sözcükle hiç dosya bulmuyordu**: Spotlight tek parçalı bir "ve" sorusunda istisna atıyor, gerçek soru hiçbir testte kurulmuyordu (kod denetiminde, gerçeğine sorunca bulundu) | `SearchTab.theQuestionToSpotlightIsOneItTakes` |
@@ -971,6 +973,8 @@ Faz 3 için bekleyenler:
       klasöründeyken sekme izin sorusu çıkarmıyor (kart çizilmiyor).
 - [ ] `AG-11` "Her gün yeni duvar kağıdı" açıkken ertesi gün ada kapalıyken yeni resim
       geliyor; kullanıcı kendi resmini geri koyduysa o gün yeniden konmuyor.
+      (21 Aralık 2026'da geçmedi: 00:00'da tam ekran bir video vardı, resim onun
+      Space'ine gitti. Düzeltildi, bölüm 8; ertesi gün yeniden denenecek.)
 - [x] `AG-12` `theme = "wallpaper"`: ada rengini masaüstünün resminden alıyor; resim
       korunan bir klasördeyken macOS'in sorusu çıkıyor, "hayır" denince başka
       hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir

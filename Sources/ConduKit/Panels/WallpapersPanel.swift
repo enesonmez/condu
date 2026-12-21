@@ -58,6 +58,9 @@ final class WallpapersPanel: Panel {
         observers = [
             NotificationCenter.default.addObserver(forName: ControlServer.clockMoved, object: nil, queue: .main, using: look),
             NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main, using: look),
+            // (Also when an app leaves full screen: one that waited for that goes up then.)
+            NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil,
+                                                              queue: .main, using: look),
         ]
         pace()
         seeToDaily()
@@ -66,7 +69,10 @@ final class WallpapersPanel: Panel {
     override func stop() {
         hourly?.invalidate()
         hourly = nil
-        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers.forEach {
+            NotificationCenter.default.removeObserver($0)
+            NSWorkspace.shared.notificationCenter.removeObserver($0)
+        }
         observers = []
     }
 
@@ -141,7 +147,9 @@ final class WallpapersPanel: Panel {
             if let next = changes.done() { jobs.choose(next) }
         case .daily(let why):
             dailyRunning = false
-            if let why = why {
+            if why == WallpaperJobs.later {
+                dailyAt = nil
+            } else if let why = why {
                 // Looked for again with the next look.
                 dailyAt = nil
                 trouble = why

@@ -63,7 +63,7 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 694 unit and drawing tests and 67 end-to-end tests, and all of them pass.
+are 695 unit and drawing tests and 67 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
@@ -686,7 +686,10 @@ Condu does not read the file to put it back, it only tells macOS where it is.
 **I changed the wallpaper on another Space and Condu did not notice.** macOS
 changes only the Space in front and does not tell an app what the other Spaces
 show. The tick in the tab and the "Wallpaper" colours go by the Space in
-front.
+front. For the same reason a new picture of the day waits while an app is in
+full screen (a film, say): that app has a Space of its own, which would take
+the picture and drop it when the app leaves full screen. It goes up as soon as
+you are back on your desktop.
 
 **Why doesn't it show what plays in my browser?** macOS has no public way to
 ask "what is playing on this Mac". Condu listens to the two players that

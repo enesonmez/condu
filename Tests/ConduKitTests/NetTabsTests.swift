@@ -766,6 +766,25 @@ private func pixelSize(_ url: URL) -> [Int] {
         panel.stop()
     }
 
+    @Test func thePictureOfTheDayWaitsWhileAnAppHasAScreenToItself() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[wallpapers]\ndaily = true\nsection = \"nature\"\n")
+        host.fakeNet(WallpapersTab.services)
+        host.desk.fullscreen = true
+        let panel = WallpapersPanel(host: host)
+        panel.start()
+        defer { panel.stop() }
+        #expect(host.desk.sets.isEmpty, "it would go to that app's Space and be gone with it")
+        #expect(panel.debugState()["trouble"] == nil && panel.debugState()["dailyRunning"] as? Bool == false)
+        // The film ends: macOS says the Space in front changed.
+        host.desk.fullscreen = false
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        #expect(host.desk.sets.count == 1)
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        #expect(host.desk.sets.count == 1, "once a day")
+    }
+
     @Test func aWallpaperThatMovesIsNotMistakenForThePictureMacOSNamesForIt() {
         TestClock.set()
         defer { TestClock.reset() }

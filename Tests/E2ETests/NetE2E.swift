@@ -358,8 +358,16 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         let stub = try StubServer()
         defer { stub.stop() }
         stub.answer(NetE2E.pictures)
-        let app = try Condu(config: "[wallpapers]\ndaily = true\nsection = \"today\"\n", env: ["CONDU_NET": stub.address])
-        // At the start, without the tab ever being opened.
+        let app = try Condu(config: "[wallpapers]\nsection = \"today\"\n", env: ["CONDU_NET": stub.address])
+        // Switched on while an app has the screen to itself: not now (that app's Space would take the picture)...
+        try app.send("service", ["desktop": true, "fullscreen": true])
+        try app.writeConfig("[wallpapers]\ndaily = true\nsection = \"today\"\n")
+        #expect(try app.waitPanel("wallpapers") { $0.string("daily") == "today" })
+        #expect(try app.waitPanel("wallpapers") { $0["dailyRunning"] as? Bool == false })
+        #expect(try app.send("service", ["desktop": true]).strings("sets").isEmpty)
+        // ...but as soon as it ends, without the tab ever being opened.
+        try app.send("service", ["desktop": true, "fullscreen": false])
+        try app.send("clock", ["advance": 1.0])
         #expect(try app.wait(10) { _ in (try? app.send("service", ["desktop": true]).strings("sets").count) == 1 })
         var desk = try app.send("service", ["desktop": true])
         #expect(desk.strings("sets").first?.hasSuffix("/wallpapers/OHR.Dunes_EN-US1_640x360.jpg") == true)

@@ -31,6 +31,8 @@ final class WallpaperJobs {
     static let offline = "The picture service didn't answer"
     static let notSet = "macOS didn't take the picture"
     static let notKept = "Couldn't remember your own wallpaper, so nothing was changed"
+    /// Not said to the user: the picture of the day waits for the next look.
+    static let later = "later"
     static let notSaved = "Couldn't save the picture"
     static let noOwn = "There is no wallpaper of your own to go back to"
     /// Posted (on the main thread) when Condu has changed the desktop's picture.
@@ -204,6 +206,8 @@ final class WallpaperJobs {
         case .success(let f): file = f
         }
         let begun: Result<WallKept, WallError> = work.onMain {
+            // Clicked, the island is in front; the picture of the day comes by itself, maybe over a film.
+            if daily, desktop.fullscreen { return .failure(WallError(WallpaperJobs.later)) }
             let slots = desktop.slots()
             guard !slots.isEmpty else { return .failure(WallError(WallpaperJobs.notSet)) }
             guard let kept = readKept() else { return .failure(WallError(WallpaperJobs.notKept)) }

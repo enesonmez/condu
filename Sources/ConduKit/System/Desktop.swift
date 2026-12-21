@@ -22,6 +22,9 @@ public protocol Desktop: AnyObject {
     /// What macOS names for every wallpaper that moves: one and the same file, whichever of them it is. So none can be put back.
     /// Nil where there are no such wallpapers (before macOS 14).
     var standIn: String? { get }
+    /// Whether an app has a screen to itself. macOS puts a picture only on the Space in front, so one put up now would go
+    /// to that app's Space and be gone when it ends.
+    var fullscreen: Bool { get }
 }
 
 public extension Desktop {
@@ -35,6 +38,8 @@ public extension Desktop {
 
 public final class MacDesktop: Desktop {
     public init() {}
+
+    public var fullscreen: Bool { NSScreen.screens.contains(where: Screens.isFullscreen) }
 
     public func slots() -> [DeskSlot] {
         NSScreen.screens.map { s in
@@ -91,6 +96,7 @@ public final class MemoryDesktop: Desktop {
     public private(set) var sets: [String] = []
     /// Set to make macOS "not take" a picture.
     public var refuses = false
+    public var fullscreen = false
     /// As macOS does: after a picture is put up, the old one is still
     /// reported this many times.
     public var lag = 0

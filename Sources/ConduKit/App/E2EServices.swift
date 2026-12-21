@@ -174,6 +174,7 @@ extension AppServices {
             }
             if let refuses = args["refuses"] as? Bool { desk.refuses = refuses }
             if let lag = args["lag"] as? Int { desk.lag = lag }
+            if let on = args["fullscreen"] as? Bool { desk.fullscreen = on }
             return ["ok": true, "shown": desk.shown.map { $0.path }, "sets": desk.sets]
         }
         return ["ok": false, "error": "no such service"]

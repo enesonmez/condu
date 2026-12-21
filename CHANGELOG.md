@@ -10,6 +10,15 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the picture of the day didn't reach the desktop
+
+- The new wallpaper went up at midnight, but a film was in full screen then
+  (found by hand on 2026-12-21). macOS puts a picture only on the Space in front,
+  which was the film's own, and dropped it with that Space. The picture of the day
+  now waits while an app is in full screen on any screen and goes up when the
+  Space in front changes, which leaving full screen is.
+- After this: `make test` 695 tests in 98 suites, `make e2e` 67 in 7.
+
 ### Fixed: in full screen nobody showed the volume
 
 - With Accessibility and `take_volume_keys` Condu answers the volume keys and
