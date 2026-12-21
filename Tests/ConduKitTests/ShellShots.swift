@@ -52,6 +52,23 @@ import Testing
             }
         }
     }
+
+    @Test func theClosedIslandThatMakesRoomForMenusIsTheNotchOrAThinLine() {
+        let theme = Theme.builtins().first { $0.name == "black" }!.theme
+        let notch = ScreenInfo(id: "1", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 33)
+        let plain = ScreenInfo(id: "2", width: 1920, height: 1080, menuBarHeight: 24)
+        for (name, screen) in [("notch", notch), ("plain", plain)] {
+            let clock = Placement.layout(screen, IslandConfig(), .idle).rect
+            // A long app's last menu, reaching under the clock's left edge.
+            let menu = Rect(x: clock.x - 20, y: 0, w: 40, h: screen.menuBarHeight)
+            let size = Placement.roomy(.idle, screen, IslandConfig(), taken: [menu])
+            let layout = Placement.layout(screen, IslandConfig(), size)
+            #expect(!layout.rect.intersects(menu), "\(name)")
+            let image = Draw.closed("shell/room-\(name)", layout, on: screen, theme: theme) { _ in }
+            #expect(image != nil)
+            if screen.hasNotch { #expect(layout.rect.w == screen.notchWidth && layout.rect.h == screen.notchHeight) }
+        }
+    }
 }
 
 /// The island itself, told what happens on the Mac. It isn't started, so it has no screen and its window is made but

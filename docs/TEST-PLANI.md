@@ -35,7 +35,7 @@ Bugün olanlar:
 
 | Dosya | Konu |
 |---|---|
-| `PlacementTests.swift` | Çentikli, çentiksiz ve harici ekranlar için sabit verilerle yerleşim; görünürlük kuralları; yay ve kaydırma |
+| `PlacementTests.swift` | Çentikli, çentiksiz ve harici ekranlar için sabit verilerle yerleşim; menü çubuğuna yer açma; görünürlük kuralları; yay ve kaydırma |
 | `ConfigTests.swift` | TOML alt kümesi, varsayılanlar, hata raporu, tek anahtar düzenleme |
 | `FileGateTests.swift` | İzin verilen ve reddedilen yollar, `Kept` ve `.bad` dosyası, çeviri dosyaları, veri klasörünün yeri; Faz 5 ile sonuç teslimi (`deliver`) |
 | `ShellLogicTests.swift` | Pop-up kuyruğu, başlatma seçenekleri, Ayarlar modeli |
@@ -462,6 +462,8 @@ Kabuk (`ShellTests.swift`):
 15. Bilinmeyen bağımsız değişkenle ikinci başlatma bunu söyler ve çıkar.
 16. Lisans metinleri paketin içindedir.
 17. Bir liste kayarken kapanan ada artık çizilmez.
+18. Kapalı ada, altına uzanan bir menüye yer açıp çentiğe iner; yer kalınca saate
+    döner.
 
 Yerel sekmeler (`LocalTabsE2E.swift`):
 
@@ -897,6 +899,21 @@ Denetim, daha önce işaretlenmiş bazı maddelerin kodunu da değiştirdi. `MZ-
 (`KD-6` ile), `HK-5` (`KD-5` ile), `HE-2` ve `HE-3` (`KD-1` ile) aynı gün yeni
 derlemeyle yinelendi ve geçti. Harici ekranda tam ekran bir uygulama varken ada
 yalnızca orada gizlendi.
+
+### Menü çubuğuna yer açma (21 Aralık 2026)
+
+- [x] `MC-1` Menüsü uzun bir uygulama öndeyken (Chrome, Xcode) saatli kapalı ada
+      çentiğe iniyor, menülerin hepsi görünüyor ve tıklanıyor; kısa menülü bir
+      uygulamaya geçince saat geri geliyor. Erişilebilirlik izniyle.
+- [ ] `MC-2` Erişilebilirlik izni yokken uzun menüler örtülüyor, ama menü çubuğu
+      simgeleri sağ kulağa kadar uzanınca ada yine çentiğe iniyor.
+- [ ] `MC-3` Müzik çalarken (`music_title = true`) önce başlık gidiyor, kapak ve
+      çubuklar kalıyor; yer yine yetmezse çentiğe iniyor.
+- [ ] `MC-4` Çentiksiz ekranda hap ince çizgiye iniyor.
+
+`MC-1` 21 Aralık 2026, MacBook Air M2, macOS 26.3.1, Chrome ve VS Code ile geçti.
+İlk denemede VS Code'da yer varken de iniyordu: son menünün çerçevesi adının
+çevresindeki payla adanın omzuna değiyordu; artık yalnızca gövde sayılıyor.
 
 ### Faz sonu gerçek girdi turu
 

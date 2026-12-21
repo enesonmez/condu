@@ -153,6 +153,43 @@ enum Screens {
         #expect(l.rect.maxX <= 800)
     }
 
+    @Test func theClosedIslandStepsBackToTheNotchToLeaveTheMenuBarFree() {
+        let s = Screens.airM2
+        let idle = Placement.layout(s, cfg, .idle).rect, music = Placement.layout(s, cfg, .music).rect
+        let pill = Placement.layout(s, cfg, .collapsed).rect
+        let shoulder = Placement.shoulder
+        // The front app's last menu, reaching under the left ear; the Apple menu, far from it.
+        let menu = Rect(x: idle.x - 20, y: 0, w: 40, h: 33), apple = Rect(x: 10, y: 0, w: 30, h: 33)
+        #expect(Placement.roomy(.idle, s, cfg, taken: [apple]) == .idle)
+        #expect(Placement.roomy(.idle, s, cfg, taken: [apple, menu]) == .slim)
+        // VS Code's last menu, measured: the room around its name reaches under the shoulder only. A point more is too much.
+        #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: 534, y: 0, w: 48, h: 33)]) == .idle)
+        #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: idle.x + shoulder - 48 + 1, y: 0, w: 48, h: 33)]) == .slim)
+        // Likewise an icon at the right.
+        #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: idle.maxX - shoulder, y: 0, w: 38, h: 33)]) == .idle)
+        #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: idle.maxX - shoulder - 1, y: 0, w: 38, h: 33)]) == .slim)
+        // Music gives up its title first, then its cover.
+        #expect(Placement.roomy(.music, s, cfg, taken: [Rect(x: music.x, y: 0, w: pill.x - music.x, h: 33)]) == .collapsed)
+        #expect(Placement.roomy(.music, s, cfg, taken: [Rect(x: pill.x + shoulder, y: 0, w: 10, h: 33)]) == .slim)
+        // What lasts a moment, and the open island, cover the menus while they are there.
+        for size in [SizeClass.level, .popup, .expanded, .slim] {
+            #expect(Placement.roomy(size, s, cfg, taken: [menu]) == size)
+        }
+    }
+
+    @Test func withoutANotchThePillStepsBackToTheThinLineAndAFloatingIslandNeverHasTo() {
+        for s in Screens.withoutNotch {
+            let pill = Placement.layout(s, cfg, .idle).rect
+            #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: pill.maxX - 20, y: 0, w: 30, h: s.menuBarHeight)]) == .slim, "\(s.id)")
+        }
+        var floating = cfg
+        floating.shape = .floating
+        for s in Screens.all {
+            let bar = Rect(x: 0, y: 0, w: s.width, h: max(s.menuBarHeight, s.notchHeight))
+            #expect(Placement.roomy(.idle, s, floating, taken: [bar]) == .idle, "\(s.id): below the menu bar")
+        }
+    }
+
     @Test func theScreenIsPickedAsTheSettingSays() {
         let screens = [Screens.airM2, Screens.fullHD]
         #expect(Placement.pickScreen(screens, mode: .primary, fixed: nil, pointerOn: "hd")?.id == "air-m2")

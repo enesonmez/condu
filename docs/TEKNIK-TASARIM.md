@@ -156,6 +156,19 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 - Hiçbir boyut ekrandan taşmaz: genişlik en fazla ekran − 16, sol kenar ekran
   içinde kalacak şekilde kırpılır. Ada çentiğin ortasına, çentik yoksa ekranın
   ortasına hizalanır.
+- **Menü çubuğuna yer.** Kapalı ada (`idle`, `collapsed`, `music`), öndeki
+  uygulamanın menülerinin ya da menü çubuğu simgelerinin üstüne binecekse
+  `Placement.roomy` bir küçüğüne geçer: müzik önce başlığını bırakır
+  (`collapsed`), sonra hepsi `slim`'e, çentikte çentiğin kendisine iner. Pop-up'lar
+  ve açık ada sürdükleri kadar örter; yüzen ada menü çubuğunun altında olduğu için
+  hiç inmez. Yalnızca gövde sayılır: omuz, macOS'in bir menünün adının çevresinde
+  bıraktığı paya değebilir (VS Code'un son menüsünde ölçüldü). Neyin dolu olduğunu `Screens.menuBarTaken` arka planda ölçer: simgeler
+  `CGWindowListCopyWindowInfo`'daki menü çubuğu katmanındaki pencereler (izinsiz;
+  macOS 26'da hepsi Denetim Merkezi'nin), menüler
+  `NSWorkspace.menuBarOwningApplication` uygulamasının Erişilebilirlik ağacındaki
+  menü çubuğu öğeleri (yalnızca `AXIsProcessTrusted()` evetse). Yalnızca yer ve
+  boyut okunur. Öndeki uygulama, Space ya da ekran değişince bakılır; geç gelen
+  eski bir yanıt sayılmaz. Uçtan uca testte `menubar` komutu söyler.
 - `IslandLayout` ayrıca şunları verir: `leftEar` ve `rightEar` (çentiğin iki
   yanındaki ya da hapın iki yarısındaki yer), `topInset` (açık adada çentiğin
   kapladığı, çizilmeyen yükseklik), `content` (sekmenin çizebileceği alan).

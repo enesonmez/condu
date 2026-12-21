@@ -1,6 +1,7 @@
 // What the Mac's screens are like, measured: whether there is a notch and how
-// large, how tall the menu bar is. Nothing here knows model names. Also whether
-// an app has a screen to itself, and whether the Mac is locked.
+// large, how tall the menu bar is and where its menus and icons are. Nothing
+// here knows model names. Also whether an app has a screen to itself, and
+// whether the Mac is locked.
 
 import AppKit
 import ConduCore
@@ -55,6 +56,41 @@ public enum Screens {
             return NSRect(x: x, y: (NSScreen.screens.first?.frame.height ?? 0) - y - height, width: width, height: height)
         }
         return nil
+    }
+
+    /// Where the menu bar of the screen with AppKit's `frame` (`bar` points tall) has the menus of the app `pid` and
+    /// the icons, from the screen's top left. Only where they are is read, no names. The menus need Accessibility,
+    /// which is looked at, never asked for. Never on the main thread: an app that hangs holds its answer back.
+    /// shortcut: menus are seen where macOS puts them, the menu bar of the screen in use; with several menu bars,
+    /// the island on another screen doesn't see them there.
+    static func menuBarTaken(app pid: pid_t?, frame: NSRect, mainHeight: CGFloat, bar: Double) -> [Rect] {
+        // Quartz and Accessibility count from the top left of the main screen.
+        let left = Double(frame.minX), top = Double(mainHeight - frame.maxY)
+        var taken: [Rect] = []
+        let list = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+        for w in list where w[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.statusWindow)) {
+            guard let b = w[kCGWindowBounds as String] as? [String: Double] else { continue }
+            taken.append(Rect(x: (b["X"] ?? 0) - left, y: (b["Y"] ?? 0) - top, w: b["Width"] ?? 0, h: b["Height"] ?? 0))
+        }
+        if let pid = pid, AXIsProcessTrusted() {
+            var menuBar: CFTypeRef?, items: CFTypeRef?
+            if AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXMenuBarAttribute as CFString, &menuBar) == .success,
+               let menuBar = menuBar, CFGetTypeID(menuBar) == AXUIElementGetTypeID(),
+               AXUIElementCopyAttributeValue(menuBar as! AXUIElement, kAXChildrenAttribute as CFString, &items) == .success {
+                for item in items as? [AXUIElement] ?? [] {
+                    var at: CFTypeRef?, size: CFTypeRef?
+                    var p = CGPoint.zero, s = CGSize.zero
+                    guard AXUIElementCopyAttributeValue(item, kAXPositionAttribute as CFString, &at) == .success,
+                          AXUIElementCopyAttributeValue(item, kAXSizeAttribute as CFString, &size) == .success,
+                          let at = at, let size = size, CFGetTypeID(at) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID(),
+                          AXValueGetValue(at as! AXValue, .cgPoint, &p), AXValueGetValue(size as! AXValue, .cgSize, &s) else { continue }
+                    taken.append(Rect(x: Double(p.x) - left, y: Double(p.y) - top, w: Double(s.width), h: Double(s.height)))
+                }
+            }
+        }
+        // Another app's panel at the icons' level is no icon: only what lies in this menu bar counts.
+        let strip = Rect(x: 0, y: 0, w: Double(frame.width), h: bar)
+        return taken.filter { $0.h <= bar + 1 && $0.intersects(strip) }
     }
 
     /// A rectangle laid out from the screen's top left, as AppKit wants it (from the bottom left of the main screen).

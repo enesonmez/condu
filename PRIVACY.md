@@ -332,6 +332,10 @@ of Bluetooth devices; the volume, the battery and the other switches.
 
 - The measurements of your screens (is there a notch, how tall is the menu
   bar).
+- **Where the menu bar's menus and icons are,** when the app in front or the
+  Space changes: the closed island leaves them free. Only their place and
+  size is read, never a name or what a menu holds, and nothing is kept. The
+  menus of the app in front are read only with the Accessibility permission.
 - The size of the windows on screen: the island hides while an app is full
   screen. Window names and contents are not read. (A screenshot is the one
   time something looks at what is on your screen, and that is macOS' own

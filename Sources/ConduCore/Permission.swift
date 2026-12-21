@@ -42,7 +42,7 @@ public enum Need: String, CaseIterable {
     /// What Condu wants it for.
     public var purpose: String {
         switch self {
-        case .accessibility: return "For the volume keys and Caps Lock."
+        case .accessibility: return "For the volume keys, Caps Lock, and to leave the menus of the app in front free."
         case .fullDisk: return "For the notifications of other apps. Condu only reads them."
         case .screenRecording: return "For screenshots that show other apps."
         case .location: return "For the names of Wi-Fi networks. Condu never asks where you are."

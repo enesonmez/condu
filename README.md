@@ -63,7 +63,7 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 695 unit and drawing tests and 67 end-to-end tests, and all of them pass.
+are 698 unit and drawing tests and 68 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
@@ -126,6 +126,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
   display was tried, with the lid open and closed.)
+- **Leaving the menu bar free** was tried by hand with Chrome and VS Code on a
+  notch, with Accessibility; not yet without it, with music playing, or on a
+  screen without a notch.
 - The real Notification Centre was read on macOS 26.3.1 only; its file has no
   documented layout, and on a macOS that keeps it differently the tab says it
   can't read it.
@@ -194,6 +197,11 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
 - **When nothing is going on**, the closed island can show a clock, a thin
   line, an empty pill, or nothing at all until you point at it (**Hidden**). On
   a notch the thin line is the notch itself.
+- **It leaves the menu bar free.** When the menus of the app in front or the
+  menu bar's icons reach under the closed island, it steps back to the notch
+  (without a notch, to the thin line) and comes back when there is room. With
+  music it first drops the title. The menus are seen only with macOS'
+  Accessibility permission; without it only the icons are.
 - **Shape.** Hanging from the edge or floating below the menu bar.
 - **Several screens.** On the screen the pointer is on, the main one, or a
   fixed one.
@@ -410,7 +418,7 @@ app.
 |---|---|---|---|
 | **Automation**, for Music and for Spotify | the exact place in the song, the cover, the player's volume, and the buttons (play, next, seek) | macOS asks, once for each player, when you press "Allow…" in the Music tab or one of that player's buttons; opening the tab asks nothing | the tab shows title, artist and album from the player's own notices and says how to allow the rest; the buttons change nothing |
 | **Automation**, for System Events | switching dark mode | macOS asks the first time you press the Dark mode tile | the tile says macOS did not let it; nothing is shown as switched |
-| **Accessibility** | answering the volume and mute keys in place of macOS, and the Caps Lock popup | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Popups** and **Settings, Permissions** have a button that opens the page), Condu notices within a few seconds | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup |
+| **Accessibility** | answering the volume and mute keys in place of macOS, the Caps Lock popup, and seeing where the menus of the app in front end, so the closed island leaves them free | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Popups** and **Settings, Permissions** have a button that opens the page), Condu notices within a few seconds | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup. The closed island makes room for the menu bar's icons only |
 | **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works, and the popup says "Wi-Fi" in place of the name |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, their names in the popup | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings; the popup says "Bluetooth" in place of the name, for keyboards, mice, headphones and speakers |
@@ -418,7 +426,8 @@ app.
 | **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says how to allow it and has a button that opens that page. macOS closes and reopens Condu before it counts the permission |
 
 What Accessibility hands to Condu, since that permission is a broad one: two
-kinds of events and no others. The top-row media keys, of which Condu acts on
+kinds of events and no others, and where the menus of the app in front are
+(their place and size, not their names). The top-row media keys, of which Condu acts on
 volume up, volume down and mute and lets every other one pass. And the moment
 a modifier key changes (Shift, Control, Option, Command, Caps Lock), of which
 it looks at Caps Lock only. Letters, digits and whatever you type are never

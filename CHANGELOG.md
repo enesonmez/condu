@@ -10,6 +10,22 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the closed island covered the menus of long apps
+
+- With the clock, the closed island is the notch with an ear on each side, and
+  in an app with many menus (Chrome, Xcode) the ears covered its last menus; a
+  click there opened the island instead of the menu (noticed by hand on
+  2026-12-21). It can cover the menu bar's icons too, and the pill without a
+  notch does the same. Now, when the menus of the app in front or the icons
+  reach under it, the closed island steps back to the notch (without one, to
+  the thin line); with music it first drops the title. The icons are seen
+  without a permission, the menus only with Accessibility.
+- Tried by hand the same day with Chrome and VS Code. At first it stepped back
+  in VS Code too, where there was room: the frame macOS gives its last menu
+  takes in the room around the name and touched the island's shoulder. Only the
+  island's body counts now.
+- After this: `make test` 698 tests in 98 suites, `make e2e` 68 in 7.
+
 ### Fixed: the picture of the day didn't reach the desktop
 
 - The new wallpaper went up at midnight, but a film was in full screen then

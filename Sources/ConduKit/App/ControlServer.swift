@@ -236,6 +236,12 @@ final class ControlServer {
             island.lookAround(animated: true)
             island.finishAnimation()
             return state()
+        case "menubar":
+            // As if the menu bar showed menus and icons there: [x, y, w, h] on the island's screen, from its top left.
+            island.takenOverride = (a["taken"] as? [[Double]] ?? []).compactMap { $0.count == 4 ? Rect(x: $0[0], y: $0[1], w: $0[2], h: $0[3]) : nil }
+            island.lookAround(animated: true)
+            island.finishAnimation()
+            return state()
         case "lock":
             island.lockedOverride = a["on"] as? Bool ?? true
             // As when macOS says that another app came to the front.

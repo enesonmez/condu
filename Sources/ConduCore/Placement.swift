@@ -184,6 +184,19 @@ public enum Placement {
                             rightEar: rightEar, hanging: hanging)
     }
 
+    /// The closed size that leaves free what the menu bar shows (`taken`: the front app's menus and the icons, on
+    /// the screen from its top left): `size` itself, for music the one without the title, else the thin line, which
+    /// on a notch is the notch itself. Popups and the open island cover them for as long as they last. Only the
+    /// body counts: a shoulder may touch the room macOS leaves around a menu's name (seen with VS Code's last one).
+    public static func roomy(_ size: SizeClass, _ screen: ScreenInfo, _ cfg: IslandConfig, taken: [Rect]) -> SizeClass {
+        guard size.isClosed, size != .slim else { return size }
+        let tries = size == .music ? [SizeClass.music, .collapsed] : [size]
+        return tries.first { s in
+            let l = layout(screen, cfg, s), body = l.body.offset(dx: l.rect.x, dy: l.rect.y)
+            return !taken.contains(where: body.intersects)
+        } ?? .slim
+    }
+
     /// Which screen the island goes on.
     ///
     /// - follow: the screen the pointer is on;

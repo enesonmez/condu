@@ -227,6 +227,20 @@ import Testing
         #expect(try app.send("fullscreen", ["on": false]).bool("visible"))
     }
 
+    @Test func theClosedIslandMakesRoomForTheMenuBarAndTakesItBack() throws {
+        let app = try Condu()
+        let clock = try app.state()
+        #expect(clock.string("size") == "idle")
+        let r = clock.doubles("rect")
+        // The Apple menu is far from it; an app's last menu reaching under its left edge is not.
+        let apple: [Double] = [0, 0, 30, 24], menu = [r[0] - 20, 0, 40, 24]
+        #expect(try app.send("menubar", ["taken": [apple]]).string("size") == "idle")
+        let made = try app.send("menubar", ["taken": [apple, menu]])
+        #expect(made.string("size") == "slim")
+        #expect(made.doubles("rect")[0] >= menu[0] + menu[2], "it no longer covers the menu")
+        #expect(try app.send("menubar", ["taken": [apple]]).string("size") == "idle")
+    }
+
     @Test func aReminderWaitsForWhatHidesTheIslandToEnd() throws {
         let app = try Condu()
         func ring(_ title: String) throws { try app.send("popup", ["title": title, "wait": true]) }

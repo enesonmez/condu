@@ -935,7 +935,7 @@ Screen Recording	Ekran Kaydı
 Automation: Music	Otomasyon: Müzik
 Automation: Spotify	Otomasyon: Spotify
 Automation: System Events	Otomasyon: System Events
-For the volume keys and Caps Lock.	Ses tuşları ve Caps Lock için.
+For the volume keys, Caps Lock, and to leave the menus of the app in front free.	Ses tuşları, Caps Lock ve öndeki uygulamanın menülerini açıkta bırakmak için.
 For the notifications of other apps. Condu only reads them.	Diğer uygulamaların bildirimleri için. Condu bunları yalnızca okur.
 For screenshots that show other apps.	Diğer uygulamaların da göründüğü ekran görüntüleri için.
 For the names of Wi-Fi networks. Condu never asks where you are.	Wi-Fi ağlarının adları için. Condu nerede olduğunuzu hiç sormaz.

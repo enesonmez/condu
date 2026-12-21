@@ -42,6 +42,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     var fullscreenOverride: Bool?
     var lockedOverride: Bool?
     var emojiOverride: NSRect??
+    /// What the menu bar shows (the front app's menus, the icons), which the closed island leaves free; tests say it.
+    private var taken: [Rect] = []
+    var takenOverride: [Rect]?
+    private var menuBarLooks = 0
     /// An emoji was being picked for a field when it was last looked.
     private var pickingEmoji = false
     private var popups = PopupQueue()
@@ -195,8 +199,35 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     func lookAround(animated: Bool) {
         pickScreen()
         scheduleFollow()
+        lookAtMenuBar()
         relayout(animated: animated)
         advancePopups()
+    }
+
+    /// Looks off the main thread at what the menu bar shows; the island makes room once the answer is in.
+    /// shortcut: looked at when the app in front or the screen changes, so menus an app adds meanwhile are seen at the next change.
+    private func lookAtMenuBar() {
+        if let t = takenOverride {
+            taken = t
+            return
+        }
+        guard let ns = nsScreen else { return }
+        let frame = ns.frame, mainH = NSScreen.screens.first?.frame.height ?? frame.height, bar = screen.menuBarHeight
+        let pid = NSWorkspace.shared.menuBarOwningApplication?.processIdentifier
+        let work = services.work
+        menuBarLooks += 1
+        let look = menuBarLooks
+        work.run {
+            let seen = Screens.menuBarTaken(app: pid, frame: frame, mainHeight: mainH, bar: bar)
+            work.main { [weak self] in
+                // An older look that came back late says nothing.
+                guard let self = self, look == self.menuBarLooks, seen != self.taken else { return }
+                let clock = Placement.layout(self.screen, self.config.island, .idle).rect
+                Log.debug("menu bar: \(seen.count) things, under the clock \(clock): \(seen.filter(clock.intersects))")
+                self.taken = seen
+                self.relayout(animated: true)
+            }
+        }
     }
 
     @objc private func appearanceChanged() {
@@ -275,10 +306,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private func wantedSize() -> SizeClass {
         if isOpen { return .expanded }
         if let p = popups.current { return p.size }
+        let rest: SizeClass
         // Something other than music going on (a timer) needs no room for a title.
-        if let first = config.panelOrder.compactMap({ panels[$0] }).first(where: { $0.isLive }), first.id != .music { return .collapsed }
-        return PresenceRules.restSize(live: live, idle: config.island.idle, musicLine: config.island.musicLine,
-                                      musicTitle: config.island.musicTitle)
+        if let first = config.panelOrder.compactMap({ panels[$0] }).first(where: { $0.isLive }), first.id != .music {
+            rest = .collapsed
+        } else {
+            rest = PresenceRules.restSize(live: live, idle: config.island.idle, musicLine: config.island.musicLine,
+                                          musicTitle: config.island.musicTitle)
+        }
+        return Placement.roomy(rest, screen, config.island, taken: taken)
     }
 
     private var unseen: Bool {
@@ -623,11 +659,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     /// The tests' island heeds only the tests: whoever works at the Mac
     /// meanwhile clicks through it, and neither opens nor closes it, nor
-    /// hides it with an app in full screen. (Said before it starts.)
+    /// hides it with an app in full screen, nor makes it room with its menus. (Said before it starts.)
     func heedOnlyTests() {
         e2ePointer = false
         lockedOverride = false
         fullscreenOverride = false
+        takenOverride = []
         window.ignoresMouseEvents = true
     }
 
