@@ -427,6 +427,10 @@ Found by hand on 2026-12-20.
   the menus of a long app but still steps back to the notch when the menu bar's
   icons reach it, and comes back after. macOS did not ask before the converter
   put a result into Downloads.
+- LibreOffice 26.8.4, on 2026-12-22, freshly downloaded and first started by
+  Condu, which noticed it without a restart: a workbook into PDF and CSV, slides
+  into PDF and JPG, a PDF into Word. The user's own open LibreOffice kept
+  running. Cancel ended Condu's within two seconds, the limit at 120.
 
 ### Added: your apps in Search
 

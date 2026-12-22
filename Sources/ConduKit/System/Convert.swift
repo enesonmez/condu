@@ -8,8 +8,8 @@
 // is made in a work folder of Condu's own (`FileGate.workFolder`) and then
 // handed over with `FileGate.deliver`, which never writes over anything; and
 // Condu itself asks nothing of the internet (LibreOffice, another program,
-// may load what a file names, such as a linked picture: not tried, it is not
-// installed here; `PRIVACY.md`). A job that is stopped or fails leaves
+// may load what a file names, such as a linked picture: not tried;
+// `PRIVACY.md`). A job that is stopped or fails leaves
 // nothing behind in the user's folder: the work folder goes when the job is
 // over, whatever happened.
 //

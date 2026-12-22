@@ -433,8 +433,7 @@ browser then connects as it always does:
 The Tools tab asks the internet nothing itself. LibreOffice, which it starts for
 spreadsheets, presentations and a PDF into Word, is another program: it may load
 what a file names, such as a linked picture, from the internet. That has not
-been tried (LibreOffice is not installed on the Mac Condu was written on), and
-Condu does not stop it.
+been tried, and Condu does not stop it.
 
 ## Planned
 

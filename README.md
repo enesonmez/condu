@@ -135,9 +135,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   documented layout, and on a macOS that keeps it differently the tab says it
   can't read it.
 - **The converter.** Tried by hand with real files; what is left:
-  - **LibreOffice.** It is not installed on the test Mac and the real program
-    was never run. Only Condu's side is proven, with a stand-in that plays
-    LibreOffice;
+  - LibreOffice with a file that names something on the internet, such as a
+    linked picture. (LibreOffice itself was tried, version 26.8.4);
   - a Mac that cannot write HEIC;
   - a removable drive, and macOS' question about the Desktop, Documents or
     Downloads folder when a result is put beside an original there. macOS
@@ -145,10 +144,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
-- What else is left to try by hand: a drive that is ejected and the converter's
-  LibreOffice. The open boxes of section 10 in
-  [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
-  same things pass through the app's test channel.
+- What else is left to try by hand: a drive that is ejected. The open boxes of
+  section 10 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the
+  whole list; the same things pass through the app's test channel.
 - Google and Outlook calendars were read with real accounts. A Todoist link was
   not; it is covered by made-up files.
 - The picture services are other people's. Their addresses, limits and

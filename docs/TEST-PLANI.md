@@ -1263,7 +1263,7 @@ Dönüştürücü:
 - [x] `DN-8` LibreOffice **kurulu değilken** bir `.xlsx` ya da `.pptx`: kutucuk "Needs
       LibreOffice (free)" diyor ve çip libreoffice.org'un indirme sayfasını
       **tarayıcıda** açıyor; Condu internete kendisi bir şey sormuyor.
-- [ ] `DN-9` LibreOffice `/Applications` içinde **kuruluyken** (sekme açılırken ya da
+- [x] `DN-9` LibreOffice `/Applications` içinde **kuruluyken** (sekme açılırken ya da
       dosya gelirken bakılır; kurulumdan sonra yeniden başlatma gerekmez): bir
       `.xlsx` PDF ve CSV (her sayfa için bir dosya, bir klasörde), bir `.pptx`
       PDF ve JPG sayfaları, bir PDF Word; iş sırasında kullanıcının açık
@@ -1288,7 +1288,14 @@ kapatılan işin klasörünün tarihi iki gün geriye alındı, yanına boş ve 
 klasör kondu; açılışta yalnızca eskisi gitti. `DN-12`: Condu'nun çocuk süreçleri
 iki dakika boyunca her saniye `pgrep -P` ile sayıldı. Açık kalanlar: `DN-5`
 (çıkarılabilir sürücü denenmedi; salt-okunur klasör geçti), `DN-7` (bu Mac HEIC
-yazabiliyor), `DN-9` (LibreOffice kurulu değil).
+yazabiliyor).
+
+`DN-9` 22 Aralık 2026, LibreOffice 26.8.4 (arm64) ile, internetten indirilip
+hiç açılmadan: ilk çalıştıran Condu oldu. Üç asıl dosya bayt bayt aynı kaldı.
+Hesabı ağır bir tabloda iptal iki saniye içinde, süre sınırı 120. saniyede
+LibreOffice'i bitirdi, iş klasörü ikisinde de silindi ve kullanıcının açık
+LibreOffice'i çalışmayı sürdürdü. Dar bir sütundaki uzun yazıyı LibreOffice PDF'te
+kırpıyor; CSV'de yazı tam. Bir dosyanın internetten resim istemesi denenmedi.
 
 `DN-5`'in klasör sorusu macOS 26.3.1'de çıkmıyor. Önce Condu'nun Tam Disk
 Erişimi'nin onu örttüğü sanıldı; 22 Aralık 2026'da o izin kapatılıp İndirilenler

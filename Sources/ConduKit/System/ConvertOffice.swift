@@ -6,11 +6,8 @@
 // so a LibreOffice the user has open is neither touched nor waited for. It
 // gets two minutes for a file and is ended when the user stops.
 //
-// LibreOffice is not installed on the Mac this was written on: the real
-// program has not been run. What is proven, with a stand-in that plays
-// LibreOffice (`ScriptedRunner`), is Condu's side: the arguments, the copy,
-// the settings folder, the time limit and the user's stop, picking up what
-// came out, and handing it over.
+// The tests never start it: a stand-in plays LibreOffice (`ScriptedRunner`).
+// The real one was tried by hand (`DN-9` in docs/TEST-PLANI.md).
 
 import ConduCore
 import Foundation
