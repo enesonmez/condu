@@ -58,7 +58,7 @@ A phase closes when all of these hold:
   counts as "skipped", not "passed".
 - A 60-second endurance scenario.
 - Trying by hand what the tests cannot: the list is in
-  [TEST-PLANI.md](TEST-PLANI.md), section 10 (in Turkish).
+  [TEST-PLANI.md](TEST-PLANI.md), section 9 (in Turkish).
 - A last pass over the documents.
 
 ## Out of scope
@@ -76,7 +76,7 @@ section 6, and [adr/](adr/) (both in Turkish):
 None of these is planned; they are only notes.
 
 - Reading reminder sentences in languages other than English.
-- Really running on macOS 11–15 in a virtual machine, on a Mac without a notch
-  and on an external screen, and ticking off the lists in
-  [TEST-PLANI.md](TEST-PLANI.md) (in Turkish).
+- Really running on macOS 11–15 in a virtual machine and on a screen without a
+  notch, and ticking off the lists in [TEST-PLANI.md](TEST-PLANI.md) (in
+  Turkish).
 - A Developer ID signature and notarisation.

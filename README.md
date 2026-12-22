@@ -100,8 +100,7 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 
 **Not there yet**
 
-- No tab says "Coming in a later version" any more. What is left is phase 6,
-  the finishing. See [Coming next](#coming-next).
+- Phase 6, the finishing. See [Coming next](#coming-next).
 - **MP3 cannot be made.** macOS has no MP3 encoder, so the Tools tab shows MP3
   dimmed. Spreadsheets and presentations are converted only if the free
   LibreOffice is installed in Applications; otherwise the tab says so. See
@@ -141,12 +140,10 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   - a removable drive, and macOS' question about the Desktop, Documents or
     Downloads folder when a result is put beside an original there. macOS
     26.3.1 did not ask, also without Full Disk Access; another version may.
-- **One fix of 20 December 2026** needs what nobody had at hand: a second screen
-  of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
-  Turkish).
-- What else is left to try by hand: a drive that is ejected. The open boxes of
-  section 10 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the
-  whole list; the same things pass through the app's test channel.
+- Also left to try by hand: ejecting a drive, the island going from one screen to
+  another of the same size, and ⌥Space or ⌃⇧4 while another app holds it. The
+  whole list is section 9 of [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in
+  Turkish): its open boxes and what it marks "Denenmeyen".
 - Google and Outlook calendars were read with real accounts. A Todoist link was
   not; it is covered by made-up files.
 - The picture services are other people's. Their addresses, limits and
@@ -155,10 +152,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - "Start when I log in" works on macOS 26.3.1. macOS 11 and 12 need another way
   of doing it, which nobody has tried.
 - Memory and processor use have not been measured, apart from what the moving
-  bars of a song cost. One look at the built app running for 10 seconds with a
-  temporary data folder showed no program started by it, no network
-  connection, about 54 MB of memory and no processor use; that is an
-  observation, not a measurement.
+  bars of a song cost. What single looks showed is in
+  [docs/footprint.md](docs/footprint.md) (in Turkish).
 
 ## Install
 
@@ -729,8 +724,7 @@ library that has one. If the free LibreOffice is in `/Applications`, Condu
 starts it (this is the only program Condu ever starts besides macOS'
 screenshot tool) on a copy of your file in its own work folder and takes the
 result from there. Without it the tab says so and offers a link to the
-download page, which opens in your browser. This has not been tried with the
-real LibreOffice yet; see [Status](#status).
+download page, which opens in your browser.
 
 **Why does it ask for Screen Recording to take a screenshot?** Condu does not
 read your screen: macOS' own screenshot tool takes the picture and Condu gets
