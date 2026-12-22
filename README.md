@@ -126,8 +126,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
   display was tried, with the lid open and closed.)
-- **Leaving the menu bar free** was tried by hand on a notch, with
-  Accessibility; not yet without it, or on a screen without a notch.
+- **Leaving the menu bar free** was tried by hand on a notch, not yet on a
+  screen without one.
 - **The notifications of an app you switched off** in System Settings are
   listed all the same: macOS keeps them in its file, and nothing in it that
   Condu found tells them from the ones it shows. Close them once with ×.
@@ -139,10 +139,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
     was never run. Only Condu's side is proven, with a stand-in that plays
     LibreOffice;
   - a Mac that cannot write HEIC;
-  - macOS may ask once whether Condu may use your Desktop, Documents or
-    Downloads folder when a result is put beside an original there. On the
-    test Mac it did not ask, so saying no to it was not tried, nor a
-    removable drive.
+  - a removable drive, and macOS' question about the Desktop, Documents or
+    Downloads folder when a result is put beside an original there. macOS
+    26.3.1 did not ask, also without Full Disk Access; another version may.
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).

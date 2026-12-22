@@ -914,7 +914,7 @@ yalnızca orada gizlendi.
 - [x] `MC-1` Menüsü uzun bir uygulama öndeyken (Chrome, Xcode) saatli kapalı ada
       çentiğe iniyor, menülerin hepsi görünüyor ve tıklanıyor; kısa menülü bir
       uygulamaya geçince saat geri geliyor. Erişilebilirlik izniyle.
-- [ ] `MC-2` Erişilebilirlik izni yokken uzun menüler örtülüyor, ama menü çubuğu
+- [x] `MC-2` Erişilebilirlik izni yokken uzun menüler örtülüyor, ama menü çubuğu
       simgeleri sağ kulağa kadar uzanınca ada yine çentiğe iniyor.
 - [x] `MC-3` Müzik çalarken (`music_title = true`) önce başlık gidiyor, kapak ve
       çubuklar kalıyor; yer yine yetmezse çentiğe iniyor.
@@ -923,7 +923,9 @@ yalnızca orada gizlendi.
 `MC-1` 21 Aralık 2026, MacBook Air M2, macOS 26.3.1, Chrome ve VS Code ile geçti.
 İlk denemede VS Code'da yer varken de iniyordu: son menünün çerçevesi adının
 çevresindeki payla adanın omzuna değiyordu; artık yalnızca gövde sayılıyor.
-`MC-3` 22 Aralık 2026, aynı Mac'te, Spotify çalarken geçti.
+`MC-3` 22 Aralık 2026, aynı Mac'te, Spotify çalarken geçti. `MC-2` aynı gün geçti;
+izin Condu kapalıyken geri alındı, simgeler sağ kulağa geçici, geniş bir deneme
+simgesiyle uzatıldı.
 
 ### Faz sonu gerçek girdi turu
 
@@ -1285,6 +1287,12 @@ karşılığı yazılı değil (Condu'nun yaptığı bir PDF'in metni doğru). `
 kapatılan işin klasörünün tarihi iki gün geriye alındı, yanına boş ve yeni bir
 klasör kondu; açılışta yalnızca eskisi gitti. `DN-12`: Condu'nun çocuk süreçleri
 iki dakika boyunca her saniye `pgrep -P` ile sayıldı. Açık kalanlar: `DN-5`
-(İndirilenler'e de Masaüstü'ne de soru sorulmadan konuldu, "Hayır" yolu ve
-çıkarılabilir sürücü görülmedi; salt-okunur klasör geçti), `DN-7` (bu Mac HEIC
+(çıkarılabilir sürücü denenmedi; salt-okunur klasör geçti), `DN-7` (bu Mac HEIC
 yazabiliyor), `DN-9` (LibreOffice kurulu değil).
+
+`DN-5`'in klasör sorusu macOS 26.3.1'de çıkmıyor. Önce Condu'nun Tam Disk
+Erişimi'nin onu örttüğü sanıldı; 22 Aralık 2026'da o izin kapatılıp İndirilenler
+yanıtı `tccutil reset SystemPolicyDownloadsFolder dev.condu.mac` ile
+sıfırlandıktan sonra, İndirilenler'de yeni açılmış bir klasörde de soru gelmedi
+ve macOS'in günlüğünde Condu için bir klasör denetimi yoktu. Bu yüzden "Hayır"
+yolu burada denenemez; yazılamayan klasörde ne olduğu salt-okunur klasörle görüldü.

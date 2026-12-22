@@ -423,6 +423,10 @@ Found by hand on 2026-12-20.
   with `keep_private`, and pasted back. With a build macOS hadn't seen: no
   question at the start, "Deny" leaves the calendars locked, and "Always Allow"
   for the private copy opens them too, also after a restart.
+- Without Accessibility and Full Disk Access, on 2026-12-22: the island covers
+  the menus of a long app but still steps back to the notch when the menu bar's
+  icons reach it, and comes back after. macOS did not ask before the converter
+  put a result into Downloads.
 
 ### Added: your apps in Search
 
