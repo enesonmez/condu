@@ -8,12 +8,12 @@
 
 ![macOS 11+](https://img.shields.io/badge/macOS-11%2B-000000)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-555555)
-![Size: about 3.2 MB](https://img.shields.io/badge/size-3.2%20MB-brightgreen)
+![Size: about 3.3 MB](https://img.shields.io/badge/size-3.3%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 > **It is early.** The island and all fifteen of its tabs work; the finishing
-> is being built one phase at a time. Much of what talks to macOS has only
-> been tried against stand-ins so far.
+> is being built one phase at a time. Most of it was tried by hand, but on
+> one Mac with one version of macOS only.
 > [Status](#status) says exactly what works and what is proven.
 
 </div>
@@ -27,7 +27,7 @@ at it and it opens downwards into a row of tabs.
 <img src="docs/pictures/calendar.png" width="520" alt="The open island with the Calendar tab: the picked day with the events of two followed calendars at the left, the month at the right">
 </div>
 
-- **Light.** The whole app is about 3.2 MB today and may never be larger than
+- **Light.** The whole app is about 3.3 MB today and may never be larger than
   10 MB: every build is checked against that limit. No frameworks are bundled
   and there are no third-party dependencies.
 - **Private.** No account and no tracking. What it keeps stays in one folder in
