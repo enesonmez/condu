@@ -948,7 +948,7 @@ Faz 2 için bekleyenler:
       başka bir uygulamaya sürükleme.
 - [x] `YS-5` Gerçek dosya araması: ev klasöründeki bir dosya adıyla bulunuyor,
       `~/Library` altındakiler çıkmıyor; ⌘Return Finder'da gösteriyor.
-- [ ] `YS-6` Bir parola yöneticisinden kopyalama: varsayılan ayarda listeye girmiyor;
+- [x] `YS-6` Bir parola yöneticisinden kopyalama: varsayılan ayarda listeye girmiyor;
       `keep_private` açıkken noktalarla giriyor, Anahtar Zinciri'nde "Condu
       key for calendar links and private copies" oluşuyor, geri
       kopyalanabiliyor; uygulama yeniden derlendikten sonra tıklayınca macOS
@@ -959,7 +959,10 @@ Faz 2 için bekleyenler:
 
 `YS-1`–`YS-5`, `GN-1`, `GN-2`, `GN-5`, `GG-1` ve `GG-2` 20 Aralık 2026, MacBook
 Air M2, macOS 26.3.1. `YS-6`'nın ilk yarısı da (parola yöneticisinden kopyalanan
-listeye girmiyor) görüldü; `keep_private` denenmedi. `YS-7` için USB bellek yoktu.
+listeye girmiyor) görüldü; kalanı 22 Aralık 2026'da Parolalar uygulamasındaki
+uydurma bir kayıtla geçti, parola Condu'nun dosyalarında düz metin olarak yok.
+Anahtar bu Mac'te 17 Aralık'tan beri eski adıyla ("Condu clipboard key") durduğu
+için yeni adla oluştuğu görülmedi. `YS-7` için USB bellek yoktu.
 Denenmeyenler: ⌥Space'i başka bir uygulamanın tutması (`YS-1`) ve `~/Library`
 altındaki bir adı aramak (`YS-5`).
 
@@ -977,7 +980,7 @@ Faz 3 için bekleyenler:
 - [x] `AG-4` Bir etkinlikten on ve (açıksa) beş dakika önce ve başlarken ada sesle
       söylüyor, sonuncusunda "Started: …" diye; hatırlatıcı da sesli; ayarları
       kapalıyken söylemiyor ya da sessiz söylüyor.
-- [ ] `AG-5` Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
+- [x] `AG-5` Olağan veri klasöründe ilk takvimden sonra Anahtar Zinciri'nde "Condu
       key for calendar links and private copies" oluşuyor; `calendars.json`
       içinde bağlantı düz metin değil; uygulama yeniden başlatılınca takvimler
       geri geliyor. Yeniden derlenince açılışta hiçbir pencere çıkmıyor;
@@ -1018,7 +1021,10 @@ kağıtları geri konamıyor (Sonoma Ufuk yerine Tahoe geldi, düzeltildi: böl�
 `AG-1`–`AG-4`, `AG-6` ve `AG-13` 20 Aralık 2026, MacBook Air M2, macOS 26.3.1;
 Google ve Outlook ile. Todoist denenmedi.
 `AG-5`'in bağlantı şifreli, açılışta pencere yok ve takvimler geri geliyor yanları
-görüldü; "Unlock…" görülmedi (aynı sertifikayla imzalı derleme onu istemiyor).
+görüldü. Kalanı 22 Aralık 2026'da, aynı sertifikayla ama başka bir parmak iziyle
+(`CDHash`) imzalanmış bir derlemeyle geçti: "Deny" sonrasında takvimler kilitli
+kaldı, gizli bir kopyaya tıklayıp "Always Allow" deyince onlar da sorusuz geldi.
+macOS'e soruyu sorduran sertifika değil, bu parmak izidir.
 
 Faz 4 için bekleyenler. Her izin için iki durum
 denenmeli: izin **verilmeden** (özellik ne diyor, nasıl izin verileceğini

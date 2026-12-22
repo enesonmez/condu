@@ -418,6 +418,11 @@ Found by hand on 2026-12-20.
 - Room for the menu bar while music plays, on 2026-12-22, with Spotify: the
   title goes first, then the island steps back to the notch; the menu beside it
   opens, and the title comes back when there is room.
+- Private copies and the Keychain's question, on 2026-12-22, with a made-up
+  entry in Apple's Passwords: left out by default, kept sealed and shown as dots
+  with `keep_private`, and pasted back. With a build macOS hadn't seen: no
+  question at the start, "Deny" leaves the calendars locked, and "Always Allow"
+  for the private copy opens them too, also after a restart.
 
 ### Added: your apps in Search
 

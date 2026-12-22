@@ -146,14 +146,10 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
-- What else is left to try by hand: a drive that is ejected, private copies
-  kept sealed, and the converter's LibreOffice. The open boxes of section 10 in
+- What else is left to try by hand: a drive that is ejected and the converter's
+  LibreOffice. The open boxes of section 10 in
   [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
   same things pass through the app's test channel.
-- **Saying "Deny" to the Keychain question.** The rest was done by hand on the
-  test Mac: after a rebuild Condu started without a question, **Unlock…**
-  brought up macOS' window once, and after "Always Allow" the next start
-  needed neither. "Deny" was only tried with a stand-in.
 - Google and Outlook calendars were read with real accounts. A Todoist link was
   not; it is covered by made-up files.
 - The picture services are other people's. Their addresses, limits and
