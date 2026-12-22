@@ -916,13 +916,14 @@ yalnızca orada gizlendi.
       uygulamaya geçince saat geri geliyor. Erişilebilirlik izniyle.
 - [ ] `MC-2` Erişilebilirlik izni yokken uzun menüler örtülüyor, ama menü çubuğu
       simgeleri sağ kulağa kadar uzanınca ada yine çentiğe iniyor.
-- [ ] `MC-3` Müzik çalarken (`music_title = true`) önce başlık gidiyor, kapak ve
+- [x] `MC-3` Müzik çalarken (`music_title = true`) önce başlık gidiyor, kapak ve
       çubuklar kalıyor; yer yine yetmezse çentiğe iniyor.
 - [ ] `MC-4` Çentiksiz ekranda hap ince çizgiye iniyor.
 
 `MC-1` 21 Aralık 2026, MacBook Air M2, macOS 26.3.1, Chrome ve VS Code ile geçti.
 İlk denemede VS Code'da yer varken de iniyordu: son menünün çerçevesi adının
 çevresindeki payla adanın omzuna değiyordu; artık yalnızca gövde sayılıyor.
+`MC-3` 22 Aralık 2026, aynı Mac'te, Spotify çalarken geçti.
 
 ### Faz sonu gerçek girdi turu
 
@@ -997,10 +998,12 @@ Faz 3 için bekleyenler:
       mu.
 - [x] `AG-10` Kullanıcının duvar kağıdı Masaüstü, Belgeler ya da İndirilenler
       klasöründeyken sekme izin sorusu çıkarmıyor (kart çizilmiyor).
-- [ ] `AG-11` "Her gün yeni duvar kağıdı" açıkken ertesi gün ada kapalıyken yeni resim
+- [x] `AG-11` "Her gün yeni duvar kağıdı" açıkken ertesi gün ada kapalıyken yeni resim
       geliyor; kullanıcı kendi resmini geri koyduysa o gün yeniden konmuyor.
       (21 Aralık 2026'da geçmedi: 00:00'da tam ekran bir video vardı, resim onun
-      Space'ine gitti. Düzeltildi, bölüm 8; ertesi gün yeniden denenecek.)
+      Space'ine gitti. Düzeltildi, bölüm 8. 22 Aralık 2026'da geçti: Mac uyandıktan
+      sonra günün resmi kendiliğinden geldi; kendi resmi geri konup Condu yeniden
+      başlatılınca, ki açılışta günün resmine hemen bakar, o resim yerinde kaldı.)
 - [x] `AG-12` `theme = "wallpaper"`: ada rengini masaüstünün resminden alıyor; resim
       korunan bir klasördeyken macOS'in sorusu çıkıyor, "hayır" denince başka
       hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir

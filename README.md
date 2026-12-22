@@ -126,9 +126,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
   display was tried, with the lid open and closed.)
-- **Leaving the menu bar free** was tried by hand with Chrome and VS Code on a
-  notch, with Accessibility; not yet without it, with music playing, or on a
-  screen without a notch.
+- **Leaving the menu bar free** was tried by hand on a notch, with
+  Accessibility; not yet without it, or on a screen without a notch.
 - **The notifications of an app you switched off** in System Settings are
   listed all the same: macOS keeps them in its file, and nothing in it that
   Condu found tells them from the ones it shows. Close them once with ×.
@@ -147,10 +146,10 @@ that only trying by hand shows how Condu gets on with the real thing. What has
 - **One fix of 20 December 2026** needs what nobody had at hand: a second screen
   of the same size (`KD-1` in [docs/TEST-PLANI.md](docs/TEST-PLANI.md), in
   Turkish).
-- What else is left to try by hand: the picture of the day, a drive that is
-  ejected, private copies kept sealed, and the converter's LibreOffice. The
-  open boxes of section 10 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in
-  Turkish) are the whole list; the same things pass through the app's test channel.
+- What else is left to try by hand: a drive that is ejected, private copies
+  kept sealed, and the converter's LibreOffice. The open boxes of section 10 in
+  [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish) are the whole list; the
+  same things pass through the app's test channel.
 - **Saying "Deny" to the Keychain question.** The rest was done by hand on the
   test Mac: after a rebuild Condu started without a question, **Unlock…**
   brought up macOS' window once, and after "Always Allow" the next start

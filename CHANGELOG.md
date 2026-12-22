@@ -413,6 +413,11 @@ Found by hand on 2026-12-20.
   job that goes on while the island is closed, a quit in the middle and its
   folder swept a day later, and no child processes. Not tried: LibreOffice
   itself and a Mac that cannot write HEIC; macOS asked no folder question.
+- The picture of the day, on 2026-12-22: a new one came by itself after the Mac
+  woke, and the user's own, put back, stayed when Condu was started again.
+- Room for the menu bar while music plays, on 2026-12-22, with Spotify: the
+  title goes first, then the island steps back to the notch; the menu beside it
+  opens, and the title comes back when there is room.
 
 ### Added: your apps in Search
 
