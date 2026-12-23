@@ -84,12 +84,12 @@ public enum ICS {
     }
 
     /// The lines, long ones joined again (a line going on starts with a space).
-    static func unfold(_ text: String) -> [String] {
-        // By bytes: to Swift "\r\n" is one character, and a fold may come
-        // in the middle of a letter.
+    static func unfold<Bytes: BidirectionalCollection>(_ text: Bytes) -> [String] where Bytes.Element == UInt8 {
+        // By bytes, before they are read as text: to Swift "\r\n" is one
+        // character, and a fold may come in the middle of a letter.
         var out: [String] = []
         var line: [UInt8]?
-        for piece in text.utf8.split(separator: 0x0A, omittingEmptySubsequences: false) {
+        for piece in text.split(separator: 0x0A, omittingEmptySubsequences: false) {
             let bytes = piece.last == 0x0D ? piece.dropLast() : piece
             if let first = bytes.first, first == 0x20 || first == 0x09, line != nil {
                 line?.append(contentsOf: bytes.dropFirst())

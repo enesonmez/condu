@@ -223,7 +223,7 @@ public enum Feeds {
     /// The calendar in `data`: its own name, if it gives one, and its events
     /// around `today`. Fails with `.notCalendar` for anything else.
     public static func read(_ data: Data, today: Day, local: ICS.Local, nameless: String = ICS.nameless) -> Result<(name: String?, events: [CalEvent]), FeedProblem> {
-        let lines = ICS.unfold(String(decoding: data, as: UTF8.self))
+        let lines = ICS.unfold(data)
         let (from, to) = window(today: today)
         guard let events = ICS.read(lines, from: from, to: to, local: local, nameless: nameless) else { return .failure(.notCalendar) }
         return .success((ICS.name(lines), events))
