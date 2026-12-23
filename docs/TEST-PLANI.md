@@ -701,11 +701,12 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       açık kalıyor. Raf kapalı ve Müzik öndeyken: yeşil artı çıkmıyor.
 - [x] `GD-3` Yapılacaklar'a ve Takvim'e yarım bir satır yazılıp başka bir
       uygulamaya tıklanıyor: ada yeniden açılınca yazı duruyor.
-- [ ] `GD-4` Mac bir gece uyuduktan sonra hava durumu taze; Wi-Fi kapalıyken
-      "yanıt vermedi" diyor, dünün sayılarını göstermiyor.
-- [ ] `GD-5` Arama, altı ya da daha çok "son açılan" varken: ↓ ile hepsinden
+- [x] `GD-4` Mac bir gece uyuduktan sonra hava durumu taze; Wi-Fi kapalıyken
+      "yanıt vermedi" diyor, dünün sayılarını göstermiyor. **Denenmeyen:** gece
+      uykusu.
+- [x] `GD-5` Arama, altı ya da daha çok "son açılan" varken: ↓ ile hepsinden
       geçilirken seçili satır hep görünüyor.
-- [ ] `GD-6` Bir şarkı çalarken ve son sekme Müzik iken ada takılmadan
+- [x] `GD-6` Bir şarkı çalarken ve son sekme Müzik iken ada takılmadan
       açılıyor, kapak yarım saniye içinde geliyor; oynatıcı kapatılıp yeniden
       açıldıktan sonra da.
 - [x] `GD-7` Arama'ya `ctrl+shift+4` veriliyor (reddedilir), sonra ekran
@@ -713,7 +714,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       İki tuş `config.toml`'da tek kayıtta yer değiştiriyor: ikisi de çalışıyor.
 - [ ] `GD-8` Ağ paylaşımındaki bir dosya rafa konuyor, ağ kesiliyor: ada hemen
       açılıyor, dosya düz simgeyle rafta duruyor.
-- [ ] `GD-9` Ayarlar, Takvim, "Manage…", sonra adaya dokunmadan Ayarlar'a
+- [x] `GD-9` Ayarlar, Takvim, "Manage…", sonra adaya dokunmadan Ayarlar'a
       tıklanıyor: ada kapanıyor.
 - [ ] `GD-10` Hızlı Kontroller'de ses sürgüsü, Bluetooth kulaklıkta da, akıcı
       izleniyor. Ada duraklatılmışken Ayarlar'dan Bluetooth izni veriliyor:

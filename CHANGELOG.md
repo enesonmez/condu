@@ -18,7 +18,8 @@ shows "Coming in a later version" any more.
   in other apps only, and Settings is a window of Condu's own; the pointer had
   never been on the island, so its leaving closed nothing either. Now a click in
   any other window of Condu closes it too.
-- After this: `make test` 810 tests in 105 suites, `make e2e` 80 in 11.
+- Tried by hand the same day. After this: `make test` 810 tests in 105 suites,
+  `make e2e` 80 in 11.
 
 ### Fixed: a countdown above an hour was cut on the closed island
 
@@ -110,7 +111,8 @@ the updater does nothing at all.
 - **To try by hand,** in `docs/TEST-PLANI.md`: `GD-4` to `GD-11` except
   `GD-7`, `GN-11`, `GN-12`, `GU-1` to `GU-4`, and the new `GN-13` and `GN-14`.
 - **Tried by hand since** (2026-12-23): `GN-11`, `GN-13` in the light look, the
-  new rows in Settings, and the weather by position alone.
+  new rows in Settings, the weather by position alone, `GD-5`, `GD-6`, and
+  `GD-4` without the night's sleep.
 
 ### Fixed: a copy that reached the clipboard a moment late was never taken
 
