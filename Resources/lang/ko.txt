@@ -435,6 +435,7 @@ With several screens: where the island goes.	화면이 여러 개일 때 아일�
 Where the pointer is	포인터가 있는 화면
 The main screen	기본 화면
 The one picked below	아래에서 선택한 화면
+A screen that isn't connected	연결되지 않은 화면
 Picked screen	선택한 화면
 While it isn't connected, the main one.	연결되어 있지 않으면 기본 화면에 표시합니다.
 Tuesday	화요일

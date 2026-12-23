@@ -435,6 +435,7 @@ With several screens: where the island goes.	Com várias telas: onde a ilha fica
 Where the pointer is	Onde o ponteiro estiver
 The main screen	A tela principal
 The one picked below	A escolhida abaixo
+A screen that isn't connected	Uma tela não conectada
 Picked screen	Tela escolhida
 While it isn't connected, the main one.	Enquanto não estiver conectada, a principal.
 Tuesday	Terça-feira

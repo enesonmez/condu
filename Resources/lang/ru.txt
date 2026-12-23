@@ -435,6 +435,7 @@ With several screens: where the island goes.	Где показывать ост�
 Where the pointer is	Где находится указатель
 The main screen	Основной экран
 The one picked below	Выбранный ниже
+A screen that isn't connected	Неподключенный экран
 Picked screen	Выбранный экран
 While it isn't connected, the main one.	Пока он не подключен — основной.
 Tuesday	Вторник

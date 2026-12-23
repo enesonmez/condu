@@ -435,6 +435,7 @@ With several screens: where the island goes.	Khi có nhiều màn hình: nơi đ
 Where the pointer is	Nơi có con trỏ
 The main screen	Màn hình chính
 The one picked below	Màn hình chọn bên dưới
+A screen that isn't connected	Một màn hình chưa kết nối
 Picked screen	Màn hình đã chọn
 While it isn't connected, the main one.	Khi chưa kết nối, dùng màn hình chính.
 Tuesday	Thứ Ba

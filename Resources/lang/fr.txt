@@ -435,6 +435,7 @@ With several screens: where the island goes.	Avec plusieurs écrans : où se pla
 Where the pointer is	Là où est le pointeur
 The main screen	L'écran principal
 The one picked below	Celui choisi ci-dessous
+A screen that isn't connected	Un écran non connecté
 Picked screen	Écran choisi
 While it isn't connected, the main one.	Tant qu'il n'est pas connecté, l'écran principal.
 Tuesday	Mardi

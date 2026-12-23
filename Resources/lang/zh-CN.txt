@@ -435,6 +435,7 @@ With several screens: where the island goes.	有多个屏幕时，灵动岛显�
 Where the pointer is	指针所在的屏幕
 The main screen	主屏幕
 The one picked below	下方选择的屏幕
+A screen that isn't connected	未连接的屏幕
 Picked screen	选择的屏幕
 While it isn't connected, the main one.	未连接时使用主屏幕。
 Tuesday	星期二

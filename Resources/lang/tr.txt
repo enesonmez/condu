@@ -435,6 +435,7 @@ With several screens: where the island goes.	Birden çok ekranda adanın nerede 
 Where the pointer is	İmlecin olduğu ekran
 The main screen	Ana ekran
 The one picked below	Aşağıda seçilen
+A screen that isn't connected	Bağlı olmayan bir ekran
 Picked screen	Seçilen ekran
 While it isn't connected, the main one.	Bağlı değilken ana ekran.
 Tuesday	Salı

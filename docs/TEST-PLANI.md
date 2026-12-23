@@ -608,7 +608,11 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       Ayarlar'daki anahtar açılıyor; `false` yazınca ikisi de geri dönüyor.
 - [ ] `GN-12` İki ekranla: Ayarlar, Genel, "Ekran" "Aşağıda seçilen" yapılıp ikinci
       ekran seçilince ada oraya gidiyor ve orada kalıyor; ekran çıkarılınca ana
-      ekrana geçiyor, takılınca dönüyor.
+      ekrana geçiyor ve satır "Bağlı olmayan bir ekran" diyor, takılınca dönüyor.
+      Aynısı ekran başka bir yuvaya takılınca ve Mac yeniden başlayınca da oluyor:
+      ekran, macOS'in ona verdiği numarayla tutulur (`Screens.id`). Dönmezse ya da
+      ada başka ekrana giderse numara değişmiştir; kalıcı ad
+      `CGDisplayCreateUUIDFromDisplayID` ile alınır.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 

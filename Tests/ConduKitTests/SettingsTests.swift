@@ -216,7 +216,9 @@ import Testing
         #expect(try control(NSPopUpButton.self, "theme", w).titleOfSelectedItem == "mine")
         mac.settings.prepare(page: "general")
         func screens() throws -> NSPopUpButton { try control(NSPopUpButton.self, "general.fixed_screen", w) }
-        #expect(try screens().titleOfSelectedItem == "gone")
+        // macOS' number for a screen says nothing to the user; its name isn't known while it is away.
+        #expect(try screens().titleOfSelectedItem == "A screen that isn't connected")
+        mac.draw("general", "settings/general-screen-away")
         #expect(try control(NSPopUpButton.self, "general.follow", w).titleOfSelectedItem == "The one picked below")
         // The first is the main screen, then those there are.
         #expect(try screens().numberOfItems == NSScreen.screens.count + 2)

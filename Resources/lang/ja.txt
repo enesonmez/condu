@@ -435,6 +435,7 @@ With several screens: where the island goes.	複数の画面があるときに�
 Where the pointer is	ポインターのある画面
 The main screen	メイン画面
 The one picked below	下で選択した画面
+A screen that isn't connected	接続されていない画面
 Picked screen	選択した画面
 While it isn't connected, the main one.	接続されていないときはメイン画面。
 Tuesday	火曜日

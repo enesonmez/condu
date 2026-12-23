@@ -435,6 +435,7 @@ With several screens: where the island goes.	कई स्क्रीन हो
 Where the pointer is	जहाँ पॉइंटर हो
 The main screen	मुख्य स्क्रीन
 The one picked below	नीचे चुनी गई
+A screen that isn't connected	एक स्क्रीन जो कनेक्ट नहीं है
 Picked screen	चुनी गई स्क्रीन
 While it isn't connected, the main one.	जब यह कनेक्ट न हो, तब मुख्य स्क्रीन।
 Tuesday	मंगलवार
