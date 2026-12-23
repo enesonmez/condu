@@ -904,7 +904,9 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
   satırlar açılır, iki zaman arasındaki etkinlikler çıkarılır. Zamanlar
   hatırlatıcılarla aynı birimdedir: 1970'ten beri yerel saatin dakikaları
   (`WallClock`). Sınırlar: dosya başına en çok 20 000 etkinlik, tekrar eden bir
-  etkinlik en çok 1000 kez serilir, 1900–2200 dışındaki yıllar atılır, bir
+  etkinlik en çok 1000 kez serilir, COUNT'lu tekrarları baştan saymak için
+  dosya başına en çok 5 milyon güne bakılır (sonrakiler bir kez gösterilir),
+  2048 bayttan uzun kural okunmaz, 1900–2200 dışındaki yıllar atılır, bir
   etkinlik en çok bir yıl sürer sayılır, takvimin adı en çok 40 karakter
   tutulur; adı olmayan etkinlik "Busy" diye gösterilir. İptal edilmiş
   etkinlikler atılır; taşınmış tekrarlar (RECURRENCE-ID) ve EXDATE uygulanır.

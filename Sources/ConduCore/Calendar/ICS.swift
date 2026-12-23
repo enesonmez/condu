@@ -27,6 +27,9 @@ public enum ICS {
     static let mostTimes = 1000
     /// The most events read from one file, and kept from it.
     public static let mostEvents = 20_000
+    /// The most days gone through in one file to count its repeating events from their first time to the window. Room for
+    /// 800 daily ones since 2010 that still go on; without it 20,000 that never match took 40 seconds.
+    static let mostWalk = 5_000_000
     /// Years outside these are taken for "never" or a mistake, and left out.
     static let years = 1900...2200
     static let dayMin = WallClock.dayMin
@@ -47,7 +50,7 @@ public enum ICS {
 
     /// The events of a file's `lines` (see `unfold`) that touch `from..<to` (local
     /// minutes), first ones first; nil when it is no calendar at all (a web page, say).
-    static func read(_ lines: [String], from: Int, to: Int, local: Local, nameless: String = ICS.nameless) -> [CalEvent]? {
+    static func read(_ lines: [String], from: Int, to: Int, local: Local, nameless: String = ICS.nameless, walk: Int = mostWalk) -> [CalEvent]? {
         guard lines.contains(where: { $0.drop(while: { $0 == "\u{feff}" }).uppercased() == "BEGIN:VCALENDAR" }) else { return nil }
         let raws = rawEvents(lines, nameless: nameless)
         // Times of repeating events moved elsewhere, by event.
@@ -56,8 +59,9 @@ public enum ICS {
             if let at = r.recurrenceID?.local(local) { moved.insert(Moved(uid: r.uid, at: at)) }
         }
         var out: [CalEvent] = []
+        var walk = walk
         all: for r in raws where !r.cancelled {
-            for e in r.times(from: from, to: to, local) {
+            for e in r.times(from: from, to: to, walk: &walk, local) {
                 if r.recurrenceID == nil, moved.contains(Moved(uid: r.uid, at: e.start)) { continue }
                 guard e.start < to, max(e.end, e.start + 1) > from else { continue }
                 out.append(e)
@@ -244,21 +248,21 @@ public enum ICS {
         }
 
         /// Its times that may touch `from..<to`.
-        func times(from: Int, to: Int, _ local: Local) -> [CalEvent] {
+        func times(from: Int, to: Int, walk: inout Int, _ local: Local) -> [CalEvent] {
             let length = self.length(local)
             func event(_ w: When) -> CalEvent? {
                 guard let start = w.local(local) else { return nil }
                 return CalEvent(title: title, start: start, end: start + length, allDay: w.date)
             }
-            if recurrenceID == nil, let rule = rule, let starts = repeats(rule, from: from - length, to: to) {
+            if recurrenceID == nil, let rule = rule, let starts = repeats(rule, from: from - length, to: to, walk: &walk) {
                 return starts.compactMap(event)
             }
-            // Once (or a rule `RepeatRule` can't follow).
+            // Once (or a rule `RepeatRule` can't follow, or not without counting too long).
             return event(start).map { [$0] } ?? []
         }
 
         /// The times a repeating event starts between `from` and `to`.
-        func repeats(_ rule: String, from: Int, to: Int) -> [When]? {
+        func repeats(_ rule: String, from: Int, to: Int, walk: inout Int) -> [When]? {
             guard let rule = RepeatRule(rule) else { return nil }
             let zone = start.zone
             let skipped = Set(self.skipped.filter { !$0.date }.compactMap { $0.onClocks(of: zone) })
@@ -269,8 +273,8 @@ public enum ICS {
                 return at
             }
             // Wide of the window: local time is at most a day from UTC.
-            let times = rule.times(first: start.at, from: (from - dayMin) * 60, to: (to + dayMin) * 60, most: mostTimes, utc: inUTC)
-            return times.filter { !skipped.contains($0) && !days.contains(WallClock.floorDiv($0, 86_400) * 86_400) }
+            let times = rule.times(first: start.at, from: (from - dayMin) * 60, to: (to + dayMin) * 60, most: mostTimes, walk: &walk, utc: inUTC)
+            return times?.filter { !skipped.contains($0) && !days.contains(WallClock.floorDiv($0, 86_400) * 86_400) }
                 .map { When(at: $0, zone: zone, date: start.date) }
         }
     }

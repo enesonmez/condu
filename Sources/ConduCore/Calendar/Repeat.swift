@@ -30,6 +30,8 @@ public struct RepeatRule {
     var places: [Int] = []
 
     static let daySeconds = 86_400
+    /// A longer rule is taken for a mistake: one that names every day of the year has about 1,400 characters.
+    static let longest = 2048
 
     private static func weekday(_ s: Substring) -> Int? {
         ["MO", "TU", "WE", "TH", "FR", "SA", "SU"].firstIndex(of: String(s))
@@ -56,6 +58,7 @@ public struct RepeatRule {
     /// Nil for a rule that is wrong, or that this can't follow: more often
     /// than daily, or by the week's number or the hour.
     public init?(_ text: String) {
+        guard text.utf8.count <= RepeatRule.longest else { return nil }
         let upper = text.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         var parts: [(Substring, Substring)] = []
         for p in upper.split(separator: ";") {
@@ -177,8 +180,9 @@ public struct RepeatRule {
 
     /// The times from `from` to `to` the rule gives to an event first on
     /// `first`, at most `most` (all in clock seconds). `utc` tells one of
-    /// them in UTC.
-    public func times(first: Int, from: Int, to: Int, most: Int, utc: (Int) -> Int?) -> [Int] {
+    /// them in UTC. Nil when counting a rule with a COUNT up to `from` takes
+    /// more days than `walk` has left; the days it took are taken off it.
+    public func times(first: Int, from: Int, to: Int, most: Int, walk: inout Int, utc: (Int) -> Int?) -> [Int]? {
         let secs = RepeatRule.daySeconds
         let firstDay = WallClock.floorDiv(first, secs)
         let firstTime = first - firstDay * secs
@@ -197,6 +201,10 @@ public struct RepeatRule {
         var k = left != nil ? 0 : max(0, (from - first) / secs / (length * r.interval) - 1)
         while let (begin, end) = r.period(firstDay, k) {
             if begin > toDay { break }
+            if left != nil, end * secs <= from {
+                walk -= end - begin
+                if walk < 0 { return nil }
+            }
             // The first week begins with the event: BYSETPOS counts from there.
             let start = r.every == .week ? max(begin, firstDay) : begin
             var days: [Int] = []

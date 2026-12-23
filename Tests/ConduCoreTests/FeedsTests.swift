@@ -12,7 +12,8 @@ private func ours(_ rule: String, _ first: Int, _ from: Int, _ to: Int) -> [Int]
         Issue.record("no rule: \(rule)")
         return []
     }
-    return r.times(first: first, from: from, to: to, most: 100_000) { $0 }
+    var walk = Int.max
+    return r.times(first: first, from: from, to: to, most: 100_000, walk: &walk) { $0 } ?? []
 }
 
 private func monthDay(_ t: Int) -> [Int] {
@@ -91,11 +92,13 @@ private func ymd(_ t: Int) -> String {
         #expect(got.map(monthDay) == [[3, 4], [3, 5]])
         // The clock is two hours ahead of UTC: 9:30 there is 7:30 UTC.
         let rule = RepeatRule("FREQ=DAILY;UNTIL=20260303T073000Z")
-        let times = rule?.times(first: at(2026, 3, 1), from: 0, to: at(2026, 12, 31), most: 100) { $0 - 7200 } ?? []
+        var walk = Int.max
+        let times = rule?.times(first: at(2026, 3, 1), from: 0, to: at(2026, 12, 31), most: 100, walk: &walk) { $0 - 7200 } ?? []
         #expect(times.map(monthDay) == [[3, 1], [3, 2], [3, 3]])
         #expect(rule?.until == .utc(at(2026, 3, 3, 7, 30)))
         // No more than asked for.
-        #expect(RepeatRule("FREQ=DAILY")?.times(first: at(2026, 1, 1), from: 0, to: at(2030, 1, 1), most: 7) { $0 }.count == 7)
+        let daily = RepeatRule("FREQ=DAILY")?.times(first: at(2026, 1, 1), from: 0, to: at(2030, 1, 1), most: 7, walk: &walk) { $0 }
+        #expect(daily?.count == 7)
     }
 
     // MARK: A second, slow way to the same answer
@@ -531,6 +534,36 @@ private func all(_ text: String) -> [CalEvent] {
         #expect(all(cal(often)).count <= ICS.mostEvents)
         let long = all(cal("BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:\(String(repeating: "y", count: 5000))\r\nDTSTART:20261210T090000Z\r\nEND:VEVENT\r\n"))
         #expect(long.first?.title.count == 5000)
+    }
+
+    @Test func rulesThatNeverMatchDoNotKeepTheMacCounting() {
+        func event(_ i: Int, _ first: String, _ rule: String) -> String {
+            "BEGIN:VEVENT\r\nUID:\(i)\r\nSUMMARY:e\(i)\r\nDTSTART:\(first)T090000Z\r\nRRULE:\(rule)\r\nEND:VEVENT\r\n"
+        }
+        let today = day(2026, 12, 10)
+        func shown(_ text: String, walk: Int = ICS.mostWalk) -> [String: Int] {
+            let e = ICS.read(ICS.unfold(cal(text).utf8), from: today, to: today + 30 * dayMin, local: utcIsLocal, walk: walk) ?? []
+            return Dictionary(grouping: e) { $0.title }.mapValues { $0.count }
+        }
+        // 30 February, counted from 1900: about 46,000 days gone through for each.
+        let never = event(0, "19000101", "FREQ=DAILY;COUNT=99999999;BYMONTH=2;BYMONTHDAY=30")
+        let counted = event(1, "20100101", "FREQ=DAILY;COUNT=6500"), endless = event(2, "20100101", "FREQ=DAILY")
+        #expect(shown(never + counted + endless, walk: 60_000) == ["e1": 30, "e2": 30])
+        #expect(shown(never + never + counted + endless, walk: 60_000) == ["e2": 30], "the days are up: what must be counted isn't followed, the rest is")
+
+        // What real calendars hold is far from the limit.
+        let real = event(3, "19501215", "FREQ=YEARLY") + event(4, "20150105", "FREQ=WEEKLY;UNTIL=20301231T000000Z")
+            + event(5, "19501215", "FREQ=YEARLY;COUNT=100") + event(6, "20200229", "FREQ=YEARLY") + event(7, "20150107", "FREQ=WEEKLY;COUNT=5")
+        #expect(shown((0..<20).map { _ in counted + real }.joined()) == ["e1": 600, "e3": 20, "e4": 80, "e5": 20])
+    }
+
+    @Test func aRuleTooLongToBeOneShowsTheEventOnce() {
+        // Asked of every day, a list of 100,000 numbers took 4 seconds.
+        let list = Array(repeating: "10", count: 1000).joined(separator: ",")
+        let e = all(cal("BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:x\r\nDTSTART:20261210T090000Z\r\nRRULE:FREQ=MONTHLY;BYMONTHDAY=\(list)\r\nEND:VEVENT\r\n"))
+        #expect(e.count == 1)
+        let everyDay = (1...366).map(String.init).joined(separator: ",")
+        #expect(RepeatRule("FREQ=YEARLY;BYYEARDAY=" + everyDay) != nil)
     }
 
     @Test func aBrokenRuleStillShowsTheEventOnce() {
