@@ -385,7 +385,7 @@ bir kopyasıdır.
 söylenen satırın gösterilmesi birim ve çizim düzeyinde sınandı (sahte ağla),
 derlenmiş uygulamada sahte sunucuyla sürülmedi.
 
-Bütün uygulama (`FenceE2E.swift`):
+Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`):
 
 1. Yazma çiti: uygulama `sandbox-exec` altında bütün sekmelerden ve Ayarlar
    sayfalarından geçer, yazar, kopyalar, dönüştürür, ekran görüntüsü alır ve
@@ -393,12 +393,14 @@ Bütün uygulama (`FenceE2E.swift`):
    gerçekten tuttuğunu gösterir. Çitin neye izin verdiği
    [SECURITY.md](../SECURITY.md) içinde, "Layer 3" altındadır. `sandbox-exec`
    yoksa ya da çalışmıyorsa ikisi de "skipped" olur.
+2. 60 saniyelik dayanıklılık: ada açılır, kapanır, sekmeler gezilir, yazılır,
+   kopyalanır, pop-up çıkar. Sonunda uygulama yanıt verir, veri klasöründe
+   beklenmeyen dosya ya da `.bad` yoktur ve bellek 4 MB'den çok büyümemiştir.
 
 ### Planlanan senaryolar
 
 | Faz | Senaryo |
 |---|---|
-| 6 | 60 saniyelik dayanıklılık |
 | 6 | Her sekme, çevirileri tamamlanan on dilin her birinde iki genişlikte çizilir (bugün yalnızca Türkçe) |
 | 6 | Önceki sürümün veri klasörüyle başlatma: hiçbir veri yitmez, hiçbir dosya `.bad` olmaz |
 | 6 | Dolu bir diskte kaydetme: var olan dosya bozulmaz |
