@@ -211,9 +211,9 @@ extension Condu {
         #expect(try app.panel("shelf")["count"] as? Int == 3)
 
         try app.click("shelf.mode:move")
-        try app.click("shelf.item:1")
+        try app.click("shelf.item:\(files[1].path)")
         #expect(try app.opened() == ["reveal " + files[1].path])
-        try app.click("shelf.remove:0")
+        try app.click("shelf.remove:\(files[0].path)")
         try app.restart()
         try app.open("shelf")
         shelf = try app.panel("shelf")

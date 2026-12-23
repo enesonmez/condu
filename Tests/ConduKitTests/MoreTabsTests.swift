@@ -534,7 +534,7 @@ extension FakeHost {
         Draw.panel(panel, "shelf/files-narrow", w: Draw.narrow.w)
         Draw.panel(panel, "shelf/files-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
         #expect(panel.debugState()["count"] as? Int == 12)
-        #expect(p?.hits.region(for: Action("shelf.item", "0"))?.draggable == true)
+        #expect(p?.hits.region(for: Action("shelf.item", urls[0].path))?.draggable == true)
         let kept: Shelf = host.kept("shelf.json", Shelf())
         #expect(kept.paths.count == 12 && !kept.move)
     }
@@ -547,10 +547,10 @@ extension FakeHost {
         panel.dropped([urls[1]])
         #expect(panel.debugState()["count"] as? Int == 3)
         let p = Draw.panel(panel, "shelf/three")
-        #expect(Draw.click(panel, p, "shelf.remove:0"))
+        #expect(Draw.click(panel, p, "shelf.remove:\(urls[0].path)"))
         #expect(panel.debugState()["names"] as? [String] == ["two.txt", "three.txt"])
         #expect(FileManager.default.fileExists(atPath: urls[0].path), "taking it off the shelf leaves the file alone")
-        #expect(Draw.click(panel, p, "shelf.item:1"))
+        #expect(Draw.click(panel, p, "shelf.item:\(urls[2].path)"))
         #expect(host.revealed.map(\.lastPathComponent) == ["three.txt"])
         panel.act(Action("shelf.clear"))
         #expect(panel.debugState()["count"] as? Int == 0)
@@ -562,7 +562,7 @@ extension FakeHost {
         let panel = ShelfPanel(host: host)
         let urls = files(host, ["one.txt", "two.txt"])
         panel.dropped(urls)
-        let item = Action("shelf.item", "0")
+        let item = Action("shelf.item", urls[0].path)
         #expect((panel.dragItems(item).first as? NSURL)?.lastPathComponent == "one.txt")
         #expect(panel.dragOperations(item) == .copy)
         panel.dragEnded(item, operation: .copy)
@@ -592,6 +592,29 @@ extension FakeHost {
     }
 
     /// A server out of reach holds the answer up for long: the island must not wait for it.
+    /// The files are looked for in the background, so one that is gone can leave the list under a press.
+    @Test func aPressEndsOnTheFileItBeganOnWhenAnotherLeavesTheShelfMeanwhile() throws {
+        let host = FakeHost()
+        let held = HeldWork(host), mac = host.fakeSources()
+        mac.gone = ["/files/gone.txt"]
+        host.keep("shelf.json", Shelf(paths: ["/files/gone.txt", "/files/a.txt", "/files/b.txt"]))
+        let panel = ShelfPanel(host: host)
+        func names() -> [String]? { panel.debugState()["names"] as? [String] }
+        func second(_ id: String) throws -> HitRegion {
+            let all = Draw.panel(panel, "shelf/pressed")?.hits.regions.filter { $0.action.id == id } ?? []
+            return try #require(all.count > 1 ? all[1] : nil)
+        }
+        panel.opened()
+        let (file, off) = (try second("shelf.item"), try second("shelf.remove"))
+        held.release()
+        #expect(names() == ["a.txt", "b.txt"])
+        #expect((panel.dragItems(file.action).first as? NSURL)?.lastPathComponent == "a.txt")
+        panel.press(Press(action: file.action, phase: .up, x: file.rect.midX, y: file.rect.midY, rect: file.rect))
+        #expect(host.revealed.map(\.lastPathComponent) == ["a.txt"])
+        panel.press(Press(action: off.action, phase: .up, x: off.rect.midX, y: off.rect.midY, rect: off.rect))
+        #expect(names() == ["b.txt"])
+    }
+
     @Test func theFilesAreLookedForWithoutHoldingTheIslandUp() {
         let host = FakeHost()
         let held = HeldWork(host), mac = host.fakeSources()
@@ -639,7 +662,7 @@ extension FakeHost {
         #expect(names() == ["new.txt", "here.txt", "away.txt"])
         mac.gone.insert("/files/new.txt")
         panel.opened()
-        let item = Action("shelf.item", "1")
+        let item = Action("shelf.item", there)
         _ = panel.dragItems(item)
         held.release()
         panel.dragEnded(item, operation: .move)

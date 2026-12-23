@@ -12,8 +12,6 @@ final class ShelfPanel: Panel {
     private var there: Set<String> = []
     /// They are being looked for; and whether that was asked for again meanwhile, or a file came in.
     private var looking = false, again = false
-    /// The file being dragged out. (The list may get shorter meanwhile.)
-    private var dragged: String?
     private var kept: Kept<Shelf> { Kept("shelf.json", gate: host.gate) }
 
     init(host: PanelHost) {
@@ -90,14 +88,15 @@ final class ShelfPanel: Panel {
                 let cell = Rect(x: area.x + cellW * Double(i % columns), y: area.y - offset + cellH * Double(i / columns), w: cellW, h: cellH)
                     .inset(dx: 3, dy: 3)
                 guard cell.maxY > area.y, cell.y < area.maxY else { continue }
-                p.hit(cell, Action("shelf.item", String(i)), radius: 10, draggable: true)
+                // By its path, not its place: the list can get shorter under a press (see `look`).
+                p.hit(cell, Action("shelf.item", path), radius: 10, draggable: true)
                 let icon = Rect(x: cell.midX - 18, y: cell.y + 6, w: 36, h: 36)
                 if there.contains(path), let img = host.services.files.icon(path) { p.image(img, in: icon, fit: true) } else {
                     p.symbol("doc", in: icon, size: 22, color: p.subtext)
                 }
                 p.text((path as NSString).lastPathComponent, in: Rect(x: cell.x + 4, y: icon.maxY + 4, w: cell.w - 8, h: 26), size: 10.5,
                        align: .centre, lines: 2)
-                p.iconButton("xmark", in: Rect(x: cell.maxX - 20, y: cell.y + 2, w: 18, h: 18), Action("shelf.remove", String(i)), size: 7.5,
+                p.iconButton("xmark", in: Rect(x: cell.maxX - 20, y: cell.y + 2, w: 18, h: 18), Action("shelf.remove", path), size: 7.5,
                              color: p.subtext.alpha(0.8))
             }
         }
@@ -110,12 +109,10 @@ final class ShelfPanel: Panel {
         case "shelf.clear":
             shelf.paths.removeAll()
         case "shelf.remove":
-            guard let i = Int(action.arg), shelf.paths.indices.contains(i) else { return }
-            shelf.paths.remove(at: i)
+            shelf.paths.removeAll { $0 == action.arg }
         case "shelf.item":
             // A click shows the file in the Finder.
-            guard let i = Int(action.arg), shelf.paths.indices.contains(i) else { return }
-            host.reveal(URL(fileURLWithPath: shelf.paths[i]))
+            if shelf.paths.contains(action.arg) { host.reveal(URL(fileURLWithPath: action.arg)) }
             return
         default: return
         }
@@ -142,9 +139,8 @@ final class ShelfPanel: Panel {
     }
 
     override func dragItems(_ action: Action) -> [NSPasteboardWriting] {
-        guard action.id == "shelf.item", let i = Int(action.arg), shelf.paths.indices.contains(i) else { return [] }
-        dragged = shelf.paths[i]
-        return [URL(fileURLWithPath: shelf.paths[i]) as NSURL]
+        guard action.id == "shelf.item", shelf.paths.contains(action.arg) else { return [] }
+        return [URL(fileURLWithPath: action.arg) as NSURL]
     }
 
     override func dragOperations(_ action: Action) -> NSDragOperation {
@@ -153,8 +149,8 @@ final class ShelfPanel: Panel {
 
     override func dragEnded(_ action: Action, operation: NSDragOperation) {
         // Moved away: it has left the shelf. Copied: it stays for the next place.
-        guard shelf.move, operation.contains(.move), let path = dragged else { return }
-        shelf.paths.removeAll { $0 == path }
+        guard shelf.move, operation.contains(.move) else { return }
+        shelf.paths.removeAll { $0 == action.arg }
         kept.save(shelf)
         host.redraw()
     }
