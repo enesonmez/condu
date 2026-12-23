@@ -454,7 +454,10 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
   no shell, so nothing in a file's name can become a command. It is started
   only if it is a real file at exactly that place (no link that leads
   elsewhere), runnable, not writable by group or others, and owned by root or
-  the user: if anybody could have put something else there, it is not started.
+  the user. That keeps out the other users of the Mac, not the user's own
+  programs: LibreOffice, where the user installed it, is the user's own file,
+  and a program running as that user could put another in its place, which
+  Condu would then start as its child. Nothing checks who signed it.
 - It gets a small environment of its own (PATH, HOME, TMPDIR, USER, LOGNAME,
   LANG; nothing else of Condu's) and no input.
 - It has a time limit: 300 seconds for macOS' picker, 20 for a whole screen,
