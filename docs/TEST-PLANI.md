@@ -545,11 +545,10 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       engellendi" demiyor; "Edit" ile çıkarılan satırdan gidiyor.
 - [x] `GN-3` Mac uyurken zamanı gelen hatırlatıcı uyanınca bir kez söyleniyor; uykuda
       süresi dolan sayaç uyanınca bitmiş görünüyor ve söylüyor.
-- [ ] `GN-4` Uzun süre açık kalma: en az sekiz saat, arada ses aygıtı birkaç kez
+- [x] `GN-4` Uzun süre açık kalma: en az sekiz saat, arada ses aygıtı birkaç kez
       değişerek ve Mac bir kez uyuyarak. Ada takılmıyor; bellek ve işlemci
       baştakiyle aynı düzeyde (sayılar [footprint.md](footprint.md)'ye yazılır).
-      Ses aygıtı 22 Aralık 2026'da altı kez değiştirildi, işlemci eski düzeyine
-      indi; aynı kopyanın sabah ölçümü kaldı.
+      **Denenmeyen:** Mac hiç uyumadan sekiz saat.
 - [x] `GN-5` "Hareketi azalt", "Saydamlığı azalt" ve "Kontrastı artır" açıkken ada
       okunuyor ve bozulmuyor.
 - [ ] `GN-6` VoiceOver açıkken sekmeler ve düğmeler okunuyor ve basılabiliyor.

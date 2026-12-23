@@ -431,6 +431,11 @@ Found by hand on 2026-12-20.
   Condu, which noticed it without a restart: a workbook into PDF and CSV, slides
   into PDF and JPG, a PDF into Word. The user's own open LibreOffice kept
   running. Cancel ended Condu's within two seconds, the limit at 120.
+- Left open for 13 hours, on 2026-12-22 and 23, with the sound output switched
+  six times and the Mac asleep for about 8.4 of them: memory went from 36 to
+  44 MB with the switching and no further overnight (43 to 47 MB), the processor
+  use when idle stayed the same, macOS wrote no report, and in the morning the
+  island, its tabs and the volume popup answered at once.
 
 ### Added: your apps in Search
 

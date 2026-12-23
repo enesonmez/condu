@@ -181,6 +181,12 @@ Birkaç gözlem daha var; hiçbiri ölçüm sayılmaz:
   açık kaldıktan sonra bir kez okundu (`footprint` ve `ps`): 35 MB bellek
   (yerleşik 94 MB), o ana kadar toplam 39 saniye işlemci süresi (bir çekirdeğin
   yaklaşık %0,1'i), çocuk süreç ve açık ağ bağlantısı yok.
+- 22–23 Aralık 2026'da aynı kopya 13 saat açık kaldı; Mac bunun yaklaşık 8,4
+  saatinde uyudu, ses çıkışı akşam altı kez değiştirildi. Bellek (`footprint`)
+  bundan önce 36, sonra 44–45, sabah 43–47 MB; boştayken 20 saniyede akşam 0,02, sabah
+  0,01–0,03 saniye işlemci süresi, 13 saatte toplam 103 saniye. Bellek bir ara
+  107 MB'a çıkıp indi; ne zaman ve neden olduğu bilinmiyor. `leaks` 1 280 bayt
+  buldu; çocuk süreç ve açık ağ bağlantısı yok.
 
 Bellekte yeni tutulanlar (ölçülmedi): Faz 5 ile yalnızca dönüştürücünün durumu
 (seçilen dosyaların yolları, ilerleme) ve Araçlar sekmesi açıkken son iki
