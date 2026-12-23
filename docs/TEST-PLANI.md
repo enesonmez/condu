@@ -616,7 +616,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       `CGDisplayCreateUUIDFromDisplayID` ile alınır.
 - [x] `GN-13` Ayarlar penceresinde soldaki listede seçili sayfanın adı okunuyor (açık ve
       koyu görünümde). Çizim testlerinin resimlerinde seçili satır siyah bir şerit
-      olarak çıkıyor; bu, penceresiz çizimin kusuru. **Denenmeyen:** koyu görünüm.
+      olarak çıkıyor; bu, penceresiz çizimin kusuru.
 - [x] `GN-14` Çentikli ekranda, Pencere öğeleri'ndeki zamanlayıcı bir saatten uzun
       kurulup başlatılınca kapalı adadaki kalan süre ("1:15:30") kesilmeden görünüyor.
 

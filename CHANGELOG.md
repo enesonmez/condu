@@ -121,7 +121,7 @@ the updater does nothing at all.
   be cut (not drawn yet).
 - **To try by hand,** in `docs/TEST-PLANI.md`: `GD-4` to `GD-11` except
   `GD-7`, `GN-11`, `GN-12`, `GU-1` to `GU-4`, and the new `GN-13` and `GN-14`.
-- **Tried by hand since** (2026-12-23): `GN-11`, `GN-13` in the light look, the
+- **Tried by hand since** (2026-12-23): `GN-11`, `GN-13`, the
   new rows in Settings, the weather by position alone, `GD-5`, `GD-6`,
   `GD-11`, `GD-4` without the night's sleep, and `GN-7` with the `.dmg`: marked as
   downloaded, macOS stopped it and "Open Anyway" opened it.
