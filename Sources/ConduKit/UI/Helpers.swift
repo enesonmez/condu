@@ -45,9 +45,11 @@ public enum DateText {
     }
 
     /// For the head of a column, without the full stop some languages put after it. Never cut: in Portuguese two
-    /// letters are "se" for Monday and for Friday, and in Vietnamese all days but one begin with "Th".
+    /// letters are "se" for Monday and for Friday. In Vietnamese the shortest names, "T2" to "T7": the short ones
+    /// grew from "Th 2" to "Thứ 2" with a later macOS 26, too long for a column.
     static func weekdayHead(_ weekday: Int) -> String {
-        weekdayShort(weekday).replacingOccurrences(of: ".", with: "")
+        if I18n.shared.lang == .vi, let s = formatter().veryShortStandaloneWeekdaySymbols, s.count == 7 { return s[(weekday + 1) % 7] }
+        return weekdayShort(weekday).replacingOccurrences(of: ".", with: "")
     }
 
     public static func weekdayLong(_ weekday: Int) -> String {
