@@ -44,7 +44,8 @@ the Mac's, no network: the test hands them in.
   `host.fakeSeal(locked:)`, `host.services.scriptControls()`.
 - Only `ConvertTests.swift` names the real converter, on made-up files in a
   folder of its own, and `SealTests.swift` the real seal, on a Keychain file of
-  its own.
+  its own. `UpdaterTests.swift` runs macOS' own `codesign`, `ditto` and
+  `security` on tiny made-up apps and a keychain file of its own.
 - A picture the README shows is added in `scripts/pictures.sh`, not copied by
   hand.
 
@@ -61,7 +62,10 @@ the Mac's, no network: the test hands them in.
   `app.send("service", ["music": …])`, and likewise `usage`, `processes`,
   `notices`, `controls`, `seal`, `desktop`, `screen`, `picker` and `runner`,
   tell it what to answer and give back what was asked of it. `runner` must
-  report nothing.
+  report nothing, except in the updater's test: `ditto` is the one program that
+  really runs under `--e2e` (`ScriptedRunner.real`), on an archive the test made.
+- An update is driven on a copy of the built app in the test's own folder
+  (`UpdateE2E.swift`), signed with a key made in the test.
 - `--e2e` only starts together with `--data-dir`, and not on the usual data
   folder (`ConduApp.main`).
 - With `--e2e` every adapter is the scripted one (`AppServices.adapters`)
@@ -96,6 +100,9 @@ the Mac's, no network: the test hands them in.
 | `CONDU_APP=<path>` | the bundle E2E drives |
 | `CONDU_PASTEBOARD=<name>` | the app watches a clipboard of that name instead of the user's (E2E sets it) |
 | `CONDU_SEAL=locked` | E2E: the sealing key starts locked |
+| `CONDU_UPDATE_KEY=<base64>` | read only with `--e2e`: the public key updates are checked with, in place of `Updater.key` |
+| `CONDU_FEED`, `CONDU_PACKAGE` | set by `scripts/package.sh`: the feed and the package it just made, for `theFeedJustMadeIsOneThisConduTakes` |
+| `CONDU_KEYCHAIN=<file>` | `update-key.sh`, `sign-update.sh` and `package.sh` use that keychain instead of the user's |
 | `CONDU_NET=<http://127.0.0.1:port>` | read only with `--e2e`: every request goes to that stub as `/<real host>/<path>?<query>`. Without it nothing is answered (`NoNet`). `live` asks the real services, only for the check made by hand |
 | `CONDU_LIVE_NET=1` | runs the tests that ask the real services |
 | `CONDU_LIVE_DESKTOP=1` | runs the one that changes the real desktop and puts it back |

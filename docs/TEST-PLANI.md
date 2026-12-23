@@ -110,6 +110,7 @@ Bugün olanlar:
 | `SystemTabsTests.swift` | Faz 4'ün sekmeleri ve Mac'ten gelen pop-up'lar |
 | `SealTests.swift` | Mühür: gerçek `KeychainSeal`, testin kendi Anahtar Zinciri dosyasıyla |
 | `RunTests.swift` | Faz 5: süreç başlatan tek kapı (`MacRunner`, sistemin zararsız programlarıyla; `ScriptedRunner`) |
+| `UpdaterTests.swift` | Faz 6: güncellemenin denetimleri ve yer değiştirme, uydurma küçük uygulamalar ve gerçek `ditto` ile; betiklerin imzasını uygulamanın kabul etmesi (testin kendi Anahtar Zinciri dosyasıyla) |
 | `CaptureTests.swift` | Faz 5: ekran görüntüsü aracı (`MacScreen` betikli bir `Runner` ile) ve betikli ekran (`ScriptedScreen`) |
 | `ConvertTests.swift` | Faz 5: gerçek dönüştürücü (`MacConverter`), testin kendi yaptığı dosyalarla; LibreOffice'i oynayan bir taklitle |
 | `ToolsTabTests.swift` | Faz 5: Araçlar sekmesi: görseller, ekran görüntüsü davranışı, dönüştürücü davranışı |
@@ -373,6 +374,13 @@ Araçlar (`ToolsE2E.swift`):
 6. Bütün bunlar boyunca hiçbir program başlatılmaz (`{"runner": true}`
    boş döner).
 
+Güncelleme (`UpdateE2E.swift`): kurulu uygulama derlenenin testin klasöründeki
+bir kopyasıdır.
+
+1. İmzalı güncelleme bulunur, ikinci basışta kurulur ve Condu aynı veriyle
+   yeniden başlar; bakarken paket istenmez.
+2. Başkasının imzaladığı güncellemenin paketi istenmez bile; uygulama aynı kalır.
+
 Şarkı sözlerinin uçtan uca senaryosu **yoktur**: sözlerin istenmesi ve
 söylenen satırın gösterilmesi birim ve çizim düzeyinde sınandı (sahte ağla),
 derlenmiş uygulamada sahte sunucuyla sürülmedi.
@@ -381,7 +389,7 @@ derlenmiş uygulamada sahte sunucuyla sürülmedi.
 
 | Faz | Senaryo |
 |---|---|
-| 6 | Güncelleme (sahte sunucu), yazma çiti (`sandbox-exec`), 60 saniyelik dayanıklılık |
+| 6 | Yazma çiti (`sandbox-exec`), 60 saniyelik dayanıklılık |
 | 6 | Her sekme, çevirileri tamamlanan on dilin her birinde iki genişlikte çizilir (bugün yalnızca Türkçe) |
 | 6 | Önceki sürümün veri klasörüyle başlatma: hiçbir veri yitmez, hiçbir dosya `.bad` olmaz |
 | 6 | Dolu bir diskte kaydetme: var olan dosya bozulmaz |
@@ -396,11 +404,9 @@ derlenmiş uygulamada sahte sunucuyla sürülmedi.
 | `scripts/check-forbidden.sh` | Kaynakta ve ikilide yasaklı çağrı yok; neye baktığı [SECURITY.md](../SECURITY.md) içinde |
 | `scripts/check-docs.py` | Belgelerde kırık bağlantı yok, test sayısı ve boyut yalnızca kendi yerinde, `CLAUDE.md` kısa, `.claude/rules/` dosyaları var olan dosyalara bakıyor |
 
+`scripts/package.sh` ilk üçünü dağıtılacak uygulamaya da uygular.
 `scripts/measure.sh` (`make measure`) kapı değildir: bellek ve işlemciyi ölçer,
 hiçbir sayıda düşmez; sonuçları [footprint.md](footprint.md) içindedir.
-
-Planlanan: `scripts/package.sh`. `Makefile` içinde hedefi var ama betik henüz
-yazılmadı; Faz 6.
 
 ## 6. Canlı testlerin kuralları
 
@@ -410,7 +416,9 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
   ayarlarına yazmaz. Dönüştürme testleri yalnızca kendi geçici klasörlerindeki
   uydurma dosyalarla çalışır; ekran görüntüsü testleri testin kendi klasörüne
   yazar.
-- **Hiçbir test gerçek bir program başlatmaz,** bir tane dışında:
+- **Güncelleme testleri** macOS'in kendi `ditto`, `codesign` ve `security`
+  araçlarını yalnızca testin yaptığı dosyalar üzerinde çalıştırır. Bunun dışında
+  **hiçbir test gerçek bir program başlatmaz,** bir tane dışında:
   `theRealToolWritesAPicture` (`CONDU_LIVE_SCREEN=1`) gerçek `screencapture`'ı
   gerçek `MacRunner` ile, ekranın sol üst köşesindeki 8 × 8 noktalık bir kare
   için başlatır ve resmi siler. `RunTests` gerçek `MacRunner`'ı yalnızca
@@ -969,3 +977,15 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       bir günden eski iş klasörü siliniyor (daha yenisi silinmiyor).
 - [x] `DN-12` Araçlar sekmesi kapalıyken Etkinlik İzleyici'de Condu'nun çocuk süreci
       yok; açıkken de bir şey çalıştırmadıkça yok.
+
+### Güncelleme ve paket (ilk yayınla)
+
+- [ ] `GU-1` Tarayıcıyla indirilen `.dmg`: Applications'a sürükleniyor, ilk
+      açılışta macOS durduruyor, "Open Anyway" ile açılıyor. `.zip` ile de.
+- [ ] `GU-2` O kopya `/Applications` içindeyken gerçek adresten kendini
+      güncelliyor; macOS "App Management" için bir şey sorarsa ya da engellerse ne
+      olduğu yazılıyor.
+- [ ] `GU-3` Güncellemeden sonra Gatekeeper sormuyor ve aynı sertifikayla
+      imzalanmış sürümde izinler duruyor.
+- [ ] `GU-4` `make update-key` gerçek oturum Anahtar Zinciri'nde; `make package`
+      sonra anahtarı sormadan okuyor.

@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed: 19 December 2026. Applies to Condu 0.1.0 (an unreleased
+Last changed: 23 December 2026. Applies to Condu 0.1.0 (an unreleased
 development version).
 
 **In short:** Condu has no accounts, no ads and no tracking (telemetry).
@@ -409,6 +409,7 @@ request today's Condu can make:
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour and when the day changes; the day's picture is fetched once | the same |
 | Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Use the Music tab while Spotify plays | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once each time a song comes into view, after you have allowed Condu to ask Spotify | a request for the cover's picture, at the address Spotify itself gave |
+| Switch "Look for updates" on (**Settings, General**; off by default), or press "Look now" there; both only once an update address is set (`[update] feed`) and the program has the makers' key, and today it has neither | the host of that address; after "Install and restart", the host the signed feed's file names for the package | with the switch on, a minute after each start and then once a day; with "Look now", at once; the package only when you press "Install and restart" | a plain request for the file: no number or name of your Mac, but, as in every request, the version of Condu that asks |
 
 With `latitude` and `longitude` given under `[widgets]`, the name is not sent;
 only the position is.
@@ -445,20 +446,7 @@ been tried, and Condu does not stop it.
 
 ## Planned
 
-None of the following exists yet.
-
-### What will be kept on your Mac
-
-Nothing new is planned.
-
-### What will go online
-
-| Service | When | What it gets |
-|---|---|---|
-| The update address | only once the project has a release address and while "Look for updates" is on (off by default) | a request for the newest version |
-
-That request will be made the same way as today's: no cookies, no cache,
-https only.
+Nothing new that would be kept on your Mac or go online.
 
 ## What you can do
 

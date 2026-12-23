@@ -107,14 +107,15 @@ make pictures  # shots, then the README's pictures into docs/pictures
 make e2e       # builds the app, starts it and drives it end to end (E2ETests)
 make gates     # size, compatibility, forbidden APIs, documents
 make all       # app, test, e2e, gates
+make package   # dist/: the .zip and .dmg handed out, and the updates' signed feed
 ```
 
 - Do not call `swift test` directly: `scripts/test.sh` gives the path to Swift
   Testing by hand, which the Command Line Tools need.
-- `make signing` makes a certificate in the user's keychain, once: only the
-  user runs it.
-- `make measure` shows a second island for about six minutes; `make package`
-  has no script yet (Phase 6).
+- `make signing` (a certificate) and `make update-key` (the key updates are
+  signed with) put something into the user's keychain, once: only the user runs
+  them.
+- `make measure` shows a second island for about six minutes.
 - `scripts/make-icon.swift` is run only when the icon changes.
 - `CONDU_LOG=1` writes debug output to stderr; `CONDU_LANG=tr` forces the
   language; `CONDU_RESOURCES=<folder>` changes the resource folder.

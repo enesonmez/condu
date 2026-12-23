@@ -20,11 +20,12 @@ comes in later phases.
   device's connection, and light or dark (see "What the app changes outside
   its own folder today"). For everything else it only opens the page of
   System Settings in question.
-- It starts a program in two cases only, both after a click or key of the
-  user and both through one file, `Sources/ConduKit/System/Run.swift`, with a
+- It starts a program in three cases only, each after a click or key of the
+  user and all through one file, `Sources/ConduKit/System/Run.swift`, with a
   list that is written in that file: macOS' own `/usr/sbin/screencapture` for
-  a screenshot, and LibreOffice's `soffice` to convert a spreadsheet or a
-  presentation if the user installed LibreOffice in `/Applications`. There is
+  a screenshot, LibreOffice's `soffice` to convert a spreadsheet or a
+  presentation if the user installed LibreOffice in `/Applications`, and
+  macOS' own `/usr/bin/ditto` to unpack an update (see "Updates"). There is
   no `osascript`, no shell and no other program; at launch and at rest it
   starts none. AppleScript is run inside the app. See "How Phase 5 starts a
   program and writes for the user".
@@ -33,7 +34,8 @@ comes in later phases.
   "macOS permissions").
 - It does not write to `/System`, `/Library`, `/usr`, `/bin`, `/sbin`, `/etc`,
   `/var`, `/opt`, `/Applications`, or to any part of the user's `~/Library`
-  that is not its own.
+  that is not its own. The one exception is its own app, wherever that lies,
+  while it installs an update.
 - It does not change or hide the macOS Dock. It does not move, hide or close
   other apps' windows. It ends another app only from the Task Manager, only
   one of the user's own apps, and only after the user said so twice (see
@@ -43,7 +45,8 @@ comes in later phases.
   that belongs to the user (clipboard text, titles, network names, a
   calendar's link or any other address that was asked, a notification's
   words, a song, an app's name).
-- It does not update itself (see below).
+- It does not update itself without a click, and takes no update that isn't
+  signed with the makers' key (see "Updates").
 
 ## Why not the App Sandbox
 
@@ -69,9 +72,9 @@ data folder does not open the gate.
 | The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files, and the work folders in which every converted file and screenshot is first made (`workFolder()`) |
 | Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 11–12 |
 
-**Only during an update** (if the updater has called `grantOwnBundle`): the
-app's own bundle and, next to it, `<bundle>.new` and `<bundle>.old`. The
-updater is not written yet; today this permission is never given.
+**Only while an update is put in place:** the app's own bundle and, next to it,
+`<bundle>.new` and `<bundle>.old`. The permission is given in one function,
+`Updater.put` (`grantOwnBundle`), and taken back when it ends, however it ends.
 
 **Always refused** (even if the user picked it)
 
@@ -141,7 +144,8 @@ fails. The exact patterns are in the script; they are about:
 
 A file is left out by its name alone: a line elsewhere that names it in a
 comment is still found. The gates refuse to judge an app built before the
-source last changed (`scripts/check-size.sh`).
+source last changed (`scripts/check-size.sh`). `make package` puts the very app it
+packs through the same gates.
 
 On top of this, `scripts/check-compat.sh` checks that the binary links only to
 libraries under `/System/Library/Frameworks/` and `/usr/lib/`: there is no
@@ -191,6 +195,7 @@ appears in the data folder apart from the expected files.
 Two kinds of file are written outside the data folder, both through
 `FileGate.deliver` (see "How Phase 5 starts a program and writes for the
 user"): a screenshot the user took, and a file the user had converted.
+Besides them only Condu's own app is replaced, by an update.
 Nothing else is. These are the things the fifteen tabs and the popups do
 beyond the data folder, all with public APIs, all at user level, and each only
 when the user does what the last column says:
@@ -221,6 +226,7 @@ when the user does what the last column says:
 | Registers a second key combination for itself | Carbon `RegisterEventHotKey` | while the Tools tab is switched on and `[screenshots] hotkey` is not empty (⌃⇧4 by default) |
 | Converts a file and saves the result next to it | macOS' own frameworks (ImageIO, AVFoundation, PDFKit, AppKit's document reader); the file through `FileGate.deliver` | a chip in the Tools tab, after files were dropped or chosen |
 | Starts LibreOffice | `soffice` through `Run.swift`, on a copy of the file in Condu's work folder | a chip for a spreadsheet, a presentation or PDF into Word, only if LibreOffice is in `/Applications` |
+| Replaces its own app and starts it again | `ditto` through `Run.swift` to unpack, then `FileGate` (see "Updates") | "Install and restart" in Settings, once an update was found |
 
 About the desktop picture: it is changed with the one public call and nothing
 else; no setting of macOS is written and no file of the system's wallpaper
@@ -447,8 +453,11 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
 
 ### Starting a program (`Run.swift`)
 
-- The list is the `RunTool` enum: `/usr/sbin/screencapture` and
-  `/Applications/LibreOffice.app/Contents/MacOS/soffice`. A caller names a
+- The list is the `RunTool` enum: `/usr/sbin/screencapture`,
+  `/Applications/LibreOffice.app/Contents/MacOS/soffice` and `/usr/bin/ditto`.
+  `ditto` is given only `-x -k`, the downloaded package and an empty folder,
+  both in a work folder of Condu's own, and only after the package's hash was
+  found to be the signed one. A caller names a
   case, never a path. A new program is a new case, in that one file.
 - A program is started by its full path with its arguments as a list: there is
   no shell, so nothing in a file's name can become a command. It is started
@@ -461,13 +470,13 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
 - It gets a small environment of its own (PATH, HOME, TMPDIR, USER, LOGNAME,
   LANG; nothing else of Condu's) and no input.
 - It has a time limit: 300 seconds for macOS' picker, 20 for a whole screen,
-  120 for LibreOffice. When it is up, or when the user presses Cancel, the
+  120 for LibreOffice and for `ditto`. When it is up, or when the user presses Cancel, the
   program is asked to end and, 2 seconds later, ended for good.
 - It is never started on the main thread (it would make the island stand
   still); the call refuses and gives nil there.
 - What it prints is kept to 64 KB and used for the log only; the arguments are
   never logged.
-- Both programs run with the user's own rights. Nothing is started with more.
+- All three run with the user's own rights. Nothing is started with more.
 
 ### Screenshots
 
@@ -594,7 +603,8 @@ A Condu started with `--e2e` never reaches the internet by itself: its requests
 go to a small server the test starts on 127.0.0.1 (`CONDU_NET`, not read at all
 without `--e2e`), or nowhere. It also gets stand-ins for what reaches into
 macOS: the players, the switches, the desktop picture, the Keychain, the screen,
-Notification Centre, what runs and every started program. So a test changes
+Notification Centre, what runs and every started program but one: `ditto`
+really runs, on an archive the test made itself. So a test changes
 nothing on the Mac it runs on. What stays real there: the list of apps and the
 search for files, the list of drives, the converter (on files the test made)
 and the clipboard, for which the tests name one of their own. How that works
@@ -608,6 +618,11 @@ The tests drive the app over a local Unix socket
 
 - The socket is opened **only** when the app is started with `--e2e <path>`.
   A normal start has no such channel; a network port is never opened.
+- **The packaged app has no test mode at all.** `make package` builds with
+  `-DSHIP`: `--e2e` ends the program with a message, and the code that would
+  open the socket, put the stand-ins in place or read the tests' own update
+  key is left out. The script stops if the app it
+  built doesn't have that message in it.
 - `--e2e` is refused without `--data-dir`, and with the usual data folder: on
   the user's own data whoever held the socket could have what is sealed there
   opened with the Keychain's key.
@@ -677,12 +692,59 @@ stays in the file and in the list, with a lock. Following a
 calendar is therefore the other thing that makes the Keychain item, under the
 same label.
 
-## Updates (planned, Phase 6)
+## Updates
 
-- Off by default; never runs while the feed address (`[update] feed`) is
-  empty.
-- Only an update signed with the project's key (CryptoKit P-256) is accepted.
-- Nothing is installed without the user clicking.
+The decision and what it leaves open:
+[docs/adr/0009-kendini-guncelleme.md](docs/adr/0009-kendini-guncelleme.md) (in
+Turkish). The code is `Sources/ConduKit/System/Updater.swift`.
+
+**Today none of this runs.** It needs the public half of the makers' key in the
+program (`Updater.key`) and an address in the settings (`[update] feed`). Both
+are empty; with either empty nothing is asked and nothing is installed.
+
+**When something goes online.** Looking fetches one small file, the feed (at most
+16 KB): by itself only while "Look for updates" is on (off by default), otherwise
+only on "Look now". The package is fetched only on "Install and restart". Who is
+asked, and how often, is in [PRIVACY.md](PRIVACY.md#what-goes-online). One
+exception to the switch: if it is turned off within about a minute after a start
+(or after it was turned on), the one look that was already set still happens.
+
+**What is checked, in this order:**
+
+1. The feed is signed with the makers' key: ECDSA P-256 over the app's id, the
+   version, the package's size and its SHA-256. Its other field, the package's
+   address, is not signed; it must be https.
+2. The version is newer than the one that runs. An older one is not taken,
+   however well signed.
+3. After the click: Condu's app can be replaced by the user without a password,
+   and doesn't run from the hidden copy macOS makes of a fresh download.
+4. The package has exactly that size (at most 16 MB) and that SHA-256.
+5. Unpacked in a work folder, it is an app whose code seal is whole, nested code
+   included, with the id `dev.condu.mac` and the version of the feed.
+6. Copied beside the old app as `Condu.app.new`, it passes the same look again.
+
+The seal says that nothing was changed, not who made the app; that is what the
+key is for.
+
+**What a failure leaves.** Up to here the installed app has not been touched;
+the work folder and the copy are removed. Then the old app is renamed to
+`Condu.app.old` and the new one takes its name; if the second step fails, the
+first is undone. If Condu is killed or the power goes exactly between the two,
+no app is left under its name, and the old and the new one lie beside it. After
+the swap the old one is deleted and Condu starts again.
+
+**What this does not stop.**
+
+- A program that already runs as the user could change the new app between the
+  last look and the swap; it could change the installed app without that too.
+- Whoever has the private half of the key. It is made by `make update-key` on
+  the Mac the releases are made on and lies in that user's login keychain, where
+  a program running as that user can read it. It is never in the repository.
+- Whoever controls the feed's address can hold a new version back.
+
+An update that Condu fetched carries no quarantine mark, so Gatekeeper does not
+stop it as it does a downloaded copy (looked at on macOS 26.3.1). The checks
+above are what stands in its place.
 
 ## Reporting a vulnerability
 

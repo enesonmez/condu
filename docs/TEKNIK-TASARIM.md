@@ -359,8 +359,8 @@ Tablolar: üst düzey (`theme`, `panels`), `[general]`,
 `bluetooth_gone`, `wifi`, `power`, `notifications`), `[music]` (`player`,
 `lyrics`), `[notifications]` (`system`, `mute`), `[taskmgr]` (`sort`) ve
 `[island]` içinden `music_title` ile `music_line`; Faz 5 ile `[screenshots]`'ın
-tamamı (`hotkey`, `folder`, `copy`, `sound`). Kalan `[update]` okunur ve
-doğrulanır ama kullanan özellik henüz yoktur.
+tamamı (`hotkey`, `folder`, `copy`, `sound`). Faz 6 ile
+`general.updates` ve `[update]` (`feed`; bölüm 22).
 
 Faz 4'te bir varsayılan değişti: `[notifications] system` artık `false`
 (önce `true` idi ve onu okuyan bir şey yoktu). Nedeni bölüm 20'de.
@@ -523,7 +523,7 @@ söyler ve onlardan ne istendiğini geri verir (`AppServices.e2e`):
 | `controls` | ses, sessiz, mikrofon, Wi-Fi, ağlar, aygıtlar, çıkışlar, pil, `trusted`, `refusesDark`; `say`: `volume`, `mic`, `wifi`, `bluetooth`, `wireless`, `power`, `key up`, `key down`, `key mute`, `caps on` | `did`, `listening`, `keys`, `took`, gösterilen pop-up |
 | `screen` (Faz 5) | `permissionNow` ve `answer` (`allowed`, `unasked`, `refused`; izin şimdi ne ve macOS'in sorusuna ne yanıt verir), `result` (`taken`, `cancelled`, `failed`) | `questions`, `captures` |
 | `picker` (Faz 5) | macOS'in dosya penceresinin sıradaki seçimi: `files` (yollar), `folder` (boş dize: vazgeçti) | `asked` |
-| `runner` (Faz 5) | hiçbir şey; yalnızca sorulur | `ran`: başlatılması istenen programlar, boş olmalıdır |
+| `runner` (Faz 5) | hiçbir şey; yalnızca sorulur | `ran`: başlatılması istenen programlar; güncelleme dışında boş olmalıdır |
 
 Saat ileri sarılınca `ControlServer.clockMoved` yayımlanır; Ekran süresi
 sekmesi bunu dinleyip bir bakış daha yapar.
@@ -583,7 +583,7 @@ bağdaştırıcılar:
 | `services.processes` | `ProcessSource` → `MacProcesses` (testte `ScriptedProcesses`) | Mach host istatistikleri, libproc, I/O Kit disk sayaçları, `getifaddrs`; `NSRunningApplication` |
 | `services.usage` | `UsageSource` → `MacUsage` (testte `ScriptedUsage`) | `NSWorkspace` bildirimleri, öndeki uygulama, boşta süre, güç iddiaları |
 | `services.notices` | `NoticeSource` → `MacNotices` (testte `ScriptedNotices`) | SQLite3 ile salt-okunur veritabanı; dosya sistemi izleyicisi |
-| `services.runner` | `Runner` → `MacRunner` (testte `ScriptedRunner`) | `Process`; yalnızca `RunTool` listesindeki iki program (bölüm 21) |
+| `services.runner` | `Runner` → `MacRunner` (testte `ScriptedRunner`) | `Process`; yalnızca `RunTool` listesindeki üç program (bölüm 21 ve 22) |
 | `services.screen` | `ScreenSource` → `MacScreen` (testte `ScriptedScreen`) | `screencapture` (`runner` ile); `CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess` |
 | `services.picker` | `FilePicker` → `MacPicker` (testte `ScriptedPicker`) | `NSOpenPanel` |
 | `services.converter(gate)` | `Converter` → `MacConverter` (testte `ScriptedConverter`; `--e2e`'de gerçeği) | ImageIO, AVFoundation, PDFKit, AppKit belge okuyucuları; LibreOffice `runner` ile |
@@ -1589,15 +1589,41 @@ Testte `runner`, `screen` ve `picker` betiklidir; dönüştürücü `--e2e`'de
 gerçektir, betikli bir `runner`'ın arkasında ([TEST-PLANI.md](TEST-PLANI.md),
 bölüm 3 ve 4).
 
-## 22. Planlanan bağdaştırıcılar
+## 22. Faz 6: güncelleme
 
-Aşağıdakinin hiçbiri henüz yazılmadı (yazılmış olanlar bölüm 17'deki
-tablodadır). Her biri bir protokolün arkasında duracak ve `host.services`
-üzerinden alınacak. Hepsi public API'dir.
+Karar ve açık kalanlar: [ADR 0009](adr/0009-kendini-guncelleme.md). Neye hangi
+sırayla bakıldığı ve başarısızlığın ne bıraktığı:
+[SECURITY.md](../SECURITY.md#updates).
 
-| Özellik | macOS tarafı | Faz |
-|---|---|---|
-| Güncelleme | CryptoKit P-256 imza doğrulama | 6 |
+| Dosya | İşi |
+|---|---|
+| `ConduCore/Update.swift` | saf: `UpdateFeed` (besleme dosyası; eksik ya da akla yatmayan bir alan varsa hiç okunmaz), imzanın üzerine atıldığı metin (`signed`), sürüm karşılaştırma (`Versions`) |
+| `System/Updater.swift` | durumlar, denetimler, yer değiştirme; anahtarın açık yarısı (`Updater.key`) |
+| `App/AppServices.swift`, "Updates" | ne zaman bakılacağı, Ayarlar satırının sözleri, adanın söylediği |
+
+- **Besleme** bir JSON dosyasıdır: `version`, `url`, `size`, `sha256`,
+  `signature`. İmza `dev.condu.mac`, sürüm, boyut ve özetin, her biri kendi
+  satırında, SHA-256 ile ECDSA P-256 imzasıdır (DER, base64). Anahtar DER
+  `SubjectPublicKeyInfo` biçimindedir, o da base64. İkisi de `openssl`'in
+  verdiğidir ve CryptoKit olduğu gibi okur.
+- **Durumlar** (`Updater.State`): `unknown` → `looking` → `newest`, `out(feed)`
+  ya da `failed(why)`; `out` → `installing(feed)` → yeniden başlatma ya da
+  `failed`. `Why`: `noAnswer`, `notOurs`, `cantReplace`. Kurarken yeni bir bakış
+  başlamaz. Değişiklik ana iş parçacığında `changed` ile söylenir.
+- **Kim çağırır.** `syncUpdates` açılışta ve ayar değişince çalışır: `[general]
+  updates` açıksa ve `canLook` tutuyorsa (anahtar var, adres https) bir dakika
+  sonrası için tek, bir de günlük zamanlayıcı kurar. Ayarlar'daki düğme
+  `settingsAction("update")`'e gelir: durum `out` ise `install`, değilse `look`.
+  Kendiliğinden bakışın başarısızlığı söylenmez, düğmeyle istenenin söylenir.
+- **Kurma** `work.inTurn` içinde `fetchAndPut`'tur; adımlar durağan işlevlerdir,
+  her biri tek başına sınanır. Bitince `ConduApp.restart()` yeni uygulamayı
+  `--replaces` ile başlatır ve eskisi kapanır.
+- **İki test kapısı.** `CONDU_UPDATE_KEY` yalnızca `--e2e` ile okunur ve
+  `Updater.key`'in yerine geçer. `ScriptedRunner.real` adı geçen programları
+  gerçekten çalıştırır; `--e2e`'de yalnızca `ditto`'dur. `-DSHIP` ile derlenen
+  uygulamada ikisine de yol yoktur.
+
+### Oturum açılışında başlatma
 
 Oturum açılışında başlatma bağdaştırıcısı (`System/LoginItem.swift`) yazıldı:
 macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate` üzerinden yazılan
@@ -1652,4 +1678,24 @@ yazamadığı (`ConvertPictures.canWrite`).
    böyle değildir: Apple takımı olmayan uygulamada anahtarı yine derlemeye
    bağlar; "Unlock…" her derlemeden sonra gerekir.
 
-`.zip` ve `.dmg` paketleme ile bellek/işlemci ölçümü Faz 6'dadır.
+`scripts/package.sh` (`make package`) dağıtılanı yapar:
+
+1. Uygulamayı `build-app.sh` ile, `-DSHIP` bayrağıyla ve kendi klasörlerinde
+   (`build/package`, `.build/ship`) derler; testlerin sürdüğü `build/Condu.app`
+   değişmez. Boyut, uyumluluk ve yasak taraması bu uygulamaya bakar, sonra mühre.
+2. `dist/Condu-<sürüm>.zip`: `ditto -c -k --norsrc --keepParent`. `--norsrc`
+   olmadan macOS'in dosyalara koyduğu işaretler (`com.apple.provenance`) arşive
+   `._` dosyaları olarak girer; `ditto` onları geri toplar ama `unzip` ile
+   açanın uygulamasında mühür bozulur (denendi). Arşiv açılıp mühre bir daha
+   bakılır.
+3. `dist/Condu-<sürüm>.dmg`: `hdiutil` ile sıkıştırılmış, salt-okunur, içinde
+   uygulama ve `/Applications` bağlantısı.
+4. Anahtar varsa ve paketin duracağı adres `CONDU_PACKAGE_URL` ile verildiyse
+   `dist/update.json` (`scripts/sign-update.sh`). Ardından uygulamanın kendi kodu
+   bu beslemeyi ve paketi alıp uydurma, eski bir uygulamanın üzerine kurar
+   (`theFeedJustMadeIsOneThisConduTakes`); kurmazsa besleme silinir ve betik
+   durur. `Updater.key` boşken ya da başka bir anahtarken de böyle olur.
+
+`scripts/update-key.sh` (`make update-key`) anahtarı bir kez yapar; nerede
+durduğu ve bedeli betiğin başındadır. Hiçbir betik bir şey yüklemez. Bellek ve
+işlemci ölçümü henüz yoktur.

@@ -41,7 +41,8 @@ at it and it opens downwards into a row of tabs.
   it writes goes through one gate, which keeps it to its own folders and to
   the two things you ask for: a screenshot, and a converted file next to its
   original. System folders and your Library are always refused. The only
-  programs it ever starts are macOS' own screenshot tool and, if you have
+  programs it ever starts are macOS' own screenshot tool, macOS' own unpacker
+  for an update you asked for and, if you have
   it, LibreOffice. What it switches on your Mac (the volume, dark mode, Wi-Fi) is what
   you press, done the way any app may; where macOS offers no public way, the
   tile opens System Settings instead. Every macOS permission is optional and
@@ -151,6 +152,10 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   updated.
 - "Start when I log in" works on macOS 26.3.1. macOS 11 and 12 need another way
   of doing it, which nobody has tried.
+- **Updates and the packaged app.** No real release was ever fetched: the updater
+  was tried with a made-up key, a made-up feed and a server on the same Mac, in
+  a test's folder and not in Applications. `make package` was run on this Mac
+  only, and a copy that was really downloaded has not been opened on any Mac.
 - Memory and processor use have not been measured, apart from what the moving
   bars of a song cost. What single looks showed is in
   [docs/footprint.md](docs/footprint.md) (in Turkish).
@@ -162,6 +167,30 @@ one command and no Xcode. See [Build it yourself](#build-it-yourself).
 
 Condu needs a Mac with Apple silicon and macOS 11 (Big Sur) or later. It does
 not run on Intel Macs.
+
+### A copy you downloaded
+
+`make package` makes a `.dmg` (open it and drag Condu to Applications) and a
+`.zip`. Neither is signed by an Apple developer or notarised, so macOS refuses
+the first start of a copy that came from the internet. If you trust where it
+came from: try to open it once, then press **Open Anyway** under System Settings,
+Privacy & Security. On older versions of macOS, right-click the app and choose
+**Open**. An app you built yourself opens without that question.
+
+### Updates
+
+Condu can install a newer version of itself. **Today's builds can't yet:** the
+project has no release address and no signing key, so the updater stays dark and
+Settings says so. Once there are both:
+
+- **Settings, General, Look for updates** (off at first) looks a minute after each
+  start and once a day; **Look now** looks at once. Either only tells you.
+- **Install and restart** fetches the update, checks that it is signed by Condu's
+  makers and whole, puts it in the old one's place and starts it. If a check
+  fails, nothing is changed. What is checked is in
+  [SECURITY.md](SECURITY.md#updates).
+- Condu has to lie where you may write, such as Applications if you are the
+  Mac's administrator.
 
 ## The island
 
@@ -334,15 +363,15 @@ Phase 5 (the Tools tab) is done and described above. What remains open from
 phases 4 and 5 is trying them against the real thing; see
 [Status](#status).
 
-None of what follows works yet. It is listed so you can see where Condu is
+What follows does not work yet unless it says so. It is listed so you can see where Condu is
 going; each phase ends only when its tests pass, and this README is updated
 then.
 
 ### Phase 6: finishing
 
-Every settings page, complete translations, a signed updater (off until the
-project has a release address), `.zip` and `.dmg` downloads, measured memory
-and processor use.
+Every settings page, complete translations, measured memory and processor use.
+The updater and the packaging are written ([Updates](#updates)); what they
+still need is a release.
 
 ### Not coming
 
@@ -472,6 +501,7 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Switch "a new wallpaper every day" on | the same service, for the chosen section: looked at when Condu starts, every hour and when the day changes; the day's picture goes up once | the same |
 | Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Open the Music tab while Spotify plays | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once each time a song comes into view, and only after you have allowed Condu to ask Spotify | a request for that picture; nothing else |
+| Switch "Look for updates" on (off at first) or press "Look now", once there is an update address and a key; today there is neither | that address: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
 
 How every one of these requests is made: over https only, and a redirect is
 followed only to https; no cookies, no cache on disk, no stored sign-in, never
@@ -498,12 +528,6 @@ only when you click them:
 | A tile in the AI tab | that assistant's site | a visit; nothing from Condu |
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page, where its link is | a visit; nothing from Condu |
 | "Get LibreOffice" in the Tools tab (shown only when LibreOffice is not installed) | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
-
-Still to come, and not in the app's reach today:
-
-| Service | When | What it will get |
-|---|---|---|
-| The update address | only once the project has one and "Look for updates" is on (off at first) | a request for the newest version |
 
 The whole [privacy page](PRIVACY.md) is short, too.
 
@@ -580,6 +604,10 @@ panels = ["search", "notes", "todo", "calendar", "clipboard"]   # the tabs to sh
 [general]
 language = "system"       # or en, de, es, fr, hi, ja, ko, pt-BR, ru, tr, vi, zh-CN
 follow = "follow"         # follow (the pointer), primary or fixed (the one picked in Settings)
+updates = false           # true: look for a newer Condu once a day; needs [update] feed
+
+[update]
+feed = ""                 # https address of the updates' file; empty: never looks
 
 [island]
 idle = "clock"            # clock, line, pill or hidden
@@ -784,9 +812,8 @@ what we want to hear.
 
 **Does it work on an Intel Mac?** No. It is built for Apple silicon only.
 
-**macOS says the app is from an unidentified developer.** Condu is signed
-without a paid developer account and is not notarised. An app you built
-yourself opens without that question.
+**macOS says the app is from an unidentified developer.** See
+[A copy you downloaded](#a-copy-you-downloaded).
 
 **Something is wrong.** Open an issue in this repository and say what you did,
 what happened, your Mac model and your macOS version. Don't put anything
@@ -805,6 +832,7 @@ make shots    # draws the island's pictures into build/shots
 make pictures # shots, then copies the ones this README shows into docs/pictures
 make e2e      # builds the app, starts it and drives it end to end
 make gates    # size (10 MB at most), macOS 11 compatibility, forbidden-API scan
+make package  # a .zip and a .dmg in dist/, built without the tests' way in
 open build/Condu.app
 ```
 
@@ -812,7 +840,8 @@ open build/Condu.app
 end-to-end tests start a copy of the app with a data folder of its own, so they
 never touch your settings, and with stand-ins for the internet, the desktop
 and everything of macOS that phases 4 and 5 talk to, so they ask no player,
-read no notification, switch nothing on your Mac and start no program. Their
+read no notification, switch nothing on your Mac and start no program but macOS'
+unpacker, on an update made up by the test. Their
 copy of the app does convert made-up pictures for real, and saves its
 screenshots in its own data folder instead of your Pictures. The island will flicker at
 the top of your screen while they run.
