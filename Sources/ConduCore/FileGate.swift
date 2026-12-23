@@ -206,6 +206,8 @@ public final class FileGate {
     public func swap(_ a: URL, _ b: URL) throws {
         try checkBelow(a)
         try checkBelow(b)
+        // What was just written is asked onto the disk first: after the step there is no going back to the other.
+        sync_volume_np(a.path, SYNC_VOLUME_FULLSYNC | SYNC_VOLUME_WAIT)
         guard renamex_np(a.path, b.path, UInt32(RENAME_SWAP)) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }
 

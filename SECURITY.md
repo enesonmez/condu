@@ -748,10 +748,17 @@ The seal says that nothing was changed, not who made the app; that is what the
 key is for.
 
 **What a failure leaves.** Up to here the installed app has not been touched;
-the work folder and the copy are removed. Then the two change places in one
-step (`renamex_np` with `RENAME_SWAP`): at no moment is there no app under its
-name, also when Condu is killed or the power goes. After the swap the old one,
-which now lies under `Condu.app.new`, is deleted and Condu starts again.
+the work folder and the copy are removed. Then the new app's bytes are asked
+onto the disk (`sync_volume_np`) and the two change places in one step
+(`renamex_np` with `RENAME_SWAP`): at no moment is there no app under its
+name, also when Condu is killed. What a power cut leaves is up to macOS' file
+system; it was not tried. After the swap the old one, which now lies under
+`Condu.app.new`, is deleted and Condu starts again. If Condu is quit while it
+installs, the copy beside the app and the work folder stay: the next install
+removes the first, the Tools tab the second once it is a day old.
+
+An update for a newer macOS than this Mac has is not put in place (the app's
+own `LSMinimumSystemVersion` says which): it could not start.
 
 **What this does not stop.**
 

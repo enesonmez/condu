@@ -2,20 +2,13 @@
 // fetches it, makes sure it is the makers' own, and puts it in this one's
 // place. Why it is built this way is in docs/adr/0009.
 //
-// What has to hold before anything is changed:
-//   1. the feed's file is signed with the makers' key (ECDSA P-256 over
-//      `UpdateFeed.signed`); the key's public half is in the program
-//      (`Updater.key`), never in config.toml or in the feed;
-//   2. its version is newer than this one: an old package, however well
-//      signed, is not taken;
-//   3. the package has the size and the SHA-256 the signed feed names;
-//   4. unpacked (by macOS' `ditto`, in a work folder of Condu's own that only
-//      the user can enter), it is an app whose seal is whole, with Condu's id
-//      and the feed's version;
-//   5. copied beside this app, it is looked at again where it then lies.
-// Then the two change places in one step (there is no moment without an
-// app), the old one is removed, and Condu starts again. A step that fails
-// leaves everything as it was.
+// What has to hold before anything is changed, in order, and what each
+// check stops, is in SECURITY.md, "Updates". In short: the feed is signed
+// with the makers' key, whose public half is in the program (`Updater.key`);
+// the package is the one the feed names by size and hash; the app in it has a
+// whole seal, Condu's id and that version, also once it lies beside this
+// one. Then the two change places in one step and Condu starts again. A step
+// that fails leaves everything as it was.
 //
 // With no key or no address (`[update] feed`) nothing here ever runs; both
 // are empty until the project has a place to publish from.
@@ -134,7 +127,10 @@ public final class Updater {
         guard (try? gate.write(package, to: zip)) != nil, (try? gate.makeDirectory(out)) != nil,
               runner.run(.ditto, ["-x", "-k", zip.path, out.path], in: work, timeout: 120, stop: nil)?.worked == true else { return .notPut }
         let app = out.appendingPathComponent("Condu.app", isDirectory: true)
-        guard isWhole(app, version: feed.version) else { return .notOurs }
+        // (A folder of that name, not a link to an app that lies elsewhere: the link would be put in place.)
+        guard (try? app.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == false,
+              isWhole(app, version: feed.version) else { return .notOurs }
+        guard runsHere(app) else { return .notPut }
         return put(app, inPlaceOf: bundle, version: feed.version, gate: gate) ? nil : .notPut
     }
 
@@ -146,6 +142,15 @@ public final class Updater {
               SecStaticCodeCheckValidity(found, SecCSFlags(rawValue: kSecCSCheckNestedCode | kSecCSStrictValidate), wanted) == errSecSuccess,
               let info = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")) else { return false }
         return info["CFBundleIdentifier"] as? String == FileGate.bundleID && info["CFBundleShortVersionString"] as? String == version
+    }
+
+    /// Whether this Mac's macOS is new enough for `app`: one that isn't would take the place of a Condu that
+    /// works, and not start.
+    static func runsHere(_ app: URL) -> Bool {
+        guard let needs = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist"))?["LSMinimumSystemVersion"] as? String
+        else { return true }
+        let has = ProcessInfo.processInfo.operatingSystemVersion
+        return !Versions.isNewer(needs, than: "\(has.majorVersion).\(has.minorVersion).\(has.patchVersion)")
     }
 
     /// Puts `app` where `bundle` is: copied beside it, looked at again there, then the two change places.

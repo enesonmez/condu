@@ -538,6 +538,6 @@ Condu {} is out	Condu {} 출시됨
 Install it from Settings, General.	설정 › 일반에서 설치하세요.
 The update address didn't answer.	업데이트 주소가 응답하지 않습니다.
 Not signed by Condu's makers: nothing was changed.	Condu 제작자의 서명이 없어 아무것도 바꾸지 않았습니다.
-Move Condu to Applications first, then try again.	Condu를 응용 프로그램으로 옮긴 다음 다시 시도하세요.
+Move Condu to a folder of your own first.	먼저 Condu를 내 폴더로 옮기세요.
 call mum 6pm	엄마에게 전화 18:00
 The update couldn't be put in place. Nothing has changed.	업데이트를 적용할 수 없습니다. 변경된 내용은 없습니다.

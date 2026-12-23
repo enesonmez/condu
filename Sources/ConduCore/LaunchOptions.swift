@@ -47,13 +47,18 @@ public struct LaunchOptions: Equatable {
         return o
     }
 
-    public static let help = """
-    Condu \(conduVersion)
+    public static var help: String {
+        var lines = """
+        Condu \(conduVersion)
 
-      --data-dir <folder>   keep settings and history in this folder
-      --settings            open Settings at the start
-      --version             print the version
-      --e2e <socket>        test mode: take commands from this socket (only with --data-dir)
-      --replaces <process>  take over from this Condu, which is quitting (Restart Condu)
-    """
+          --data-dir <folder>   keep settings and history in this folder
+          --settings            open Settings at the start
+          --version             print the version
+          --replaces <process>  take over from this Condu, which is quitting (Restart Condu)
+        """
+        #if !SHIP
+        lines += "\n  --e2e <socket>        test mode: take commands from this socket (only with --data-dir)"
+        #endif
+        return lines
+    }
 }

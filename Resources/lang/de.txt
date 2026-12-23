@@ -538,6 +538,6 @@ Condu {} is out	Condu {} ist da
 Install it from Settings, General.	Installieren Sie es unter Einstellungen › Allgemein.
 The update address didn't answer.	Die Update-Adresse antwortet nicht.
 Not signed by Condu's makers: nothing was changed.	Nicht von Condus Machern signiert: nichts geändert.
-Move Condu to Applications first, then try again.	Bewegen Sie Condu erst in den Ordner „Programme“.
+Move Condu to a folder of your own first.	Bewegen Sie Condu zuerst in einen eigenen Ordner.
 call mum 6pm	Mama anrufen 18:00
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.

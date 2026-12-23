@@ -229,7 +229,6 @@ public enum AppServices {
             updateTimer?.invalidate()
             updateTimer = nil
         }
-        app.settings.refresh()
     }
 
     /// What the update's row in Settings says, and its button.
@@ -249,7 +248,7 @@ public enum AppServices {
         switch why {
         case .noAnswer: return tr("The update address didn't answer.")
         case .notOurs: return tr("Not signed by Condu's makers: nothing was changed.")
-        case .cantReplace: return tr("Move Condu to Applications first, then try again.")
+        case .cantReplace: return tr("Move Condu to a folder of your own first.")
         case .notPut: return tr("The update couldn't be put in place. Nothing has changed.")
         }
     }

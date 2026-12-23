@@ -29,10 +29,11 @@ import Testing
     }
 
     @discardableResult
-    static func start(_ tool: String, _ arguments: [String], env: [String: String] = [:]) throws -> Data {
+    static func start(_ tool: String, _ arguments: [String], env: [String: String] = [:], in folder: URL? = nil) throws -> Data {
         let p = Process(), said = Pipe()
         p.executableURL = URL(fileURLWithPath: tool)
         p.arguments = arguments
+        p.currentDirectoryURL = folder
         p.environment = ProcessInfo.processInfo.environment.merging(env) { $1 }
         p.standardOutput = said
         p.standardError = FileHandle.nullDevice
@@ -45,12 +46,13 @@ import Testing
 
     /// A tiny app in `folder`, sealed as a build without a certificate is.
     @discardableResult
-    func app(in folder: String, version: String, id: String = FileGate.bundleID, seal: Bool = true) throws -> URL {
+    func app(in folder: String, version: String, id: String = FileGate.bundleID, seal: Bool = true, needs macOS: String? = nil) throws -> URL {
         let app = host.root.appendingPathComponent("\(folder)/Condu.app"), fm = FileManager.default
         try fm.createDirectory(at: app.appendingPathComponent("Contents/MacOS"), withIntermediateDirectories: true)
         try fm.copyItem(atPath: "/usr/bin/true", toPath: app.appendingPathComponent("Contents/MacOS/Condu").path)
-        let info: [String: Any] = ["CFBundleIdentifier": id, "CFBundleShortVersionString": version, "CFBundleExecutable": "Condu",
+        var info: [String: Any] = ["CFBundleIdentifier": id, "CFBundleShortVersionString": version, "CFBundleExecutable": "Condu",
                                    "CFBundlePackageType": "APPL"]
+        info["LSMinimumSystemVersion"] = macOS
         try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: app.appendingPathComponent("Contents/Info.plist"))
         if seal { try Self.start("/usr/bin/codesign", ["--force", "--sign", "-", app.path]) }
         return app
@@ -197,6 +199,16 @@ import Testing
         #expect(try tried(try zipped(try app(in: "unsealed", version: "2.0.0", seal: false))) == .notOurs)
         #expect(try tried(try zipped(try app(in: "other", version: "2.0.0", id: "com.example.other"))) == .notOurs)
         #expect(try tried(try zipped(try app(in: "older", version: "1.5.0"))) == .notOurs)
+        // The makers' own, but for a macOS this Mac doesn't have: it would take the place of one that works and not start.
+        #expect(try tried(try zipped(try app(in: "later", version: "2.0.0", needs: "99.0"))) == .notPut)
+        // A link called Condu.app, to a sealed app elsewhere: the link would be put in place, not an app.
+        let linked = host.root.appendingPathComponent("linked")
+        try FileManager.default.createDirectory(at: linked, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(atPath: linked.appendingPathComponent("Condu.app").path,
+                                                   withDestinationPath: host.root.appendingPathComponent("good/Condu.app").path)
+        let zip = host.root.appendingPathComponent("linked.zip")
+        try Self.start("/usr/bin/zip", ["-q", "-y", zip.path, "Condu.app"], in: linked)
+        #expect(try tried(try Data(contentsOf: zip)) == .notOurs)
     }
 
     @Test func anAppThatCantBeReplacedIsLeftAlone() throws {

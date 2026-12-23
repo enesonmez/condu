@@ -538,6 +538,6 @@ Condu {} is out	Đã có Condu {}
 Install it from Settings, General.	Cài đặt từ Cài đặt › Cài đặt chung.
 The update address didn't answer.	Địa chỉ cập nhật không phản hồi.
 Not signed by Condu's makers: nothing was changed.	Không có chữ ký của nhà phát triển: giữ nguyên.
-Move Condu to Applications first, then try again.	Hãy chuyển Condu vào thư mục Ứng dụng rồi thử lại.
+Move Condu to a folder of your own first.	Trước tiên, hãy chuyển Condu vào thư mục của bạn.
 call mum 6pm	gọi cho mẹ 18:00
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.

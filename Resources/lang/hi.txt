@@ -538,6 +538,6 @@ Condu {} is out	Condu {} आ गया है
 Install it from Settings, General.	इसे सेटिंग्स › सामान्य से इंस्टॉल करें।
 The update address didn't answer.	अपडेट के पते ने जवाब नहीं दिया।
 Not signed by Condu's makers: nothing was changed.	Condu बनाने वालों के हस्ताक्षर नहीं: कुछ नहीं बदला।
-Move Condu to Applications first, then try again.	पहले Condu को ऐप्लिकेशन फ़ोल्डर में ले जाएँ।
+Move Condu to a folder of your own first.	पहले Condu को अपने किसी फ़ोल्डर में ले जाएँ।
 call mum 6pm	माँ को फ़ोन करना 18:00
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।

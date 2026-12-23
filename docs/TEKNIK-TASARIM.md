@@ -1621,7 +1621,7 @@ sırayla bakıldığı ve başarısızlığın ne bıraktığı:
   verdiğidir ve CryptoKit olduğu gibi okur.
 - **Durumlar** (`Updater.State`): `unknown` → `looking` → `newest`, `out(feed)`
   ya da `failed(why)`; `out` → `installing(feed)` → yeniden başlatma ya da
-  `failed`. `Why`: `noAnswer`, `notOurs`, `cantReplace`. Kurarken yeni bir bakış
+  `failed`. `Why`: `noAnswer`, `notOurs`, `cantReplace`, `notPut`. Kurarken yeni bir bakış
   başlamaz. Değişiklik ana iş parçacığında `changed` ile söylenir.
 - **Kim çağırır.** `syncUpdates` açılışta ve ayar değişince çalışır: `[general]
   updates` açıksa ve `canLook` tutuyorsa (anahtar var, adres https) bir dakika

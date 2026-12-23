@@ -538,6 +538,6 @@ Condu {} is out	Condu {} çıktı
 Install it from Settings, General.	Ayarlar, Genel'den yükleyin.
 The update address didn't answer.	Güncelleme adresi yanıt vermedi.
 Not signed by Condu's makers: nothing was changed.	Condu'yu yapanların imzası yok: hiçbir şey değişmedi.
-Move Condu to Applications first, then try again.	Önce Condu'yu Uygulamalar klasörüne taşıyın.
+Move Condu to a folder of your own first.	Önce Condu'yu kendi klasörünüze taşıyın.
 call mum 6pm	annemi ara 18:00
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.

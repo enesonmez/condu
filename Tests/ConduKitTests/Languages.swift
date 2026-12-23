@@ -154,7 +154,7 @@ enum Languages {
             (updates, tr("This is the newest")), (updates, tr("Only once an address for updates is set.")),
             (updates, tr("The update address didn't answer.")),
             (updates, tr("Not signed by Condu's makers: nothing was changed.")),
-            (updates, tr("Move Condu to Applications first, then try again.")),
+            (updates, tr("Move Condu to a folder of your own first.")),
         ] {
             Languages.fits(Popup(kind: .message, symbols: ["bell"], title: title, body: body))
         }

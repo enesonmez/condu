@@ -538,6 +538,6 @@ Condu {} is out	Condu {} が公開されました
 Install it from Settings, General.	[設定] › [一般] からインストールしてください。
 The update address didn't answer.	更新用のアドレスから応答がありません。
 Not signed by Condu's makers: nothing was changed.	Condu 開発元の署名がないため、変更していません。
-Move Condu to Applications first, then try again.	Condu をアプリケーションに移してからお試しください。
+Move Condu to a folder of your own first.	まずConduを自分のフォルダに移動してください。
 call mum 6pm	母に電話 18:00
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
