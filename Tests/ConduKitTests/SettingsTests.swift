@@ -324,6 +324,19 @@ import Testing
         #expect(next !== slider && w.firstResponder === next)
     }
 
+    /// The pages in English, each in full: what the window shows only when it is scrolled is looked at too.
+    @Test func everyPageFitsInEnglishToo() throws {
+        let mac = Mac("[notifications]\nmute = [\"Mail\"]\n")
+        for page in SettingsModel.pages() {
+            mac.draw(page.id, "en/settings-\(page.id)")
+            let root = try #require(mac.settings.window?.contentView)
+            let whole = try #require(Self.all(FlippedView.self, in: root).first)
+            let rep = try #require(whole.bitmapImageRepForCachingDisplay(in: whole.bounds))
+            whole.cacheDisplay(in: whole.bounds, to: rep)
+            if let image = rep.cgImage { Draw.save(image, "en/whole-\(page.id)") }
+        }
+    }
+
     @Test func everySliderWritesItsEndsAndSaysThemInFull() throws {
         for page in SettingsModel.pages() {
             let (mac, w) = try following(page.id)
