@@ -540,3 +540,4 @@ The update address didn't answer.	O endereço de atualizações não respondeu.
 Not signed by Condu's makers: nothing was changed.	Sem assinatura dos criadores do Condu: nada mudou.
 Move Condu to Applications first, then try again.	Mova antes o Condu para Aplicativos e tente de novo.
 call mum 6pm	ligar para a mãe 18:00
+The update couldn't be put in place. Nothing has changed.	Não foi possível aplicar a atualização. Nada foi alterado.

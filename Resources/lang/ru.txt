@@ -540,3 +540,4 @@ The update address didn't answer.	Адрес обновлений не отве�
 Not signed by Condu's makers: nothing was changed.	Нет подписи авторов Condu: ничего не изменено.
 Move Condu to Applications first, then try again.	Сначала переместите Condu в «Программы».
 call mum 6pm	позвонить маме 18:00
+The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.

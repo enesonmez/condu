@@ -540,3 +540,4 @@ The update address didn't answer.	更新地址无响应。
 Not signed by Condu's makers: nothing was changed.	没有 Condu 开发者的签名，未做任何更改。
 Move Condu to Applications first, then try again.	请先将 Condu 移到“应用程序”，然后重试。
 call mum 6pm	给妈妈打电话 18:00
+The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。

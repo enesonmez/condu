@@ -540,3 +540,4 @@ The update address didn't answer.	更新用のアドレスから応答があり�
 Not signed by Condu's makers: nothing was changed.	Condu 開発元の署名がないため、変更していません。
 Move Condu to Applications first, then try again.	Condu をアプリケーションに移してからお試しください。
 call mum 6pm	母に電話 18:00
+The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。

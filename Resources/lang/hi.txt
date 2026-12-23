@@ -540,3 +540,4 @@ The update address didn't answer.	अपडेट के पते ने जव
 Not signed by Condu's makers: nothing was changed.	Condu बनाने वालों के हस्ताक्षर नहीं: कुछ नहीं बदला।
 Move Condu to Applications first, then try again.	पहले Condu को ऐप्लिकेशन फ़ोल्डर में ले जाएँ।
 call mum 6pm	माँ को फ़ोन करना 18:00
+The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
