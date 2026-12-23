@@ -61,6 +61,8 @@ the Mac's, no network: the test hands them in.
   `notices`, `controls`, `seal`, `desktop`, `screen`, `picker` and `runner`,
   tell it what to answer and give back what was asked of it. `runner` must
   report nothing.
+- `--e2e` only starts together with `--data-dir`, and not on the usual data
+  folder (`ConduApp.main`).
 - With `--e2e` every adapter is the scripted one (`AppServices.adapters`)
   except the converter: the real `MacConverter` behind the scripted runner, so
   a test converts pictures it made itself. No key is registered; ask for what a

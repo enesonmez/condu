@@ -26,6 +26,12 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             print(LaunchOptions.help)
             exit(options.unknown.isEmpty ? 0 : 2)
         }
+        // The tests' socket never opens on the user's own data: what is sealed there opens with the real key.
+        let dataDir = options.dataDir.map { URL(fileURLWithPath: $0, isDirectory: true) } ?? FileGate.defaultDataDir()
+        if options.e2eSocket != nil, FileGate.resolved(dataDir).path == FileGate.resolved(FileGate.defaultDataDir()).path {
+            FileHandle.standardError.write(Data("--e2e needs --data-dir, with a folder other than the usual one\n".utf8))
+            exit(2)
+        }
         shared.options = options
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)

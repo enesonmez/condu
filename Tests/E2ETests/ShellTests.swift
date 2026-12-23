@@ -325,4 +325,28 @@ import Testing
         let out = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
         #expect(out.hasPrefix("Condu "))
     }
+
+    /// There what is sealed would open with the real key, for whoever holds the socket.
+    @Test func testModeIsRefusedOnTheUsualDataFolder() throws {
+        // A home of the test's own, so that a Condu that does start touches nothing of the user's.
+        let home = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("ce-home-\(UUID().uuidString.prefix(8))")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let usual = home.appendingPathComponent("Library/Application Support/Condu")
+        for folder in [[], ["--data-dir", usual.path]] {
+            let p = Process()
+            p.executableURL = Condu.binary
+            p.arguments = folder + ["--e2e", home.appendingPathComponent("s").path]
+            p.environment = ProcessInfo.processInfo.environment.merging(["CFFIXED_USER_HOME": home.path]) { $1 }
+            p.standardOutput = FileHandle.nullDevice
+            p.standardError = FileHandle.nullDevice
+            try p.run()
+            let deadline = Date().addingTimeInterval(5)
+            while p.isRunning, Date() < deadline { usleep(20_000) }
+            let went = !p.isRunning
+            if !went { p.terminate() }
+            p.waitUntilExit()
+            #expect(went && p.terminationStatus == 2, "\(folder)")
+            #expect(!FileManager.default.fileExists(atPath: usual.appendingPathComponent("config.toml").path))
+        }
+    }
 }

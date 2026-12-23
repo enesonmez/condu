@@ -53,7 +53,7 @@ public struct LaunchOptions: Equatable {
       --data-dir <folder>   keep settings and history in this folder
       --settings            open Settings at the start
       --version             print the version
-      --e2e <socket>        test mode: take commands from this socket
+      --e2e <socket>        test mode: take commands from this socket (only with --data-dir)
       --replaces <process>  take over from this Condu, which is quitting (Restart Condu)
     """
 }

@@ -582,9 +582,13 @@ picture's bytes.
 
 A Condu started with `--e2e` never reaches the internet by itself: its requests
 go to a small server the test starts on 127.0.0.1 (`CONDU_NET`, not read at all
-without `--e2e`), or nowhere. It also gets stand-ins for everything that reaches
-into macOS, so a test changes nothing on the Mac it runs on and reads nothing of
-it. How that works and what it leaves unproven is in
+without `--e2e`), or nowhere. It also gets stand-ins for what reaches into
+macOS: the players, the switches, the desktop picture, the Keychain, the screen,
+Notification Centre, what runs and every started program. So a test changes
+nothing on the Mac it runs on. What stays real there: the list of apps and the
+search for files, the list of drives, the converter (on files the test made)
+and the clipboard, for which the tests name one of their own. How that works
+and what it leaves unproven is in
 [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
 
 ## The end-to-end control socket
@@ -594,6 +598,9 @@ The tests drive the app over a local Unix socket
 
 - The socket is opened **only** when the app is started with `--e2e <path>`.
   A normal start has no such channel; a network port is never opened.
+- `--e2e` is refused without `--data-dir`, and with the usual data folder: on
+  the user's own data whoever held the socket could have what is sealed there
+  opened with the Keychain's key.
 - The socket's path must be somewhere `FileGate` allows; otherwise it is not
   opened.
 - The file mode is `0600`: only the user who started the app can connect.
