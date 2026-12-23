@@ -455,6 +455,39 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    @Test func lastNightsWeatherIsNotShownAsNowOnceTheMacHasSlept() {
+        TestClock.set(hour: 22, minute: 55)
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[widgets]\nplace = \"Lisbon\"\n")
+        var up = true
+        let net = host.fakeNet { up ? Data(($0.contains("geocoding") ? WeatherTab.place : WeatherTab.forecast()).utf8) : nil }
+        let (panel, tile) = made(host)
+        func reopen() {
+            panel.closed()
+            panel.opened()
+        }
+        panel.opened()
+        #expect(net.asked.count == 2 && tile.report != nil)
+        // Down for a moment the same evening: what was said half an hour ago still holds.
+        up = false
+        TestClock.advance(minutes: 31)
+        reopen()
+        #expect(net.asked.count == 3 && tile.report != nil)
+        // Nine hours asleep: the clock on the wall goes on, the time the Mac has run stands still.
+        TestClock.advance(minutes: 540)
+        Now.ranBefore -= 540 * 60
+        reopen()
+        #expect(net.asked.count == 4, "it is another day: asked again")
+        #expect(tile.report == nil, "last night's numbers are not now's, nor its day today")
+        #expect((panel.debugState()["weather"] as? [String: Any])?["trouble"] as? String == "offline")
+        Draw.panel(panel, "weather/slept-offline")
+        up = true
+        TestClock.advance(minutes: 0.5)
+        reopen()
+        #expect(tile.report != nil)
+        panel.stop()
+    }
+
     @Test func aPlaceNobodyKnowsAndAServiceThatIsDownAreToldApart() {
         TestClock.set()
         defer { TestClock.reset() }

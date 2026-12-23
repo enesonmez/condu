@@ -929,7 +929,9 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   sorulmaz. `[widgets]` altında `latitude` ve `longitude` verilmişse ad hiç
   sorulmaz.
 - Hava, sekme açılınca ve en çok 30 dakikada bir sorulur; başarısız olursa 20
-  saniye sonra yeniden sorulabilir. Sekme kapalıyken zamanlayıcı yoktur.
+  saniye sonra yeniden sorulabilir. Süre, Mac uyurken de ilerleyen saatle
+  ölçülür. Yanıt gelmezse eski hava aynı gün içinde durur; başka bir güne
+  geçilmişse silinir. Sekme kapalıyken zamanlayıcı yoktur.
 - Gösterilen: yer, şimdiki sıcaklık, gökyüzü sözle ve "hissedilen", bugünün en
   düşüğü ve en yükseği, sonraki üç gün. Gökyüzü resimleri (açık, parçalı
   bulutlu, bulutlu, sis, yağmur, kar, fırtına; güneş ya da ay) `Painter` ile

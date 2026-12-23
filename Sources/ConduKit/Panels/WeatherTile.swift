@@ -25,7 +25,8 @@ final class WeatherTile {
         self.host = host
     }
 
-    private var nowMs: Int { Int(Now.uptimeMs) }
+    /// By the clock that goes on while the Mac sleeps.
+    private var nowMs: Int { DateText.nowMs }
 
     /// Follows the settings; another place makes the old report worthless.
     private func follow() {
@@ -44,6 +45,8 @@ final class WeatherTile {
 
     private func ask() {
         guard !place.isEmpty, !waiting, Weather.stale(asked: asked, failed: trouble != nil, now: nowMs) else { return }
+        // Another day has begun: the old report's "now" and "today" are over, whether or not an answer comes.
+        if let last = asked, WallClock.today(Date(timeIntervalSince1970: Double(last) / 1000)) != WallClock.today() { report = nil }
         asked = nowMs
         waiting = true
         let (place, known) = (self.place, self.found)
