@@ -324,8 +324,8 @@ import Testing
         "taskmgr.sort", "wallpapers.section",
         // Lists of the user's own making, written by hand.
         "ai.apps", "themes",
-        // Their rows come with the updater.
-        "general.updates", "update.feed",
+        // Where the project's updates are published: set by whoever builds Condu, not by its user.
+        "update.feed",
     ]
 
     @Test func everyKeyOfTheFileHasARowOrAReasonNotTo() {
