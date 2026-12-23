@@ -83,6 +83,12 @@ import Testing
         override func opened() { told.append("opened") }
         override func closed() { told.append("closed") }
         override var keyboardField: String? { "a.field" }
+        var holds = false
+        var asked = 0
+        override var holdsOpen: Bool {
+            asked += 1
+            return holds
+        }
     }
 
     private func island() -> IslandController {
@@ -270,6 +276,30 @@ import Testing
         let blue = island.theme
         reading[0]()
         #expect(blue != Theme() && island.theme == blue)
+    }
+
+    @Test func aTabThatHoldsItOpenIsNotAskedWithoutAPause() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Told(id: .notes, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.window.alphaValue = 0
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.store.set(table: "island", key: "collapse_delay_ms", value: "0")
+        island.configChanged()
+        island.expand(.notes)
+        let notes = try #require(island.panel(.notes) as? Told)
+        notes.holds = true
+        island.pointer(inside: false)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
+        #expect(island.isOpen && (1...2).contains(notes.asked), "asked \(notes.asked) times")
+        // Nothing holds it any more: it closes by itself.
+        notes.holds = false
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
+        #expect(!island.isOpen)
     }
 
     /// What an earlier Condu wrote, letter for letter.

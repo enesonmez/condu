@@ -621,13 +621,13 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         return picking || canvas.hasKeyboard || draggingIn || (panels[active]?.holdsOpen ?? false)
     }
 
-    private func scheduleClose() {
+    private func scheduleClose(atLeast least: Double = 0) {
         closeTimer?.invalidate()
-        closeTimer = Timer.scheduledTimer(withTimeInterval: Double(config.island.collapseDelayMs) / 1000, repeats: false) { [weak self] _ in
+        closeTimer = Timer.scheduledTimer(withTimeInterval: max(least, Double(config.island.collapseDelayMs) / 1000), repeats: false) { [weak self] _ in
             guard let self = self, self.isOpen, !self.pointerInside else { return }
             if self.holdsOpen {
-                // Look again later: the field may have given the keyboard back.
-                self.scheduleClose()
+                // Look again later: the field may have given the keyboard back. Not at once, even with no delay set.
+                self.scheduleClose(atLeast: 0.5)
                 return
             }
             self.collapse()
