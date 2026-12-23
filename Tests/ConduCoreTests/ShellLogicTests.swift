@@ -285,6 +285,31 @@ import Testing
         }
     }
 
+    @Test func theAssistantsAreSwitchedOffDownToTheLastAndOnAgain() throws {
+        var config = Config()
+        func set(_ id: String, _ on: Bool) throws {
+            let row = try #require(SettingsModel.row("assistant.\(id)"))
+            let edit = try #require(SettingsModel.edit(row, .bool(on), config: config))
+            #expect(edit.table == "ai" && edit.key == "show")
+            let (next, problems) = Config.parse("[ai]\nshow = \(edit.literal)\n")
+            #expect(problems.isEmpty)
+            config = next
+        }
+        func on() -> [String] {
+            let values = SettingsModel.values(config)
+            return SettingsModel.assistants.map(\.value).filter { values["assistant.\($0)"] == .bool(true) }
+        }
+        let all = SettingsModel.assistants.map(\.value)
+        try set("claude", false)
+        #expect(on() == all.filter { $0 != "claude" })
+        try set("claude", true)
+        #expect(config.ai.show.isEmpty, "all of them: also those a later version brings")
+        for id in all { try set(id, false) }
+        #expect(on().isEmpty)
+        try set("poe", true)
+        #expect(config.ai.show == ["poe"] && on() == ["poe"])
+    }
+
     /// A slider offers all the file takes and nothing it refuses.
     @Test func everySliderGoesAsFarAsTheFileDoes() throws {
         for row in SettingsModel.pages().flatMap(\.rows) {

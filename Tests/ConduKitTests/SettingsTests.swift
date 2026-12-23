@@ -242,6 +242,25 @@ import Testing
         #expect(try mac.settings.store.config.widgets.latitude == nil && shown().isEmpty && mac.settings.store.problems.isEmpty)
     }
 
+    @Test func theAIPageSwitchesWhatTheTabShows() throws {
+        #expect(SettingsModel.assistants.map(\.value) == AILinks.all.map(\.id) && SettingsModel.assistants.map(\.label) == AILinks.all.map(\.name))
+        let (mac, w) = try following("ai")
+        func press(_ id: String) throws { try control(NSSwitch.self, "assistant.\(id)", w).performClick(nil) }
+        func tab() -> [String] { AILinks.tiles(mac.settings.store.config.ai) { _ in false }.map(\.name) }
+        #expect(try control(NSSwitch.self, "assistant.claude", w).accessibilityLabel() == "Claude")
+        mac.settings.prepare(page: "about")
+        #expect(try control(NSButton.self, "action.open-data", w).accessibilityLabel() == "Show in Finder")
+        mac.settings.prepare(page: "ai")
+        try press("claude")
+        #expect(tab().count == AILinks.all.count - 1 && !tab().contains("Claude"))
+        #expect(try control(NSSwitch.self, "assistant.claude", w).state == .off)
+        mac.draw("ai", "settings/ai")
+        for link in AILinks.all where link.id != "claude" { try press(link.id) }
+        #expect(tab().isEmpty, "none at all, not all again")
+        try press("claude")
+        #expect(tab() == ["Claude"])
+    }
+
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
         let (mac, w) = try following("search")
         let key = try control(NSTextField.self, "search.hotkey", w)
@@ -405,7 +424,8 @@ import Testing
         let there = Set(file.split(separator: "\n").compactMap { $0.split(separator: "\t").first.map(String.init) })
         var words = SettingsModel.pages().map(\.title)
         for row in SettingsModel.pages().flatMap(\.rows) {
-            words += [row.label, row.detail, row.needs?.adds ?? ""]
+            // (An assistant's name is the same in every language.)
+            words += [row.table == SettingsModel.aiTable ? "" : row.label, row.detail, row.needs?.adds ?? ""]
             switch row.control {
             case .choice(let choices) where row.id != "general.language" && row.id != "theme": words += choices.map(\.label)
             case .button(let title): words.append(title)

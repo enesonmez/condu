@@ -337,6 +337,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         if let c = control {
             c.translatesAutoresizingMaskIntoConstraints = false
             c.identifier = NSUserInterfaceItemIdentifier(row.id)
+            // (A button says its own title; a slider stands beside its number.)
+            if case .button = row.control {} else { ((c as? NSStackView)?.views.first ?? c).setAccessibilityLabel(label.stringValue) }
             box.addSubview(c)
             NSLayoutConstraint.activate([
                 c.trailingAnchor.constraint(equalTo: box.trailingAnchor),
