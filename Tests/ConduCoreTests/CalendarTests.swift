@@ -178,7 +178,7 @@ import Testing
         r.add("sooner", at: now + 10)
         r.add("next week", at: now + 7 * 1440)
         #expect(r.list.map(\.what) == ["sooner", "later", "next week"])
-        #expect(r.next?.what == "sooner")
+        #expect(r.coming.first?.what == "sooner")
         #expect(r.on(WallClock.day(of: now)).count == 2)
         #expect(r.days(in: Month(year: 2026, month: 12)) == [7, 14])
     }
@@ -192,7 +192,7 @@ import Testing
         #expect(got2.map(\.what) == ["tea"])
         let got3 = r.takeDue(now: now + 6)
         #expect(got3.isEmpty)
-        #expect(r.next == nil)
+        #expect(r.coming.isEmpty)
         #expect(r.unseen == 1)
         let got4 = r.see()
         #expect(got4)
@@ -210,7 +210,7 @@ import Testing
 
     @Test func oneMissedForMoreThanAWeekIsStillSaid() {
         var r = ReminderList([Reminder(what: "long ago", at: now - 20 * 1440), Reminder(what: "done", at: now - 20 * 1440, said: true)], now: now)
-        #expect(r.next?.what == "long ago")
+        #expect(r.coming.first?.what == "long ago")
         let first = r.takeDue(now: now), second = r.takeDue(now: now + 1)
         #expect(first.map(\.what) == ["long ago"] && second.isEmpty && r.list.isEmpty)
     }

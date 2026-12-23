@@ -16,7 +16,7 @@ final class CalendarPanel: Panel {
     private var draft = ""
     /// Why the last line written made no reminder.
     private var problem = ""
-    private var timer: Timer?
+    private(set) var timer: Timer?
     private var observers: [NSObjectProtocol] = []
     private var kept: Kept<[Reminder]> { Kept("reminders.json", gate: host.gate) }
     /// The calendars followed by their link, and their events.
@@ -94,8 +94,15 @@ final class CalendarPanel: Panel {
     private func arm() {
         timer?.invalidate()
         timer = nil
-        guard let next = reminders.next else { return }
-        timer = Timer.when(next.fires()) { [weak self] _ in self?.check() }
+        // On the night the clocks go back a time shows twice. One typed in between is not due though its moment is
+        // over: it is looked at again as each minute begins.
+        let now = Now.date, minute = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 60).rounded(.down) * 60 + 60)
+        let moments = reminders.coming.map { r -> Date in
+            let at = r.fires()
+            return at > now ? at : minute
+        }
+        guard let next = moments.min() else { return }
+        timer = Timer.when(next) { [weak self] _ in self?.check() }
     }
 
     /// (Locked calendars count as one: they can't say their events until the user has looked.)

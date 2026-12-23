@@ -655,7 +655,9 @@ Sınırlar: 300 görev, görev başına 300 karakter.
   `takeDue` zamanı gelenleri bir kez verir ve "söylendi" diye işaretler;
   söylenenler takvimde bir hafta daha kalır, sonra düşer.
 - **Bekleme:** sekme `start()` içinde yalnızca sıradaki hatırlatıcı için tek bir
-  zamanlayıcı kurar; ne kadar uzakta olursa olsun başka yoklama yoktur. Sistem
+  zamanlayıcı kurar; ne kadar uzakta olursa olsun başka yoklama yoktur. (Tek
+  istisna: saatlerin geri alındığı gece iki kez görünen bir saat yazılmışsa, gelene
+  dek her dakika başında bakılır.) Sistem
   saati ya da saat dilimi değişince, Mac uykudan uyanınca ve testler saati ileri
   sarınca yeniden bakılır. Hatırlatıcı yoksa zamanlayıcı da yoktur.
 - **Söyleme:** zamanı gelen, `canWait` olan bir ileti pop-up'ı olarak gösterilir;

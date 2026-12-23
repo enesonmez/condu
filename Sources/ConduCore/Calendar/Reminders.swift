@@ -74,9 +74,6 @@ public struct ReminderList: Equatable {
         Set(list.filter { Month(of: $0.day) == month }.map { $0.day.day })
     }
 
-    /// The next one to come.
-    public var next: Reminder? { coming.min { $0.fires() < $1.fires() } }
-
     /// The ones still to come, the first one first.
     public var coming: [Reminder] { list.filter { !$0.said } }
 

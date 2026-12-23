@@ -303,6 +303,32 @@ import Testing
         }
     }
 
+    /// Berlin, 25 October 2026: at 3:00 the clocks go back to 2:00, and it is 2:10 for the second time.
+    @Test func aTimeTheClockShowsTwiceIsLookedAtOnceAMinuteUntilItComes() throws {
+        setenv("TZ", "Europe/Berlin", 1)
+        NSTimeZone.resetSystemTimeZone()
+        Now.offset = try #require(ISO8601DateFormatter().date(from: "2026-10-25T01:10:20Z")).timeIntervalSince(Date())
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        defer {
+            panel.stop()
+            unsetenv("TZ")
+            NSTimeZone.resetSystemTimeZone()
+            TestClock.reset()
+        }
+        panel.start()
+        panel.opened()
+        #expect(WallClock.minuteOfDay(TestClock.now) == 2 * 60 + 10)
+        panel.fieldCommitted("cal.new", "call 2:30")
+        // Its first 2:30 was forty minutes ago: looked at when the next minute begins, not again and again.
+        func wait() -> TimeInterval { panel.timer?.fireDate.timeIntervalSinceNow ?? 0 }
+        #expect((5...41).contains(wait()), "in \(wait()) s")
+        TestClock.advance(minutes: 10)
+        #expect((5...41).contains(wait()) && host.popups.isEmpty)
+        TestClock.advance(minutes: 10)
+        #expect(host.popups.map(\.title) == ["Call"] && panel.timer == nil)
+    }
+
     @Test func monthsTurnAndTodayComesBack() {
         let host = FakeHost()
         let panel = CalendarPanel(host: host)
