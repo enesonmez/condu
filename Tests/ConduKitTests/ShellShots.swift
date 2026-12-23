@@ -390,6 +390,27 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(!island.isOpen)
     }
 
+    /// Settings' "Manage…" opens it with the pointer elsewhere, and macOS tells of clicks in other apps apart from those in ours.
+    @Test func aClickInAnotherWindowOfConduClosesIt() throws {
+        let island = island()
+        defer { island.shutdown() }
+        island.window.alphaValue = 0
+        let settings = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100), styleMask: .borderless, backing: .buffered, defer: false)
+        settings.isReleasedWhenClosed = false
+        func click(_ window: NSWindow) throws {
+            NSApp.sendEvent(try #require(NSEvent.mouseEvent(with: .leftMouseDown, location: NSPoint(x: 50, y: 5), modifierFlags: [], timestamp: 0,
+                                                            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+        }
+        settings.alphaValue = 0
+        settings.orderFrontRegardless()
+        defer { settings.orderOut(nil) }
+        island.expand(.calendar)
+        try click(island.window)
+        #expect(island.isOpen, "a click on the island itself")
+        try click(settings)
+        #expect(!island.isOpen)
+    }
+
     @Test func anAppInFullScreenClosesItAndAVolumeKeyStillShowsItsLevel() throws {
         let makers = PanelFactory.makers
         PanelFactory.makers = [.notes: { Told(id: .notes, host: $0) }]

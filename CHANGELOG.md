@@ -11,6 +11,15 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: the island stayed open after Settings' "Manage…"
+
+- Opened from Settings, Calendar, "Manage…", the island did not close on a click
+  back in Settings (`GD-9`, seen by hand on 2026-12-23). It listened for clicks
+  in other apps only, and Settings is a window of Condu's own; the pointer had
+  never been on the island, so its leaving closed nothing either. Now a click in
+  any other window of Condu closes it too.
+- After this: `make test` 810 tests in 105 suites, `make e2e` 80 in 11.
+
 ### Fixed: a countdown above an hour was cut on the closed island
 
 - Beside a notch "1:15:00" showed as "1:1…" (`GN-14`, seen by hand on

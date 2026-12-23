@@ -58,7 +58,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var clockTimer: Timer?
     private var clockNotices: [NSObjectProtocol] = []
     private var followTimer: Timer?
-    private var outsideClicks: Any?
+    private var outsideClicks: [Any] = []
     private(set) var focusNext: String?
     private var draggingIn = false
     private var wallpaperTheme: Theme?
@@ -141,7 +141,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         }
         panels.removeAll()
         [ticker, popupTimer, openTimer, closeTimer, clockTimer, followTimer].forEach { $0?.invalidate() }
-        if let m = outsideClicks { NSEvent.removeMonitor(m) }
+        outsideClicks.forEach(NSEvent.removeMonitor)
         window.orderOut(nil)
     }
 
@@ -544,13 +544,20 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         panels[active]?.opened()
         relayout(animated: true)
         if keyboard { window.makeKey() }
-        // A click anywhere else closes it.
-        if outsideClicks == nil, e2ePointer == nil {
-            outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-                guard let self = self, self.isOpen, !self.draggingIn, self.emoji?.contains(NSEvent.mouseLocation) != true else { return }
-                self.collapse()
-            }
+        // A click anywhere else closes it: in another app, and in a window of Condu's own (Settings), which macOS tells apart.
+        let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
+        outsideClicks = [NSEvent.addLocalMonitorForEvents(matching: clicks) { [weak self] event in
+            if event.window !== self?.window { self?.clickedOutside() }
+            return event
+        }].compactMap { $0 }
+        if e2ePointer == nil, let others = NSEvent.addGlobalMonitorForEvents(matching: clicks, handler: { [weak self] _ in self?.clickedOutside() }) {
+            outsideClicks.append(others)
         }
+    }
+
+    private func clickedOutside() {
+        guard isOpen, !draggingIn, emoji?.contains(NSEvent.mouseLocation) != true else { return }
+        collapse()
     }
 
     public func collapse() {
@@ -564,10 +571,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         canvas.removeFields()
         focusNext = nil
         if window.isKeyWindow { window.resignKey() }
-        if let m = outsideClicks {
-            NSEvent.removeMonitor(m)
-            outsideClicks = nil
-        }
+        outsideClicks.forEach(NSEvent.removeMonitor)
+        outsideClicks = []
         // A pointer still on it must leave before it opens again.
         if pointerInside { dwell.blockUntilLeave() }
         relayout(animated: true)

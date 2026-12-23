@@ -206,8 +206,9 @@ imleç yoklanmaz. `HoverDwell` imlecin `hover_delay_ms` (varsayılan 250) kadar
 durmasını bekler. Ada kapandıktan sonra imleç hâlâ üzerindeyse, bir kez dışarı
 çıkmadan yeniden açılmaz. İmleç çıkınca `collapse_delay_ms` (varsayılan 350) sonra
 kapanır; bir metin alanı klavyedeyse, dosya sürükleniyorsa ya da sekme
-`holdsOpen` diyorsa açık kalır. Ada açıkken başka yere yapılan tıklama (genel
-fare olayı izleyicisi) onu hemen kapatır; izleyici yalnızca ada açıkken kuruludur.
+`holdsOpen` diyorsa açık kalır. Ada açıkken başka yere yapılan tıklama onu
+hemen kapatır: başka uygulamalardakini genel, Condu'nun kendi pencerelerindekini
+(Ayarlar) yerel fare olayı izleyicisi duyar; ikisi de yalnızca ada açıkken kuruludur.
 
 **Dosya sürükleme.** Ada penceresi dosya adreslerini kabul eder
 (`registerForDraggedTypes([.fileURL])`). Üzerine dosya sürüklenince ada açılır

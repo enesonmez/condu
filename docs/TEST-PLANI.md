@@ -714,8 +714,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [ ] `GD-8` Ağ paylaşımındaki bir dosya rafa konuyor, ağ kesiliyor: ada hemen
       açılıyor, dosya düz simgeyle rafta duruyor.
 - [ ] `GD-9` Ayarlar, Takvim, "Manage…", sonra adaya dokunmadan Ayarlar'a
-      tıklanıyor: ada kapanıyor mu? (Kodda kapanmaması gerektiği okunuyor,
-      testte gösterilemedi; kapanmıyorsa düzeltilecek.)
+      tıklanıyor: ada kapanıyor.
 - [ ] `GD-10` Hızlı Kontroller'de ses sürgüsü, Bluetooth kulaklıkta da, akıcı
       izleniyor. Ada duraklatılmışken Ayarlar'dan Bluetooth izni veriliyor:
       macOS soruyor, sonra bağlanan kulaklığın adı pop-up'ta.
