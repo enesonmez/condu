@@ -287,7 +287,7 @@ tried against, see [Status](#status).
 | <img src="docs/pictures/search.png" width="420" alt="The Search tab with results for “no”"> | **Search** (⌥Space). Apps, pages of System Settings and files by name. Return opens, ⌘Return shows a file in Finder, the arrows move. With nothing typed: a row of up to seven apps of your choice and the last 10 things you opened from here. Files come from the Mac's own index (Spotlight's), by name only, from your home folder without its Library; `files = false` under `[search]` switches that off. "Search the web for …" is always the last row and opens your browser. |
 | <img src="docs/pictures/search-apps.png" width="420" alt="The Search tab with nothing typed: a row of seven apps, dots under those that run, and the things opened lately"> | **Your apps in Search.** Press **Add** (later **Edit**), tick the apps you use most, then **Done**. They wait above the list while nothing is typed: a click opens an app or brings it to the front, a dot says it was running when the tab opened, and dragging one along the row moves it. ⌥Space and a click, and you are there. `apps = false` under `[search]` hides the row. It has nothing to do with the macOS Dock, which is neither read nor changed. |
 | <img src="docs/pictures/search-sum.png" width="420" alt="The Search tab answering a sum"> | **Sums in Search.** Type `12*7+3` or `200*15%` and the answer is the first row; Return copies it. |
-| <img src="docs/pictures/ai.png" width="420" alt="The AI tab"> | **AI.** Fourteen assistants (ChatGPT, Claude, Gemini, Perplexity, Copilot and others) one click away: a tile opens the site in your browser and nothing else. Choose which ones to show with `show` under `[ai]`, and add your own apps or sites with `[[ai.apps]]`; there is room for 21 tiles. |
+| <img src="docs/pictures/ai.png" width="420" alt="The AI tab"> | **AI.** Fourteen assistants (ChatGPT, Claude, Gemini, Perplexity, Copilot and others) one click away: a tile opens the site in your browser and nothing else. Choose which ones to show in **Settings, AI**, and add your own apps or sites with `[[ai.apps]]`; there is room for 21 tiles. |
 | <img src="docs/pictures/shelf.png" width="420" alt="The File shelf tab"> | **File shelf.** Drag files onto the island and they wait here until you drag them out again, into a folder or another app, as a copy or a move. A click shows the file in Finder. Only where the files are is kept; the files stay where they were. At most 60. |
 | <img src="docs/pictures/clipboard.png" width="420" alt="The Clipboard tab"> | **Clipboard.** The text, links, pictures and files you copied while Condu ran: click one to copy it again, pin it, search, or drag it out. What a password manager marks as private is not kept at all. On by default; **Settings, Clipboard** switches it off. More under [Your data](#your-data). |
 | <img src="docs/pictures/widgets.png" width="420" alt="The Widgets tab"> | **Widgets.** Three tiles. **Weather:** click "Town or city", type a place and press Return; until then nothing is asked. It shows the temperature now, the sky in words and what it feels like, today's low and high and the next three days. A click on the temperature switches °C and °F. From [Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30 minutes. **Drives:** how full they are (a click opens one in Finder, the eject button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45 a click away. |
@@ -579,7 +579,7 @@ panels = ["search", "notes", "todo", "calendar", "clipboard"]   # the tabs to sh
 
 [general]
 language = "system"       # or en, de, es, fr, hi, ja, ko, pt-BR, ru, tr, vi, zh-CN
-follow = "follow"         # follow (the pointer), primary or fixed
+follow = "follow"         # follow (the pointer), primary or fixed (the one picked in Settings)
 
 [island]
 idle = "clock"            # clock, line, pill or hidden
@@ -644,7 +644,7 @@ max_images_mb = 200       # 0 keeps no pictures
 keep_private = false      # true: keep password managers' copies, sealed
 
 [ai]
-show = ["chatgpt", "claude", "gemini"]   # leave out to show all fourteen
+show = ["chatgpt", "claude", "gemini"]   # leave out to show all fourteen, ["none"] for none
 
 [[ai.apps]]
 name = "My assistant"

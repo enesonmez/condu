@@ -14,9 +14,12 @@ paths:
    (together with its range) in `Config.parse`. An unknown key or a wrong value
    is reported and the default is used.
 2. `SettingsModel.swift`: a row (`SettingRow`) in `pages()`, its value in
-   `values()`. The row's id has the form `table.key`.
-3. `everyRowHasItsOwnIdAndAValue` and `everyEditIsAcceptedByTheConfig` in
-   `ShellLogicTests` cover the new row by themselves; they must stay green.
+   `values()`. The row's id has the form `table.key`. A slider goes exactly as
+   far as the range in `Config.parse`.
+3. The tests of `SettingsModelTests` (in `ShellLogicTests.swift`) cover the new
+   row by themselves; they must stay green. A key without a row fails
+   `everyKeyOfTheFileHasARowOrAReasonNotTo`: one that needs none goes, with the
+   reason, into the list `setElsewhere` above it.
 4. If it needs a permission of macOS, name it in the row (`needs:`): the window
    then says below it whether it is there. A permission Condu did not use before
    is a new case of `Need` (`Permission.swift`) and of `PermissionDesk`.

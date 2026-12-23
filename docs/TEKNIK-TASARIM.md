@@ -428,7 +428,7 @@ Geliştirme ve test sırasında depodaki `Resources` klasörü kullanılır
 
 `SettingsModel` (`ConduCore`) saf veridir: sayfalar, satırlar, her satırın bağlı
 olduğu tablo ve anahtar, denetim türü (anahtar, seçim, kaydırıcı, metin, klasör,
-düğme, bilgi). Klasör yazılmaz, menüden macOS'in penceresiyle seçilir;
+ekran, düğme, bilgi). Klasör yazılmaz, menüden macOS'in penceresiyle seçilir;
 `FileGate.canDeliver`'ın geçirmediği klasör alınmaz ve ada bunu söyler. `SettingsController` (`ConduKit`) bunu olağan bir Mac penceresine dizer:
 solda sayfa listesi, sağda satırlar.
 
@@ -451,13 +451,27 @@ solda sayfa listesi, sağda satırlar.
   bilir: `unasked` ise macOS'e sordurur, değilse Sistem Ayarları'nın sayfasını
   açar. Pencere açıkken iki saniyede bir bakılır; değişen bir şey varsa sayfa
   yeniden dizilir ve `SystemPopups` da yeniden bakar.
-- "Start when I log in" hem dosyaya yazılır hem `LoginItem.set` ile macOS'e
-  bildirilir; macOS reddederse anahtar geri döner.
+- Bir kaydırıcının uçları, dosyanın kabul ettiği aralığın uçlarıdır; `config.toml`'daki
+  her anahtarın bir satırı ya da satırı olmamasının yazılı bir nedeni vardır
+  (`everySliderGoesAsFarAsTheFileDoes`, `everyKeyOfTheFileHasARowOrAReasonNotTo`).
+- Bir seçimin değeri yalnızca dosyada adlandırılabiliyorsa (kullanıcının kendi
+  teması, bağlı olmayan bir ekran) menü onu dosyadaki haliyle gösterir.
+- `[ai] show` ile `[notifications] mute` birer listedir; pencerede her ad bir
+  anahtardır (`assistant` ve `muted` tabloları). Boş `show` "hepsi" demek olduğu
+  için son yardımcı da kapatılınca `["none"]` yazılır. Sessize alınan uygulamaların
+  satırları ayarlardan çıkar (`SettingsModel.pages(config)`): kapatılan satır gider.
+- Enlem ve boylam yazılan sayılardır (virgül de olur); boşaltılan alan `""` yazar,
+  o da "verilmemiş" demektir.
+- "Start when I log in" yalnızca dosyaya yazılır. Anahtar dosyada değişince,
+  nereden değişmiş olursa olsun, `AppServices.syncLogin` bunu `LoginItem.set` ile
+  macOS'e bildirir; macOS reddederse dosyaya önceki değer yazılır ve anahtar geri
+  döner. Açılışta bir şey bildirilmez: kullanıcı Condu'yu bu arada Sistem
+  Ayarları'nda kapatmış olabilir. `--e2e` altında hiç bildirilmez.
 
-Sayfalar: General, Appearance, Tabs, Popups, Music, Calendar, Clipboard, Search,
+Sayfalar: General, Appearance, Tabs, Popups, Music, AI, Calendar, Clipboard, Search,
 Tools (Faz 5; ekran görüntüsü kısayolu Search sayfasından buraya taşındı,
-anahtarı `[screenshots] hotkey` aynı kaldı), Widgets, Notifications, Data &
-about.
+anahtarı `[screenshots] hotkey` aynı kaldı), Widgets, Notifications,
+Permissions, Data & about.
 
 ## 15. Menü çubuğu simgesi
 

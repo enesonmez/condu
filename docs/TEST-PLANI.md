@@ -254,7 +254,9 @@ Kabuk (`ShellTests.swift`):
 8. Ayarlar tek anahtar yazar ve yorumları korur.
 9. Ayarlar penceresi her sayfada açılır; eksik izni söyler, düğmesi sayfasını
    açar ya da macOS'e sordurur, verilen izin kendiliğinden görünür. Takvim
-   sekmesi kapalıyken "Manage…" bunu söyler.
+   sekmesi kapalıyken "Manage…" bunu söyler. Orada verilen bir boyut adaya,
+   kapatılan bir yardımcı AI sekmesine hemen yansır. Dosyadaki
+   `start_at_login` alınır, macOS'e bir şey bildirilmez.
 10. Pop-up görünür ve gider.
 11. Tam ekran uygulamada gizlenir ve geri gelir; bu sırada ya da Mac kilitliyken
     gelen hatırlatıcı bekler. Tam ekranda yalnızca ses tuşunun düzeyi görünür.
@@ -563,6 +565,12 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [x] `GN-10` Ayarlar'daki izin satırları: izin kapatılıp açılınca satır birkaç saniye
       içinde kendiliğinden değişiyor; düğmeler doğru sayfayı açıyor; İzinler
       sayfası Sistem Ayarları'ndakiyle örtüşüyor.
+- [ ] `GN-11` `config.toml` içinde `[general] start_at_login = true` yazıp
+      kaydedince Condu, Sistem Ayarları → Giriş Öğeleri'nde görünüyor ve
+      Ayarlar'daki anahtar açılıyor; `false` yazınca ikisi de geri dönüyor.
+- [ ] `GN-12` İki ekranla: Ayarlar, Genel, "Ekran" "Aşağıda seçilen" yapılıp ikinci
+      ekran seçilince ada oraya gidiyor ve orada kalıyor; ekran çıkarılınca ana
+      ekrana geçiyor, takılınca dönüyor.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 
