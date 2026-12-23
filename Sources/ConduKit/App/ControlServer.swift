@@ -159,8 +159,7 @@ final class ControlServer {
             let x = region.rect.x + region.rect.w * fx, y = region.rect.midY
             let phases: [Press.Phase] = cmd == "click" ? [.down, .up] : [.down, .drag, .up]
             for phase in phases {
-                island.pressed(Press(action: region.action, phase: phase, x: x, y: y, rect: region.rect,
-                                     clicks: a["clicks"] as? Int ?? 1))
+                island.pressed(Press(action: region.action, phase: phase, x: x, y: y, rect: region.rect))
             }
             island.finishAnimation()
             island.canvas.display()
@@ -186,9 +185,9 @@ final class ControlServer {
             return state()
         case "key":
             let keys: [String: Key] = ["up": .up, "down": .down, "left": .left, "right": .right, "tab": .tab, "escape": .escape,
-                                       "delete": .delete, "enter": .enter(command: false), "cmd+enter": .enter(command: true)]
-            guard let name = a["key"] as? String else { return fail("which key?") }
-            let used = island.key(keys[name] ?? .char(name))
+                                       "enter": .enter(command: false), "cmd+enter": .enter(command: true)]
+            guard let key = (a["key"] as? String).flatMap({ keys[$0] }) else { return fail("which key?") }
+            let used = island.key(key)
             island.finishAnimation()
             island.canvas.display()
             var s = state()

@@ -272,7 +272,7 @@ extension FakeHost {
         let rows = p?.hits.regions.filter { $0.action.id == "search.open" } ?? []
         let second = try #require(rows.count > 1 ? rows[1] : nil)
         func send(_ phase: Press.Phase) {
-            panel.press(Press(action: second.action, phase: phase, x: second.rect.midX, y: second.rect.midY, rect: second.rect, clicks: 1))
+            panel.press(Press(action: second.action, phase: phase, x: second.rect.midX, y: second.rect.midY, rect: second.rect))
         }
         send(.down)
         sources.arrive()
@@ -1240,7 +1240,7 @@ extension FakeHost {
         let from = try #require(p?.hits.region(for: Action("search.app", "/Applications/Safari.app")))
         let last = try #require(p?.hits.region(for: Action("search.app", "/Applications/Numbers.app")))
         func send(_ phase: Press.Phase, _ x: Double) {
-            panel.press(Press(action: from.action, phase: phase, x: x, y: from.rect.midY, rect: from.rect, clicks: 1))
+            panel.press(Press(action: from.action, phase: phase, x: x, y: from.rect.midY, rect: from.rect))
         }
         send(.down, from.rect.midX)
         send(.drag, from.rect.midX + 5)

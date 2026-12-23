@@ -174,8 +174,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         pressRegion = region
         pressedAction = region.action
         needsDisplay = true
-        owner?.pressed(Press(action: region.action, phase: .down, x: Double(p.x), y: Double(p.y), rect: region.rect,
-                             clicks: event.clickCount))
+        owner?.pressed(Press(action: region.action, phase: .down, x: Double(p.x), y: Double(p.y), rect: region.rect))
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -185,8 +184,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
             beginDrag(region, event)
             return
         }
-        owner?.pressed(Press(action: region.action, phase: .drag, x: Double(p.x), y: Double(p.y), rect: region.rect,
-                             clicks: event.clickCount))
+        owner?.pressed(Press(action: region.action, phase: .drag, x: Double(p.x), y: Double(p.y), rect: region.rect))
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -200,8 +198,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         // A click counts when it ends on what it began on; a drag (a slider) always ends.
         let inside = region.rect.contains(Double(p.x), Double(p.y))
         if inside || !region.hover {
-            owner?.pressed(Press(action: region.action, phase: .up, x: Double(p.x), y: Double(p.y), rect: region.rect,
-                                 clicks: event.clickCount))
+            owner?.pressed(Press(action: region.action, phase: .up, x: Double(p.x), y: Double(p.y), rect: region.rect))
         }
     }
 
@@ -228,12 +225,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         case 124: return .right
         case 48: return .tab
         case 53: return .escape
-        case 51, 117: return .delete
         case 36, 76: return .enter(command: event.modifierFlags.contains(.command))
-        default:
-            guard let c = event.charactersIgnoringModifiers, !c.isEmpty,
-                  event.modifierFlags.intersection([.command, .control]).isEmpty else { return nil }
-            return .char(c)
+        default: return nil
         }
     }
 

@@ -944,10 +944,10 @@ extension FakeHost {
         let seek = p?.hits.region(for: Action("music.seek"))
         if let r = seek?.rect {
             let x = r.x + r.w * 0.5
-            panel.press(Press(action: Action("music.seek"), phase: .down, x: x, y: r.midY, rect: r, clicks: 1))
+            panel.press(Press(action: Action("music.seek"), phase: .down, x: x, y: r.midY, rect: r))
             #expect(source.sent.count == 3)
             Draw.panel(panel, "music/seeking")
-            panel.press(Press(action: Action("music.seek"), phase: .up, x: x, y: r.midY, rect: r, clicks: 1))
+            panel.press(Press(action: Action("music.seek"), phase: .up, x: x, y: r.midY, rect: r))
             #expect(source.sent.last == "music seek 107")
             #expect(abs((panel.debugState()["positionMs"] as? Int ?? 0) - 107_000) < 300)
         } else {
@@ -955,7 +955,7 @@ extension FakeHost {
         }
         let volume = p?.hits.region(for: Action("music.volume"))
         if let r = volume?.rect {
-            panel.press(Press(action: Action("music.volume"), phase: .up, x: r.x + r.w * 0.25, y: r.midY, rect: r, clicks: 1))
+            panel.press(Press(action: Action("music.volume"), phase: .up, x: r.x + r.w * 0.25, y: r.midY, rect: r))
             #expect(source.sent.last == "music volume 25")
             #expect(panel.debugState()["volume"] as? Int == 25)
         } else {
@@ -1621,8 +1621,8 @@ extension FakeHost {
         }
         // The volume follows the line while it is dragged; the speaker mutes.
         if let r = p?.hits.region(for: Action("ctl.volume"))?.rect {
-            panel.press(Press(action: Action("ctl.volume"), phase: .down, x: r.x + r.w * 0.75, y: r.midY, rect: r, clicks: 1))
-            panel.press(Press(action: Action("ctl.volume"), phase: .up, x: r.x + r.w * 0.75, y: r.midY, rect: r, clicks: 1))
+            panel.press(Press(action: Action("ctl.volume"), phase: .down, x: r.x + r.w * 0.75, y: r.midY, rect: r))
+            panel.press(Press(action: Action("ctl.volume"), phase: .up, x: r.x + r.w * 0.75, y: r.midY, rect: r))
             #expect(mac.level == 0.75)
         } else {
             Issue.record("no volume line")
@@ -1632,7 +1632,7 @@ extension FakeHost {
         Draw.panel(panel, "controls/muted")
         // Dragging the line again takes the mute away.
         if let r = p?.hits.region(for: Action("ctl.volume"))?.rect {
-            panel.press(Press(action: Action("ctl.volume"), phase: .up, x: r.x + r.w * 0.5, y: r.midY, rect: r, clicks: 1))
+            panel.press(Press(action: Action("ctl.volume"), phase: .up, x: r.x + r.w * 0.5, y: r.midY, rect: r))
             #expect(!mac.isMuted && mac.level == 0.5)
         }
         // Another output; the microphone; dark mode.
@@ -1707,7 +1707,7 @@ extension FakeHost {
         counted.reads = [:]
         let r = Rect(x: 0, y: 0, w: 100, h: 20)
         for i in 1...10 {
-            panel.press(Press(action: Action("ctl.volume"), phase: i == 1 ? .down : i == 10 ? .up : .drag, x: Double(i) * 8, y: 10, rect: r, clicks: 1))
+            panel.press(Press(action: Action("ctl.volume"), phase: i == 1 ? .down : i == 10 ? .up : .drag, x: Double(i) * 8, y: 10, rect: r))
         }
         #expect(mac.level == 0.8 && panel.debugState()["volume"] as? Int == 80)
         #expect(Set(counted.reads.keys) == ["volume", "muted"])

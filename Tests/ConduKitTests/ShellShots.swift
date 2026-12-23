@@ -203,7 +203,7 @@ private final class Dragged: NSObject, NSDraggingInfo {
         island.show(reminder)
         island.show(Popup(kind: .message, symbols: ["bell"], title: "Call mum", canWait: true))
         #expect(island.popup == reminder)
-        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero, clicks: 1))
+        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero))
         #expect(island.popup?.title == "Call mum")
     }
 
@@ -352,7 +352,7 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(island.popup == level && island.size == .level && island.window.isVisible)
         island.fullscreenOverride = false
         island.lookAround(animated: true)
-        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero, clicks: 1))
+        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero))
         #expect(!island.isOpen && island.size == rest && island.window.isVisible && notes.told == ["opened", "closed"])
     }
 

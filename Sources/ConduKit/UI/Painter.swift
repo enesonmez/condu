@@ -78,7 +78,6 @@ public struct Press {
     public var y: Double
     /// The region as it was drawn.
     public var rect: Rect
-    public var clicks: Int
 
     /// How far along the region the pointer is, 0 at its left edge to 1 at its right.
     public var fraction: Double { rect.w > 0 ? clamp((x - rect.x) / rect.w, 0, 1) : 0 }

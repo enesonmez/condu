@@ -162,7 +162,7 @@ enum Draw {
         let wanted = Action(parsing: action)
         guard let region = painter?.hits.region(for: wanted) else { return false }
         for phase in [Press.Phase.down, .up] {
-            panel.press(Press(action: region.action, phase: phase, x: region.rect.midX, y: region.rect.midY, rect: region.rect, clicks: 1))
+            panel.press(Press(action: region.action, phase: phase, x: region.rect.midX, y: region.rect.midY, rect: region.rect))
         }
         return true
     }

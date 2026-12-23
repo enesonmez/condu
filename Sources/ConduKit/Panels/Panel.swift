@@ -6,10 +6,9 @@ import AppKit
 import ConduCore
 
 public enum Key: Equatable {
-    case up, down, left, right, tab, escape, delete
+    case up, down, left, right, tab, escape
     /// Enter; `command` is whether ⌘ was held.
     case enter(command: Bool)
-    case char(String)
 }
 
 /// What a tab may ask of the island.

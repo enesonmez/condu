@@ -175,8 +175,8 @@ final class Condu {
     func open(_ tab: String) throws -> [String: Any] { try send("open", ["tab": tab]) }
 
     @discardableResult
-    func click(_ action: String, fraction: Double = 0.5, clicks: Int = 1) throws -> [String: Any] {
-        try send("click", ["action": action, "fraction": fraction, "clicks": clicks])
+    func click(_ action: String, fraction: Double = 0.5) throws -> [String: Any] {
+        try send("click", ["action": action, "fraction": fraction])
     }
 
     @discardableResult
