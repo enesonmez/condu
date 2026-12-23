@@ -30,11 +30,19 @@ final class FakeSources: SearchSources {
         arriving = nil
     }
     func cancelFiles() {}
-    func exists(_ path: String) -> Bool { !gone.contains(path) }
+    /// Told of every path that is looked at on the disk.
+    var looked: ((String) -> Void)?
+    func exists(_ path: String) -> Bool {
+        looked?(path)
+        return !gone.contains(path)
+    }
     func isFolder(_ path: String) -> Bool { !path.contains(".") }
     /// Made-up pictures for apps, when a test wants some.
     var icons: ((String) -> NSImage?)?
-    func icon(_ path: String) -> NSImage? { icons?(path) }
+    func icon(_ path: String) -> NSImage? {
+        looked?(path)
+        return icons?(path)
+    }
 }
 
 final class FakeBoard: Clipboard {
@@ -581,6 +589,61 @@ extension FakeHost {
         panel.opened()
         #expect(panel.debugState()["names"] as? [String] == ["here.txt", "away.txt"], "one on a disk that was pulled out stays")
         #expect(panel.debugState()["move"] as? Bool == true)
+    }
+
+    /// A server out of reach holds the answer up for long: the island must not wait for it.
+    @Test func theFilesAreLookedForWithoutHoldingTheIslandUp() {
+        let host = FakeHost()
+        let held = HeldWork(host), mac = host.fakeSources()
+        var looks: [String] = []
+        mac.looked = { looks.append($0) }
+        mac.icons = { _ in NSImage(size: NSSize(width: 8, height: 8)) }
+        let there = "/files/here.txt", gone = "/files/gone.txt", away = "/Volumes/Condu test server/away.txt"
+        mac.gone = [gone, away, "/Volumes/Condu test server"]
+        host.keep("shelf.json", Shelf(paths: [there, gone, away], move: true))
+        let panel = ShelfPanel(host: host)
+        func names() -> [String]? { panel.debugState()["names"] as? [String] }
+        panel.opened()
+        Draw.panel(panel, "shelf/not-looked-at-yet")
+        #expect(looks.isEmpty && names() == ["here.txt", "gone.txt", "away.txt"], "neither to open the tab nor to draw it")
+        held.release()
+        #expect(names() == ["here.txt", "away.txt"])
+        looks = []
+        Draw.panel(panel, "shelf/one-away")
+        #expect(looks == [there], "the one that is away could hold the island up again")
+        // One that hangs is asked for once, however often the tab is opened meanwhile, and once more after.
+        looks = []
+        for _ in 0..<5 {
+            panel.closed()
+            panel.opened()
+        }
+        held.release()
+        #expect(looks.filter { $0 == there }.count == 1)
+        held.release()
+        #expect(looks.filter { $0 == there }.count == 2)
+        held.release()
+        // A file that was away from its place is put back and dropped again before the answer is in.
+        mac.gone.insert(there)
+        panel.opened()
+        var answer: (() -> Void)?
+        host.services.work.main = { answer = $0 }
+        held.release()
+        mac.gone.remove(there)
+        panel.dropped([URL(fileURLWithPath: there)])
+        host.services.work.main = { $0() }
+        answer?()
+        held.release()
+        #expect(names() == ["here.txt", "away.txt"], "an old answer takes nothing away")
+        // One that leaves the list while another is dragged out: the dragged one is the one that has moved.
+        panel.dropped([URL(fileURLWithPath: "/files/new.txt")])
+        #expect(names() == ["new.txt", "here.txt", "away.txt"])
+        mac.gone.insert("/files/new.txt")
+        panel.opened()
+        let item = Action("shelf.item", "1")
+        _ = panel.dragItems(item)
+        held.release()
+        panel.dragEnded(item, operation: .move)
+        #expect(names() == ["away.txt"])
     }
 }
 

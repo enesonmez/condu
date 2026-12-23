@@ -714,8 +714,10 @@ geçiş, dönüşüm, saydamlık. Rengi olmayan (tek renkli) logo temanın yazı
 
 `ShelfPanel` + `Shelf` (`ConduCore/ShelfClip.swift`). Adaya bırakılan
 dosyaların **yolları** tutulur (`shelf.json`, en çok 60, en yeni önce, aynı yol
-iki kez girmez); dosyaların kendisine dokunulmaz. Sekme açılırken artık yerinde
-olmayanlar düşer. Tıklama dosyayı Finder'da gösterir. Dışarı sürükleme "Copy"
+iki kez girmez); dosyaların kendisine dokunulmaz. Sekme açılırken dosyalara
+arka planda bakılır (yanıt vermeyen bir ağ diski adayı bekletmez) ve artık
+yerinde olmayanlar düşer; çıkarılmış bir diskteki kalır. Simgesi yalnızca
+yerinde bulunan dosyanın sorulur. Tıklama dosyayı Finder'da gösterir. Dışarı sürükleme "Copy"
 ya da "Move" kipindedir (kip de dosyada saklanır): Condu yalnızca dosya adresini
 verir ve hangi işleme izin verdiğini söyler; kopyalamayı ya da taşımayı
 bırakılan uygulama yapar. Taşıma gerçekleştiyse dosya raftan düşer, kopyada

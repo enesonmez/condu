@@ -8,6 +8,12 @@ import ConduCore
 final class ShelfPanel: Panel {
     private var shelf = Shelf()
     private var loaded = false
+    /// The files that were in their place when it was last looked: only these are asked for their icon.
+    private var there: Set<String> = []
+    /// They are being looked for; and whether that was asked for again meanwhile, or a file came in.
+    private var looking = false, again = false
+    /// The file being dragged out. (The list may get shorter meanwhile.)
+    private var dragged: String?
     private var kept: Kept<Shelf> { Kept("shelf.json", gate: host.gate) }
 
     init(host: PanelHost) {
@@ -22,9 +28,36 @@ final class ShelfPanel: Panel {
 
     override func opened() {
         load()
-        // A file that was moved or deleted elsewhere is no longer on the shelf.
-        let files = host.services.files
-        if shelf.dropMissing(exists: { files.exists($0) }) { kept.save(shelf) }
+        look()
+    }
+
+    /// A file that was moved or deleted elsewhere is no longer on the shelf. Looked for in the background: a disk
+    /// that is out of reach (on the network) can hold the answer up for long, so one look at a time.
+    private func look() {
+        again = looking
+        guard !looking else { return }
+        looking = true
+        let files = host.services.files, work = host.services.work, paths = shelf.paths
+        work.run { [weak self] in
+            var left = Shelf(paths: paths), there: Set<String> = []
+            _ = left.dropMissing {
+                guard files.exists($0) else { return false }
+                there.insert($0)
+                return true
+            }
+            work.main {
+                guard let self = self else { return }
+                self.looking = false
+                guard !self.again else { return self.look() }
+                self.there = there
+                let gone = Set(paths).subtracting(left.paths)
+                if !gone.isEmpty {
+                    self.shelf.paths.removeAll(where: gone.contains)
+                    self.kept.save(self.shelf)
+                }
+                self.host.redraw()
+            }
+        }
     }
 
     override func draw(_ p: Painter, _ r: Rect) {
@@ -59,7 +92,7 @@ final class ShelfPanel: Panel {
                 guard cell.maxY > area.y, cell.y < area.maxY else { continue }
                 p.hit(cell, Action("shelf.item", String(i)), radius: 10, draggable: true)
                 let icon = Rect(x: cell.midX - 18, y: cell.y + 6, w: 36, h: 36)
-                if let img = host.services.files.icon(path) { p.image(img, in: icon, fit: true) } else {
+                if there.contains(path), let img = host.services.files.icon(path) { p.image(img, in: icon, fit: true) } else {
                     p.symbol("doc", in: icon, size: 22, color: p.subtext)
                 }
                 p.text((path as NSString).lastPathComponent, in: Rect(x: cell.x + 4, y: icon.maxY + 4, w: cell.w - 8, h: 26), size: 10.5,
@@ -98,7 +131,10 @@ final class ShelfPanel: Panel {
 
     override func dropped(_ urls: [URL]) {
         load()
-        if shelf.add(urls.filter(\.isFileURL).map(\.path)) > 0 {
+        let paths = urls.filter(\.isFileURL).map(\.path)
+        there.formUnion(paths)
+        again = looking
+        if shelf.add(paths) > 0 {
             kept.save(shelf)
             scroll.jump(to: 0)
         }
@@ -107,6 +143,7 @@ final class ShelfPanel: Panel {
 
     override func dragItems(_ action: Action) -> [NSPasteboardWriting] {
         guard action.id == "shelf.item", let i = Int(action.arg), shelf.paths.indices.contains(i) else { return [] }
+        dragged = shelf.paths[i]
         return [URL(fileURLWithPath: shelf.paths[i]) as NSURL]
     }
 
@@ -116,8 +153,8 @@ final class ShelfPanel: Panel {
 
     override func dragEnded(_ action: Action, operation: NSDragOperation) {
         // Moved away: it has left the shelf. Copied: it stays for the next place.
-        guard shelf.move, operation.contains(.move), let i = Int(action.arg), shelf.paths.indices.contains(i) else { return }
-        shelf.paths.remove(at: i)
+        guard shelf.move, operation.contains(.move), let path = dragged else { return }
+        shelf.paths.removeAll { $0 == path }
         kept.save(shelf)
         host.redraw()
     }

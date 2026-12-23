@@ -225,7 +225,7 @@ extension Condu {
         try FileManager.default.removeItem(at: files[1])
         try app.send("close")
         try app.open("shelf")
-        #expect(try app.panel("shelf").strings("names") == ["plan.md"])
+        #expect(try app.waitPanel("shelf") { $0.strings("names") == ["plan.md"] })
         try app.click("shelf.clear")
         #expect(try app.panel("shelf")["count"] as? Int == 0)
         #expect(FileManager.default.fileExists(atPath: files[2].path))
