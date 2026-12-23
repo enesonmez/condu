@@ -289,6 +289,20 @@ import Testing
         #expect(panel.debugState()["picked"] as? String == friday.description)
     }
 
+    /// Some months and weekdays are longer than the others: "septiembre de 2027" beside "Hoy", "quarta-feira, 29 de set.".
+    @Test func everyDayAndMonthOfAYearFitsInEveryLanguage() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.opened()
+        for month in 1...12 {
+            panel.act(Action("cal.next"))
+            for weekday in 0..<7 {
+                panel.act(Action("cal.pick", String(Day(year: 2027, month: month, day: 20).number + weekday)))
+                Languages.fits("calendar/2027-\(month)-\(20 + weekday)", w: Draw.narrow.w, h: Draw.narrow.h, theme: Theme()) { panel.draw($0, $1) }
+            }
+        }
+    }
+
     @Test func monthsTurnAndTodayComesBack() {
         let host = FakeHost()
         let panel = CalendarPanel(host: host)

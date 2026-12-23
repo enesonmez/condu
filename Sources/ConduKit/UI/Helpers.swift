@@ -13,16 +13,23 @@ public enum DateText {
         DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: Locale.current)?.contains("a") ?? false
     }()
 
-    private static var formatters: [Lang: DateFormatter] = [:]
+    private static var formatters: [String: DateFormatter] = [:]
 
-    /// One for each language spoken so far: making one is slow, and a draw of the Calendar asks ten times.
-    private static func symbols() -> DateFormatter {
-        let lang = I18n.shared.lang
-        if let have = formatters[lang] { return have }
+    /// One for each language spoken so far and each template: making one is slow, and a draw of the Calendar asks ten times.
+    /// macOS knows how a language writes a date; English keeps Condu's own order, the day before the month.
+    private static func formatter(_ template: String = "", english: String = "") -> DateFormatter {
+        let lang = I18n.shared.lang, key = "\(lang.rawValue) \(template)"
+        if let have = formatters[key] { return have }
         let f = DateFormatter()
         f.locale = locale
-        formatters[lang] = f
+        f.timeZone = TimeZone(secondsFromGMT: 0)
+        if lang == .en { f.dateFormat = english } else { f.setLocalizedDateFormatFromTemplate(template) }
+        formatters[key] = f
         return f
+    }
+
+    private static func written(_ d: Day, _ template: String, english: String) -> String {
+        formatter(template, english: english).string(from: Date(timeIntervalSince1970: Double(d.number) * 86400))
     }
 
     /// "18:00" or "6:00 PM", of minutes of local time.
@@ -32,51 +39,37 @@ public enum DateText {
 
     /// `weekday`: 0 Monday … 6 Sunday.
     public static func weekdayShort(_ weekday: Int) -> String {
-        let s = symbols().shortStandaloneWeekdaySymbols ?? []
+        let s = formatter().shortStandaloneWeekdaySymbols ?? []
         let i = (weekday + 1) % 7   // Foundation starts on Sunday
         return i < s.count ? s[i] : ""
     }
 
     /// At most `letters` of it. In Vietnamese the days begin alike ("Th 2", "Th 3"): there it is "T2".
     static func weekdayNarrow(_ weekday: Int, _ letters: Int) -> String {
-        guard I18n.shared.lang == .vi, let s = symbols().veryShortStandaloneWeekdaySymbols else { return String(weekdayShort(weekday).prefix(letters)) }
+        guard I18n.shared.lang == .vi, let s = formatter().veryShortStandaloneWeekdaySymbols else { return String(weekdayShort(weekday).prefix(letters)) }
         return s[(weekday + 1) % 7]
     }
 
     public static func weekdayLong(_ weekday: Int) -> String {
-        let s = symbols().standaloneWeekdaySymbols ?? []
+        let s = formatter().standaloneWeekdaySymbols ?? []
         let i = (weekday + 1) % 7
         return i < s.count ? s[i] : ""
     }
 
-    public static func monthName(_ month: Int, short: Bool = false) -> String {
-        let f = symbols()
-        let s = (short ? f.shortStandaloneMonthSymbols : f.standaloneMonthSymbols) ?? []
-        return (1...12).contains(month) && month <= s.count ? s[month - 1] : ""
-    }
-
-    /// "16 December". (With a day the month's name may have another ending: "декабрь", but "16 декабря".)
+    /// "16 December".
     public static func dayMonth(_ d: Day, short: Bool = false) -> String {
-        switch I18n.shared.lang {
-        case .ja, .zhCN: return "\(d.month)月\(d.day)日"
-        case .ko: return "\(d.month)월 \(d.day)일"
-        default: return "\(d.day) \(((short ? symbols().shortMonthSymbols : symbols().monthSymbols) ?? [])[d.month - 1])"
-        }
+        short ? written(d, "dMMM", english: "d MMM") : written(d, "dMMMM", english: "d MMMM")
     }
-
-    /// The languages that go from the large to the small: the year, the month, the day, then the weekday.
-    private static var yearFirst: Bool { [.ja, .zhCN, .ko].contains(I18n.shared.lang) }
 
     /// "Monday, 7 December".
-    public static func weekdayDate(_ d: Day, short: Bool = false, comma: String = ",") -> String {
-        let weekday = weekdayLong(d.weekday), date = dayMonth(d, short: short)
-        return yearFirst ? "\(date) \(weekday)" : "\(weekday)\(comma) \(date)"
+    public static func weekdayDate(_ d: Day, short: Bool = false) -> String {
+        short ? written(d, "EEEEdMMM", english: "EEEE, d MMM") : written(d, "EEEEdMMMM", english: "EEEE, d MMMM")
     }
 
     /// "December 2026".
-    public static func monthYear(_ month: Int, _ year: Int) -> String {
-        guard yearFirst else { return "\(monthName(month)) \(year)" }
-        return I18n.shared.lang == .ko ? "\(year)년 \(month)월" : "\(year)年\(month)月"
+    public static func monthYear(_ month: Int, _ year: Int, short: Bool = false) -> String {
+        let d = Day(year: year, month: month, day: 1)
+        return short ? written(d, "yMMM", english: "MMM y") : written(d, "yMMMM", english: "MMMM y")
     }
 
     /// "Today", "Tomorrow", "Yesterday", or the weekday and date.
@@ -85,7 +78,7 @@ public enum DateText {
         case 0: return tr("Today")
         case 1: return tr("Tomorrow")
         case -1: return tr("Yesterday")
-        default: return (yearFirst ? [dayMonth(d), weekdayShort(d.weekday)] : [weekdayShort(d.weekday), dayMonth(d, short: true)]).joined(separator: " ")
+        default: return written(d, "EEEdMMM", english: "EEE d MMM")
         }
     }
 

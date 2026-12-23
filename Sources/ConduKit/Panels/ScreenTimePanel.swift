@@ -174,12 +174,10 @@ final class ScreenTimePanel: Panel {
         let about: String
         switch shown {
         case .week: about = trf("{} a day", ScreenTime.timeText(total / max(1, counter.log.usedDays(ScreenTime.week(today)))))
-        case .today:
-            let d = Day(number: today)
-            about = DateText.weekdayDate(d, comma: "")
+        case .today: about = DateText.weekdayDate(Day(number: today))
         case .day(let n):
             let d = Day(number: n)
-            about = "\(DateText.weekdayLong(d.weekday)), \(DateText.dayName(d, today: Day(number: today)).lowercased())"
+            about = n == today - 1 ? "\(DateText.weekdayLong(d.weekday)), \(tr("Yesterday").lowercased())" : DateText.weekdayDate(d)
         }
         p.text(about, in: small.cutTop(18).0, size: 12, color: p.subtext)
     }

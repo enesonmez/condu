@@ -162,24 +162,41 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
 
     @Test func namesOfDaysAndMonthsFollowTheLanguageAsItChanges() {
         #expect(DateText.weekdayLong(0) == "Monday")
-        #expect(DateText.monthName(3) == "March" && DateText.monthName(3, short: true) == "Mar")
+        #expect(DateText.monthYear(3, 2026) == "March 2026")
         inTurkish {
-            #expect(DateText.weekdayLong(0) == "Pazartesi" && DateText.monthName(3) == "Mart")
+            #expect(DateText.weekdayLong(0) == "Pazartesi" && DateText.monthYear(3, 2026) == "Mart 2026")
             #expect(DateText.weekdayShort(6) == "Paz")
         }
-        #expect(DateText.weekdayLong(0) == "Monday", "back in English the cached names of Turkish are not used")
-        #expect(DateText.monthName(0).isEmpty && DateText.monthName(13).isEmpty)
+        #expect(DateText.weekdayLong(0) == "Monday" && DateText.monthYear(3, 2026) == "March 2026",
+                "back in English the cached names of Turkish are not used")
     }
 
     @Test func aDateIsWrittenTheWayItsLanguageDoes() {
         defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
-        let day = Day(year: 2026, month: 12, day: 7)
-        for (lang, date, month) in [(Lang.en, "Monday, 7 December", "December 2026"), (.de, "Montag, 7 Dezember", "Dezember 2026"),
-                                    (.ru, "понедельник, 7 декабря", "декабрь 2026"), (.ja, "12月7日 月曜日", "2026年12月"),
-                                    (.zhCN, "12月7日 星期一", "2026年12月"), (.ko, "12월 7일 월요일", "2026년 12월")] {
+        let day = Day(year: 2026, month: 12, day: 7), noon = WallClock.date(minutes: day.number * WallClock.dayMin + 12 * 60)
+        // What macOS itself writes for that language, so no wrong spelling can be held in place here.
+        for lang in Lang.allCases where lang != .en {
+            I18n.shared.use(lang, folder: AppResources.url("lang"))
+            let mac = DateFormatter()
+            mac.locale = Locale(identifier: lang.rawValue)
+            func written(_ template: String) -> String {
+                mac.dateFormat = DateFormatter.dateFormat(fromTemplate: template, options: 0, locale: mac.locale)
+                return mac.string(from: noon)
+            }
+            #expect(DateText.weekdayDate(day) == written("EEEEdMMMM") && DateText.weekdayDate(day, short: true) == written("EEEEdMMM"), "\(lang)")
+            #expect(DateText.dayName(day, today: day.adding(9)) == written("EEEdMMM"), "\(lang)")
+            #expect(DateText.dayMonth(day) == written("dMMMM") && DateText.dayMonth(day, short: true) == written("dMMM"), "\(lang)")
+            #expect(DateText.monthYear(12, 2026) == written("yMMMM"), "\(lang)")
+        }
+        for (lang, date, month) in [(Lang.en, "Monday, 7 December", "December 2026"), (.de, "Montag, 7. Dezember", "Dezember 2026"),
+                                    (.es, "lunes, 7 de diciembre", "diciembre de 2026"), (.tr, "7 Aralık Pazartesi", "Aralık 2026"),
+                                    (.ja, "12月7日 月曜日", "2026年12月"), (.ko, "12월 7일 월요일", "2026년 12월")] {
             I18n.shared.use(lang, folder: AppResources.url("lang"))
             #expect(DateText.weekdayDate(day) == date && DateText.monthYear(12, 2026) == month, "\(lang)")
         }
+        I18n.shared.use(.en, folder: AppResources.url("lang"))
+        #expect(DateText.dayName(day, today: day.adding(9)) == "Mon 7 Dec" && DateText.weekdayDate(day, short: true) == "Monday, 7 Dec")
+        #expect(DateText.dayMonth(day) == "7 December" && DateText.dayMonth(day, short: true) == "7 Dec")
         for lang in Lang.allCases {
             I18n.shared.use(lang, folder: AppResources.url("lang"))
             #expect(Set((0..<7).map { DateText.weekdayNarrow($0, 3) }).count == 7, "\(lang): each day has a name of its own")

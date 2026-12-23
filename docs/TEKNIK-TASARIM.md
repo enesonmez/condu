@@ -431,7 +431,10 @@ sonradan çevrilenleri (Ayarlar'ın satırları, sekme adları, izinler) çizim
 testleri yakalar: `I18n.asked` sorulan her metni teste söyler, uygulamada boştur
 (`Tests/ConduKitTests/Languages.swift`).
 
-Tarihi `DateText` yazar: "Monday, 7 December", ama Japoncada "12月7日 月曜日".
+Tarihi `DateText` yazar: İngilizcede kendi sırasıyla ("Monday, 7 December"),
+öbür dillerde o dilin kalıbını macOS'ten alarak ("7 Aralık Pazartesi", "lunes, 7
+de diciembre", "12月7日 月曜日"). Sığmayan yerde elle kısaltılmaz, ayın kısa
+yazıldığı kalıp kullanılır.
 
 ## 14. Ayarlar penceresi
 

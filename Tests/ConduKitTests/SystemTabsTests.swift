@@ -97,7 +97,12 @@ private func app(_ name: String) -> FrontApp {
         Draw.panel(panel, "screentime/week-narrow", w: Draw.narrow.w)
         #expect(Draw.click(panel, p, "time.day:\(today - 3)"))
         #expect(panel.debugState()["shown"] as? String == "day 3")
-        Draw.panel(panel, "screentime/a-day")
+        Draw.panel(panel, "screentime/a-day-narrow", w: Draw.narrow.w)
+        // The weekday once: the date beside it has none of its own.
+        let words = TextWork.count { Draw.panel(panel, "screentime/a-day") }.drawn
+        #expect(words.contains("Friday, 4 December"), "\(words.prefix(5))")
+        panel.act(Action("time.day", String(today - 1)))
+        Draw.panel(panel, "screentime/yesterday")
         #expect(Draw.click(panel, p, "time.day:\(today)"))
         #expect(panel.debugState()["shown"] as? String == "today")
         panel.scrolled(dy: -300, x: 0, y: 0)

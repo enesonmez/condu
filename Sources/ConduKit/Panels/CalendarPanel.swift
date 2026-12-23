@@ -146,7 +146,7 @@ final class CalendarPanel: Panel {
         p.iconButton(["calendar.badge.plus", "calendar"], in: manage.centred(w: 24, h: 24), Action("cal.manage"), size: 11.5,
                      color: p.subtext)
         let (title, sub) = head.cutTop(19)
-        // (The month in short where both are long: "segunda-feira, 7 dezembro".)
+        // (The month in short where both are long: "segunda-feira, 7 de dezembro".)
         let whole = DateText.weekdayDate(picked), room = title.inset(dx: 2, dy: 0)
         let long = p.measure(whole, size: 13.5, weight: .semibold).w > room.w
         p.text(long ? DateText.weekdayDate(picked, short: true) : whole, in: room, size: 13.5, weight: .semibold)
@@ -347,16 +347,21 @@ final class CalendarPanel: Panel {
         p.card(r)
         let inner = r.inset(dx: 8, dy: 6)
         let (head, afterHead) = inner.cutTop(24)
-        p.text(DateText.monthYear(shown.month, shown.year), in: head.inset(dx: 4, dy: 0), size: 12.5, weight: .semibold)
         let next = Rect(x: head.maxX - 22, y: head.y + 1, w: 22, h: 22)
         let prev = next.offset(dx: -24, dy: 0)
         p.iconButton("chevron.right", in: next, Action("cal.next"), size: 9.5)
         p.iconButton("chevron.left", in: prev, Action("cal.prev"), size: 9.5)
+        var room = prev.x - head.x - 4
         if shown != Month(of: today) || picked != today {
             let label = tr("Today")
             let w = p.measure(label, size: 10.5, weight: .medium).w + 16
+            room -= w + 8
             p.button(label, in: Rect(x: prev.x - w - 4, y: head.y + 2, w: w, h: 20), Action("cal.today"), size: 10.5)
         }
+        // (In short where it would run under the button: "tháng 10 năm 2027".)
+        let whole = DateText.monthYear(shown.month, shown.year), long = p.measure(whole, size: 12.5, weight: .semibold).w > room
+        p.text(long ? DateText.monthYear(shown.month, shown.year, short: true) : whole, in: Rect(x: head.x + 4, y: head.y, w: room, h: head.h),
+               size: 12.5, weight: .semibold)
         let first = DateText.firstWeekday(host.config.calendar.firstWeekday)
         let (names, grid) = afterHead.cutTop(16)
         for (i, cell) in names.columns(7).enumerated() {
