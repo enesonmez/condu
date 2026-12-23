@@ -638,13 +638,13 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 
 Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 
-- [ ] `GD-1` Ada bir sekmede açıkken öndeki uygulama tam ekrana geçiyor: ada
+- [x] `GD-1` Ada bir sekmede açıkken öndeki uygulama tam ekrana geçiyor: ada
       kapanıyor; ses tuşları yalnızca küçük ses düzeyini gösteriyor; tam
       ekrandan çıkınca ada kapalı olarak geri geliyor.
-- [ ] `GD-2` Finder'dan bir dosya adanın üstünden geçirilip başka bir pencereye
+- [x] `GD-2` Finder'dan bir dosya adanın üstünden geçirilip başka bir pencereye
       götürülüyor: ada bir saniye içinde kapanıyor. Adanın üstündeyken Esc:
       açık kalıyor. Raf kapalı ve Müzik öndeyken: yeşil artı çıkmıyor.
-- [ ] `GD-3` Yapılacaklar'a ve Takvim'e yarım bir satır yazılıp başka bir
+- [x] `GD-3` Yapılacaklar'a ve Takvim'e yarım bir satır yazılıp başka bir
       uygulamaya tıklanıyor: ada yeniden açılınca yazı duruyor.
 - [ ] `GD-4` Mac bir gece uyuduktan sonra hava durumu taze; Wi-Fi kapalıyken
       "yanıt vermedi" diyor, dünün sayılarını göstermiyor.
@@ -653,7 +653,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [ ] `GD-6` Bir şarkı çalarken ve son sekme Müzik iken ada takılmadan
       açılıyor, kapak yarım saniye içinde geliyor; oynatıcı kapatılıp yeniden
       açıldıktan sonra da.
-- [ ] `GD-7` Arama'ya `ctrl+shift+4` veriliyor (reddedilir), sonra ekran
+- [x] `GD-7` Arama'ya `ctrl+shift+4` veriliyor (reddedilir), sonra ekran
       görüntüsüne `ctrl+shift+5`: ⌃⇧4 yeniden başlatmadan Arama'yı açıyor.
       İki tuş `config.toml`'da tek kayıtta yer değiştiriyor: ikisi de çalışıyor.
 - [ ] `GD-8` Ağ paylaşımındaki bir dosya rafa konuyor, ağ kesiliyor: ada hemen
@@ -706,7 +706,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [ ] `YS-7` Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
       söylemesi.
 - [x] `YS-8` Sayaç bitince "Glass" sesinin çalması.
-- [ ] `YS-9` Bir ekran görüntüsünü ve Pano listesinden bir resmi Önizleme'ye (Dosya
+- [x] `YS-9` Bir ekran görüntüsünü ve Pano listesinden bir resmi Önizleme'ye (Dosya
       > Panodan Yeni), Mail'e ve tarayıcıda bir alana yapıştırma (panoda yalnızca
       PNG var, TIFF'i macOS yapıyor).
 

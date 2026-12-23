@@ -88,6 +88,11 @@ measurement, and only then changed; what could not be shown was left alone.
   settings pages will use some of them.
 - After this: `make test` 762 tests in 100 suites, `make e2e` 71 in 7. What
   only a person can try is in `docs/TEST-PLANI.md`, GD-1 to GD-11 and YS-9.
+- Tried by hand the same day, with this build: the volume's level in full
+  screen with the island open before (GD-1), files dragged over it and on, and
+  files no tab takes (GD-2), a half-written task and reminder (GD-3), a refused
+  key that becomes free (GD-7), and a copied picture pasted into Preview, Mail
+  and a browser (YS-9).
 
 ### Fixed: what a review before Phase 6 found with new tests
 
