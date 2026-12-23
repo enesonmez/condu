@@ -168,6 +168,47 @@ enum Draw {
     }
 }
 
+/// Counts what is handed to Core Text while `body` runs: the texts laid out only to be measured, and those drawn.
+enum TextWork {
+    private(set) static var measured: [String] = []
+    private(set) static var drawn: [String] = []
+
+    static func count(_ body: () -> Void) -> (measured: [String], drawn: [String]) {
+        measured = []
+        drawn = []
+        swap()
+        body()
+        swap()
+        return (measured, drawn)
+    }
+
+    private static func swap() {
+        for (real, counted) in [
+            (#selector(NSAttributedString.boundingRect(with:options:)), #selector(NSAttributedString.countedRect(with:options:))),
+            (#selector(NSAttributedString.draw(with:options:)), #selector(NSAttributedString.countedDraw(with:options:))),
+        ] {
+            method_exchangeImplementations(class_getInstanceMethod(NSAttributedString.self, real)!,
+                                           class_getInstanceMethod(NSAttributedString.self, counted)!)
+        }
+    }
+
+    fileprivate static func measure(_ s: String) { measured.append(s) }
+    fileprivate static func draw(_ s: String) { drawn.append(s) }
+}
+
+// While counting, each of these two stands in for the real one, and its own name calls the real one.
+private extension NSAttributedString {
+    @objc dynamic func countedRect(with size: NSSize, options: NSString.DrawingOptions) -> NSRect {
+        TextWork.measure(string)
+        return countedRect(with: size, options: options)
+    }
+
+    @objc dynamic func countedDraw(with rect: NSRect, options: NSString.DrawingOptions) {
+        TextWork.draw(string)
+        countedDraw(with: rect, options: options)
+    }
+}
+
 /// The clock the app reads, set to a moment of the test's choosing.
 enum TestClock {
     /// A Monday, 14:05 on the wall, in whatever zone the Mac is in.

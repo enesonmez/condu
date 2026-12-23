@@ -33,6 +33,30 @@ import Testing
         }
     }
 
+    /// A lyrics line, a calendar's event and what was copied can be of any length; all of it was laid out before.
+    @Test func ofAVeryLongTextOnlyWhatCanShowIsLaidOut() {
+        let accents = "e" + String(repeating: "\u{301}", count: 1_000_000)
+        for long in [String(repeating: "minified,", count: 111_112), String(repeating: "ş ", count: 500_000), accents] {
+            for lines in [1, 3] {
+                let work = TextWork.count {
+                    _ = Painter.picture(width: 1200, height: 60, theme: Theme()) { p in
+                        #expect(p.measure(long, size: 10, width: 1200, lines: lines).w <= 1200)
+                        p.text(long, in: Rect(x: 0, y: 0, w: 1200, h: 60), size: 10, lines: lines)
+                    }
+                }
+                #expect(!work.measured.isEmpty && !work.drawn.isEmpty)
+                #expect((work.measured + work.drawn).allSatisfy { $0.unicodeScalars.count <= Painter.longestLine * lines })
+            }
+        }
+    }
+
+    @Test func whatIsLaidOutOfALineIsWiderThanTheWidestIsland() {
+        let narrowest = String(repeating: "i", count: Painter.longestLine)
+        _ = Painter.picture(width: 10, height: 10, theme: Theme()) { p in
+            #expect(p.measure(narrowest, size: 8).w > 1200, "so it still ends in “…”")
+        }
+    }
+
     @Test func popupsDrawOnANotchAndWithoutOne() {
         let theme = Theme.builtins().first { $0.name == "black" }!.theme
         let notch = ScreenInfo(id: "1", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 33)

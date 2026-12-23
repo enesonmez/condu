@@ -244,6 +244,10 @@ public final class Painter {
         return Double(ceil(f.ascender - f.descender + f.leading))
     }
 
+    /// The most of a text that is laid out, for each of its lines: what others wrote can be megabytes. No line is wider than
+    /// the widest island, 1200 points, and that holds fewer than 600 of the narrowest letters ("i" at size 8).
+    static let longestLine = 1000
+
     private func attributed(_ s: String, _ size: Double, _ weight: NSFont.Weight, _ color: RGBA, _ align: TextAlign,
                             _ lines: Int, _ digits: Bool) -> NSAttributedString {
         let para = NSMutableParagraphStyle()
@@ -252,7 +256,8 @@ public final class Painter {
         // Copied into a string of AppKit's own: to shorten a long text with "…" it is read letter by letter, which in one of
         // Swift's is several times slower once it has a letter like "ş".
         let a = NSMutableAttributedString()
-        a.mutableString.append(s)
+        // (Counted in scalars: one letter can carry any number of accents. The cut is past all that shows.)
+        a.mutableString.append(String(s.unicodeScalars.prefix(Painter.longestLine * lines)))
         a.addAttributes([
             .font: Painter.font(size, weight, digits: digits),
             .foregroundColor: color.ns,

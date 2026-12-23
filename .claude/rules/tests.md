@@ -33,7 +33,8 @@ the Mac's, no network: the test hands them in.
   values and made-up content. Look at the pictures of `make shots` yourself too.
 - `FakeHost` stands in for the island (`keep`/`kept` put a file into the data
   folder and read it), `TestClock` sets the clock and moves it forward,
-  `Draw.click` presses on the drawn region.
+  `Draw.click` presses on the drawn region, `TextWork.count` tells what was
+  measured and drawn as text.
 - `FakeHost` puts a stand-in behind everything that reaches out: `NoNet`, a
   `MemoryDesktop`, `Work.inline` (slow work runs on the spot) and the scripted
   adapters. So a test that forgets one reads nothing of this Mac, starts no
