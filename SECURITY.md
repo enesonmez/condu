@@ -570,7 +570,8 @@ picture's bytes.
 - **A picture's name becomes part of a file name and of an address,** so only
   plain names are taken (`WallSources.safeID`): one of three known beginnings,
   ASCII letters, digits, `.`, `_` and `-`, no `..`, at most 120 bytes.
-  Anything else in a service's list is dropped.
+  Anything else in a service's list is dropped, and so is what comes after its
+  first 64 pictures.
 - **A picture must start as a JPEG or a PNG does;** anything else is refused.
   A full picture is never written as it came: it is decoded, cut to the
   screen's size and written anew as a JPEG. A small card is written as it

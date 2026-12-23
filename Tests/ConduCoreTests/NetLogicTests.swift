@@ -283,6 +283,20 @@ private func json(_ text: String) -> Any? {
         #expect(asked.allSatisfy { $0.hasPrefix("https://www.bing.com/HPImageArchive.aspx?format=js&") })
     }
 
+    @Test func aServiceThatListsWithoutEndGivesNoMorePicturesThanTheMost() {
+        // A card of up to 4 MB is fetched for every picture listed.
+        let ids = 10_000..<10_500
+        let answers: [WallSection: String] = [
+            .nature: WallSourcesTests.wallhavenPage(ids.map { "a\($0)" }, pages: 500),
+            .photos: "[" + ids.map { #"{"id":"\#($0)","width":300,"height":200,"author":"A"}"# }.joined(separator: ",") + "]",
+            .today: #"{"images":["# + ids.map { #"{"urlbase":"/th?id=OHR.A\#($0)","title":"A"}"# }.joined(separator: ",") + "]}",
+        ]
+        for (section, answer) in answers {
+            let got = WallSources.fetch(section, day: 20_000, size: WallSourcesTests.hd) { _ in json(answer) }
+            #expect(got?.count == 64, "\(section)")
+        }
+    }
+
     @Test func aListIsKeptForItsDayButThePictureOfTheDayIsAlwaysAskedFor() {
         let listed = WallListed(day: 20_000, pictures: [WallPicture(id: "ps-1", title: "")])
         #expect(WallSources.stillGood(listed, section: .calm, day: 20_000))

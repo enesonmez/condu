@@ -86,6 +86,8 @@ public enum WallSources {
     static let wallhaven = "https://wallhaven.cc/api/v1/search"
     static let picsum = "https://picsum.photos"
     static let photos = 24
+    /// The most pictures taken from a service's list, which has 24 at most: a card is fetched for each.
+    static let most = 64
     /// A section goes through this many pages of its best pictures, one a day.
     static let days = 30
     public static let thumb = PixelSize(320, 180)
@@ -149,10 +151,10 @@ public enum WallSources {
         }
     }
 
-    /// Each picture once, in order.
+    /// Each picture once, in order, up to `most`.
     static func onceEach(_ all: [WallPicture]) -> [WallPicture] {
         var seen = Set<String>()
-        return all.filter { seen.insert($0.id).inserted }
+        return Array(all.filter { seen.insert($0.id).inserted }.prefix(most))
     }
 
     /// The page for a day, and how many times all pages were gone through.
@@ -199,7 +201,7 @@ public enum WallSources {
         }
         if section == .photos {
             guard let got = json("\(picsum)/v2/list?page=\(page(of: day, pages: days).page)&limit=\(photos)") else { return nil }
-            return parsePicsum(got)
+            return onceEach(parsePicsum(got))
         }
         var all: [WallPicture] = []
         var answered = false
