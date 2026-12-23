@@ -155,6 +155,7 @@ Reminder	提醒
 Rose	玫瑰
 Saved as {}	已另存为 {}
 Screen	屏幕
+Which screen	显示在哪个屏幕
 Screen time	屏幕使用时间
 Screenshot	屏幕截图
 Screenshot key	截图快捷键
@@ -345,7 +346,7 @@ Language & Region	语言与地区
 Game Centre	Game Center
 Wallet & Apple Pay	钱包与Apple Pay
 The Search key doesn't work	搜索快捷键无法使用
-{} is taken by another app, or is no key combination. Choose another in config.toml.	{} 已被其他应用占用，或不是有效的组合键。请在 config.toml 中选择其他快捷键。
+{} can't be used. Pick another in Settings.	无法使用 {}。请在“设置”中选择其他按键。
 A new picture from “{}” every day	每天从“{}”更换一张新图片
 Couldn't remember your own wallpaper, so nothing was changed	无法记住你自己的壁纸，因此未做任何更改
 No calendars yet	还没有日历

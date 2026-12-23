@@ -155,6 +155,7 @@ Reminder	미리 알림
 Rose	로즈
 Saved as {}	{}(으)로 저장됨
 Screen	화면
+Which screen	표시할 화면
 Screen time	화면 사용 시간
 Screenshot	스크린샷
 Screenshot key	스크린샷 키
@@ -345,7 +346,7 @@ Language & Region	언어 및 지역
 Game Centre	Game Center
 Wallet & Apple Pay	지갑 및 Apple Pay
 The Search key doesn't work	검색 키가 작동하지 않음
-{} is taken by another app, or is no key combination. Choose another in config.toml.	{}은(는) 다른 앱에서 사용 중이거나 올바른 키 조합이 아닙니다. config.toml에서 다른 키를 선택하세요.
+{} can't be used. Pick another in Settings.	{} 키를 쓸 수 없습니다. 설정에서 다른 키를 고르세요.
 A new picture from “{}” every day	매일 “{}”에서 새 사진을 가져옵니다
 Couldn't remember your own wallpaper, so nothing was changed	현재 배경 화면을 기억할 수 없어 아무것도 변경하지 않았습니다
 No calendars yet	아직 캘린더 없음

@@ -155,6 +155,7 @@ Reminder	Lembrete
 Rose	Rosa
 Saved as {}	Salvo como {}
 Screen	Tela
+Which screen	Qual tela
 Screen time	Tempo de tela
 Screenshot	Captura de tela
 Screenshot key	Tecla de captura
@@ -345,7 +346,7 @@ Language & Region	Idioma e Região
 Game Centre	Game Center
 Wallet & Apple Pay	Carteira e Apple Pay
 The Search key doesn't work	A tecla de pesquisa não funciona
-{} is taken by another app, or is no key combination. Choose another in config.toml.	{} está em uso por outro app ou não é uma combinação de teclas. Escolha outra no config.toml.
+{} can't be used. Pick another in Settings.	{} não funciona. Troque-o em Configurações.
 A new picture from “{}” every day	Uma nova imagem de “{}” todo dia
 Couldn't remember your own wallpaper, so nothing was changed	Não foi possível memorizar seu papel de parede, então nada foi alterado
 No calendars yet	Nenhum calendário ainda

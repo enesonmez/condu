@@ -155,6 +155,7 @@ Reminder	Erinnerung
 Rose	Rosé
 Saved as {}	Gespeichert als {}
 Screen	Display
+Which screen	Welcher Bildschirm
 Screen time	Bildschirmzeit
 Screenshot	Screenshot
 Screenshot key	Screenshot-Taste
@@ -345,7 +346,7 @@ Language & Region	Sprache & Region
 Game Centre	Game Center
 Wallet & Apple Pay	Wallet & Apple Pay
 The Search key doesn't work	Die Suchtaste funktioniert nicht
-{} is taken by another app, or is no key combination. Choose another in config.toml.	{} wird von einer anderen App verwendet oder ist keine Tastenkombination. Wählen Sie in config.toml eine andere.
+{} can't be used. Pick another in Settings.	{} geht nicht. In Einstellungen ändern.
 A new picture from “{}” every day	Jeden Tag ein neues Bild aus „{}“
 Couldn't remember your own wallpaper, so nothing was changed	Ihr eigener Hintergrund konnte nicht gemerkt werden, daher wurde nichts geändert
 No calendars yet	Noch keine Kalender

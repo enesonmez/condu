@@ -175,7 +175,7 @@ public enum AppServices {
             if refused.contains(name), changed[name] != nil {
                 let title = name == "screenshot" ? tr("The screenshot key doesn't work") : tr("The Search key doesn't work")
                 show(Popup(kind: .message, symbols: ["keyboard"], title: title,
-                           body: trf("{} is taken by another app, or is no key combination. Choose another in config.toml.",
+                           body: trf("{} can't be used. Pick another in Settings.",
                                      Hotkeys.shown(combo).isEmpty ? combo : Hotkeys.shown(combo)),
                            canWait: true, key: name == "search" ? "hotkey" : "hotkey." + name))
             }

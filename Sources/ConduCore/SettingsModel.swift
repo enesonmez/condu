@@ -104,7 +104,7 @@ public enum SettingsModel {
                 SettingRow("general", "start_at_login", "Start when I log in", "", .toggle),
                 SettingRow("general", "show_menu_icon", "Show the menu bar icon",
                            "Without it, open Condu again from Applications to get to Settings.", .toggle),
-                SettingRow("general", "follow", "Screen", "With several screens: where the island goes.", .choice([
+                SettingRow("general", "follow", "Which screen", "With several screens: where the island goes.", .choice([
                     SettingChoice("follow", "Where the pointer is"), SettingChoice("primary", "The main screen"),
                     SettingChoice("fixed", "The one picked below"),
                 ])),

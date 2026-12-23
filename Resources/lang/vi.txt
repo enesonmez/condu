@@ -157,6 +157,7 @@ Reminder	Lời nhắc
 Rose	Hồng
 Saved as {}	Đã lưu thành {}
 Screen	Toàn bộ
+Which screen	Màn hình nào
 Screen time	Thời gian sử dụng
 Screenshot	Ảnh chụp màn hình
 Screenshot key	Phím chụp màn hình
@@ -345,7 +346,7 @@ Language & Region	Ngôn ngữ & Vùng
 Game Centre	Game Center
 Wallet & Apple Pay	Ví & Apple Pay
 The Search key doesn't work	Phím tìm kiếm không hoạt động
-{} is taken by another app, or is no key combination. Choose another in config.toml.	{} đang được ứng dụng khác sử dụng hoặc không phải là tổ hợp phím. Hãy chọn tổ hợp khác trong config.toml.
+{} can't be used. Pick another in Settings.	Không dùng được {}. Hãy đổi trong Cài đặt.
 A new picture from “{}” every day	Mỗi ngày một ảnh mới từ “{}”
 Couldn't remember your own wallpaper, so nothing was changed	Không thể ghi nhớ hình nền của bạn nên chưa có gì thay đổi
 No calendars yet	Chưa có lịch nào

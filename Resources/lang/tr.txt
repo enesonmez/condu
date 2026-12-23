@@ -158,6 +158,7 @@ Reminder	Anımsatıcı
 Rose	Gül
 Saved as {}	{} olarak kaydedildi
 Screen	Ekran
+Which screen	Hangi ekran
 Screen time	Ekran süresi
 Screenshot	Ekran görüntüsü
 Screenshot key	Ekran görüntüsü tuşu
@@ -345,7 +346,7 @@ Language & Region	Dil ve Bölge
 Game Centre	Game Center
 Wallet & Apple Pay	Cüzdan ve Apple Pay
 The Search key doesn't work	Arama tuşu çalışmıyor
-{} is taken by another app, or is no key combination. Choose another in config.toml.	{} başka bir uygulamada kullanılıyor ya da bir tuş birleşimi değil. config.toml içinden başkasını seç.
+{} can't be used. Pick another in Settings.	{} kullanılamıyor. Ayarlar'dan başkasını seçin.
 A new picture from “{}” every day	Her gün “{}” bölümünden yeni bir resim
 Couldn't remember your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın yeri kaydedilemedi, bu yüzden hiçbir şey değiştirilmedi
 No calendars yet	Henüz takvim yok

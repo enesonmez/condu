@@ -155,6 +155,7 @@ Reminder	रिमाइंडर
 Rose	गुलाबी
 Saved as {}	{} के रूप में सहेजा गया
 Screen	स्क्रीन
+Which screen	कौन सी स्क्रीन
 Screen time	स्क्रीन टाइम
 Screenshot	स्क्रीनशॉट
 Screenshot key	स्क्रीनशॉट कुंजी
@@ -345,7 +346,7 @@ Language & Region	भाषा और क्षेत्र
 Game Centre	Game Center
 Wallet & Apple Pay	वॉलेट और Apple Pay
 The Search key doesn't work	खोज कुंजी काम नहीं कर रही
-{} is taken by another app, or is no key combination. Choose another in config.toml.	{} किसी दूसरे ऐप द्वारा उपयोग में है या कुंजी संयोजन नहीं है। config.toml में दूसरा चुनें।
+{} can't be used. Pick another in Settings.	{} का उपयोग नहीं हो सकता। सेटिंग्स में दूसरी चुनें।
 A new picture from “{}” every day	हर दिन “{}” से एक नया चित्र
 Couldn't remember your own wallpaper, so nothing was changed	आपका अपना वॉलपेपर याद नहीं रखा जा सका, इसलिए कुछ नहीं बदला गया
 No calendars yet	अभी कोई कैलेंडर नहीं

@@ -155,6 +155,7 @@ Reminder	Напоминание
 Rose	Роза
 Saved as {}	Сохранено как {}
 Screen	Экран
+Which screen	На каком экране
 Screen time	Экранное время
 Screenshot	Снимок экрана
 Screenshot key	Клавиши снимка экрана
@@ -345,7 +346,7 @@ Language & Region	Язык и регион
 Game Centre	Game Center
 Wallet & Apple Pay	Wallet и Apple Pay
 The Search key doesn't work	Клавиши поиска не работают
-{} is taken by another app, or is no key combination. Choose another in config.toml.	Сочетание {} занято другим приложением или не является сочетанием клавиш. Выберите другое в config.toml.
+{} can't be used. Pick another in Settings.	{} не работает. Смените в Параметрах.
 A new picture from “{}” every day	Каждый день новое изображение из раздела «{}»
 Couldn't remember your own wallpaper, so nothing was changed	Не удалось запомнить ваши обои, поэтому ничего не изменено
 No calendars yet	Календарей пока нет
