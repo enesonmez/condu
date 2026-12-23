@@ -199,7 +199,7 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         #expect(DateText.dayMonth(day) == "7 December" && DateText.dayMonth(day, short: true) == "7 Dec")
         for lang in Lang.allCases {
             I18n.shared.use(lang, folder: AppResources.url("lang"))
-            #expect(Set((0..<7).map { DateText.weekdayNarrow($0, 3) }).count == 7, "\(lang): each day has a name of its own")
+            #expect(Set((0..<7).map { DateText.weekdayHead($0) }).count == 7, "\(lang): each day has a name of its own")
         }
     }
 

@@ -366,7 +366,7 @@ final class CalendarPanel: Panel {
         let (names, grid) = afterHead.cutTop(16)
         for (i, cell) in names.columns(7).enumerated() {
             let wd = (first + i) % 7
-            p.text(DateText.weekdayNarrow(wd, 2), in: cell, size: 9.5, weight: .medium, color: p.subtext.alpha(wd >= 5 ? 0.6 : 1),
+            p.text(DateText.weekdayHead(wd), in: cell, size: 9.5, weight: .medium, color: p.subtext.alpha(wd >= 5 ? 0.6 : 1),
                    align: .centre)
         }
         let days = shown.grid(firstWeekday: first)

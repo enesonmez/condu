@@ -44,10 +44,10 @@ public enum DateText {
         return i < s.count ? s[i] : ""
     }
 
-    /// At most `letters` of it. In Vietnamese the days begin alike ("Th 2", "Th 3"): there it is "T2".
-    static func weekdayNarrow(_ weekday: Int, _ letters: Int) -> String {
-        guard I18n.shared.lang == .vi, let s = formatter().veryShortStandaloneWeekdaySymbols else { return String(weekdayShort(weekday).prefix(letters)) }
-        return s[(weekday + 1) % 7]
+    /// For the head of a column, without the full stop some languages put after it. Never cut: in Portuguese two
+    /// letters are "se" for Monday and for Friday, and in Vietnamese all days but one begin with "Th".
+    static func weekdayHead(_ weekday: Int) -> String {
+        weekdayShort(weekday).replacingOccurrences(of: ".", with: "")
     }
 
     public static func weekdayLong(_ weekday: Int) -> String {
