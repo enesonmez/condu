@@ -1,9 +1,9 @@
 // Seals what must not be readable on the disk (AES-GCM): the links of followed
 // calendars and private clipboard text. The key is kept in the user's login
-// Keychain, where only this user's session gets at it; another account or
-// another Mac can't read what was sealed. With a data folder of its own
-// (`--data-dir`, tests) the key is a file in that folder instead, so the
-// user's Keychain is never touched by a test.
+// Keychain, where only this user's session gets at it: another account can't
+// read what was sealed, nor does the data folder alone open elsewhere. With
+// a data folder of its own (`--data-dir`, tests) the key is a file in that
+// folder instead, so the user's Keychain is never touched by a test.
 //
 // macOS lets the copy of Condu that made the key read it without a word, but
 // takes a newly built or updated one (ad hoc signed) for another app and asks
@@ -138,7 +138,6 @@ public final class KeychainSeal: Sealer {
         let fresh = SymmetricKey(size: .bits256)
         var add = item
         add[kSecValueData as String] = fresh.withUnsafeBytes { Data($0) }
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         add[kSecAttrLabel as String] = KeychainSeal.label
         if let k = keychain { add[kSecUseKeychain as String] = k }
         guard SecItemAdd(add as CFDictionary, nil) == errSecSuccess else { return nil }

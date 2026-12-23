@@ -542,8 +542,9 @@ HTTP library.
   limit, and what was read is thrown away. The limits: 10 MB for a calendar
   file, 40 MB for a full picture, 4 MB for a small card, 3 MB for a song's
   cover, 8 MB for JSON.
-- **Only an answer with a 2xx status counts.** Anything else, no answer within
-  20 seconds, or any error is "nothing" to the caller; `Net` itself never
+- **Only an answer with a 2xx status counts.** Anything else, 20 seconds
+  without a byte, more than 120 seconds in all, or any error is "nothing" to
+  the caller; `Net` itself never
   tries again.
 - **Never on the main thread** (a request made there is refused), and **the
   address is never written to the log**: a calendar's link is a secret.
@@ -630,9 +631,13 @@ list of files is not kept at all. The text:
 
 - CryptoKit AES-GCM with a 256-bit key made on this Mac.
 - The key is a generic password in the login Keychain (service `dev.condu.mac`,
-  account `clipboard-key`, label "Condu key for calendar links and private copies"), readable after the
-  first unlock and bound to this device. It is made the first time something
-  is sealed; before that there is no Keychain item.
+  account `clipboard-key`, label "Condu key for calendar links and private copies"), protected by the
+  login password like everything in that file. It is not tied to this Mac: the
+  login Keychain moves with a migration or a restored backup. (macOS offers
+  "this device only" for the other kind of Keychain, which an app signed
+  without an Apple team cannot use; in the login Keychain it is ignored.) It is
+  made the first time something is sealed; before that there is no Keychain
+  item.
 - A sealed entry is shown as dots, is never searched and cannot be dragged
   out. Copying it back puts the text on the clipboard marked as concealed
   again, and Condu does not take it a second time.

@@ -129,7 +129,10 @@ of Bluetooth devices; the volume, the battery and the other switches.
   AES-GCM before it is written, shown as dots in the list and never searched.
   Only text: a private picture or list of files is still not kept at all.
   The key is kept in your login Keychain as "Condu key for calendar links and private copies", so another
-  account or another Mac cannot read what was sealed. Until something has to
+  account cannot read what was sealed, and Condu's files alone, copied to
+  another Mac, do not open: the key is not among them. (Your login Keychain
+  itself moves with you to a new Mac, with Migration Assistant or a restored
+  backup, protected by your login password.) Until something has to
   be sealed (such a copy, or the link of a calendar you follow), Condu puts
   nothing into your Keychain.
 - **Everything else is not sealed.** A password you copy from somewhere that
@@ -402,7 +405,7 @@ request today's Condu can make:
 |---|---|---|---|
 | Paste a calendar's link | the link's own host | once to check it; then at every start, every 30 minutes, and when the Calendar tab is opened after 5 minutes or more | a request for that link |
 | Type a place for the weather | [Open-Meteo](https://open-meteo.com): `geocoding-api.open-meteo.com`, `api.open-meteo.com` | the name once per run of Condu; the weather when the Widgets tab is opened, at most every 30 minutes (after a failure, again after 20 seconds) | the place's name; then its position, rounded to two decimals |
-| Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
+| Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour and when the day changes; the day's picture is fetched once | the same |
 | Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when Music or Spotify starts another song, while the Music tab is switched on, with the island open or closed; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Use the Music tab while Spotify plays | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once each time a song comes into view, after you have allowed Condu to ask Spotify | a request for the cover's picture, at the address Spotify itself gave |
@@ -419,6 +422,10 @@ your Mac prefers, which macOS would otherwise tell every service. As with every
 request on the internet, the service sees your internet address, and its own
 privacy rules apply to what it does with that. How this is made sure of, and how
 large an answer may be, is in [SECURITY.md](SECURITY.md#network).
+
+A service may pass a request on to another https address, usually one of its
+own: Picsum's pictures come from `fastly.picsum.photos`. Condu follows it, to
+https only, and sends there no more than it sent to the first.
 
 Four things open a page in your browser, only when you click them, and the
 browser then connects as it always does:
