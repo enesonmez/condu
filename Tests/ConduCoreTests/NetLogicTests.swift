@@ -367,11 +367,11 @@ private func json(_ text: String) -> Any? {
     @Test func picturesOnTheDesktopTheNewestAndTheUsersOwnAreNeverDeleted() {
         let f = WallDeskTests.folder
         var files: [(name: String, written: Double)] = (0..<20).map { ("ps-\($0)_1920x1080.jpg", Double($0)) }
-        files += [("kept.json", 99), ("list-calm.json", 99), ("holiday.jpg", 0), ("wh-abcd12-jpg_1920x1080.part", 0)]
+        files += [("kept.json", 99), ("list-calm.json", 99), ("holiday.jpg", 0)]
         let shown = [slot("\(f)/ps-3_1920x1080.jpg"), slot("/Users/sam/Pictures/own.jpg", "B")]
         let go = WallDesk.canGo(files, slots: shown, folder: f)
         // The twelve newest stay (8…19), and so does the one a screen shows.
-        #expect(Set(go) == Set([0, 1, 2, 4, 5, 6, 7].map { "ps-\($0)_1920x1080.jpg" } + ["wh-abcd12-jpg_1920x1080.part"]))
+        #expect(Set(go) == Set([0, 1, 2, 4, 5, 6, 7].map { "ps-\($0)_1920x1080.jpg" }))
     }
 
     @Test func nothingIsDeletedWhileTheMacDoesNotSayWhatItShows() {
@@ -432,7 +432,7 @@ private func json(_ text: String) -> Any? {
 
     @Test func cardsNoSectionListsAnyMoreCanGo() {
         let listed = [WallPicture(id: "ps-1", title: ""), WallPicture(id: "wh-abcd12-jpg", title: "")]
-        #expect(WallDesk.cardsToGo(["ps-1.jpg", "ps-2.jpg", "wh-abcd12-jpg.jpg", "ps-9.part"], listed: listed) == ["ps-2.jpg"])
+        #expect(WallDesk.cardsToGo(["ps-1.jpg", "ps-2.jpg", "wh-abcd12-jpg.jpg"], listed: listed) == ["ps-2.jpg"])
     }
 
     @Test func theCardsAreTodaysThenTheUsersOwnThenTheRest() {

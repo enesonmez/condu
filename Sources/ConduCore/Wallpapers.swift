@@ -410,8 +410,7 @@ public enum WallDesk {
         let shown = Set(slots.filter { parent(of: $0.path) == folder }.map { ($0.path as NSString).lastPathComponent })
         let ours = files.filter { WallSources.id(ofFile: $0.name) != nil }.sorted { ($0.written, $0.name) > ($1.written, $1.name) }
         let recent = Set(ours.prefix(keepRecent).map { $0.name })
-        let old = ours.filter { !recent.contains($0.name) && !shown.contains($0.name) }.map { $0.name }
-        return old + files.filter { $0.name.hasSuffix(".part") }.map { $0.name }
+        return ours.filter { !recent.contains($0.name) && !shown.contains($0.name) }.map { $0.name }
     }
 
     /// Whether a file can be read without macOS asking the user first: it
@@ -429,7 +428,7 @@ public enum WallDesk {
     /// The small cards no section lists any more.
     public static func cardsToGo(_ files: [String], listed: [WallPicture]) -> [String] {
         let wanted = Set(listed.map { "\($0.id).jpg" })
-        return files.filter { !$0.hasSuffix(".part") && !wanted.contains($0) }
+        return files.filter { !wanted.contains($0) }
     }
 
     /// The cards in order: today's picture, the user's own under it, the rest.
