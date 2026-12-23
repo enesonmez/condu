@@ -777,7 +777,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     func dragExited() {
         draggingIn = false
-        if isOpen, !pointerInside { scheduleClose() }
+        // While something is dragged nobody says that the pointer left. (After Esc it is still here.)
+        pointer(inside: e2ePointer ?? NSMouseInRect(NSEvent.mouseLocation, window.frame, false))
     }
 
     func dropped(_ urls: [URL]) {

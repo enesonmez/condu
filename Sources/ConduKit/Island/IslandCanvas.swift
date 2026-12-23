@@ -427,6 +427,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
         setHovered(nil)
+        // What was dragged out of the island itself leaves it open.
+        if let source = sender?.draggingSource as AnyObject?, source === self { return }
         owner?.dragExited()
     }
 

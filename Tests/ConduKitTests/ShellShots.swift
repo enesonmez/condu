@@ -377,6 +377,33 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(island.canvas.draggingEntered(drag) == .copy && island.canvas.draggingUpdated(drag) == .copy)
     }
 
+    @Test func filesDraggedOverItAndOnLetItClose() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Told(id: .notes, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.window.alphaValue = 0
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.store.set(table: "island", key: "collapse_delay_ms", value: "50")
+        island.configChanged()
+        (island.panel(.notes) as? Told)?.takes = true
+        #expect(island.dragEntered([URL(fileURLWithPath: "/tmp/a.txt")]) && island.isOpen)
+        // The island grew under the pointer (`settle`); while something is dragged nobody says that the pointer left.
+        island.pointer(inside: true)
+        island.dragExited()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        #expect(!island.isOpen)
+        // Let go of with Esc over it: the pointer is still there, and it stays open.
+        #expect(island.dragEntered([URL(fileURLWithPath: "/tmp/a.txt")]))
+        island.e2ePointer = true
+        island.dragExited()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        #expect(island.isOpen)
+    }
+
     /// What an earlier Condu wrote, letter for letter.
     @Test func theKeptTabIsReadFromTheFileAsItWasAlwaysWritten() throws {
         try host.gate.write(Data("{\n  \"tab\" : \"todo\"\n}".utf8), to: host.gate.dataDir.appendingPathComponent("state.json"))
