@@ -645,7 +645,7 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
             Draw.panel(panel, "tr/weather")
             Draw.panel(panel, "tr/weather-narrow", w: Draw.narrow.w)
         }
-        // The timer in its narrow tile, running: signs instead of words.
+        // The timer in its narrow tile, running.
         panel.act(Action("timer.start"))
         let p = Draw.panel(panel, "weather/timer-running")
         Draw.panel(panel, "weather/timer-running-narrow", w: Draw.narrow.w)

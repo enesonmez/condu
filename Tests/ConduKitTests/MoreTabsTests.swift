@@ -1131,6 +1131,12 @@ extension FakeHost {
         Draw.panel(panel, "widgets/running-narrow", w: Draw.narrow.w)
         // In an island made wider (`expanded_w`) the timer's buttons have room for their words.
         Draw.panel(panel, "widgets/running-wide", w: 700)
+        func everyWidth(_ name: String) {
+            for w in stride(from: 480.0, through: 700, by: 20) {
+                Languages.fits("widgets/\(name)-\(Int(w))", w: w, h: Draw.usual.h, theme: host.theme) { panel.draw($0, $1) }
+            }
+        }
+        everyWidth("running")
         #expect(abs((panel.debugState()["leftMs"] as? Int ?? 0) - (15 * 60_000 + 30_000)) < 2000)
 
         // The closed island shows what is left, on a notch and without one.
@@ -1149,6 +1155,7 @@ extension FakeHost {
         TestClock.advance(minutes: 30)
         p = Draw.panel(panel, "widgets/paused")
         Draw.panel(panel, "widgets/paused-wide", w: 700)
+        everyWidth("paused")
         #expect(!panel.isLive)
         #expect(abs((panel.debugState()["leftMs"] as? Int ?? 0) - (15 * 60_000 + 30_000)) < 2000)
         #expect(Draw.click(panel, p, "timer.start"))

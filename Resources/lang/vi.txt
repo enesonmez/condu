@@ -268,7 +268,7 @@ Hidden	Ẩn
 
 # Condu: texts that are new in the Mac version.
 A Dynamic Island for the Mac. Free and open source.	Dynamic Island cho máy Mac. Miễn phí và mã nguồn mở.
-Add a task, such as “pay rent friday”	Thêm việc, ví dụ “pay rent friday”
+Add a task, such as “pay rent friday”	Thêm việc, ví dụ “trả tiền nhà 18:00”
 Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Thêm giờ, ví dụ “6pm”, “tomorrow 9:30” hoặc “in 10 min”.
 Apps, settings, files, or a sum	Ứng dụng, cài đặt, tệp hoặc phép tính
 Choose which ones in Settings.	Chọn trợ lý cần hiện trong Cài đặt.

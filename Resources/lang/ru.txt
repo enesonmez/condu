@@ -12,7 +12,7 @@
 AI	ИИ
 Accessibility	Универсальный доступ
 All	Все
-All day	Сутки
+All day	Весь день
 Anime	Аниме
 App	Приложение
 Appearance	Оформление
@@ -268,7 +268,7 @@ Hidden	Скрыт
 
 # Condu: texts that are new in the Mac version.
 A Dynamic Island for the Mac. Free and open source.	Dynamic Island для Mac. Бесплатно, с открытым кодом.
-Add a task, such as “pay rent friday”	Добавьте задачу, например “pay rent friday”
+Add a task, such as “pay rent friday”	Добавьте задачу, например «оплатить аренду 18:00»
 Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Добавьте время, например “6pm”, “tomorrow 9:30” или “in 10 min”.
 Apps, settings, files, or a sum	Приложения, настройки, файлы или пример
 Choose which ones in Settings.	Выберите, какие показывать, в Параметрах.

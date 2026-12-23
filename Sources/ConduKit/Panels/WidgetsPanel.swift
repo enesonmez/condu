@@ -209,11 +209,11 @@ final class WidgetsPanel: Panel {
         case .idle, .ended:
             p.button(tr("Start"), in: buttons.inset(dx: 0, dy: 1), Action("timer.start"), style: .accent, symbol: "play.fill")
         case .running, .paused:
-            // The first button has a symbol too: it gets the larger share.
             let row = buttons.inset(dx: 0, dy: 1)
-            // In a narrow tile the words don't fit in every language: the signs alone do.
-            let wordy = row.w >= 150
-            let (first, rest) = row.cutLeft((row.w - 6) * (wordy ? 0.58 : 0.5))
+            func wide(_ word: String) -> Double { p.measure(word, size: 11.5, weight: .medium).w + 17 }
+            // The words where both fit, in whatever language; else the signs alone. (The first button has a sign as well.)
+            let reset = wide(tr("Reset")), wordy = max(wide(tr("Pause")), wide(tr("Go on"))) + 20 + 6 + reset <= row.w
+            let (first, rest) = row.cutLeft(wordy ? row.w - 6 - reset : (row.w - 6) / 2)
             let second = rest.cutLeft(6).1
             if countdown.state == .running {
                 p.button(wordy ? tr("Pause") : "", in: first, Action("timer.pause"), symbol: "pause.fill", size: 11.5)

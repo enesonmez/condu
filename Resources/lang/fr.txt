@@ -279,7 +279,7 @@ Condu Settings	Paramètres de Condu
 Copied	Copié
 Done	Fini
 Drag files onto the island. They wait here until you drag them out again.	Faites glisser des fichiers sur l'îlot. Ils restent ici jusqu'à ce que vous les en sortiez.
-Go on	Reprise
+Go on	Reprendre
 No assistants shown	Aucun assistant affiché
 No drives found	Aucun lecteur
 No notes yet	Aucune note

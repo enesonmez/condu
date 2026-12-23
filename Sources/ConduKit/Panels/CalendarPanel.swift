@@ -202,7 +202,8 @@ final class CalendarPanel: Panel {
                     // One that began on an earlier day is all day here, or goes on until its end.
                     let whole = e.allDay || (e.start < midnight && e.end >= midnight + WallClock.dayMin)
                     let when = whole ? tr("All day") : (e.start < midnight ? "→ " + DateText.time(e.end) : DateText.time(e.start))
-                    p.text(when, in: timeR, size: whole || e.start < midnight ? 9.5 : 11, weight: .medium, color: p.subtext, digits: true)
+                    p.text(when, in: timeR, size: whole || e.start < midnight ? 9.5 : 11, weight: .medium, color: p.subtext,
+                           lines: whole ? 2 : 1, digits: true)
                     p.fill(Rect(x: restR.x, y: row.midY - 6, w: 2.5, h: 12), colour, radius: 1.2)
                     p.text(e.title, in: restR.cutLeft(8).1, size: 12)
                 }

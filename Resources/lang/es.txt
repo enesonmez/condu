@@ -173,7 +173,7 @@ Sound	Sonido
 Sound output	Salida de sonido
 Space	Espacio
 Speakers	Altavoces
-Start	Inicio
+Start	Iniciar
 Stopped; the rest wasn't converted	Detenido; el resto no se convirtió
 Storage	Almacenamiento
 Sunset	Atardecer

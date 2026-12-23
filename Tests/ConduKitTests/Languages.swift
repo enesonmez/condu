@@ -129,6 +129,20 @@ enum Languages {
                 continue
             }
             #expect(it.at == TestClock.monday.number * 1440 + 18 * 60, "\(lang.rawValue): \(example)")
+            // The task's stands in a sentence: up to the last digit is what the user would type.
+            let task = try #require(lines["Add a task, such as “pay rent friday”"])
+            let typed = task.lastIndex(where: \.isNumber).map { String(task[...$0]) } ?? task
+            #expect(Todos.parse(typed, now: morning)?.due == it.at, "\(lang.rawValue): \(task)")
+        }
+    }
+
+    /// The timer's words as in macOS' Clock, the whole day as in its Calendar, and Turkish with one word for one thing.
+    @Test func aWordSaysTheSameAsInMacOSAndInTheOtherLines() throws {
+        func line(_ lang: Lang, _ key: String) -> String? { Languages.all.first { $0.lang == lang }?.lines[key] }
+        #expect(line(.es, "Start") == "Iniciar" && line(.fr, "Go on") == "Reprendre" && line(.ru, "All day") == "Весь день")
+        let turkish = try #require(Languages.all.first { $0.lang == .tr }).lines.values.map { $0.lowercased() }
+        for (one, other) in [("anımsatıcı", "hatırlatıcı"), ("aygıt", "cihaz")] {
+            #expect(turkish.contains { $0.contains(one) } && !turkish.contains { $0.contains(other) }, "\(one), never \(other)")
         }
     }
 

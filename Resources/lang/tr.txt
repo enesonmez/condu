@@ -115,8 +115,8 @@ New notifications from your apps show up here	Uygulamalarınızdan gelen yeni bi
 Next to the original, which is unchanged	Orijinal dosya değişmez. Yeni dosya yanına kaydedilir
 No lyrics for this track	Bu parça için şarkı sözü yok
 No networks found	Ağ bulunamadı
-No output device	Çıkış cihazı yok
-No paired devices	Eşleştirilmiş cihaz yok
+No output device	Çıkış aygıtı yok
+No paired devices	Eşleştirilmiş aygıt yok
 No place by that name	Bu adla bir yer bulunamadı
 No screenshot	Ekran görüntüsü alınamadı
 Not all converted	Tümü dönüştürülmedi
@@ -268,7 +268,7 @@ Hidden	Gizli
 
 # Condu: texts that are new in the Mac version.
 A Dynamic Island for the Mac. Free and open source.	Mac için bir Dynamic Island. Ücretsiz ve açık kaynak.
-Add a task, such as “pay rent friday”	Bir görev ekle, örneğin “pay rent friday”
+Add a task, such as “pay rent friday”	Bir görev ekle, örneğin “kirayı öde 18:00”
 Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Bir saat ekle: “6pm”, “tomorrow 9:30” ya da “in 10 min” gibi.
 Apps, settings, files, or a sum	Uygulamalar, ayarlar, dosyalar ya da bir hesap
 Choose which ones in Settings.	Hangilerinin görüneceğini Ayarlar'dan seç.
@@ -301,7 +301,7 @@ Search the web	Web'de ara
 Search this Mac	Bu Mac'te ara
 Settings…	Ayarlar…
 Show the island again	Adayı yeniden göster
-That is as many reminders as fit.	Daha fazla hatırlatıcı sığmıyor.
+That is as many reminders as fit.	Daha fazla anımsatıcı sığmıyor.
 That is as many tasks as fit.	Daha fazla görev sığmıyor.
 That time is over.	O saat geçti.
 Time is up	Süre doldu
@@ -397,10 +397,10 @@ Your calendars are locked	Takvimleriniz kilitli
 macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS anahtarı Condu'ya vermedi. Hiçbir şey kaybolmadı: yeniden deneyebilirsiniz.
 macOS didn't let Condu use its key.	macOS, Condu'ya anahtarını kullandırmadı.
 Allow it in System Settings, Privacy & Security, Bluetooth.	Sistem Ayarları, Gizlilik ve Güvenlik, Bluetooth bölümünden izin verin.
-Condu may not see your Bluetooth devices	Condu, Bluetooth cihazlarınızı göremiyor
+Condu may not see your Bluetooth devices	Condu, Bluetooth aygıtlarınızı göremiyor
 For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Kapak resmi, şarkıdaki konum ve düğmeler için macOS, Condu'nun {} uygulamasını denetleyip denetleyemeyeceğini sorar.
 Show what {} plays?	{} uygulamasında çalan gösterilsin mi?
-Your devices show here when Condu may use Bluetooth.	Condu Bluetooth'u kullanabildiğinde cihazlarınız burada görünür.
+Your devices show here when Condu may use Bluetooth.	Condu Bluetooth'u kullanabildiğinde aygıtlarınız burada görünür.
 macOS asks you once whether Condu may control it.	macOS, Condu'nun onu denetleyip denetleyemeyeceğini bir kez sorar.
 Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Sistem Ayarları'ndan Condu'nun ekranı kaydetmesine izin verin. Zaten açıksa Condu'yu “−” ile listeden çıkarıp yeniden Alan düğmesine basın.
 Choose a folder…	Klasör seçin…

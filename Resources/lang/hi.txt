@@ -268,7 +268,7 @@ Hidden	छिपा हुआ
 
 # Condu: texts that are new in the Mac version.
 A Dynamic Island for the Mac. Free and open source.	Mac के लिए Dynamic Island। निःशुल्क और ओपन सोर्स।
-Add a task, such as “pay rent friday”	कार्य जोड़ें, जैसे “pay rent friday”
+Add a task, such as “pay rent friday”	कार्य जोड़ें, जैसे “किराया देना 18:00”
 Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	समय जोड़ें, जैसे “6pm”, “tomorrow 9:30” या “in 10 min”।
 Apps, settings, files, or a sum	ऐप्स, सेटिंग्स, फ़ाइलें या कोई हिसाब
 Choose which ones in Settings.	सेटिंग्स में चुनें कि कौन-से दिखें।
