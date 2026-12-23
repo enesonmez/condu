@@ -151,6 +151,7 @@ private struct Scanner {
     let chars: [Character]
     let line: Int
     var pos = 0
+    var depth = 0
 
     init(_ chars: [Character], _ line: Int) {
         self.chars = chars
@@ -218,6 +219,10 @@ private struct Scanner {
     }
 
     mutating func array() throws -> [TOMLValue] {
+        // A list in a list in a list… would otherwise go on until the stack is full.
+        guard depth < 32 else { throw fail("lists nested too deep") }
+        depth += 1
+        defer { depth -= 1 }
         pos += 1
         var out: [TOMLValue] = []
         while true {
