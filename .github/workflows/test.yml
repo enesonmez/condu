@@ -1,0 +1,38 @@
+# The tests and checks on GitHub's Macs, for every pull request and for what
+# reaches main. Two versions of macOS: Condu itself was only ever run on one
+# Mac. It signs ad hoc and makes no release: the keys never leave the makers'
+# Mac (scripts/release.sh).
+#
+# Not here: `make e2e`. It opens windows and types into them, which nobody has
+# tried on such a machine; it runs before every release instead.
+name: Tests
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      # By its commit: a tag can be moved to other code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: make app
+      - run: make gates
+      - run: make test
