@@ -160,7 +160,8 @@ public final class FileGate {
 
     // MARK: Changing files
 
-    /// Written whole or not at all: to a file beside it first, then moved over.
+    /// Written whole or not at all: to another file first (macOS picks where: on this one, a folder of the
+    /// user's temporary items), then moved over.
     public func write(_ data: Data, to url: URL) throws {
         try check(url)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
