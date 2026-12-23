@@ -11,7 +11,7 @@ help:
 	@echo "make e2e        starts the built app and drives it end to end"
 	@echo "make gates      size, compatibility, forbidden-API and document checks"
 	@echo "make measure    memory and processor use, closed and open"
-	@echo "make package    dist/Condu.zip and dist/Condu.dmg"
+	@echo "make package    dist/Condu-<version>.zip and .dmg"
 	@echo "make all        app, test, e2e, gates"
 
 build:
@@ -56,7 +56,7 @@ gates: size compat forbidden docs
 measure:
 	sh scripts/measure.sh
 
-package: app
+package:
 	sh scripts/package.sh
 
 all: app test e2e gates

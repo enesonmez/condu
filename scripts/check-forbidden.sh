@@ -36,7 +36,7 @@ if grep -q '\.package(' Package.swift; then
   FAIL=1
 fi
 
-BIN=build/Condu.app/Contents/MacOS/Condu
+BIN="${1:-build/Condu.app}/Contents/MacOS/Condu"
 if [ -f "$BIN" ]; then
   if strings -a "$BIN" | grep -qE 'PrivateFrameworks|AuthorizationExecuteWithPrivileges|SMJobBless'; then
     echo "FAIL: the built program names a private framework or an administrator call" >&2
