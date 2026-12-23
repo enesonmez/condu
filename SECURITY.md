@@ -151,17 +151,40 @@ On top of this, `scripts/check-compat.sh` checks that the binary links only to
 libraries under `/System/Library/Frameworks/` and `/usr/lib/`: there is no
 library embedded in the bundle or installed afterwards.
 
-## Layer 3: the write fence test (planned, Phase 6)
+## Layer 3: the write fence test
 
-The last of the end-to-end tests will run the app under a `sandbox-exec`
-profile that refuses every write outside the allowed paths, and will go
-through all the tabs. If the app tries to write outside the fence, the test
-fails. If `sandbox-exec` does not work on that macOS version, the test is
-reported as **skipped**, not as passed.
+`aDayInEveryTabWritesNothingOutsideTheFence` (`Tests/E2ETests/FenceE2E.swift`)
+runs the built app under macOS' `sandbox-exec`, with a profile that allows
+everything except writing files. It opens every tab and every page of Settings,
+types, copies, puts a file on the shelf, converts a picture, takes a (scripted)
+screenshot, changes a setting and restarts. It may write only to:
 
-This test is not written yet. Today, at the end-to-end level, there is only
-the `onlyItsOwnFilesAppearInTheDataFolder` scenario: it checks that nothing
-appears in the data folder apart from the expected files.
+| Place | Why |
+|---|---|
+| the test's own folder | the data folder, the socket and the folders for results |
+| `dev.condu.mac` in the user's temporary folder | Condu's own temporary folder (Layer 1) |
+| `TemporaryItems/NSIRD_Condu_…` in the user's temporary folder | macOS' Foundation makes the new file of an atomic write there, then moves it into its place |
+| `dev.condu.mac` in the user's cache folder | macOS' Metal keeps the shaders it built for the app's drawing there |
+| `/dev/dtracehelper` | every program tells DTrace about itself as it is loaded |
+
+One more thing is let through that is no write: macOS asks whether an app's
+folder *could* be written to, and the sandbox counts the question. A folder has
+no data of its own, so this lets nothing in it be made, changed or removed.
+
+**How a refusal is seen.** The first write outside the fence kills the app
+(`SIGKILL`), also while it quits, and the test fails. A refusal that only made
+the call fail could be swallowed by the app, and the system's log leaves some of
+them out. A second test, `aWriteOutsideTheFenceEndsTheApp`, puts the same fence
+around another folder and expects the app to be killed at its first write.
+
+If `sandbox-exec` is missing or refuses to run (Apple has deprecated it), both
+tests are reported as **skipped**, not as passed.
+
+**What it does not prove.** Only what the test does is tried. Behind `--e2e` the
+adapters onto macOS are scripted, so what the real ones cause is not seen: the
+wallpaper, the Keychain, LibreOffice, the real `screencapture`, the launch agent
+of macOS 11 and 12. Nor is what macOS' own services write when the app asks them
+to (its preferences, for one).
 
 ## Signature and entitlements
 

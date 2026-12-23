@@ -22,6 +22,10 @@ final class Condu {
     private let own: URL?
     /// The Condu that took over from the one started here (see `takeOver`).
     private var heir: Int32 = 0
+    /// A program and its arguments that the app is started under ("sandbox-exec", its profile).
+    var launcher: [String] = []
+    /// How the last run ended, once it did: "status 0" when it quit by itself, "signal 9" when it was killed.
+    private(set) var ending = ""
 
     static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
@@ -68,8 +72,10 @@ final class Condu {
 
     func start() throws {
         let p = Process()
-        p.executableURL = own?.appendingPathComponent("Contents/MacOS/Condu") ?? Condu.binary
-        p.arguments = ["--data-dir", data.path, "--e2e", socket] + extraArgs
+        let binary = own?.appendingPathComponent("Contents/MacOS/Condu") ?? Condu.binary
+        let line = launcher + [binary.path, "--data-dir", data.path, "--e2e", socket] + extraArgs
+        p.executableURL = URL(fileURLWithPath: line[0])
+        p.arguments = Array(line.dropFirst())
         var env = ProcessInfo.processInfo.environment
         // The app speaks English in tests unless a test says otherwise.
         env["CONDU_LANG"] = "en"
@@ -84,7 +90,10 @@ final class Condu {
         let deadline = Date().addingTimeInterval(15)
         while Date() < deadline {
             if connect() { return }
-            if !p.isRunning { throw E2EError(description: "Condu quit while starting (status \(p.terminationStatus))") }
+            if !p.isRunning {
+                stop()
+                throw E2EError(description: "Condu quit while starting (\(ending))")
+            }
             usleep(50_000)
         }
         throw E2EError(description: "Condu didn't open its control socket")
@@ -103,6 +112,7 @@ final class Condu {
         if p.isRunning { p.terminate() }
         if heir > 0, kill(heir, 0) == 0 { kill(heir, SIGTERM) }
         p.waitUntilExit()
+        ending = "\(p.terminationReason == .exit ? "status" : "signal") \(p.terminationStatus)"
         (process, heir) = (nil, 0)
     }
 

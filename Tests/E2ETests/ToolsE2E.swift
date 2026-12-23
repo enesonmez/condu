@@ -10,7 +10,7 @@ import ImageIO
 import Testing
 
 /// A small made-up picture as PNG: two coloured halves.
-private func madeUpPNG(_ red: Bool) throws -> Data {
+func madeUpPNG(_ red: Bool) throws -> Data {
     let w = 64, h = 40
     guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw E2EError(description: "no context") }
@@ -27,7 +27,7 @@ private func madeUpPNG(_ red: Bool) throws -> Data {
     return data as Data
 }
 
-private func names(_ folder: URL) -> [String] {
+func names(_ folder: URL) -> [String] {
     ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted()
 }
 
