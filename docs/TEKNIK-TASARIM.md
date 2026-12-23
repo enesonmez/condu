@@ -342,10 +342,10 @@ tutar.
   sorun sayısı artıyorsa ya da dosya bütün olarak okunamaz hale gelecekse
   dosyaya yazmaz.
 - **Sekme listesi:** `panels` sırayı ve hangi sekmelerin açık olduğunu tutar.
-  Sonradan eklenecek sekmeler `laterPanels` ve `panels_version` ile eski listelere
-  bir kez eklenir.
+  Listede olmayan sekme kapalıdır: yeni bir sürümle gelen sekmeyi, kendi listesi
+  olan kullanıcı Ayarlar'dan açar.
 
-Tablolar: üst düzey (`theme`, `panels`, `panels_version`), `[general]`,
+Tablolar: üst düzey (`theme`, `panels`), `[general]`,
 `[island]`, `[popups]`, `[music]`, `[ai]`, `[calendar]`, `[clipboard]`,
 `[notifications]`, `[taskmgr]`, `[widgets]`, `[wallpapers]`, `[search]`,
 `[screenshots]`, `[update]`, `[themes.<ad>]`. Bugün etkisi olanlar: `theme`,

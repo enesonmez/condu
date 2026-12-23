@@ -52,9 +52,6 @@ public enum PanelID: String, CaseIterable, Codable {
     /// Every tab, in the order a new config has them.
     public static let standard: [PanelID] = allCases
 
-    /// Which tabs there were when `panels` was written.
-    public static let listVersion = 1
-
     /// Tabs in config order; unknown names and duplicates are dropped.
     public static func order(_ names: [String]) -> [PanelID] {
         var out: [PanelID] = []

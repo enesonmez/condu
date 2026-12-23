@@ -70,8 +70,8 @@ paths:
 12. Add a drawing test and an E2E scenario, and update the README.
 
 A new kind of tab (one that is not in `PanelID`) also needs a case, a title and
-symbols there, and `Config.laterPanels` and `PanelID.listVersion`, so that it
-is added once for users who have their own `panels` list.
+symbols there. It doesn't show for users who have their own `panels` list until
+they switch it on in Settings.
 
 ## Drawing
 

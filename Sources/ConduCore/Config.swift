@@ -168,7 +168,6 @@ public struct ConfigProblem: Equatable, CustomStringConvertible {
 public struct Config: Equatable {
     public var theme = Theme.autoName
     public var panels: [String] = PanelID.standard.map(\.rawValue)
-    public var panelsVersion = PanelID.listVersion
     public var general = GeneralConfig()
     public var island = IslandConfig()
     public var popups = PopupsConfig()
@@ -224,7 +223,6 @@ public struct Config: Equatable {
         c.theme = top.string("theme", c.theme)
         // Settings adds and takes out names as they are written here: "Music" is the tab "music".
         c.panels = top.strings("panels", c.panels).map { $0.lowercased() }
-        c.panelsVersion = top.int("panels_version", c.panelsVersion, 0...1000)
 
         top.table("general") { r in
             c.general.startAtLogin = r.bool("start_at_login", c.general.startAtLogin)
@@ -342,21 +340,7 @@ public struct Config: Equatable {
             problems.items.append(ConfigProblem(key: "theme", message: "there is no theme called \"\(c.theme)\""))
             c.theme = Theme.autoName
         }
-        c.panels = Config.withLaterPanels(c.panels, version: &c.panelsVersion)
         return (c, problems.items)
-    }
-
-    /// Tabs that came later, and with which list version.
-    static let laterPanels: [(PanelID, Int)] = []
-
-    /// A `panels` list written for an older version gets the tabs added since, once.
-    static func withLaterPanels(_ list: [String], version: inout Int) -> [String] {
-        var out = list
-        for (panel, since) in laterPanels where since > version && !out.contains(panel.rawValue) {
-            out = PanelID.with(out, adding: panel)
-        }
-        version = max(version, PanelID.listVersion)
-        return out
     }
 }
 
