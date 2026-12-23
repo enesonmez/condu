@@ -281,9 +281,7 @@ import Testing
     }
 
     @Test func itSpeaksTheLanguageSetInConfig() throws {
-        // The words must come from the built app: without them it would find those beside the source.
-        let app = try Condu(config: "panels = [\"notes\"]\n[general]\nlanguage = \"tr\"\n",
-                            env: ["CONDU_RESOURCES": Condu.bundle.appendingPathComponent("Contents/Resources").path])
+        let app = try Condu(config: "panels = [\"notes\"]\n[general]\nlanguage = \"tr\"\n")
         #expect(try app.state().string("language") == "tr")
         try app.send("service", ["settingsAction": "calendars"])
         #expect(try app.state().dict("popup").string("title") == "Takvim sekmesi kapalı")

@@ -114,11 +114,16 @@ public enum AppResources {
         if let bundled = Bundle.main.resourceURL, fm.fileExists(atPath: bundled.appendingPathComponent("lang").path) {
             return bundled
         }
-        // …/Sources/ConduKit/Island/IslandParts.swift → the repository's Resources.
+        #if DEBUG
+        // …/Sources/ConduKit/Island/IslandParts.swift → the repository's Resources. Not in the app that is
+        // handed out: the path would go with it, and in it the name of whoever built it.
         var dir = URL(fileURLWithPath: #filePath)
         for _ in 0..<4 { dir.deleteLastPathComponent() }
         let dev = dir.appendingPathComponent("Resources", isDirectory: true)
         return fm.fileExists(atPath: dev.path) ? dev : nil
+        #else
+        return nil
+        #endif
     }()
 
     public static func url(_ path: String) -> URL? {

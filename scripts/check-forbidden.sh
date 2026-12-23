@@ -35,6 +35,11 @@ if [ -f "$BIN" ]; then
     echo "FAIL: the built program names a private framework or an administrator call" >&2
     FAIL=1
   fi
+  # A path from the Mac it was built on (#filePath) would go out with every copy, the builder's name in it.
+  if strings -a "$BIN" | grep -q '/Users/'; then
+    echo "FAIL: the built program holds a path of the Mac it was built on" >&2
+    FAIL=1
+  fi
   if codesign -d --entitlements :- "$BIN" 2>/dev/null | grep -qE 'cs\.disable-library-validation|cs\.allow-unsigned-executable-memory|get-task-allow|files\.all'; then
     echo "FAIL: the app asks for an entitlement it must not have" >&2
     FAIL=1
