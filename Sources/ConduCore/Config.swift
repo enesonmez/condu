@@ -247,8 +247,8 @@ public struct Config: Equatable {
             c.island.hideInFullscreen = r.bool("hide_in_fullscreen", c.island.hideInFullscreen)
             c.island.idle = r.choice("idle", c.island.idle)
             c.island.slimW = r.number("slim_w", c.island.slimW, 20...600)
-            c.island.slimH = r.number("slim_h", c.island.slimH, 0...40)
-            c.island.opacity = r.optionalNumber("opacity", 0...100)
+            c.island.slimH = r.number("slim_h", c.island.slimH, Placement.slimHMin...Placement.slimHMax)
+            c.island.opacity = r.optionalNumber("opacity", Theme.opacityMin...100)
             c.island.musicLine = r.bool("music_line", c.island.musicLine)
             c.island.musicTitle = r.bool("music_title", c.island.musicTitle)
         }

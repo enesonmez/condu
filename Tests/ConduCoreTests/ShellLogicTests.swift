@@ -267,4 +267,19 @@ import Testing
         let row = try #require(SettingsModel.row("island.expanded_w"))
         #expect(SettingsModel.edit(row, .number(612.4), config: Config())?.literal == "612")
     }
+
+    /// A slider offers all the file takes and nothing it refuses.
+    @Test func everySliderGoesAsFarAsTheFileDoes() throws {
+        for row in SettingsModel.pages().flatMap(\.rows) {
+            guard case .slider(let lo, let hi, let step, _) = row.control else { continue }
+            func problems(_ n: Double) throws -> Int {
+                let edit = try #require(SettingsModel.edit(row, .number(n), config: Config()))
+                return Config.parse(ConfigEdit.set("", table: edit.table, key: edit.key, value: edit.literal)).1.count
+            }
+            #expect(try problems(lo) == 0 && problems(hi) == 0, "\(row.id) offers what the file refuses")
+            #expect(try problems(lo - 1) == 1 && problems(hi + 1) == 1, "the file takes more than \(row.id) offers")
+            // The window sets multiples of the step: both ends have to be one.
+            #expect(lo.remainder(dividingBy: step) == 0 && hi.remainder(dividingBy: step) == 0, "\(row.id) can't reach its ends")
+        }
+    }
 }

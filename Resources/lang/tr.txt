@@ -877,8 +877,12 @@ When nothing is going on	Bir şey olmuyorken
 Hide for fullscreen apps	Tam ekran uygulamalarda gizle
 Show the song's title on the closed island	Şarkının adını kapalı adada göster
 Stay a thin line while music plays	Müzik çalarken ince çizgi olarak kal
-Width when open	Açıkken genişlik
-Height when open	Açıkken yükseklik
+Hanging from a notch, it is as wide as the notch needs.	Çentikten sarkarken genişliğini çentik belirler.
+Hanging from the edge, it is as tall as the menu bar.	Kenardan sarkarken menü çubuğu kadar yüksektir.
+Thin line width	İnce çizgi genişliği
+Hanging from a notch, the line is the notch itself.	Çentikten sarkarken çizgi, çentiğin kendisidir.
+Room for pictures	Resimler için yer
+At 0 no picture is kept.	0 ise hiç resim saklanmaz.
 Opens after	Açılma gecikmesi
 How long the pointer has to rest on it.	İmlecin üzerinde ne kadar duracağı.
 Closes after	Kapanma gecikmesi

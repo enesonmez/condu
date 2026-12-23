@@ -251,6 +251,55 @@ import Testing
         #expect(next !== slider && w.firstResponder === next)
     }
 
+    @Test func everySliderWritesItsEndsAndSaysThemInFull() throws {
+        for page in SettingsModel.pages() {
+            let (mac, w) = try following(page.id)
+            for row in page.rows {
+                guard case .slider(let lo, let hi, _, _) = row.control else { continue }
+                for end in [lo, hi] {
+                    let slider = try control(NSSlider.self, row.id, w)
+                    slider.doubleValue = end
+                    slider.sendAction(slider.action, to: slider.target)
+                    #expect(SettingsModel.values(mac.settings.store.config)[row.id] == .number(end), "\(row.id)")
+                    let next = try control(NSSlider.self, row.id, w)
+                    let words = try #require((next.superview as? NSStackView)?.views.last as? NSTextField)
+                    #expect(next.doubleValue == end && words.intrinsicContentSize.width <= 56, "\(row.id): \(words.stringValue)")
+                }
+            }
+            #expect(mac.settings.store.problems.isEmpty)
+        }
+    }
+
+    @Test func anArrowKeyMovesEverySlider() throws {
+        for page in SettingsModel.pages() {
+            let (mac, w) = try following(page.id)
+            for row in page.rows {
+                guard case .slider = row.control else { continue }
+                let before = SettingsModel.values(mac.settings.store.config)[row.id]
+                let slider = try control(NSSlider.self, row.id, w)
+                #expect(w.makeFirstResponder(slider))
+                slider.moveRight(nil)
+                #expect(SettingsModel.values(mac.settings.store.config)[row.id] != before, "\(row.id)")
+            }
+        }
+    }
+
+    @Test func anotherPageStartsAtItsTop() throws {
+        let (mac, w) = try following("appearance")
+        let root = try #require(w.contentView)
+        let page = try #require(Self.all(NSScrollView.self, in: root).first { $0.documentView is FlippedView })
+        root.layoutSubtreeIfNeeded()
+        page.contentView.scroll(to: NSPoint(x: 0, y: 200))
+        #expect(page.contentView.bounds.minY == 200)
+        // A change leaves it where it is.
+        #expect(mac.settings.store.set(table: "island", key: "music_line", value: "true"))
+        root.layoutSubtreeIfNeeded()
+        #expect(page.contentView.bounds.minY == 200)
+        mac.settings.prepare(page: "popups")
+        root.layoutSubtreeIfNeeded()
+        #expect(page.contentView.bounds.minY == 0)
+    }
+
     @Test func nothingIsTakenFromUnderThePointer() throws {
         let (mac, w) = try following("popups")
         let slider = try control(NSSlider.self, "popups.duration_ms", w)

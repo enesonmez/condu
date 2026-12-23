@@ -31,8 +31,12 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     private let pages = SettingsModel.pages()
     private var pageIndex = 0 {
-        // Something half written on the page that is left counts as finished.
-        willSet { if newValue != pageIndex { window?.endEditing(for: nil) } }
+        // Something half written on the page that is left counts as finished. The next one is read from its top.
+        willSet {
+            guard newValue != pageIndex else { return }
+            window?.endEditing(for: nil)
+            scroll.documentView?.scroll(.zero)
+        }
     }
     private let list = NSTableView()
     private let content = NSStackView()
