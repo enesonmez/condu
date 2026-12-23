@@ -425,7 +425,7 @@ Yok: Faz 6'nın planladığı senaryoların hepsi yukarıdadır.
 | `scripts/check-compat.sh` | `minos 11.0`, yalnızca arm64, private framework bağlantısı yok; `Info.plist`teki her izin cümlesinin imzada yetkisi var |
 | `scripts/check-forbidden.sh` | Kaynakta ve ikilide yasaklı çağrı yok; neye baktığı [SECURITY.md](../SECURITY.md) içinde |
 | `scripts/check-docs.py` | Belgelerde kırık bağlantı yok, test sayısı ve boyut yalnızca kendi yerinde, `CLAUDE.md` kısa, `.claude/rules/` dosyaları var olan dosyalara bakıyor |
-| `scripts/check-lang.py` | On bir dil dosyasının satırları aynı, koddaki her metnin satırı var, kullanılmayan satır yok, `{}` sayıları tutuyor |
+| `scripts/check-lang.py` | On bir dil dosyasının satırları aynı, koddaki her metnin satırı var, kullanılmayan satır yok, her `{}` bir kez geçiyor, Latin harfli olmayan dillerde İngilizce kalmış satır yok |
 
 `scripts/package.sh` ilk üçünü dağıtılacak uygulamaya da uygular.
 `scripts/measure.sh` (`make measure`) kapı değildir: bellek ve işlemciyi ölçer,

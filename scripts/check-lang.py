@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Keeps the language files whole: every text the code gives to `tr` or `trf`
 has its line in each of them, all of them have the same lines, each once, a
-translation keeps the `{}` of its key, and no line is for a text the code does
-not have (it would only make the app bigger). A text the code keeps as data and hands
+translation keeps each `{}` of its key once and, in the languages that are not
+written in Latin letters, is not the English left as it was, and no line is for
+a text the code does not have (it would only make the app bigger). A text the code keeps as data and hands
 to `tr` later (the rows of the Settings window) is not seen here; the drawing
 tests find those that have no line (`Tests/ConduKitTests/Languages.swift`)."""
 import glob
@@ -14,6 +15,9 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 LITERAL = r'"((?:[^"\\\n]|\\.)*)"'
 problems = []
+# In these a line that reads as the English was forgotten, unless it is a name or a unit.
+OTHER_LETTERS = {"hi", "ja", "ko", "ru", "zh-CN"}
+STAYS = {"AI", "Bluetooth", "CPU", "Caps Lock", "Condu", "Ghibli", "Night Shift", "RAM", "Spotify", "Wi-Fi", "°C", "°F"}
 
 
 def plain(literal):
@@ -38,8 +42,9 @@ def texts():
 
 
 def places(text):
-    """How many values go into a text."""
-    return len(re.findall(r"\{\d*\}", text))
+    """Which values go into a text, as `I18n.fill` counts them: a bare `{}` is the next one."""
+    bare = iter(range(len(text)))
+    return sorted(int(n) if n else next(bare) for n in re.findall(r"\{(\d*)\}", text))
 
 
 files = {}
@@ -54,7 +59,9 @@ for path in sorted(glob.glob("Resources/lang/*.txt")):
         elif key in lines:
             problems.append("%s:%d: a second line for \"%s\"" % (path, n, key))
         elif places(key) != places(words):
-            problems.append("%s:%d: not as many {} as in \"%s\"" % (path, n, key))
+            problems.append("%s:%d: not each {} of \"%s\" once" % (path, n, key))
+        elif words == key and key not in STAYS and os.path.basename(path)[:-4] in OTHER_LETTERS:
+            problems.append("%s:%d: \"%s\" is still in English" % (path, n, key))
         lines[key] = words
 
 every, asked = texts()

@@ -125,9 +125,11 @@ line is the English text, a tab character and the translation.
 - To fix a translation, change the text after the tab.
 - When you add or change English text in the code, its line is added or changed
   in all eleven files; when a text goes, its lines go. `make gates` stops at a
-  text without its line, at a line no text uses, and at a translation that lost
-  a `{}`. For a language you do not speak, write the best line you can and say so
-  in the pull request.
+  text without its line, at a line no text uses, at a translation that lost or
+  repeats a `{}`, and at one still in English where the language has other
+  letters (a name that stays goes into `STAYS` in `scripts/check-lang.py`). For a
+  language you do not speak, write the best line you can and say so in the pull
+  request.
 - Keep the `{}` placeholders; you may move them within the sentence, or write
   `{0}`, `{1}` to change their order.
 - Keep it short: the island is small, and `make test` draws every tab in every
