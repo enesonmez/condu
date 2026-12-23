@@ -63,7 +63,9 @@ public final class ConfigStore {
     /// The file's text: empty when there is no file, nil when there is one that can't be read.
     private func read() -> String? {
         do {
-            return try String(contentsOf: url, encoding: .utf8)
+            let text = try String(contentsOf: url, encoding: .utf8)
+            // The mark some editors put first: macOS 26 leaves it out by itself, macOS 15 doesn't.
+            return text.hasPrefix("\u{feff}") ? String(text.dropFirst()) : text
         } catch CocoaError.fileReadNoSuchFile {
             return ""
         } catch {
