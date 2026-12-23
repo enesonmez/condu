@@ -28,7 +28,6 @@ final class TodoPanel: Panel {
 
     override func opened() {
         load()
-        draft = ""
     }
 
     override func draw(_ p: Painter, _ r: Rect) {

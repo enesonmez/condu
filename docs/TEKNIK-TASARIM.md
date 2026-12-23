@@ -605,7 +605,8 @@ uzunluğunun sınırı yoktur, liste her notun yalnızca başını okur.
 `TodoPanel` + `Todos`. Üstte yazma satırı, altında kayan liste. Satırdaki gün ya
 da saat `ReminderWords` ile okunur ve görevin tarihi olur; yazarken anlaşılan
 tarih satırın sağında etiket olarak görünür. Okunamayan ya da geçmiş bir zaman
-sözcükleri olduğu gibi bırakır, tarihsiz. Sıra: açık görevler önce (tarihliler
+sözcükleri olduğu gibi bırakır, tarihsiz. Yarım kalan satır (Takvim'de de) ada
+kapanınca silinmez; eklenince boşalır, uygulama kapanınca gider. Sıra: açık görevler önce (tarihliler
 zamanına göre, sonra en yeniler), bitenler sonda ve "N done" altında katlı.
 Sınırlar: 300 görev, görev başına 300 karakter.
 

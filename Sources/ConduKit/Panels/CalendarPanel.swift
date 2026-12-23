@@ -110,7 +110,6 @@ final class CalendarPanel: Panel {
         load()
         picked = WallClock.today()
         shown = Month(of: picked)
-        draft = ""
         problem = ""
         if reminders.see() { save() }
         feeds.look()

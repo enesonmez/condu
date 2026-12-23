@@ -150,6 +150,21 @@ import Testing
         #expect(full.popups.isEmpty)
     }
 
+    @Test func aHalfWrittenTaskWaitsWhileTheIslandIsClosed() {
+        let host = FakeHost()
+        let panel = TodoPanel(host: host)
+        func line(_ name: String = "scratch") -> String? { Draw.panel(panel, "todo/\(name)")?.fields.first?.text }
+        panel.opened()
+        panel.fieldChanged("todo.new", "call the bank about the")
+        panel.closed()
+        panel.opened()
+        #expect(line("half-written") == "call the bank about the")
+        panel.act(Action("todo.add"))
+        panel.closed()
+        panel.opened()
+        #expect(line() == "" && panel.debugState()["open"] as? Int == 1, "added, the line is empty for the next one")
+    }
+
     @Test func aDayInTheWordsBecomesTheDate() {
         let (host, panel) = filled()
         let kept: [Todo] = host.kept("todos.json", [])
@@ -243,6 +258,22 @@ import Testing
         #expect(panel.debugState()["problem"] as? Bool == true)
         panel.fieldCommitted("cal.new", "call mum 6pm")
         #expect(panel.debugState()["problem"] as? Bool == false)
+    }
+
+    @Test func aHalfWrittenReminderWaitsWhileTheIslandIsClosed() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        func line(_ name: String = "scratch") -> String? { Draw.panel(panel, "calendar/\(name)")?.fields.first?.text }
+        panel.opened()
+        panel.fieldCommitted("cal.new", "call mum")
+        #expect(panel.debugState()["problem"] as? Bool == true)
+        panel.closed()
+        panel.opened()
+        #expect(line("half-written") == "call mum" && panel.debugState()["problem"] as? Bool == false)
+        panel.fieldCommitted("cal.new", "call mum 6pm")
+        panel.closed()
+        panel.opened()
+        #expect(line() == "" && panel.debugState()["reminders"] as? Int == 1)
     }
 
     @Test func aPickedDayIsTheDayForWhatIsWritten() {
