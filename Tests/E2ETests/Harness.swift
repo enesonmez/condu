@@ -101,6 +101,8 @@ final class Condu {
 
     /// Quits the app the polite way and waits for it to be gone.
     func stop() {
+        // (A Condu that took over and was not found in time may answer by now: it is not left running.)
+        if fd < 0, process != nil, !isRunning { _ = connect() }
         if fd >= 0 {
             _ = try? ask("quit")
             close(fd)

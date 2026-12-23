@@ -62,17 +62,17 @@ private func footprintMB(_ pid: Int32) throws -> Double {
             }
             return least
         }
-        let start = Date()
-        func work(until seconds: Double) throws {
-            while Date().timeIntervalSince(start) < seconds {
+        // By laps, not by seconds: on a slower Mac fewer laps would hide the same leak under the limit.
+        func work(_ count: Int) throws {
+            for _ in 0..<count {
                 try lap(laps)
                 laps += 1
             }
         }
-        // The first seconds fill what is filled once (pictures, fonts, the list of apps).
-        try work(until: 8)
+        // The first laps fill what is filled once (pictures, fonts, the list of apps).
+        try work(15)
         let before = try atRest()
-        try work(until: 49)
+        try work(70)
         let after = try atRest()
         // (Six runs on macOS 26.3 differed by -1.2 to 1.1 MB; 80 KB left behind in every lap made 6.8.)
         #expect(after - before < 4, "MB: \(before) at first, \(after) at the end of \(laps) laps")
