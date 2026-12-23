@@ -745,6 +745,27 @@ private let red = [255, 0, 0], blue = [0, 0, 255], white = [255, 255, 255]
         #expect(bench.runner.ran.count == 1)
     }
 
+    @Test func aLinkedFileIsWorkedOnAsACopyToo() throws {
+        let bench = ConvertBench(), fm = FileManager.default
+        let real = bench.put(Data("made-up spreadsheet".utf8), "far/prices.xlsx")
+        let absolute = bench.url("absolute.xlsx"), relative = bench.url("relative.xlsx")
+        try fm.createSymbolicLink(atPath: absolute.path, withDestinationPath: real)
+        try fm.createSymbolicLink(atPath: relative.path, withDestinationPath: "far/prices.xlsx")
+        for link in [absolute, relative] {
+            let asked = Asked()
+            var kind: FileAttributeType?
+            playing(bench, asked, ["source.pdf": Sample.pdf(["one"])])
+            let play = bench.runner.answer
+            bench.runner.answer = { tool, args, folder, stop in
+                kind = args.last.flatMap { try? fm.attributesOfItem(atPath: $0)[.type] as? FileAttributeType }
+                return play?(tool, args, folder, stop)
+            }
+            let out = bench.convert([link.path], .sheet, .pdf)
+            #expect(kind == .typeRegular && asked.copy == Data("made-up spreadsheet".utf8), "\(link.lastPathComponent)")
+            #expect(out.made == [link.deletingPathExtension().appendingPathExtension("pdf").path], "beside the link, by its name")
+        }
+    }
+
     @Test func oneFileOutIsOneFileAndSlidesBecomePictures() throws {
         let bench = ConvertBench()
         let one = bench.put(Data("one sheet".utf8), "one.ods")

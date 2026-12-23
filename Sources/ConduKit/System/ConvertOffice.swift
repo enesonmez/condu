@@ -56,7 +56,8 @@ enum ConvertOffice {
         let out = work.appendingPathComponent("out", isDirectory: true)
         let profile = work.appendingPathComponent("profile", isDirectory: true)
         do {
-            try gate.copy(original, to: copy)
+            // Of a link, the file it leads to: a copied link would lead LibreOffice to the original.
+            try gate.copy(original.resolvingSymlinksInPath(), to: copy)
             try gate.makeDirectory(out)
             try gate.makeDirectory(profile)
         } catch {
