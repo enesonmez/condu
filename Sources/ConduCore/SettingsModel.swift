@@ -30,6 +30,8 @@ public struct SettingChoice: Equatable {
 public enum SettingControl: Equatable {
     case toggle
     case choice([SettingChoice])
+    /// One of the screens the Mac has now, or the main one.
+    case screen
     case slider(min: Double, max: Double, step: Double, unit: String)
     case text(placeholder: String)
     /// A folder, picked in macOS' own window; `usual` names the one that is used while none was picked.
@@ -89,7 +91,9 @@ public enum SettingsModel {
                            "Without it, open Condu again from Applications to get to Settings.", .toggle),
                 SettingRow("general", "follow", "Screen", "With several screens: where the island goes.", .choice([
                     SettingChoice("follow", "Where the pointer is"), SettingChoice("primary", "The main screen"),
+                    SettingChoice("fixed", "The one picked below"),
                 ])),
+                SettingRow("general", "fixed_screen", "Picked screen", "While it isn't connected, the main one.", .screen),
                 SettingRow("general", "updates", "Look for updates", "Once a day. A new one is installed only when you say so.", .toggle),
                 // (What it says and what its button does follow the updater: `AppServices.updateWords`.)
                 SettingRow(actionTable, "update", "Updates", "", .button(title: "Look now")),
@@ -156,8 +160,9 @@ public enum SettingsModel {
                 SettingRow("calendar", "event_start", "Say so when an event starts", "", .toggle),
                 SettingRow("calendar", "sound", "Play a sound with these and with reminders", "", .toggle),
                 SettingRow("calendar", "first_weekday", "Week starts on", "", .choice([
-                    SettingChoice("0", "As the region says"), SettingChoice("2", "Monday"), SettingChoice("1", "Sunday"),
-                    SettingChoice("7", "Saturday"),
+                    SettingChoice("0", "As the region says"), SettingChoice("2", "Monday"), SettingChoice("3", "Tuesday"),
+                    SettingChoice("4", "Wednesday"), SettingChoice("5", "Thursday"), SettingChoice("6", "Friday"),
+                    SettingChoice("7", "Saturday"), SettingChoice("1", "Sunday"),
                 ])),
                 SettingRow(actionTable, "calendars", "Your calendars", "Google Calendar, Outlook or Todoist, by their secret link.",
                            .button(title: "Manage…")),
@@ -230,6 +235,7 @@ public enum SettingsModel {
             "general.show_menu_icon": .bool(c.general.showMenuIcon),
             "general.updates": .bool(c.general.updates),
             "general.follow": .string(c.general.follow.rawValue),
+            "general.fixed_screen": .string(c.general.fixedScreen ?? ""),
             "general.system_accent": .bool(c.general.systemAccent),
             "island.opacity": .number(c.island.opacity ?? c.resolvedTheme(notch: false).opacity),
             "island.shape": .string(c.island.shape.rawValue),

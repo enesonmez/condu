@@ -382,6 +382,26 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     }
 
     private func makeControl(_ row: SettingRow, _ value: SettingValue?) -> NSView? {
+        func menu(_ choices: [SettingChoice]) -> NSPopUpButton {
+            let pop = NSPopUpButton(frame: .zero, pullsDown: false)
+            pop.controlSize = .small
+            pop.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+            guard case .string(let now)? = value else { return pop }
+            // What only the file can name (a theme of the user's own, a screen that isn't connected) is shown as it stands there.
+            let unknown = choices.contains { $0.value == now } ? [] : [SettingChoice(now, now)]
+            for c in choices + unknown {
+                // (Not addItem(withTitle:), which takes out an item of the same name: two screens may have one.)
+                let item = NSMenuItem(title: tr(c.label), action: nil, keyEquivalent: "")
+                item.representedObject = c.value
+                pop.menu?.addItem(item)
+                if c.value == now { pop.select(item) }
+            }
+            // (A screen or a theme of the user's own may have a long name.)
+            pop.widthAnchor.constraint(lessThanOrEqualToConstant: 260).isActive = true
+            pop.target = self
+            pop.action = #selector(chosen(_:))
+            return pop
+        }
         switch row.control {
         case .toggle:
             let s = NSSwitch()
@@ -391,17 +411,9 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             s.action = #selector(toggled(_:))
             return s
         case .choice(let choices):
-            let pop = NSPopUpButton(frame: .zero, pullsDown: false)
-            pop.controlSize = .small
-            pop.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-            for c in choices {
-                pop.addItem(withTitle: tr(c.label))
-                pop.lastItem?.representedObject = c.value
-            }
-            if case .string(let s)? = value, let i = choices.firstIndex(where: { $0.value == s }) { pop.selectItem(at: i) }
-            pop.target = self
-            pop.action = #selector(chosen(_:))
-            return pop
+            return menu(choices)
+        case .screen:
+            return menu([SettingChoice("", "The main screen")] + NSScreen.screens.map { SettingChoice(Screens.id($0), $0.localizedName) })
         case .slider(let lo, let hi, _, let unit):
             let slider = NSSlider(value: 0, minValue: lo, maxValue: hi, target: self, action: #selector(slid(_:)))
             slider.controlSize = .small

@@ -206,6 +206,21 @@ import Testing
         #expect(try menu().numberOfItems == 3)
     }
 
+    @Test func aMenuShowsAlsoWhatOnlyTheFileCanName() throws {
+        let (mac, w) = try following("appearance", "theme = \"mine\"\n[general]\nfollow = \"fixed\"\nfixed_screen = \"gone\"\n[themes.mine]\ntint = \"#112233\"\n")
+        #expect(try control(NSPopUpButton.self, "theme", w).titleOfSelectedItem == "mine")
+        mac.settings.prepare(page: "general")
+        func screens() throws -> NSPopUpButton { try control(NSPopUpButton.self, "general.fixed_screen", w) }
+        #expect(try screens().titleOfSelectedItem == "gone")
+        #expect(try control(NSPopUpButton.self, "general.follow", w).titleOfSelectedItem == "The one picked below")
+        // The first is the main screen, then those there are.
+        #expect(try screens().numberOfItems == NSScreen.screens.count + 2)
+        try screens().selectItem(at: 0)
+        try screens().sendAction(try screens().action, to: try screens().target)
+        #expect(mac.settings.store.config.general.fixedScreen == nil && mac.settings.store.problems.isEmpty)
+        #expect(try screens().titleOfSelectedItem == "The main screen")
+    }
+
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
         let (mac, w) = try following("search")
         let key = try control(NSTextField.self, "search.hotkey", w)
@@ -377,6 +392,7 @@ import Testing
             default: break
             }
         }
+        words.append("The main screen")
         for word in words where !word.isEmpty && word != "config.toml" { #expect(there.contains(word), "no Turkish for \"\(word)\"") }
     }
 }
