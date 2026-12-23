@@ -53,7 +53,8 @@ import Testing
                 #expect(frame.maxX <= root.bounds.maxX - 20, "\(name): \"\(text.stringValue)\" leaves the window")
             }
             for b in SettingsWindowTests.all(NSButton.self, in: root) where b.identifier != nil {
-                let frame = b.convert(b.bounds, to: root)
+                // What is seen of it: built with an older Xcode its frame is 6 points wider at each side.
+                let frame = b.convert(b.alignmentRect(forFrame: b.bounds), to: root)
                 #expect(frame.maxX <= root.bounds.maxX - 20 && frame.width + 0.5 >= b.intrinsicContentSize.width, "\(name): the button \"\(b.title)\" doesn't fit")
             }
         }
