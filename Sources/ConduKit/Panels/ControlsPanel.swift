@@ -39,7 +39,8 @@ final class ControlsPanel: Panel {
     private var open = false
     private var dragging: Double?
     private var listTimer: Timer?
-    private var hadNames = false
+    /// Whether macOS tells the networks' names, as of the last look. (Not asked at every draw: it takes a while.)
+    private var names = Permission.unknown
     private var file: ConduCore.Kept<Kept> { ConduCore.Kept("controls.json", gate: host.gate) }
 
     init(host: PanelHost) {
@@ -94,7 +95,11 @@ final class ControlsPanel: Panel {
             self?.namesCame()
             self?.host.redraw()
         }
-        tokens = [("audio", s.audio.watch { _ in again() }), ("wifi", s.wifi.watch { _ in again() }), ("power", s.power.watch { _ in again() })]
+        let sound: (AudioChange) -> Void = { [weak self] change in
+            if change == .volume { self?.readVolume() } else { self?.readSound() }
+            self?.host.redraw()
+        }
+        tokens = [("audio", s.audio.watch(sound)), ("wifi", s.wifi.watch { _ in again() }), ("power", s.power.watch { _ in again() })]
         if readsBluetooth { tokens.append(("bluetooth", s.bluetooth.watch { _ in again() })) }
     }
 
@@ -111,24 +116,31 @@ final class ControlsPanel: Panel {
     }
 
     private func read() {
-        var next = ControlsState()
-        let audio = s.audio
-        next.volume = audio.volume
-        next.muted = audio.muted
-        next.outputs = audio.outputs()
-        next.micMuted = audio.micMuted
-        next.wifiOn = s.wifi.on
-        next.wifiName = s.wifi.name
-        next.wifiJoined = s.wifi.joined
-        next.dark = s.appearance.dark
-        next.battery = s.power.battery()
+        state = ControlsState()
+        readSound()
+        state.wifiOn = s.wifi.on
+        state.wifiName = s.wifi.name
+        state.wifiJoined = s.wifi.joined
+        state.dark = s.appearance.dark
+        state.battery = s.power.battery()
         if readsBluetooth {
-            next.bluetoothOn = s.bluetooth.on
+            state.bluetoothOn = s.bluetooth.on
             let all = s.bluetooth.devices()
-            next.bluetoothConnected = all.filter { $0.connected }.map { $0.name }
+            state.bluetoothConnected = all.filter { $0.connected }.map { $0.name }
             if detail == .bluetooth { devices = ControlsLogic.devices(all) }
         }
-        state = next
+    }
+
+    private func readSound() {
+        readVolume()
+        state.outputs = s.audio.outputs()
+        state.micMuted = s.audio.micMuted
+    }
+
+    /// Only this at every step of a drag: the rest takes long to ask for.
+    private func readVolume() {
+        state.volume = s.audio.volume
+        state.muted = s.audio.muted
     }
 
     /// The networks in range are looked for in the background, now and every few seconds while their list is open.
@@ -152,9 +164,9 @@ final class ControlsPanel: Panel {
     /// The Location question was just answered with yes: the list fills now, not at its next look.
     private func namesCame() {
         guard detail == .wifi else { return }
-        let allowed = s.wifi.namesAllowed
-        defer { hadNames = allowed }
-        if allowed, !hadNames { lookForNetworks() }
+        let before = names
+        names = s.wifi.namesPermission
+        if names == .allowed, before != .allowed { lookForNetworks() }
     }
 
     private func paceLists() {
@@ -166,7 +178,10 @@ final class ControlsPanel: Panel {
             return
         }
         guard detail == .wifi else { return }
-        listTimer = Timer.main(ControlsLogic.listEvery, repeats: true, tolerance: 1) { [weak self] _ in self?.lookForNetworks() }
+        listTimer = Timer.main(ControlsLogic.listEvery, repeats: true, tolerance: 1) { [weak self] _ in
+            self?.namesCame()
+            self?.lookForNetworks()
+        }
     }
 
     /// macOS' question is on the screen: looks every half second whether it was answered.
@@ -297,7 +312,6 @@ final class ControlsPanel: Panel {
             p.empty("wifi.slash", state.wifiOn == nil ? tr("No Wi-Fi on this Mac") : tr("Wi-Fi is off"), in: body)
             return
         }
-        let names = s.wifi.namesPermission
         if names == .unknown {
             p.text(tr("Looking…"), in: body.centred(w: body.w, h: 20), size: 12, color: p.subtext, align: .centre)
             return
@@ -394,7 +408,7 @@ final class ControlsPanel: Panel {
         switch id {
         case .wifi:
             detail = .wifi
-            hadNames = s.wifi.namesAllowed
+            names = s.wifi.namesPermission
             scroll.jump(to: 0)
             lookForNetworks()
             paceLists()
@@ -537,7 +551,7 @@ final class ControlsPanel: Panel {
         if state.muted { s.audio.setMuted(false) }
         s.audio.setVolume(press.fraction)
         dragging = press.phase == .up ? nil : press.fraction
-        read()
+        readVolume()
         host.redraw()
     }
 

@@ -1665,6 +1665,58 @@ extension FakeHost {
         mac.say(.volume)
     }
 
+    /// A scripted Mac that counts what is read of it.
+    final class Counted: AudioSource, WifiSource, PowerSource {
+        let mac: ScriptedControls
+        var reads: [String: Int] = [:]
+        init(_ mac: ScriptedControls) { self.mac = mac }
+        private func count<T>(_ what: String, _ answer: T) -> T {
+            reads[what, default: 0] += 1
+            return answer
+        }
+        var volume: Double? { count("volume", mac.volume) }
+        var muted: Bool { count("muted", mac.muted) }
+        func setVolume(_ level: Double) { mac.setVolume(level) }
+        func setMuted(_ muted: Bool) { mac.setMuted(muted) }
+        func outputs() -> [AudioDevice] { count("outputs", mac.outputs()) }
+        func setOutput(_ id: UInt32) { mac.setOutput(id) }
+        var micMuted: Bool? { count("mic", mac.micMuted) }
+        func setMicMuted(_ muted: Bool) { mac.setMicMuted(muted) }
+        func watch(_ changed: @escaping (AudioChange) -> Void) -> Int { mac.watch(changed) }
+        var on: Bool? { count("wifi", mac.on) }
+        var name: String? { count("wifi", mac.name) }
+        var joined: Bool { count("wifi", mac.joined) }
+        func setPower(_ on: Bool) -> Bool { mac.setPower(on) }
+        func networks() -> [WifiNetwork] { mac.networks() }
+        var namesPermission: Permission { count("names", mac.namesPermission) }
+        func askForNames() { mac.askForNames() }
+        func watch(_ changed: @escaping (()) -> Void) -> Int { mac.watch(changed) }
+        func battery() -> Battery? { count("battery", mac.battery()) }
+        func unwatch(_ token: Int) { mac.unwatch(token) }
+    }
+
+    @Test func draggingTheVolumeReadsOnlyTheVolumeAndDrawingReadsNothing() {
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        let counted = Counted(mac)
+        host.services.slots["audio"] = counted as AudioSource
+        host.services.slots["wifi"] = counted as WifiSource
+        host.services.slots["power"] = counted as PowerSource
+        panel.opened()
+        counted.reads = [:]
+        let r = Rect(x: 0, y: 0, w: 100, h: 20)
+        for i in 1...10 {
+            panel.press(Press(action: Action("ctl.volume"), phase: i == 1 ? .down : i == 10 ? .up : .drag, x: Double(i) * 8, y: 10, rect: r, clicks: 1))
+        }
+        #expect(mac.level == 0.8 && panel.debugState()["volume"] as? Int == 80)
+        #expect(Set(counted.reads.keys) == ["volume", "muted"])
+        panel.act(Action("ctl.tile", "wifi"))
+        counted.reads = [:]
+        Draw.panel(panel, "controls/wifi")
+        #expect(counted.reads.isEmpty)
+        panel.closed()
+    }
+
     @Test func theIslandGoesOnWhileMacOSAsksWhetherDarkModeMayBeSwitched() throws {
         let host = FakeHost()
         let (panel, mac) = made(host)
@@ -1765,6 +1817,7 @@ extension FakeHost {
         // Right after the start macOS hasn't said yet: that is no reason to ask again for what was given.
         mac.names = false
         mac.namesUnknown = true
+        mac.sayWifi()
         p = Draw.panel(panel, "controls/wifi-names-unknown")
         #expect(!Draw.click(panel, p, "ctl.names"))
         mac.namesUnknown = false
