@@ -71,7 +71,7 @@ Forest	森林
 Found 1 event in {} ✓	在 {} 中找到 1 个日程 ✓
 Found {} events in {} ✓	在 {1} 中找到 {0} 个日程 ✓
 Gap from top	与顶部的间距
-General	常规
+General	通用
 Get LibreOffice	获取 LibreOffice
 Getting today's pictures…	正在获取今日图片…
 Ghibli	吉卜力
@@ -97,7 +97,7 @@ Memory	内存
 Microphone	麦克风
 Minimal	极简
 More Bluetooth settings	更多蓝牙设置
-More Wi-Fi settings	更多 WLAN 设置
+More Wi-Fi settings	更多 Wi-Fi 设置
 More files	更多文件
 Mostly clear	大部晴朗
 Mouse	鼠标
@@ -173,7 +173,7 @@ Space	太空
 Speakers	扬声器
 Start	开始
 Stopped; the rest wasn't converted	已停止；其余文件未转换
-Storage	存储
+Storage	储存空间
 Sunset	日落
 Synced lyrics	同步歌词
 Tabs	标签页
@@ -223,8 +223,8 @@ Wait for this one first	请先等待当前任务完成
 Wallpaper	壁纸
 Wallpapers	壁纸
 Weather	天气
-Wi-Fi	WLAN
-Wi-Fi is off	WLAN 已关闭
+Wi-Fi	Wi-Fi
+Wi-Fi is off	Wi-Fi 已关闭
 Widgets	小组件
 Working on it…	正在处理…
 Yesterday	昨天
@@ -330,7 +330,7 @@ Displays	显示器
 Screen Saver	屏幕保护程序
 Battery	电池
 Lock Screen	锁定屏幕
-Touch ID & Password	触控 ID 与密码
+Touch ID & Password	触控ID与密码
 Users & Groups	用户与群组
 Passwords	密码
 Internet Accounts	互联网账户
@@ -343,7 +343,7 @@ Sharing	共享
 Date & Time	日期与时间
 Language & Region	语言与地区
 Game Centre	Game Center
-Wallet & Apple Pay	钱包与 Apple Pay
+Wallet & Apple Pay	钱包与Apple Pay
 The Search key doesn't work	搜索快捷键无法使用
 {} is taken by another app, or is no key combination. Choose another in config.toml.	{} 已被其他应用占用，或不是有效的组合键。请在 config.toml 中选择其他快捷键。
 A new picture from “{}” every day	每天从“{}”更换一张新图片
@@ -534,7 +534,7 @@ The Calendar tab is switched off	“日历”标签页已关闭
 Switch it on in Settings, Tabs.	请在“设置 › 标签页”中开启。
 Once a day. A new one is installed only when you say so.	每天检查一次。只有经你同意才会安装新版本。
 Condu {} is out	Condu {} 已发布
-Install it from Settings, General.	请在“设置 › 常规”中安装。
+Install it from Settings, General.	请在“设置 › 通用”中安装。
 The update address didn't answer.	更新地址无响应。
 Not signed by Condu's makers: nothing was changed.	没有 Condu 开发者的签名，未做任何更改。
 Move Condu to Applications first, then try again.	请先将 Condu 移到“应用程序”，然后重试。

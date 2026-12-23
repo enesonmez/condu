@@ -15,7 +15,7 @@ All	Todo
 All day	24 h
 Anime	Anime
 App	Aplicación
-Appearance	Apariencia
+Appearance	Aspecto
 Area	Área
 Black	Negro
 Bluetooth	Bluetooth
@@ -100,7 +100,7 @@ More Bluetooth settings	Más configuración de Bluetooth
 More Wi-Fi settings	Más configuración de Wi-Fi
 More files	Más archivos
 Mostly clear	Casi despejado
-Mouse	Mouse
+Mouse	Ratón
 Move	Mover
 Music	Música
 Muted	Silenciado

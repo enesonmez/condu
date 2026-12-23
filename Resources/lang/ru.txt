@@ -10,12 +10,12 @@
 1 event	1 событие
 7 days	7 дней
 AI	ИИ
-Accessibility	Специальные возможности
+Accessibility	Универсальный доступ
 All	Все
 All day	Сутки
 Anime	Аниме
 App	Приложение
-Appearance	Внешний вид
+Appearance	Оформление
 Area	Область
 Black	Черная
 Bluetooth	Bluetooth
@@ -71,7 +71,7 @@ Forest	Лес
 Found 1 event in {} ✓	Найдено 1 событие в «{}» ✓
 Found {} events in {} ✓	Событий в «{1}»: {0} ✓
 Gap from top	Отступ сверху
-General	Общие
+General	Основные
 Get LibreOffice	Скачать LibreOffice
 Getting today's pictures…	Загрузка изображений дня…
 Ghibli	Ghibli
@@ -86,7 +86,7 @@ LibreOffice couldn't convert that file	LibreOffice не удалось прео�
 LibreOffice took too long	LibreOffice слишком долго не отвечал
 Light	Светлая
 Links	Ссылки
-Location	Расположение
+Location	Геопозиция
 Look for updates	Искать обновления
 Looking outside…	Смотрим в окно…
 Looking…	Поиск…
@@ -173,7 +173,7 @@ Space	Космос
 Speakers	Динамики
 Start	Пуск
 Stopped; the rest wasn't converted	Остановлено; остальное не преобразовано
-Storage	Память
+Storage	Хранилище
 Sunset	Закат
 Synced lyrics	Синхронизированный текст
 Tabs	Вкладки
@@ -261,7 +261,7 @@ Nothing to do	Задач нет
 Which assistants the AI tab shows	Какие ассистенты показывает вкладка ИИ
 Todo	Задачи
 Disconnected	Отключено
-Pinned	Закреплённые
+Pinned	Закрепленные
 Hidden	Скрыт
 
 # Condu: texts that are new in the Mac version.
@@ -353,7 +353,7 @@ No new picture every day	Ежедневная смена выключена
 Only read: Condu never changes your calendar.	Только чтение: Condu никогда не изменяет ваш календарь.
 macOS didn't take the picture	macOS не приняла изображение
 Allow Condu in System Settings, Privacy & Security. It only reads.	Разрешите доступ для Condu: Системные настройки › Конфиденциальность и безопасность. Только чтение.
-Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Разрешите Condu управлять {}: Системные настройки › Конфиденциальность и безопасность › Автоматизация. Для обложки, позиции в песне и кнопок.
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Разрешите Condu управлять приложением {}: Конфиденциальность и безопасность › Автоматизация. Для обложки, позиции в песне и кнопок.
 Allow it in System Settings, Privacy & Security, Automation.	Разрешите в разделе Системные настройки › Конфиденциальность и безопасность › Автоматизация.
 Allow…	Разрешить…
 Bluetooth can't be asked on this Mac	На этом Mac не удается узнать состояние Bluetooth
@@ -534,7 +534,7 @@ The Calendar tab is switched off	Вкладка «Календарь» выкл�
 Switch it on in Settings, Tabs.	Включите ее: Параметры › Вкладки.
 Once a day. A new one is installed only when you say so.	Раз в день. Новая версия устанавливается только по вашей команде.
 Condu {} is out	Вышла версия Condu {}
-Install it from Settings, General.	Установите ее: Параметры › Общие.
+Install it from Settings, General.	Установите ее: Параметры › Основные.
 The update address didn't answer.	Адрес обновлений не ответил.
 Not signed by Condu's makers: nothing was changed.	Нет подписи авторов Condu: ничего не изменено.
 Move Condu to Applications first, then try again.	Сначала переместите Condu в «Программы».

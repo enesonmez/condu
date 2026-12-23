@@ -10,12 +10,12 @@
 1 event	1 इवेंट
 7 days	7 दिन
 AI	AI
-Accessibility	पहुँच-योग्यता
+Accessibility	ऐक्सेसिबिलिटी
 All	सभी
 All day	पूरे दिन
 Anime	एनीमे
 App	ऐप
-Appearance	रूप
+Appearance	प्रकटन
 Area	क्षेत्र
 Black	काला
 Bluetooth	Bluetooth
@@ -173,7 +173,7 @@ Space	अंतरिक्ष
 Speakers	स्पीकर
 Start	प्रारंभ
 Stopped; the rest wasn't converted	रोका गया; बाकी कन्वर्ट नहीं हुए
-Storage	संग्रहण
+Storage	स्टोरेज
 Sunset	सूर्यास्त
 Synced lyrics	सिंक किए गए बोल
 Tabs	टैब

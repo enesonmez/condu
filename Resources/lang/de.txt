@@ -10,12 +10,12 @@
 1 event	1 Termin
 7 days	7 Tage
 AI	KI
-Accessibility	Barrierefreiheit
+Accessibility	Bedienungshilfen
 All	Alle
 All day	Ganztg.
 Anime	Anime
 App	App
-Appearance	Darstellung
+Appearance	Erscheinungsbild
 Area	Bereich
 Black	Schwarz
 Bluetooth	Bluetooth
@@ -108,7 +108,7 @@ Muted apps	Stummgeschaltete Apps
 NET	NETZ
 Nature	Natur
 New note	Neue Notiz
-New notifications from your apps show up here	Neue Benachrichtigungen Ihrer Apps erscheinen hier
+New notifications from your apps show up here	Neue Mitteilungen Ihrer Apps erscheinen hier
 Next to the original, which is unchanged	Neben dem Original, das unverändert bleibt
 No lyrics for this track	Kein Songtext für diesen Titel
 No networks found	Keine Netzwerke gefunden
@@ -127,7 +127,7 @@ Nothing copied yet	Noch nichts kopiert
 Nothing counted here yet	Noch nichts erfasst
 Nothing on this day	Nichts an diesem Tag
 Nothing playing	Keine Wiedergabe
-Notifications	Benachrichtigungen
+Notifications	Mitteilungen
 Ocean	Ozean
 Off	Aus
 On	Ein
@@ -167,7 +167,7 @@ Shape	Form
 Show it	Anzeigen
 Showers	Schauer
 Snow	Schnee
-Sound	Sound
+Sound	Ton
 Sound output	Audioausgabe
 Space	Weltraum
 Speakers	Lautsprecher
@@ -372,12 +372,12 @@ Not adjustable on this output	Ausgabe nicht einstellbar
 On battery	Batteriebetrieb
 Open System Settings…	Systemeinstellungen…
 Power	Strom
-Show your Mac's notifications here?	Benachrichtigungen Ihres Mac hier anzeigen?
+Show your Mac's notifications here?	Mitteilungen Ihres Mac hier anzeigen?
 Start something in Music or Spotify and it shows up here	Starten Sie etwas in Musik oder Spotify, und es erscheint hier
 Switch on	Einschalten
 This macOS keeps its notifications in a way Condu can't read	Condu kann die Mitteilungen dieses macOS nicht lesen
 What Condu itself says still shows here.	Was Condu selbst meldet, erscheint weiterhin hier.
-Your Mac's notifications need Full Disk Access	Benachrichtigungen Ihres Mac erfordern Festplattenvollzugriff
+Your Mac's notifications need Full Disk Access	Mitteilungen Ihres Mac erfordern Festplattenvollzugriff
 charging	lädt
 macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS hat Condu das WLAN nicht umschalten lassen. Nutzen Sie die WLAN-Einstellungen von macOS.
 macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS hat Condu das nicht umschalten lassen. Erlauben Sie Condu „System Events“ unter Datenschutz & Sicherheit › Automation.
@@ -463,7 +463,7 @@ A Bluetooth device connects	Ein Bluetooth-Gerät wird verbunden
 A Bluetooth device goes away	Ein Bluetooth-Gerät wird getrennt
 A Wi-Fi network is joined or left	Ein WLAN wird verbunden oder getrennt
 The charger is plugged in or pulled	Das Netzteil wird ein- oder ausgesteckt
-New notifications	Neue Benachrichtigungen
+New notifications	Neue Mitteilungen
 Stay for	Anzeigedauer
 Player	Player
 Whichever plays	Der gerade aktive
@@ -497,8 +497,8 @@ Istanbul	Istanbul
 °C	°C
 °F	°F
 A new wallpaper every day	Jeden Tag ein neuer Hintergrund
-Show the Mac's notifications	Benachrichtigungen des Mac anzeigen
-None. The bell beside an app in the Notifications tab mutes it.	Keine. Die Glocke neben einer App im Tab „Benachrichtigungen“ schaltet sie stumm.
+Show the Mac's notifications	Mitteilungen des Mac anzeigen
+None. The bell beside an app in the Notifications tab mutes it.	Keine. Die Glocke neben einer App im Tab „Mitteilungen“ schaltet sie stumm.
 Reads what Notification Centre holds.	Liest, was in der Mitteilungszentrale steht.
 Condu	Condu
 Your data	Ihre Daten
@@ -515,7 +515,7 @@ Automation: Music	Automation: Musik
 Automation: Spotify	Automation: Spotify
 Automation: System Events	Automation: System Events
 For the volume keys, Caps Lock, and to leave the menus of the app in front free.	Für die Lautstärketasten, die Feststelltaste und um die Menüs der vorderen App frei zu lassen.
-For the notifications of other apps. Condu only reads them.	Für die Benachrichtigungen anderer Apps. Condu liest sie nur.
+For the notifications of other apps. Condu only reads them.	Für die Mitteilungen anderer Apps. Condu liest sie nur.
 For screenshots that show other apps.	Für Screenshots, die andere Apps zeigen.
 For the names of Wi-Fi networks. Condu never asks where you are.	Für die Namen von WLAN-Netzwerken. Condu fragt nie, wo Sie sind.
 For your devices by name, and to connect them.	Für die Namen Ihrer Geräte und um sie zu verbinden.
@@ -528,7 +528,7 @@ Needs a permission from macOS: {}	Benötigt eine Berechtigung von macOS: {}
 Allowed	Erlaubt
 Not allowed	Nicht erlaubt
 Not asked yet	Noch nicht gefragt
-Not used: the Mac's notifications are switched off	Nicht verwendet: Die Benachrichtigungen des Mac sind ausgeschaltet
+Not used: the Mac's notifications are switched off	Nicht verwendet: Die Mitteilungen des Mac sind ausgeschaltet
 Can't be told while that app isn't running	Nicht feststellbar, solange die App nicht läuft
 The Calendar tab is switched off	Der Tab „Kalender“ ist ausgeschaltet
 Switch it on in Settings, Tabs.	Schalten Sie ihn unter Einstellungen › Tabs ein.

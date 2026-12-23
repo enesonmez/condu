@@ -71,7 +71,7 @@ Forest	フォレスト
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
 Gap from top	上端からの間隔
-General	全般
+General	一般
 Get LibreOffice	LibreOffice を入手
 Getting today's pictures…	今日の画像を取得中…
 Ghibli	ジブリ
@@ -102,7 +102,7 @@ More files	その他のファイル
 Mostly clear	おおむね晴れ
 Mouse	マウス
 Move	移動
-Music	音楽
+Music	ミュージック
 Muted	ミュート
 Muted apps	ミュートしたアプリ
 NET	ネット
@@ -155,7 +155,7 @@ Reminder	リマインダー
 Rose	ローズ
 Saved as {}	{} として保存しました
 Screen	画面
-Screen time	スクリーン タイム
+Screen time	スクリーンタイム
 Screenshot	スクリーンショット
 Screenshot key	スクリーンショットのキー
 Screenshot taken	スクリーンショットを撮りました
@@ -177,7 +177,7 @@ Storage	ストレージ
 Sunset	サンセット
 Synced lyrics	同期歌詞
 Tabs	タブ
-Task Manager	タスク マネージャー
+Task Manager	タスクマネージャ
 Temperature	温度
 Text	テキスト
 That PDF can't be read	その PDF を読み取れません
@@ -185,7 +185,7 @@ That calendar is here already.	そのカレンダーは追加済みです。
 That file can't be read	そのファイルを読み取れません
 That file has a password	そのファイルにはパスワードがかかっています
 That file has no name	そのファイルには名前がありません
-That folder can't be written to	そのフォルダーに書き込めません
+That folder can't be written to	そのフォルダに書き込めません
 That isn't a calendar link: copy the link first, then press Paste link.	カレンダーのリンクではありません。先にリンクをコピーしてから [リンクを貼り付け] を押してください。
 That kind of file can't be converted	その種類のファイルは変換できません
 That link gives a web page, not a calendar: copy the secret (iCal) address.	そのリンクはカレンダーではなく Web ページです。非公開（iCal）アドレスをコピーしてください。
@@ -194,7 +194,7 @@ The last ones show here	最近のスクリーンショットがここに表示�
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The picture service didn't answer	画像サービスから応答がありません
 The weather service didn't answer	天気サービスから応答がありません
-There is no room to work in	一時フォルダーを作成できませんでした
+There is no room to work in	一時フォルダを作成できませんでした
 There is no wallpaper of your own to go back to	戻せる元の壁紙がありません
 These never pop up	これらのアプリの通知はアイランドにポップアップしません
 Thin line	細い線
@@ -325,12 +325,12 @@ Focus	集中モード
 Screen Time	スクリーンタイム
 Software Update	ソフトウェアアップデート
 Control Centre	コントロールセンター
-Desktop & Dock	デスクトップと Dock
+Desktop & Dock	デスクトップとDock
 Displays	ディスプレイ
 Screen Saver	スクリーンセーバ
 Battery	バッテリー
 Lock Screen	ロック画面
-Touch ID & Password	Touch ID とパスワード
+Touch ID & Password	Touch IDとパスワード
 Users & Groups	ユーザとグループ
 Passwords	パスワード
 Internet Accounts	インターネットアカウント
@@ -343,7 +343,7 @@ Sharing	共有
 Date & Time	日付と時刻
 Language & Region	言語と地域
 Game Centre	Game Center
-Wallet & Apple Pay	ウォレットと Apple Pay
+Wallet & Apple Pay	ウォレットとApple Pay
 The Search key doesn't work	検索のキーが機能しません
 {} is taken by another app, or is no key combination. Choose another in config.toml.	{} は別のアプリで使用中か、無効な組み合わせです。config.toml で別のキーを選んでください。
 A new picture from “{}” every day	毎日「{}」から新しい画像を設定します
@@ -400,7 +400,7 @@ Show what {} plays?	{} の再生内容を表示しますか？
 Your devices show here when Condu may use Bluetooth.	Condu に Bluetooth の使用を許可すると、デバイスがここに表示されます。
 macOS asks you once whether Condu may control it.	Condu による制御を許可するか、macOS が一度だけ確認します。
 Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	システム設定で Condu に画面収録を許可してください。すでにオンの場合は、「−」で Condu をリストから削除し、もう一度 [範囲] を押してください。
-Choose a folder…	フォルダーを選択…
+Choose a folder…	フォルダを選択…
 Copy each screenshot	スクリーンショットを毎回コピー
 Into {}	保存先：{}
 Needs LibreOffice (free)	LibreOffice（無料）が必要です
@@ -410,11 +410,11 @@ Condu can't bring this moving wallpaper back. Click again to change it.	この�
 Choose your wallpaper again	壁紙を選び直してください
 Choose the wallpaper of {}	{} の壁紙を選んでください
 macOS doesn't tell which moving one it was.	どの動く壁紙だったかを macOS から取得できません。
-Screenshots folder	スクリーンショット フォルダー
+Screenshots folder	スクリーンショットフォルダ
 That PDF has no text	その PDF にはテキストがありません
 That film has no sound	そのビデオには音声がありません
 The screenshot key doesn't work	スクリーンショットのキーが機能しません
-The screenshots folder can't be written to	スクリーンショット フォルダーに書き込めません
+The screenshots folder can't be written to	スクリーンショットフォルダに書き込めません
 macOS can't read that picture	macOS でその画像を読み取れません
 macOS can't write MP3	macOS では MP3 を書き出せません
 macOS' screenshot tool didn't answer	macOS のスクリーンショット機能から応答がありません
@@ -502,7 +502,7 @@ None. The bell beside an app in the Notifications tab mutes it.	ありません�
 Reads what Notification Centre holds.	通知センターの内容を読み取ります。
 Condu	Condu
 Your data	自分のデータ
-Settings, notes, history: all of it is in one folder.	設定、メモ、履歴のすべてが 1 つのフォルダーにあります。
+Settings, notes, history: all of it is in one folder.	設定、メモ、履歴のすべてが 1 つのフォルダにあります。
 Show in Finder	Finder に表示
 Every setting, as text.	すべての設定をテキストで。
 Look now	今すぐ確認
@@ -534,7 +534,7 @@ The Calendar tab is switched off	カレンダー タブはオフです
 Switch it on in Settings, Tabs.	[設定] › [タブ] でオンにしてください。
 Once a day. A new one is installed only when you say so.	1 日 1 回確認します。インストールは指示したときだけ行います。
 Condu {} is out	Condu {} が公開されました
-Install it from Settings, General.	[設定] › [全般] からインストールしてください。
+Install it from Settings, General.	[設定] › [一般] からインストールしてください。
 The update address didn't answer.	更新用のアドレスから応答がありません。
 Not signed by Condu's makers: nothing was changed.	Condu 開発元の署名がないため、変更していません。
 Move Condu to Applications first, then try again.	Condu をアプリケーションに移してからお試しください。

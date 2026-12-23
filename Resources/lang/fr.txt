@@ -104,11 +104,11 @@ Mouse	Souris
 Move	Déplacer
 Music	Musique
 Muted	Muet
-Muted apps	Applications en sourdine
+Muted apps	Apps en sourdine
 NET	DÉBIT
 Nature	Nature
 New note	Nouvelle note
-New notifications from your apps show up here	Les nouvelles notifications de vos applications s'affichent ici
+New notifications from your apps show up here	Les nouvelles notifications de vos apps s'affichent ici
 Next to the original, which is unchanged	À côté de l'original, qui reste intact
 No lyrics for this track	Pas de paroles pour ce titre
 No networks found	Aucun réseau trouvé
@@ -122,9 +122,9 @@ Not converted: {}	Non converti : {}
 Not converted: {} and {} more	Non convertis : {} et {} autres
 Not read yet	Pas encore lu
 Notes	Notes
-Nothing came out of that file	La conversion n’a produit aucun fichier
+Nothing came out of that file	La conversion n'a produit aucun fichier
 Nothing copied yet	Rien n'a encore été copié
-Nothing counted here yet	Aucun temps d’écran enregistré
+Nothing counted here yet	Aucun temps d'écran enregistré
 Nothing on this day	Rien ce jour-là
 Nothing playing	Aucune lecture
 Notifications	Notifications
@@ -190,13 +190,13 @@ That isn't a calendar link: copy the link first, then press Paste link.	Ce n'est
 That kind of file can't be converted	Ce type de fichier ne peut pas être converti
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Ce lien mène à une page web, pas à un calendrier : copiez l'adresse secrète (iCal).
 That picture couldn't be written	Impossible d'écrire cette image
-The last ones show here	Vos captures récentes s’affichent ici
+The last ones show here	Vos captures récentes s'affichent ici
 The link didn't answer: check the internet connection, or copy it again.	Le lien ne répond pas : vérifiez la connexion Internet ou copiez-le à nouveau.
 The picture service didn't answer	Le service d'images ne répond pas
 The weather service didn't answer	Le service météo ne répond pas
 There is no room to work in	Impossible de créer le dossier temporaire
 There is no wallpaper of your own to go back to	Aucun fond d'écran personnel à restaurer
-These never pop up	Les notifications de ces applications ne surgissent pas dans l’îlot
+These never pop up	Les notifications de ces apps ne surgissent pas dans l'îlot
 Thin line	Ligne fine
 Thin line thickness	Épaisseur de la ligne fine
 This file can't be made into that format	Ce fichier ne peut pas être converti dans ce format

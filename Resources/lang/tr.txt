@@ -15,7 +15,7 @@ All	Tümü
 All day	Tam gün
 Anime	Anime
 App	Uygulama
-Appearance	Görünüm
+Appearance	Görünüş
 Area	Alan
 Black	Siyah
 Bluetooth	Bluetooth
@@ -176,7 +176,7 @@ Space	Uzay
 Speakers	Hoparlörler
 Start	Başlat
 Stopped; the rest wasn't converted	Durduruldu; kalanlar dönüştürülmedi
-Storage	Depolama
+Storage	Saklama Alanı
 Sunset	Gün batımı
 Synced lyrics	Eşitlenmiş şarkı sözleri
 Tabs	Sekmeler
@@ -338,7 +338,7 @@ Keyboard	Klavye
 Trackpad	İzleme Dörtgeni
 Printers & Scanners	Yazıcılar ve Tarayıcılar
 Privacy & Security	Gizlilik ve Güvenlik
-Login Items	Giriş Öğeleri
+Login Items	Oturum Açma Öğeleri
 Sharing	Paylaşma
 Date & Time	Tarih ve Saat
 Language & Region	Dil ve Bölge

@@ -10,7 +10,7 @@
 1 event	1 sự kiện
 7 days	7 ngày
 AI	AI
-Accessibility	Hỗ trợ tiếp cận
+Accessibility	Trợ năng
 All	Tất cả
 All day	Cả ngày
 Anime	Anime
@@ -72,7 +72,7 @@ Forest	Rừng
 Found 1 event in {} ✓	Tìm thấy 1 sự kiện trong {} ✓
 Found {} events in {} ✓	Tìm thấy {} sự kiện trong {} ✓
 Gap from top	Khoảng cách từ trên
-General	Chung
+General	Cài đặt chung
 Get LibreOffice	Tải LibreOffice
 Getting today's pictures…	Đang lấy ảnh hôm nay…
 Ghibli	Ghibli
@@ -175,7 +175,7 @@ Space	Vũ trụ
 Speakers	Loa
 Start	Bắt đầu
 Stopped; the rest wasn't converted	Đã dừng; phần còn lại chưa được chuyển đổi
-Storage	Lưu trữ
+Storage	Dung lượng
 Sunset	Hoàng hôn
 Synced lyrics	Lời bài hát đồng bộ
 Tabs	Tab
@@ -534,7 +534,7 @@ The Calendar tab is switched off	Tab Lịch đang tắt
 Switch it on in Settings, Tabs.	Bật trong Cài đặt › Tab.
 Once a day. A new one is installed only when you say so.	Mỗi ngày một lần. Chỉ cài đặt bản mới khi bạn đồng ý.
 Condu {} is out	Đã có Condu {}
-Install it from Settings, General.	Cài đặt từ Cài đặt › Chung.
+Install it from Settings, General.	Cài đặt từ Cài đặt › Cài đặt chung.
 The update address didn't answer.	Địa chỉ cập nhật không phản hồi.
 Not signed by Condu's makers: nothing was changed.	Không có chữ ký của nhà phát triển: giữ nguyên.
 Move Condu to Applications first, then try again.	Hãy chuyển Condu vào thư mục Ứng dụng rồi thử lại.
