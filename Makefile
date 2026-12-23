@@ -10,7 +10,7 @@ help:
 	@echo "make pictures   shots, then the README's pictures into docs/pictures"
 	@echo "make e2e        starts the built app and drives it end to end"
 	@echo "make gates      size, compatibility, forbidden-API and document checks"
-	@echo "make measure    memory and processor use of the idle app"
+	@echo "make measure    memory and processor use, closed and open"
 	@echo "make package    dist/Condu.zip and dist/Condu.dmg"
 	@echo "make all        app, test, e2e, gates"
 
