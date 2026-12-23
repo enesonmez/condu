@@ -24,7 +24,7 @@ paths:
    then says below it whether it is there. A permission Condu did not use before
    is a new case of `Need` (`Permission.swift`) and of `PermissionDesk`.
 5. The label the user sees is shown with `tr`, so it needs its lines in the
-   language files (`inTurkishEveryWordIsThereAndFits` stops one without Turkish).
+   language files; `everyPageFitsInEveryLanguage` draws the row in each.
 
 To change a key in the file from code, use `host.setConfig(table:key:value:)`
 or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`). Only
@@ -42,11 +42,14 @@ How a language file is written is in
 [CONTRIBUTING.md](../../CONTRIBUTING.md#translations). In the code:
 
 - The key is the English text itself: `tr("Quit Condu")`,
-  `trf("{} items", count)`. Always call it with a string literal; do not pass a
-  variable.
-- New English text gets a line in all 11 files of `Resources/lang`. Until
-  Phase 6 at least in `tr.txt` (the block at its end holds the texts that are
-  Condu's own); the other ten get theirs then, together with a test that looks
-  for every `tr` key in the files.
+  `trf("{} items", count)`. Always call it with a string literal: only those are
+  seen by `scripts/check-lang.py`. Where a text has to be kept as data (the rows
+  of Settings, the names of tabs), a drawing test must show it: then
+  `Tests/ConduKitTests/Languages.swift` finds the language without its line.
+- New English text gets its line in all 11 files of `Resources/lang` in the same
+  commit.
+- A text a tab keeps and draws later (a note, a popup) is in the fit test too,
+  as soon as one test brings it up through `Draw.panel` or `FakeHost.show`.
+- A date is written by `DateText`, which knows the order each language wants.
 - Texts that come from macOS, from apps and from files, and the product name,
   are not translated.

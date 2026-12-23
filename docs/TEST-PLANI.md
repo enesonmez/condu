@@ -12,7 +12,7 @@ testle **sınanamadığını** anlatır. Bugünkü test sayısı ve uygulamanın
 | Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık, ekran olmadan (dosyalar bölüm 2'de) |
 | Çizim | `Tests/ConduKitTests` | `make test`, `make shots` | Sekmeler ve ada, pencere açmadan görsele çizilir; boş çıktı ve taşma hatadır; davranış sahte ev sahibiyle sınanır. Faz 5 ile gerçek dönüştürücü de burada, testin kendi yaptığı uydurma dosyalarla ve sistemin zararsız programlarını bekleyen gerçek `MacRunner` ile sınanır (`ConvertTests`, `RunTests`) |
 | Uçtan uca | `Tests/E2ETests` | `make e2e` | Paketlenmiş gerçek `Condu.app`, geçici veri klasörüyle başlatılır ve denetim soketiyle sürülür |
-| Kapılar | `scripts/check-*` | `make gates` | Boyut, uyumluluk, yasaklı API, belgeler |
+| Kapılar | `scripts/check-*` | `make gates` | Boyut, uyumluluk, yasaklı API, belgeler, dil dosyaları |
 | Gerçek girdi | elle | (aşağıda) | Faz sonlarında gerçek fare ve klavyeyle kullanım |
 
 Testler Swift Testing ile yazılır (`@Test`, `#expect`). Yalnızca Command Line
@@ -99,6 +99,17 @@ Yanıt gereken test `services.slots["net"]` içine `FakeNet` koyar
 (`NetTabsTests.swift`): adrese göre yanıt verir ve sorulan her adresi
 hatırlar; bu yüzden test neyin **sorulmadığını** da söyleyebilir.
 
+Faz 6'dan beri çizilen her durum ve gösterilen her pop-up, testin kendisinde
+bir satır gerekmeden, on bir dilin her birinde de çizilir (`Languages.fits`,
+`Languages.swift`): en dar genişlikte, çünkü sığmayan orada sığmaz. İngilizcede
+bütün görünen hiçbir metin öbür dilde "…" ile bitemez ve hiçbir sözcük ikiye
+bölünemez. Ayarlar penceresinin her sayfası da her dilde açılır
+(`everyPageFitsInEveryLanguage`). Aynı koşuda sorulan her metnin bütün
+dillerde satırı olduğuna bakılır. Bu resimler yazılmaz; bir dile bakmak için
+`CONDU_LANG=de make shots`. Görülmeyenler: hiçbir testin ekrana getirmediği
+metinler, İngilizcesi de kesilen uzun değerli metinler ve çevirinin doğru olup
+olmadığı.
+
 Bugün olanlar:
 
 | Dosya | Takımlar |
@@ -109,6 +120,7 @@ Bugün olanlar:
 | `MoreTabsTests.swift` | Arama, AI, SVG görselleri, Raf, Pano, Widget'lar, Türkçe |
 | `NetTabsTests.swift` | Takip edilen takvimler, hava durumu, Duvar Kağıtları, resim araçları |
 | `SystemTabsTests.swift` | Faz 4'ün sekmeleri ve Mac'ten gelen pop-up'lar |
+| `Languages.swift` | Her metin her dilde: satırı var mı, sığıyor mu |
 | `SealTests.swift` | Mühür: gerçek `KeychainSeal`, testin kendi Anahtar Zinciri dosyasıyla |
 | `RunTests.swift` | Faz 5: süreç başlatan tek kapı (`MacRunner`, sistemin zararsız programlarıyla; `ScriptedRunner`) |
 | `UpdaterTests.swift` | Faz 6: güncellemenin denetimleri ve yer değiştirme, uydurma küçük uygulamalar ve gerçek `ditto` ile; betiklerin imzasını uygulamanın kabul etmesi (testin kendi Anahtar Zinciri dosyasıyla) |
@@ -403,9 +415,7 @@ Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `KeptFilesE2E.swift`):
 
 ### Planlanan senaryolar
 
-| Faz | Senaryo |
-|---|---|
-| 6 | Her sekme, çevirileri tamamlanan on dilin her birinde iki genişlikte çizilir (bugün yalnızca Türkçe) |
+Yok: Faz 6'nın planladığı senaryoların hepsi yukarıdadır.
 
 ## 5. Kapılar
 
@@ -415,6 +425,7 @@ Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `KeptFilesE2E.swift`):
 | `scripts/check-compat.sh` | `minos 11.0`, yalnızca arm64, private framework bağlantısı yok; `Info.plist`teki her izin cümlesinin imzada yetkisi var |
 | `scripts/check-forbidden.sh` | Kaynakta ve ikilide yasaklı çağrı yok; neye baktığı [SECURITY.md](../SECURITY.md) içinde |
 | `scripts/check-docs.py` | Belgelerde kırık bağlantı yok, test sayısı ve boyut yalnızca kendi yerinde, `CLAUDE.md` kısa, `.claude/rules/` dosyaları var olan dosyalara bakıyor |
+| `scripts/check-lang.py` | On bir dil dosyasının satırları aynı, koddaki her metnin satırı var, kullanılmayan satır yok, `{}` sayıları tutuyor |
 
 `scripts/package.sh` ilk üçünü dağıtılacak uygulamaya da uygular.
 `scripts/measure.sh` (`make measure`) kapı değildir: bellek ve işlemciyi ölçer,

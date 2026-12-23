@@ -114,13 +114,16 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   what is in range.
 - **VoiceOver can't read the island yet:** it draws its tabs itself and doesn't tell
   macOS what is in them. The Settings window is an ordinary one.
-- Texts that are new in Condu are translated into Turkish only so far; in the
-  other ten languages they still show in English.
+- What Settings says about a mistake in `config.toml` is in English only.
 - The reminder line and the dates in a task are read in English only ("call mum
   6pm", "friday"), whatever language Condu speaks.
 
 **Not proven yet**
 
+- **The translations.** What was written for Condu itself was put into the ten
+  languages besides Turkish by a language model, and no native speaker has read it
+  yet. If a line in yours is wrong or odd, please correct it:
+  [how to](CONTRIBUTING.md#translations).
 - Condu has only been *run* on one machine: a MacBook Air M2 (Mac14,2) with
   macOS 26.3.1. It is built for macOS 11.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
@@ -262,7 +265,7 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   up Settings.
 - **12 languages**, following the Mac or picked in Settings: English, Deutsch,
   Español, Français, हिन्दी, 日本語, 한국어, Português (Brasil), Русский, Türkçe,
-  Tiếng Việt and 简体中文. Anything not translated yet shows in English.
+  Tiếng Việt and 简体中文.
 
 **Colours**: **Settings, Appearance** has the sets (Automatic, Wallpaper, Glass,
 Mono, Black, Graphite, Light, Ocean, Forest, Sunset, Rose, Violet), **Opacity**

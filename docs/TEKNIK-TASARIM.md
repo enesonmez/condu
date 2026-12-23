@@ -424,6 +424,15 @@ Dosyalar `Resources/lang/<kod>.txt`; pakette `Contents/Resources/lang`.
 Geliştirme ve test sırasında depodaki `Resources` klasörü kullanılır
 (`AppResources.folder`). Dil, ayar değişince yeniden başlatmadan değişir.
 
+On bir dosyanın satırları aynıdır: her metnin satırı hepsinde vardır, hiçbir
+metnin kullanmadığı satır yoktur. Bunu iki yer denetler. `scripts/check-lang.py`
+`tr` ve `trf`'ye doğrudan yazılan metinleri kaynaktan okur. Veri olarak durup
+sonradan çevrilenleri (Ayarlar'ın satırları, sekme adları, izinler) çizim
+testleri yakalar: `I18n.asked` sorulan her metni teste söyler, uygulamada boştur
+(`Tests/ConduKitTests/Languages.swift`).
+
+Tarihi `DateText` yazar: "Monday, 7 December", ama Japoncada "12月7日 月曜日".
+
 ## 14. Ayarlar penceresi
 
 `SettingsModel` (`ConduCore`) saf veridir: sayfalar, satırlar, her satırın bağlı

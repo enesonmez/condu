@@ -31,6 +31,10 @@ the Mac's, no network: the test hands them in.
   output and overflow (`Painter.overflow`) fail the test. Every tab is drawn at
   the usual width (`Draw.usual`) and at the narrowest (`Draw.narrow`), with long
   values and made-up content. Look at the pictures of `make shots` yourself too.
+- `Draw.panel` and `FakeHost.show` also draw what they are given in every other
+  language (`Languages.swift`), so a test in Turkish alone is no longer needed.
+  In each no text may be cut that is whole in English: shorten the translation,
+  not the test.
 - `FakeHost` stands in for the island (`keep`/`kept` put a file into the data
   folder and read it), `TestClock` sets the clock and moves it forward,
   `Draw.click` presses on the drawn region, `TextWork.count` tells what was
@@ -97,6 +101,7 @@ the Mac's, no network: the test hands them in.
 | Variable | What it does |
 |---|---|
 | `CONDU_SHOTS=<folder>` | where the drawing tests write their PNGs |
+| `CONDU_LANG=<code>` | with `CONDU_SHOTS`: the pictures of that language as well, in a folder of its name |
 | `CONDU_APP=<path>` | the bundle E2E drives |
 | `CONDU_PASTEBOARD=<name>` | the app watches a clipboard of that name instead of the user's (E2E sets it) |
 | `CONDU_SEAL=locked` | E2E: the sealing key starts locked |

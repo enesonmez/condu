@@ -9,8 +9,8 @@ inside the app, in `Condu.app/Contents/Resources`.
 <https://github.com/Rover1218/PixelPerch>, MIT.
 
 Condu's design was inspired by it. What comes from it: the translations in
-`Resources/lang` (the texts written for Condu were added to them), the format
-of those files and of `config.toml`, and some rules and test examples. Condu's
+`Resources/lang` (the texts written for Condu were added to them, those Condu
+does not use taken out), the format of those files and of `config.toml`, and some rules and test examples. Condu's
 Swift code was written for the Mac, its icon was drawn for it, and
 PixelPerch's logo is not used. Condu is not made or endorsed by PixelPerch's
 author.

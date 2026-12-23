@@ -50,8 +50,8 @@ Turkish).
 - [ ] `make all` is green.
 - [ ] Every API newer than macOS 11 is guarded with `#available`, and older
       versions have a behaviour of their own.
-- [ ] Every text the user sees is inside `tr("…")` and was added to the
-      language files.
+- [ ] Every text the user sees is inside `tr("…")` and has its line in all
+      eleven language files.
 - [ ] A new setting is in `Config.swift` and `SettingsModel.swift`.
 - [ ] If something new goes online, is kept, or is read from outside Condu's
       own folder, it is in [PRIVACY.md](PRIVACY.md) and in the README's short
@@ -123,13 +123,21 @@ The words Condu shows are under `Resources/lang`, one file per language. Each
 line is the English text, a tab character and the translation.
 
 - To fix a translation, change the text after the tab.
-- When you add or change English text in the code, add a line to every
-  language file. Do not add the line for a language you cannot translate into;
-  the text then shows in English there.
+- When you add or change English text in the code, its line is added or changed
+  in all eleven files; when a text goes, its lines go. `make gates` stops at a
+  text without its line, at a line no text uses, and at a translation that lost
+  a `{}`. For a language you do not speak, write the best line you can and say so
+  in the pull request.
 - Keep the `{}` placeholders; you may move them within the sentence, or write
   `{0}`, `{1}` to change their order.
+- Keep it short: the island is small, and `make test` draws every tab in every
+  language and fails when a text is cut. If yours is, say the same in fewer
+  words. `CONDU_LANG=de make shots` puts the pictures of one language into
+  `build/shots/de`.
+- A page or permission of macOS has the name macOS itself gives it in that
+  language.
 - Product names (Condu, macOS, Spotify…) are not translated.
 
-Most lines come from another project
-([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)); some of them are not used
-in Condu.
+What was written for Condu in the ten languages besides Turkish has not been read
+by native speakers yet: corrections are very welcome. Some of the lines come from another
+project ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
