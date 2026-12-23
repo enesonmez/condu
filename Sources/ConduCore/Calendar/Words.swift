@@ -239,8 +239,10 @@ public enum ReminderWords {
     }
 
     /// What to say, and when. `picked` is the day on show, for text that names none. `ahead` is the length of
-    /// time for one given as "in 30 minutes": that many real minutes, whatever the clocks do meanwhile.
-    public static func read(_ text: String, picked: Day, now: Int) -> Result<(what: String, at: Int, ahead: Int?), Why> {
+    /// time for one given as "in 30 minutes": that many real minutes, whatever the clocks do meanwhile, and `at` is
+    /// what they will show then. `real` is the moment they show `now` in `zone`.
+    public static func read(_ text: String, picked: Day, now: Int, real: Date = Now.date,
+                            zone: TimeZone = .current) -> Result<(what: String, at: Int, ahead: Int?), Why> {
         var body = Substring(text.drop(while: { $0.isWhitespace }))
         let low = body.lowercased()
         if let lead = leads.first(where: { low.hasPrefix($0) }) { body = body.dropFirst(lead.count) } else { body = Substring(text) }
@@ -250,7 +252,7 @@ public enum ReminderWords {
         let at: Int
         var length: Int?
         if let a = ahead, !a.inDays {
-            at = now + a.minutes
+            at = now + WallClock.minutes(real.addingTimeInterval(Double(a.minutes) * 60), zone: zone) - WallClock.minutes(real, zone: zone)
             length = a.minutes
         } else {
             let time = findClock(&w)

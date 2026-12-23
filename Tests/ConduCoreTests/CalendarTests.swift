@@ -287,7 +287,7 @@ import Testing
     /// minute before, as when the Mac wakes or another reminder comes.
     func said(_ text: String, typed: Date, _ zone: TimeZone, often: Bool = false) throws -> [Date] {
         let now = WallClock.minutes(typed, zone: zone)
-        let r = try ReminderWords.read(text, picked: WallClock.day(of: now), now: now).get()
+        let r = try ReminderWords.read(text, picked: WallClock.day(of: now), now: now, real: typed, zone: zone).get()
         var list = ReminderList(now: now), out: [Date] = []
         list.add(r.what, at: r.at, instant: r.ahead.map { Int(typed.timeIntervalSince1970) + $0 * 60 })
         let first = often ? typed : max(typed, try #require(list.coming.first).fires(zone: zone))
@@ -317,6 +317,12 @@ import Testing
         let typed = n.changes.addingTimeInterval(-600)
         let minutes = try said("tea in 30 minutes", typed: typed, n.zone, often: often).map { $0.timeIntervalSince(typed) / 60 }
         #expect(minutes == [30])
+    }
+
+    @Test(arguments: nights) func aTaskInHalfAnHourShowsWhatTheClockWillSayThen(_ n: Night) throws {
+        let typed = n.changes.addingTimeInterval(-600)
+        let task = try #require(Todos.parse("tea in 30 minutes", now: WallClock.minutes(typed, zone: n.zone), real: typed, zone: n.zone))
+        #expect(task.due == WallClock.minutes(typed.addingTimeInterval(1800), zone: n.zone))
     }
 
     @Test(arguments: nights.filter(\.forward)) func aTimeTheClockSkipsIsSaidOnceSoonAfter(_ n: Night) throws {

@@ -406,17 +406,16 @@ final class CalendarPanel: Panel {
         guard !text.isEmpty else { return }
         switch ReminderWords.read(text, picked: picked, now: WallClock.minutes()) {
         case .success(let r):
-            // "In 30 minutes" is a length of time: kept as the moment, and shown at what the clock will say then.
-            let real = r.ahead.map { Int(Now.date.timeIntervalSince1970) + $0 * 60 }
-            let at = real.map { WallClock.minutes(Date(timeIntervalSince1970: TimeInterval($0))) } ?? r.at
-            guard reminders.add(String(r.what.prefix(200)), at: at, instant: real) else {
+            // "In 30 minutes" is a length of time: kept as the moment.
+            let moment = r.ahead.map { Int(Now.date.timeIntervalSince1970) + $0 * 60 }
+            guard reminders.add(String(r.what.prefix(200)), at: r.at, instant: moment) else {
                 problem = tr("That is as many reminders as fit.")
                 return
             }
             draft = ""
             problem = ""
             // Show the day it landed on.
-            picked = WallClock.day(of: at)
+            picked = WallClock.day(of: r.at)
             shown = Month(of: picked)
             save()
             arm()

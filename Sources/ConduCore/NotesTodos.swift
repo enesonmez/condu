@@ -79,10 +79,11 @@ public enum Todos {
 
     /// What to do and when; nil when nothing is typed. A time that can't be
     /// read, or is over, leaves the words as they are, without a day.
-    public static func parse(_ text: String, now: Int) -> (what: String, due: Int?)? {
+    public static func parse(_ text: String, now: Int, real: Date = Now.date,
+                             zone: TimeZone = .current) -> (what: String, due: Int?)? {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.isEmpty { return nil }
-        switch ReminderWords.read(text, picked: WallClock.day(of: now), now: now) {
+        switch ReminderWords.read(text, picked: WallClock.day(of: now), now: now, real: real, zone: zone) {
         case .success(let r): return (r.what, r.at)
         case .failure: return (text, nil)
         }
