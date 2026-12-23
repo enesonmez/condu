@@ -1,5 +1,5 @@
 # Condu: the commands everybody needs. `make help` lists them.
-.PHONY: pictures help build app signing test shots e2e gates size compat forbidden docs lang measure package update-key clean all
+.PHONY: pictures help build app signing test shots e2e gates size compat forbidden docs lang measure package update-key release clean all
 
 help:
 	@echo "make build      debug build"
@@ -13,6 +13,7 @@ help:
 	@echo "make measure    memory and processor use, closed and open"
 	@echo "make package    dist/Condu-<version>.zip and .dmg, and the signed feed for updates"
 	@echo "make update-key once: the key updates are signed with"
+	@echo "make release    every test, the packages, and a draft on GitHub"
 	@echo "make all        app, test, e2e, gates"
 
 build:
@@ -66,6 +67,9 @@ package:
 
 update-key:
 	sh scripts/update-key.sh
+
+release:
+	sh scripts/release.sh
 
 all: app test e2e gates
 

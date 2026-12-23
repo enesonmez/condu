@@ -1710,13 +1710,20 @@ yazamadığı (`ConvertPictures.canWrite`).
    bakılır.
 3. `dist/Condu-<sürüm>.dmg`: `hdiutil` ile sıkıştırılmış, salt-okunur, içinde
    uygulama ve `/Applications` bağlantısı.
-4. Anahtar varsa ve paketin duracağı adres `CONDU_PACKAGE_URL` ile verildiyse
+4. Anahtar zincirinde "Developer ID Application" sertifikası varsa ikisi de onunla
+   ve Apple'ın zaman damgasıyla imzalanır, `notarytool` ile Apple'a gönderilir ve
+   onay belgesi işlenir (`stapler`). `.zip` belge taşıyamaz: önce Apple'a
+   gönderilir, belge uygulamaya işlenir, sonra yeniden paketlenir. Sertifika
+   yoksa bu adım atlanır ve betik bunu söyler.
+5. Anahtar varsa ve paketin duracağı adres `CONDU_PACKAGE_URL` ile verildiyse
    `dist/update.json` (`scripts/sign-update.sh`). Ardından uygulamanın kendi kodu
    bu beslemeyi ve paketi alıp uydurma, eski bir uygulamanın üzerine kurar
    (`theFeedJustMadeIsOneThisConduTakes`); kurmazsa besleme silinir ve betik
    durur. `Updater.key` boşken ya da başka bir anahtarken de böyle olur.
 
 `scripts/update-key.sh` (`make update-key`) anahtarı bir kez yapar; nerede
-durduğu ve bedeli betiğin başındadır. Hiçbir betik bir şey yüklemez. Belleği ve
+durduğu ve bedeli betiğin başındadır. `scripts/release.sh` (`make release`)
+hepsini denetleyip paketleri GitHub'a taslak olarak yükler; bir şey yükleyen tek
+betik odur ([sırası](../CONTRIBUTING.md#releases)). Belleği ve
 işlemciyi `scripts/measure.sh` ölçer; sonuçları [footprint.md](footprint.md)
 içindedir.

@@ -3,6 +3,8 @@
 # resources, and a signature (no account needed): with the certificate
 # `make signing` made, if there is one, so macOS keeps the permissions given
 # to Condu from build to build; otherwise ad hoc. CONDU_SIGN=- asks for ad hoc.
+# Signed for Apple's notary (CONDU_NOTARY=1, scripts/package.sh) it also gets
+# Apple's time stamp, which needs the internet.
 # scripts/package.sh names another place for the app, and more flags for the
 # compiler after it.
 set -eu
@@ -38,9 +40,9 @@ if [ -z "$SIGN" ]; then
   # By its fingerprint: a name could be there twice. (macOS counts it as "not trusted", which signing doesn't mind.)
   SIGN="$(security find-identity -p codesigning | sed -n "s/^ *[0-9]*) \([0-9A-F]\{40\}\) \"$OWN\".*/\1/p" | head -1)"
 fi
-HOW="signed with \"$OWN\""
+HOW="signed with \"${CONDU_SIGN:-$OWN}\""
 [ "${SIGN:--}" != "-" ] || { SIGN=-; HOW="signed ad hoc"; }
-codesign --force --sign "$SIGN" --options runtime --entitlements Resources/Condu.entitlements "$APP" 2>/dev/null ||
+codesign --force --sign "$SIGN" ${CONDU_NOTARY:+--timestamp} --options runtime --entitlements Resources/Condu.entitlements "$APP" 2>/dev/null ||
   { echo "build failed: codesign couldn't sign ($HOW); CONDU_SIGN=- make app signs ad hoc" >&2; exit 1; }
 codesign --verify --strict "$APP"
 echo "built $APP ($VERSION), $(du -sk "$APP" | cut -f1) KB, $HOW"

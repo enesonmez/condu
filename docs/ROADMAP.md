@@ -49,10 +49,20 @@ done, which no test can do:
   [TEST-PLANI.md](TEST-PLANI.md), section 9 (in Turkish). Its open boxes are
   the work that is left.
 
-Not part of the phase, and needed before a first release: the key that updates
-are signed with (`make update-key`, which only the user runs) and an address
-for the feed. Until both exist the updater does nothing; see the README's
-[Updates](../README.md#updates).
+## Next: the first release
+
+How a release is made is in
+[CONTRIBUTING.md](../CONTRIBUTING.md#releases). Before the first one:
+
+- [ ] The Apple Developer membership and its "Developer ID Application"
+      certificate (only the user can).
+- [ ] The key that updates are signed with (`make update-key`, only the user), and
+      then its public half and the feed's address in the program. Until both
+      are there the updater does nothing; see the README's
+      [Updates](../README.md#updates).
+- [ ] Condu started on macOS 27: it was only ever run on macOS 26.
+- [ ] 0.1.0 as a pre-release, tried from a browser's download; then for everybody.
+- [ ] 0.1.1, to see a real update.
 
 ## Out of scope
 
@@ -72,4 +82,3 @@ None of these is planned; they are only notes.
 - Really running on macOS 11–15 in a virtual machine and on a screen without a
   notch, and ticking off the lists in [TEST-PLANI.md](TEST-PLANI.md) (in
   Turkish).
-- A Developer ID signature and notarisation.

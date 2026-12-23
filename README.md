@@ -370,7 +370,8 @@ Everything that was planned is written. What is left before a first release:
 - **Trying by hand what no test can show.** The list is under
   [Not proven yet](#status).
 - **A release.** The updater and the packaging are written
-  ([Updates](#updates)); they still need a signing key and an address.
+  ([Updates](#updates)); they still need a signing key, an address and an
+  Apple Developer certificate, so that macOS opens a download without a warning.
 
 ### Not coming
 

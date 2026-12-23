@@ -1026,3 +1026,5 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       imzalanmış sürümde izinler duruyor.
 - [ ] `GU-4` `make update-key` gerçek oturum Anahtar Zinciri'nde; `make package`
       sonra anahtarı sormadan okuyor.
+- [ ] `GU-5` Apple onaylı `.dmg` ve `.zip`, tarayıcıyla indirilince "Yine de Aç"
+      istemeden açılıyor; Condu'yu hiç görmemiş bir Mac'te de.
