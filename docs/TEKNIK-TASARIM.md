@@ -752,8 +752,9 @@ kalır.
   tıklamak onu panoya geri koyar, adayı kapatır ve "Copied" der.
 - **Mühür** (`System/Seal.swift`): CryptoKit AES-GCM, 256 bit anahtar. Olağan
   veri klasöründe anahtar oturum Anahtar Zinciri'nde genel parola olarak durur
-  (hizmet `dev.condu.mac`, hesap `clipboard-key`, ilk kilit açılışından sonra
-  erişilebilir, yalnızca bu cihazda) ve ilk mühürlemede oluşturulur.
+  (hizmet `dev.condu.mac`, hesap `clipboard-key`) ve ilk mühürlemede
+  oluşturulur; neyin onu koruduğu [SECURITY.md](../SECURITY.md#secret-data)
+  içindedir.
   `--data-dir` ile başka bir veri klasörü verildiğinde anahtar o klasörde
   `0600` kipli `seal.key` dosyasıdır; böylece testler kullanıcının Anahtar
   Zinciri'ne dokunmaz.

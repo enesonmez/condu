@@ -130,9 +130,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
   Only text: a private picture or list of files is still not kept at all.
   The key is kept in your login Keychain as "Condu key for calendar links and private copies", so another
   account cannot read what was sealed, and Condu's files alone, copied to
-  another Mac, do not open: the key is not among them. (Your login Keychain
-  itself moves with you to a new Mac, with Migration Assistant or a restored
-  backup, protected by your login password.) Until something has to
+  another Mac, do not open: the key is not among them (what happens to the
+  Keychain itself on a new Mac is in [SECURITY.md](SECURITY.md#secret-data)).
+  Until something has to
   be sealed (such a copy, or the link of a calendar you follow), Condu puts
   nothing into your Keychain.
 - **Everything else is not sealed.** A password you copy from somewhere that
@@ -424,9 +424,9 @@ request on the internet, the service sees your internet address, and its own
 privacy rules apply to what it does with that. How this is made sure of, and how
 large an answer may be, is in [SECURITY.md](SECURITY.md#network).
 
-A service may pass a request on to another https address, usually one of its
-own: Picsum's pictures come from `fastly.picsum.photos`. Condu follows it, to
-https only, and sends there no more than it sent to the first.
+A service may pass a request on to another address, as Picsum does (see the
+table). Condu sends there no more than it sent to the first; what it follows
+at all is in [SECURITY.md](SECURITY.md#network).
 
 Four things open a page in your browser, only when you click them, and the
 browser then connects as it always does:
