@@ -318,6 +318,40 @@ import Testing
         #expect(SettingsModel.edit(mail, .bool(false), config: config)?.literal == #"["Say \"hi\""]"#, "however it is written")
     }
 
+    /// Keys without a row, each for a reason. A new key needs a row in `SettingsModel.pages`, or a line here.
+    static let setElsewhere: Set<String> = [
+        // The tabs remember them when the user clicks there.
+        "taskmgr.sort", "wallpapers.section",
+        // Lists of the user's own making, written by hand.
+        "ai.apps", "themes",
+        // Their rows come with the updater.
+        "general.updates", "update.feed",
+    ]
+
+    @Test func everyKeyOfTheFileHasARowOrAReasonNotTo() {
+        func asked(_ text: String) -> Set<String> {
+            let problems = ProblemList()
+            _ = Config.read(text, problems)
+            return problems.asked
+        }
+        // What is asked for in a table shows only when the file has it.
+        var keys: Set<String> = []
+        for top in asked("") {
+            let inner = asked("[\(top)]\n").filter { $0.hasPrefix(top + ".") }
+            keys.formUnion(inner.isEmpty ? [top] : inner)
+        }
+        #expect(keys.isSuperset(of: ["theme", "panels", "island.idle", "ai.show", "update.feed"]))
+
+        var config = Config()
+        config.notifications.mute = ["Mail"]
+        let values = SettingsModel.values(config)
+        let rows = Set(SettingsModel.pages(config).flatMap(\.rows).compactMap { row in
+            values[row.id].flatMap { SettingsModel.edit(row, $0, config: config) }.map { $0.table.isEmpty ? $0.key : "\($0.table).\($0.key)" }
+        })
+        #expect(keys.subtracting(rows) == Self.setElsewhere)
+        #expect(rows.isSubset(of: keys), "a row for a key the file doesn't know")
+    }
+
     /// A slider offers all the file takes and nothing it refuses.
     @Test func everySliderGoesAsFarAsTheFileDoes() throws {
         for row in SettingsModel.pages().flatMap(\.rows) {

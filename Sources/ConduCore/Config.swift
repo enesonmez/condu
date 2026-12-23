@@ -208,15 +208,22 @@ public struct Config: Equatable {
     // MARK: Reading
 
     public static func parse(_ text: String) -> (Config, [ConfigProblem]) {
-        var c = Config()
         let problems = ProblemList()
+        return (read(text, problems), problems.items)
+    }
+
+    /// (Internal, for the test that asks which keys there are.)
+    static func read(_ text: String, _ problems: ProblemList) -> Config {
+        var c = Config()
         let root: [String: TOMLValue]
         do {
             root = try TOML.parse(text)
         } catch let e as TOMLError {
-            return (c, [ConfigProblem(key: "", message: "config.toml, \(e.description)", wholeFile: true)])
+            problems.items = [ConfigProblem(key: "", message: "config.toml, \(e.description)", wholeFile: true)]
+            return c
         } catch {
-            return (c, [.unreadable])
+            problems.items = [.unreadable]
+            return c
         }
 
         let top = Reader(root, "", problems)
@@ -340,12 +347,14 @@ public struct Config: Equatable {
             problems.items.append(ConfigProblem(key: "theme", message: "there is no theme called \"\(c.theme)\""))
             c.theme = Theme.autoName
         }
-        return (c, problems.items)
+        return c
     }
 }
 
 final class ProblemList {
     var items: [ConfigProblem] = []
+    /// Every key that was looked for, there or not.
+    var asked: Set<String> = []
 }
 
 /// Reads one table: every key asked for is marked, and what is left over at
@@ -372,6 +381,7 @@ final class Reader {
 
     private func take(_ key: String) -> TOMLValue? {
         used.insert(key)
+        problems.asked.insert(name(key))
         return table[key]
     }
 
