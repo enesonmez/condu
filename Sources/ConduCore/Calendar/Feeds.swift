@@ -118,22 +118,19 @@ public struct FeedState {
         }
     }
 
-    /// The colours of the calendars with events on a day, once each.
-    public func colours(on day: Day) -> [RGBA] {
-        let seen = Set(events.filter { Feeds.touches(start: $0.event.start, end: $0.event.end, day) }.map { $0.feed })
-        return feeds.filter { seen.contains($0.id) }.map { $0.colour }
-    }
-
-    /// The days of a month that have an event, each with its calendars' colours.
+    /// The days of a month that have an event, each with its calendars'
+    /// colours, once each. Asked at every draw, so the events are gone
+    /// through once, not once for each day.
     public func days(in month: Month) -> [Int: [RGBA]] {
-        let first = month.first.number * WallClock.dayMin, end = month.next.first.number * WallClock.dayMin
-        guard events.contains(where: { $0.event.start < end && max($0.event.end, $0.event.start + 1) > first }) else { return [:] }
-        var out: [Int: [RGBA]] = [:]
-        for d in 1...month.days {
-            let c = colours(on: Day(year: month.year, month: month.month, day: d))
-            if !c.isEmpty { out[d] = c }
+        let first = month.first.number, last = first + month.days - 1
+        var seen: [Int: Set<Int>] = [:]
+        for (feed, e) in events {
+            let from = max(first, WallClock.floorDiv(e.start, WallClock.dayMin))
+            let to = min(last, WallClock.floorDiv(max(e.end - 1, e.start), WallClock.dayMin))
+            if from > to { continue }
+            for d in from...to { seen[d - first + 1, default: []].insert(feed) }
         }
-        return out
+        return seen.mapValues { ids in feeds.filter { ids.contains($0.id) }.map { $0.colour } }
     }
 }
 

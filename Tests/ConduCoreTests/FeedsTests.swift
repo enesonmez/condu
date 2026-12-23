@@ -728,10 +728,39 @@ private func all(_ text: String) -> [CalEvent] {
         let on = s.on(d)
         #expect(on.map { $0.event.title } == ["Holiday", "e\(m + 300)", "e\(m + 600)"])
         #expect(on.map { $0.colour } == [Feeds.colours[3], Feeds.colours[1], Feeds.colours[1]])
-        #expect(s.colours(on: d) == [Feeds.colours[1], Feeds.colours[3]])
-        #expect(s.colours(on: d.adding(1)) == [Feeds.colours[3]])
-        #expect(s.days(in: Month(of: d)).keys.sorted() == [10, 11])
+        #expect(s.days(in: Month(of: d)) == [10: [Feeds.colours[1], Feeds.colours[3]], 11: [Feeds.colours[3]]])
         #expect(s.days(in: Month(year: 2026, month: 11)).isEmpty)
+    }
+
+    @Test func theMonthsMarksAreThoseAskingEveryDayGives() {
+        var s = three()
+        let first = day(2026, 11, 1)
+        // Of every length from none to 40 days, at every hour, from before November to after February.
+        s.apply((1...3).map { feed in
+            (feed, (0..<25).map { i in
+                let start = first - 45 * dayMin + (i * 7 + feed) * 1000, long = [0, 60, dayMin, 40 * dayMin][(i + feed) % 4]
+                return CalEvent(title: "", start: start, end: start + long, allDay: long == dayMin)
+            } + [CalEvent(title: "", start: day(2026, 11, 30) + 1380, end: day(2026, 12, 1), allDay: false)])
+        })
+        for m in 9...14 {
+            let month = Month(year: 2026 + (m - 1) / 12, month: (m - 1) % 12 + 1)
+            var asked: [Int: [RGBA]] = [:]
+            for d in 1...month.days {
+                let on = s.on(Day(year: month.year, month: month.month, day: d)).map { $0.colour }
+                if !on.isEmpty { asked[d] = s.feeds.map { $0.colour }.filter(on.contains) }
+            }
+            #expect(s.days(in: month) == asked, "\(m)")
+        }
+    }
+
+    @Test func aMonthOfAFullCalendarIsMarkedInOnePass() {
+        var s = three()
+        let first = day(2026, 12, 1)
+        s.apply([(1, (0..<ICS.mostEvents).map { ev(first + ($0 * 7919) % (400 * dayMin)) })])
+        let began = Date()
+        // 100 draws: 14 seconds when every day went through all events.
+        for _ in 0..<100 { #expect(s.days(in: Month(year: 2026, month: 12)).count == 31) }
+        #expect(Date().timeIntervalSince(began) < 5)
     }
 
     @Test func theWindowKeptReachesTwoMonthsBackAndAYearOn() {
