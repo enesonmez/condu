@@ -277,25 +277,26 @@ public final class Painter {
     }
 
     /// Draws `s` inside `r`, centred vertically; too long a text ends in "…".
-    /// Gives back the width it took.
-    @discardableResult
     public func text(_ s: String, in r: Rect, size: Double = 13, weight: NSFont.Weight = .regular, color: RGBA? = nil,
                      align: TextAlign = .left, lines: Int = 1, digits: Bool = false,
-                     top: Bool = false) -> Double {
-        guard !s.isEmpty, r.w > 1, r.h > 1 else { return 0 }
+                     top: Bool = false) {
+        guard !s.isEmpty, r.w > 1, r.h > 1 else { return }
         note(r, "text \"\(s.prefix(24))\"")
         let a = attributed(s, size, weight, color ?? theme.text, align, lines, digits)
         let lh = Painter.lineHeight(size, weight)
-        let most = min(max(lh, r.h), lh * Double(lines))
-        let b = a.boundingRect(with: CGSize(width: r.w, height: most + 1),
-                               options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
-        let h = min(most, max(lh, Double(ceil(b.height))))
+        var h = lh
+        // One line is always as high as a line: measuring it would be for nothing.
+        if lines > 1 {
+            let most = min(max(lh, r.h), lh * Double(lines))
+            let b = a.boundingRect(with: CGSize(width: r.w, height: most + 1),
+                                   options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+            h = min(most, max(lh, Double(ceil(b.height))))
+        }
         let y = top ? r.y : r.y + (r.h - h) / 2
         withGraphics {
             a.draw(with: CGRect(x: r.x, y: y.rounded(), width: r.w, height: h),
                    options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
         }
-        return min(r.w, Double(ceil(b.width)))
     }
 
     private func withGraphics(_ body: () -> Void) {

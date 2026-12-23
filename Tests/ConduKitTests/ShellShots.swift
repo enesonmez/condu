@@ -50,6 +50,18 @@ import Testing
         }
     }
 
+    /// Every move of the pointer onto something else draws the whole tab, with all its texts.
+    @Test func aTextOnOneLineIsLaidOutOnlyToBeDrawn() {
+        func work(_ body: @escaping (Painter) -> Void) -> [Int] {
+            let w = TextWork.count { _ = Painter.picture(width: 200, height: 60, theme: Theme(), body) }
+            return [w.measured.count, w.drawn.count]
+        }
+        let r = Rect(x: 0, y: 0, w: 200, h: 60)
+        #expect(work { $0.text("one line, however high its place", in: r) } == [0, 1])
+        #expect(work { $0.text("one that may take more has to be measured to be centred", in: r, lines: 3) } == [1, 1])
+        #expect(work { $0.struck("a line through it is as long as the text", in: r) } == [1, 1])
+    }
+
     @Test func whatIsLaidOutOfALineIsWiderThanTheWidestIsland() {
         let narrowest = String(repeating: "i", count: Painter.longestLine)
         _ = Painter.picture(width: 10, height: 10, theme: Theme()) { p in

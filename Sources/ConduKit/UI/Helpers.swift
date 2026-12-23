@@ -139,12 +139,11 @@ public final class Debounce {
 }
 
 public extension Painter {
-    /// Text with a line through it (a task that is done). Gives back its width.
-    @discardableResult
-    func struck(_ s: String, in r: Rect, size: Double = 13, color: RGBA? = nil) -> Double {
-        let w = text(s, in: r, size: size, color: color)
-        if w > 0 { line(r.x, r.midY + 0.5, r.x + min(w, r.w), r.midY + 0.5, color ?? subtext, width: 1) }
-        return w
+    /// Text with a line through it (a task that is done).
+    func struck(_ s: String, in r: Rect, size: Double = 13, color: RGBA? = nil) {
+        text(s, in: r, size: size, color: color)
+        let w = measure(s, size: size, width: r.w).w
+        if w > 0 { line(r.x, r.midY + 0.5, r.x + w, r.midY + 0.5, color ?? subtext, width: 1) }
     }
 
     /// A small label with a faint background; gives back its width. Not clickable.
