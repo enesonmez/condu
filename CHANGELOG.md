@@ -10,6 +10,85 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: the findings of the review before Phase 6
+
+The review of 2026-12-23 (quality, memory and processor, security, size) left
+twenty findings. Each was first shown to be real, with a test that failed or a
+measurement, and only then changed; what could not be shown was left alone.
+
+- **The tests' socket opened on the user's own data.** `--e2e` was taken
+  without `--data-dir`: tried with a home of the test's own, the app started in
+  the usual data folder, where what is sealed opens with the Keychain's key.
+  Now it ends with status 2.
+- **The builder's home folder path was in the program** (`#filePath`). The
+  fallback to the source's `Resources` is in debug builds only, and
+  `make gates` looks for `/Users/` in the built program.
+- **In full screen, with the island open on a tab, a volume key did not show
+  its level.** The island was hidden but still counted as open: its tab was
+  never told it closed (the Task Manager went on measuring), and the level was
+  dropped. Whatever hides the island closes it now; the level shows alone and
+  goes, and leaving full screen brings the island back closed.
+- **`collapse_delay_ms = 0` kept the main thread busy** while a field held the
+  island open: 22,217 looks in 0.8 seconds, now one every half second.
+- **Weather:** after a night's sleep yesterday's weather stood as "now" (its
+  age was counted by a clock that stops while the Mac sleeps); a clock set
+  back stopped it for a day.
+- **Search:** with the default height ↓ moved the selection out of sight (the
+  list was taken to be 160 points high, it is 88 with nothing typed); a click
+  could open the row that files arriving meanwhile had pushed under it.
+- **A half-written task or reminder** was emptied whenever the island closed.
+- **Dragged files:** the green plus showed for files no tab takes; the island
+  stayed open after files only passed over it.
+- **A refused key was never tried again,** so Search's key did nothing until
+  a restart after the screenshot's key had made room; two keys could not
+  change places in one edit.
+- **The file shelf asked the disk on the main thread,** where a network
+  share that is away holds the island up. It looks in the background now,
+  and its buttons name their file, not its place in the list.
+- **Lyrics** (when switched on) were asked for at every song with the island
+  closed; now only while the Music tab is open.
+- **Calendars:** 20,000 events with a rule that never matches took 40.9
+  seconds every half hour, now 1.1; a time zone name of 100,000 slashes took
+  2.7 seconds, now 0.07 for four times as many; the month's marks took 5 to 7
+  ms a draw with 20,000 events, now 0.2; an 8.2 MB file is read in 0.57
+  seconds instead of 1.2.
+- **Drawing:** a text of a million letters took 1.4 to 2.1 seconds to draw,
+  now a millisecond (no more than can show is laid out); searching a clipboard
+  history of 200 long texts took 321 ms at every draw, now 0.7; dragging the
+  volume read the whole Mac twice a step (about 12 ms), now the volume alone.
+- **Memory:** a 14,200 × 14,200 picture given to the converter took 1.7 GB;
+  more than 200 million pixels are refused before they are decoded. A copied
+  screenshot of 5120 × 2880 took 193 ms and 177 MB to become a TIFF nobody had
+  asked for; macOS makes one by itself for an app that wants it (tried on
+  macOS 26 only).
+- **Smaller ones:** the wallpaper theme could take the colours of a picture
+  that was no longer up; a closed Settings window was rebuilt at every change;
+  Quick Controls could go on listening with the island paused; a linked file
+  went to LibreOffice as a link; a picture service could list any number of
+  wallpapers.
+- **The gates:** 27 lines that each break a rule were put into the source and
+  the scan found none; it finds all of them now. It also refuses an app built
+  before the source last changed.
+- **Size:** without the list of names a program offers to a linker the app is
+  2,947 KB instead of 3,404.
+- **The documents** no longer say that the sealing key is bound to this
+  device (the login Keychain ignores that), name `fastly.picsum.photos`, and
+  say that a program of the user's can replace LibreOffice, which Condu would
+  then start. Checking LibreOffice's signature before a start was tried and
+  taken out again: done fully it takes 2.5 seconds and refuses a LibreOffice
+  with a language pack copied into it.
+- Dead code went: the way tabs of a later version were to be added (which
+  would not have worked), `.part` files, `Press.clicks`, `Key.char`.
+- Left alone because they could not be shown, or the cure was worse: the
+  island staying open after "Manage…" in Settings (to try by hand, GD-9), the
+  second screen's timer during display sleep (one screen here), Condu reading
+  `config.toml` again after its own saves (1 ms each; a check could miss a
+  real edit), the clipboard's timer during display sleep. The unused lines of
+  the language files (317 of 434 KB) wait for the end of Phase 6, whose
+  settings pages will use some of them.
+- After this: `make test` 762 tests in 100 suites, `make e2e` 71 in 7. What
+  only a person can try is in `docs/TEST-PLANI.md`, GD-1 to GD-11 and YS-9.
+
 ### Fixed: what a review before Phase 6 found with new tests
 
 A review of the whole code on 2026-12-23 listed the logic that no test would
@@ -51,7 +130,6 @@ catch breaking. The tests written for it found eight faults, fixed with them:
   test opens every page there is, and the widest island is the exact number.
 - After this: `make test` 727 tests in 100 suites, `make e2e` 69 in 7; the
   app's size is unchanged (3,404 KB in files).
-- Not fixed here: the review's other findings, which wait for the user's word.
 
 ### Fixed: closed notifications came back, and the count missed ones read elsewhere
 

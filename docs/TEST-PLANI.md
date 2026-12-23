@@ -634,6 +634,39 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       sırasında duruyor.
 - [x] `KD-10` Arama: "iş", "izin" ve tek sözcüklük bir dosya adı bulunuyor.
 
+### Faz 6 öncesi gözden geçirmeden sonra
+
+Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
+
+- [ ] `GD-1` Ada bir sekmede açıkken öndeki uygulama tam ekrana geçiyor: ada
+      kapanıyor; ses tuşları yalnızca küçük ses düzeyini gösteriyor; tam
+      ekrandan çıkınca ada kapalı olarak geri geliyor.
+- [ ] `GD-2` Finder'dan bir dosya adanın üstünden geçirilip başka bir pencereye
+      götürülüyor: ada bir saniye içinde kapanıyor. Adanın üstündeyken Esc:
+      açık kalıyor. Raf kapalı ve Müzik öndeyken: yeşil artı çıkmıyor.
+- [ ] `GD-3` Yapılacaklar'a ve Takvim'e yarım bir satır yazılıp başka bir
+      uygulamaya tıklanıyor: ada yeniden açılınca yazı duruyor.
+- [ ] `GD-4` Mac bir gece uyuduktan sonra hava durumu taze; Wi-Fi kapalıyken
+      "yanıt vermedi" diyor, dünün sayılarını göstermiyor.
+- [ ] `GD-5` Arama, altı ya da daha çok "son açılan" varken: ↓ ile hepsinden
+      geçilirken seçili satır hep görünüyor.
+- [ ] `GD-6` Bir şarkı çalarken ve son sekme Müzik iken ada takılmadan
+      açılıyor, kapak yarım saniye içinde geliyor; oynatıcı kapatılıp yeniden
+      açıldıktan sonra da.
+- [ ] `GD-7` Arama'ya `ctrl+shift+4` veriliyor (reddedilir), sonra ekran
+      görüntüsüne `ctrl+shift+5`: ⌃⇧4 yeniden başlatmadan Arama'yı açıyor.
+      İki tuş `config.toml`'da tek kayıtta yer değiştiriyor: ikisi de çalışıyor.
+- [ ] `GD-8` Ağ paylaşımındaki bir dosya rafa konuyor, ağ kesiliyor: ada hemen
+      açılıyor, dosya düz simgeyle rafta duruyor.
+- [ ] `GD-9` Ayarlar, Takvim, "Manage…", sonra adaya dokunmadan Ayarlar'a
+      tıklanıyor: ada kapanıyor mu? (Kodda kapanmaması gerektiği okunuyor,
+      testte gösterilemedi; kapanmıyorsa düzeltilecek.)
+- [ ] `GD-10` Hızlı Kontroller'de ses sürgüsü, Bluetooth kulaklıkta da, akıcı
+      izleniyor. Ada duraklatılmışken Ayarlar'dan Bluetooth izni veriliyor:
+      macOS soruyor, sonra bağlanan kulaklığın adı pop-up'ta.
+- [ ] `GD-11` Bir hesap tablosuna `ln -s` ile bağlantı yapılıp Araçlar'a
+      bırakılıyor, PDF seçiliyor: PDF bağlantının yanında, asıl dosya değişmemiş.
+
 ### Menü çubuğuna yer açma
 
 - [x] `MC-1` Menüsü uzun bir uygulama öndeyken (Chrome, Xcode) saatli kapalı ada

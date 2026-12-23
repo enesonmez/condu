@@ -8,7 +8,7 @@
 
 ![macOS 11+](https://img.shields.io/badge/macOS-11%2B-000000)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-555555)
-![Size: about 3.3 MB](https://img.shields.io/badge/size-3.3%20MB-brightgreen)
+![Size: about 2.9 MB](https://img.shields.io/badge/size-2.9%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 > **It is early.** The island and all fifteen of its tabs work; the finishing
@@ -27,7 +27,7 @@ at it and it opens downwards into a row of tabs.
 <img src="docs/pictures/calendar.png" width="520" alt="The open island with the Calendar tab: the picked day with the events of two followed calendars at the left, the month at the right">
 </div>
 
-- **Light.** The whole app is about 3.3 MB today and may never be larger than
+- **Light.** The whole app is about 2.9 MB today and may never be larger than
   10 MB: every build is checked against that limit. No frameworks are bundled
   and there are no third-party dependencies.
 - **Private.** No account and no tracking. What it keeps stays in one folder in
@@ -63,13 +63,13 @@ Version 0.1.0, not released. Phases 0 to 5 of 7 are done; phase 6 (finishing)
 is next. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Phase 5 closed on 18 December 2026, on the one Mac named below. Today there
-are 727 unit and drawing tests and 69 end-to-end tests, and all of them pass.
+are 762 unit and drawing tests and 71 end-to-end tests, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 3,404 KB
-(3,484 KB on disk) of the 10,240 KB it may be.
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 2,947 KB
+(3,028 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
