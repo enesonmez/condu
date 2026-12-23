@@ -41,6 +41,7 @@ public enum AppServices {
     /// Called once the island is up.
     static func start(_ app: ConduApp) {
         syncHotkeys(app)
+        syncLogin(app)
         let look: (Notification) -> Void = { [weak app] _ in
             if let app = app { syncWallpaperTheme(app) }
         }
@@ -70,6 +71,7 @@ public enum AppServices {
 
     static func configChanged(_ app: ConduApp) {
         syncHotkeys(app)
+        syncLogin(app)
         syncWallpaperTheme(app)
         popups?.follow(app.store.config.popups)
         syncUpdates(app)
@@ -178,6 +180,28 @@ public enum AppServices {
                            canWait: true, key: name == "search" ? "hotkey" : "hotkey." + name))
             }
         }
+    }
+
+    // MARK: Starting at login
+
+    /// What the file said last. At the start nothing is told: the user may have switched Condu off in System Settings meanwhile.
+    static var login: Bool?
+
+    private static func syncLogin(_ app: ConduApp) {
+        // The tests' Condu isn't added to what starts with the user's Mac.
+        guard app.options.e2eSocket == nil else { return }
+        syncLogin(app.store.config.general.startAtLogin, tell: LoginItem.set) {
+            app.store.set(table: "general", key: "start_at_login", value: ConfigEdit.literal($0))
+        }
+    }
+
+    /// Tells macOS when it is another one than last time; `putBack` when macOS says no. (Internal, for the tests, which tell it nothing.)
+    static func syncLogin(_ wanted: Bool, tell: (Bool) -> Bool, putBack: (Bool) -> Void) {
+        let before = login ?? wanted
+        login = wanted
+        guard wanted != before, !tell(wanted) else { return }
+        login = before
+        putBack(before)
     }
 
     static func permissionsChanged() {

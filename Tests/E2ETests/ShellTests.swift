@@ -170,6 +170,42 @@ import Testing
         #expect(!(try app.send("settings", ["open": false]).bool("visible")))
     }
 
+    @Test func aSizeSetInSettingsIsTheIslandsAtOnce() throws {
+        let app = try Condu(config: "[island]\nshape = \"floating\"\nidle = \"pill\"\n")
+        func set(_ id: String, _ value: Double) throws -> [Double] {
+            let s = try app.send("setting", ["id": id, "value": value])
+            #expect(s.bool("written"), "\(id)")
+            return s.doubles("rect")
+        }
+        let before = try app.state().doubles("rect")
+        #expect(try set("island.collapsed_w", 320)[2] == 320)
+        #expect(try set("island.collapsed_h", 50)[3] == 50)
+        #expect(try set("island.top_offset", 28)[1] == before[1] + 20)
+        #expect(try app.readConfig().contains("collapsed_w = 320\ncollapsed_h = 50\ntop_offset = 28"))
+        // Farther than the file goes is not written.
+        #expect(try app.ask("setting", ["id": "island.collapsed_w", "value": 601.0])["written"] as? Bool != true)
+    }
+
+    @Test func anAssistantSwitchedOffInSettingsLeavesTheTab() throws {
+        let app = try Condu()
+        try app.send("setting", ["id": "assistant.claude", "value": false])
+        let tiles = try app.panel("ai").strings("tiles")
+        #expect(tiles.count == SettingsModel.assistants.count - 1 && !tiles.contains("Claude"))
+    }
+
+    /// (On macOS 13 and later no program can look up what macOS starts for another: there the agent's file says nothing.)
+    @Test func startingAtLoginInTheFileIsTakenButTheTestsConduTellsMacOSNothing() throws {
+        let agent = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/dev.condu.mac.plist")
+        let before = try? Data(contentsOf: agent)
+        let app = try Condu(config: "theme = \"black\"\n")
+        func on() throws -> Bool { try app.send("config").dict("values").bool("general.start_at_login") }
+        try app.writeConfig("theme = \"light\"\n[general]\nstart_at_login = true\n")
+        #expect(try app.wait { $0.dict("theme").string("tint") != "#000000" })
+        #expect(try on() && app.readConfig().contains("start_at_login = true"))
+        #expect(try app.send("setting", ["id": "general.start_at_login", "value": false]).bool("written"))
+        #expect(try !on() && (try? Data(contentsOf: agent)) == before)
+    }
+
     @Test func manageCalendarsSaysSoWhenTheirTabIsSwitchedOff() throws {
         let app = try Condu(config: "panels = [\"notes\"]\n")
         #expect(!(try app.send("service", ["settingsAction": "calendars"]).bool("open")))

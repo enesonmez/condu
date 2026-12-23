@@ -17,8 +17,6 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     public var onAction: ((String) -> Void)?
     /// What a row that does something says just now in place of its usual words, already in the user's language.
     public var says: (String) -> (detail: String, button: String)? = { _ in nil }
-    /// "Start when I log in" is a switch of macOS, not only a line in the file.
-    public var onLoginItem: ((Bool) -> Bool)?
     /// Shows macOS' window for picking a folder, and hands over the one that was picked.
     public var pickFolder: ((@escaping (URL) -> Void) -> Void)?
     /// Where a permission stands; looking must not bring up a question.
@@ -485,9 +483,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     @discardableResult
     public func apply(_ id: String, _ value: SettingValue) -> Bool {
         guard let row = SettingsModel.row(id, store.config), let edit = SettingsModel.edit(row, value, config: store.config) else { return false }
-        var may = true
-        if id == "general.start_at_login", case .bool(let on) = value, let login = onLoginItem { may = !store.stuck && login(on) }
-        if may, store.set(table: edit.table, key: edit.key, value: edit.literal) { return true }
+        if store.set(table: edit.table, key: edit.key, value: edit.literal) { return true }
         // It didn't come to that: the control shows again what holds.
         refresh()
         return false

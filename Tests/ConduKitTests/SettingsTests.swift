@@ -408,11 +408,6 @@ import Testing
 
     @Test func whileTheFileIsBrokenEveryPageSaysSoAndNoControlShowsWhatIsNotSo() throws {
         let (mac, w) = try following("popups", "[popups]\nmic = true\n")
-        var logins = 0
-        mac.settings.onLoginItem = { _ in
-            logins += 1
-            return true
-        }
         func says(_ words: String) -> Bool {
             Self.all(NSTextField.self, in: w.contentView!).contains { $0.stringValue.contains(words) }
         }
@@ -424,10 +419,50 @@ import Testing
         mic.sendAction(mic.action, to: mic.target)
         #expect(try control(NSSwitch.self, "popups.mic", w).state == .on, "it shows again what holds")
         #expect(says("can't be read as it is") && says("line 1"))
-        #expect(!mac.settings.apply("general.start_at_login", .bool(true)) && logins == 0)
+        #expect(!mac.settings.apply("general.start_at_login", .bool(true)))
         mac.draw("general", "settings-broken-file")
         try mac.host.gate.write(Data("[popups]\nmic = true\n".utf8), to: mac.host.gate.dataDir.appendingPathComponent("config.toml"))
         #expect(mac.settings.apply("popups.mic", .bool(false)) && !says("can't be read as it is"))
+    }
+
+    /// Nothing is told to macOS: `tell` stands in for it.
+    @Test func startingAtLoginFollowsTheFileAndGoesBackWhenMacOSRefuses() throws {
+        let (mac, w) = try following("general")
+        let store = mac.settings.store
+        var told: [Bool] = [], refuses = false
+        AppServices.login = nil
+        defer { AppServices.login = nil }
+        func sync() {
+            AppServices.syncLogin(store.config.general.startAtLogin, tell: {
+                told.append($0)
+                return !refuses
+            }, putBack: { store.set(table: "general", key: "start_at_login", value: ConfigEdit.literal($0)) })
+        }
+        // In the order the app does it.
+        store.onChange = { [weak mac] in
+            sync()
+            mac?.settings.refresh()
+        }
+        func edit(_ text: String) throws {
+            try mac.host.gate.write(Data(text.utf8), to: store.url)
+            if store.reload() { store.onChange?() }
+        }
+        sync()
+        #expect(told.isEmpty, "nothing at the start")
+        try edit("[general]\nstart_at_login = true\n")
+        #expect(told == [true])
+        try edit("[general]\nstart_at_login = true\nshow_menu_icon = false\n")
+        #expect(told == [true], "that didn't change")
+        // From the window it goes the same way.
+        try control(NSSwitch.self, "general.start_at_login", w).performClick(nil)
+        #expect(told == [true, false] && !store.config.general.startAtLogin)
+        // macOS says no: asked once, and both the file and the switch go back.
+        refuses = true
+        try control(NSSwitch.self, "general.start_at_login", w).performClick(nil)
+        #expect(told == [true, false, true] && !store.config.general.startAtLogin)
+        #expect(try control(NSSwitch.self, "general.start_at_login", w).state == .off)
+        try edit("[general]\nstart_at_login = true\n")
+        #expect(told == [true, false, true, true] && store.text == "[general]\nstart_at_login = false\n")
     }
 
     @Test func onAnOlderMacStartingAtLoginIsSwitchedOffOnlyWhenItsFileIsGone() throws {
@@ -436,6 +471,11 @@ import Testing
         let folder = gate.launchAgent.deletingLastPathComponent()
         #expect(LoginItem.setAgent(false, gate: gate), "no file: it is off already")
         #expect(LoginItem.setAgent(true, gate: gate) && files.fileExists(atPath: gate.launchAgent.path))
+        // What launchd reads: which program, and that it is started at login.
+        let plist = try #require(try PropertyListSerialization.propertyList(from: Data(contentsOf: gate.launchAgent), format: nil) as? [String: Any])
+        #expect(Set(plist.keys) == ["Label", "ProgramArguments", "RunAtLoad", "ProcessType"])
+        #expect(plist["Label"] as? String == FileGate.bundleID && plist["RunAtLoad"] as? Bool == true)
+        #expect(plist["ProgramArguments"] as? [String] == Bundle.main.executableURL.map { [$0.path] } && plist["ProcessType"] as? String == "Interactive")
         // A folder nothing can be taken out of.
         try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
         #expect(!LoginItem.setAgent(false, gate: gate) && files.fileExists(atPath: gate.launchAgent.path))
