@@ -219,6 +219,21 @@ import Testing
         #expect(mac.settings.store.text == before)
     }
 
+    /// The window is kept once it was made: closed, its rows are not laid out again at every change of the settings.
+    @Test func aClosedWindowIsLeftAloneAndShowsWhatHoldsWhenItIsOpenedAgain() throws {
+        let (mac, w) = try following("popups")
+        let mic = try control(NSSwitch.self, "popups.mic", w)
+        #expect(mic.state == .on)
+        mac.settings.close()
+        #expect(mac.settings.store.set(table: "popups", key: "mic", value: "false"))
+        #expect(try control(NSSwitch.self, "popups.mic", w) === mic, "nothing was made anew")
+        mac.settings.prepare()
+        #expect(try control(NSSwitch.self, "popups.mic", w).state == .off)
+        // Open again, it follows.
+        #expect(mac.settings.store.set(table: "popups", key: "mic", value: "true"))
+        #expect(try control(NSSwitch.self, "popups.mic", w).state == .on)
+    }
+
     @Test func aSwitchAndASliderUsedWithTheKeyboardKeepIt() throws {
         let (mac, w) = try following("appearance")
         let shown = try control(NSSwitch.self, "island.hide_in_fullscreen", w)

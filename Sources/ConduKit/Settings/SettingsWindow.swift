@@ -40,6 +40,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     /// What is said about permissions on the page on view, by row.
     public private(set) var needs: [String: NeedLine] = [:]
     private var looks: Timer?
+    /// It was open and isn't any more: what changes meanwhile is shown when it is opened again.
+    private var closed = false
 
     public init(store: ConfigStore) {
         self.store = store
@@ -57,6 +59,10 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     /// Makes the window ready without showing it. (Internal, for the tests.)
     func prepare(page: String? = nil) {
         if window == nil { build() } else { lookAtPermissions() }
+        if closed {
+            closed = false
+            refresh()
+        }
         if let page = page, let i = pages.firstIndex(where: { $0.id == page }) { select(i) }
     }
 
@@ -66,7 +72,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// The settings changed (here or in the file): show what they are now.
     public func refresh() {
-        guard let window = window else { return }
+        guard let window = window, !closed else { return }
         // Not from under the pointer: once it is let go.
         guard !pointerBusy else { return soon { [weak self] in self?.refresh() } }
         // The language may be another one now. (Read again, the list has nothing selected.)
@@ -513,6 +519,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         window?.makeFirstResponder(nil)
         looks?.invalidate()
         looks = nil
+        closed = true
     }
 }
 
