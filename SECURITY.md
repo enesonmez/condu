@@ -136,7 +136,12 @@ fails. The exact patterns are in the script; they are about:
 | Handing a framework a place to write to itself (`AVAssetWriter`, `.outputURL =`…) | `Sources/ConduKit/System/Convert.swift`, which gives it a work folder of the gate's |
 | Starting a process | `Sources/ConduKit/System/Run.swift`, which starts only what its `RunTool` list names |
 | Asking the internet | `Sources/ConduKit/System/Net.swift` |
-| In the built binary: names of private frameworks or administrator calls; in its signature: entitlements that would weaken it | nowhere |
+| SwiftUI; a dependency named in `Package.swift` | nowhere |
+| In the built binary: names of private frameworks or administrator calls, a path of the Mac it was built on; in its signature: entitlements that would weaken it | nowhere |
+
+A file is left out by its name alone: a line elsewhere that names it in a
+comment is still found. The gates refuse to judge an app built before the
+source last changed (`scripts/check-size.sh`).
 
 On top of this, `scripts/check-compat.sh` checks that the binary links only to
 libraries under `/System/Library/Frameworks/` and `/usr/lib/`: there is no

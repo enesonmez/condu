@@ -52,7 +52,7 @@ them, do not build the feature; write down the situation.
     a release) ask the user and wait for a clear yes. A yes is for that push
     only; the next one is asked for again.
 
-`make gates` looks for rules 1–5 and 7–8 in the source and in the built
+`make gates` looks for rules 1–5 and 7–9 in the source and in the built
 binary, for anything that asks the internet outside
 `Sources/ConduKit/System/Net.swift`, and for the document rules below. If a
 line the scan stops at is truly needed and harmless, `// allowed: <reason>` is
