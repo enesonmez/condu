@@ -1108,6 +1108,9 @@ Kurallar:
   düğmesinden doğar (`request`, arka planda, çünkü yanıtı bekler); "evet"ten
   sonra basılan düğme yerine getirilir. İzin varken parça değişince çalara
   kendiliğinden sorulur.
+- **Açılış çaları beklemez.** Sekme açılınca çalara ada yerleştikten sonra
+  sorulur: gösterilecek bir parça varsa 0,4 saniye sonra, yoksa ana kuyruğun bir
+  sonraki turunda. O arada ada kapanırsa sorulmaz.
 - **Çalışmayan çalara hiçbir şey söylenmez.** `tell application` çalışmayan
   uygulamayı başlatırdı; her betikten önce `running(player)` bakılır.
 - Betik metinleri `MusicLogic` içindedir (`askScript`, `script`, `artScript`)

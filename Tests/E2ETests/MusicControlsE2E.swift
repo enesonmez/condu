@@ -28,6 +28,8 @@ import Testing
         // Opening the tab asks nothing yet; the button in it does.
         try app.open("music")
         #expect(pictureHasContent(try app.shot()))
+        // (The players' turn comes once the island has opened.)
+        usleep(700_000)
         said = try app.send("service", ["music": [:] as [String: Any]])
         #expect(said.strings("asked").isEmpty && said.strings("requested").isEmpty)
         try app.click("music.ask:music")

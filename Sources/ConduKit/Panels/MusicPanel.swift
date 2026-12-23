@@ -263,10 +263,20 @@ final class MusicPanel: Panel {
 
     override func opened() {
         open = true
-        for player in MusicPlayer.allCases { refresh(player) }
-        // No lyrics came: the service may have been down, so it is asked again.
-        if lyrics?.lines?.isEmpty == true { lyrics = nil }
-        changed()
+        let work = host.services.work
+        let ask = { [weak self] in
+            guard let self = self, self.open else { return }
+            for player in MusicPlayer.allCases { self.refresh(player) }
+            // No lyrics came: the service may have been down, so it is asked again.
+            if self.lyrics?.lines?.isEmpty == true { self.lyrics = nil }
+            self.changed()
+        }
+        // A player holds the main thread until it answers: with a song to show meanwhile, not while the island still opens.
+        guard shown != nil else { return work.main(ask) }
+        work.run {
+            work.pause(0.4)
+            work.main(ask)
+        }
     }
 
     override func closed() {

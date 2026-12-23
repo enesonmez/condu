@@ -1049,7 +1049,7 @@ extension FakeHost {
         panel.opened()
         panel.opened()
         source.answers[.music] = .track(MusicTab.playing(title: "Unheard"))
-        panel.opened()
+        source.say(.music, MusicTab.notice.merging(["Name": "Unheard"]) { _, b in b })
         held.release()
         #expect(net.asked.filter { $0.contains("Paper") }.count == 1, "asked for once, though the tab was opened twice")
         #expect(panel.debugState()["lyrics"] as? Int == 0, "Unheard has none, whatever came for Paper Boats")
@@ -1098,6 +1098,44 @@ extension FakeHost {
         #expect(panel.debugState()["cover"] as? Bool == true)
         panel.stop()
         #expect(source.surprises == 0)
+    }
+
+    @Test func thePlayersAreAskedOnlyAfterTheIslandHasOpened() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let work = Work.inline
+        var later: [() -> Void] = [], waited: [TimeInterval] = []
+        work.main = { later.append($0) }
+        work.pause = { waited.append($0) }
+        host.services.slots["work"] = work
+        func goOn() {
+            let now = later
+            later = []
+            now.forEach { $0() }
+        }
+        let (panel, source) = made(host)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        panel.opened()
+        #expect(source.asked.isEmpty, "a player's answer would hold up the island before it is drawn")
+        goOn()
+        #expect(source.asked == [.music] && panel.debugState()["title"] as? String == "Paper Boats")
+        #expect(waited.isEmpty, "with no song to show the player is asked at once")
+        goOn()
+        panel.closed()
+        // A song is there to be drawn: the player's own word on it can wait until nothing moves.
+        panel.opened()
+        #expect(source.asked.count == 1 && waited == [0.4])
+        goOn()
+        #expect(source.asked.count == 2)
+        // Closed again before that: nobody is asked.
+        panel.closed()
+        panel.opened()
+        panel.closed()
+        goOn()
+        #expect(source.asked.count == 2 && source.surprises == 0)
+        panel.stop()
     }
 
     @Test func aPlayerThatDoesNotAnswerKeepsItsSong() {
