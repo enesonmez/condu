@@ -200,7 +200,7 @@ The link didn't answer: check the internet connection, or copy it again.	Bağlan
 The picture service didn't answer	Resim hizmeti yanıt vermedi
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 There is no room to work in	Geçici çalışma klasörü oluşturulamadı
-There is no wallpaper of your own to go back to	Geri dönülecek kendi duvar kağıdınız yok
+There is no wallpaper of your own to go back to	Geri dönülecek kendi duvar kâğıdınız yok
 These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
 Thin line	İnce çizgi
 Thin line thickness	İnce çizgi kalınlığı
@@ -226,7 +226,7 @@ Violet	Mor
 Volume	Ses düzeyi
 Wait for this one first	Önce bunun bitmesini bekleyin
 Wallpaper	Duvar Kâğıdı
-Wallpapers	Duvar kağıtları
+Wallpapers	Duvar kâğıtları
 Weather	Hava durumu
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi kapalı
@@ -350,7 +350,7 @@ Wallet & Apple Pay	Cüzdan ve Apple Pay
 The Search key doesn't work	Arama tuşu çalışmıyor
 {} can't be used. Pick another in Settings.	{} kullanılamıyor. Ayarlar'dan başkasını seçin.
 A new picture from “{}” every day	Her gün “{}” bölümünden yeni bir resim
-Couldn't remember your own wallpaper, so nothing was changed	Kendi duvar kağıdınızın yeri kaydedilemedi, bu yüzden hiçbir şey değiştirilmedi
+Couldn't remember your own wallpaper, so nothing was changed	Kendi duvar kâğıdınızın yeri kaydedilemedi, bu yüzden hiçbir şey değiştirilmedi
 No calendars yet	Henüz takvim yok
 No new picture every day	Günlük yeni resim kapatıldı
 Only read: Condu never changes your calendar.	Yalnızca okunur: Condu takviminizi asla değiştirmez.
@@ -409,9 +409,9 @@ Into {}	Şuraya: {}
 Needs LibreOffice (free)	LibreOffice (ücretsiz) gerekir
 Pictures/Screenshots	Resimler/Screenshots
 Play the camera sound	Deklanşör sesini çal
-Condu can't bring this moving wallpaper back. Click again to change it.	Bu duvar kağıdı geri getirilemez. Değiştirmek için yeniden tıklayın.
-Choose your wallpaper again	Duvar kağıdınızı yeniden seçin
-Choose the wallpaper of {}	{} için duvar kağıdı seçin
+Condu can't bring this moving wallpaper back. Click again to change it.	Bu duvar kâğıdı geri getirilemez. Değiştirmek için yeniden tıklayın.
+Choose your wallpaper again	Duvar kâğıdınızı yeniden seçin
+Choose the wallpaper of {}	{} için duvar kâğıdı seçin
 macOS doesn't tell which moving one it was.	macOS hangi hareketli resim olduğunu söylemiyor.
 Screenshots folder	Ekran görüntüleri klasörü
 That PDF has no text	Bu PDF'te metin yok
@@ -500,7 +500,7 @@ Longitude	Boylam
 Istanbul	İstanbul
 °C	°C
 °F	°F
-A new wallpaper every day	Her gün yeni bir duvar kağıdı
+A new wallpaper every day	Her gün yeni bir duvar kâğıdı
 Show the Mac's notifications	Mac'in bildirimlerini göster
 None. The bell beside an app in the Notifications tab mutes it.	Yok. Bildirimler sekmesinde bir uygulamanın yanındaki zil onu sessize alır.
 Reads what Notification Centre holds.	Bildirim Merkezi'ndekileri okur.
