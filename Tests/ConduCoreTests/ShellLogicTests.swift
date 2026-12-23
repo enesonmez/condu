@@ -297,9 +297,9 @@ import Testing
         }
         func on() -> [String] {
             let values = SettingsModel.values(config)
-            return SettingsModel.assistants.map(\.value).filter { values["assistant.\($0)"] == .bool(true) }
+            return AILinks.all.map(\.id).filter { values["assistant.\($0)"] == .bool(true) }
         }
-        let all = SettingsModel.assistants.map(\.value)
+        let all = AILinks.all.map(\.id)
         try set("claude", false)
         #expect(on() == all.filter { $0 != "claude" })
         try set("claude", true)

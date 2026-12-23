@@ -190,7 +190,7 @@ import Testing
         let app = try Condu()
         try app.send("setting", ["id": "assistant.claude", "value": false])
         let tiles = try app.panel("ai").strings("tiles")
-        #expect(tiles.count == SettingsModel.assistants.count - 1 && !tiles.contains("Claude"))
+        #expect(tiles.count == AILinks.all.count - 1 && !tiles.contains("Claude"))
     }
 
     /// On macOS 13 and later no program can look up what macOS starts for another, so the app gives what it kept to

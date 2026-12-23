@@ -82,15 +82,6 @@ public enum SettingsModel {
     /// Nor are these: each is one of macOS' permissions.
     public static let permissionTable = "permission"
 
-    /// The built-in assistants, as `[ai] show` and as the user names them. (A test holds them to those the tab has.)
-    public static let assistants = [
-        SettingChoice("chatgpt", "ChatGPT"), SettingChoice("claude", "Claude"), SettingChoice("gemini", "Gemini"),
-        SettingChoice("perplexity", "Perplexity"), SettingChoice("copilot", "Copilot"), SettingChoice("grok", "Grok"),
-        SettingChoice("deepseek", "DeepSeek"), SettingChoice("meta", "Meta AI"), SettingChoice("mistral", "Mistral"),
-        SettingChoice("qwen", "Qwen"), SettingChoice("kimi", "Kimi"), SettingChoice("notebooklm", "NotebookLM"),
-        SettingChoice("poe", "Poe"), SettingChoice("huggingchat", "HuggingChat"),
-    ]
-
     /// `config` only adds rows for what the user has named in it.
     public static func pages(_ config: Config = Config()) -> [SettingsPage] {
         let muted = config.notifications.mute.reduce([]) { Notices.muted($0, with: $1) }
@@ -172,7 +163,7 @@ public enum SettingsModel {
             ]),
             SettingsPage(id: "ai", title: "AI", symbol: "sparkles", rows: [
                 SettingRow(actionTable, "assistants", "Assistants", "Which assistants the AI tab shows", .info),
-            ] + assistants.map { SettingRow(aiTable, $0.value, $0.label, "", .toggle) }),
+            ] + AILinks.all.map { SettingRow(aiTable, $0.id, $0.name, "", .toggle) }),
             SettingsPage(id: "calendar", title: "Calendar", symbol: "calendar", rows: [
                 SettingRow("calendar", "event_reminders", "Say so ten minutes before an event", "", .toggle),
                 SettingRow("calendar", "event_5_min", "Say so five minutes before an event", "", .toggle),
@@ -315,7 +306,7 @@ public enum SettingsModel {
         ]
         let shown = c.panelOrder
         for id in PanelID.allCases { v["\(tabsTable).\(id.rawValue)"] = .bool(shown.contains(id)) }
-        for a in assistants { v["\(aiTable).\(a.value)"] = .bool(c.ai.show.isEmpty || c.ai.show.contains(a.value)) }
+        for a in AILinks.all { v["\(aiTable).\(a.id)"] = .bool(c.ai.show.isEmpty || c.ai.show.contains(a.id)) }
         for app in c.notifications.mute { v["\(mutedTable).\(app)"] = .bool(true) }
         return v
     }
@@ -334,9 +325,9 @@ public enum SettingsModel {
         }
         if row.table == aiTable {
             guard case .bool(let on) = value else { return nil }
-            let shown = assistants.map(\.value).filter { $0 == row.key ? on : config.ai.show.isEmpty || config.ai.show.contains($0) }
+            let shown = AILinks.all.map(\.id).filter { $0 == row.key ? on : config.ai.show.isEmpty || config.ai.show.contains($0) }
             // An empty list stands for all of them, so none needs a word that is no assistant.
-            return ("ai", "show", ConfigEdit.literal(shown.isEmpty ? ["none"] : shown.count == assistants.count ? [] : shown))
+            return ("ai", "show", ConfigEdit.literal(shown.isEmpty ? ["none"] : shown.count == AILinks.all.count ? [] : shown))
         }
         if row.table == mutedTable {
             guard case .bool(let on) = value else { return nil }

@@ -250,7 +250,6 @@ import Testing
     }
 
     @Test func theAIPageSwitchesWhatTheTabShows() throws {
-        #expect(SettingsModel.assistants.map(\.value) == AILinks.all.map(\.id) && SettingsModel.assistants.map(\.label) == AILinks.all.map(\.name))
         let (mac, w) = try following("ai")
         func press(_ id: String) throws { try control(NSSwitch.self, "assistant.\(id)", w).performClick(nil) }
         func tab() -> [String] { AILinks.tiles(mac.settings.store.config.ai) { _ in false }.map(\.name) }
