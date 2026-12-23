@@ -593,8 +593,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       okunuyor ve bozulmuyor.
 - [ ] `GN-6` VoiceOver açıkken sekmeler ve düğmeler okunuyor ve basılabiliyor.
       **Bugün geçmez:** ada erişilebilirlik bilgisi vermiyor; önce yazılmalı.
-- [ ] `GN-7` İnternetten inmiş gibi açma (karantina işaretli `.zip` ve `.dmg`): macOS
+- [x] `GN-7` İnternetten inmiş gibi açma (karantina işaretli `.zip` ve `.dmg`): macOS
       ne diyor, kullanıcı nasıl açıyor. Paketleri `make package` yapar (`dist/`).
+      **Denenmeyen:** `.zip`.
 - [ ] `GN-8` Yükseltme: önceki sürümün üzerine yenisi konunca notlar, görevler,
       hatırlatıcılar, pano, raf, ayarlar ve ekran süresi yerinde; takvimler
       "Unlock…" ile geliyor. İkinci sürüm çıkınca.
@@ -719,7 +720,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [x] `GD-10` Hızlı Kontroller'de ses sürgüsü, Bluetooth kulaklıkta da, akıcı
       izleniyor. Ada duraklatılmışken Ayarlar'dan Bluetooth izni veriliyor:
       macOS soruyor, sonra bağlanan kulaklığın adı pop-up'ta.
-- [ ] `GD-11` Bir hesap tablosuna `ln -s` ile bağlantı yapılıp Araçlar'a
+- [x] `GD-11` Bir hesap tablosuna `ln -s` ile bağlantı yapılıp Araçlar'a
       bırakılıyor, PDF seçiliyor: PDF bağlantının yanında, asıl dosya değişmemiş.
 
 ### Menü çubuğuna yer açma
