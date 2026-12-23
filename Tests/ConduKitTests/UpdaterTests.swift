@@ -28,15 +28,19 @@ import Testing
                 bundle: bundle ?? host.root.appendingPathComponent("Applications/Condu.app"))
     }
 
-    static func start(_ tool: String, _ arguments: [String]) throws {
-        let p = Process()
+    @discardableResult
+    static func start(_ tool: String, _ arguments: [String], env: [String: String] = [:]) throws -> Data {
+        let p = Process(), said = Pipe()
         p.executableURL = URL(fileURLWithPath: tool)
         p.arguments = arguments
-        p.standardOutput = FileHandle.nullDevice
+        p.environment = ProcessInfo.processInfo.environment.merging(env) { $1 }
+        p.standardOutput = said
         p.standardError = FileHandle.nullDevice
         try p.run()
+        let output = said.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         try #require(p.terminationStatus == 0, "\(tool) \(arguments)")
+        return output
     }
 
     /// A tiny app in `folder`, sealed as a build without a certificate is.
@@ -65,7 +69,7 @@ import Testing
     /// The steps after the click, away from the main thread as in the app (a program is never started there).
     func fetchAndPut(_ feed: UpdateFeed, inPlaceOf bundle: URL, package: Data?) -> Updater.Why? {
         let net = FakeNet(), gate = host.gate
-        net.answers = { $0 == Self.package ? package : nil }
+        net.answers = { $0 == feed.url ? package : nil }
         var why: Updater.Why?
         let done = DispatchSemaphore(value: 0)
         DispatchQueue.global().async {
@@ -85,6 +89,40 @@ import Testing
         let changed = try #require(UpdateFeed(json: try feed("2.0.0", claims: "9.0.0")))
         #expect(!Updater.isSigned(changed, key: key))
         for noKey in ["", "not a key", Data("too short".utf8).base64EncodedString()] { #expect(!Updater.isSigned(ours, key: noKey), "\(noKey)") }
+    }
+
+    /// The scripts say in sh what `UpdateFeed` and `isSigned` say in Swift. On a keychain file of the test's own, never the user's.
+    @Test func whatTheScriptsSignIsWhatTheAppAccepts() throws {
+        let scripts = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../scripts").standardizedFileURL
+        let ring = host.root.appendingPathComponent("made up.keychain").path, zip = host.root.appendingPathComponent("made up.zip")
+        try Self.start("/usr/bin/security", ["create-keychain", "-p", "made up", ring])
+        defer { try? Self.start("/usr/bin/security", ["delete-keychain", ring]) }
+        func script(_ name: String, _ arguments: [String] = []) throws -> Data {
+            try Self.start("/bin/sh", [scripts.appendingPathComponent(name).path] + arguments, env: ["CONDU_KEYCHAIN": ring])
+        }
+        func printedKey() throws -> String {
+            let said = String(decoding: try script("update-key.sh"), as: UTF8.self)
+            return try #require(said.components(separatedBy: "public static let key = \"").last?.components(separatedBy: "\"").first)
+        }
+        let key = try printedKey()
+        #expect(try printedKey() == key, "a second run makes no other key")
+        try Data("a package".utf8).write(to: zip)
+        let feed = try #require(UpdateFeed(json: try script("sign-update.sh", [zip.path, "2.0.0", Self.package])))
+        #expect(Updater.isSigned(feed, key: key))
+        #expect(!Updater.isSigned(feed, key: self.key))
+        #expect(feed.version == "2.0.0" && feed.url == Self.package && feed.size == 9 && feed.sha256 == Updater.sha256(Data("a package".utf8)))
+    }
+
+    /// Run by scripts/package.sh on what it just made: with this source's own key, all the way to an installed app.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CONDU_FEED"] != nil, "only scripts/package.sh has a feed to show"))
+    func theFeedJustMadeIsOneThisConduTakes() throws {
+        let env = ProcessInfo.processInfo.environment
+        let feed = try #require(UpdateFeed(json: try Data(contentsOf: URL(fileURLWithPath: env["CONDU_FEED"] ?? ""))))
+        let package = try Data(contentsOf: URL(fileURLWithPath: env["CONDU_PACKAGE"] ?? ""))
+        #expect(feed.version == conduVersion && Updater.isSigned(feed, key: Updater.key))
+        let installed = try app(in: "Applications", version: "0.0.1")
+        #expect(fetchAndPut(feed, inPlaceOf: installed, package: package) == nil)
+        #expect(version(of: installed) == conduVersion)
     }
 
     @Test func lookingTellsWhatIsOutAndTakesNothingOlder() throws {
