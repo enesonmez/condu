@@ -182,14 +182,20 @@ public final class FileGate {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     }
 
-    public func remove(_ url: URL) throws {
+    /// As `check`, and not one of our two folders itself: what is in them may go, they may not.
+    private func checkBelow(_ url: URL) throws {
         try check(url)
+        guard ![dataDir.path, tempDir.path].contains(FileGate.resolved(url).path) else { throw FileGateError.refused(url.path) }
+    }
+
+    public func remove(_ url: URL) throws {
+        try checkBelow(url)
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         try FileManager.default.removeItem(at: url)
     }
 
     public func move(_ from: URL, to: URL) throws {
-        try check(from)
+        try checkBelow(from)
         try check(to)
         try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
         try FileManager.default.moveItem(at: from, to: to)
