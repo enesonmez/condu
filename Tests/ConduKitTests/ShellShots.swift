@@ -71,6 +71,31 @@ import Testing
     }
 }
 
+/// A file held over the island, on a pasteboard of its own.
+private final class Dragged: NSObject, NSDraggingInfo {
+    let draggingPasteboard = NSPasteboard.withUniqueName()
+    override init() {
+        super.init()
+        draggingPasteboard.writeObjects([URL(fileURLWithPath: "/tmp/a.txt") as NSURL])
+    }
+    var draggingDestinationWindow: NSWindow? { nil }
+    var draggingSourceOperationMask: NSDragOperation { .copy }
+    var draggingLocation: NSPoint { .zero }
+    var draggedImageLocation: NSPoint { .zero }
+    var draggedImage: NSImage? { nil }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    var draggingFormation = NSDraggingFormation.default
+    var animatesToDestination = false
+    var numberOfValidItemsForDrop = 1
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func resetSpringLoading() {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes: [AnyClass],
+                                searchOptions: [NSPasteboard.ReadingOptionKey: Any],
+                                using block: @escaping (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+}
+
 /// The island itself, told what happens on the Mac. It isn't started, so it has no screen and its window is made but
 /// not shown; a test that gives it one makes the window see-through first (AppKit makes one on the main thread only).
 @MainActor @Suite struct IslandTests {
@@ -83,6 +108,8 @@ import Testing
         override func opened() { told.append("opened") }
         override func closed() { told.append("closed") }
         override var keyboardField: String? { "a.field" }
+        var takes = false
+        override func accepts(_ urls: [URL]) -> Bool { takes }
         var holds = false
         var asked = 0
         override var holdsOpen: Bool {
@@ -327,6 +354,27 @@ import Testing
         island.lookAround(animated: true)
         island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero, clicks: 1))
         #expect(!island.isOpen && island.size == rest && island.window.isVisible && notes.told == ["opened", "closed"])
+    }
+
+    @Test func filesNoTabTakesAreNotPromisedACopyWhileTheyMoveOverIt() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Told(id: .notes, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        // Paused it has its tabs and shows no window.
+        island.setPaused(true)
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.configChanged()
+        let notes = try #require(island.panel(.notes) as? Told)
+        let drag = Dragged()
+        defer { drag.draggingPasteboard.releaseGlobally() }
+        #expect(island.canvas.draggingEntered(drag) == [] && island.canvas.draggingUpdated(drag) == [])
+        island.canvas.draggingExited(drag)
+        notes.takes = true
+        #expect(island.canvas.draggingEntered(drag) == .copy && island.canvas.draggingUpdated(drag) == .copy)
     }
 
     /// What an earlier Condu wrote, letter for letter.

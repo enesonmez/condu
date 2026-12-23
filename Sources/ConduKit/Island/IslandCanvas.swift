@@ -93,6 +93,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     private var pressStart = CGPoint.zero
     private var dragging = false
     private var dragAction: Action?
+    /// What the files held over the island were answered when they came.
+    private var dropAnswer: NSDragOperation = []
 
     private var requests: [FieldRequest] = []
     private var fieldViews: [String: NSView] = [:]
@@ -407,18 +409,20 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        dropAnswer = []
         // What we dragged out ourselves is not taken back in.
         if sender.draggingSource as AnyObject? === self { return [] }
         let files = urls(sender)
-        return !files.isEmpty && owner?.dragEntered(files) == true ? .copy : []
+        if !files.isEmpty, owner?.dragEntered(files) == true { dropAnswer = .copy }
+        return dropAnswer
     }
 
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
-        if sender.draggingSource as AnyObject? === self { return [] }
+        guard dropAnswer != [] else { return [] }
         let p = convert(sender.draggingLocation, from: nil)
         let region = hits.at(Double(p.x - origin.x), Double(p.y - origin.y))
         setHovered(region?.action)
-        return urls(sender).isEmpty ? [] : .copy
+        return dropAnswer
     }
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
