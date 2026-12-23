@@ -49,6 +49,11 @@ if ! security find-generic-password -s "Condu Update Key" ${CONDU_KEYCHAIN:+"$CO
 elif [ -z "$URL" ]; then
   echo "no feed: say where the .zip will lie (make package CONDU_PACKAGE_URL=https://…/Condu-$VERSION.zip)"
 else
+  # The feed is signed for this file: an address that names another one would send every Condu to the wrong package.
+  case "$URL" in
+    */"Condu-$VERSION.zip") ;;
+    *) echo "FAIL: the address must end in Condu-$VERSION.zip, the file made here" >&2; exit 1 ;;
+  esac
   sh scripts/sign-update.sh "$ZIP" "$VERSION" "$URL" > "$FEED"
   # The app's own code looks at it and installs it over a made-up older Condu, so nothing is said here a second time.
   # (A run that finds no such test ends well too: its own line is looked for.)

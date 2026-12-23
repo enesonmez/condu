@@ -28,7 +28,9 @@ def texts():
     for path in glob.glob("Sources/**/*.swift", recursive=True):
         code = re.sub(r"^\s*//.*", "", open(path, encoding="utf-8").read(), flags=re.M)
         every.update(plain(t) for t in re.findall(LITERAL, code))
-        for m in re.finditer(r"\btrf?\(\s*(?:[^\"(),]*\?\s*%s\s*:\s*)?%s" % (LITERAL, LITERAL), code):
+        # (What is asked before the "?" may itself hold a text or a call: n == "a", list.contains(x).)
+        asking = r'(?:[^"(),?]|%s|\([^()]*\))*' % LITERAL.replace("(", "(?:", 1)
+        for m in re.finditer(r"\btrf?\(\s*(?:%s\?\s*%s\s*:\s*)?%s" % (asking, LITERAL, LITERAL), code):
             asked.update(plain(t) for t in m.groups() if t is not None)
     # The one text put together at run time: a theme is shown by its name in config.toml, with a capital.
     themes = re.findall(r'^\s*\("(\w+)", ', open("Sources/ConduCore/Theme.swift", encoding="utf-8").read(), flags=re.M)
