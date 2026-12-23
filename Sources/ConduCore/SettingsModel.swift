@@ -188,6 +188,9 @@ public enum SettingsModel {
             ]),
             SettingsPage(id: "widgets", title: "Widgets", symbol: "cloud.sun", rows: [
                 SettingRow("widgets", "place", "Place for the weather", "Only this goes to Open-Meteo.", .text(placeholder: "Istanbul")),
+                SettingRow("widgets", "latitude", "Latitude", "With both numbers, they go to Open-Meteo instead of the name.",
+                           .text(placeholder: "38.72")),
+                SettingRow("widgets", "longitude", "Longitude", "", .text(placeholder: "-9.14")),
                 SettingRow("widgets", "unit", "Temperature", "", .choice([
                     SettingChoice("auto", "As the region says"), SettingChoice("celsius", "°C"), SettingChoice("fahrenheit", "°F"),
                 ])),
@@ -283,6 +286,8 @@ public enum SettingsModel {
             "screenshots.copy": .bool(c.screenshots.copy),
             "screenshots.sound": .bool(c.screenshots.sound),
             "widgets.place": .string(c.widgets.place),
+            "widgets.latitude": .string(c.widgets.latitude.map { ConfigEdit.literal($0) } ?? ""),
+            "widgets.longitude": .string(c.widgets.longitude.map { ConfigEdit.literal($0) } ?? ""),
             "widgets.unit": .string(c.widgets.unit.rawValue),
             "wallpapers.daily": .bool(c.wallpapers.daily),
             "notifications.system": .bool(c.notifications.system),
@@ -306,6 +311,9 @@ public enum SettingsModel {
         }
         // The week's first day is a number in the file and a choice in the window.
         if row.id == "calendar.first_weekday", case .string(let s) = value { return (row.table, row.key, String(Int(s) ?? 0)) }
+        // A number or nothing is a field in the window. What is no number stays text, which the config refuses.
+        if ["widgets.latitude", "widgets.longitude"].contains(row.id), case .string(let s) = value,
+           let n = Double(s.replacingOccurrences(of: ",", with: ".")) { return (row.table, row.key, ConfigEdit.literal(n)) }
         if case .slider = row.control, case .number(let n) = value { return (row.table, row.key, ConfigEdit.literal(n.rounded())) }
         return (row.table, row.key, value.literal)
     }

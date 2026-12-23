@@ -268,6 +268,23 @@ import Testing
         #expect(SettingsModel.edit(row, .number(612.4), config: Config())?.literal == "612")
     }
 
+    @Test func aNumberThatMayBeLeftOutIsWrittenAsOneAndEmptiedAgain() throws {
+        let row = try #require(SettingsModel.row("widgets.latitude"))
+        func read(_ typed: String) throws -> (Double?, Int) {
+            let edit = try #require(SettingsModel.edit(row, .string(typed), config: Config()))
+            let (c, problems) = Config.parse(ConfigEdit.set("[widgets]\nlatitude = 1\n", table: edit.table, key: edit.key, value: edit.literal))
+            return (c.widgets.latitude, problems.count)
+        }
+        for (typed, wanted) in [("38.72", 38.72), ("-9,14", -9.14), ("41", 41), ("", nil)] as [(String, Double?)] {
+            let (n, problems) = try read(typed)
+            #expect(n == wanted && problems == 0, "\(typed)")
+        }
+        for typed in ["north", "91", "nan", "inf", "38.72, -9.14"] {
+            let problems = try read(typed).1
+            #expect(problems == 1, "\(typed) is refused")
+        }
+    }
+
     /// A slider offers all the file takes and nothing it refuses.
     @Test func everySliderGoesAsFarAsTheFileDoes() throws {
         for row in SettingsModel.pages().flatMap(\.rows) {

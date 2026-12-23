@@ -926,6 +926,9 @@ Such as alt+space or cmd+shift+k; empty for none.	Örneğin alt+space ya da cmd+
 Find files too	Dosyaları da bul
 Place for the weather	Hava durumu için yer
 Only this goes to Open-Meteo.	Open-Meteo'ya yalnızca bu gider.
+Latitude	Enlem
+With both numbers, they go to Open-Meteo instead of the name.	İkisi de yazılırsa Open-Meteo'ya ad yerine bunlar gider.
+Longitude	Boylam
 Istanbul	İstanbul
 °C	°C
 °F	°F

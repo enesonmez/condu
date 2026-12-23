@@ -419,6 +419,8 @@ final class Reader {
     }
 
     func optionalNumber(_ key: String, _ range: ClosedRange<Double>) -> Double? {
+        // Settings empties a field with "", as it does the other texts.
+        if table[key]?.string == "" { _ = take(key); return nil }
         // What is no number is reported there and counts as not set, not as the lowest number allowed.
         guard table[key]?.number != nil else { _ = number(key, 0, range); return nil }
         return number(key, range.lowerBound, range)

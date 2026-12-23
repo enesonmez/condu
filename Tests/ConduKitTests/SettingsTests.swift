@@ -221,6 +221,27 @@ import Testing
         #expect(try screens().titleOfSelectedItem == "The main screen")
     }
 
+    @Test func aNumberIsTypedRefusedAndTakenOutAgain() throws {
+        let (mac, w) = try following("widgets")
+        func type(_ text: String) throws {
+            #expect(w.makeFirstResponder(try control(NSTextField.self, "widgets.latitude", w)))
+            let editor = try #require(w.firstResponder as? NSTextView)
+            editor.insertText(text, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+            #expect(w.makeFirstResponder(nil))
+            aTurn()
+        }
+        func shown() throws -> String { try control(NSTextField.self, "widgets.latitude", w).stringValue }
+        try type("38,72")
+        #expect(try mac.settings.store.config.widgets.latitude == 38.72 && shown() == "38.72")
+        for wrong in ["north", "120"] {
+            try type(wrong)
+            #expect(try mac.settings.store.config.widgets.latitude == 38.72 && shown() == "38.72", "it shows again what holds")
+        }
+        mac.draw("widgets", "settings/widgets")
+        try type("")
+        #expect(try mac.settings.store.config.widgets.latitude == nil && shown().isEmpty && mac.settings.store.problems.isEmpty)
+    }
+
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
         let (mac, w) = try following("search")
         let key = try control(NSTextField.self, "search.hotkey", w)
