@@ -16,6 +16,7 @@ All day	終日
 Anime	アニメ
 App	アプリ
 Appearance	外観
+Look	外観
 Area	範囲
 Black	ブラック
 Bluetooth	Bluetooth
@@ -323,6 +324,7 @@ h	時間
 {} is in use	{} は使用中です
 Network	ネットワーク
 Focus	集中モード
+Focus mode	集中モード
 Screen Time	スクリーンタイム
 Software Update	ソフトウェアアップデート
 Control Centre	コントロールセンター

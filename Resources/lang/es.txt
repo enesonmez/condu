@@ -16,6 +16,7 @@ All day	24 h
 Anime	Anime
 App	Aplicación
 Appearance	Aspecto
+Look	Aspecto
 Area	Área
 Black	Negro
 Bluetooth	Bluetooth
@@ -86,7 +87,7 @@ LibreOffice couldn't convert that file	LibreOffice no pudo convertir ese archivo
 LibreOffice took too long	LibreOffice tardó demasiado
 Light	Claro
 Links	Vínculos
-Location	Ubicación
+Location	Localización
 Look for updates	Comprobar actualizaciones
 Looking outside…	Mirando fuera…
 Looking…	Buscando…
@@ -322,7 +323,8 @@ h	h
 {} free of {}	{} libres de {}
 {} is in use	{} está en uso
 Network	Red
-Focus	Enfoque
+Focus	Modos de concentración
+Focus mode	Enfoque
 Screen Time	Tiempo de uso
 Software Update	Actualización de software
 Control Centre	Centro de control

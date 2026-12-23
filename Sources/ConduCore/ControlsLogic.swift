@@ -138,7 +138,8 @@ public enum ControlsLogic {
         }
         out += [
             ControlTile(id: .nightShift, symbols: ["sun.max", "sun.max.fill"], label: "Night Shift", on: false, kind: .settings),
-            ControlTile(id: .focus, symbols: ["moon.circle", "moon.zzz"], label: "Focus", on: false, kind: .settings),
+            // (Not "Focus": macOS' own name for its page is a word too long for a tile in some languages.)
+            ControlTile(id: .focus, symbols: ["moon.circle", "moon.zzz"], label: "Focus mode", on: false, kind: .settings),
             ControlTile(id: .display, symbols: ["display"], label: "Display", on: false, kind: .settings),
         ]
         if let b = s.battery {

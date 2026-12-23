@@ -16,6 +16,7 @@ All day	Cả ngày
 Anime	Anime
 App	Ứng dụng
 Appearance	Giao diện
+Look	Giao diện
 Area	Vùng
 Black	Đen
 Bluetooth	Bluetooth
@@ -323,6 +324,7 @@ h	giờ
 {} is in use	{} đang được sử dụng
 Network	Mạng
 Focus	Tập trung
+Focus mode	Tập trung
 Screen Time	Thời gian sử dụng
 Software Update	Cập nhật phần mềm
 Control Centre	Trung tâm điều khiển

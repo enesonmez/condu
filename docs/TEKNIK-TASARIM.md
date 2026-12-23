@@ -480,7 +480,7 @@ solda sayfa listesi, sağda satırlar.
   döner. Açılışta bir şey bildirilmez: kullanıcı Condu'yu bu arada Sistem
   Ayarları'nda kapatmış olabilir. `--e2e` altında hiç bildirilmez.
 
-Sayfalar: General, Appearance, Tabs, Popups, Music, AI, Calendar, Clipboard, Search,
+Sayfalar: General, Look, Tabs, Popups, Music, AI, Calendar, Clipboard, Search,
 Tools (Faz 5; ekran görüntüsü kısayolu Search sayfasından buraya taşındı,
 anahtarı `[screenshots] hotkey` aynı kaldı), Widgets, Notifications,
 Permissions, Data & about.

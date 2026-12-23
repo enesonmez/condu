@@ -16,6 +16,7 @@ All day	Ganztg.
 Anime	Anime
 App	App
 Appearance	Erscheinungsbild
+Look	Erscheinungsbild
 Area	Bereich
 Black	Schwarz
 Bluetooth	Bluetooth
@@ -221,7 +222,7 @@ Updates	Updates
 Violet	Violett
 Volume	Lautstärke
 Wait for this one first	Erst diesen Vorgang abwarten
-Wallpaper	Hintergrund
+Wallpaper	Hintergrundbild
 Wallpapers	Hintergründe
 Weather	Wetter
 Wi-Fi	WLAN
@@ -323,6 +324,7 @@ h	Std.
 {} is in use	{} wird verwendet
 Network	Netzwerk
 Focus	Fokus
+Focus mode	Fokus
 Screen Time	Bildschirmzeit
 Software Update	Softwareupdate
 Control Centre	Kontrollzentrum

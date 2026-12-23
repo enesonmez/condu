@@ -113,7 +113,8 @@ public enum SettingsModel {
                 // (What it says and what its button does follow the updater: `AppServices.updateWords`.)
                 SettingRow(actionTable, "update", "Updates", "", .button(title: "Look now")),
             ]),
-            SettingsPage(id: "appearance", title: "Appearance", symbol: "paintbrush", rows: [
+            // (Not "Appearance": that is macOS' page, which in Korean is called after light and dark alone.)
+            SettingsPage(id: "appearance", title: "Look", symbol: "paintbrush", rows: [
                 SettingRow("", "theme", "Colours", "Automatic is black on a notch, so the two are one, and glass elsewhere.",
                            .choice(themes)),
                 SettingRow("general", "system_accent", "Use the Mac's accent colour", "", .toggle),

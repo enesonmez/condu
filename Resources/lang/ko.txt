@@ -15,7 +15,8 @@ All	전체
 All day	종일
 Anime	애니
 App	앱
-Appearance	외관
+Appearance	화면 모드
+Look	외관
 Area	영역
 Black	검정
 Bluetooth	Bluetooth
@@ -221,7 +222,7 @@ Updates	업데이트
 Violet	바이올렛
 Volume	볼륨
 Wait for this one first	먼저 이 작업이 끝날 때까지 기다리세요
-Wallpaper	배경 화면
+Wallpaper	배경화면
 Wallpapers	배경 화면
 Weather	날씨
 Wi-Fi	Wi-Fi
@@ -323,6 +324,7 @@ h	시간
 {} is in use	{} 사용 중
 Network	네트워크
 Focus	집중 모드
+Focus mode	집중 모드
 Screen Time	스크린 타임
 Software Update	소프트웨어 업데이트
 Control Centre	제어 센터

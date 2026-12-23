@@ -16,6 +16,7 @@ All day	Сутки
 Anime	Аниме
 App	Приложение
 Appearance	Оформление
+Look	Оформление
 Area	Область
 Black	Черная
 Bluetooth	Bluetooth
@@ -322,7 +323,8 @@ h	ч
 {} free of {}	Свободно {} из {}
 {} is in use	Диск {} используется
 Network	Сеть
-Focus	Фокус
+Focus	Фокусирование
+Focus mode	Фокус
 Screen Time	Экранное время
 Software Update	Обновление ПО
 Control Centre	Пункт управления

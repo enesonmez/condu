@@ -140,6 +140,17 @@ enum Languages {
         }
     }
 
+    /// Read from macOS' own tables (`InfoPlist.loctable` and `Localizable.loctable` of the panes in
+    /// /System/Library/ExtensionKit/Extensions). Focus was "Do Not Disturb" in French, which is one Focus of several.
+    @Test func aPageAndAPermissionOfMacOSHaveTheNameMacOSGivesThem() {
+        for (lang, key, name) in [("fr", "Focus", "Concentration"), ("es", "Focus", "Modos de concentración"), ("ru", "Focus", "Фокусирование"),
+                                  ("ko", "Appearance", "화면 모드"), ("es", "Location", "Localización"), ("de", "Wallpaper", "Hintergrundbild"),
+                                  ("ko", "Wallpaper", "배경화면"), ("pt-BR", "Wallpaper", "Imagem de Fundo"), ("tr", "Wallpaper", "Duvar Kâğıdı"),
+                                  ("zh-CN", "Wallpaper", "墙纸")] {
+            #expect(Languages.all.first { $0.lang.rawValue == lang }?.lines[key] == name, "\(lang)")
+        }
+    }
+
     /// Those that come from no tab, so no other test shows them.
     @Test func theAppsOwnPopupsFitInEveryLanguage() {
         Languages.listen()

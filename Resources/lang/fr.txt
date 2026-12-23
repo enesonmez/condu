@@ -16,6 +16,7 @@ All day	Journée
 Anime	Anime
 App	Application
 Appearance	Apparence
+Look	Apparence
 Area	Zone
 Black	Noir
 Bluetooth	Bluetooth
@@ -322,7 +323,8 @@ h	h
 {} free of {}	{} libres sur {}
 {} is in use	{} est utilisé
 Network	Réseau
-Focus	Ne pas déranger
+Focus	Concentration
+Focus mode	Se concentrer
 Screen Time	Temps d'écran
 Software Update	Mise à jour de logiciels
 Control Centre	Centre de contrôle

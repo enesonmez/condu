@@ -16,6 +16,7 @@ All day	全天
 Anime	动漫
 App	应用
 Appearance	外观
+Look	外观
 Area	区域
 Black	黑色
 Bluetooth	蓝牙
@@ -221,7 +222,7 @@ Updates	更新
 Violet	紫罗兰
 Volume	音量
 Wait for this one first	请先等待当前任务完成
-Wallpaper	壁纸
+Wallpaper	墙纸
 Wallpapers	壁纸
 Weather	天气
 Wi-Fi	Wi-Fi
@@ -323,6 +324,7 @@ h	小时
 {} is in use	“{}”正在使用
 Network	网络
 Focus	专注模式
+Focus mode	专注模式
 Screen Time	屏幕时间
 Software Update	软件更新
 Control Centre	控制中心

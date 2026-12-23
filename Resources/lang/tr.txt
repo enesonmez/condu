@@ -16,6 +16,7 @@ All day	Tam gün
 Anime	Anime
 App	Uygulama
 Appearance	Görünüş
+Look	Görünüş
 Area	Alan
 Black	Siyah
 Bluetooth	Bluetooth
@@ -224,7 +225,7 @@ Updates	Güncellemeler
 Violet	Mor
 Volume	Ses düzeyi
 Wait for this one first	Önce bunun bitmesini bekleyin
-Wallpaper	Duvar kağıdı
+Wallpaper	Duvar Kâğıdı
 Wallpapers	Duvar kağıtları
 Weather	Hava durumu
 Wi-Fi	Wi-Fi
@@ -323,6 +324,7 @@ h	sa
 {} is in use	{} kullanımda
 Network	Ağ
 Focus	Odak
+Focus mode	Odak
 Screen Time	Ekran Süresi
 Software Update	Yazılım Güncelleme
 Control Centre	Denetim Merkezi

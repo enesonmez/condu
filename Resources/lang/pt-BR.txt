@@ -16,6 +16,7 @@ All day	Dia todo
 Anime	Anime
 App	Aplicativo
 Appearance	Aparência
+Look	Aparência
 Area	Área
 Black	Preto
 Bluetooth	Bluetooth
@@ -221,7 +222,7 @@ Updates	Atualizações
 Violet	Violeta
 Volume	Volume
 Wait for this one first	Aguarde este terminar
-Wallpaper	Papel de parede
+Wallpaper	Imagem de Fundo
 Wallpapers	Papéis de parede
 Weather	Clima
 Wi-Fi	Wi-Fi
@@ -323,6 +324,7 @@ h	h
 {} is in use	{} está em uso
 Network	Rede
 Focus	Foco
+Focus mode	Foco
 Screen Time	Tempo de Uso
 Software Update	Atualização de Software
 Control Centre	Central de Controle

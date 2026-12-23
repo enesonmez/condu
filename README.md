@@ -226,7 +226,7 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
 - **Fullscreen.** The island hides while an app has the screen to itself, and
   ⌥Space does not open it there. Only the level shows for a moment when Condu
   answers a volume key (below). Hiding can be switched off in **Settings,
-  Appearance**.
+  Look**.
 - **Popups.** The island shows a level, a word or a two-line message for a
   moment, one at a time, and keeps the ones that must be seen until it is
   free. Condu's own: a reminder, an event that is near or starts, a timer
@@ -267,7 +267,7 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   Español, Français, हिन्दी, 日本語, 한국어, Português (Brasil), Русский, Türkçe,
   Tiếng Việt and 简体中文.
 
-**Colours**: **Settings, Appearance** has the sets (Automatic, Wallpaper, Glass,
+**Colours**: **Settings, Look** has the sets (Automatic, Wallpaper, Glass,
 Mono, Black, Graphite, Light, Ocean, Forest, Sunset, Rose, Violet), **Opacity**
 (20 to 100 %) and **Use the Mac's accent colour**. Automatic is black on a
 notch and glass elsewhere. **Wallpaper** looks at your desktop's picture: the
