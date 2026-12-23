@@ -573,11 +573,10 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         let host = FakeHost()
         let (panel, tile) = made(host)
         panel.opened()
-        let all: [(Sky, String)] = [(.clear, "Clear sky"), (.partly, "Partly cloudy"), (.cloudy, "Cloudy"), (.fog, "Fog"), (.rain, "Heavy rain"),
-                                    (.snow, "Snow"), (.storm, "Thunderstorm")]
-        for (sky, words) in all {
+        for code in [0, 1, 2, 3, 45, 51, 61, 65, 71, 80, 95] {
+            let (sky, words) = Weather.describe(code)
             tile.pretend(WeatherTab.report(sky, words: words), place: "Lisbon")
-            Draw.panel(panel, "weather/sky-\(sky.rawValue)")
+            Draw.panel(panel, "weather/sky-\(code)")
         }
         tile.pretend(WeatherTab.report(.clear, words: "Clear sky", day: false), place: "Lisbon")
         Draw.panel(panel, "weather/night")

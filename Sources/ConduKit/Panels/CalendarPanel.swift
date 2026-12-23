@@ -146,8 +146,10 @@ final class CalendarPanel: Panel {
         p.iconButton(["calendar.badge.plus", "calendar"], in: manage.centred(w: 24, h: 24), Action("cal.manage"), size: 11.5,
                      color: p.subtext)
         let (title, sub) = head.cutTop(19)
-        p.text("\(DateText.weekdayLong(picked.weekday)), \(DateText.dayMonth(picked))", in: title.inset(dx: 2, dy: 0), size: 13.5,
-               weight: .semibold)
+        // (The month in short where both are long: "segunda-feira, 7 dezembro".)
+        let weekday = DateText.weekdayLong(picked.weekday) + ", ", whole = weekday + DateText.dayMonth(picked), room = title.inset(dx: 2, dy: 0)
+        let long = p.measure(whole, size: 13.5, weight: .semibold).w > room.w
+        p.text(long ? weekday + DateText.dayMonth(picked, short: true) : whole, in: room, size: 13.5, weight: .semibold)
         let away = picked.number - today.number
         let subText: String
         switch away {

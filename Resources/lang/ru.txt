@@ -12,7 +12,7 @@
 AI	ИИ
 Accessibility	Специальные возможности
 All	Все
-All day	Весь день
+All day	Сутки
 Anime	Аниме
 App	Приложение
 Appearance	Внешний вид
@@ -42,7 +42,7 @@ Closed width	Ширина в закрытом виде
 Closing…	Закрытие…
 Cloudy	Облачно
 Connect	Подключиться
-Connected	Подключено
+Connected	Подключен
 Connected, secured	Подключено, защищено
 Convert files	Преобразовать файлы
 Converted	Преобразовано
@@ -99,7 +99,7 @@ Minimal	Минимализм
 More Bluetooth settings	Другие параметры Bluetooth
 More Wi-Fi settings	Другие параметры Wi-Fi
 More files	Другие файлы
-Mostly clear	Преимущественно ясно
+Mostly clear	Почти ясно
 Mouse	Мышь
 Move	Переместить
 Music	Музыка
@@ -124,7 +124,7 @@ Not read yet	Еще не прочитано
 Notes	Заметки
 Nothing came out of that file	При преобразовании не создано ни одного файла
 Nothing copied yet	Пока ничего не скопировано
-Nothing counted here yet	Экранное время ещё не записано
+Nothing counted here yet	Пока ничего не записано
 Nothing on this day	В этот день ничего нет
 Nothing playing	Ничего не воспроизводится
 Notifications	Уведомления
@@ -142,7 +142,7 @@ Open height	Высота в открытом виде
 Open width	Ширина в открытом виде
 Open {}	Открыть {}
 Paired	Сопряжено
-Partly cloudy	Переменная облачность
+Partly cloudy	Малооблачно
 Paste link	Вставить ссылку
 Paused	Пауза
 Photos	Фотографии
@@ -186,9 +186,9 @@ That file can't be read	Не удается прочитать этот файл
 That file has a password	Этот файл защищен паролем
 That file has no name	У этого файла нет имени
 That folder can't be written to	В эту папку нельзя записывать
-That isn't a calendar link: copy the link first, then press Paste link.	Это не ссылка на календарь: сначала скопируйте ссылку, затем нажмите «Вставить ссылку».
+That isn't a calendar link: copy the link first, then press Paste link.	Это не ссылка на календарь. Скопируйте нужную и нажмите «Вставить ссылку».
 That kind of file can't be converted	Файлы такого типа нельзя преобразовать
-That link gives a web page, not a calendar: copy the secret (iCal) address.	Эта ссылка ведет на веб-страницу, а не на календарь: скопируйте секретный адрес (iCal).
+That link gives a web page, not a calendar: copy the secret (iCal) address.	Это ссылка на веб-страницу, а не на календарь: скопируйте секретный адрес (iCal).
 That picture couldn't be written	Не удалось записать изображение
 The last ones show here	Здесь появятся последние снимки экрана
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
@@ -210,7 +210,7 @@ Today {} to {}	Сегодня от {} до {}
 Today's	Обои дня
 Tomorrow	Завтра
 Tools	Инструменты
-Town or city	Город или населенный пункт
+Town or city	Город или поселок
 Try again	Повторить
 Type your town to see it here	Введите свой город, чтобы видеть погоду здесь
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	В разделе «Опубликовать календарь» выберите календарь и «Может просматривать все сведения», затем нажмите «Опубликовать».
@@ -240,7 +240,7 @@ under 1 min	менее 1 мин
 {} documents	Документов: {}
 {} events	Событий: {}
 {} files saved	Сохранено файлов: {}
-{} free	Свободно: {}
+{} free	{} своб.
 {} h	{} ч
 {} h {} min	{} ч {} мин
 {} min	{} мин
@@ -249,7 +249,7 @@ under 1 min	менее 1 мин
 {} sound files	Аудиофайлов: {}
 {} spreadsheets	Таблиц: {}
 {} videos	Видео: {}
-{}, feels like {}	{}, ощущается как {}
+{}, feels like {}	{}, ощущ. как {}
 Open network	Открытая сеть
 Clear sky	Ясно
 Mono	Серый
@@ -271,7 +271,7 @@ Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Доба�
 Apps, settings, files, or a sum	Приложения, настройки, файлы или пример
 Choose which ones in Settings.	Выберите, какие показывать, в Параметрах.
 Clipboard history is off	Журнал буфера обмена выключен
-Close what is open on it and try again.	Закройте все, что на нем открыто, и повторите попытку.
+Close what is open on it and try again.	Закройте все открытое на нем и повторите.
 Coming in a later version	Появится в одной из следующих версий
 Condu Settings	Параметры Condu
 Copied	Скопировано
@@ -279,7 +279,7 @@ Done	Готово
 Drag files onto the island. They wait here until you drag them out again.	Перетащите файлы на остров. Они будут ждать здесь, пока вы не вытащите их обратно.
 Go on	Дальше
 No assistants shown	Ассистенты не показаны
-No drives found	Диски не найдены
+No drives found	Дисков нет
 No notes yet	Заметок пока нет
 Nothing found	Ничего не найдено
 Nothing on the shelf	На полке пусто
@@ -313,7 +313,7 @@ Your {} timer has ended.	Завершился таймер: {}.
 and {} more	и еще {}
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	Не удается прочитать config.toml в его нынешнем виде. Параметры остались прежними, но изменить их нельзя, пока файл не исправлен.
 Nothing was changed	Ничего не изменено
-config.toml can't be read as it is. Settings says why.	Не удается прочитать config.toml в его нынешнем виде. Причина указана в Параметрах.
+config.toml can't be read as it is. Settings says why.	config.toml не читается. Причина в Параметрах.
 config.toml has lines Condu doesn't understand:	В config.toml есть строки, непонятные Condu:
 d	дн.
 done	выполнено
@@ -321,14 +321,14 @@ h	ч
 {} free of {}	Свободно {} из {}
 {} is in use	Диск {} используется
 Network	Сеть
-Focus	Фокусирование
+Focus	Фокус
 Screen Time	Экранное время
 Software Update	Обновление ПО
 Control Centre	Пункт управления
 Desktop & Dock	Рабочий стол и Dock
 Displays	Дисплеи
 Screen Saver	Заставка
-Battery	Аккумулятор
+Battery	Батарея
 Lock Screen	Экран блокировки
 Touch ID & Password	Touch ID и пароль
 Users & Groups	Пользователи и группы
@@ -353,7 +353,7 @@ No new picture every day	Ежедневная смена выключена
 Only read: Condu never changes your calendar.	Только чтение: Condu никогда не изменяет ваш календарь.
 macOS didn't take the picture	macOS не приняла изображение
 Allow Condu in System Settings, Privacy & Security. It only reads.	Разрешите доступ для Condu: Системные настройки › Конфиденциальность и безопасность. Только чтение.
-Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Разрешите Condu управлять приложением {}: Системные настройки › Конфиденциальность и безопасность › Автоматизация. Это нужно для обложки, позиции в песне и кнопок.
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Разрешите Condu управлять {}: Системные настройки › Конфиденциальность и безопасность › Автоматизация. Для обложки, позиции в песне и кнопок.
 Allow it in System Settings, Privacy & Security, Automation.	Разрешите в разделе Системные настройки › Конфиденциальность и безопасность › Автоматизация.
 Allow…	Разрешить…
 Bluetooth can't be asked on this Mac	На этом Mac не удается узнать состояние Bluetooth
@@ -366,33 +366,33 @@ It is switched on and off in System Settings.	Включается и выклю
 It stays on your Mac. Off in Settings, Tabs.	Данные остаются на Mac. Отключить: Параметры › Вкладки.
 Night Shift	Night Shift
 No Wi-Fi on this Mac	На этом Mac нет Wi-Fi
-No battery	Нет аккумулятора
-No microphone	Нет микрофона
-Not adjustable on this output	Не настраивается на этом выходе
+No battery	Нет
+None	Нет
+Not adjustable on this output	Выход не настраивается
 On battery	От аккумулятора
-Open System Settings…	Открыть Системные настройки…
+Open System Settings…	Системные настройки…
 Power	Питание
 Show your Mac's notifications here?	Показывать здесь уведомления Mac?
 Start something in Music or Spotify and it shows up here	Включите что-нибудь в Музыке или Spotify, и оно появится здесь
 Switch on	Включить
-This macOS keeps its notifications in a way Condu can't read	Эта версия macOS хранит уведомления в виде, который Condu не может прочитать
+This macOS keeps its notifications in a way Condu can't read	Condu не может прочитать уведомления этой версии macOS
 What Condu itself says still shows here.	Сообщения самого Condu по-прежнему появляются здесь.
 Your Mac's notifications need Full Disk Access	Для уведомлений Mac нужен «Доступ к диску»
 charging	заряжается
 macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS не разрешила Condu переключить Wi-Fi. Используйте настройки Wi-Fi в macOS.
-macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS не разрешила Condu это переключить. Разрешите для Condu «Системные события»: Конфиденциальность и безопасность › Автоматизация.
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS не разрешила это сделать. Разрешите Condu «Системные события»: Конфиденциальность и безопасность › Автоматизация.
 macOS doesn't tell the names of networks	macOS не сообщает имена сетей
 {} didn't connect. Is it switched on and near?	Не удалось подключить {}. Устройство включено и находится рядом?
 {} didn't disconnect.	Не удалось отключить {}.
 Answer macOS' question…	Ответьте на запрос macOS…
 Private copies aren't kept until macOS lets Condu use its key.	Скрытые копии не сохраняются, пока macOS не разрешит Condu использовать свой ключ.
-The link can't be kept without Condu's key: press Paste link again and allow it.	Без ключа Condu ссылку нельзя сохранить: снова нажмите «Вставить ссылку» и дайте разрешение.
+The link can't be kept without Condu's key: press Paste link again and allow it.	Без ключа Condu ссылку не сохранить: нажмите «Вставить ссылку» и разрешите.
 The private copy stays sealed	Скрытая копия осталась закрытой
-macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Прежде чем Condu откроет ссылки на них, macOS запросит пароль Mac. Выберите «Разрешать всегда».
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Перед этим macOS запросит пароль Mac. Выберите «Разрешать всегда».
 Unlock…	Снять защиту…
-Your calendars are locked	Ваши календари защищены
+Your calendars are locked	Календари защищены
 macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS не дала Condu ключ. Ничего не потеряно: можно попробовать еще раз.
-macOS didn't let Condu use its key.	macOS не разрешила Condu использовать свой ключ.
+macOS didn't let Condu use its key.	macOS не дала Condu использовать свой ключ.
 Allow it in System Settings, Privacy & Security, Bluetooth.	Разрешите в разделе Системные настройки › Конфиденциальность и безопасность › Bluetooth.
 Condu may not see your Bluetooth devices	Condu не разрешено видеть ваши устройства Bluetooth
 For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Для обложки, позиции в песне и кнопок macOS спросит, может ли Condu управлять приложением {}.
@@ -406,10 +406,10 @@ Into {}	В папку «{}»
 Needs LibreOffice (free)	Нужен LibreOffice (бесплатно)
 Pictures/Screenshots	Изображения/Screenshots
 Play the camera sound	Воспроизводить звук затвора
-Condu can't bring this moving wallpaper back. Click again to change it.	Condu не сможет вернуть эти движущиеся обои. Щелкните еще раз, чтобы сменить их.
+Condu can't bring this moving wallpaper back. Click again to change it.	Эти движущиеся обои не вернуть. Щелкните еще раз, чтобы сменить их.
 Choose your wallpaper again	Выберите свои обои заново
 Choose the wallpaper of {}	Выберите обои для экрана {}
-macOS doesn't tell which moving one it was.	macOS не сообщает, какие именно движущиеся обои были выбраны.
+macOS doesn't tell which moving one it was.	macOS не сообщает, какие именно это были.
 Screenshots folder	Папка снимков экрана
 That PDF has no text	В этом PDF нет текста
 That film has no sound	В этом видео нет звука
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	Раз в день. Н�
 Condu {} is out	Вышла версия Condu {}
 Install it from Settings, General.	Установите ее: Параметры › Общие.
 The update address didn't answer.	Адрес обновлений не ответил.
-What came isn't signed by Condu's makers. Nothing has changed.	Полученный файл не подписан разработчиками Condu. Ничего не изменилось.
-Condu can't replace itself where it is. Move it to Applications and try again.	Condu не может обновить себя в текущей папке. Переместите его в папку «Программы» и повторите попытку.
+Not signed by Condu's makers: nothing was changed.	Нет подписи авторов Condu: ничего не изменено.
+Move Condu to Applications first, then try again.	Сначала переместите Condu в «Программы».
 call mum 6pm	позвонить маме 18:00

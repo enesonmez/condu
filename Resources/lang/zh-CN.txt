@@ -367,7 +367,7 @@ It stays on your Mac. Off in Settings, Tabs.	数据仅保存在此 Mac 上。可
 Night Shift	夜览
 No Wi-Fi on this Mac	此 Mac 没有 Wi-Fi
 No battery	无电池
-No microphone	无麦克风
+None	无
 Not adjustable on this output	此输出设备不可调节
 On battery	正在使用电池
 Open System Settings…	打开系统设置…
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	每天检查一次。�
 Condu {} is out	Condu {} 已发布
 Install it from Settings, General.	请在“设置 › 常规”中安装。
 The update address didn't answer.	更新地址无响应。
-What came isn't signed by Condu's makers. Nothing has changed.	下载的内容没有 Condu 开发者的签名。未做任何更改。
-Condu can't replace itself where it is. Move it to Applications and try again.	Condu 无法在当前位置更新。请将它移到“应用程序”，然后重试。
+Not signed by Condu's makers: nothing was changed.	没有 Condu 开发者的签名，未做任何更改。
+Move Condu to Applications first, then try again.	请先将 Condu 移到“应用程序”，然后重试。
 call mum 6pm	给妈妈打电话 18:00

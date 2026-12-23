@@ -12,7 +12,7 @@
 AI	Yapay zekâ
 Accessibility	Erişilebilirlik
 All	Tümü
-All day	Tüm gün
+All day	Tam gün
 Anime	Anime
 App	Uygulama
 Appearance	Görünüm
@@ -126,7 +126,7 @@ Not read yet	Henüz okunmadı
 Notes	Notlar
 Nothing came out of that file	Dönüştürme sonucunda dosya oluşturulamadı
 Nothing copied yet	Henüz bir şey kopyalanmadı
-Nothing counted here yet	Henüz ekran süresi kaydedilmedi
+Nothing counted here yet	Henüz kayıt yok
 Nothing on this day	Bu günde bir şey yok
 Nothing playing	Çalan bir şey yok
 Notifications	Bildirimler
@@ -189,7 +189,7 @@ That file can't be read	Bu dosya okunamıyor
 That file has a password	Bu dosya parola korumalı
 That file has no name	Bu dosyanın adı yok
 That folder can't be written to	Bu klasöre yazılamıyor
-That isn't a calendar link: copy the link first, then press Paste link.	Takvim bağlantısı bulunamadı. Önce bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
+That isn't a calendar link: copy the link first, then press Paste link.	Bu takvim bağlantısı değil: önce bağlantıyı kopyalayın, sonra “Bağlantıyı yapıştır”a basın.
 That kind of file can't be converted	Bu tür dosyalar dönüştürülemez
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Bu bağlantı bir web sayfası açıyor. Takvimin gizli iCal adresini kopyalayın.
 That picture couldn't be written	Bu resim yazılamadı
@@ -205,7 +205,7 @@ Thin line thickness	İnce çizgi kalınlığı
 This file can't be made into that format	Bu dosya o biçime dönüştürülemez
 This file couldn't be converted	Bu dosya dönüştürülemedi
 This is the newest	En yeni sürümü kullanıyorsunuz
-Thunderstorm	Gök gürültülü fırtına
+Thunderstorm	Gök gürültülü
 Timer	Zamanlayıcı
 To {}  ·  {}%	{} biçimine  ·  %{}
 Today	Bugün
@@ -279,7 +279,7 @@ Done	Bitti
 Drag files onto the island. They wait here until you drag them out again.	Dosyaları adaya sürükle. Yeniden dışarı sürükleyene kadar burada beklerler.
 Go on	Sürdür
 No assistants shown	Gösterilen asistan yok
-No drives found	Sürücü bulunamadı
+No drives found	Sürücü yok
 No notes yet	Henüz not yok
 Nothing found	Hiçbir şey bulunamadı
 Nothing on the shelf	Raf boş
@@ -313,7 +313,7 @@ Your {} timer has ended.	{} süreli zamanlayıcın bitti.
 and {} more	ve {} tane daha
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml bu haliyle okunamıyor. Ayarlarınız olduğu gibi kalır; dosya düzeltilene kadar hiçbiri değiştirilemez.
 Nothing was changed	Hiçbir şey değişmedi
-config.toml can't be read as it is. Settings says why.	config.toml bu haliyle okunamıyor. Nedeni Ayarlar'da yazıyor.
+config.toml can't be read as it is. Settings says why.	config.toml okunamıyor. Nedeni Ayarlar'da yazıyor.
 config.toml has lines Condu doesn't understand:	config.toml içinde Condu'nun anlamadığı satırlar var:
 d	g
 done	tamamlandı
@@ -367,7 +367,7 @@ It stays on your Mac. Off in Settings, Tabs.	Mac'inizde kalır. Ayarlar, Sekmele
 Night Shift	Night Shift
 No Wi-Fi on this Mac	Bu Mac'te Wi-Fi yok
 No battery	Pil yok
-No microphone	Mikrofon yok
+None	Yok
 Not adjustable on this output	Bu çıkışta ayarlanamıyor
 On battery	Pilde
 Open System Settings…	Sistem Ayarları'nı aç…
@@ -375,7 +375,7 @@ Power	Güç
 Show your Mac's notifications here?	Mac'inizin bildirimleri burada gösterilsin mi?
 Start something in Music or Spotify and it shows up here	Müzik veya Spotify'da bir şey başlatın, burada görünür
 Switch on	Aç
-This macOS keeps its notifications in a way Condu can't read	Bu macOS sürümü bildirimlerini Condu'nun okuyamadığı bir biçimde tutuyor
+This macOS keeps its notifications in a way Condu can't read	Condu bu macOS sürümünün bildirimlerini okuyamıyor
 What Condu itself says still shows here.	Condu'nun kendi söyledikleri yine burada görünür.
 Your Mac's notifications need Full Disk Access	Mac'inizin bildirimleri için Tam Disk Erişimi gerekiyor
 charging	şarj oluyor
@@ -392,7 +392,7 @@ macOS will ask for your Mac's password before Condu opens their links. Choose Al
 Unlock…	Kilidi aç…
 Your calendars are locked	Takvimleriniz kilitli
 macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS anahtarı Condu'ya vermedi. Hiçbir şey kaybolmadı: yeniden deneyebilirsiniz.
-macOS didn't let Condu use its key.	macOS, Condu'nun anahtarını kullanmasına izin vermedi.
+macOS didn't let Condu use its key.	macOS, Condu'ya anahtarını kullandırmadı.
 Allow it in System Settings, Privacy & Security, Bluetooth.	Sistem Ayarları, Gizlilik ve Güvenlik, Bluetooth bölümünden izin verin.
 Condu may not see your Bluetooth devices	Condu, Bluetooth cihazlarınızı göremiyor
 For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Kapak resmi, şarkıdaki konum ve düğmeler için macOS, Condu'nun {} uygulamasını denetleyip denetleyemeyeceğini sorar.
@@ -409,7 +409,7 @@ Play the camera sound	Deklanşör sesini çal
 Condu can't bring this moving wallpaper back. Click again to change it.	Bu duvar kağıdı geri getirilemez. Değiştirmek için yeniden tıklayın.
 Choose your wallpaper again	Duvar kağıdınızı yeniden seçin
 Choose the wallpaper of {}	{} için duvar kağıdı seçin
-macOS doesn't tell which moving one it was.	macOS hangi hareketli duvar kağıdı olduğunu söylemiyor.
+macOS doesn't tell which moving one it was.	macOS hangi hareketli resim olduğunu söylemiyor.
 Screenshots folder	Ekran görüntüleri klasörü
 That PDF has no text	Bu PDF'te metin yok
 That film has no sound	Bu videoda ses yok
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	Günde bir kez. Yenisi 
 Condu {} is out	Condu {} çıktı
 Install it from Settings, General.	Ayarlar, Genel'den yükleyin.
 The update address didn't answer.	Güncelleme adresi yanıt vermedi.
-What came isn't signed by Condu's makers. Nothing has changed.	Gelen şey Condu'yu yapanlarca imzalanmamış. Hiçbir şey değişmedi.
-Condu can't replace itself where it is. Move it to Applications and try again.	Condu bulunduğu yerde kendini değiştiremiyor. Uygulamalar klasörüne taşıyıp yeniden deneyin.
+Not signed by Condu's makers: nothing was changed.	Condu'yu yapanların imzası yok: hiçbir şey değişmedi.
+Move Condu to Applications first, then try again.	Önce Condu'yu Uygulamalar klasörüne taşıyın.
 call mum 6pm	annemi ara 18:00

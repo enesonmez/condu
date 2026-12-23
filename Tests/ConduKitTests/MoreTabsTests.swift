@@ -633,7 +633,7 @@ extension FakeHost {
         #expect(names() == ["here.txt", "away.txt"])
         looks = []
         Draw.panel(panel, "shelf/one-away")
-        #expect(looks == [there], "the one that is away could hold the island up again")
+        #expect(Set(looks) == [there], "the one that is away could hold the island up again")
         // One that hangs is asked for once, however often the tab is opened meanwhile, and once more after.
         looks = []
         for _ in 0..<5 {

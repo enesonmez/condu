@@ -495,6 +495,7 @@ import Testing
         mac.states = [.accessibility: .refused, .fullDisk: .refused, .location: .unasked, .bluetooth: .refused]
         for (lang, lines) in Languages.all {
             I18n.shared.use(lang, entries: lines)
+            mac.settings.refresh()
             for page in SettingsModel.pages() { mac.draw(page.id, "\(lang.rawValue)/settings-\(page.id)", picture: Draw.shooting) }
         }
     }

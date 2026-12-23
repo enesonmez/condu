@@ -5,14 +5,14 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate Condu, macOS, or names of other products.
-+{} background	+{} em segundo plano
++{} background	+{} ao fundo
 0 min	0 min
 1 event	1 evento
 7 days	7 dias
 AI	IA
 Accessibility	Acessibilidade
 All	Tudo
-All day	Dia inteiro
+All day	Dia todo
 Anime	Anime
 App	Aplicativo
 Appearance	Aparência
@@ -99,7 +99,7 @@ Minimal	Minimalista
 More Bluetooth settings	Mais configurações de Bluetooth
 More Wi-Fi settings	Mais configurações de Wi-Fi
 More files	Mais arquivos
-Mostly clear	Céu quase limpo
+Mostly clear	Quase limpo
 Mouse	Mouse
 Move	Mover
 Music	Música
@@ -124,7 +124,7 @@ Not read yet	Ainda não lido
 Notes	Notas
 Nothing came out of that file	A conversão não gerou nenhum arquivo
 Nothing copied yet	Nada copiado ainda
-Nothing counted here yet	Ainda não há tempo de tela registrado
+Nothing counted here yet	Nada registrado ainda
 Nothing on this day	Nada neste dia
 Nothing playing	Nada tocando
 Notifications	Notificações
@@ -142,7 +142,7 @@ Open height	Altura (aberta)
 Open width	Largura (aberta)
 Open {}	Abrir {}
 Paired	Emparelhado
-Partly cloudy	Parcialmente nublado
+Partly cloudy	Algumas nuvens
 Paste link	Colar link
 Paused	Pausado
 Photos	Fotos
@@ -165,7 +165,7 @@ Secured	Protegida
 Settings	Configurações
 Shape	Forma
 Show it	Mostrar
-Showers	Pancadas de chuva
+Showers	Chuva rápida
 Snow	Neve
 Sound	Som
 Sound output	Saída de som
@@ -249,7 +249,7 @@ under 1 min	menos de 1 min
 {} sound files	{} arquivos de som
 {} spreadsheets	{} planilhas
 {} videos	{} vídeos
-{}, feels like {}	{}, sensação de {}
+{}, feels like {}	{}, sensação {}
 Open network	Rede aberta
 Clear sky	Céu limpo
 Mono	Cinza
@@ -279,7 +279,7 @@ Done	Pronto
 Drag files onto the island. They wait here until you drag them out again.	Arraste arquivos para a ilha. Eles ficam aqui até você arrastá-los para fora.
 Go on	Retomar
 No assistants shown	Nenhum assistente à mostra
-No drives found	Nenhuma unidade encontrada
+No drives found	Sem unidades
 No notes yet	Nenhuma nota ainda
 Nothing found	Nada encontrado
 Nothing on the shelf	A prateleira está vazia
@@ -313,7 +313,7 @@ Your {} timer has ended.	Seu temporizador de {} terminou.
 and {} more	e mais {}
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	Não é possível ler o config.toml como está. Suas configurações continuam como estavam e nenhuma pode ser alterada até o arquivo ser corrigido.
 Nothing was changed	Nada foi alterado
-config.toml can't be read as it is. Settings says why.	Não é possível ler o config.toml como está. As Configurações explicam por quê.
+config.toml can't be read as it is. Settings says why.	Não dá para ler o config.toml. Veja em Configurações.
 config.toml has lines Condu doesn't understand:	O config.toml tem linhas que o Condu não entende:
 d	d
 done	concluídas
@@ -367,15 +367,15 @@ It stays on your Mac. Off in Settings, Tabs.	Os dados ficam no seu Mac. Desative
 Night Shift	Night Shift
 No Wi-Fi on this Mac	Este Mac não tem Wi-Fi
 No battery	Sem bateria
-No microphone	Sem microfone
+None	Nenhum
 Not adjustable on this output	Não ajustável nesta saída
 On battery	Usando a bateria
-Open System Settings…	Abrir Ajustes do Sistema…
+Open System Settings…	Ajustes do Sistema…
 Power	Energia
 Show your Mac's notifications here?	Mostrar as notificações do seu Mac aqui?
 Start something in Music or Spotify and it shows up here	Toque algo no Música ou no Spotify e aparece aqui
 Switch on	Ativar
-This macOS keeps its notifications in a way Condu can't read	Este macOS guarda as notificações de um jeito que o Condu não consegue ler
+This macOS keeps its notifications in a way Condu can't read	O Condu não consegue ler as notificações deste macOS
 What Condu itself says still shows here.	Os avisos do próprio Condu continuam aparecendo aqui.
 Your Mac's notifications need Full Disk Access	As notificações do seu Mac precisam do Acesso Total ao Disco
 charging	carregando
@@ -388,9 +388,9 @@ Answer macOS' question…	Responda à pergunta do macOS…
 Private copies aren't kept until macOS lets Condu use its key.	As cópias privadas só são guardadas quando o macOS deixar o Condu usar a chave dele.
 The link can't be kept without Condu's key: press Paste link again and allow it.	Não é possível guardar o link sem a chave do Condu: pressione Colar link de novo e permita.
 The private copy stays sealed	A cópia privada continua bloqueada
-macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	O macOS pedirá a senha do seu Mac antes de o Condu abrir os links deles. Escolha Permitir Sempre.
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Antes disso, o macOS pedirá a senha do seu Mac. Escolha Permitir Sempre.
 Unlock…	Desbloquear…
-Your calendars are locked	Seus calendários estão bloqueados
+Your calendars are locked	Calendários bloqueados
 macOS didn't give Condu the key. Nothing is lost: you can try again.	O macOS não deu a chave ao Condu. Nada se perdeu: você pode tentar de novo.
 macOS didn't let Condu use its key.	O macOS não deixou o Condu usar a chave dele.
 Allow it in System Settings, Privacy & Security, Bluetooth.	Permita em Ajustes do Sistema › Privacidade e Segurança › Bluetooth.
@@ -406,7 +406,7 @@ Into {}	Em {}
 Needs LibreOffice (free)	Precisa do LibreOffice (gratuito)
 Pictures/Screenshots	Imagens/Screenshots
 Play the camera sound	Reproduzir o som da câmera
-Condu can't bring this moving wallpaper back. Click again to change it.	O Condu não consegue recuperar este papel de parede animado. Clique de novo para trocá-lo.
+Condu can't bring this moving wallpaper back. Click again to change it.	Este papel de parede animado não volta. Clique de novo para trocá-lo.
 Choose your wallpaper again	Escolha seu papel de parede de novo
 Choose the wallpaper of {}	Escolha o papel de parede de {}
 macOS doesn't tell which moving one it was.	O macOS não informa qual papel animado era.
@@ -438,7 +438,7 @@ Tuesday	Terça-feira
 Wednesday	Quarta-feira
 Thursday	Quinta-feira
 Friday	Sexta-feira
-Only once an address for updates is set.	Só quando houver um endereço de atualizações definido.
+Only once an address for updates is set.	Só depois de definir um endereço de atualizações.
 Colours	Cores
 Automatic is black on a notch, so the two are one, and glass elsewhere.	Automático é preto em um notch, para que os dois sejam um só, e vidro nos outros casos.
 Use the Mac's accent colour	Usar a cor de realce do Mac
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	Uma vez por dia. Uma no
 Condu {} is out	O Condu {} foi lançado
 Install it from Settings, General.	Instale em Configurações › Geral.
 The update address didn't answer.	O endereço de atualizações não respondeu.
-What came isn't signed by Condu's makers. Nothing has changed.	O que chegou não foi assinado pelos criadores do Condu. Nada foi alterado.
-Condu can't replace itself where it is. Move it to Applications and try again.	O Condu não consegue se substituir onde está. Mova-o para Aplicativos e tente novamente.
+Not signed by Condu's makers: nothing was changed.	Sem assinatura dos criadores do Condu: nada mudou.
+Move Condu to Applications first, then try again.	Mova antes o Condu para Aplicativos e tente de novo.
 call mum 6pm	ligar para a mãe 18:00

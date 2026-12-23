@@ -5,14 +5,14 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate Condu, macOS, or names of other products.
-+{} background	+{} im Hintergrund
++{} background	+{} Hintergrund
 0 min	0 Min.
 1 event	1 Termin
 7 days	7 Tage
 AI	KI
 Accessibility	Barrierefreiheit
 All	Alle
-All day	Ganztägig
+All day	Ganztg.
 Anime	Anime
 App	App
 Appearance	Darstellung
@@ -124,7 +124,7 @@ Not read yet	Noch nicht gelesen
 Notes	Notizen
 Nothing came out of that file	Die Konvertierung hat keine Datei erzeugt
 Nothing copied yet	Noch nichts kopiert
-Nothing counted here yet	Noch keine Bildschirmzeit erfasst
+Nothing counted here yet	Noch nichts erfasst
 Nothing on this day	Nichts an diesem Tag
 Nothing playing	Keine Wiedergabe
 Notifications	Benachrichtigungen
@@ -154,7 +154,7 @@ Rain	Regen
 Reminder	Erinnerung
 Rose	Rosé
 Saved as {}	Gespeichert als {}
-Screen	Bildschirm
+Screen	Display
 Screen time	Bildschirmzeit
 Screenshot	Screenshot
 Screenshot key	Screenshot-Taste
@@ -185,10 +185,10 @@ That calendar is here already.	Dieser Kalender ist bereits vorhanden.
 That file can't be read	Diese Datei kann nicht gelesen werden
 That file has a password	Diese Datei ist kennwortgeschützt
 That file has no name	Diese Datei hat keinen Namen
-That folder can't be written to	In diesen Ordner kann nicht geschrieben werden
+That folder can't be written to	Dieser Ordner ist schreibgeschützt
 That isn't a calendar link: copy the link first, then press Paste link.	Das ist kein Kalenderlink: Kopieren Sie zuerst den Link und klicken Sie dann auf „Link einfügen“.
 That kind of file can't be converted	Dieser Dateityp kann nicht konvertiert werden
-That link gives a web page, not a calendar: copy the secret (iCal) address.	Dieser Link führt zu einer Webseite, nicht zu einem Kalender: Kopieren Sie die geheime (iCal-)Adresse.
+That link gives a web page, not a calendar: copy the secret (iCal) address.	Das ist eine Webseite, kein Kalender: Kopieren Sie die geheime iCal-Adresse.
 That picture couldn't be written	Das Bild konnte nicht geschrieben werden
 The last ones show here	Hier erscheinen Ihre letzten Screenshots
 The link didn't answer: check the internet connection, or copy it again.	Der Link antwortet nicht: Prüfen Sie die Internetverbindung oder kopieren Sie ihn erneut.
@@ -271,7 +271,7 @@ Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Geben Sie
 Apps, settings, files, or a sum	Apps, Einstellungen, Dateien oder eine Rechnung
 Choose which ones in Settings.	Wählen Sie sie in den Einstellungen aus.
 Clipboard history is off	Zwischenablageverlauf ist aus
-Close what is open on it and try again.	Schließen Sie, was davon geöffnet ist, und versuchen Sie es erneut.
+Close what is open on it and try again.	Alles darauf schließen und erneut versuchen.
 Coming in a later version	Kommt in einer späteren Version
 Condu Settings	Condu-Einstellungen
 Copied	Kopiert
@@ -279,7 +279,7 @@ Done	Fertig
 Drag files onto the island. They wait here until you drag them out again.	Ziehen Sie Dateien auf die Insel. Sie bleiben hier, bis Sie sie wieder herausziehen.
 Go on	Weiter
 No assistants shown	Keine Assistenten eingeblendet
-No drives found	Keine Laufwerke gefunden
+No drives found	Keine Laufwerke
 No notes yet	Noch keine Notizen
 Nothing found	Nichts gefunden
 Nothing on the shelf	Die Ablage ist leer
@@ -313,7 +313,7 @@ Your {} timer has ended.	Ihr Timer ({}) ist abgelaufen.
 and {} more	und {} weitere
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml ist so nicht lesbar. Ihre Einstellungen bleiben, wie sie waren, und lassen sich erst ändern, wenn die Datei korrigiert ist.
 Nothing was changed	Es wurde nichts geändert
-config.toml can't be read as it is. Settings says why.	config.toml ist so nicht lesbar. Den Grund nennen die Einstellungen.
+config.toml can't be read as it is. Settings says why.	config.toml ist nicht lesbar. Mehr in Einstellungen.
 config.toml has lines Condu doesn't understand:	config.toml enthält Zeilen, die Condu nicht versteht:
 d	Tg.
 done	erledigt
@@ -360,22 +360,22 @@ Bluetooth can't be asked on this Mac	Bluetooth lässt sich auf diesem Mac nicht 
 Charger connected	Netzteil angeschlossen
 Condu may not ask {} what plays	Condu darf {} nicht nach der Wiedergabe fragen
 Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu liest die Mitteilungszentrale und ändert darin nichts. Nötig ist der Festplattenvollzugriff, den Sie in den Systemeinstellungen erteilen.
-Dark mode	Dunkelmodus
+Dark mode	Dunkler Modus
 It counts them as your location. Allow Location for Condu to list them.	macOS zählt sie zu Ihrem Standort. Erlauben Sie Condu den Standortzugriff, um sie aufzulisten.
 It is switched on and off in System Settings.	Ein- und ausgeschaltet wird es in den Systemeinstellungen.
-It stays on your Mac. Off in Settings, Tabs.	Daten bleiben auf Ihrem Mac. Abschalten unter Einstellungen › Tabs.
+It stays on your Mac. Off in Settings, Tabs.	Bleibt auf Ihrem Mac. Abschaltbar unter Einstellungen › Tabs.
 Night Shift	Night Shift
 No Wi-Fi on this Mac	Kein WLAN auf diesem Mac
-No battery	Keine Batterie
-No microphone	Kein Mikrofon
-Not adjustable on this output	Bei dieser Ausgabe nicht einstellbar
+No battery	Keine
+None	Keines
+Not adjustable on this output	Ausgabe nicht einstellbar
 On battery	Batteriebetrieb
-Open System Settings…	Systemeinstellungen öffnen…
+Open System Settings…	Systemeinstellungen…
 Power	Strom
 Show your Mac's notifications here?	Benachrichtigungen Ihres Mac hier anzeigen?
 Start something in Music or Spotify and it shows up here	Starten Sie etwas in Musik oder Spotify, und es erscheint hier
 Switch on	Einschalten
-This macOS keeps its notifications in a way Condu can't read	Dieses macOS speichert Benachrichtigungen in einer Form, die Condu nicht lesen kann
+This macOS keeps its notifications in a way Condu can't read	Condu kann die Mitteilungen dieses macOS nicht lesen
 What Condu itself says still shows here.	Was Condu selbst meldet, erscheint weiterhin hier.
 Your Mac's notifications need Full Disk Access	Benachrichtigungen Ihres Mac erfordern Festplattenvollzugriff
 charging	lädt
@@ -386,27 +386,27 @@ macOS doesn't tell the names of networks	macOS nennt die Namen der Netzwerke nic
 {} didn't disconnect.	{} wurde nicht getrennt.
 Answer macOS' question…	Beantworten Sie die Frage von macOS…
 Private copies aren't kept until macOS lets Condu use its key.	Private Kopien werden erst behalten, wenn macOS Condu seinen Schlüssel nutzen lässt.
-The link can't be kept without Condu's key: press Paste link again and allow it.	Ohne den Schlüssel von Condu kann der Link nicht behalten werden: Klicken Sie erneut auf „Link einfügen“ und erlauben Sie es.
+The link can't be kept without Condu's key: press Paste link again and allow it.	Condu braucht dafür seinen Schlüssel: Erneut „Link einfügen“ klicken und erlauben.
 The private copy stays sealed	Die private Kopie bleibt gesperrt
-macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	macOS fragt nach dem Passwort Ihres Mac, bevor Condu die Links öffnet. Wählen Sie „Immer erlauben“.
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	macOS fragt vorher nach dem Passwort Ihres Mac. Wählen Sie „Immer erlauben“.
 Unlock…	Entsperren…
 Your calendars are locked	Ihre Kalender sind gesperrt
 macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS hat Condu den Schlüssel nicht gegeben. Nichts ist verloren: Sie können es erneut versuchen.
-macOS didn't let Condu use its key.	macOS hat Condu seinen Schlüssel nicht nutzen lassen.
+macOS didn't let Condu use its key.	macOS hat Condu den Schlüssel nicht gegeben.
 Allow it in System Settings, Privacy & Security, Bluetooth.	Erlauben Sie es unter Systemeinstellungen › Datenschutz & Sicherheit › Bluetooth.
 Condu may not see your Bluetooth devices	Condu darf Ihre Bluetooth-Geräte nicht sehen
 For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Für Cover, Songposition und Tasten fragt macOS, ob Condu {} steuern darf.
 Show what {} plays?	Wiedergabe von {} anzeigen?
 Your devices show here when Condu may use Bluetooth.	Ihre Geräte erscheinen hier, sobald Condu Bluetooth verwenden darf.
 macOS asks you once whether Condu may control it.	macOS fragt Sie einmal, ob Condu die App steuern darf.
-Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Erlauben Sie Condu in den Systemeinstellungen, den Bildschirm aufzunehmen. Ist das schon aktiviert, entfernen Sie Condu mit „−“ aus der Liste und klicken Sie erneut auf „Bereich“.
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Erlauben Sie Condu die Bildschirmaufnahme in den Systemeinstellungen. Schon aktiv? Dann Condu mit „−“ entfernen und erneut auf „Bereich“ klicken.
 Choose a folder…	Ordner auswählen…
 Copy each screenshot	Jeden Screenshot kopieren
 Into {}	In {}
 Needs LibreOffice (free)	Erfordert LibreOffice (kostenlos)
 Pictures/Screenshots	Bilder/Screenshots
 Play the camera sound	Kamerageräusch abspielen
-Condu can't bring this moving wallpaper back. Click again to change it.	Condu kann diesen bewegten Hintergrund nicht wiederherstellen. Klicken Sie erneut, um ihn zu ändern.
+Condu can't bring this moving wallpaper back. Click again to change it.	Dieser bewegte Hintergrund kommt nicht zurück. Zum Ändern erneut klicken.
 Choose your wallpaper again	Wählen Sie Ihren Hintergrund erneut
 Choose the wallpaper of {}	Wählen Sie den Hintergrund für {}
 macOS doesn't tell which moving one it was.	macOS verrät nicht, welcher bewegte es war.
@@ -414,16 +414,16 @@ Screenshots folder	Screenshot-Ordner
 That PDF has no text	Diese PDF enthält keinen Text
 That film has no sound	Dieses Video hat keinen Ton
 The screenshot key doesn't work	Die Screenshot-Taste funktioniert nicht
-The screenshots folder can't be written to	In den Screenshot-Ordner kann nicht geschrieben werden
+The screenshots folder can't be written to	Der Screenshot-Ordner ist schreibgeschützt
 macOS can't read that picture	macOS kann dieses Bild nicht lesen
 macOS can't write MP3	macOS kann kein MP3 schreiben
-macOS' screenshot tool didn't answer	Das Screenshot-Werkzeug von macOS antwortet nicht
-Edit	Bearbeiten
+macOS' screenshot tool didn't answer	Screenshot-Werkzeug von macOS antwortet nicht
+Edit	Ändern
 Pick the apps you use most. They wait here, one click away.	Wählen Sie Ihre meistgenutzten Apps. Hier sind sie nur einen Klick entfernt.
 Show a row of my apps	Eine Reihe mit meinen Apps anzeigen
 The ones you pick, while nothing is typed.	Die von Ihnen gewählten, solange nichts eingegeben ist.
 Your apps: {} of {}	Ihre Apps: {} von {}
-Add	Hinzufügen
+Add	Neu
 Same as the Mac	Wie der Mac
 Start when I log in	Beim Anmelden starten
 Show the menu bar icon	Symbol in der Menüleiste anzeigen
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	Einmal am Tag. Installi
 Condu {} is out	Condu {} ist da
 Install it from Settings, General.	Installieren Sie es unter Einstellungen › Allgemein.
 The update address didn't answer.	Die Update-Adresse antwortet nicht.
-What came isn't signed by Condu's makers. Nothing has changed.	Das Geladene ist nicht von den Machern von Condu signiert. Es hat sich nichts geändert.
-Condu can't replace itself where it is. Move it to Applications and try again.	Condu kann sich an seinem jetzigen Ort nicht ersetzen. Bewegen Sie es in „Programme“ und versuchen Sie es erneut.
+Not signed by Condu's makers: nothing was changed.	Nicht von Condus Machern signiert: nichts geändert.
+Move Condu to Applications first, then try again.	Bewegen Sie Condu erst in den Ordner „Programme“.
 call mum 6pm	Mama anrufen 18:00

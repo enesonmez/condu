@@ -134,7 +134,7 @@ public enum ControlsLogic {
             out.append(ControlTile(id: .mic, symbols: [muted ? "mic.slash.fill" : "mic.fill"], label: "Microphone", on: !muted, kind: .toggle,
                                    detail: muted ? "Muted" : "On"))
         } else {
-            out.append(ControlTile(id: .mic, symbols: ["mic.slash"], label: "Microphone", on: false, kind: .settings, detail: "No microphone"))
+            out.append(ControlTile(id: .mic, symbols: ["mic.slash"], label: "Microphone", on: false, kind: .settings, detail: "None"))
         }
         out += [
             ControlTile(id: .nightShift, symbols: ["sun.max", "sun.max.fill"], label: "Night Shift", on: false, kind: .settings),

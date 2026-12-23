@@ -248,8 +248,8 @@ public enum AppServices {
     private static func updateTrouble(_ why: Updater.Why) -> String {
         switch why {
         case .noAnswer: return tr("The update address didn't answer.")
-        case .notOurs: return tr("What came isn't signed by Condu's makers. Nothing has changed.")
-        case .cantReplace: return tr("Condu can't replace itself where it is. Move it to Applications and try again.")
+        case .notOurs: return tr("Not signed by Condu's makers: nothing was changed.")
+        case .cantReplace: return tr("Move Condu to Applications first, then try again.")
         case .notPut: return tr("The update couldn't be put in place. Nothing has changed.")
         }
     }

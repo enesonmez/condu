@@ -5,14 +5,14 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate Condu, macOS, or names of other products.
-+{} background	+{} en segundo plano
++{} background	+{} de fondo
 0 min	0 min
 1 event	1 evento
 7 days	7 días
 AI	IA
 Accessibility	Accesibilidad
 All	Todo
-All day	Todo el día
+All day	24 h
 Anime	Anime
 App	Aplicación
 Appearance	Apariencia
@@ -99,7 +99,7 @@ Minimal	Minimalista
 More Bluetooth settings	Más configuración de Bluetooth
 More Wi-Fi settings	Más configuración de Wi-Fi
 More files	Más archivos
-Mostly clear	Mayormente despejado
+Mostly clear	Casi despejado
 Mouse	Mouse
 Move	Mover
 Music	Música
@@ -124,7 +124,7 @@ Not read yet	Aún no leído
 Notes	Notas
 Nothing came out of that file	La conversión no generó ningún archivo
 Nothing copied yet	Aún no has copiado nada
-Nothing counted here yet	Aún no se ha registrado tiempo de pantalla
+Nothing counted here yet	Aún no hay nada registrado
 Nothing on this day	Nada este día
 Nothing playing	No suena nada
 Notifications	Notificaciones
@@ -142,7 +142,7 @@ Open height	Alto (abierta)
 Open width	Ancho (abierta)
 Open {}	Abrir {}
 Paired	Emparejado
-Partly cloudy	Parcialmente nublado
+Partly cloudy	Nubes y claros
 Paste link	Pegar vínculo
 Paused	En pausa
 Photos	Fotos
@@ -156,7 +156,7 @@ Rose	Rosa
 Saved as {}	Guardado como {}
 Screen	Pantalla
 Screen time	Tiempo de pantalla
-Screenshot	Captura de pantalla
+Screenshot	Captura
 Screenshot key	Tecla de captura
 Screenshot taken	Captura realizada
 Search	Buscar
@@ -249,7 +249,7 @@ under 1 min	menos de 1 min
 {} sound files	{} archivos de sonido
 {} spreadsheets	{} hojas de cálculo
 {} videos	{} vídeos
-{}, feels like {}	{}, sensación de {}
+{}, feels like {}	{}, sensación {}
 Open network	Red abierta
 Clear sky	Despejado
 Mono	Gris
@@ -279,7 +279,7 @@ Done	Listo
 Drag files onto the island. They wait here until you drag them out again.	Arrastra archivos a la isla. Se quedan aquí hasta que los saques.
 Go on	Seguir
 No assistants shown	No se muestra ningún asistente
-No drives found	No se encontraron unidades
+No drives found	Sin unidades
 No notes yet	Aún no hay notas
 Nothing found	No se encontró nada
 Nothing on the shelf	El estante está vacío
@@ -313,7 +313,7 @@ Your {} timer has ended.	Tu temporizador de {} ha terminado.
 and {} more	y {} más
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml no se puede leer tal como está. Tu configuración sigue como estaba y no se podrá cambiar hasta que se corrija el archivo.
 Nothing was changed	No se cambió nada
-config.toml can't be read as it is. Settings says why.	config.toml no se puede leer tal como está. En Configuración se explica por qué.
+config.toml can't be read as it is. Settings says why.	config.toml no se puede leer. Mira en Configuración.
 config.toml has lines Condu doesn't understand:	config.toml tiene líneas que Condu no entiende:
 d	d
 done	hechas
@@ -321,7 +321,7 @@ h	h
 {} free of {}	{} libres de {}
 {} is in use	{} está en uso
 Network	Red
-Focus	Concentración
+Focus	Enfoque
 Screen Time	Tiempo de uso
 Software Update	Actualización de software
 Control Centre	Centro de control
@@ -363,19 +363,19 @@ Condu reads Notification Centre and changes nothing in it. It needs Full Disk Ac
 Dark mode	Modo oscuro
 It counts them as your location. Allow Location for Condu to list them.	macOS los considera tu ubicación. Da a Condu permiso de localización para verlos.
 It is switched on and off in System Settings.	Se activa y desactiva en Ajustes del Sistema.
-It stays on your Mac. Off in Settings, Tabs.	Los datos se quedan en tu Mac. Desactívalo en Configuración › Pestañas.
+It stays on your Mac. Off in Settings, Tabs.	Se queda en tu Mac. Desactívalo en Configuración › Pestañas.
 Night Shift	Night Shift
 No Wi-Fi on this Mac	Este Mac no tiene Wi-Fi
 No battery	Sin batería
-No microphone	Sin micrófono
+None	Ninguno
 Not adjustable on this output	No ajustable en esta salida
 On battery	Con batería
-Open System Settings…	Abrir Ajustes del Sistema…
+Open System Settings…	Ajustes del Sistema…
 Power	Energía
 Show your Mac's notifications here?	¿Mostrar aquí las notificaciones de tu Mac?
 Start something in Music or Spotify and it shows up here	Pon algo en Música o Spotify y aparecerá aquí
 Switch on	Activar
-This macOS keeps its notifications in a way Condu can't read	Este macOS guarda las notificaciones de un modo que Condu no puede leer
+This macOS keeps its notifications in a way Condu can't read	Condu no puede leer las notificaciones de este macOS
 What Condu itself says still shows here.	Los avisos del propio Condu se siguen mostrando aquí.
 Your Mac's notifications need Full Disk Access	Las notificaciones de tu Mac necesitan Acceso total al disco
 charging	cargando
@@ -390,7 +390,7 @@ The link can't be kept without Condu's key: press Paste link again and allow it.
 The private copy stays sealed	La copia privada sigue bloqueada
 macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	macOS pedirá la contraseña de tu Mac antes de que Condu abra sus vínculos. Elige Permitir siempre.
 Unlock…	Desbloquear…
-Your calendars are locked	Tus calendarios están bloqueados
+Your calendars are locked	Calendarios bloqueados
 macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS no le dio la clave a Condu. No se ha perdido nada: puedes volver a intentarlo.
 macOS didn't let Condu use its key.	macOS no dejó que Condu usara su clave.
 Allow it in System Settings, Privacy & Security, Bluetooth.	Permítelo en Ajustes del Sistema › Privacidad y seguridad › Bluetooth.
@@ -406,7 +406,7 @@ Into {}	En {}
 Needs LibreOffice (free)	Necesita LibreOffice (gratis)
 Pictures/Screenshots	Imágenes/Screenshots
 Play the camera sound	Reproducir el sonido de la cámara
-Condu can't bring this moving wallpaper back. Click again to change it.	Condu no puede recuperar este fondo de pantalla animado. Haz clic otra vez para cambiarlo.
+Condu can't bring this moving wallpaper back. Click again to change it.	Este fondo animado no se podrá recuperar. Haz clic otra vez para cambiarlo.
 Choose your wallpaper again	Vuelve a elegir tu fondo de pantalla
 Choose the wallpaper of {}	Elige el fondo de pantalla de {}
 macOS doesn't tell which moving one it was.	macOS no dice qué fondo animado era.
@@ -414,7 +414,7 @@ Screenshots folder	Carpeta de capturas de pantalla
 That PDF has no text	Ese PDF no tiene texto
 That film has no sound	Ese vídeo no tiene sonido
 The screenshot key doesn't work	La tecla de captura no funciona
-The screenshots folder can't be written to	No se puede escribir en la carpeta de capturas de pantalla
+The screenshots folder can't be written to	No se puede escribir en la carpeta de capturas
 macOS can't read that picture	macOS no puede leer esa imagen
 macOS can't write MP3	macOS no puede crear MP3
 macOS' screenshot tool didn't answer	La herramienta de captura de macOS no respondió
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	Una vez al día. Las nu
 Condu {} is out	Ya está aquí Condu {}
 Install it from Settings, General.	Instálalo desde Configuración › General.
 The update address didn't answer.	La dirección de actualizaciones no respondió.
-What came isn't signed by Condu's makers. Nothing has changed.	Lo recibido no está firmado por los creadores de Condu. No ha cambiado nada.
-Condu can't replace itself where it is. Move it to Applications and try again.	Condu no puede reemplazarse donde está. Muévelo a Aplicaciones e inténtalo de nuevo.
+Not signed by Condu's makers: nothing was changed.	No lo firman los creadores de Condu: nada cambió.
+Move Condu to Applications first, then try again.	Mueve antes Condu a Aplicaciones y reinténtalo.
 call mum 6pm	llamar a mamá 18:00

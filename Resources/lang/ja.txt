@@ -5,7 +5,7 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate Condu, macOS, or names of other products.
-+{} background	+{} バックグラウンド
++{} background	+{} 裏で動作
 0 min	0 分
 1 event	1 件の予定
 7 days	7 日間
@@ -124,7 +124,7 @@ Not read yet	まだ読み込まれていません
 Notes	メモ
 Nothing came out of that file	変換後のファイルが生成されませんでした
 Nothing copied yet	まだ何もコピーしていません
-Nothing counted here yet	スクリーン タイムはまだ記録されていません
+Nothing counted here yet	まだ記録がありません
 Nothing on this day	この日の予定はありません
 Nothing playing	再生していません
 Notifications	通知
@@ -164,7 +164,7 @@ Search the web for “{}”	「{}」を Web で検索
 Secured	セキュリティ保護あり
 Settings	設定
 Shape	形状
-Show it	ファイルを表示
+Show it	表示
 Showers	にわか雨
 Snow	雪
 Sound	サウンド
@@ -279,7 +279,7 @@ Done	完了
 Drag files onto the island. They wait here until you drag them out again.	ファイルをアイランドにドラッグすると、取り出すまでここに置いておけます。
 Go on	再開
 No assistants shown	表示するアシスタントがありません
-No drives found	ドライブが見つかりません
+No drives found	ドライブなし
 No notes yet	メモはまだありません
 Nothing found	見つかりませんでした
 Nothing on the shelf	シェルフは空です
@@ -313,7 +313,7 @@ Your {} timer has ended.	{} のタイマーが終了しました。
 and {} more	ほか {} 件
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml を読み取れません。現在の設定はそのままですが、ファイルを修正するまで変更できません。
 Nothing was changed	何も変更していません
-config.toml can't be read as it is. Settings says why.	config.toml を読み取れません。理由は設定に表示されています。
+config.toml can't be read as it is. Settings says why.	config.toml を読み取れません。理由は設定にあります。
 config.toml has lines Condu doesn't understand:	config.toml に Condu が理解できない行があります：
 d	日
 done	件完了
@@ -366,8 +366,8 @@ It is switched on and off in System Settings.	オン/オフはシステム設定
 It stays on your Mac. Off in Settings, Tabs.	この Mac にのみ保存されます。[設定] › [タブ] でオフにできます。
 Night Shift	Night Shift
 No Wi-Fi on this Mac	この Mac に Wi-Fi はありません
-No battery	バッテリーなし
-No microphone	マイクなし
+No battery	なし
+None	なし
 Not adjustable on this output	この出力では調整できません
 On battery	バッテリー駆動中
 Open System Settings…	システム設定を開く…
@@ -390,7 +390,7 @@ The link can't be kept without Condu's key: press Paste link again and allow it.
 The private copy stays sealed	プライベートなコピーはロックされたままです
 macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Condu がリンクを開く前に、macOS が Mac のパスワードを求めます。[常に許可] を選んでください。
 Unlock…	ロック解除…
-Your calendars are locked	カレンダーはロックされています
+Your calendars are locked	カレンダーはロック中です
 macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS から鍵を取得できませんでした。データは失われていません。もう一度お試しください。
 macOS didn't let Condu use its key.	macOS が Condu の鍵の使用を許可しませんでした。
 Allow it in System Settings, Privacy & Security, Bluetooth.	システム設定 › プライバシーとセキュリティ › Bluetooth で許可してください。
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	1 日 1 回確認しま
 Condu {} is out	Condu {} が公開されました
 Install it from Settings, General.	[設定] › [全般] からインストールしてください。
 The update address didn't answer.	更新用のアドレスから応答がありません。
-What came isn't signed by Condu's makers. Nothing has changed.	ダウンロードしたファイルに Condu の開発元の署名がありません。何も変更されていません。
-Condu can't replace itself where it is. Move it to Applications and try again.	今の場所では Condu を更新できません。アプリケーションに移動してから、もう一度お試しください。
+Not signed by Condu's makers: nothing was changed.	Condu 開発元の署名がないため、変更していません。
+Move Condu to Applications first, then try again.	Condu をアプリケーションに移してからお試しください。
 call mum 6pm	母に電話 18:00

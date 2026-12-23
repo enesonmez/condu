@@ -63,7 +63,10 @@ final class FakeHost: PanelHost {
     func redraw() { redraws += 1 }
     func collapse() { collapses += 1; isOpen = false }
     func hide(_ on: Bool) { hides.append(on); if on { isOpen = false } }
-    func show(_ popup: Popup) { popups.append(popup) }
+    func show(_ popup: Popup) {
+        popups.append(popup)
+        Languages.fits(popup)
+    }
     func open(_ url: URL) { opened.append(url) }
     func reveal(_ url: URL) { revealed.append(url) }
     func setConfig(table: String, key: String, value: String) {
@@ -88,7 +91,8 @@ enum Draw {
     static let narrow = (w: 468.0, h: 210.0)
 
     /// Draws `panel` as the open island shows it and checks the picture:
-    /// something was drawn, and nothing left the tab's room. With
+    /// something was drawn, and nothing left the tab's room. In every other
+    /// language it has to fit too, at the narrowest (`Languages.fits`). With
     /// CONDU_SHOTS set the picture is also written there as `name`.png.
     @discardableResult
     static func panel(_ panel: Panel, _ name: String, w: Double = usual.w, h: Double = usual.h, theme: Theme? = nil,
@@ -97,6 +101,8 @@ enum Draw {
         let theme = theme ?? (shooting ? readme : panel.host.theme)
         let shoulder = 12.0, top = 32.0, tabRow = IslandController.tabRowH
         let width = w + 28 + 2 * shoulder, height = top + tabRow + 4 + h + 12
+        // First, so that what the tab keeps of a draw (where a row stands) is of the one that is given back.
+        Languages.fits(name, w: narrow.w, h: h, theme: theme, sourceLocation: sourceLocation) { p, room in panel.draw(p, room) }
         let mx = shooting ? around.side : 0, mb = shooting ? around.below : 0
         let (image, painter) = Painter.picture(width: width + 2 * mx, height: height + mb, theme: theme) { p in
             // As in the island: the shape includes the shoulders, and the tab sits 14 points inside its body.
@@ -175,14 +181,37 @@ enum TextWork {
     private(set) static var measured: [String] = []
     private(set) static var drawn: [String] = []
     private(set) static var folded = 0
+    private(set) static var counting = false
+    private static var seen: ((NSAttributedString, CGRect) -> Void)?
+    private static var instead: ((String) -> String)?
+
+    /// Every text drawn while `body` runs, with the room it was given. Each is measured and drawn as `instead` says.
+    static func look(instead: @escaping (String) -> String, _ body: () -> Void) -> [(text: NSAttributedString, room: CGRect)] {
+        var all: [(text: NSAttributedString, room: CGRect)] = []
+        seen = { all.append(($0, $1)) }
+        self.instead = instead
+        swap()
+        body()
+        swap()
+        seen = nil
+        self.instead = nil
+        return all
+    }
+
+    fileprivate static func shown(_ a: NSAttributedString) -> NSAttributedString {
+        guard a.length > 0, let words = instead?(a.string), words != a.string else { return a }
+        return NSAttributedString(string: words, attributes: a.attributes(at: 0, effectiveRange: nil))
+    }
 
     static func count(_ body: () -> Void) -> (measured: [String], drawn: [String], folded: Int) {
         measured = []
         drawn = []
         folded = 0
+        counting = true
         swap()
         body()
         swap()
+        counting = false
         return (measured, drawn, folded)
     }
 
@@ -197,8 +226,11 @@ enum TextWork {
         }
     }
 
-    fileprivate static func measure(_ s: String) { measured.append(s) }
-    fileprivate static func draw(_ s: String) { drawn.append(s) }
+    fileprivate static func measure(_ s: String) { if counting { measured.append(s) } }
+    fileprivate static func draw(_ s: NSAttributedString, _ room: CGRect) {
+        if counting { drawn.append(s.string) }
+        seen?(s, room)
+    }
     fileprivate static func fold() { folded += 1 }
 }
 
@@ -213,12 +245,13 @@ private extension NSString {
 private extension NSAttributedString {
     @objc dynamic func countedRect(with size: NSSize, options: NSString.DrawingOptions) -> NSRect {
         TextWork.measure(string)
-        return countedRect(with: size, options: options)
+        return TextWork.shown(self).countedRect(with: size, options: options)
     }
 
     @objc dynamic func countedDraw(with rect: NSRect, options: NSString.DrawingOptions) {
-        TextWork.draw(string)
-        countedDraw(with: rect, options: options)
+        let a = TextWork.shown(self)
+        TextWork.draw(a, rect)
+        a.countedDraw(with: rect, options: options)
     }
 }
 

@@ -240,7 +240,7 @@ under 1 min	1분 미만
 {} documents	문서 {}개
 {} events	일정 {}개
 {} files saved	파일 {}개 저장됨
-{} free	{} 사용 가능
+{} free	{} 남음
 {} h	{}시간
 {} h {} min	{}시간 {}분
 {} min	{}분
@@ -279,7 +279,7 @@ Done	완료
 Drag files onto the island. They wait here until you drag them out again.	파일을 아일랜드로 끌어 놓으세요. 다시 꺼낼 때까지 여기에 보관됩니다.
 Go on	계속
 No assistants shown	표시할 어시스턴트 없음
-No drives found	드라이브를 찾을 수 없음
+No drives found	드라이브 없음
 No notes yet	아직 메모 없음
 Nothing found	검색 결과 없음
 Nothing on the shelf	선반이 비어 있음
@@ -367,7 +367,7 @@ It stays on your Mac. Off in Settings, Tabs.	이 Mac에만 저장됩니다. 설�
 Night Shift	Night Shift
 No Wi-Fi on this Mac	이 Mac에 Wi-Fi 없음
 No battery	배터리 없음
-No microphone	마이크 없음
+None	없음
 Not adjustable on this output	이 출력에서는 조정할 수 없음
 On battery	배터리 사용 중
 Open System Settings…	시스템 설정 열기…
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	하루에 한 번 확�
 Condu {} is out	Condu {} 출시됨
 Install it from Settings, General.	설정 › 일반에서 설치하세요.
 The update address didn't answer.	업데이트 주소가 응답하지 않습니다.
-What came isn't signed by Condu's makers. Nothing has changed.	다운로드한 파일에 Condu 제작자의 서명이 없습니다. 변경된 내용은 없습니다.
-Condu can't replace itself where it is. Move it to Applications and try again.	현재 위치에서는 Condu를 업데이트할 수 없습니다. 응용 프로그램으로 옮긴 다음 다시 시도하세요.
+Not signed by Condu's makers: nothing was changed.	Condu 제작자의 서명이 없어 아무것도 바꾸지 않았습니다.
+Move Condu to Applications first, then try again.	Condu를 응용 프로그램으로 옮긴 다음 다시 시도하세요.
 call mum 6pm	엄마에게 전화 18:00

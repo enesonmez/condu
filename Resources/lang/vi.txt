@@ -53,7 +53,7 @@ Copy the link, then press Paste link.	Sao chép liên kết, rồi nhấn Dán l
 Copy “Secret address in iCal format”, then press Paste link.	Sao chép “Địa chỉ bí mật ở định dạng iCal” (“Secret address in iCal format”), rồi nhấn Dán liên kết.
 Couldn't save the picture	Không thể lưu ảnh
 DISK	ĐĨA
-Data & about	Dữ liệu và thông tin ứng dụng
+Data & about	Dữ liệu và giới thiệu
 Disconnect	Ngắt kết nối
 Display	Hiển thị
 Drives	Ổ đĩa
@@ -100,7 +100,7 @@ Minimal	Tối giản
 More Bluetooth settings	Thêm cài đặt Bluetooth
 More Wi-Fi settings	Thêm cài đặt Wi-Fi
 More files	Thêm tệp
-Mostly clear	Phần lớn trời quang
+Mostly clear	Trời khá quang
 Mouse	Chuột
 Move	Di chuyển
 Music	Nhạc
@@ -144,7 +144,7 @@ Open network	Mạng mở
 Open width	Chiều rộng khi mở
 Open {}	Mở {}
 Paired	Đã ghép nối
-Partly cloudy	Có mây rải rác
+Partly cloudy	Mây rải rác
 Paste link	Dán liên kết
 Paused	Đã tạm dừng
 Photos	Ảnh
@@ -156,7 +156,7 @@ Rain	Mưa
 Reminder	Lời nhắc
 Rose	Hồng
 Saved as {}	Đã lưu thành {}
-Screen	Màn hình
+Screen	Toàn bộ
 Screen time	Thời gian sử dụng
 Screenshot	Ảnh chụp màn hình
 Screenshot key	Phím chụp màn hình
@@ -251,7 +251,7 @@ under 1 min	dưới 1 phút
 {} sound files	{} tệp âm thanh
 {} spreadsheets	{} bảng tính
 {} videos	{} video
-{}, feels like {}	{}, cảm giác như {}
+{}, feels like {}	{}, cảm giác {}
 Mono	Đơn sắc
 Find an app	Tìm ứng dụng
 No app matches	Không có ứng dụng nào khớp
@@ -279,7 +279,7 @@ Done	Xong
 Drag files onto the island. They wait here until you drag them out again.	Kéo tệp vào island. Chúng sẽ ở đây cho đến khi bạn kéo ra lại.
 Go on	Tiếp tục
 No assistants shown	Không có trợ lý nào được hiện
-No drives found	Không tìm thấy ổ đĩa nào
+No drives found	Không có ổ đĩa
 No notes yet	Chưa có ghi chú nào
 Nothing found	Không tìm thấy gì
 Nothing on the shelf	Ngăn tệp đang trống
@@ -313,7 +313,7 @@ Your {} timer has ended.	Hẹn giờ {} của bạn đã kết thúc.
 and {} more	và {} mục khác
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	Không đọc được config.toml ở dạng hiện tại. Cài đặt của bạn vẫn giữ nguyên và không thể thay đổi cho đến khi tệp được sửa.
 Nothing was changed	Chưa có gì thay đổi
-config.toml can't be read as it is. Settings says why.	Không đọc được config.toml ở dạng hiện tại. Xem lý do trong Cài đặt.
+config.toml can't be read as it is. Settings says why.	Không đọc được config.toml. Xem lý do trong Cài đặt.
 config.toml has lines Condu doesn't understand:	config.toml có những dòng Condu không hiểu:
 d	ngày
 done	đã xong
@@ -366,16 +366,16 @@ It is switched on and off in System Settings.	Bật và tắt trong Cài đặt 
 It stays on your Mac. Off in Settings, Tabs.	Dữ liệu chỉ lưu trên máy Mac. Tắt trong Cài đặt › Tab.
 Night Shift	Night Shift
 No Wi-Fi on this Mac	Máy Mac này không có Wi-Fi
-No battery	Không có pin
-No microphone	Không có micrô
-Not adjustable on this output	Không thể điều chỉnh trên đầu ra này
+No battery	Không có
+None	Không có
+Not adjustable on this output	Đầu ra này không chỉnh được
 On battery	Đang dùng pin
 Open System Settings…	Mở Cài đặt hệ thống…
 Power	Nguồn
 Show your Mac's notifications here?	Hiện thông báo của máy Mac ở đây?
 Start something in Music or Spotify and it shows up here	Phát gì đó trong Nhạc hoặc Spotify và nó sẽ hiện ở đây
 Switch on	Bật
-This macOS keeps its notifications in a way Condu can't read	Phiên bản macOS này lưu thông báo theo cách Condu không đọc được
+This macOS keeps its notifications in a way Condu can't read	Condu không đọc được thông báo của macOS này
 What Condu itself says still shows here.	Thông báo của chính Condu vẫn hiện ở đây.
 Your Mac's notifications need Full Disk Access	Thông báo của máy Mac cần Quyền truy cập đầy đủ vào ổ đĩa
 charging	đang sạc
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	Mỗi ngày một lần
 Condu {} is out	Đã có Condu {}
 Install it from Settings, General.	Cài đặt từ Cài đặt › Chung.
 The update address didn't answer.	Địa chỉ cập nhật không phản hồi.
-What came isn't signed by Condu's makers. Nothing has changed.	Tệp nhận được không có chữ ký của nhà phát triển Condu. Không có gì thay đổi.
-Condu can't replace itself where it is. Move it to Applications and try again.	Condu không thể tự thay thế ở vị trí hiện tại. Hãy chuyển nó vào thư mục Ứng dụng rồi thử lại.
+Not signed by Condu's makers: nothing was changed.	Không có chữ ký của nhà phát triển: giữ nguyên.
+Move Condu to Applications first, then try again.	Hãy chuyển Condu vào thư mục Ứng dụng rồi thử lại.
 call mum 6pm	gọi cho mẹ 18:00

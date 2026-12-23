@@ -164,7 +164,7 @@ Search the web for “{}”	वेब पर “{}” खोजें
 Secured	सुरक्षित
 Settings	सेटिंग्स
 Shape	आकृति
-Show it	फ़ोल्डर में दिखाएँ
+Show it	दिखाएँ
 Showers	बौछारें
 Snow	बर्फ़
 Sound	ध्वनि
@@ -313,7 +313,7 @@ Your {} timer has ended.	आपका {} का टाइमर समाप्�
 and {} more	और {} अन्य
 config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml अभी जैसी है, पढ़ी नहीं जा सकती। आपकी सेटिंग्स वैसी ही रहेंगी और फ़ाइल ठीक होने तक बदली नहीं जा सकेंगी।
 Nothing was changed	कुछ नहीं बदला गया
-config.toml can't be read as it is. Settings says why.	config.toml अभी जैसी है, पढ़ी नहीं जा सकती। कारण सेटिंग्स में लिखा है।
+config.toml can't be read as it is. Settings says why.	config.toml पढ़ी नहीं जा सकती। कारण सेटिंग्स में है।
 config.toml has lines Condu doesn't understand:	config.toml में ऐसी पंक्तियाँ हैं जिन्हें Condu नहीं समझता:
 d	दिन
 done	पूरे
@@ -367,8 +367,8 @@ It stays on your Mac. Off in Settings, Tabs.	डेटा आपके Mac प�
 Night Shift	Night Shift
 No Wi-Fi on this Mac	इस Mac पर Wi-Fi नहीं है
 No battery	कोई बैटरी नहीं
-No microphone	कोई माइक्रोफ़ोन नहीं
-Not adjustable on this output	इस आउटपुट पर समायोजित नहीं किया जा सकता
+None	कोई नहीं
+Not adjustable on this output	यह आउटपुट समायोजित नहीं होता
 On battery	बैटरी पर
 Open System Settings…	सिस्टम सेटिंग खोलें…
 Power	पावर
@@ -536,6 +536,6 @@ Once a day. A new one is installed only when you say so.	दिन में ए
 Condu {} is out	Condu {} आ गया है
 Install it from Settings, General.	इसे सेटिंग्स › सामान्य से इंस्टॉल करें।
 The update address didn't answer.	अपडेट के पते ने जवाब नहीं दिया।
-What came isn't signed by Condu's makers. Nothing has changed.	जो मिला, उस पर Condu बनाने वालों के हस्ताक्षर नहीं हैं। कुछ नहीं बदला।
-Condu can't replace itself where it is. Move it to Applications and try again.	Condu जहाँ है, वहाँ खुद को बदल नहीं सकता। इसे ऐप्लिकेशन फ़ोल्डर में ले जाएँ और फिर से प्रयास करें।
+Not signed by Condu's makers: nothing was changed.	Condu बनाने वालों के हस्ताक्षर नहीं: कुछ नहीं बदला।
+Move Condu to Applications first, then try again.	पहले Condu को ऐप्लिकेशन फ़ोल्डर में ले जाएँ।
 call mum 6pm	माँ को फ़ोन करना 18:00
