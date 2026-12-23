@@ -272,9 +272,12 @@ extension FakeHost {
     }
 
     @Test func hotKeysAreReadAndShown() {
-        #expect(Hotkeys.parse("alt+space") != nil)
-        #expect(Hotkeys.parse("ctrl+shift+4") != nil)
-        #expect(Hotkeys.parse("Cmd + Option + K") != nil)
+        // The key's number and Carbon's bits: ⌘ 256, ⇧ 512, ⌥ 2048, ⌃ 4096.
+        for (text, key, held) in [("alt+space", 49, 2048), ("ctrl+shift+4", 21, 4608), ("Cmd + Option + K", 40, 2304)] as [(String, UInt32, UInt32)] {
+            let read = Hotkeys.parse(text)
+            #expect(read?.key == key && read?.modifiers == held, "\(text)")
+        }
+        #expect(Hotkeys.parse("cmd+a+b") == nil)
         #expect(Hotkeys.parse("space") == nil, "a key alone would be taken from every app")
         #expect(Hotkeys.parse("alt+") == nil)
         #expect(Hotkeys.parse("hyper+k") == nil)

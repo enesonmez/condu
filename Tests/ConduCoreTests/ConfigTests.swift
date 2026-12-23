@@ -54,6 +54,12 @@ import Testing
         #expect(throws: TOMLError.self) { try TOML.parse("a = 1\na = 2") }
         #expect(throws: TOMLError.self) { try TOML.parse("just words") }
         #expect(throws: TOMLError.self) { try TOML.parse("a = \"no end") }
+        #expect(throws: TOMLError.self) { try TOML.parse("a = " + String(repeating: "[", count: 100_000)) }
+    }
+
+    @Test(arguments: ["a =", "= 1", "[a", "[[a]", "[]", "a = [1 2]", #"a = "\q""#, #"a = "\uD800""#, "a = 1 2", "a = nan", "[a]\n[[a]]", "a = 1\n[a]"])
+    func whatIsNoTOMLIsAnError(_ text: String) {
+        #expect(throws: TOMLError.self) { try TOML.parse(text) }
     }
 }
 
@@ -66,6 +72,13 @@ import Testing
         #expect(c.panelOrder == PanelID.allCases)
         #expect(c.island.expandedW == 560)
         #expect(c.general.startAtLogin == false)
+    }
+
+    @Test func whatReachesOutOrKeepsSecretsStartsSwitchedOff() {
+        let c = Config()
+        #expect(c.general.startAtLogin == false && c.general.updates == false && c.update.feed == "")
+        #expect(c.notifications.system == false && c.clipboard.keepPrivate == false)
+        #expect(c.music.lyrics == false && c.wallpapers.daily == false && c.popups.wifi == false)
     }
 
     @Test func unknownKeysAreReportedAndTheRestIsUsed() {
@@ -91,6 +104,15 @@ import Testing
         #expect(c.island.expandedW == 520, "kept inside its limits")
         #expect(c.island.hoverDelayMs == 250)
         #expect(problems.count == 3)
+    }
+
+    @Test func aNumberThatMayBeLeftOutStaysUnsetWhenItIsNoNumber() {
+        let (opaque, one) = Config.parse("[island]\nopacity = \"80\"\n")
+        #expect(opaque.island.opacity == nil)
+        #expect(one.map(\.key) == ["island.opacity"])
+        let (placed, two) = Config.parse("[widgets]\nlatitude = \"x\"\n")
+        #expect(placed.widgets.latitude == nil)
+        #expect(two.map(\.key) == ["widgets.latitude"])
     }
 
     @Test func aNumberFarTooBigIsKeptInsideItsLimitsToo() {
@@ -235,6 +257,16 @@ import Testing
         let odd = "a \"quoted\" \\ path\nwith a line"
         let t = try TOML.parse("k = " + ConfigEdit.literal(odd))
         #expect(t["k"] == .string(odd))
+    }
+
+    @Test func aWindowsLineEndInTextReadsBackTheSame() throws {
+        #expect(try TOML.parse("k = " + ConfigEdit.literal("a\r\nb"))["k"] == .string("a\r\nb"))
+    }
+
+    @Test func aFileWithWindowsLineEndsKeepsThem() {
+        let out = ConfigEdit.set("theme = \"black\"\r\n[island]\r\nidle = \"clock\"\r\n", table: "island", key: "idle", value: "\"hidden\"")
+        #expect(out == "theme = \"black\"\r\n[island]\r\nidle = \"hidden\"\r\n")
+        #expect(Config.parse(out).0.island.idle == .hidden)
     }
 }
 

@@ -27,12 +27,15 @@ import Testing
         func start(taking: Bool = true) -> Bool { keys.start(taking: taking, { _ in true }, lost: { self.lost += 1 }) }
     }
 
-    /// The key "louder" going down, as macOS sends it.
-    static func louder() throws -> CGEvent {
-        let e = NSEvent.otherEvent(with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, subtype: 8,
-                                   data1: 0x0A00, data2: -1)
+    /// A key of the top row, as macOS sends it: its number, then 0A going down or 0B going up.
+    static func key(_ data1: Int, held: NSEvent.ModifierFlags = []) throws -> CGEvent {
+        let e = NSEvent.otherEvent(with: .systemDefined, location: .zero, modifierFlags: held, timestamp: 0, windowNumber: 0, context: nil, subtype: 8,
+                                   data1: data1, data2: -1)
         return try #require(e?.cgEvent)
     }
+
+    /// The key "louder" going down.
+    static func louder() throws -> CGEvent { try key(0x0A00) }
 
     @Test func withoutThePermissionThereIsNoGate() {
         let mac = Mac()
@@ -74,6 +77,29 @@ import Testing
         #expect(mac.keys.seen(event.type, event) && told == [.volumeUp(fine: false)])
         let letter = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true))
         #expect(!mac.keys.seen(letter.type, letter) && told.count == 1)
+        mac.keys.stop()
+    }
+
+    @Test func theOtherKeysAndTheFineStepAreReadAsSuch() throws {
+        let mac = Mac()
+        var told: [KeyEvent] = []
+        #expect(mac.keys.start(taking: true, { told.append($0); return true }, lost: {}))
+        for event in [try Self.key(0x070A00), try Self.key(0x010A00), try Self.key(0x0A00, held: [.shift, .option]), try Self.key(0x0A00, held: .shift)] {
+            #expect(mac.keys.seen(event.type, event))
+        }
+        #expect(told == [.mute, .volumeDown(fine: false), .volumeUp(fine: true), .volumeUp(fine: false)])
+        mac.keys.stop()
+    }
+
+    /// Otherwise the app in front gets half a key press.
+    @Test func aKeyGoingUpGoesWhereItsPressWent() throws {
+        let mac = Mac()
+        var take = true
+        #expect(mac.keys.start(taking: true, { _ in take }, lost: {}))
+        let down = try Self.louder(), up = try Self.key(0x0B00)
+        #expect(mac.keys.seen(down.type, down) && mac.keys.seen(up.type, up))
+        take = false
+        #expect(!mac.keys.seen(down.type, down) && !mac.keys.seen(up.type, up))
         mac.keys.stop()
     }
 }

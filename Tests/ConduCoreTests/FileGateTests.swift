@@ -59,6 +59,10 @@ func homeGate() -> FileGate {
         #expect(!gate.allows(link.appendingPathComponent("com.apple.dock.plist")))
         #expect(throws: FileGateError.self) { try gate.write("x", to: link.appendingPathComponent("a.plist")) }
         #expect(!FileManager.default.fileExists(atPath: outside.appendingPathComponent("a.plist").path))
+        let theirs = outside.appendingPathComponent("theirs.plist")
+        try "theirs".write(to: theirs, atomically: true, encoding: .utf8)
+        #expect(throws: FileGateError.self) { try gate.remove(link.appendingPathComponent("theirs.plist")) }
+        #expect(FileManager.default.fileExists(atPath: theirs.path))
     }
 
     /// The gate takes such a link for a file that isn't there yet; what keeps a write inside is that it
@@ -117,6 +121,20 @@ func homeGate() -> FileGate {
         #expect(throws: FileGateError.self) { try gate.makeDirectory(URL(fileURLWithPath: "/Library/Condu")) }
     }
 
+    @Test func itsFoldersThemselvesAreNeverRemovedOrMoved() throws {
+        let (gate, _) = testGate()
+        let files = [gate.dataDir.appendingPathComponent("clipboard/a.png"), gate.tempDir.appendingPathComponent("x.tmp")]
+        for (folder, other) in [(gate.dataDir, gate.tempDir), (gate.tempDir, gate.dataDir),
+                                (gate.dataDir.appendingPathComponent("clipboard/.."), gate.tempDir)] {
+            let changes: [() throws -> Void] = [{ try gate.remove(folder) }, { try gate.move(folder, to: other.appendingPathComponent("moved")) }]
+            for change in changes {
+                for file in files { try gate.write("ours", to: file) }
+                #expect(throws: FileGateError.self, "\(folder.path)") { try change() }
+                #expect(files.allSatisfy { FileManager.default.fileExists(atPath: $0.path) }, "\(folder.path)")
+            }
+        }
+    }
+
     @Test func aFreeNameNeverTakesOneThatIsThere() throws {
         let (gate, _) = testGate()
         try gate.write("1", to: gate.dataDir.appendingPathComponent("report.pdf"))
@@ -165,6 +183,109 @@ func homeGate() -> FileGate {
         #expect(kept.load([]) == [])
         #expect(try String(contentsOf: bad, encoding: .utf8).contains("milk"))
     }
+
+    /// The texts are what the app wrote on 23 December 2026. If one no longer reads, users lose that file at the
+    /// update: give the new field a default instead of changing the text.
+    @Test func filesOfTodaysVersionStillRead() throws {
+        func read<T: Decodable>(_ text: String) throws -> T { try JSONDecoder().decode(T.self, from: Data(text.utf8)) }
+        #expect(try read(#"""
+        [
+          {
+            "atMs" : 1796652300000,
+            "id" : 3,
+            "text" : "Shopping\nmilk"
+          }
+        ]
+        """#) == [ConduCore.Note(id: 3, text: "Shopping\nmilk", atMs: 1_796_652_300_000)])
+        #expect(try read(#"""
+        [
+          {
+            "addedMs" : 1796652300000,
+            "done" : false,
+            "due" : 29944800,
+            "id" : 1,
+            "text" : "Pay rent"
+          },
+          {
+            "addedMs" : 5,
+            "done" : true,
+            "id" : 2,
+            "text" : "Buy milk"
+          }
+        ]
+        """#) == [Todo(id: 1, text: "Pay rent", due: 29_944_800, addedMs: 1_796_652_300_000), Todo(id: 2, text: "Buy milk", done: true, addedMs: 5)])
+        #expect(try read(#"""
+        {
+          "move" : true,
+          "paths" : [
+            "\/Users\/sam\/plan.pdf"
+          ]
+        }
+        """#) == Shelf(paths: ["/Users/sam/plan.pdf"], move: true))
+        var paused = Countdown(minutes: 5)
+        paused.start(now: 1000)
+        paused.pause(now: 61_000)
+        #expect(try read(#"""
+        {
+          "endsAtMs" : 301000,
+          "leftMs" : 240000,
+          "state" : "paused",
+          "totalMs" : 300000
+        }
+        """#) == paused)
+        #expect(try read(#"""
+        [
+          {
+            "colour" : 2,
+            "link" : "sealed",
+            "name" : "Work"
+          }
+        ]
+        """#) == [KeptFeed(name: "Work", link: "sealed", colour: 2)])
+        #expect(try read(#"""
+        [
+          {
+            "detail" : "~\/Desktop",
+            "kind" : "file",
+            "name" : "plan.pdf",
+            "target" : "\/Users\/sam\/Desktop\/plan.pdf"
+          }
+        ]
+        """#) == [SearchResult(kind: .file, name: "plan.pdf", detail: "~/Desktop", target: "/Users/sam/Desktop/plan.pdf")])
+        var log = ScreenLog()
+        log.add(day: 100, FrontApp(name: "Notes", path: "/Applications/Notes.app"), ms: 5)
+        log.addBehind(day: 100, "Mail", ms: 2)
+        #expect(try read(#"""
+        {
+          "behind" : {
+            "100" : {
+              "Mail" : 2
+            }
+          },
+          "days" : {
+            "100" : {
+              "Notes" : 5
+            }
+          },
+          "paths" : {
+            "Notes" : "\/Applications\/Notes.app"
+          }
+        }
+        """#) == log)
+        #expect(try read(#"""
+        {
+          "daily" : "OHR.X_1",
+          "yours" : [
+            {
+              "clipping" : true,
+              "path" : "\/Users\/sam\/own.jpg",
+              "scaling" : 3,
+              "screen" : "A"
+            }
+          ]
+        }
+        """#) == WallKept(yours: [DeskSlot(screen: "A", path: "/Users/sam/own.jpg", scaling: 3, clipping: true)], daily: "OHR.X_1"))
+    }
 }
 
 @Suite struct I18nTests {
@@ -178,6 +299,8 @@ func homeGate() -> FileGate {
         #expect(I18n.fill("{1} içinden {0}", ["3", "10"]) == "10 içinden 3")
         #expect(I18n.fill("no places", ["3"]) == "no places")
         #expect(I18n.fill("{} and {}", ["one"]) == "one and ")
+        #expect(I18n.fill("{5}", ["x"]) == "")
+        #expect(I18n.fill("{-1}", ["x"]) == "{-1}")
         #expect(I18n.fill("a {brace} stays", []) == "a {brace} stays")
     }
 
@@ -289,6 +412,23 @@ func homeGate() -> FileGate {
         #expect(gate.canDeliver(to: URL(fileURLWithPath: "/Volumes/Stick/photos")))
         // The home folder itself is nobody's place for results, but a file may land in it beside its original.
         #expect(gate.canDeliver(to: URL(fileURLWithPath: "/Users/condu-nobody")))
+    }
+
+    /// Only asks: the folders must be there for the disk to tell how they are really spelled.
+    @Test func aSystemPlaceSpelledInOtherLettersIsRefusedToo() {
+        let (temp, _, _) = made()
+        let gate = FileGate(dataDir: temp.dataDir, tempDir: temp.tempDir, home: FileGate.realHome())
+        for path in ["/library/Preferences", "/applications", "/USR/bin", gate.home.path + "/library/LaunchAgents"] {
+            #expect(!gate.canDeliver(to: URL(fileURLWithPath: path)), "\(path)")
+        }
+    }
+
+    @Test func aPickedFolderThatIsALinkToASystemPlaceIsRefused() throws {
+        let (gate, picked, result) = made()
+        let link = picked.appendingPathComponent("link"), file = result("kept")
+        try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: "/Library/Preferences")
+        #expect(throws: FileGateError.self) { try gate.deliver(file, to: link, base: "condu-test", ext: "txt") }
+        #expect(text(file) == "kept")
     }
 
     @Test func onlyWhatConduMadeItselfIsHandedOver() throws {

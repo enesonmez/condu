@@ -5,6 +5,7 @@
 // real internet or changes the user's wallpaper.
 
 import AppKit
+import ConduCore
 import Foundation
 import ImageIO
 import Testing
@@ -196,6 +197,14 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
                 var big = StubServer.Response.text(calendarFile("Huge", []), type: "text/calendar")
                 big.headers["Content-Length"] = "20000000"
                 return big
+            case "/endless.ics":
+                // A calendar like any other, but too long, which it doesn't say: cut off while it is read.
+                var long = StubServer.Response.text(calendarFile("Endless", [("Stand-up", inMinutes(14))]), type: "text/calendar")
+                long.body.append(Data(repeating: 0x0A, count: Feeds.mostBytes))
+                long.saysLength = false
+                return long
+            case "/private.ics":
+                return StubServer.Response(status: 401, headers: ["WWW-Authenticate": "Basic realm=\"calendars\""], body: Data("no".utf8))
             case "/moved.ics": return StubServer.Response(status: 302, headers: ["Location": "https://elsewhere.example.org/a.ics"])
             case "/plain.ics": return StubServer.Response(status: 302, headers: ["Location": "http://elsewhere.example.org/a.ics"])
             default: return .notFound
@@ -207,7 +216,9 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         try app.click("cal.manage")
         for (text, want) in [("call mum at 6", "notALink"), ("http://calendar.example.com/a.ics", "notALink"),
                              ("https://calendar.example.com/page", "notCalendar"), ("https://calendar.example.com/gone.ics", "noAnswer"),
-                             ("https://calendar.example.com/huge.ics", "noAnswer"), ("https://calendar.example.com/moved.ics", "noAnswer"),
+                             ("https://calendar.example.com/huge.ics", "noAnswer"),
+                             ("https://calendar.example.com/endless.ics", "noAnswer"), ("https://calendar.example.com/private.ics", "noAnswer"),
+                             ("https://calendar.example.com/moved.ics", "noAnswer"),
                              ("https://calendar.example.com/plain.ics", "noAnswer")] {
             app.copy(text)
             try app.click("cal.paste")
@@ -216,8 +227,9 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         #expect(pictureHasContent(try app.shot()))
         #expect(try app.panel("calendar")["calendars"] as? Int == 0)
         #expect(!FileManager.default.fileExists(atPath: app.data.appendingPathComponent("calendars.json").path))
-        // Five were asked for; every one of them here, at the host the link named.
-        #expect(stub.requests.count == 5)
+        // Seven were asked for; every one of them here, at the host the link named, and none with a name and password.
+        #expect(stub.requests.count == 7)
+        #expect(stub.requests.allSatisfy { $0.headers["authorization"] == nil })
         #expect(Set(stub.requests.map(\.host)) == ["calendar.example.com"])
     }
 

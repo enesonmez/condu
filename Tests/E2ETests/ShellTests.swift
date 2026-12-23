@@ -1,6 +1,7 @@
 // The island itself, end to end: where it sits on this Mac, opening and
 // closing, tabs, popups, settings and what it leaves on disk.
 
+import ConduCore
 import Foundation
 import ImageIO
 import Testing
@@ -129,7 +130,9 @@ import Testing
         #expect(problems.contains { $0.contains("nonsense") })
         #expect(problems.contains { $0.contains("expanded_w") })
         #expect(c.dict("values").string("theme") == "ocean")
-        #expect(try app.open("notes").doubles("rect")[2] <= 1470)
+        // The most a config may ask for, or what the screen has room for.
+        let s = try app.open("notes")
+        #expect(s.doubles("rect")[2] == min(1200, s.dict("screen").number("width") - 16))
     }
 
     @Test func aMissingQuoteChangesNothingAndIsNotWrittenOver() throws {
@@ -161,8 +164,8 @@ import Testing
 
     @Test func theSettingsWindowOpensOnEveryPage() throws {
         let app = try Condu()
-        for page in ["general", "appearance", "tabs", "popups", "notifications", "tools", "permissions", "about"] {
-            #expect(try app.send("settings", ["open": true, "page": page]).bool("visible"))
+        for page in SettingsModel.pages() {
+            #expect(try app.send("settings", ["open": true, "page": page.id]).bool("visible"), "\(page.id)")
         }
         #expect(!(try app.send("settings", ["open": false]).bool("visible")))
     }
@@ -278,8 +281,12 @@ import Testing
     }
 
     @Test func itSpeaksTheLanguageSetInConfig() throws {
-        let app = try Condu(config: "[general]\nlanguage = \"tr\"\n")
+        // The words must come from the built app: without them it would find those beside the source.
+        let app = try Condu(config: "panels = [\"notes\"]\n[general]\nlanguage = \"tr\"\n",
+                            env: ["CONDU_RESOURCES": Condu.bundle.appendingPathComponent("Contents/Resources").path])
         #expect(try app.state().string("language") == "tr")
+        try app.send("service", ["settingsAction": "calendars"])
+        #expect(try app.state().dict("popup").string("title") == "Takvim sekmesi kapalı")
         try app.writeConfig("[general]\nlanguage = \"de\"\n")
         #expect(try app.wait { $0.string("language") == "de" })
     }

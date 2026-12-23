@@ -254,6 +254,16 @@ import Testing
         #expect(got5 == "b.png")
     }
 
+    @Test func aPinnedPictureStaysHoweverMuchRoomItTakes() {
+        var c = ClipStore()
+        c.add(image("a.png", bytes: 900), maxItems: 10, maxImageBytes: 1000)
+        c.togglePin(c.items[0].id)
+        let dropped = c.add(image("b.png", bytes: 600), maxItems: 10, maxImageBytes: 1000)
+        #expect(dropped == ["b.png"] && c.files == ["a.png"])
+        let none = c.trim(maxItems: 10, maxImageBytes: 100)
+        #expect(none.isEmpty && c.files == ["a.png"])
+    }
+
     @Test func tabsAndSearch() {
         var c = ClipStore()
         c.add(text("Hello world"), maxItems: 10, maxImageBytes: 9999)

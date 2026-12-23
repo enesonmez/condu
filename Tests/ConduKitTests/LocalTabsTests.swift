@@ -123,8 +123,9 @@ import Testing
     }
 }
 
-@Suite struct TodoTab {
+@Suite final class TodoTab {
     init() { TestClock.set() }
+    deinit { TestClock.reset() }
 
     func filled() -> (FakeHost, TodoPanel) {
         let host = FakeHost()
@@ -147,7 +148,6 @@ import Testing
         Draw.panel(panel, "todo/some")
         Draw.panel(panel, "todo/some-narrow", w: Draw.narrow.w)
         #expect(full.popups.isEmpty)
-        TestClock.reset()
     }
 
     @Test func aDayInTheWordsBecomesTheDate() {
@@ -157,7 +157,6 @@ import Testing
         #expect(kept.first { $0.text == "Pay rent" }?.due.map { WallClock.day(of: $0) } == Day(year: 2026, month: 12, day: 11))
         #expect(kept.first { $0.text == "buy milk" }?.due == nil)
         #expect(panel.debugState()["dated"] as? Int == 4)
-        TestClock.reset()
     }
 
     @Test func tickingFoldsItAwayUnderDone() {
@@ -176,7 +175,6 @@ import Testing
         #expect(Draw.click(panel, p, "todo.clear"))
         #expect(panel.debugState()["done"] as? Int == 0)
         #expect((host.kept("todos.json", [Todo]())).count == 5)
-        TestClock.reset()
     }
 
     @Test func aTaskPastItsTimeIsStillThereAfterARestart() {
@@ -187,7 +185,6 @@ import Testing
         panel.opened()
         Draw.panel(panel, "todo/overdue")
         #expect(panel.debugState()["open"] as? Int == 6)
-        TestClock.reset()
     }
 
     @Test func manyTasksScrollWithoutLeavingTheTab() {
@@ -199,7 +196,6 @@ import Testing
         panel.scrolled(dy: -400, x: 0, y: 0)
         let p = Draw.panel(panel, "todo/many")
         #expect(p?.hits.region(for: Action("todo.toggle", "60")) == nil, "the newest is at the top, scrolled away")
-        TestClock.reset()
     }
 
     @Test func nothingIsAddedForAnEmptyLineOrPastTheMost() {
@@ -211,12 +207,12 @@ import Testing
         panel.fieldCommitted("todo.new", "one more")
         #expect(panel.debugState()["open"] as? Int == Todos.most)
         Draw.panel(panel, "todo/full")
-        TestClock.reset()
     }
 }
 
-@Suite struct CalendarTab {
+@Suite final class CalendarTab {
     init() { TestClock.set() }
+    deinit { TestClock.reset() }
 
     @Test func drawsTheMonthAndTheDay() {
         let host = FakeHost()
@@ -233,7 +229,6 @@ import Testing
         #expect(panel.debugState()["reminders"] as? Int == 5)
         #expect(panel.debugState()["onPicked"] as? Int == 2)
         #expect(p?.hits.region(for: Action("cal.pick", String(TestClock.monday.number + 4))) != nil)
-        TestClock.reset()
     }
 
     @Test func aLineWithoutATimeSaysWhatIsMissing() {
@@ -248,7 +243,6 @@ import Testing
         #expect(panel.debugState()["problem"] as? Bool == true)
         panel.fieldCommitted("cal.new", "call mum 6pm")
         #expect(panel.debugState()["problem"] as? Bool == false)
-        TestClock.reset()
     }
 
     @Test func aPickedDayIsTheDayForWhatIsWritten() {
@@ -262,7 +256,6 @@ import Testing
         let kept: [Reminder] = host.kept("reminders.json", [])
         #expect(kept.map(\.day) == [friday])
         #expect(panel.debugState()["picked"] as? String == friday.description)
-        TestClock.reset()
     }
 
     @Test func monthsTurnAndTodayComesBack() {
@@ -279,7 +272,6 @@ import Testing
         Draw.panel(panel, "calendar/back")
         #expect(panel.key(.right) && panel.key(.down))
         #expect(panel.debugState()["picked"] as? String == TestClock.monday.adding(8).description)
-        TestClock.reset()
     }
 
     @Test func theIslandSaysAReminderWhenItsTimeComesAndOnlyOnce() {
@@ -305,7 +297,6 @@ import Testing
         #expect(panel.badge == 0)
         Draw.panel(panel, "calendar/said")
         panel.stop()
-        TestClock.reset()
     }
 
     @Test func oneMissedWhileCondulWasOffIsSaidAtTheStart() {
@@ -318,7 +309,6 @@ import Testing
         let kept: [Reminder] = host.kept("reminders.json", [])
         #expect(kept.first?.said == true)
         panel.stop()
-        TestClock.reset()
     }
 
     @Test func deletingAReminderStopsItFromBeingSaid() {
@@ -333,7 +323,6 @@ import Testing
         TestClock.advance(minutes: 30)
         #expect(host.popups.isEmpty)
         panel.stop()
-        TestClock.reset()
     }
 
     @Test func eventsOfFollowedCalendarsShowOnTheirDay() {
@@ -349,6 +338,5 @@ import Testing
         panel.fieldCommitted("cal.new", "call mum 6pm")
         Draw.panel(panel, "calendar/with-events")
         #expect(panel.debugState()["eventsOnPicked"] as? Int == 2)
-        TestClock.reset()
     }
 }

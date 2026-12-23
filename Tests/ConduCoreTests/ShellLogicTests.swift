@@ -158,6 +158,17 @@ import Testing
         #expect(LaunchOptions.parse(["--data-dir"]).unknown == ["--data-dir"])
     }
 
+    @Test func aMissingValueDoesNotSwallowTheNextOption() {
+        let folder = LaunchOptions.parse(["--data-dir", "--settings"])
+        #expect(folder.dataDir == nil)
+        #expect(folder.unknown == ["--data-dir"])
+        #expect(folder.openSettings)
+        let socket = LaunchOptions.parse(["--e2e", "--settings"])
+        #expect(socket.e2eSocket == nil)
+        #expect(socket.unknown == ["--e2e"])
+        #expect(socket.openSettings)
+    }
+
     @Test func whatMacOSAddsIsLeftAlone() {
         #expect(LaunchOptions.parse(["-NSDocumentRevisionsDebugMode", "YES", "-psn_0_12345", "-AppleLanguages", "(tr)"]).unknown.isEmpty)
     }

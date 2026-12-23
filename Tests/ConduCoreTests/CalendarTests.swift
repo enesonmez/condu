@@ -65,6 +65,15 @@ import Testing
         #expect(WallClock.text(minuteOfDay: 5, twelveHour: true) == "12:05 AM")
         #expect(WallClock.floorDiv(-1, 1440) == -1)
     }
+
+    @Test func aTimeTheClockSkipsComesSoonAfterAndOneItShowsTwiceIsKept() throws {
+        let newYork = try #require(TimeZone(identifier: "America/New_York"))
+        func shown(_ minutes: Int) -> Int { WallClock.minutes(WallClock.date(minutes: minutes, zone: newYork), zone: newYork) }
+        let skipped = Day(year: 2026, month: 3, day: 8).number * 1440 + 2 * 60 + 30
+        #expect((skipped...skipped + 60).contains(shown(skipped)))
+        let twice = Day(year: 2026, month: 11, day: 1).number * 1440 + 60 + 30
+        #expect(shown(twice) == twice)
+    }
 }
 
 /// The sentences the source project's own tests read, with the same answers.

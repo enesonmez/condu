@@ -243,6 +243,59 @@ import Testing
         #expect(notes.told == ["opened", "closed"] && (island.panel(.todo) as? Told)?.told == ["opened"])
     }
 
+    /// What an earlier Condu wrote, letter for letter.
+    @Test func theKeptTabIsReadFromTheFileAsItWasAlwaysWritten() throws {
+        try host.gate.write(Data("{\n  \"tab\" : \"todo\"\n}".utf8), to: host.gate.dataDir.appendingPathComponent("state.json"))
+        #expect(host.kept("state.json", IslandState()).tab == "todo")
+    }
+
+    @Test func aPermissionIsAskedForOnceByItsButtonAndOnceRefusedItsPageOpens() throws {
+        let mac = host.services.scriptControls()
+        let screen = try #require(host.services.screen as? ScriptedScreen), music = try #require(host.services.music as? ScriptedMusic)
+        music.players = [.music, .spotify]
+        let island = island()
+        defer { island.shutdown() }
+        var opened: [String] = [], done = 0
+        island.openHook = { opened.append($0) }
+        let desk = PermissionDesk(island: island)
+        func stands(_ p: Permission) {
+            mac.names = false
+            mac.namesRefused = p == .refused
+            mac.darkPermission = p
+            screen.permissionNow = p
+            music.permissions = [.music: p, .spotify: p]
+        }
+        func questions() -> [String] {
+            mac.did + music.requested.map(\.rawValue) + Array(repeating: "screen", count: screen.questions)
+        }
+        let all: [(Need, String, SystemSettings.Page)] = [
+            (.location, "ask for names", .location), (.screenRecording, "screen", .screenRecording), (.music, "music", .automation),
+            (.spotify, "spotify", .automation), (.systemEvents, "ask for system events", .automation),
+        ]
+        for (i, (need, question, page)) in all.enumerated() {
+            stands(.unasked)
+            #expect(desk.state(need) == .unasked && questions().count == i, "\(need): looking asks nothing")
+            desk.press(need) { done += 1 }
+            #expect(questions().count == i + 1 && questions().contains(question) && opened.isEmpty && done > 0, "\(need)")
+            stands(.refused)
+            desk.press(need) {}
+            #expect(questions().count == i + 1 && opened == [page.rawValue], "\(need) refused")
+            (opened, done) = ([], 0)
+        }
+    }
+
+    @Test func withoutItsTabBluetoothIsNotAskedForAndItsPageOpens() {
+        let mac = host.services.scriptControls()
+        mac.bluetoothPermission = .unasked
+        let island = island()
+        defer { island.shutdown() }
+        var opened: [String] = []
+        island.openHook = { opened.append($0) }
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        PermissionDesk(island: island).press(.bluetooth) {}
+        #expect(opened == [SystemSettings.Page.bluetoothPrivacy.rawValue] && mac.bluetoothQuestions == 0 && !island.isOpen)
+    }
+
     @Test func aFieldAskedForBeforeItClosedTakesNoKeyboardWhenItOpensAgain() {
         let island = island()
         defer { island.shutdown() }

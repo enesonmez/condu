@@ -102,6 +102,36 @@ private final class TestKeychain {
     }
 }
 
+/// The key as a file, as with any data folder but the user's own.
+@Suite struct TheKeyFile {
+    @Test func whatIsDamagedOrSealedByAnotherOpensToNothing() throws {
+        let host = FakeHost(), other = FakeHost()
+        let seal = KeychainSeal(gate: host.gate)
+        let sealed = try #require(seal.seal("secret"))
+        var bytes = try #require(Data(base64Encoded: sealed))
+        bytes[bytes.count / 2] ^= 1
+        let foreign = try #require(KeychainSeal(gate: other.gate).seal("secret"))
+        for bad in [bytes.base64EncodedString(), String(sealed.prefix(10)), "", "not base64!", foreign] {
+            #expect(seal.open(bad) == nil, "\(bad)")
+        }
+        #expect(seal.open(sealed) == "secret")
+    }
+
+    @Test func thatCannotBeReadIsNotReplaced() throws {
+        let host = FakeHost(), files = FileManager.default
+        let file = host.gate.dataDir.appendingPathComponent("seal.key")
+        let sealed = try #require(KeychainSeal(gate: host.gate).seal("secret"))
+        let key = try Data(contentsOf: file)
+        defer { try? files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path) }
+        try files.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+        let again = KeychainSeal(gate: host.gate)
+        #expect(again.asks && again.seal("x") == nil && again.open(sealed) == nil)
+        try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+        #expect(try Data(contentsOf: file) == key)
+        #expect(again.open(sealed) == "secret")
+    }
+}
+
 @Suite struct LockedCalendars {
     static let secret = CalendarFeedsTab.secret
     private let light = Theme.builtins().first { $0.name == "light" }!.theme

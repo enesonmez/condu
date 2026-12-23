@@ -22,6 +22,8 @@ final class StubServer {
         var status = 200
         var headers: [String: String] = [:]
         var body = Data()
+        /// Without it the answer just ends when the connection does.
+        var saysLength = true
 
         static func text(_ s: String, type: String = "application/json") -> Response {
             Response(headers: ["Content-Type": type], body: Data(s.utf8))
@@ -139,7 +141,7 @@ final class StubServer {
         let response = handler(request)
         var out = "HTTP/1.1 \(response.status) \(response.status == 200 ? "OK" : "Other")\r\n"
         var all = response.headers
-        if all["Content-Length"] == nil { all["Content-Length"] = String(response.body.count) }
+        if response.saysLength, all["Content-Length"] == nil { all["Content-Length"] = String(response.body.count) }
         all["Connection"] = "close"
         for (k, v) in all { out += "\(k): \(v)\r\n" }
         var data = Data((out + "\r\n").utf8)

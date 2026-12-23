@@ -413,4 +413,40 @@ import Testing
         #expect(!store.stuck && store.problems.count == 1 && store.config.island.expandedW == 560 && store.config.music.lyrics)
         #expect(store.set(table: "music", key: "player", value: "\"music\""))
     }
+
+    /// One harmless problem before, one that spoils the whole file after: the same number, not the same trouble.
+    @Test func whatWouldSpoilTheFileIsNotWrittenThoughItHasAProblemAlready() throws {
+        let text = Data("bogus = 1\nisland.idle = \"clock\"\n".utf8)
+        try write(text)
+        let store = ConfigStore(gate: host.gate)
+        #expect(!store.stuck && store.problems.count == 1)
+        #expect(!store.set(table: "island", key: "idle", value: "\"hidden\""))
+        #expect(try Data(contentsOf: url) == text)
+        #expect(!store.stuck)
+    }
+
+    @Test func aFileThatStartsWithAByteOrderMarkIsReadLikeAnyOther() throws {
+        try write(Data([0xEF, 0xBB, 0xBF]) + Data("theme = \"black\"\n".utf8))
+        let store = ConfigStore(gate: host.gate)
+        #expect(store.config.theme == "black" && store.problems.isEmpty)
+    }
+}
+
+@Suite struct LanguageFiles {
+    @Test func everyTranslationKeepsThePlaceholdersAndNoLineComesTwice() throws {
+        func placeholders(_ s: Substring) -> Int {
+            s.components(separatedBy: "{").dropFirst().filter { $0.drop(while: \.isNumber).hasPrefix("}") }.count
+        }
+        let folder = try #require(AppResources.url("lang"))
+        for lang in Lang.allCases where lang != .en {
+            let text = try String(contentsOf: folder.appendingPathComponent("\(lang.rawValue).txt"), encoding: .utf8)
+            var seen = Set<Substring>()
+            let wrong = text.split(whereSeparator: \.isNewline).first { line in
+                guard !line.hasPrefix("#"), let tab = line.firstIndex(of: "\t") else { return false }
+                let key = line[..<tab]
+                return !seen.insert(key).inserted || placeholders(key) != placeholders(line[tab...])
+            }
+            #expect(!seen.isEmpty && wrong == nil, "\(lang.rawValue): \(wrong ?? "no lines")")
+        }
+    }
 }

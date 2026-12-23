@@ -10,6 +10,49 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: what a review before Phase 6 found with new tests
+
+A review of the whole code on 2026-12-23 listed the logic that no test would
+catch breaking. The tests written for it found eight faults, fixed with them:
+
+- **Settings could spoil `config.toml`.** An edit was refused only when it
+  raised the *number* of problems, and a file that can't be read at all counts
+  as one. With one harmless problem already there (an unknown key) and the key
+  written as `island.idle = …`, a click in Settings wrote the key a second
+  time, and the file was then locked until repaired by hand. Now a result that
+  can't be read as a whole is never written.
+- **`FileGate.remove` and `move` took Condu's own folders.** A damaged
+  `clipboard.json` naming the file `..` would have deleted the whole data
+  folder. The two folders themselves are refused now; what is in them is not.
+- **A value of the wrong kind became the lowest one allowed:**
+  `opacity = "80"` gave 0, `latitude = "x"` gave −90 (the weather of the South
+  Pole). It is reported and counts as not set.
+- **Text with a Windows line end** (`\r\n`) was written into `config.toml`
+  as a raw line break, which the file could not be read with.
+- **A calendar title was garbled** when the file's line fold cut a letter in
+  two ("Café" came out with two "�"): the lines are joined before the bytes
+  are read as text.
+- **`--data-dir --settings`** took `--settings` for the folder; the same with
+  `--e2e`. An option is no longer taken for a value.
+- **Two crashes:** `{-1}` in a language file (a place before the first), and
+  a `config.toml` with lists nested thousands deep, which crashed at every
+  start. Lists may now be nested 32 deep.
+- New tests besides: files kept by today's version still read (fixed texts for
+  notes, tasks, the shelf, the countdown, calendars, recents, screen time,
+  wallpapers and the kept tab); the cautious defaults one by one; a sealed text
+  that is damaged or another key's; a key file that can't be read is not
+  replaced; the exact keys of `alt+space` and the others; a key going up goes
+  where its press went; every permission button asks once and opens its page
+  once refused; the placeholders of all eleven language files; all-day events
+  away from UTC, one cancelled time of a series, the days the clocks change;
+  an answer longer than allowed that does not say so.
+- Three end-to-end tests could not fail for what they name and can now: the
+  language test checks a translated word from the built app, the Settings
+  test opens every page there is, and the widest island is the exact number.
+- After this: `make test` 727 tests in 100 suites, `make e2e` 69 in 7; the
+  app's size is unchanged (3,404 KB in files).
+- Not fixed here: the review's other findings, which wait for the user's word.
+
 ### Fixed: closed notifications came back, and the count missed ones read elsewhere
 
 - A notification closed in the Notifications tab came back after Condu was
