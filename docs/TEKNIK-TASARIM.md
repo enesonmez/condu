@@ -339,7 +339,8 @@ tutar.
   ardındaki yorum (`# koyu olsun`) korunur. Eksik tablo dosyanın sonuna eklenir.
 - **Güvenlik ağı:** `ConfigStore.set` önce dosyayı yeniden okur (bir
   düzenleyicinin az önce kaydettiği ezilmesin), sonra yeni metni ayrıştırır;
-  sorun sayısı artıyorsa dosyaya yazmaz.
+  sorun sayısı artıyorsa ya da dosya bütün olarak okunamaz hale gelecekse
+  dosyaya yazmaz.
 - **Sekme listesi:** `panels` sırayı ve hangi sekmelerin açık olduğunu tutar.
   Sonradan eklenecek sekmeler `laterPanels` ve `panels_version` ile eski listelere
   bir kez eklenir.

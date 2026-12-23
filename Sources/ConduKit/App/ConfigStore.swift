@@ -84,7 +84,9 @@ public final class ConfigStore {
 
     private func write(_ table: String, _ key: String, _ value: String) -> Bool {
         let next = ConfigEdit.set(text, table: table, key: key, value: value)
-        guard Config.parse(next).1.count <= problems.count else {
+        let found = Config.parse(next).1
+        // A file that can't be read at all counts as one problem only: it is never written, however many there were.
+        guard found.count <= problems.count, !found.contains(where: \.wholeFile) else {
             Log.debug("config: \(table).\(key) not written: it would not be valid")
             return false
         }
