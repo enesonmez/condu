@@ -75,7 +75,7 @@ public enum ICS {
     /// The calendar's own name, when it gives one.
     static func name(_ lines: [String]) -> String? {
         for line in lines {
-            guard let p = Prop(line), p.name == "X-WR-CALNAME" else { continue }
+            guard line.prefix(12).uppercased() == "X-WR-CALNAME", let p = Prop(line), p.name == "X-WR-CALNAME" else { continue }
             let n = String(unescape(p.value).trimmingCharacters(in: .whitespaces).prefix(nameMost))
             return n.isEmpty ? nil : n
         }
@@ -224,6 +224,9 @@ public enum ICS {
         var recurrenceID: When?
         var cancelled: Bool
 
+        /// The properties read below; the others aren't even taken apart.
+        static let names: Set<Substring> = ["DTSTART", "DTEND", "DURATION", "SUMMARY", "UID", "RRULE", "EXDATE", "RECURRENCE-ID", "STATUS"]
+
         init?(_ props: [Prop], nameless: String) {
             func find(_ name: String) -> Prop? { props.first { $0.name == name } }
             func first(_ name: String) -> When? { find(name)?.times.first }
@@ -285,7 +288,8 @@ public enum ICS {
         var props: [Prop]?
         var inner = 0
         for line in lines {
-            let upper = line.uppercased()
+            // Enough to know the line by: the longest name read has 13 letters.
+            let upper = line.prefix(14).uppercased()
             if upper == "BEGIN:VEVENT" {
                 props = []
                 inner = 0
@@ -298,7 +302,7 @@ public enum ICS {
                     inner += 1
                 } else if upper.hasPrefix("END:") {
                     inner -= 1
-                } else if inner == 0, let p = Prop(line) {
+                } else if inner == 0, Raw.names.contains(upper.prefix { $0 != ";" && $0 != ":" }), let p = Prop(line) {
                     props?.append(p)
                 }
             }

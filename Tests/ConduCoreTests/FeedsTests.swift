@@ -582,6 +582,29 @@ private func all(_ text: String) -> [CalEvent] {
         #expect(e.count == 1)
     }
 
+    @Test func longPropertiesNothingReadsChangeNothingWhereverTheyStand() {
+        let props = ["UID:a", "dtstart;TZID=Europe/Berlin:20261210T090000", "DTEND;TZID=Europe/Berlin:20261210T100000", "SUMMARY;LANGUAGE=en:Team: plan",
+                     "RRULE:FREQ=DAILY;COUNT=4", "EXDATE;TZID=Europe/Berlin:20261211T090000", "STATUS:CONFIRMED"]
+        let moved = ["UID:a", "RECURRENCE-ID;TZID=Europe/Berlin:20261212T090000", "DTSTART:20261212T150000Z", "DURATION:PT30M", "SUMMARY:Moved"]
+        let unused = ["DESCRIPTION:DTSTART:20300101T000000Z " + String(repeating: "blah ", count: 60), "ATTENDEE;CN=\"SUMMARY:x\":mailto:a@b.c",
+                      "SUMMARY-X:no", "RECURRENCE-IDS:20261210T090000Z", "BEGINNING:x", "UID", "é:x"]
+        func event(_ p: [String], _ between: [String]) -> String {
+            (["BEGIN:VEVENT"] + between + p.flatMap { [$0] + between } + ["END:VEVENT", ""]).joined(separator: "\r\n")
+        }
+        let plain = all(cal(event(props, []) + event(moved, [])))
+        #expect(plain.map { $0.title } == ["Team: plan", "Moved", "Team: plan"])
+        #expect(all(cal(event(props, unused) + event(moved, unused))) == plain)
+    }
+
+    @Test func aPropertyNothingReadsIsNotTakenApart() {
+        // Looking for its colon through all its letters took seconds.
+        let lines = ["BEGIN:VEVENT", "DTSTART:20261210T090000Z", "ATTENDEE;CN=" + String(repeating: "x", count: 10_000_000) + ":a", "END:VEVENT"]
+        let began = Date()
+        #expect(ICS.rawEvents(lines, nameless: "").count == 1)
+        #expect(ICS.name(lines) == nil)
+        #expect(Date().timeIntervalSince(began) < 1)
+    }
+
     @Test func alarmsInsideAnEventDoNotChangeIt() {
         let e = all(cal("BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:Dentist\r\nDTSTART:20261210T090000Z\r\nBEGIN:VALARM\r\nSUMMARY:Reminder\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n"))
         #expect(e.map { $0.title } == ["Dentist"])
