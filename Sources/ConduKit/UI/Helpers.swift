@@ -98,7 +98,12 @@ extension Timer {
 
     /// Runs once, when the clock comes to `at` (minutes of local time since 1970); soon if that is over.
     static func when(_ at: Int, _ work: @escaping (Timer) -> Void) -> Timer {
-        let wait = WallClock.date(minutes: at).timeIntervalSince(Now.date)
+        when(WallClock.date(minutes: at), work)
+    }
+
+    /// Runs once, at `moment`; soon if that is over.
+    static func when(_ moment: Date, _ work: @escaping (Timer) -> Void) -> Timer {
+        let wait = moment.timeIntervalSince(Now.date)
         return main(max(0.2, wait + 0.05), repeats: false, tolerance: wait > 120 ? 1 : 0.1, work)
     }
 }

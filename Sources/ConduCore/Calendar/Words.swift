@@ -238,8 +238,9 @@ public enum ReminderWords {
         return first.uppercased() + s.dropFirst()
     }
 
-    /// What to say, and when. `picked` is the day on show, for text that names none.
-    public static func read(_ text: String, picked: Day, now: Int) -> Result<(what: String, at: Int), Why> {
+    /// What to say, and when. `picked` is the day on show, for text that names none. `ahead` is the length of
+    /// time for one given as "in 30 minutes": that many real minutes, whatever the clocks do meanwhile.
+    public static func read(_ text: String, picked: Day, now: Int) -> Result<(what: String, at: Int, ahead: Int?), Why> {
         var body = Substring(text.drop(while: { $0.isWhitespace }))
         let low = body.lowercased()
         if let lead = leads.first(where: { low.hasPrefix($0) }) { body = body.dropFirst(lead.count) } else { body = Substring(text) }
@@ -247,8 +248,10 @@ public enum ReminderWords {
         let today = WallClock.day(of: now)
         let ahead = findIn(&w)
         let at: Int
+        var length: Int?
         if let a = ahead, !a.inDays {
             at = now + a.minutes
+            length = a.minutes
         } else {
             let time = findClock(&w)
             let named: (Day, Bool)?
@@ -263,7 +266,7 @@ public enum ReminderWords {
         var what = w.rest()
         while let last = what.last, ",;- ".contains(last) { what.removeLast() }
         what = capital(what)
-        return .success((what.isEmpty ? tr("Reminder") : what, at))
+        return .success((what.isEmpty ? tr("Reminder") : what, at, length))
     }
 
     static func when(_ time: Clock?, _ named: (Day, Bool)?, picked: Day, today: Day, now: Int) -> Result<Int, Why> {

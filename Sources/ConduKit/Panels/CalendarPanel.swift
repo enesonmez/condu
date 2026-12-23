@@ -73,7 +73,7 @@ final class CalendarPanel: Panel {
     /// Says what is due, and waits for the next one: only for that, however far off it is.
     private func check() {
         let now = WallClock.minutes()
-        let due = reminders.takeDue(now: now)
+        let due = reminders.takeDue(now: now, real: Int(Now.date.timeIntervalSince1970))
         if !due.isEmpty {
             save()
             for r in due {
@@ -95,7 +95,7 @@ final class CalendarPanel: Panel {
         timer?.invalidate()
         timer = nil
         guard let next = reminders.next else { return }
-        timer = Timer.when(next.at) { [weak self] _ in self?.check() }
+        timer = Timer.when(next.fires()) { [weak self] _ in self?.check() }
     }
 
     /// (Locked calendars count as one: they can't say their events until the user has looked.)
@@ -398,14 +398,17 @@ final class CalendarPanel: Panel {
         guard !text.isEmpty else { return }
         switch ReminderWords.read(text, picked: picked, now: WallClock.minutes()) {
         case .success(let r):
-            guard reminders.add(String(r.what.prefix(200)), at: r.at) else {
+            // "In 30 minutes" is a length of time: kept as the moment, and shown at what the clock will say then.
+            let real = r.ahead.map { Int(Now.date.timeIntervalSince1970) + $0 * 60 }
+            let at = real.map { WallClock.minutes(Date(timeIntervalSince1970: TimeInterval($0))) } ?? r.at
+            guard reminders.add(String(r.what.prefix(200)), at: at, instant: real) else {
                 problem = tr("That is as many reminders as fit.")
                 return
             }
             draft = ""
             problem = ""
             // Show the day it landed on.
-            picked = WallClock.day(of: r.at)
+            picked = WallClock.day(of: at)
             shown = Month(of: picked)
             save()
             arm()

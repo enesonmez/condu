@@ -248,6 +248,19 @@ import Testing
         let old = Data(#"[{"what":"tea","at":100}]"#.utf8)
         let list = try JSONDecoder().decode([Reminder].self, from: old)
         #expect(list == [Reminder(what: "tea", at: 100)])
+        // One given as a length of time keeps its moment, and an older Condu reads the file without it.
+        let timed = Reminder(what: "tea", at: 100, instant: 6030)
+        let kept = try JSONEncoder().encode([timed])
+        #expect(try JSONDecoder().decode([Reminder].self, from: kept) == [timed])
+        #expect(String(decoding: kept, as: UTF8.self).contains(#""instant":6030"#))
+    }
+
+    @Test func oneGivenAsALengthOfTimeGoesByTheMomentNotTheClock() {
+        var r = ReminderList(now: 0)
+        r.add("tea", at: 100, instant: 6000)
+        r.add("call", at: 100)
+        #expect(r.takeDue(now: 100, real: 5999).map(\.what) == ["call"], "the clock shows its time, the moment has not come")
+        #expect(r.takeDue(now: 40, real: 6000).map(\.what) == ["tea"], "the moment has come, though the clock was set back")
     }
 }
 
@@ -276,11 +289,11 @@ import Testing
         let now = WallClock.minutes(typed, zone: zone)
         let r = try ReminderWords.read(text, picked: WallClock.day(of: now), now: now).get()
         var list = ReminderList(now: now), out: [Date] = []
-        list.add(r.what, at: r.at)
-        let first = often ? typed : max(typed, WallClock.date(minutes: r.at, zone: zone))
+        list.add(r.what, at: r.at, instant: r.ahead.map { Int(typed.timeIntervalSince1970) + $0 * 60 })
+        let first = often ? typed : max(typed, try #require(list.coming.first).fires(zone: zone))
         for minute in 0...1440 {
             let at = first.addingTimeInterval(Double(minute) * 60)
-            out += list.takeDue(now: WallClock.minutes(at, zone: zone)).map { _ in at }
+            out += list.takeDue(now: WallClock.minutes(at, zone: zone), real: Int(at.timeIntervalSince1970)).map { _ in at }
         }
         return out
     }

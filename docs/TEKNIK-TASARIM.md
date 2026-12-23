@@ -601,6 +601,10 @@ nesnedir ve `AppServices` tarafından yönetilir.
 Takvimdeki bütün zamanlar "1970'ten beri yerel saatin dakikaları"dır
 (`WallClock`, `ConduCore/Calendar/Dates.swift`): duvardaki saatin gösterdiği
 değer. 18:00'e kurulan hatırlatıcı, saat dilimi ne yaparsa yapsın 18:00'de kalır.
+Tek ayrıcalık süre olarak verilen hatırlatıcıdır ("30 dakika sonra"): o bir
+süredir, saat değil. Yanında anın kendisi de tutulur (`Reminder.instant`,
+1970'ten beri saniye) ve zamanı ona göre gelir; yoksa saatlerin ileri ya da geri
+alındığı gece bir saat erken ya da geç söylenirdi.
 `Day` ve `Month` saf Gregoryen hesap yapar (gün numarası, hafta günü, altı
 haftalık ay ızgarası). Gün ve ay adları `DateText` ile, uygulamanın konuştuğu
 dile göre Foundation'dan alınır; 12/24 saat biçimi Mac'in bölge ayarından.
