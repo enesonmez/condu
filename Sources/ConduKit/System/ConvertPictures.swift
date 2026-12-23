@@ -31,14 +31,13 @@ enum ConvertPictures {
     }
 
     /// The picture in `url` as it is meant to be seen (its orientation
-    /// applied) at its full size; the first frame of one that moves.
+    /// applied) at its full size; the first frame of one that moves. Nil
+    /// when it can't be read or has more than `PictureTools.mostPixels`.
     static func read(_ url: URL) -> CGImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
-              CGImageSourceGetCount(source) > 0,
-              let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let w = (info[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue,
-              let h = (info[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue, w > 0, h > 0 else { return nil }
-        let orientation = (info[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
+              let (w, h) = PictureTools.pixelSize(source), w <= PictureTools.mostPixels / h else { return nil }
+        let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let orientation = (info?[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
         if orientation == 1 {
             return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
         }

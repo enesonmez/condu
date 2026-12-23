@@ -381,6 +381,24 @@ private let red = [255, 0, 0], blue = [0, 0, 255], white = [255, 255, 255]
         #expect(bench.names() == ["one.png", "two.png"])
     }
 
+    @Test func aSmallFileThatUnpacksToGigabytesIsRefusedBeforeItIsOpened() throws {
+        /// One colour, a bit for each pixel: 25 MB in memory, about 110 KB as a file.
+        func black(_ w: Int, _ h: Int) throws -> Data {
+            let row = (w + 7) / 8, all = try #require(CGDataProvider(data: Data(count: row * h) as CFData))
+            return Sample.file(try #require(CGImage(width: w, height: h, bitsPerComponent: 1, bitsPerPixel: 1, bytesPerRow: row,
+                                                    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [], provider: all, decode: nil,
+                                                    shouldInterpolate: false, intent: .defaultIntent)), "public.png")
+        }
+        let bench = ConvertBench()
+        let huge = bench.put(try black(20_000, 10_001), "huge.png")
+        for to in [ConvertTo.jpg, .pdf] {
+            let out = bench.convert([huge], .picture, to)
+            #expect(out.made.isEmpty && out.failed == [huge] && out.why == Tools.Why.unreadablePicture)
+        }
+        // The largest cameras and panoramas are read (200 megapixels: 16,320 × 12,240).
+        #expect(ConvertPictures.read(URL(fileURLWithPath: bench.put(try black(16_320, 12_240), "camera.png")))?.width == 16_320)
+    }
+
     @Test func nothingIsEverOverwritten() throws {
         let bench = ConvertBench()
         let a = bench.put(Sample.png(20, 20), "a.png")

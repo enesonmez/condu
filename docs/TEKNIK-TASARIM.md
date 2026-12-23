@@ -1522,7 +1522,8 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
   rafa gider.
 - **Okunan biçimler ve nereye:** resimler (png, jpg/jpeg, heic/heif,
   tif/tiff, bmp, gif, webp) → PNG, JPG, HEIC, PDF (birkaç resim tek PDF, her
-  biri bir sayfa), TIFF, BMP (`ConvertPictures`, ImageIO). Ses (mp3, m4a, wav,
+  biri bir sayfa), TIFF, BMP (`ConvertPictures`, ImageIO; 200 milyon pikselden
+  büyüğü hiç açılmaz, `PictureTools.mostPixels`). Ses (mp3, m4a, wav,
   flac, aac, aiff/aif, caf) → M4A, WAV, FLAC (AVFoundation; en çok iki kanal).
   Film (mp4, mov, m4v, 3gp) → MP4 (sistemin dışa aktarıcısı, en yüksek
   kalite), MP4 720p (kısa kenar en çok 720, `Tools.smallFilm`; saniyedeki bit
