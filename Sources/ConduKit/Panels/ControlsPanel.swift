@@ -87,6 +87,8 @@ final class ControlsPanel: Panel {
 
     private func watch() {
         unwatch()
+        // (Settings shows the Bluetooth list also while a paused island doesn't open.)
+        guard open else { return }
         let again: () -> Void = { [weak self] in
             self?.read()
             self?.namesCame()
@@ -407,10 +409,10 @@ final class ControlsPanel: Panel {
             // (Not listened to before its list was used, nor while macOS hadn't allowed it.)
             let listened = tokens.contains { $0.0 == "bluetooth" }
             if !listened { watch() }
-            // Also when the list was used long ago: macOS may have forgotten its permission, and `watch` above
-            // then waited for the user's answer, so that nobody else has heard of it.
-            if first || !listened { NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil) }
             read()
+            // Also when the list was used long ago: macOS may have forgotten its permission, and `watch` or `read`
+            // above then waited for the user's answer, so that nobody else has heard of it.
+            if first || !listened { NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil) }
             paceLists()
         case .dark:
             if s.appearance.permission == .allowed { setDark(!state.dark, allowed: true) } else { askForDark(!state.dark) }

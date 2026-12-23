@@ -325,6 +325,25 @@ import Testing
         #expect(opened == [SystemSettings.Page.bluetoothPrivacy.rawValue] && mac.bluetoothQuestions == 0 && !island.isOpen)
     }
 
+    /// Paused, the island doesn't open for the list; macOS asks all the same.
+    @Test func bluetoothAskedForWhileTheIslandIsPausedLeavesNobodyListening() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.controls: { ControlsPanel(host: $0) }]
+        let mac = host.services.scriptControls()
+        mac.bluetoothPermission = .unasked
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.setPaused(true)
+        island.configChanged()
+        PermissionDesk(island: island).press(.bluetooth) {}
+        #expect(!island.isOpen && mac.bluetoothQuestions > 0)
+        let panel = try #require(island.panel(.controls))
+        #expect(panel.debugState()["watching"] as? [String] == [] && !mac.bluetoothWatched)
+    }
+
     @Test func aFieldAskedForBeforeItClosedTakesNoKeyboardWhenItOpensAgain() {
         let island = island()
         defer { island.shutdown() }

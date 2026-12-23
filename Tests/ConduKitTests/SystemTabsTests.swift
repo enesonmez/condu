@@ -2173,7 +2173,10 @@ extension FakeHost {
         init(_ mac: ScriptedControls) { self.mac = mac }
         var permission: Permission { mac.bluetoothPermission }
         var on: Bool? { mac.bluetoothOn }
-        func devices() -> [BluetoothDevice] { mac.devices() }
+        func devices() -> [BluetoothDevice] {
+            mac.bluetoothPermission = .allowed
+            return mac.devices()
+        }
         func connect(_ id: String) -> Bool { mac.connect(id) }
         func disconnect(_ id: String) -> Bool { mac.disconnect(id) }
         func watch(_ changed: @escaping (()) -> Void) -> Int {
@@ -2183,7 +2186,8 @@ extension FakeHost {
         func unwatch(_ token: Int) { mac.unwatch(token) }
     }
 
-    @Test func aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups() {
+    /// In Settings with the island paused, `opened` is false: the tab stays closed, and only the popups listen from then on.
+    @Test(arguments: [true, false]) func aPermissionGivenAgainWhileMacOSHeldTheCallReachesThePopups(_ opened: Bool) {
         let host = FakeHost()
         host.keep("controls.json", ["bluetooth": true])
         let (popups, mac) = made(host)
@@ -2192,13 +2196,14 @@ extension FakeHost {
         popups.follow(Config.parse("").0.popups)
         #expect(popups.listening.contains("wireless") && !popups.listening.contains("bluetooth"))
         let panel = ControlsPanel(host: host)
-        panel.opened()
+        if opened { panel.opened() }
         panel.act(Action("ctl.tile", "bluetooth"))
+        #expect((panel.debugState()["watching"] as? [String])?.isEmpty == !opened)
         #expect(popups.listening.contains("bluetooth") && !popups.listening.contains("wireless"))
         mac.paired[0].connected = true
         mac.sayBluetooth()
         #expect(host.popups.last?.title == "Headphones")
-        panel.closed()
+        if opened { panel.closed() }
         popups.stop()
     }
 }
