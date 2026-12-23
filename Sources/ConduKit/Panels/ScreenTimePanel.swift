@@ -176,7 +176,7 @@ final class ScreenTimePanel: Panel {
         case .week: about = trf("{} a day", ScreenTime.timeText(total / max(1, counter.log.usedDays(ScreenTime.week(today)))))
         case .today:
             let d = Day(number: today)
-            about = "\(DateText.weekdayLong(d.weekday)) \(DateText.dayMonth(d))"
+            about = DateText.weekdayDate(d, comma: "")
         case .day(let n):
             let d = Day(number: n)
             about = "\(DateText.weekdayLong(d.weekday)), \(DateText.dayName(d, today: Day(number: today)).lowercased())"
@@ -198,7 +198,7 @@ final class ScreenTimePanel: Panel {
             p.hit(cell, Action("time.day", String(day)), radius: 6)
             p.fill(Rect(x: cell.midX - barW / 2, y: r.y + room - h, w: barW, h: h), ms == 0 ? p.veil(0.11) : (lit ? p.accent : p.veil(0.25)),
                    radius: min(barW / 3, h / 2))
-            p.text(String(DateText.weekdayShort(Day(number: day).weekday).prefix(3)), in: Rect(x: cell.x, y: r.maxY - labelH, w: cell.w, h: labelH),
+            p.text(DateText.weekdayNarrow(Day(number: day).weekday, 3), in: Rect(x: cell.x, y: r.maxY - labelH, w: cell.w, h: labelH),
                    size: 10.5, weight: lit ? .semibold : .regular, color: lit ? p.text : p.subtext, align: .centre)
         }
     }

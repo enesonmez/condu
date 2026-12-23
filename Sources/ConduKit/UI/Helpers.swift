@@ -37,6 +37,12 @@ public enum DateText {
         return i < s.count ? s[i] : ""
     }
 
+    /// At most `letters` of it. In Vietnamese the days begin alike ("Th 2", "Th 3"): there it is "T2".
+    static func weekdayNarrow(_ weekday: Int, _ letters: Int) -> String {
+        guard I18n.shared.lang == .vi, let s = symbols().veryShortStandaloneWeekdaySymbols else { return String(weekdayShort(weekday).prefix(letters)) }
+        return s[(weekday + 1) % 7]
+    }
+
     public static func weekdayLong(_ weekday: Int) -> String {
         let s = symbols().standaloneWeekdaySymbols ?? []
         let i = (weekday + 1) % 7
@@ -49,9 +55,28 @@ public enum DateText {
         return (1...12).contains(month) && month <= s.count ? s[month - 1] : ""
     }
 
-    /// "16 December".
+    /// "16 December". (With a day the month's name may have another ending: "декабрь", but "16 декабря".)
     public static func dayMonth(_ d: Day, short: Bool = false) -> String {
-        "\(d.day) \(monthName(d.month, short: short))"
+        switch I18n.shared.lang {
+        case .ja, .zhCN: return "\(d.month)月\(d.day)日"
+        case .ko: return "\(d.month)월 \(d.day)일"
+        default: return "\(d.day) \(((short ? symbols().shortMonthSymbols : symbols().monthSymbols) ?? [])[d.month - 1])"
+        }
+    }
+
+    /// The languages that go from the large to the small: the year, the month, the day, then the weekday.
+    private static var yearFirst: Bool { [.ja, .zhCN, .ko].contains(I18n.shared.lang) }
+
+    /// "Monday, 7 December".
+    public static func weekdayDate(_ d: Day, short: Bool = false, comma: String = ",") -> String {
+        let weekday = weekdayLong(d.weekday), date = dayMonth(d, short: short)
+        return yearFirst ? "\(date) \(weekday)" : "\(weekday)\(comma) \(date)"
+    }
+
+    /// "December 2026".
+    public static func monthYear(_ month: Int, _ year: Int) -> String {
+        guard yearFirst else { return "\(monthName(month)) \(year)" }
+        return I18n.shared.lang == .ko ? "\(year)년 \(month)월" : "\(year)年\(month)月"
     }
 
     /// "Today", "Tomorrow", "Yesterday", or the weekday and date.
@@ -60,7 +85,7 @@ public enum DateText {
         case 0: return tr("Today")
         case 1: return tr("Tomorrow")
         case -1: return tr("Yesterday")
-        default: return "\(weekdayShort(d.weekday)) \(dayMonth(d, short: true))"
+        default: return (yearFirst ? [dayMonth(d), weekdayShort(d.weekday)] : [weekdayShort(d.weekday), dayMonth(d, short: true)]).joined(separator: " ")
         }
     }
 

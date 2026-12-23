@@ -171,6 +171,21 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         #expect(DateText.monthName(0).isEmpty && DateText.monthName(13).isEmpty)
     }
 
+    @Test func aDateIsWrittenTheWayItsLanguageDoes() {
+        defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
+        let day = Day(year: 2026, month: 12, day: 7)
+        for (lang, date, month) in [(Lang.en, "Monday, 7 December", "December 2026"), (.de, "Montag, 7 Dezember", "Dezember 2026"),
+                                    (.ru, "понедельник, 7 декабря", "декабрь 2026"), (.ja, "12月7日 月曜日", "2026年12月"),
+                                    (.zhCN, "12月7日 星期一", "2026年12月"), (.ko, "12월 7일 월요일", "2026년 12월")] {
+            I18n.shared.use(lang, folder: AppResources.url("lang"))
+            #expect(DateText.weekdayDate(day) == date && DateText.monthYear(12, 2026) == month, "\(lang)")
+        }
+        for lang in Lang.allCases {
+            I18n.shared.use(lang, folder: AppResources.url("lang"))
+            #expect(Set((0..<7).map { DateText.weekdayNarrow($0, 3) }).count == 7, "\(lang): each day has a name of its own")
+        }
+    }
+
     @Test func aPastedLinkIsCheckedAndThenFollowed() throws {
         TestClock.set()
         defer { TestClock.reset() }

@@ -147,9 +147,9 @@ final class CalendarPanel: Panel {
                      color: p.subtext)
         let (title, sub) = head.cutTop(19)
         // (The month in short where both are long: "segunda-feira, 7 dezembro".)
-        let weekday = DateText.weekdayLong(picked.weekday) + ", ", whole = weekday + DateText.dayMonth(picked), room = title.inset(dx: 2, dy: 0)
+        let whole = DateText.weekdayDate(picked), room = title.inset(dx: 2, dy: 0)
         let long = p.measure(whole, size: 13.5, weight: .semibold).w > room.w
-        p.text(long ? weekday + DateText.dayMonth(picked, short: true) : whole, in: room, size: 13.5, weight: .semibold)
+        p.text(long ? DateText.weekdayDate(picked, short: true) : whole, in: room, size: 13.5, weight: .semibold)
         let away = picked.number - today.number
         let subText: String
         switch away {
@@ -347,7 +347,7 @@ final class CalendarPanel: Panel {
         p.card(r)
         let inner = r.inset(dx: 8, dy: 6)
         let (head, afterHead) = inner.cutTop(24)
-        p.text("\(DateText.monthName(shown.month)) \(shown.year)", in: head.inset(dx: 4, dy: 0), size: 12.5, weight: .semibold)
+        p.text(DateText.monthYear(shown.month, shown.year), in: head.inset(dx: 4, dy: 0), size: 12.5, weight: .semibold)
         let next = Rect(x: head.maxX - 22, y: head.y + 1, w: 22, h: 22)
         let prev = next.offset(dx: -24, dy: 0)
         p.iconButton("chevron.right", in: next, Action("cal.next"), size: 9.5)
@@ -361,7 +361,7 @@ final class CalendarPanel: Panel {
         let (names, grid) = afterHead.cutTop(16)
         for (i, cell) in names.columns(7).enumerated() {
             let wd = (first + i) % 7
-            p.text(String(DateText.weekdayShort(wd).prefix(2)), in: cell, size: 9.5, weight: .medium, color: p.subtext.alpha(wd >= 5 ? 0.6 : 1),
+            p.text(DateText.weekdayNarrow(wd, 2), in: cell, size: 9.5, weight: .medium, color: p.subtext.alpha(wd >= 5 ? 0.6 : 1),
                    align: .centre)
         }
         let days = shown.grid(firstWeekday: first)
