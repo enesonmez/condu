@@ -616,9 +616,8 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [ ] `GN-13` Ayarlar penceresinde soldaki listede seçili sayfanın adı okunuyor (açık ve
       koyu görünümde). Çizim testlerinin resimlerinde seçili satır siyah bir şerit
       olarak çıkıyor; penceresiz çizimin kusuru mu, gerçek mi, yalnızca burada görülür.
-- [ ] `GN-14` Çentikli ekranda, Pencere öğeleri'ndeki zamanlayıcı bir saatten uzun
+- [x] `GN-14` Çentikli ekranda, Pencere öğeleri'ndeki zamanlayıcı bir saatten uzun
       kurulup başlatılınca kapalı adadaki kalan süre ("1:15:30") kesilmeden görünüyor.
-      Ölçülen genişliğe göre sığmaması beklenir; çizilip bakılmadı.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 

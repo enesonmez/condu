@@ -76,14 +76,20 @@ final class WidgetsPanel: Panel {
     override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
         guard countdown.state == .running else { return false }
         let left = Countdown.text(ms: countdown.left(now: DateText.nowMs))
+        /// Smaller where it would be cut: above an hour it is longer than the room beside a notch.
+        func time(_ room: Rect, _ most: Double) {
+            var size = most
+            while size > 6, p.measure(left, size: size, weight: .semibold, digits: true).w > room.w { size -= 0.5 }
+            p.text(left, in: room, size: size, weight: .semibold, align: .centre, digits: true)
+        }
         if layout.leftEar.w > 0, layout.rightEar.w > 0 {
             p.symbol(["timer", "clock"], in: layout.leftEar, size: 13, color: p.accent)
-            p.text(left, in: layout.rightEar.inset(dx: 2, dy: 0), size: 11.5, weight: .semibold, align: .centre, digits: true)
+            time(layout.rightEar.inset(dx: 1, dy: 0), 11.5)
         } else {
             let body = layout.body.inset(dx: 10, dy: 0)
             let (icon, rest) = body.cutLeft(22)
             p.symbol(["timer", "clock"], in: icon, size: 13, color: p.accent)
-            p.text(left, in: rest, size: 12, weight: .semibold, align: .centre, digits: true)
+            time(rest, 12)
         }
         return true
     }

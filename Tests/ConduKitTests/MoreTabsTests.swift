@@ -1170,6 +1170,33 @@ extension FakeHost {
         panel.stop()
     }
 
+    /// Above an hour the time has seven letters: the room beside a notch and the narrowest closed island are made for five.
+    @Test func aCountdownOfAnyLengthIsWholeOnTheClosedIsland() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let notch = ScreenInfo(id: "1", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 33)
+        let plain = ScreenInfo(id: "2", width: 1920, height: 1080, menuBarHeight: 24)
+        var narrow = IslandConfig()
+        narrow.collapsedW = 110
+        for minutes in [59, 75, 24 * 60] {
+            let host = FakeHost()
+            let (panel, _, _) = made(host)
+            panel.act(Action("timer.set", "\(minutes)"))
+            panel.act(Action("timer.start"))
+            for (name, screen, cfg) in [("notch", notch, IslandConfig()), ("plain", plain, IslandConfig()), ("narrow", plain, narrow)] {
+                let layout = Placement.layout(screen, cfg, .collapsed)
+                let texts = TextWork.look(instead: { $0 }) {
+                    Draw.closed("widgets/closed-\(name)-\(minutes)", layout, on: screen, theme: host.theme, fill: RGBA(0, 0, 0)) { p in
+                        #expect(panel.drawClosed(p, layout))
+                    }
+                }
+                let left = texts.filter { $0.text.string.contains(":") }
+                #expect(!left.isEmpty && !left.contains { Languages.isCut($0.text, in: $0.room.size) }, "\(minutes) minutes, \(name)")
+            }
+            panel.stop()
+        }
+    }
+
     @Test func aRunningTimerSurvivesARestart() {
         TestClock.set()
         defer { TestClock.reset() }

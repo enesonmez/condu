@@ -11,6 +11,15 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: a countdown above an hour was cut on the closed island
+
+- Beside a notch "1:15:00" showed as "1:1…" (`GN-14`, seen by hand on
+  2026-12-23): the text needs 45.5 pt and has 36. The narrowest closed island
+  without a notch cut it too. A countdown that doesn't fit is now drawn smaller
+  until it does; the island stays as wide as it was.
+- Tried by hand the same day. After this: `make test` 809 tests in 105 suites,
+  `make e2e` 80 in 11.
+
 ### Added: Phase 6, Completion
 
 At the phase gate (2026-12-23): `make test` 808 tests in 105 suites and `make e2e` 80 tests in 11 suites

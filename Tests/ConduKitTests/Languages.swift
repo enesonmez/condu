@@ -51,7 +51,7 @@ enum Languages {
     }
 
     /// Whether `a` loses its end or has a word broken in two.
-    private static func isCut(_ a: NSAttributedString, in room: CGSize) -> Bool {
+    static func isCut(_ a: NSAttributedString, in room: CGSize) -> Bool {
         guard a.length > 0 else { return false }
         let words = a.string
         var look = a.attributes(at: 0, effectiveRange: nil)
