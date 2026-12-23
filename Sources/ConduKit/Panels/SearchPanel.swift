@@ -31,6 +31,8 @@ final class SearchPanel: Panel {
     /// The app of the row that is being dragged, once it has moved.
     private var moved: String?
     private var rowCells: [Rect] = []
+    /// How high the list was when it was drawn last.
+    private var listH = 0.0
     private var pickedFile: Kept<[SearchResult]> { Kept("apps.json", gate: host.gate) }
     let later = Debounce(0.12)
     private var kept: Kept<[SearchResult]> { Kept("search.json", gate: host.gate) }
@@ -160,6 +162,7 @@ final class SearchPanel: Panel {
             list = below
         }
         let rowH = SearchPanel.rowH
+        listH = list.h
         p.scroll(in: list, contentHeight: Double(results.count) * rowH, &scroll) { offset in
             var y = list.y - offset
             for (i, item) in results.enumerated() {
@@ -347,7 +350,7 @@ final class SearchPanel: Panel {
         default:
             return false
         }
-        scroll.reveal(top: Double(selected) * SearchPanel.rowH, height: SearchPanel.rowH, view: 160)
+        scroll.reveal(top: Double(selected) * SearchPanel.rowH, height: SearchPanel.rowH, view: listH)
         return true
     }
 

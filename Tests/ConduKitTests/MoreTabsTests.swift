@@ -156,6 +156,28 @@ extension FakeHost {
         #expect(host.revealed.count + host.opened.count == 2)
     }
 
+    @Test func theSelectedRowIsAlwaysInSight() throws {
+        let host = FakeHost()
+        host.keep("search.json", (1...9).map { SearchResult(kind: .app, name: "App \($0)", target: "/Applications/App \($0).app") })
+        let (panel, _, _) = made(host)
+        func check(_ what: String, h: Double = Draw.usual.h) throws {
+            for step in 1...10 {
+                Draw.panel(panel, "search/scratch", h: h)
+                #expect(panel.key(.down))
+                let p = Draw.panel(panel, "search/\(what)", h: h)
+                let at = panel.debugState()["selected"] as? Int ?? -1
+                let list = try #require(p?.hits.region(id: "scroll")?.rect)
+                let top = list.y + Double(at) * SearchPanel.rowH - panel.scroll.offset
+                #expect(top >= list.y - 0.5 && top + SearchPanel.rowH <= list.maxY + 0.5, "\(what) \(step): row \(at) is at \(top), the list goes from \(list.y) to \(list.maxY)")
+            }
+        }
+        try check("down-recents")
+        type(panel, "no")
+        try check("down-low", h: 150)
+        panel.act(Action("search.pick"))
+        try check("down-picking")
+    }
+
     @Test func aFileIsShownInTheFinderWithCommandReturn() {
         let host = FakeHost()
         let (panel, _, _) = made(host)
