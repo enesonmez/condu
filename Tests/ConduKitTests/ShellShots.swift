@@ -89,6 +89,32 @@ import Testing
         }
     }
 
+    /// Without a notch, at the least width there is: the number of what is unread stands beside the time, not on it.
+    @Test func theNarrowestClosedIslandHasRoomForTheTimeAndTheNumber() throws {
+        guard case .slider(let least, _, _, _) = try #require(SettingsModel.row("island.collapsed_w")).control else { return }
+        TestClock.set(hour: 20, minute: 0)
+        defer { TestClock.reset() }
+        let plain = ScreenInfo(id: "2", width: 1920, height: 1080, menuBarHeight: 24)
+        for shape in [Shape.hanging, .floating] {
+            for (width, unread) in [(least, 0), (least, 1), (least, 12), (130, 1), (150, 0), (200, 1)] {
+                var c = IslandConfig()
+                (c.shape, c.collapsedW) = (shape, width)
+                let layout = Placement.layout(plain, c, .idle), name = "\(shape)-\(Int(width))-\(unread)"
+                let texts = TextWork.look(instead: { $0 }) {
+                    Draw.closed("shell/clock-\(name)", layout, on: plain, theme: Theme()) { PopupDrawing.clock($0, layout, notch: false, unread: unread) }
+                }
+                #expect(texts.first.map { $0.text.string.contains("00") } == true && (texts.last?.text.string == "9+") == (unread == 12))
+                var end = 0.0
+                for t in texts {
+                    let wide = Double(t.text.size().width)
+                    #expect(wide <= Double(t.room.width) + 0.5, "\(name): \(t.text.string) is cut")
+                    #expect(Double(t.room.minX) >= end, "\(name): \(t.text.string) stands on what is before it")
+                    end = Double(t.room.minX) + wide
+                }
+            }
+        }
+    }
+
     @Test func theClosedIslandThatMakesRoomForMenusIsTheNotchOrAThinLine() {
         let theme = Theme.builtins().first { $0.name == "black" }!.theme
         let notch = ScreenInfo(id: "1", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 33)

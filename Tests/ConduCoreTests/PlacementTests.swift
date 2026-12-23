@@ -118,6 +118,16 @@ enum Screens {
         }
     }
 
+    @Test func aFloatingIslandFarFromTheTopAndTallEndsOnTheScreen() {
+        var c = IslandConfig()
+        c.shape = .floating
+        c.topOffset = 200
+        c.expandedH = 600
+        let l = Placement.layout(ScreenInfo(id: "small", width: 1280, height: 800), c, .expanded)
+        #expect(l.rect.y == 224 && l.rect.maxY == 800 - 8, "\(l.rect)")
+        #expect(Placement.layout(ScreenInfo(id: "large", width: 1920, height: 1080), c, .expanded).rect.h == 600)
+    }
+
     @Test func theOpenIslandIsNeverNarrowerThanItsTabsNeed() {
         var c = IslandConfig()
         c.expandedW = 520

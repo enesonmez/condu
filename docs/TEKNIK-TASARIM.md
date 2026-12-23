@@ -153,8 +153,8 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 - Kapalı yükseklik: çentikte çentiğin yüksekliği; çentiksizde menü çubuğununki
   (en fazla 40); menü çubuğu gizliyse `collapsed_h` (en fazla 30); yüzen adada
   `collapsed_h`.
-- Hiçbir boyut ekrandan taşmaz: genişlik en fazla ekran − 16, sol kenar ekran
-  içinde kalacak şekilde kırpılır. Ada çentiğin ortasına, çentik yoksa ekranın
+- Hiçbir boyut ekrandan taşmaz: genişlik en fazla ekran − 16, yükseklik adanın
+  altında 8 nokta kalacak kadar, sol kenar ekran içinde kalacak şekilde kırpılır. Ada çentiğin ortasına, çentik yoksa ekranın
   ortasına hizalanır.
 - **Menü çubuğuna yer.** Kapalı ada (`idle`, `collapsed`, `music`), öndeki
   uygulamanın menülerinin ya da menü çubuğu simgelerinin üstüne binecekse

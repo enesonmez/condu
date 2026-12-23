@@ -135,7 +135,7 @@ public enum SettingsModel {
                 SettingRow("island", "expanded_h", "Open height", "", .slider(min: 200, max: 600, step: 10, unit: "pt")),
                 SettingRow("island", "radius_expanded", "Open corners", "", .slider(min: 0, max: 60, step: 1, unit: "pt")),
                 SettingRow("island", "collapsed_w", "Closed width", "Hanging from a notch, it is as wide as the notch needs.",
-                           .slider(min: 80, max: 600, step: 10, unit: "pt")),
+                           .slider(min: 110, max: 600, step: 10, unit: "pt")),
                 SettingRow("island", "collapsed_h", "Closed height", "Hanging from the edge, it is as tall as the menu bar.",
                            .slider(min: 20, max: 80, step: 1, unit: "pt")),
                 SettingRow("island", "radius_collapsed", "Closed corners", "", .slider(min: 0, max: 60, step: 1, unit: "pt")),

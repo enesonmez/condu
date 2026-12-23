@@ -146,7 +146,12 @@ public enum Placement {
         case .expanded:
             (w, h) = (openW, (notch ? screen.notchHeight : 0) + cfg.expandedH)
         }
-        return (min(w, most), min(h, max(40, screen.height - 2 * screenMargin)))
+        return (min(w, most), min(h, max(40, screen.height - max(screenMargin, top(screen, cfg, size)) - screenMargin)))
+    }
+
+    /// Hanging: flush with the top edge. Floating: below the menu bar (or the notch).
+    static func top(_ screen: ScreenInfo, _ cfg: IslandConfig, _ size: SizeClass) -> Double {
+        hangs(cfg) || size == .slim ? 0 : max(screen.menuBarHeight, screen.notchHeight) + cfg.topOffset
     }
 
     public static func layout(_ screen: ScreenInfo, _ cfg: IslandConfig, _ size: SizeClass) -> IslandLayout {
@@ -155,13 +160,10 @@ public enum Placement {
         let s = shoulder(cfg, size)
         let notch = screen.hasNotch && hanging
 
-        // Hanging: flush with the top edge. Floating: below the menu bar (or the notch).
-        var top = 0.0
-        if !hanging, size != .slim { top = max(screen.menuBarHeight, screen.notchHeight) + cfg.topOffset }
         // Centred on the notch, but never off the screen.
         var left = (screen.centreX - w / 2).rounded()
         left = clamp(left, 0, max(0, screen.width - w))
-        let rect = Rect(x: left, y: top, w: w, h: h)
+        let rect = Rect(x: left, y: top(screen, cfg, size), w: w, h: h)
 
         let bodyH = h - (size.isClosed || size == .level ? 0 : (notch ? screen.notchHeight : 0))
         let r = size.isClosed ? cfg.radiusCollapsed : cfg.radiusExpanded

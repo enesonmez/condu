@@ -242,7 +242,7 @@ public struct Config: Equatable {
         }
         top.table("island") { r in
             c.island.shape = r.choice("shape", c.island.shape)
-            c.island.collapsedW = r.number("collapsed_w", c.island.collapsedW, 80...600)
+            c.island.collapsedW = r.number("collapsed_w", c.island.collapsedW, 110...600)
             c.island.collapsedH = r.number("collapsed_h", c.island.collapsedH, 20...80)
             c.island.expandedW = r.number("expanded_w", c.island.expandedW, 520...1200)
             c.island.expandedH = r.number("expanded_h", c.island.expandedH, 200...600)

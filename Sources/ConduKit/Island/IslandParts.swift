@@ -75,6 +75,33 @@ enum PopupDrawing {
         p.fill(box, Painter.red, radius: d / 2)
         p.text(count > 9 ? "9+" : "\(count)", in: box, size: 9.5, weight: .bold, color: .white, align: .centre, digits: true)
     }
+
+    /// The closed island with nothing going on: the time, the day and how much is unread.
+    static func clock(_ p: Painter, _ layout: IslandLayout, notch: Bool, unread: Int) {
+        let now = Now.date
+        let time = ClockText.time(now), day = ClockText.day(now)
+        if notch {
+            p.text(day, in: layout.leftEar.inset(dx: 4, dy: 0), size: 11.5, weight: .medium, color: p.subtext, align: .centre)
+            if unread > 0 {
+                let (dot, rest) = layout.rightEar.inset(dx: 4, dy: 0).cutRight(18)
+                p.text(time, in: rest, size: 11.5, weight: .semibold, align: .centre, digits: true)
+                badge(p, unread, in: dot)
+            } else {
+                p.text(time, in: layout.rightEar.inset(dx: 4, dy: 0), size: 11.5, weight: .semibold, align: .centre, digits: true)
+            }
+        } else {
+            let body = layout.body.inset(dx: 12, dy: 0)
+            let label = unread > 0 ? body.cutRight(18).1 : body
+            let tw = p.measure(time, size: 12, weight: .semibold, digits: true).w
+            let dw = p.measure(day, size: 12, weight: .medium).w
+            // The day only where there is room for all of it.
+            let whole = tw + 8 + dw <= label.w
+            let x = label.x + (label.w - (whole ? tw + 8 + dw : tw)) / 2
+            p.text(time, in: Rect(x: x, y: label.y, w: tw + 1, h: label.h), size: 12, weight: .semibold, digits: true)
+            if whole { p.text(day, in: Rect(x: x + tw + 8, y: label.y, w: dw, h: label.h), size: 12, weight: .medium, color: p.subtext) }
+            if unread > 0 { badge(p, unread, in: body.cutRight(18).0) }
+        }
+    }
 }
 
 /// The time and the day as the Mac's region writes them.

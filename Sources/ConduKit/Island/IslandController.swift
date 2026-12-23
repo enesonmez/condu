@@ -511,30 +511,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             return
         }
         guard size == .idle else { return }
-        let now = Now.date
-        let time = ClockText.time(now), day = ClockText.day(now)
-        let badge = panels.values.reduce(0) { $0 + $1.badge }
-        if hasNotchLayout {
-            p.text(day, in: layout.leftEar.inset(dx: 4, dy: 0), size: 11.5, weight: .medium, color: p.subtext, align: .centre)
-            if badge > 0 {
-                let (dot, rest) = layout.rightEar.inset(dx: 4, dy: 0).cutRight(18)
-                p.text(time, in: rest, size: 11.5, weight: .semibold, align: .centre, digits: true)
-                PopupDrawing.badge(p, badge, in: dot)
-            } else {
-                p.text(time, in: layout.rightEar.inset(dx: 4, dy: 0), size: 11.5, weight: .semibold, align: .centre, digits: true)
-            }
-        } else {
-            let body = layout.body.inset(dx: 12, dy: 0)
-            let label = badge > 0 ? body.cutRight(18).1 : body
-            let tw = p.measure(time, size: 12, weight: .semibold, digits: true).w
-            let dw = p.measure(day, size: 12, weight: .medium).w
-            let total = min(label.w, tw + 8 + dw)
-            let x = label.x + (label.w - total) / 2
-            p.text(time, in: Rect(x: x, y: label.y, w: tw + 1, h: label.h), size: 12, weight: .semibold, digits: true)
-            p.text(day, in: Rect(x: x + tw + 8, y: label.y, w: max(0, total - tw - 8), h: label.h), size: 12, weight: .medium,
-                   color: p.subtext)
-            if badge > 0 { PopupDrawing.badge(p, badge, in: body.cutRight(18).0) }
-        }
+        PopupDrawing.clock(p, layout, notch: hasNotchLayout, unread: panels.values.reduce(0) { $0 + $1.badge })
     }
 
     /// The closed island shows the time: draw it again when the minute turns.
