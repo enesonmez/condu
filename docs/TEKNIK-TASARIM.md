@@ -1601,7 +1601,9 @@ yazamadığı (`ConvertPictures.canWrite`).
 
 `scripts/build-app.sh`:
 
-1. `swift build -c release --arch arm64 -Xswiftc -Osize -Xswiftc -gnone`.
+1. `swift build -c release --arch arm64 -Xswiftc -Osize -Xswiftc -gnone
+   -Xlinker -no_exported_symbols`. Son bayrak dışa açık ad listesini atar:
+   program bir kitaplık değildir, ona kimse bağlanmaz; ikili beşte bir küçülür.
    İkilinin yeri araç zincirine göre değişir (`.build/arm64-apple-macosx/release`,
    XCBuild'de `.build/apple/Products/Release`, Swift Build'de
    `.build/out/Products/Release`); betik yolu `--show-bin-path` ile SwiftPM'e

@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 VERSION="$(sed -n 's/^public let conduVersion = "\(.*\)"$/\1/p' Sources/ConduCore/Version.swift)"
 APP=build/Condu.app
 
-set -- -c release --arch arm64 -Xswiftc -Osize -Xswiftc -gnone
+# A program, not a library: nobody links against it, so the list of names it would offer (a fifth of the file) is left out.
+set -- -c release --arch arm64 -Xswiftc -Osize -Xswiftc -gnone -Xlinker -no_exported_symbols
 # A build that fails stops here: the program of an earlier build is still there and must not be packed instead.
 swift build "$@"
 # Where the program lands depends on the toolchain's build system, so SwiftPM
