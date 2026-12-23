@@ -340,6 +340,8 @@ final class ControlServer {
             "fields": island.canvas.fieldIDs,
             "language": I18n.shared.lang.rawValue,
             "dataDir": FileGate.shared.dataDir.path,
+            "process": Int(ProcessInfo.processInfo.processIdentifier),
+            "update": AppServices.updater.map { "\($0.state)" } ?? "",
         ]
         if let p = island.popup { out["popup"] = ["title": p.title, "body": p.body] }
         return out

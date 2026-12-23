@@ -15,11 +15,11 @@ import Testing
         return (MacRunner(paths: [.screencapture: program]), folder)
     }
 
-    @Test func theListIsTwoProgramsAtFixedPlaces() {
-        #expect(RunTool.allCases.map(\.path) == ["/usr/sbin/screencapture", "/Applications/LibreOffice.app/Contents/MacOS/soffice"])
+    @Test func theListIsThreeProgramsAtFixedPlaces() {
+        #expect(RunTool.allCases.map(\.path) == ["/usr/sbin/screencapture", "/Applications/LibreOffice.app/Contents/MacOS/soffice", "/usr/bin/ditto"])
         // On this Mac: macOS' tool is there; LibreOffice is whatever it is (only looked at, never started).
         let real = MacRunner()
-        #expect(real.has(.screencapture))
+        #expect(real.has(.screencapture) && real.has(.ditto))
         #expect(real.has(.soffice) == FileManager.default.isExecutableFile(atPath: RunTool.soffice.path))
     }
 

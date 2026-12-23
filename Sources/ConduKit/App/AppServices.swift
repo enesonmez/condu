@@ -11,6 +11,7 @@ public enum AppServices {
     /// desktop is only remembered.
     static func adapters(_ options: LaunchOptions, gate: FileGate) -> Services {
         let services = Services()
+        #if !SHIP
         guard options.e2eSocket != nil else { return services }
         // ("live" is for the one check a person asks for by hand: the real services, asked by the real app.)
         let stub = ProcessInfo.processInfo.environment["CONDU_NET"] ?? ""
@@ -26,10 +27,14 @@ public enum AppServices {
         services.scriptControls()
         // Nor is the user's Keychain: the key is a file, and a test may have macOS "ask" for it.
         // No program is started, the screen isn't read and none of macOS' own windows opens.
-        services.slots["runner"] = ScriptedRunner() as Runner
+        let runner = ScriptedRunner()
+        runner.tools.insert(.ditto)
+        runner.real = [.ditto]
+        services.slots["runner"] = runner as Runner
         services.slots["screen"] = ScriptedScreen(gate: gate) as ScreenSource
         services.slots["picker"] = ScriptedPicker() as FilePicker
         services.slots["seal"] = ScriptedSeal(gate: gate, locked: ProcessInfo.processInfo.environment["CONDU_SEAL"] == "locked") as Sealer
+        #endif
         return services
     }
 
@@ -53,12 +58,21 @@ public enum AppServices {
         popups = SystemPopups(services: app.island.services, gate: app.store.gate, paused: { [weak app] in app?.island.paused == true },
                               show: { [weak app] in app?.island.show($0) })
         popups?.follow(app.store.config.popups)
+        var key = Updater.key
+        #if !SHIP
+        // The tests sign their made-up updates with a key of their own.
+        if app.options.e2eSocket != nil, let theirs = ProcessInfo.processInfo.environment["CONDU_UPDATE_KEY"] { key = theirs }
+        #endif
+        updater = Updater(services: app.island.services, gate: app.store.gate, key: key)
+        updater?.changed = { [weak app] in if let app = app { updateChanged(app) } }
+        syncUpdates(app)
     }
 
     static func configChanged(_ app: ConduApp) {
         syncHotkeys(app)
         syncWallpaperTheme(app)
         popups?.follow(app.store.config.popups)
+        syncUpdates(app)
     }
 
     /// The popups that come from the Mac itself (volume, charger, Wi-Fi…).
@@ -67,6 +81,8 @@ public enum AppServices {
     static func stop() {
         popups?.stop()
         popups = nil
+        updateTimer?.invalidate()
+        updateTimer = nil
         Hotkeys.shared.removeAll()
         for o in observers {
             NotificationCenter.default.removeObserver(o)
@@ -168,9 +184,82 @@ public enum AppServices {
         popups?.again()
     }
 
+    // MARK: Updates
+
+    private(set) static var updater: Updater?
+    private static var updateTimer: Timer?
+    /// The user pressed "Look now": then what was found is said also when it is nothing.
+    private static var updateAsked = false
+
+    /// Looks once a day, and a minute after the start, while the user asked for it and there is an address and a key.
+    private static func syncUpdates(_ app: ConduApp) {
+        let wanted = app.store.config.general.updates && updater?.canLook(app.store.config.update.feed) == true
+        if wanted, updateTimer == nil {
+            let look: (Timer) -> Void = { [weak app] _ in
+                if let app = app { updater?.look(at: app.store.config.update.feed) }
+            }
+            updateTimer = Timer.main(24 * 3600, repeats: true, tolerance: 3600, look)
+            _ = Timer.main(60, repeats: false, tolerance: 30, look)
+        } else if !wanted {
+            updateTimer?.invalidate()
+            updateTimer = nil
+        }
+        app.settings.refresh()
+    }
+
+    /// What the update's row in Settings says, and its button.
+    static func updateWords(_ feed: String) -> (detail: String, button: String) {
+        guard let updater = updater, updater.canLook(feed) else { return (tr("Only once an address for updates is set."), tr("Look now")) }
+        switch updater.state {
+        case .unknown: return ("", tr("Look now"))
+        case .looking: return (tr("Looking…"), tr("Look now"))
+        case .newest: return (tr("This is the newest"), tr("Look now"))
+        case .out(let f): return (trf("Condu {} is out", f.version), tr("Install and restart"))
+        case .installing: return (tr("Installing…"), tr("Install and restart"))
+        case .failed(let why): return (updateTrouble(why), tr("Look now"))
+        }
+    }
+
+    private static func updateTrouble(_ why: Updater.Why) -> String {
+        switch why {
+        case .noAnswer: return tr("The update address didn't answer.")
+        case .notOurs: return tr("What came isn't signed by Condu's makers. Nothing has changed.")
+        case .cantReplace: return tr("Condu can't replace itself where it is. Move it to Applications and try again.")
+        }
+    }
+
+    /// The updater found or did something: Settings shows it, and the island says what the user has to know.
+    private static func updateChanged(_ app: ConduApp) {
+        app.settings.refresh()
+        guard let state = updater?.state else { return }
+        let asked = updateAsked
+        var say: (title: String, body: String)?
+        switch state {
+        case .out(let f): say = (trf("Condu {} is out", f.version), tr("Install it from Settings, General."))
+        case .newest: if asked { say = (tr("Updates"), tr("This is the newest")) }
+        // (One that nobody asked for fails in silence: a Mac that is offline says so often enough.)
+        case .failed(let why): if asked { say = (tr("Updates"), updateTrouble(why)) }
+        case .unknown, .looking, .installing: return
+        }
+        updateAsked = false
+        if let say = say {
+            app.island.show(Popup(kind: .message, symbols: ["arrow.down.circle"], title: say.title, body: say.body, canWait: true, key: "update"))
+        }
+    }
+
     /// A button in Settings that the app itself doesn't know.
     static func settingsAction(_ key: String, _ app: ConduApp) {
         switch key {
+        case "update":
+            guard let updater = updater, updater.canLook(app.store.config.update.feed) else {
+                app.island.show(Popup(kind: .message, symbols: ["arrow.down.circle"], title: tr("Updates"),
+                                      body: tr("Only once an address for updates is set."), canWait: true, key: "update"))
+                return
+            }
+            updateAsked = true
+            if case .out = updater.state { updater.install { [weak app] in app?.restart() } } else {
+                updater.look(at: app.store.config.update.feed)
+            }
         case "calendars":
             // The list of followed calendars is in the Calendar tab.
             guard app.store.config.panelOrder.contains(.calendar) else {

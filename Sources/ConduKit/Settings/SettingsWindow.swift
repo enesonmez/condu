@@ -15,6 +15,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     public let store: ConfigStore
     /// Rows that are something to do ("Show in Finder"): the app carries them out.
     public var onAction: ((String) -> Void)?
+    /// What a row that does something says just now in place of its usual words, already in the user's language.
+    public var says: (String) -> (detail: String, button: String)? = { _ in nil }
     /// "Start when I log in" is a switch of macOS, not only a line in the file.
     public var onLoginItem: ((Bool) -> Bool)?
     /// Shows macOS' window for picking a folder, and hands over the one that was picked.
@@ -315,7 +317,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         box.addSubview(label)
 
         var detail: NSTextField?
-        let detailText = row.id == "action.version" ? tr("A Dynamic Island for the Mac. Free and open source.") : tr(row.detail)
+        let detailText = row.id == "action.version" ? tr("A Dynamic Island for the Mac. Free and open source.")
+            : says(row.id)?.detail ?? tr(row.detail)
         if !detailText.isEmpty {
             let d = NSTextField(wrappingLabelWithString: detailText)
             d.font = NSFont.systemFont(ofSize: 11)
@@ -442,7 +445,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             pop.action = #selector(chosen(_:))
             return pop
         case .button(let title):
-            let b = NSButton(title: tr(title), target: self, action: #selector(clicked(_:)))
+            let b = NSButton(title: says(row.id)?.button ?? tr(title), target: self, action: #selector(clicked(_:)))
             b.controlSize = .small
             b.bezelStyle = .rounded
             return b

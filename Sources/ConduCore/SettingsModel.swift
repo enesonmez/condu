@@ -90,6 +90,9 @@ public enum SettingsModel {
                 SettingRow("general", "follow", "Screen", "With several screens: where the island goes.", .choice([
                     SettingChoice("follow", "Where the pointer is"), SettingChoice("primary", "The main screen"),
                 ])),
+                SettingRow("general", "updates", "Look for updates", "Once a day. A new one is installed only when you say so.", .toggle),
+                // (What it says and what its button does follow the updater: `AppServices.updateWords`.)
+                SettingRow(actionTable, "update", "Updates", "", .button(title: "Look now")),
             ]),
             SettingsPage(id: "appearance", title: "Appearance", symbol: "paintbrush", rows: [
                 SettingRow("", "theme", "Colours", "Automatic is black on a notch, so the two are one, and glass elsewhere.",
@@ -212,6 +215,7 @@ public enum SettingsModel {
             "general.language": .string(c.general.language),
             "general.start_at_login": .bool(c.general.startAtLogin),
             "general.show_menu_icon": .bool(c.general.showMenuIcon),
+            "general.updates": .bool(c.general.updates),
             "general.follow": .string(c.general.follow.rawValue),
             "general.system_accent": .bool(c.general.systemAccent),
             "island.opacity": .number(c.island.opacity ?? c.resolvedTheme(notch: false).opacity),

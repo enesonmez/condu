@@ -4,7 +4,9 @@
 //
 //   - `/usr/sbin/screencapture`, macOS' own screenshot tool, for the Tools tab;
 //   - LibreOffice's `soffice`, only if the user has installed LibreOffice in
-//     /Applications, to convert spreadsheets and presentations.
+//     /Applications, to convert spreadsheets and presentations;
+//   - `/usr/bin/ditto`, macOS' own tool, to unpack an update the user asked
+//     for, after its signature was checked (`Updater.swift`).
 //
 // A program is started by its full path, with its arguments as a list: there
 // is no shell in between, so nothing in a file's name can become a command.
@@ -23,12 +25,14 @@ import Foundation
 public enum RunTool: String, CaseIterable {
     case screencapture
     case soffice
+    case ditto
 
     /// Where the program is: a fixed place, never looked up along a path.
     var path: String {
         switch self {
         case .screencapture: return "/usr/sbin/screencapture"
         case .soffice: return "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+        case .ditto: return "/usr/bin/ditto"
         }
     }
 }
@@ -180,6 +184,8 @@ public final class ScriptedRunner: Runner {
     public var tools: Set<RunTool> = [.screencapture]
     /// What was asked, in order: the program's name and its arguments.
     public private(set) var ran: [(tool: RunTool, arguments: [String], folder: URL)] = []
+    /// The programs that are started for real all the same: macOS' unpacker, on an archive a test made itself.
+    public var real: Set<RunTool> = []
     /// What a program "does" and gives back; without one, every run works and prints nothing.
     public var answer: ((RunTool, [String], URL, StopFlag?) -> RunResult?)?
     private let lock = NSLock()
@@ -192,8 +198,9 @@ public final class ScriptedRunner: Runner {
         guard tools.contains(tool) else { return nil }
         lock.lock()
         ran.append((tool, arguments, folder))
-        let answer = self.answer
+        let (answer, real) = (self.answer, self.real)
         lock.unlock()
+        if real.contains(tool) { return MacRunner().run(tool, arguments, in: folder, timeout: timeout, stop: stop) }
         if let answer = answer { return answer(tool, arguments, folder, stop) }
         return stop?.isSet == true ? RunResult(end: .stopped, status: 15) : RunResult()
     }

@@ -32,6 +32,13 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             FileHandle.standardError.write(Data("--e2e needs --data-dir, with a folder other than the usual one\n".utf8))
             exit(2)
         }
+        #if SHIP
+        // The packaged app has no test mode at all (`scripts/package.sh` builds it so).
+        if options.e2eSocket != nil {
+            FileHandle.standardError.write(Data("this build has no --e2e\n".utf8))
+            exit(2)
+        }
+        #endif
         shared.options = options
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
@@ -84,6 +91,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         island = IslandController(store: store, services: AppServices.adapters(options, gate: store.gate))
         settings = SettingsController(store: store)
         settings.onAction = { [weak self] in self?.settingsAction($0) }
+        settings.says = { [weak self] in $0 == "action.update" ? self.map { AppServices.updateWords($0.store.config.update.feed) } : nil }
         settings.onLoginItem = { LoginItem.set($0) }
         settings.pickFolder = { [weak self] done in
             self?.island.services.picker.chooseFolder { url in
@@ -115,10 +123,12 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(openSettings), name: ConduApp.showSettings, object: nil,
             suspensionBehavior: .deliverImmediately)
+        #if !SHIP
         if let socket = options.e2eSocket {
             control = ControlServer(path: socket, app: self)
             control?.start()
         }
+        #endif
         if options.openSettings { settings.show() }
     }
 
@@ -180,7 +190,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         island.setPaused(!island.paused)
     }
 
-    @objc private func restart() {
+    @objc func restart() {
         let url = Bundle.main.bundleURL
         guard url.pathExtension == "app" else { return }
         let cfg = NSWorkspace.OpenConfiguration()
@@ -188,6 +198,13 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // The new one finds this one still running: it is told not to count it, or both would quit.
         cfg.arguments = ["--replaces", String(ProcessInfo.processInfo.processIdentifier)]
         if let dir = options.dataDir { cfg.arguments += ["--data-dir", dir] }
+        #if !SHIP
+        // The tests' Condu stays the tests': its socket, and the clipboard and the stand-in internet it was told of.
+        if let socket = options.e2eSocket {
+            cfg.arguments += ["--e2e", socket]
+            cfg.environment = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("CONDU_") }
+        }
+        #endif
         // It takes over the keys, the popups and the files: this one lets go of them first.
         AppServices.stop()
         island.shutdown()

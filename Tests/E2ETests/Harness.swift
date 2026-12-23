@@ -18,6 +18,10 @@ final class Condu {
     private var fd: Int32 = -1
     private var extraEnv: [String: String]
     private var extraArgs: [String]
+    /// The app this run starts, when it is not the built one (a copy that may replace itself).
+    private let own: URL?
+    /// The Condu that took over from the one started here (see `takeOver`).
+    private var heir: Int32 = 0
 
     static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
@@ -37,7 +41,8 @@ final class Condu {
     /// `config` is written as config.toml before the app starts; `files` are
     /// other files of the data folder (name → text).
     init(config: String? = nil, files: [String: String] = [:], env: [String: String] = [:], args: [String] = [],
-         start: Bool = true) throws {
+         bundle: URL? = nil, start: Bool = true) throws {
+        own = bundle
         guard FileManager.default.isExecutableFile(atPath: Condu.binary.path) else {
             throw E2EError(description: "no app at \(Condu.bundle.path): run `make app` first")
         }
@@ -63,7 +68,7 @@ final class Condu {
 
     func start() throws {
         let p = Process()
-        p.executableURL = Condu.binary
+        p.executableURL = own?.appendingPathComponent("Contents/MacOS/Condu") ?? Condu.binary
         p.arguments = ["--data-dir", data.path, "--e2e", socket] + extraArgs
         var env = ProcessInfo.processInfo.environment
         // The app speaks English in tests unless a test says otherwise.
@@ -94,10 +99,29 @@ final class Condu {
         }
         guard let p = process else { return }
         let deadline = Date().addingTimeInterval(5)
-        while p.isRunning, Date() < deadline { usleep(20_000) }
+        while p.isRunning || (heir > 0 && kill(heir, 0) == 0), Date() < deadline { usleep(20_000) }
         if p.isRunning { p.terminate() }
+        if heir > 0, kill(heir, 0) == 0 { kill(heir, SIGTERM) }
         p.waitUntilExit()
-        process = nil
+        (process, heir) = (nil, 0)
+    }
+
+    /// The app started itself anew (after an update): waits for the new one, which has the socket now.
+    func takeOver() throws {
+        let before = pid
+        close(fd)
+        fd = -1
+        let deadline = Date().addingTimeInterval(30)
+        while Date() < deadline {
+            if connect(), let now = (try? state())?["process"] as? Int, Int32(now) != before {
+                heir = Int32(now)
+                return
+            }
+            if fd >= 0 { close(fd) }
+            fd = -1
+            usleep(100_000)
+        }
+        throw E2EError(description: "no new Condu took the socket over")
     }
 
     /// `env` is added to what the app was started with.
