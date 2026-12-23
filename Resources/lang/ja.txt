@@ -99,7 +99,7 @@ Microphone	マイク
 Minimal	ミニマル
 More Bluetooth settings	その他の Bluetooth 設定
 More Wi-Fi settings	その他の Wi-Fi 設定
-More files	その他のファイル
+More files	他のファイル
 Mostly clear	おおむね晴れ
 Mouse	マウス
 Move	移動
@@ -269,14 +269,14 @@ Hidden	非表示
 # Condu: texts that are new in the Mac version.
 A Dynamic Island for the Mac. Free and open source.	Mac のための Dynamic Island。無料のオープンソースです。
 Add a task, such as “pay rent friday”	タスクを追加（例：家賃を払う 18:00）
-Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	「6pm」「tomorrow 9:30」「in 10 min」のように時刻を追加してください。
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	時刻を追加：「6pm」「tomorrow 9:30」「in 10 min」など
 Apps, settings, files, or a sum	アプリ、設定、ファイル、計算式
 Choose which ones in Settings.	表示するものは設定で選べます。
 Clipboard history is off	クリップボードの履歴はオフです
-Close what is open on it and try again.	開いている項目を閉じてから、もう一度お試しください。
+Close what is open on it and try again.	開いている項目を閉じて再試行してください。
 Coming in a later version	今後のバージョンで追加予定
 Condu Settings	Condu の設定
-Copied	コピーしました
+Copied	コピー済み
 Done	完了
 Drag files onto the island. They wait here until you drag them out again.	ファイルをアイランドにドラッグすると、取り出すまでここに置いておけます。
 Go on	再開

@@ -11,6 +11,13 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: two faults the first tests on macOS 15 found
+
+- A `config.toml` saved with a byte order mark, as some editors do, was not
+  read: macOS 26 leaves the mark out by itself, macOS 15 doesn't.
+- Four Japanese texts were cut where macOS 15 draws Japanese in a wider font than
+  macOS 26 ("Copied" in its popup, for one). They are shorter now.
+
 ### Added: what a first release needs
 
 - **How Condu is handed out** is decided: GitHub Releases, signed with a
