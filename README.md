@@ -661,7 +661,7 @@ sound = true              # a sound with these and with your reminders
 [widgets]
 place = ""                # town or city for the weather; empty asks nothing
 unit = "auto"             # auto, celsius or fahrenheit
-# latitude = 38.72        # give both to skip looking the name up
+# latitude = 38.72        # give both: then no name is needed or looked up
 # longitude = -9.14
 
 [wallpapers]

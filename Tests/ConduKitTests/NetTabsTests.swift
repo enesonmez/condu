@@ -541,6 +541,27 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    @Test func aPositionAloneIsEnoughAndATypedPlaceTakesOverFromIt() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[widgets]\nlatitude = 38.7223\nlongitude = -9.1393\n")
+        let net = host.fakeNet { Data(($0.contains("geocoding") ? WeatherTab.place : WeatherTab.forecast()).utf8) }
+        let (panel, tile) = made(host)
+        host.onConfig = { panel.configChanged() }
+        panel.opened()
+        #expect(net.hosts == ["api.open-meteo.com"] && net.asked.last?.contains("latitude=38.72&longitude=-9.14") == true)
+        #expect(tile.report?.place == "38.72, -9.14", "without a name it is called by what was asked for")
+        Draw.panel(panel, "weather/position-alone")
+        Draw.panel(panel, "weather/position-alone-narrow", w: Draw.narrow.w)
+        // A place typed in the tile is that place's weather, not Lisbon's under its name; nothing is asked in between.
+        panel.act(Action("weather.edit"))
+        panel.fieldCommitted("weather.place", "Lisbon")
+        #expect(host.config.widgets.latitude == nil && host.config.widgets.longitude == nil)
+        #expect(net.asked.count == 3 && net.asked[1].contains("name=Lisbon&"))
+        #expect(net.asked.last?.contains("longitude=-9.13") == true && tile.report?.place == "Lisbon")
+        panel.stop()
+    }
+
     @Test func aPlaceChangedWhileTheOldOneIsAskedAboutIsAskedForNext() {
         TestClock.set()
         defer { TestClock.reset() }
@@ -572,7 +593,7 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         // Cleared meanwhile: nothing more is asked, and the field is there to type in.
         TestClock.advance(minutes: 31)
         panel.opened()
-        host.setConfig(table: "widgets", key: "place", value: "\"\"")
+        for key in ["place", "latitude", "longitude"] { host.setConfig(table: "widgets", key: key, value: "\"\"") }
         panel.configChanged()
         let asked = net.asked.count
         held.release()

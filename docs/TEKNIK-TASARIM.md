@@ -959,13 +959,14 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 `WeatherTile` (`Panels/WeatherTile.swift`, `SkyPicture` ile) + `Weather`
 (`ConduCore/Weather.swift`).
 
-- Yer yazılana kadar hiçbir şey sorulmaz. "Town or city" alanına yazılıp Return'e
+- Yer (ya da Ayarlar'da konumu) yazılana kadar hiçbir şey sorulmaz. "Town or city" alanına yazılıp Return'e
   basılınca yer `[widgets] place` olarak dosyaya yazılır (Esc alanı bırakır).
 - Open-Meteo'ya iki istek: önce yerin konumu (`geocoding-api…`, ad ile), sonra
   hava (`api…`, iki ondalığa yuvarlanmış konum ile). Konum bir kez bulunur ve
   bellekte tutulur; yer değişene ya da uygulama kapanana kadar yeniden
   sorulmaz. `[widgets]` altında `latitude` ve `longitude` verilmişse ad hiç
-  sorulmaz.
+  sorulmaz ve gerekmez: ad boşsa karonun başlığı iki sayıdır. Karoya yeni bir
+  yer yazılınca iki sayı silinir; yoksa eski yerin havası yeni adla görünürdü.
 - Hava, sekme açılınca ve en çok 30 dakikada bir sorulur; başarısız olursa 20
   saniye sonra yeniden sorulabilir. Süre, Mac uyurken de ilerleyen saatle
   ölçülür. Yanıt gelmezse eski hava aynı gün içinde durur; başka bir güne

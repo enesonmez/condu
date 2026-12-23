@@ -1,7 +1,7 @@
 // The weather tile of the Widgets tab. Nothing is asked of the internet
-// until the user has typed a place; then Open-Meteo is asked for that place
-// when the tab is opened, at most every half hour. The place's name and
-// position are all that is sent.
+// until the user has typed a place, or its position in Settings; then
+// Open-Meteo is asked for that place when the tab is opened, at most every half
+// hour. The place's name and position are all that is sent.
 
 import AppKit
 import ConduCore
@@ -37,14 +37,18 @@ final class WeatherTile {
         guard typed != place || at?.latitude != position?.latitude || at?.longitude != position?.longitude else { return }
         place = typed
         position = at
-        found = at.map { WeatherPlace(name: typed, country: "", latitude: $0.latitude, longitude: $0.longitude) }
+        // Without a name it is called by what is asked for.
+        found = at.map { a in
+            let name = typed.isEmpty ? String(format: "%.2f, %.2f", a.latitude, a.longitude) : typed
+            return WeatherPlace(name: name, country: "", latitude: a.latitude, longitude: a.longitude)
+        }
         report = nil
         trouble = nil
         asked = nil
     }
 
     private func ask() {
-        guard !place.isEmpty, !waiting, Weather.stale(asked: asked, failed: trouble != nil, now: nowMs) else { return }
+        guard !place.isEmpty || position != nil, !waiting, Weather.stale(asked: asked, failed: trouble != nil, now: nowMs) else { return }
         // Another day has begun: the old report's "now" and "today" are over, whether or not an answer comes.
         if let last = asked, WallClock.today(Date(timeIntervalSince1970: Double(last) / 1000)) != WallClock.today() { report = nil }
         asked = nowMs
@@ -191,8 +195,14 @@ final class WeatherTile {
         editing = false
         draft = ""
         guard !typed.isEmpty, typed.count <= 80 else { return }
-        // (With a position set by hand in config.toml, the name is only what the tile is called.)
+        // A position in the settings goes before the name: it is the old place's. Nothing is asked between the three.
+        let was = waiting
+        waiting = true
+        for key in position == nil ? [] : ["latitude", "longitude"] {
+            host.setConfig(table: "widgets", key: key, value: ConfigEdit.literal(""))
+        }
         host.setConfig(table: "widgets", key: "place", value: ConfigEdit.literal(typed))
+        waiting = was
         follow()
         ask()
     }
