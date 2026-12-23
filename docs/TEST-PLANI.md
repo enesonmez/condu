@@ -594,7 +594,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [ ] `GN-6` VoiceOver açıkken sekmeler ve düğmeler okunuyor ve basılabiliyor.
       **Bugün geçmez:** ada erişilebilirlik bilgisi vermiyor; önce yazılmalı.
 - [ ] `GN-7` İnternetten inmiş gibi açma (karantina işaretli `.zip` ve `.dmg`): macOS
-      ne diyor, kullanıcı nasıl açıyor. Paketleme yazılınca (Faz 6).
+      ne diyor, kullanıcı nasıl açıyor. Paketleri `make package` yapar (`dist/`).
 - [ ] `GN-8` Yükseltme: önceki sürümün üzerine yenisi konunca notlar, görevler,
       hatırlatıcılar, pano, raf, ayarlar ve ekran süresi yerinde; takvimler
       "Unlock…" ile geliyor. İkinci sürüm çıkınca.
@@ -613,6 +613,12 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       ekran, macOS'in ona verdiği numarayla tutulur (`Screens.id`). Dönmezse ya da
       ada başka ekrana giderse numara değişmiştir; kalıcı ad
       `CGDisplayCreateUUIDFromDisplayID` ile alınır.
+- [ ] `GN-13` Ayarlar penceresinde soldaki listede seçili sayfanın adı okunuyor (açık ve
+      koyu görünümde). Çizim testlerinin resimlerinde seçili satır siyah bir şerit
+      olarak çıkıyor; penceresiz çizimin kusuru mu, gerçek mi, yalnızca burada görülür.
+- [ ] `GN-14` Çentikli ekranda, Pencere öğeleri'ndeki zamanlayıcı bir saatten uzun
+      kurulup başlatılınca kapalı adadaki kalan süre ("1:15:30") kesilmeden görünüyor.
+      Ölçülen genişliğe göre sığmaması beklenir; çizilip bakılmadı.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 

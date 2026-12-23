@@ -7,8 +7,90 @@ version has been released yet.
 ## [Unreleased]
 
 The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
-finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
-"Coming in a later version" any more.
+finished; Phase 6 (Completion) is written and has passed its gate, and stays
+open until what no test can do was tried by hand. All fifteen tabs work; none
+shows "Coming in a later version" any more.
+
+### Added: Phase 6, Completion
+
+At the phase gate (2026-12-23): `make test` 808 tests in 105 suites and `make e2e` 80 tests in 11 suites
+passed, none waiting for a permission; nine are skipped unless asked for
+(the eight that touch the real services, desktop, volume and screen, and one
+that only `make package` runs with a key). 2,896 KB in files
+(2,980 KB on disk) of the 10,240 KB allowed; the
+executable is 2,175,376 bytes (2,438,208 at the Phase 5 gate); arm64 only, macOS
+11.0 and later, 50 public libraries; the forbidden-API scan found nothing; the
+language files are eleven with 537 lines each. The package made for
+handing out (`make package`, without a signing key) is 1,541,366 bytes as a
+`.zip` and 1,618,271 as a `.dmg`.
+
+**The app can now replace itself,** and nothing else of the kind: how, and
+what stops a package that is not Condu's, is in
+[SECURITY.md](SECURITY.md#updates); why, in
+[ADR 0009](docs/adr/0009-kendini-guncelleme.md) (in Turkish). Until the
+project has a signing key and a feed address, neither of which exists today,
+the updater does nothing at all.
+
+- **Settings has a row for every key of `config.toml`,** or a written reason
+  why not; a test holds the two together. New rows: the closed island's size
+  and corners, the picked screen, the assistants of the AI tab one by one, the
+  apps whose notifications are muted, the weather's position as two numbers,
+  "Look for updates" and "Look now". The page "Appearance" is called "Look"
+  now, since "Appearance" is the name of macOS' own page. The sliders reach as
+  far as the file allows; "Closed width" starts at 110 pt, where the clock
+  still fits (the file allowed 80 before; a smaller number there is reported
+  and read as 110).
+- **Start when I log in** also follows the file when it is edited by hand.
+- **Updates.** A feed says which version there is; it and the package are
+  signed with a key only the maker has, and the app holds the public half.
+  "Look for updates" (off at first) looks a minute after the start and once a
+  day and only tells; "Install and restart" fetches, checks and swaps the app
+  for the new one in one step, so a power cut leaves either the old or the
+  new one whole. `/usr/bin/ditto` is the third program Condu may start, to
+  unpack the package.
+- **Packaging.** `make package` builds the app without the tests' control
+  socket and makes a `.zip` and a `.dmg`; with a key and an address it writes
+  the signed feed too. `make update-key` makes the key, once, and only the
+  user runs it.
+- **The other ten languages** have Condu's own 273 texts (they had only those
+  of the source project). A language model wrote them and no native speaker
+  has read them. Dates are written as macOS writes them in each language, and
+  macOS' pages and permissions are called what macOS calls them. The lines no
+  text of Condu uses are gone: 439,288 bytes of language files became
+  334,880. `make gates` now stops at a text without its line in any of the
+  eleven files, a line without its text, a `{}` lost in translation and a
+  line left in English where the language has other letters.
+- **Measured** (`make measure`): memory, processor time and wake-ups of the
+  closed island, with a tab open and after it. The numbers are in
+  [docs/footprint.md](docs/footprint.md) (in Turkish).
+- **New tests of the whole app:** behind a fence that ends it at a write
+  outside its own folders (`sandbox-exec`), a minute of use with a look at
+  what memory is left, a start on the data folder 0.1.0 leaves behind, a save
+  on a full disk, and reminders across the four nights a year the clocks
+  change.
+- **Found by those tests and by two reviews, and fixed, each with a test that
+  failed first:**
+  - "in 30 minutes" was an hour off, in the Calendar and in Todo, on a night
+    the clocks change; in the hour that comes twice the Calendar's timer
+    fired without rest until the time came.
+  - The weather was not asked for with a position and no place name.
+  - Two days of the week had the same two letters over the month in
+    Portuguese; five languages wrote dates in a way of Condu's own.
+  - The narrowest closed island drew the unread count over the clock, and a
+    tall floating island reached below the screen.
+  - A picked screen that is not connected showed as a row of letters and
+    digits.
+  - An update for a newer macOS than this Mac's was put in place; a link
+    where the app should be was followed.
+- **The gates** stop at eight more file calls by name, at the updater's
+  right to its own bundle anywhere but in the updater, at any entitlement
+  that weakens the hardened runtime, and at a build older than its source.
+- **Left alone:** whether macOS gives a screen another number when its cable
+  moves to another port (one screen here; `GN-12`), and a countdown above an
+  hour on the closed island beside a notch, which by its measured width would
+  be cut (not drawn yet).
+- **To try by hand,** in `docs/TEST-PLANI.md`: `GD-4` to `GD-11` except
+  `GD-7`, `GN-11`, `GN-12`, `GU-1` to `GU-4`, and the new `GN-13` and `GN-14`.
 
 ### Fixed: a copy that reached the clipboard a moment late was never taken
 
@@ -730,7 +812,9 @@ how, is in [SECURITY.md](SECURITY.md).
 
 At the phase gate (2026-12-17): `make test` 395 tests in 63 suites,
 `make shots` 109 tests in 25 suites and `make e2e` 46 tests in 6 suites
-passed, none waiting for a permission. Seven tests are skipped unless asked
+passed, none waiting for a permission; nine are skipped unless asked for
+(the eight that touch the real services, desktop, volume and screen, and one
+that only `make package` runs with a key). Seven tests are skipped unless asked
 for: four that ask the real services, one that changes the real desktop and
 one that moves the real volume in `make test`, and one in `make e2e` where
 the built app asks the real services. The volume one was run by hand that day
@@ -936,7 +1020,9 @@ app.
 ### Added: Phase 3, Network
 
 At the phase gate (2026-12-17): `make test` 324 tests in 51 suites and
-`make e2e` 39 tests in 4 suites passed, none waiting for a permission. Six
+`make e2e` 39 tests in 4 suites passed, none waiting for a permission; nine are skipped unless asked for
+(the eight that touch the real services, desktop, volume and screen, and one
+that only `make package` runs with a key). Six
 tests are skipped unless asked for: four that ask the real services and one
 that changes the real desktop in `make test`, and one in `make e2e` where the
 built app asks the real services. The five that ask the real services were

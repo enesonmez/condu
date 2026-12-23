@@ -36,30 +36,23 @@ A phase closes when all of these hold:
 | 3 | Network | calendars followed by link, weather, Wallpapers, the colours of the desktop's picture, fetching lyrics | finished, 17 December 2026 |
 | 4 | System tabs | Music, Quick Controls, Task Manager, Screen time, Notifications, the popups from the Mac | finished, 17 December 2026 |
 | 5 | Tools | screenshots and the file converter | finished, 18 December 2026 |
-| 6 | Completion | see below | next, not started |
+| 6 | Completion | every settings page, the other ten languages, updates, packaging, the measurements, the write fence | written, at its gate on 23 December 2026; open until it was tried by hand (below) |
 
 ## Phase 6: Completion
 
-- All the settings pages.
-- The translation of the texts specific to Condu into the other ten languages,
-  and a test that every key in the code is in the language files.
-- Testing start at login on macOS 11 and 12, which need another way than 13 and
-  later (off by default; tried on macOS 26.3.1 only).
-- The update check (off by default; the flow stays off until an address is
-  set), and with it its two rows in Settings: the switch "Look for updates"
-  (`[general] updates`, which the file knows already) and the button "Look now".
-- Packaging (`scripts/package.sh`: `.zip`, `.dmg`).
-- Measuring memory and processor use (`scripts/measure.sh` →
-  [footprint.md](footprint.md)), the 15-second look of Screen time and the
-  open Task Manager among them.
-- The write fence: the app is run end to end under `sandbox-exec`, so that it
-  cannot write outside the data folder (and the folders the tests themselves
-  make, where the converter puts its results). If the tool is missing, the test
-  counts as "skipped", not "passed".
-- A 60-second endurance scenario.
+Everything on Phase 6's list is written and tested, and the gate above was
+passed on 23 December 2026; what it brought is in the
+[CHANGELOG](../CHANGELOG.md). The phase stays open until its last item is
+done, which no test can do:
+
 - Trying by hand what the tests cannot: the list is in
-  [TEST-PLANI.md](TEST-PLANI.md), section 9 (in Turkish).
-- A last pass over the documents.
+  [TEST-PLANI.md](TEST-PLANI.md), section 9 (in Turkish). Its open boxes are
+  the work that is left.
+
+Not part of the phase, and needed before a first release: the key that updates
+are signed with (`make update-key`, which only the user runs) and an address
+for the feed. Until both exist the updater does nothing; see the README's
+[Updates](../README.md#updates).
 
 ## Out of scope
 

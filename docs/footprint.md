@@ -21,6 +21,16 @@ toplamını hem diskte kaplanan yeri ölçer; ikisinden biri sınırı aşarsa
 | Faz 3 sonu, dokuz sekme ve ağ (fazı kapatan commit, kapı ölçümü, 17 Aralık 2026) | 2 446 KB | 2 524 KB | %25 |
 | Faz 4 sonu, on dört sekme ve Mac'ten gelen pop-up'lar (fazı kapatan commit, kapı ölçümü, 17 Aralık 2026) | 2 913 KB | 2 992 KB | %29 |
 | Faz 5 sonu, on beş sekmenin hepsi: Araçlar (fazı kapatan commit, kapı ölçümü, 18 Aralık 2026) | 3 243 KB | 3 320 KB | %32 |
+| Faz 6 kapısı: ayarların hepsi, on bir dil, güncelleme (kapı ölçümü, 23 Aralık 2026) | 2 896 KB | 2 980 KB | %29 |
+
+Faz 5 kapısından beri paket küçüldü. Faz 6'dan önceki gözden geçirmenin
+sonunda (commit `d30ef7a`, 23 Aralık 2026) 2 947 KB dosyalarda, 3 028 KB
+diskteydi: dışa açılan simgeler artık bağlayıcıda atılıyor. Faz 6 kapısında
+çalıştırılabilir dosya 2 175 376 B (Faz 5 kapısında 2 438 208 B), dil
+dosyaları 334 880 B'tır (gözden geçirmenin sonunda 439 288 B; Condu'nun hiçbir
+metninin kullanmadığı satırlar çıkarıldı, on dile Condu'nun kendi metinleri
+eklendi). Pakette 35 dosya var; uyumluluk denetimi yine "50 public kitaplık"
+dedi.
 
 Faz 5 sonundaki sayılar faz kapısında `make gates` ile ölçüldü; uyumluluk
 denetimi "yalnızca arm64, macOS 11.0 ve sonrası, 50 public kitaplık" dedi (Faz 4
@@ -80,11 +90,10 @@ pakete girmez (kullanıcı kendisi kurarsa ona dokunulur).
 
 On beş sekme ve Faz 3–5'in diğer parçaları çalıştırılabilir dosyaya Faz 1
 sonundan beri toplam yaklaşık 1 700 000 bayt ekledi (738 048 B'tan
-2 438 208 B'a). Faz 6'nın işleri benzer ölçüde büyütse bile paket sınırın çok
-altında kalır. Bu bir tahmindir, ölçüm değil.
+2 438 208 B'a).
 
 Depodaki `docs/pictures/` klasörü (README'nin görselleri, 34 dosya, diskte
-8 460 KB) uygulama paketine girmez ve bu sınıra sayılmaz.
+8 464 KB) uygulama paketine girmez ve bu sınıra sayılmaz.
 
 ### Veri klasörü
 
@@ -109,8 +118,14 @@ piksel boyutunda bir JPEG'dir; küçük kartlar (hizmetten geldiği gibi, her bi
 en çok 4 MB) yalnızca bir bölüm onları listelediği sürece durur. Takip edilen takvimlerin
 etkinlikleri diske yazılmaz.
 
-Dökümdeki sayılar var olan derlemenin dosyalarından okundu. İndirilecek paketin
-(`.zip`, `.dmg`) boyutu ölçülmedi; paketleme betiği Faz 6'da yazılacak.
+Dökümdeki sayılar var olan derlemenin dosyalarından okundu.
+
+### İndirilecek paket (23 Aralık 2026)
+
+`make package` ile, imza anahtarı olmadan (akış dosyası yazılmadı), yerel
+sertifikayla imzalı derlemeden: uygulama 2 830 KB dosyalarda, 2 912 KB diskte
+(testlerin denetim kanalı bu derlemede yoktur); `Condu-0.1.0.zip`
+1 541 366 B, `Condu-0.1.0.dmg` 1 618 271 B.
 
 ## Bellek ve işlemci
 
