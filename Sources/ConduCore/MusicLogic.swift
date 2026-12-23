@@ -14,9 +14,9 @@ public enum MusicPlayer: String, CaseIterable, Equatable {
         self == .music ? "com.apple.Music" : "com.spotify.client"
     }
 
-    /// The name used when talking to it.
+    /// The name the user knows it by: Apple's has one in each language.
     public var appName: String {
-        self == .music ? "Music" : "Spotify"
+        self == .music ? tr("Music") : "Spotify"
     }
 
     /// The notice the player sends to every app when what plays changes.

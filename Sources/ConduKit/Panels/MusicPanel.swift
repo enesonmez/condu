@@ -336,7 +336,7 @@ final class MusicPanel: Panel {
         p.text(t.artist, in: artist, size: 12.5, color: p.accent)
         var x = chips.x
         let y = chips.y + 6
-        for (label, on) in [(t.player == .music ? "Music" : "Spotify", false), (tr("Paused"), true)] where !on || !t.playing {
+        for (label, on) in [(t.player.appName, false), (tr("Paused"), true)] where !on || !t.playing {
             let w = p.measure(label, size: 10, weight: .semibold).w + 14
             guard x + w <= chips.maxX else { break }
             let chip = Rect(x: x, y: y, w: w, h: 18)

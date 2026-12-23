@@ -132,6 +132,14 @@ enum Languages {
         }
     }
 
+    @Test func applesMusicIsCalledInASentenceWhatTheMacCallsIt() {
+        defer { I18n.shared.use(.en, entries: [:]) }
+        for (lang, name) in [(Lang.en, "Music"), (.ja, "ミュージック"), (.ko, "음악"), (.de, "Musik")] {
+            I18n.shared.use(lang, folder: AppResources.url("lang"))
+            #expect(MusicPlayer.music.appName == name && MusicPlayer.spotify.appName == "Spotify")
+        }
+    }
+
     /// Those that come from no tab, so no other test shows them.
     @Test func theAppsOwnPopupsFitInEveryLanguage() {
         Languages.listen()
