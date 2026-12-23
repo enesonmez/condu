@@ -565,7 +565,6 @@ yalnızca testlerin kendi boşlukları durur:
 - LibreOffice: yalnızca Condu'nun tarafı, onu oynayan bir taklitle (bağımsız
   değişkenler, kopya, ayar klasörü, süre sınırı, durdurma, çıkanı alma, teslim).
 - Dönüştürücü yalnızca testlerin kendi yaptığı küçük dosyalarla sınanır.
-- Yazma çiti testi henüz yok (Faz 6).
 
 ## 9. Elle denetim listeleri
 
@@ -607,7 +606,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [ ] `GN-11` `config.toml` içinde `[general] start_at_login = true` yazıp
       kaydedince Condu, Sistem Ayarları → Giriş Öğeleri'nde görünüyor ve
       Ayarlar'daki anahtar açılıyor; `false` yazınca ikisi de geri dönüyor.
-- [ ] `GN-12` İki ekranla: Ayarlar, Genel, "Ekran" "Aşağıda seçilen" yapılıp ikinci
+- [ ] `GN-12` İki ekranla: Ayarlar, Genel, "Hangi ekran" "Aşağıda seçilen" yapılıp ikinci
       ekran seçilince ada oraya gidiyor ve orada kalıyor; ekran çıkarılınca ana
       ekrana geçiyor ve satır "Bağlı olmayan bir ekran" diyor, takılınca dönüyor.
       Aynısı ekran başka bir yuvaya takılınca ve Mac yeniden başlayınca da oluyor:

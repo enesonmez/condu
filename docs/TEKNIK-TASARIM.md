@@ -1716,5 +1716,6 @@ yazamadığı (`ConvertPictures.canWrite`).
    durur. `Updater.key` boşken ya da başka bir anahtarken de böyle olur.
 
 `scripts/update-key.sh` (`make update-key`) anahtarı bir kez yapar; nerede
-durduğu ve bedeli betiğin başındadır. Hiçbir betik bir şey yüklemez. Bellek ve
-işlemci ölçümü henüz yoktur.
+durduğu ve bedeli betiğin başındadır. Hiçbir betik bir şey yüklemez. Belleği ve
+işlemciyi `scripts/measure.sh` ölçer; sonuçları [footprint.md](footprint.md)
+içindedir.
