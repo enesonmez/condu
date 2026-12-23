@@ -34,6 +34,7 @@ yinelenmez. Bugün olan dosyalar:
 | `PlacementTests.swift` | Çentikli, çentiksiz ve harici ekranlar için sabit verilerle yerleşim; menü çubuğuna yer açma; görünürlük kuralları; yay ve kaydırma |
 | `ConfigTests.swift` | TOML alt kümesi, varsayılanlar, hata raporu, tek anahtar düzenleme |
 | `FileGateTests.swift` | İzin verilen ve reddedilen yollar, `Kept` ve `.bad` dosyası, çeviri dosyaları, veri klasörünün yeri; Faz 5 ile sonuç teslimi (`deliver`) |
+| `FullDiskTests.swift` | Dolu bir diskte kaydetme: başarısız olduğunu söyler, eski dosya bayt bayt aynı kalır. Disk, testin kendi yaptığı 4 MB'lik bir disk görüntüsüdür; `hdiutil` yapamıyorsa "skipped" |
 | `ShellLogicTests.swift` | Pop-up kuyruğu, başlatma seçenekleri, Ayarlar modeli |
 | `CalendarTests.swift` | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, not ve görev kuralları |
 | `SearchClipTests.swift` | Hesap, arama sıralaması ve son açılanlar, raf, pano deposu, sayaç |
@@ -405,7 +406,6 @@ Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `KeptFilesE2E.swift`):
 | Faz | Senaryo |
 |---|---|
 | 6 | Her sekme, çevirileri tamamlanan on dilin her birinde iki genişlikte çizilir (bugün yalnızca Türkçe) |
-| 6 | Dolu bir diskte kaydetme: var olan dosya bozulmaz |
 | 6 | Yaz saati geçişini aşan hatırlatıcı (takvim etkinlikleri için bu sınanıyor, hatırlatıcılar için değil) |
 
 ## 5. Kapılar
@@ -429,14 +429,18 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
   ayarlarına yazmaz. Dönüştürme testleri yalnızca kendi geçici klasörlerindeki
   uydurma dosyalarla çalışır; ekran görüntüsü testleri testin kendi klasörüne
   yazar.
-- **Güncelleme testleri** macOS'in kendi `ditto`, `codesign` ve `security`
-  araçlarını yalnızca testin yaptığı dosyalar üzerinde çalıştırır. Bunun dışında
-  **hiçbir test gerçek bir program başlatmaz,** bir tane dışında:
+- **Uygulamaya hiçbir test gerçek bir program başlattırmaz,** iki şey dışında:
+  güncelleme testlerinde uygulama macOS'in kendi `ditto`'sunu testin yaptığı
+  arşiv üzerinde çalıştırır; ve
   `theRealToolWritesAPicture` (`CONDU_LIVE_SCREEN=1`) gerçek `screencapture`'ı
   gerçek `MacRunner` ile, ekranın sol üst köşesindeki 8 × 8 noktalık bir kare
   için başlatır ve resmi siler. `RunTests` gerçek `MacRunner`'ı yalnızca
   sistemin zararsız programlarıyla sınar (`MacRunner(paths:)`); LibreOffice
   hiçbir testte başlatılmaz, onu oynayan bir taklit vardır.
+- Testin kendisi yalnızca `sandbox-exec` (yazma çiti), `hdiutil` (dolu disk) ve,
+  güncelleme testlerinde, yalnızca kendi yaptığı dosyalar üzerinde `ditto`,
+  `codesign` ve `security` başlatır; yaptığı diski Finder'da göstermeden bağlar,
+  sonunda ayırır ve siler.
 - Gerçek ses düzeyini değiştiren tek test (`theRealVolumeFollowsAndComesBack`)
   yalnızca `CONDU_LIVE_AUDIO=1` ile koşar: düzeyi bir tuş adımının çeyreği
   kadar (1/64) oynatır ve eski yerine koyar; sessiz durumuna ve kullanılan
