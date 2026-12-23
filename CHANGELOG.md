@@ -10,6 +10,20 @@ The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
 finished; Phase 6 (Completion) is next. All fifteen tabs work; none shows
 "Coming in a later version" any more.
 
+### Fixed: a copy that reached the clipboard a moment late was never taken
+
+- A picture copied in WhatsApp often did not show in the Clipboard tab until
+  it was copied a second or third time (found by hand on 2026-12-23).
+  WhatsApp empties the clipboard first and puts the picture there 0.16 to 0.20
+  seconds later, without the clipboard's counter changing again: seen in six
+  copies with a small watcher that notes only the kinds of data and when they
+  come. Condu looks at the counter every 0.7 seconds; when its look fell into
+  that gap it found nothing, took the change for seen and never looked again.
+- Now a change with nothing to take is looked at three more times before it
+  is let go.
+- Tried by hand the same day: every copy from WhatsApp arrived. After this:
+  `make test` 763 tests in 100 suites.
+
 ### Fixed: the findings of the review before Phase 6
 
 The review of 2026-12-23 (quality, memory and processor, security, size) left

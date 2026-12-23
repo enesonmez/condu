@@ -16,6 +16,11 @@ final class ClipboardPanel: Panel {
     private var found: [ClipItem]?
     private var timer: Timer?
     private var lastCount = -1
+    /// The change that had nothing to take when it was looked at, and how often by now.
+    private var empty = (count: -1, looks: 0)
+    /// An app may empty the clipboard first and fill it a moment later, without another change (WhatsApp with a
+    /// picture: about 0.2 s). So a change with nothing in it is looked at this many times more before it is let go.
+    static let looksAgain = 3
     private let saver = Debounce(0.6)
     private var thumbs: [String: NSImage] = [:]
     /// The files a small picture was asked for, so that each is asked for once; and which opening of the tab asked.
@@ -88,9 +93,14 @@ final class ClipboardPanel: Panel {
         guard timer != nil, !making else { return }
         let count = board.changeCount
         guard count != lastCount else { return }
-        lastCount = count
         let cfg = host.config.clipboard
-        guard let c = board.read(pictures: cfg.maxImagesMB > 0), !c.transient else { return }
+        guard let c = board.read(pictures: cfg.maxImagesMB > 0) else {
+            empty = (count, empty.count == count ? empty.looks + 1 : 1)
+            if empty.looks > ClipboardPanel.looksAgain { lastCount = count }
+            return
+        }
+        lastCount = count
+        guard !c.transient else { return }
         // A private copy is kept, sealed, only as text: a picture or files would lie on the disk in the clear.
         if c.concealed, !cfg.keepPrivate || c.text == nil || !c.files.isEmpty { return }
         let item: ClipItem

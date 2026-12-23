@@ -708,6 +708,26 @@ extension FakeHost {
         }
     }
 
+    /// Some apps empty the clipboard first and hand over what was copied a moment later, without another change.
+    @Test func aCopyThatIsNotThereYetIsLookedForAgain() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        board.content = nil
+        board.changeCount += 1
+        panel.look()
+        board.content = PasteboardContent(png: Self.png(64, 64, .systemTeal))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 1)
+        // One that stays empty is let go after a few looks: nothing is asked at every look for ever.
+        board.content = nil
+        board.changeCount += 1
+        for _ in 0...ClipboardPanel.looksAgain { panel.look() }
+        board.askedForPictures = nil
+        board.content = PasteboardContent(text: "too late")
+        panel.look()
+        #expect(board.askedForPictures == nil && panel.debugState()["count"] as? Int == 1)
+    }
+
     @Test func drawsOffEmptyAndFull() {
         defer { TestClock.reset() }
         let off = FakeHost(config: "[clipboard]\nenabled = false\n")

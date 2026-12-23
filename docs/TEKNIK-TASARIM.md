@@ -730,7 +730,10 @@ kalır.
 
 - **İzleme.** macOS pano değişince bildirim vermez; `start()` içinde 0,7 sn'lik
   bir zamanlayıcı `changeCount` sayacına bakar (tolerans 0,3 sn). Zamanlayıcı
-  kurulurken sayaç not edilir: o anda panoda olan şey alınmaz.
+  kurulurken sayaç not edilir: o anda panoda olan şey alınmaz. Sayaç
+  değişmiş ama panoda alınacak bir şey yoksa o değişikliğe üç kez daha
+  bakılır: kimi uygulamalar panoyu önce boşaltır, kopyalananı bir an sonra,
+  sayacı yeniden değiştirmeden koyar (WhatsApp bir resimde yaklaşık 0,2 sn).
   `[clipboard] enabled = false` iken zamanlayıcı yoktur ve hiçbir şey alınmaz.
 - **Ne alınır.** Sırayla: dosya adresleri (yalnızca yolları), metin (en çok
   100 000 karakter; tek bir bağlantıysa tür "link"), PNG ya da TIFF resim (PNG'ye
