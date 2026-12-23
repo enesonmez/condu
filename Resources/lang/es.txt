@@ -699,3 +699,278 @@ Frequent	Frecuentes
 Pinned	Anclados
 Tray icons	Iconos de bandeja
 Hidden	Oculta
+
+# Condu: texts that are new in the Mac version.
+A Dynamic Island for the Mac. Free and open source.	Una Dynamic Island para el Mac. Gratis y de código abierto.
+Add a task, such as “pay rent friday”	Añade una tarea, p. ej. “Pagar el alquiler 18:00”
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Añade una hora, como “18:00”, “tomorrow 9:30” o “in 10 min”.
+Apps, settings, files, or a sum	Apps, ajustes, archivos o un cálculo
+Choose which ones in Settings.	Elige cuáles en Configuración.
+Clipboard history is off	Historial del portapapeles desactivado
+Close what is open on it and try again.	Cierra lo que tenga abierto e inténtalo de nuevo.
+Coming in a later version	Llegará en una versión posterior
+Condu Settings	Configuración de Condu
+Copied	Copiado
+Done	Listo
+Drag files onto the island. They wait here until you drag them out again.	Arrastra archivos a la isla. Se quedan aquí hasta que los saques.
+Go on	Seguir
+No assistants shown	No se muestra ningún asistente
+No drives found	No se encontraron unidades
+No notes yet	Aún no hay notas
+Nothing found	No se encontró nada
+Nothing on the shelf	El estante está vacío
+Nothing you copy is kept.	No se guarda nada de lo que copias.
+Opened lately	Abierto hace poco
+Pause	Pausar
+Pause the island	Pausar la isla
+Picture	Imagen
+Pictures	Imágenes
+Press + to write one.	Pulsa + para escribir una.
+Private	Privado
+Quit Condu	Salir de Condu
+Reset	A cero
+Restart Condu	Reiniciar Condu
+Return copies it	Retorno lo copia
+Search the web	Buscar en la web
+Search this Mac	Buscar en este Mac
+Settings…	Configuración…
+Show the island again	Volver a mostrar la isla
+That is as many reminders as fit.	No caben más recordatorios.
+That is as many tasks as fit.	No caben más tareas.
+That time is over.	Esa hora ya pasó.
+Time is up	Se acabó el tiempo
+Turn it on	Activar
+Was due {}	Vencía: {}
+What you copy shows up here.	Lo que copies aparecerá aquí.
+What you open from here is listed next time.	Lo que abras desde aquí aparecerá la próxima vez.
+Write a task above and press Return.	Escribe una tarea arriba y pulsa Retorno.
+Write something. It is saved by itself.	Escribe algo. Se guarda solo.
+Your {} timer has ended.	Tu temporizador de {} ha terminado.
+and {} more	y {} más
+config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml no se puede leer tal como está. Tu configuración sigue como estaba y no se podrá cambiar hasta que se corrija el archivo.
+Nothing was changed	No se cambió nada
+config.toml can't be read as it is. Settings says why.	config.toml no se puede leer tal como está. En Configuración se explica por qué.
+config.toml has lines Condu doesn't understand:	config.toml tiene líneas que Condu no entiende:
+d	d
+done	hechas
+h	h
+{} free of {}	{} libres de {}
+{} is in use	{} está en uso
+Network	Red
+Focus	Concentración
+Screen Time	Tiempo de uso
+Software Update	Actualización de software
+Control Centre	Centro de control
+Desktop & Dock	Escritorio y Dock
+Displays	Pantallas
+Screen Saver	Salvapantallas
+Battery	Batería
+Lock Screen	Pantalla de bloqueo
+Touch ID & Password	Touch ID y contraseña
+Users & Groups	Usuarios y grupos
+Passwords	Contraseñas
+Internet Accounts	Cuentas de internet
+Keyboard	Teclado
+Trackpad	Trackpad
+Printers & Scanners	Impresoras y escáneres
+Privacy & Security	Privacidad y seguridad
+Login Items	Ítems de inicio
+Sharing	Compartir
+Date & Time	Fecha y hora
+Language & Region	Idioma y región
+Game Centre	Game Center
+Wallet & Apple Pay	Cartera y Apple Pay
+The Search key doesn't work	La tecla de búsqueda no funciona
+{} is taken by another app, or is no key combination. Choose another in config.toml.	{} lo usa otra app o no es una combinación de teclas. Elige otra en config.toml.
+A new picture from “{}” every day	Una imagen nueva de “{}” cada día
+Couldn't remember your own wallpaper, so nothing was changed	No se pudo recordar tu fondo de pantalla, así que no se cambió nada
+No calendars yet	Aún no hay calendarios
+No new picture every day	Ya no habrá una imagen nueva cada día
+Only read: Condu never changes your calendar.	Solo lectura: Condu nunca cambia tu calendario.
+macOS didn't take the picture	macOS no aceptó la imagen
+Allow Condu in System Settings, Privacy & Security. It only reads.	Permite Condu en Ajustes del Sistema › Privacidad y seguridad. Solo lee.
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Permite que Condu controle {} en Ajustes del Sistema › Privacidad y seguridad › Automatización: para la portada, la posición en la canción y los botones.
+Allow it in System Settings, Privacy & Security, Automation.	Permítelo en Ajustes del Sistema › Privacidad y seguridad › Automatización.
+Allow…	Permitir…
+Bluetooth can't be asked on this Mac	No se puede consultar el Bluetooth en este Mac
+Charger connected	Cargador conectado
+Condu may not ask {} what plays	Condu no puede preguntar a {} qué suena
+Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu lee el centro de notificaciones y no cambia nada en él. Necesita Acceso total al disco, que se concede en Ajustes del Sistema.
+Dark mode	Modo oscuro
+It counts them as your location. Allow Location for Condu to list them.	macOS los considera tu ubicación. Da a Condu permiso de localización para verlos.
+It is switched on and off in System Settings.	Se activa y desactiva en Ajustes del Sistema.
+It stays on your Mac. Off in Settings, Tabs.	Los datos se quedan en tu Mac. Desactívalo en Configuración › Pestañas.
+Night Shift	Night Shift
+No Wi-Fi on this Mac	Este Mac no tiene Wi-Fi
+No battery	Sin batería
+No microphone	Sin micrófono
+Not adjustable on this output	No ajustable en esta salida
+On battery	Con batería
+Open System Settings…	Abrir Ajustes del Sistema…
+Power	Energía
+Show your Mac's notifications here?	¿Mostrar aquí las notificaciones de tu Mac?
+Start something in Music or Spotify and it shows up here	Pon algo en Música o Spotify y aparecerá aquí
+Switch on	Activar
+This macOS keeps its notifications in a way Condu can't read	Este macOS guarda las notificaciones de un modo que Condu no puede leer
+What Condu itself says still shows here.	Los avisos del propio Condu se siguen mostrando aquí.
+Your Mac's notifications need Full Disk Access	Las notificaciones de tu Mac necesitan Acceso total al disco
+charging	cargando
+macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS no dejó que Condu cambiara el Wi-Fi. Usa los ajustes de Wi-Fi de macOS.
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS no dejó que Condu lo cambiara. Permite System Events a Condu en Privacidad y seguridad › Automatización.
+macOS doesn't tell the names of networks	macOS no dice los nombres de las redes
+{} didn't connect. Is it switched on and near?	{} no se conectó. ¿Está encendido y cerca?
+{} didn't disconnect.	{} no se desconectó.
+Answer macOS' question…	Responde a la pregunta de macOS…
+Private copies aren't kept until macOS lets Condu use its key.	Las copias privadas no se guardan hasta que macOS deje a Condu usar su clave.
+The link can't be kept without Condu's key: press Paste link again and allow it.	El vínculo no se puede guardar sin la clave de Condu: vuelve a pulsar Pegar vínculo y permítelo.
+The private copy stays sealed	La copia privada sigue bloqueada
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	macOS pedirá la contraseña de tu Mac antes de que Condu abra sus vínculos. Elige Permitir siempre.
+Unlock…	Desbloquear…
+Your calendars are locked	Tus calendarios están bloqueados
+macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS no le dio la clave a Condu. No se ha perdido nada: puedes volver a intentarlo.
+macOS didn't let Condu use its key.	macOS no dejó que Condu usara su clave.
+Allow it in System Settings, Privacy & Security, Bluetooth.	Permítelo en Ajustes del Sistema › Privacidad y seguridad › Bluetooth.
+Condu may not see your Bluetooth devices	Condu no puede ver tus dispositivos Bluetooth
+For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Para la portada, la posición en la canción y los botones, macOS pregunta si Condu puede controlar {}.
+Show what {} plays?	¿Mostrar lo que suena en {}?
+Your devices show here when Condu may use Bluetooth.	Tus dispositivos aparecerán aquí cuando Condu pueda usar el Bluetooth.
+macOS asks you once whether Condu may control it.	macOS te pregunta una sola vez si Condu puede controlar la app.
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Permite que Condu grabe la pantalla en Ajustes del Sistema. Si ya está activado, quita Condu de la lista con “−” y vuelve a pulsar Área.
+Choose a folder…	Elegir una carpeta…
+Copy each screenshot	Copiar cada captura de pantalla
+Into {}	En {}
+Needs LibreOffice (free)	Necesita LibreOffice (gratis)
+Pictures/Screenshots	Imágenes/Screenshots
+Play the camera sound	Reproducir el sonido de la cámara
+Condu can't bring this moving wallpaper back. Click again to change it.	Condu no puede recuperar este fondo de pantalla animado. Haz clic otra vez para cambiarlo.
+Choose your wallpaper again	Vuelve a elegir tu fondo de pantalla
+Choose the wallpaper of {}	Elige el fondo de pantalla de {}
+macOS doesn't tell which moving one it was.	macOS no dice qué fondo animado era.
+Screenshots folder	Carpeta de capturas de pantalla
+That PDF has no text	Ese PDF no tiene texto
+That film has no sound	Ese vídeo no tiene sonido
+The screenshot key doesn't work	La tecla de captura no funciona
+The screenshots folder can't be written to	No se puede escribir en la carpeta de capturas de pantalla
+macOS can't read that picture	macOS no puede leer esa imagen
+macOS can't write MP3	macOS no puede crear MP3
+macOS' screenshot tool didn't answer	La herramienta de captura de macOS no respondió
+Edit	Editar
+Pick the apps you use most. They wait here, one click away.	Elige las apps que más usas. Aquí las tendrás a un clic.
+Show a row of my apps	Mostrar una fila con mis apps
+The ones you pick, while nothing is typed.	Las que elijas, mientras no haya nada escrito.
+Your apps: {} of {}	Tus apps: {} de {}
+Add	Añadir
+Same as the Mac	Igual que el Mac
+Start when I log in	Abrir al iniciar sesión
+Show the menu bar icon	Mostrar el icono en la barra de menús
+Without it, open Condu again from Applications to get to Settings.	Sin él, vuelve a abrir Condu desde Aplicaciones para llegar a Configuración.
+With several screens: where the island goes.	Con varias pantallas: dónde va la isla.
+Where the pointer is	Donde esté el puntero
+The main screen	La pantalla principal
+The one picked below	La elegida abajo
+Picked screen	Pantalla elegida
+While it isn't connected, the main one.	Mientras no esté conectada, la principal.
+Tuesday	Martes
+Wednesday	Miércoles
+Thursday	Jueves
+Friday	Viernes
+Only once an address for updates is set.	Solo cuando haya una dirección de actualizaciones.
+Colours	Colores
+Automatic is black on a notch, so the two are one, and glass elsewhere.	Automático es negro en una muesca, para que sean una sola cosa, y cristal en el resto.
+Use the Mac's accent colour	Usar el color de contraste del Mac
+How much of what is behind shows through.	Cuánto se transparenta lo que hay detrás.
+Hanging from the edge	Colgada del borde
+When nothing is going on	Cuando no pasa nada
+Hide for fullscreen apps	Ocultar con apps en pantalla completa
+Show the song's title on the closed island	Mostrar el título de la canción en la isla cerrada
+Stay a thin line while music plays	Seguir como línea fina mientras suena música
+Hanging from a notch, it is as wide as the notch needs.	Colgada de una muesca, es tan ancha como la muesca necesita.
+Hanging from the edge, it is as tall as the menu bar.	Colgada del borde, es tan alta como la barra de menús.
+Thin line width	Ancho de la línea fina
+Hanging from a notch, the line is the notch itself.	Colgada de una muesca, la línea es la propia muesca.
+Room for pictures	Espacio para imágenes
+At 0 no picture is kept.	Con 0 no se guarda ninguna imagen.
+Opens after	Se abre tras
+How long the pointer has to rest on it.	Cuánto tiempo debe quedarse el puntero encima.
+Closes after	Se cierra tras
+Show it instead of the Mac's own volume popup	Mostrarlo en lugar del indicador de volumen del Mac
+Condu then answers the volume keys itself.	Condu responde entonces a las teclas de volumen.
+A Bluetooth device connects	Se conecta un dispositivo Bluetooth
+A Bluetooth device goes away	Se desconecta un dispositivo Bluetooth
+A Wi-Fi network is joined or left	Se conecta o desconecta una red Wi-Fi
+The charger is plugged in or pulled	Se enchufa o desenchufa el cargador
+New notifications	Notificaciones nuevas
+Stay for	Duración
+Player	Reproductor
+Whichever plays	El que esté sonando
+Spotify	Spotify
+Asks LRCLIB with the song's title and artist.	Consulta LRCLIB con el título y el artista de la canción.
+Say so ten minutes before an event	Avisar diez minutos antes de un evento
+Say so five minutes before an event	Avisar cinco minutos antes de un evento
+Say so when an event starts	Avisar cuando empieza un evento
+Play a sound with these and with reminders	Reproducir un sonido con estos avisos y los recordatorios
+Started: {}	Empezó: {}
+Week starts on	Primer día de la semana
+As the region says	Según la región
+Monday	Lunes
+Sunday	Domingo
+Saturday	Sábado
+Google Calendar, Outlook or Todoist, by their secret link.	Google Calendar, Outlook o Todoist, con su vínculo secreto.
+Manage…	Gestionar…
+Keep what I copy	Guardar lo que copio
+Keep at most	Guardar como máximo
+Keep copies from password managers too	Guardar también copias de gestores de contraseñas
+They are encrypted for your account. Off: they are left out.	Se cifran para tu cuenta. Desactivado: se omiten.
+Key	Tecla
+Such as alt+space or cmd+shift+k; empty for none.	Por ejemplo, alt+space o cmd+shift+k; vacío para ninguna.
+Find files too	Buscar también archivos
+Place for the weather	Lugar para el tiempo
+Only this goes to Open-Meteo.	Solo esto se envía a Open-Meteo.
+Latitude	Latitud
+With both numbers, they go to Open-Meteo instead of the name.	Con ambos números, se envían a Open-Meteo en lugar del nombre.
+Longitude	Longitud
+Istanbul	Estambul
+°C	°C
+°F	°F
+A new wallpaper every day	Un fondo de pantalla nuevo cada día
+Show the Mac's notifications	Mostrar las notificaciones del Mac
+None. The bell beside an app in the Notifications tab mutes it.	Ninguna. La campana junto a una app en la pestaña Notificaciones la silencia.
+Reads what Notification Centre holds.	Lee lo que hay en el centro de notificaciones.
+Condu	Condu
+Your data	Tus datos
+Settings, notes, history: all of it is in one folder.	Configuración, notas, historial: todo está en una carpeta.
+Show in Finder	Mostrar en el Finder
+Every setting, as text.	Toda la configuración, como texto.
+Look now	Buscar ahora
+Permissions	Permisos
+What macOS lets Condu do	Lo que macOS permite hacer a Condu
+Condu works without any of these; only what needs one is missing.	Condu funciona sin ninguno de ellos; solo falta lo que necesita alguno.
+Full Disk Access	Acceso total al disco
+Screen Recording	Grabación de pantalla
+Automation: Music	Automatización: Música
+Automation: Spotify	Automatización: Spotify
+Automation: System Events	Automatización: System Events
+For the volume keys, Caps Lock, and to leave the menus of the app in front free.	Para las teclas de volumen, Bloq Mayús y para dejar libres los menús de la app en primer plano.
+For the notifications of other apps. Condu only reads them.	Para las notificaciones de otras apps. Condu solo las lee.
+For screenshots that show other apps.	Para capturas de pantalla que muestran otras apps.
+For the names of Wi-Fi networks. Condu never asks where you are.	Para los nombres de las redes Wi-Fi. Condu nunca pregunta dónde estás.
+For your devices by name, and to connect them.	Para ver tus dispositivos por su nombre y conectarlos.
+For the cover, the place in the song and the buttons.	Para la portada, la posición en la canción y los botones.
+For switching dark mode.	Para cambiar el modo oscuro.
+With the Location permission the network's name is shown too.	Con el permiso de localización también se muestra el nombre de la red.
+With the Bluetooth permission the device's name is shown too.	Con el permiso de Bluetooth también se muestra el nombre del dispositivo.
+{} is allowed	{}: permitido
+Needs a permission from macOS: {}	Necesita un permiso de macOS: {}
+Allowed	Permitido
+Not allowed	No permitido
+Not asked yet	Aún no se ha pedido
+Not used: the Mac's notifications are switched off	No se usa: las notificaciones del Mac están desactivadas
+Can't be told while that app isn't running	No se puede saber mientras esa app no esté abierta
+The Calendar tab is switched off	La pestaña Calendario está desactivada
+Switch it on in Settings, Tabs.	Actívala en Configuración › Pestañas.
+Once a day. A new one is installed only when you say so.	Una vez al día. Las nuevas solo se instalan cuando tú digas.
+Condu {} is out	Ya está aquí Condu {}
+Install it from Settings, General.	Instálalo desde Configuración › General.
+The update address didn't answer.	La dirección de actualizaciones no respondió.
+What came isn't signed by Condu's makers. Nothing has changed.	Lo recibido no está firmado por los creadores de Condu. No ha cambiado nada.
+Condu can't replace itself where it is. Move it to Applications and try again.	Condu no puede reemplazarse donde está. Muévelo a Aplicaciones e inténtalo de nuevo.

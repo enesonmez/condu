@@ -699,3 +699,278 @@ Frequent	常用
 Pinned	已固定
 Tray icons	托盘图标
 Hidden	隐藏
+
+# Condu: texts that are new in the Mac version.
+A Dynamic Island for the Mac. Free and open source.	适用于 Mac 的灵动岛。免费且开源。
+Add a task, such as “pay rent friday”	添加待办，例如：交房租 18:00
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	请加上时间，例如“6pm”、“tomorrow 9:30”或“in 10 min”。
+Apps, settings, files, or a sum	应用、设置、文件或算式
+Choose which ones in Settings.	可在设置中选择要显示的助手。
+Clipboard history is off	剪贴板历史记录已关闭
+Close what is open on it and try again.	请关闭其中打开的内容，然后重试。
+Coming in a later version	将在后续版本中推出
+Condu Settings	Condu 设置
+Copied	已复制
+Done	完成
+Drag files onto the island. They wait here until you drag them out again.	将文件拖到灵动岛上。它们会留在这里，直到你再次拖出。
+Go on	继续
+No assistants shown	没有显示的助手
+No drives found	未找到驱动器
+No notes yet	还没有笔记
+Nothing found	未找到任何内容
+Nothing on the shelf	文件架是空的
+Nothing you copy is kept.	不会保留你复制的内容。
+Opened lately	最近打开
+Pause	暂停
+Pause the island	暂停灵动岛
+Picture	图片
+Pictures	图片
+Press + to write one.	按 + 新建一条。
+Private	私密
+Quit Condu	退出 Condu
+Reset	重置
+Restart Condu	重启 Condu
+Return copies it	按 Return 键复制
+Search the web	在网上搜索
+Search this Mac	搜索此 Mac
+Settings…	设置…
+Show the island again	重新显示灵动岛
+That is as many reminders as fit.	提醒已满，无法再添加。
+That is as many tasks as fit.	待办已满，无法再添加。
+That time is over.	该时间已过。
+Time is up	时间到
+Turn it on	开启
+Was due {}	原定时间：{}
+What you copy shows up here.	你复制的内容会显示在这里。
+What you open from here is listed next time.	从这里打开的内容下次会列在此处。
+Write a task above and press Return.	在上方输入待办，然后按 Return 键。
+Write something. It is saved by itself.	写点什么。内容会自动保存。
+Your {} timer has ended.	你的 {} 计时器已结束。
+and {} more	及另外 {} 项
+config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml 目前无法读取。你的设置保持不变，但在文件修复之前无法更改。
+Nothing was changed	未做任何更改
+config.toml can't be read as it is. Settings says why.	config.toml 目前无法读取。原因请见设置。
+config.toml has lines Condu doesn't understand:	config.toml 中有 Condu 无法识别的行：
+d	天
+done	项已完成
+h	小时
+{} free of {}	可用 {0}，共 {1}
+{} is in use	“{}”正在使用
+Network	网络
+Focus	专注模式
+Screen Time	屏幕时间
+Software Update	软件更新
+Control Centre	控制中心
+Desktop & Dock	桌面与程序坞
+Displays	显示器
+Screen Saver	屏幕保护程序
+Battery	电池
+Lock Screen	锁定屏幕
+Touch ID & Password	触控 ID 与密码
+Users & Groups	用户与群组
+Passwords	密码
+Internet Accounts	互联网账户
+Keyboard	键盘
+Trackpad	触控板
+Printers & Scanners	打印机与扫描仪
+Privacy & Security	隐私与安全性
+Login Items	登录项
+Sharing	共享
+Date & Time	日期与时间
+Language & Region	语言与地区
+Game Centre	Game Center
+Wallet & Apple Pay	钱包与 Apple Pay
+The Search key doesn't work	搜索快捷键无法使用
+{} is taken by another app, or is no key combination. Choose another in config.toml.	{} 已被其他应用占用，或不是有效的组合键。请在 config.toml 中选择其他快捷键。
+A new picture from “{}” every day	每天从“{}”更换一张新图片
+Couldn't remember your own wallpaper, so nothing was changed	无法记住你自己的壁纸，因此未做任何更改
+No calendars yet	还没有日历
+No new picture every day	已关闭每日新图片
+Only read: Condu never changes your calendar.	仅读取：Condu 绝不会更改你的日历。
+macOS didn't take the picture	macOS 未接受该图片
+Allow Condu in System Settings, Privacy & Security. It only reads.	请在“系统设置 › 隐私与安全性”中允许 Condu。它只会读取。
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	如需显示封面、播放位置和使用按钮，请在“系统设置 › 隐私与安全性 › 自动化”中允许 Condu 控制 {}。
+Allow it in System Settings, Privacy & Security, Automation.	请在“系统设置 › 隐私与安全性 › 自动化”中允许。
+Allow…	允许…
+Bluetooth can't be asked on this Mac	无法在此 Mac 上查询蓝牙状态
+Charger connected	已连接充电器
+Condu may not ask {} what plays	Condu 无权获取 {} 的播放内容
+Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu 只读取通知中心，不会更改其中任何内容。它需要“完全磁盘访问权限”，可在系统设置中授予。
+Dark mode	深色模式
+It counts them as your location. Allow Location for Condu to list them.	macOS 将其视为你的位置信息。如需列出网络，请允许 Condu 访问位置。
+It is switched on and off in System Settings.	可在系统设置中开启或关闭。
+It stays on your Mac. Off in Settings, Tabs.	数据仅保存在此 Mac 上。可在“设置 › 标签页”中关闭。
+Night Shift	夜览
+No Wi-Fi on this Mac	此 Mac 没有 Wi-Fi
+No battery	无电池
+No microphone	无麦克风
+Not adjustable on this output	此输出设备不可调节
+On battery	正在使用电池
+Open System Settings…	打开系统设置…
+Power	电源
+Show your Mac's notifications here?	在这里显示 Mac 的通知？
+Start something in Music or Spotify and it shows up here	在“音乐”或 Spotify 中播放后，会显示在这里
+Switch on	开启
+This macOS keeps its notifications in a way Condu can't read	Condu 无法读取此版本 macOS 保存的通知
+What Condu itself says still shows here.	Condu 自己的消息仍会显示在这里。
+Your Mac's notifications need Full Disk Access	显示 Mac 的通知需要“完全磁盘访问权限”
+charging	正在充电
+macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS 未允许 Condu 开关 Wi-Fi。请使用系统的 Wi-Fi 设置。
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS 未允许 Condu 切换。请在“隐私与安全性 › 自动化”中允许 Condu 控制 System Events。
+macOS doesn't tell the names of networks	macOS 未提供网络名称
+{} didn't connect. Is it switched on and near?	无法连接“{}”。它是否已开机并在附近？
+{} didn't disconnect.	无法断开“{}”的连接。
+Answer macOS' question…	请回答 macOS 的询问…
+Private copies aren't kept until macOS lets Condu use its key.	在 macOS 允许 Condu 使用其密钥之前，不会保留私密内容。
+The link can't be kept without Condu's key: press Paste link again and allow it.	没有 Condu 的密钥就无法保存链接：请再次按“粘贴链接”并允许。
+The private copy stays sealed	私密内容仍处于锁定状态
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Condu 打开链接前，macOS 会要求输入 Mac 的密码。请选择“始终允许”。
+Unlock…	解锁…
+Your calendars are locked	你的日历已锁定
+macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS 未向 Condu 提供密钥。没有丢失任何内容，你可以重试。
+macOS didn't let Condu use its key.	macOS 未允许 Condu 使用其密钥。
+Allow it in System Settings, Privacy & Security, Bluetooth.	请在“系统设置 › 隐私与安全性 › 蓝牙”中允许。
+Condu may not see your Bluetooth devices	Condu 无权查看你的蓝牙设备
+For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	为显示封面、播放位置和使用按钮，macOS 会询问是否允许 Condu 控制 {}。
+Show what {} plays?	显示 {} 的播放内容？
+Your devices show here when Condu may use Bluetooth.	允许 Condu 使用蓝牙后，你的设备会显示在这里。
+macOS asks you once whether Condu may control it.	macOS 会询问一次是否允许 Condu 控制它。
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	请在系统设置中允许 Condu 录制屏幕。如果已经开启，请用“−”将 Condu 从列表中移除，然后再次按“区域”。
+Choose a folder…	选择文件夹…
+Copy each screenshot	复制每张屏幕截图
+Into {}	存储到：{}
+Needs LibreOffice (free)	需要 LibreOffice（免费）
+Pictures/Screenshots	图片/Screenshots
+Play the camera sound	播放相机声音
+Condu can't bring this moving wallpaper back. Click again to change it.	Condu 无法恢复这张动态壁纸。再次点击即可更换。
+Choose your wallpaper again	请重新选择你的壁纸
+Choose the wallpaper of {}	请选择“{}”的壁纸
+macOS doesn't tell which moving one it was.	macOS 未提供之前使用的是哪张动态壁纸。
+Screenshots folder	屏幕截图文件夹
+That PDF has no text	该 PDF 没有文本
+That film has no sound	该视频没有声音
+The screenshot key doesn't work	截图快捷键无法使用
+The screenshots folder can't be written to	无法写入屏幕截图文件夹
+macOS can't read that picture	macOS 无法读取该图片
+macOS can't write MP3	macOS 无法写入 MP3
+macOS' screenshot tool didn't answer	macOS 的截屏工具无响应
+Edit	编辑
+Pick the apps you use most. They wait here, one click away.	选择你最常用的应用。它们会留在这里，一点即开。
+Show a row of my apps	显示我的应用栏
+The ones you pick, while nothing is typed.	未输入内容时，显示你选择的应用。
+Your apps: {} of {}	你的应用：{} / {}
+Add	添加
+Same as the Mac	与 Mac 相同
+Start when I log in	登录时启动
+Show the menu bar icon	显示菜单栏图标
+Without it, open Condu again from Applications to get to Settings.	关闭后，如需进入设置，请从“应用程序”中再次打开 Condu。
+With several screens: where the island goes.	有多个屏幕时，灵动岛显示的位置。
+Where the pointer is	指针所在的屏幕
+The main screen	主屏幕
+The one picked below	下方选择的屏幕
+Picked screen	选择的屏幕
+While it isn't connected, the main one.	未连接时使用主屏幕。
+Tuesday	星期二
+Wednesday	星期三
+Thursday	星期四
+Friday	星期五
+Only once an address for updates is set.	设置更新地址后才可使用。
+Colours	颜色
+Automatic is black on a notch, so the two are one, and glass elsewhere.	“自动”在有刘海时为黑色，与刘海融为一体；其他情况下为玻璃。
+Use the Mac's accent colour	使用 Mac 的强调色
+How much of what is behind shows through.	后方内容的透出程度。
+Hanging from the edge	贴住边缘
+When nothing is going on	空闲时
+Hide for fullscreen apps	在全屏应用中隐藏
+Show the song's title on the closed island	收起的灵动岛上显示歌名
+Stay a thin line while music plays	播放音乐时保持细线
+Hanging from a notch, it is as wide as the notch needs.	贴住刘海时，宽度由刘海决定。
+Hanging from the edge, it is as tall as the menu bar.	贴住边缘时，高度与菜单栏相同。
+Thin line width	细线宽度
+Hanging from a notch, the line is the notch itself.	贴住刘海时，刘海本身就是细线。
+Room for pictures	图片存储空间
+At 0 no picture is kept.	设为 0 时不保留图片。
+Opens after	打开延迟
+How long the pointer has to rest on it.	指针需要停留多久。
+Closes after	关闭延迟
+Show it instead of the Mac's own volume popup	代替 Mac 自带的音量弹窗
+Condu then answers the volume keys itself.	音量键将由 Condu 处理。
+A Bluetooth device connects	蓝牙设备连接时
+A Bluetooth device goes away	蓝牙设备断开时
+A Wi-Fi network is joined or left	连接或断开 Wi-Fi 网络时
+The charger is plugged in or pulled	接上或拔下充电器时
+New notifications	新通知
+Stay for	显示时长
+Player	播放器
+Whichever plays	正在播放的应用
+Spotify	Spotify
+Asks LRCLIB with the song's title and artist.	使用歌曲名和歌手向 LRCLIB 查询。
+Say so ten minutes before an event	日程开始前 10 分钟提醒
+Say so five minutes before an event	日程开始前 5 分钟提醒
+Say so when an event starts	日程开始时提醒
+Play a sound with these and with reminders	为以上提示和提醒播放声音
+Started: {}	已开始：{}
+Week starts on	每周第一天
+As the region says	跟随地区设置
+Monday	星期一
+Sunday	星期日
+Saturday	星期六
+Google Calendar, Outlook or Todoist, by their secret link.	通过私密链接添加 Google 日历、Outlook 或 Todoist。
+Manage…	管理…
+Keep what I copy	保留复制的内容
+Keep at most	最多保留
+Keep copies from password managers too	同时保留从密码管理器复制的内容
+They are encrypted for your account. Off: they are left out.	会针对你的帐户加密。关闭后不会保留。
+Key	快捷键
+Such as alt+space or cmd+shift+k; empty for none.	例如 alt+space 或 cmd+shift+k；留空则不使用。
+Find files too	同时查找文件
+Place for the weather	天气地点
+Only this goes to Open-Meteo.	只有此内容会发送给 Open-Meteo。
+Latitude	纬度
+With both numbers, they go to Open-Meteo instead of the name.	同时填写经纬度后，会将其代替地名发送给 Open-Meteo。
+Longitude	经度
+Istanbul	伊斯坦布尔
+°C	°C
+°F	°F
+A new wallpaper every day	每天换新壁纸
+Show the Mac's notifications	显示 Mac 的通知
+None. The bell beside an app in the Notifications tab mutes it.	无。在“通知”标签页中点击应用旁的铃铛即可将其静音。
+Reads what Notification Centre holds.	读取通知中心里的内容。
+Condu	Condu
+Your data	你的数据
+Settings, notes, history: all of it is in one folder.	设置、笔记、历史记录都在同一个文件夹中。
+Show in Finder	在访达中显示
+Every setting, as text.	以文本形式查看所有设置。
+Look now	立即检查
+Permissions	权限
+What macOS lets Condu do	macOS 允许 Condu 执行的操作
+Condu works without any of these; only what needs one is missing.	不授予这些权限，Condu 也能运行，只是缺少需要权限的功能。
+Full Disk Access	完全磁盘访问权限
+Screen Recording	录屏
+Automation: Music	自动化：音乐
+Automation: Spotify	自动化：Spotify
+Automation: System Events	自动化：System Events
+For the volume keys, Caps Lock, and to leave the menus of the app in front free.	用于音量键、大写锁定，以及避免遮挡前台应用的菜单。
+For the notifications of other apps. Condu only reads them.	用于显示其他应用的通知。Condu 只会读取。
+For screenshots that show other apps.	用于截取包含其他应用的画面。
+For the names of Wi-Fi networks. Condu never asks where you are.	用于显示 Wi-Fi 网络名称。Condu 绝不会询问你的位置。
+For your devices by name, and to connect them.	用于显示设备名称并连接设备。
+For the cover, the place in the song and the buttons.	用于封面、播放位置和按钮。
+For switching dark mode.	用于切换深色模式。
+With the Location permission the network's name is shown too.	授予位置权限后，还会显示网络名称。
+With the Bluetooth permission the device's name is shown too.	授予蓝牙权限后，还会显示设备名称。
+{} is allowed	{}：已允许
+Needs a permission from macOS: {}	需要 macOS 权限：{}
+Allowed	已允许
+Not allowed	未允许
+Not asked yet	尚未询问
+Not used: the Mac's notifications are switched off	未使用：Mac 的通知已关闭
+Can't be told while that app isn't running	该应用未运行时无法得知
+The Calendar tab is switched off	“日历”标签页已关闭
+Switch it on in Settings, Tabs.	请在“设置 › 标签页”中开启。
+Once a day. A new one is installed only when you say so.	每天检查一次。只有经你同意才会安装新版本。
+Condu {} is out	Condu {} 已发布
+Install it from Settings, General.	请在“设置 › 常规”中安装。
+The update address didn't answer.	更新地址无响应。
+What came isn't signed by Condu's makers. Nothing has changed.	下载的内容没有 Condu 开发者的签名。未做任何更改。
+Condu can't replace itself where it is. Move it to Applications and try again.	Condu 无法在当前位置更新。请将它移到“应用程序”，然后重试。

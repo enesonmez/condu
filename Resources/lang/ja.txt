@@ -699,3 +699,278 @@ Frequent	よく使う
 Pinned	ピン留め済み
 Tray icons	トレイアイコン
 Hidden	非表示
+
+# Condu: texts that are new in the Mac version.
+A Dynamic Island for the Mac. Free and open source.	Mac のための Dynamic Island。無料のオープンソースです。
+Add a task, such as “pay rent friday”	タスクを追加（例：家賃を払う 18:00）
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	「6pm」「tomorrow 9:30」「in 10 min」のように時刻を追加してください。
+Apps, settings, files, or a sum	アプリ、設定、ファイル、計算式
+Choose which ones in Settings.	表示するものは設定で選べます。
+Clipboard history is off	クリップボードの履歴はオフです
+Close what is open on it and try again.	開いている項目を閉じてから、もう一度お試しください。
+Coming in a later version	今後のバージョンで追加予定
+Condu Settings	Condu の設定
+Copied	コピーしました
+Done	完了
+Drag files onto the island. They wait here until you drag them out again.	ファイルをアイランドにドラッグすると、取り出すまでここに置いておけます。
+Go on	再開
+No assistants shown	表示するアシスタントがありません
+No drives found	ドライブが見つかりません
+No notes yet	メモはまだありません
+Nothing found	見つかりませんでした
+Nothing on the shelf	シェルフは空です
+Nothing you copy is kept.	コピーした内容は保存されません。
+Opened lately	最近開いた項目
+Pause	一時停止
+Pause the island	アイランドを一時停止
+Picture	画像
+Pictures	画像
+Press + to write one.	+ を押して作成します。
+Private	プライベート
+Quit Condu	Condu を終了
+Reset	リセット
+Restart Condu	Condu を再起動
+Return copies it	Return でコピー
+Search the web	Web で検索
+Search this Mac	この Mac を検索
+Settings…	設定…
+Show the island again	アイランドを再表示
+That is as many reminders as fit.	リマインダーがいっぱいです。
+That is as many tasks as fit.	タスクがいっぱいです。
+That time is over.	その時刻は過ぎています。
+Time is up	時間です
+Turn it on	オンにする
+Was due {}	予定時刻：{}
+What you copy shows up here.	コピーした内容がここに表示されます。
+What you open from here is listed next time.	ここから開いた項目が、次回から表示されます。
+Write a task above and press Return.	上にタスクを入力して Return を押します。
+Write something. It is saved by itself.	何か書いてみましょう。自動で保存されます。
+Your {} timer has ended.	{} のタイマーが終了しました。
+and {} more	ほか {} 件
+config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml を読み取れません。現在の設定はそのままですが、ファイルを修正するまで変更できません。
+Nothing was changed	何も変更していません
+config.toml can't be read as it is. Settings says why.	config.toml を読み取れません。理由は設定に表示されています。
+config.toml has lines Condu doesn't understand:	config.toml に Condu が理解できない行があります：
+d	日
+done	件完了
+h	時間
+{} free of {}	{1} 中 {0} 空き
+{} is in use	{} は使用中です
+Network	ネットワーク
+Focus	集中モード
+Screen Time	スクリーンタイム
+Software Update	ソフトウェアアップデート
+Control Centre	コントロールセンター
+Desktop & Dock	デスクトップと Dock
+Displays	ディスプレイ
+Screen Saver	スクリーンセーバ
+Battery	バッテリー
+Lock Screen	ロック画面
+Touch ID & Password	Touch ID とパスワード
+Users & Groups	ユーザとグループ
+Passwords	パスワード
+Internet Accounts	インターネットアカウント
+Keyboard	キーボード
+Trackpad	トラックパッド
+Printers & Scanners	プリンタとスキャナ
+Privacy & Security	プライバシーとセキュリティ
+Login Items	ログイン項目
+Sharing	共有
+Date & Time	日付と時刻
+Language & Region	言語と地域
+Game Centre	Game Center
+Wallet & Apple Pay	ウォレットと Apple Pay
+The Search key doesn't work	検索のキーが機能しません
+{} is taken by another app, or is no key combination. Choose another in config.toml.	{} は別のアプリで使用中か、無効な組み合わせです。config.toml で別のキーを選んでください。
+A new picture from “{}” every day	毎日「{}」から新しい画像を設定します
+Couldn't remember your own wallpaper, so nothing was changed	元の壁紙を記憶できなかったため、何も変更していません
+No calendars yet	カレンダーはまだありません
+No new picture every day	毎日の新しい画像をオフにしました
+Only read: Condu never changes your calendar.	読み取り専用：Condu がカレンダーを変更することはありません。
+macOS didn't take the picture	macOS に画像が受け入れられませんでした
+Allow Condu in System Settings, Privacy & Security. It only reads.	システム設定 › プライバシーとセキュリティ で Condu を許可してください。読み取るだけです。
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	ジャケット、再生位置、ボタンを使うには、システム設定 › プライバシーとセキュリティ › オートメーション で Condu による {} の制御を許可してください。
+Allow it in System Settings, Privacy & Security, Automation.	システム設定 › プライバシーとセキュリティ › オートメーション で許可してください。
+Allow…	許可…
+Bluetooth can't be asked on this Mac	この Mac では Bluetooth の状態を確認できません
+Charger connected	充電器を接続しました
+Condu may not ask {} what plays	{} の再生内容を取得する許可がありません
+Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu は通知センターを読み取るだけで、何も変更しません。システム設定でフルディスクアクセスを許可する必要があります。
+Dark mode	ダークモード
+It counts them as your location. Allow Location for Condu to list them.	macOS では位置情報として扱われます。表示するには Condu に位置情報を許可してください。
+It is switched on and off in System Settings.	オン/オフはシステム設定で切り替えます。
+It stays on your Mac. Off in Settings, Tabs.	この Mac にのみ保存されます。[設定] › [タブ] でオフにできます。
+Night Shift	Night Shift
+No Wi-Fi on this Mac	この Mac に Wi-Fi はありません
+No battery	バッテリーなし
+No microphone	マイクなし
+Not adjustable on this output	この出力では調整できません
+On battery	バッテリー駆動中
+Open System Settings…	システム設定を開く…
+Power	電源
+Show your Mac's notifications here?	Mac の通知をここに表示しますか？
+Start something in Music or Spotify and it shows up here	ミュージックか Spotify で再生すると、ここに表示されます
+Switch on	オンにする
+This macOS keeps its notifications in a way Condu can't read	この macOS の通知の保存形式は、Condu では読み取れません
+What Condu itself says still shows here.	Condu 自身のお知らせは引き続きここに表示されます。
+Your Mac's notifications need Full Disk Access	Mac の通知の表示にはフルディスクアクセスが必要です
+charging	充電中
+macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	Wi-Fi を切り替えられませんでした。macOS の Wi-Fi 設定を使ってください。
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	切り替えが許可されませんでした。プライバシーとセキュリティ › オートメーション で Condu に System Events を許可してください。
+macOS doesn't tell the names of networks	macOS からネットワーク名を取得できません
+{} didn't connect. Is it switched on and near?	{} に接続できませんでした。電源が入っていて近くにありますか？
+{} didn't disconnect.	{} を切断できませんでした。
+Answer macOS' question…	macOS の確認に答えてください…
+Private copies aren't kept until macOS lets Condu use its key.	macOS が Condu に鍵の使用を許可するまで、プライベートなコピーは保存されません。
+The link can't be kept without Condu's key: press Paste link again and allow it.	Condu の鍵がないとリンクを保存できません。もう一度 [リンクを貼り付け] を押して許可してください。
+The private copy stays sealed	プライベートなコピーはロックされたままです
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Condu がリンクを開く前に、macOS が Mac のパスワードを求めます。[常に許可] を選んでください。
+Unlock…	ロック解除…
+Your calendars are locked	カレンダーはロックされています
+macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS から鍵を取得できませんでした。データは失われていません。もう一度お試しください。
+macOS didn't let Condu use its key.	macOS が Condu の鍵の使用を許可しませんでした。
+Allow it in System Settings, Privacy & Security, Bluetooth.	システム設定 › プライバシーとセキュリティ › Bluetooth で許可してください。
+Condu may not see your Bluetooth devices	Bluetooth デバイスを表示する許可がありません
+For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	ジャケット、再生位置、ボタンを使うため、Condu による {} の制御を許可するか macOS が確認します。
+Show what {} plays?	{} の再生内容を表示しますか？
+Your devices show here when Condu may use Bluetooth.	Condu に Bluetooth の使用を許可すると、デバイスがここに表示されます。
+macOS asks you once whether Condu may control it.	Condu による制御を許可するか、macOS が一度だけ確認します。
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	システム設定で Condu に画面収録を許可してください。すでにオンの場合は、「−」で Condu をリストから削除し、もう一度 [範囲] を押してください。
+Choose a folder…	フォルダーを選択…
+Copy each screenshot	スクリーンショットを毎回コピー
+Into {}	保存先：{}
+Needs LibreOffice (free)	LibreOffice（無料）が必要です
+Pictures/Screenshots	ピクチャ/Screenshots
+Play the camera sound	カメラの音を鳴らす
+Condu can't bring this moving wallpaper back. Click again to change it.	この動く壁紙は元に戻せません。変更するにはもう一度クリックしてください。
+Choose your wallpaper again	壁紙を選び直してください
+Choose the wallpaper of {}	{} の壁紙を選んでください
+macOS doesn't tell which moving one it was.	どの動く壁紙だったかを macOS から取得できません。
+Screenshots folder	スクリーンショット フォルダー
+That PDF has no text	その PDF にはテキストがありません
+That film has no sound	そのビデオには音声がありません
+The screenshot key doesn't work	スクリーンショットのキーが機能しません
+The screenshots folder can't be written to	スクリーンショット フォルダーに書き込めません
+macOS can't read that picture	macOS でその画像を読み取れません
+macOS can't write MP3	macOS では MP3 を書き出せません
+macOS' screenshot tool didn't answer	macOS のスクリーンショット機能から応答がありません
+Edit	編集
+Pick the apps you use most. They wait here, one click away.	よく使うアプリを選んでください。ここからワンクリックで開けます。
+Show a row of my apps	自分のアプリの列を表示
+The ones you pick, while nothing is typed.	選んだアプリを、何も入力していないときに表示します。
+Your apps: {} of {}	自分のアプリ：{} / {}
+Add	追加
+Same as the Mac	Mac と同じ
+Start when I log in	ログイン時に起動
+Show the menu bar icon	メニューバーにアイコンを表示
+Without it, open Condu again from Applications to get to Settings.	オフのときに設定を開くには、アプリケーションから Condu をもう一度開きます。
+With several screens: where the island goes.	複数の画面があるときに、アイランドを表示する場所。
+Where the pointer is	ポインターのある画面
+The main screen	メイン画面
+The one picked below	下で選択した画面
+Picked screen	選択した画面
+While it isn't connected, the main one.	接続されていないときはメイン画面。
+Tuesday	火曜日
+Wednesday	水曜日
+Thursday	木曜日
+Friday	金曜日
+Only once an address for updates is set.	更新用のアドレスを設定すると使えます。
+Colours	色
+Automatic is black on a notch, so the two are one, and glass elsewhere.	「自動」では、ノッチがあればノッチと一体になる黒、なければガラスになります。
+Use the Mac's accent colour	Mac のアクセントカラーを使う
+How much of what is behind shows through.	後ろにあるものがどのくらい透けて見えるか。
+Hanging from the edge	端から吊り下げ
+When nothing is going on	何もないときの表示
+Hide for fullscreen apps	全画面アプリで隠す
+Show the song's title on the closed island	閉じたアイランドに曲名を表示
+Stay a thin line while music plays	音楽の再生中は細い線のままにする
+Hanging from a notch, it is as wide as the notch needs.	ノッチから吊り下げるときは、ノッチに合わせた幅になります。
+Hanging from the edge, it is as tall as the menu bar.	端から吊り下げるときは、メニューバーと同じ高さになります。
+Thin line width	細い線の幅
+Hanging from a notch, the line is the notch itself.	ノッチから吊り下げるときは、ノッチ自体が線になります。
+Room for pictures	画像用の容量
+At 0 no picture is kept.	0 にすると画像を保存しません。
+Opens after	開くまでの時間
+How long the pointer has to rest on it.	開くまでポインターを置いておく時間。
+Closes after	閉じるまでの時間
+Show it instead of the Mac's own volume popup	Mac 標準の音量表示の代わりに表示
+Condu then answers the volume keys itself.	音量キーの操作は Condu が処理します。
+A Bluetooth device connects	Bluetooth デバイスの接続
+A Bluetooth device goes away	Bluetooth デバイスの切断
+A Wi-Fi network is joined or left	Wi-Fi ネットワークの接続と切断
+The charger is plugged in or pulled	充電器の接続と取り外し
+New notifications	新しい通知
+Stay for	表示時間
+Player	プレーヤー
+Whichever plays	再生中のアプリ
+Spotify	Spotify
+Asks LRCLIB with the song's title and artist.	曲名とアーティスト名で LRCLIB に問い合わせます。
+Say so ten minutes before an event	予定の 10 分前に知らせる
+Say so five minutes before an event	予定の 5 分前に知らせる
+Say so when an event starts	予定の開始時に知らせる
+Play a sound with these and with reminders	これらの通知とリマインダーで音を鳴らす
+Started: {}	開始：{}
+Week starts on	週の始まり
+As the region says	地域の設定に従う
+Monday	月曜日
+Sunday	日曜日
+Saturday	土曜日
+Google Calendar, Outlook or Todoist, by their secret link.	Google カレンダー、Outlook、Todoist を非公開リンクで追加。
+Manage…	管理…
+Keep what I copy	コピーした内容を保持
+Keep at most	最大保持数
+Keep copies from password managers too	パスワード管理アプリからのコピーも保持
+They are encrypted for your account. Off: they are left out.	お使いのアカウント用に暗号化されます。オフにすると保存されません。
+Key	キー
+Such as alt+space or cmd+shift+k; empty for none.	例：alt+space、cmd+shift+k。空欄にするとキーなし。
+Find files too	ファイルも検索
+Place for the weather	天気の場所
+Only this goes to Open-Meteo.	Open-Meteo に送信されるのはこれだけです。
+Latitude	緯度
+With both numbers, they go to Open-Meteo instead of the name.	緯度と経度の両方を入力すると、地名の代わりに Open-Meteo に送信されます。
+Longitude	経度
+Istanbul	イスタンブール
+°C	°C
+°F	°F
+A new wallpaper every day	毎日新しい壁紙
+Show the Mac's notifications	Mac の通知を表示
+None. The bell beside an app in the Notifications tab mutes it.	ありません。通知タブでアプリの横にあるベルを押すとミュートできます。
+Reads what Notification Centre holds.	通知センターの内容を読み取ります。
+Condu	Condu
+Your data	自分のデータ
+Settings, notes, history: all of it is in one folder.	設定、メモ、履歴のすべてが 1 つのフォルダーにあります。
+Show in Finder	Finder に表示
+Every setting, as text.	すべての設定をテキストで。
+Look now	今すぐ確認
+Permissions	アクセス権
+What macOS lets Condu do	macOS が Condu に許可していること
+Condu works without any of these; only what needs one is missing.	どれも許可しなくても Condu は動作します。許可が必要な機能だけが使えません。
+Full Disk Access	フルディスクアクセス
+Screen Recording	画面収録
+Automation: Music	オートメーション：ミュージック
+Automation: Spotify	オートメーション：Spotify
+Automation: System Events	オートメーション：System Events
+For the volume keys, Caps Lock, and to leave the menus of the app in front free.	音量キーと Caps Lock のため、また手前のアプリのメニューを隠さないため。
+For the notifications of other apps. Condu only reads them.	ほかのアプリの通知のため。Condu は読み取るだけです。
+For screenshots that show other apps.	ほかのアプリが写るスクリーンショットのため。
+For the names of Wi-Fi networks. Condu never asks where you are.	Wi-Fi ネットワーク名のため。Condu が現在地を尋ねることはありません。
+For your devices by name, and to connect them.	デバイス名の表示と接続のため。
+For the cover, the place in the song and the buttons.	ジャケット、再生位置、ボタンのため。
+For switching dark mode.	ダークモードの切り替えのため。
+With the Location permission the network's name is shown too.	位置情報を許可すると、ネットワーク名も表示されます。
+With the Bluetooth permission the device's name is shown too.	Bluetooth を許可すると、デバイス名も表示されます。
+{} is allowed	{}：許可済み
+Needs a permission from macOS: {}	macOS の許可が必要です：{}
+Allowed	許可済み
+Not allowed	許可されていません
+Not asked yet	まだ確認していません
+Not used: the Mac's notifications are switched off	未使用：Mac の通知はオフです
+Can't be told while that app isn't running	そのアプリの起動中にのみ確認できます
+The Calendar tab is switched off	カレンダー タブはオフです
+Switch it on in Settings, Tabs.	[設定] › [タブ] でオンにしてください。
+Once a day. A new one is installed only when you say so.	1 日 1 回確認します。インストールは指示したときだけ行います。
+Condu {} is out	Condu {} が公開されました
+Install it from Settings, General.	[設定] › [全般] からインストールしてください。
+The update address didn't answer.	更新用のアドレスから応答がありません。
+What came isn't signed by Condu's makers. Nothing has changed.	ダウンロードしたファイルに Condu の開発元の署名がありません。何も変更されていません。
+Condu can't replace itself where it is. Move it to Applications and try again.	今の場所では Condu を更新できません。アプリケーションに移動してから、もう一度お試しください。

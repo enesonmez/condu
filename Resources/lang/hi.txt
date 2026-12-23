@@ -699,3 +699,278 @@ Frequent	बार-बार
 Pinned	पिन किए गए
 Tray icons	ट्रे आइकन
 Hidden	छिपा हुआ
+
+# Condu: texts that are new in the Mac version.
+A Dynamic Island for the Mac. Free and open source.	Mac के लिए Dynamic Island। निःशुल्क और ओपन सोर्स।
+Add a task, such as “pay rent friday”	कार्य जोड़ें, जैसे “pay rent friday”
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	समय जोड़ें, जैसे “6pm”, “tomorrow 9:30” या “in 10 min”।
+Apps, settings, files, or a sum	ऐप्स, सेटिंग्स, फ़ाइलें या कोई हिसाब
+Choose which ones in Settings.	सेटिंग्स में चुनें कि कौन-से दिखें।
+Clipboard history is off	क्लिपबोर्ड इतिहास बंद है
+Close what is open on it and try again.	इस पर जो कुछ खुला है उसे बंद करें और फिर से प्रयास करें।
+Coming in a later version	आने वाले संस्करण में मिलेगा
+Condu Settings	Condu सेटिंग्स
+Copied	कॉपी हो गया
+Done	पूर्ण
+Drag files onto the island. They wait here until you drag them out again.	फ़ाइलें आइलैंड पर खींचें। जब तक आप उन्हें फिर से बाहर न खींचें, वे यहीं रहेंगी।
+Go on	जारी रखें
+No assistants shown	कोई असिस्टेंट नहीं दिखाया जा रहा
+No drives found	कोई ड्राइव नहीं मिली
+No notes yet	अभी कोई नोट नहीं
+Nothing found	कुछ नहीं मिला
+Nothing on the shelf	शेल्फ़ खाली है
+Nothing you copy is kept.	आप जो कॉपी करते हैं, वह रखा नहीं जाता।
+Opened lately	हाल में खोले गए
+Pause	रोकें
+Pause the island	आइलैंड रोकें
+Picture	चित्र
+Pictures	चित्र
+Press + to write one.	नोट लिखने के लिए + दबाएँ।
+Private	गोपनीय
+Quit Condu	Condu बंद करें
+Reset	रीसेट
+Restart Condu	Condu पुनः प्रारंभ करें
+Return copies it	Return: कॉपी करें
+Search the web	वेब पर खोजें
+Search this Mac	इस Mac पर खोजें
+Settings…	सेटिंग्स…
+Show the island again	आइलैंड फिर से दिखाएँ
+That is as many reminders as fit.	और रिमाइंडर के लिए जगह नहीं है।
+That is as many tasks as fit.	और कार्यों के लिए जगह नहीं है।
+That time is over.	वह समय बीत चुका है।
+Time is up	समय समाप्त
+Turn it on	चालू करें
+Was due {}	नियत समय था: {}
+What you copy shows up here.	आप जो कॉपी करेंगे, वह यहाँ दिखेगा।
+What you open from here is listed next time.	यहाँ से आप जो खोलेंगे, वह अगली बार सूची में दिखेगा।
+Write a task above and press Return.	ऊपर कोई कार्य लिखें और Return दबाएँ।
+Write something. It is saved by itself.	कुछ लिखें। यह अपने-आप सहेजा जाता है।
+Your {} timer has ended.	आपका {} का टाइमर समाप्त हो गया।
+and {} more	और {} अन्य
+config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	config.toml अभी जैसी है, पढ़ी नहीं जा सकती। आपकी सेटिंग्स वैसी ही रहेंगी और फ़ाइल ठीक होने तक बदली नहीं जा सकेंगी।
+Nothing was changed	कुछ नहीं बदला गया
+config.toml can't be read as it is. Settings says why.	config.toml अभी जैसी है, पढ़ी नहीं जा सकती। कारण सेटिंग्स में लिखा है।
+config.toml has lines Condu doesn't understand:	config.toml में ऐसी पंक्तियाँ हैं जिन्हें Condu नहीं समझता:
+d	दिन
+done	पूरे
+h	घं.
+{} free of {}	{1} में से {0} खाली
+{} is in use	{} उपयोग में है
+Network	नेटवर्क
+Focus	फ़ोकस
+Screen Time	स्क्रीन टाइम
+Software Update	सॉफ़्टवेयर अपडेट
+Control Centre	कंट्रोल सेंटर
+Desktop & Dock	डेस्कटॉप और Dock
+Displays	डिस्प्ले
+Screen Saver	स्क्रीन सेवर
+Battery	बैटरी
+Lock Screen	लॉक स्क्रीन
+Touch ID & Password	Touch ID और पासवर्ड
+Users & Groups	यूज़र और समूह
+Passwords	पासवर्ड
+Internet Accounts	इंटरनेट खाते
+Keyboard	कीबोर्ड
+Trackpad	ट्रैकपैड
+Printers & Scanners	प्रिंटर और स्कैनर
+Privacy & Security	गोपनीयता और सुरक्षा
+Login Items	लॉगइन आइटम
+Sharing	शेयरिंग
+Date & Time	तिथि और समय
+Language & Region	भाषा और क्षेत्र
+Game Centre	Game Center
+Wallet & Apple Pay	वॉलेट और Apple Pay
+The Search key doesn't work	खोज कुंजी काम नहीं कर रही
+{} is taken by another app, or is no key combination. Choose another in config.toml.	{} किसी दूसरे ऐप द्वारा उपयोग में है या कुंजी संयोजन नहीं है। config.toml में दूसरा चुनें।
+A new picture from “{}” every day	हर दिन “{}” से एक नया चित्र
+Couldn't remember your own wallpaper, so nothing was changed	आपका अपना वॉलपेपर याद नहीं रखा जा सका, इसलिए कुछ नहीं बदला गया
+No calendars yet	अभी कोई कैलेंडर नहीं
+No new picture every day	हर दिन नया चित्र बंद है
+Only read: Condu never changes your calendar.	केवल पढ़ा जाता है: Condu आपका कैलेंडर कभी नहीं बदलता।
+macOS didn't take the picture	macOS ने चित्र स्वीकार नहीं किया
+Allow Condu in System Settings, Privacy & Security. It only reads.	सिस्टम सेटिंग › गोपनीयता और सुरक्षा में Condu को अनुमति दें। यह केवल पढ़ता है।
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	सिस्टम सेटिंग › गोपनीयता और सुरक्षा › ऑटोमेशन में Condu को {} नियंत्रित करने की अनुमति दें: कवर, गाने में स्थिति और बटनों के लिए।
+Allow it in System Settings, Privacy & Security, Automation.	सिस्टम सेटिंग › गोपनीयता और सुरक्षा › ऑटोमेशन में अनुमति दें।
+Allow…	अनुमति दें…
+Bluetooth can't be asked on this Mac	इस Mac पर Bluetooth की स्थिति पता नहीं चल सकती
+Charger connected	चार्जर कनेक्ट है
+Condu may not ask {} what plays	Condu को {} से यह पूछने की अनुमति नहीं कि क्या चल रहा है
+Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu सूचना केंद्र को पढ़ता है और उसमें कुछ नहीं बदलता। इसके लिए पूर्ण डिस्क ऐक्सेस चाहिए, जो आप सिस्टम सेटिंग में देते हैं।
+Dark mode	डार्क मोड
+It counts them as your location. Allow Location for Condu to list them.	macOS इन्हें आपका स्थान मानता है। सूची देखने के लिए Condu को स्थान की अनुमति दें।
+It is switched on and off in System Settings.	इसे सिस्टम सेटिंग में चालू और बंद किया जाता है।
+It stays on your Mac. Off in Settings, Tabs.	डेटा आपके Mac पर ही रहता है। बंद करने के लिए सेटिंग्स › टैब पर जाएँ।
+Night Shift	Night Shift
+No Wi-Fi on this Mac	इस Mac पर Wi-Fi नहीं है
+No battery	कोई बैटरी नहीं
+No microphone	कोई माइक्रोफ़ोन नहीं
+Not adjustable on this output	इस आउटपुट पर समायोजित नहीं किया जा सकता
+On battery	बैटरी पर
+Open System Settings…	सिस्टम सेटिंग खोलें…
+Power	पावर
+Show your Mac's notifications here?	Mac की सूचनाएँ यहाँ दिखाएँ?
+Start something in Music or Spotify and it shows up here	संगीत या Spotify में कुछ चलाएँ, वह यहाँ दिखेगा
+Switch on	चालू करें
+This macOS keeps its notifications in a way Condu can't read	यह macOS अपनी सूचनाएँ ऐसे रखता है जिसे Condu पढ़ नहीं सकता
+What Condu itself says still shows here.	Condu की अपनी सूचनाएँ यहाँ फिर भी दिखती हैं।
+Your Mac's notifications need Full Disk Access	Mac की सूचनाओं के लिए पूर्ण डिस्क ऐक्सेस चाहिए
+charging	चार्ज हो रही है
+macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS ने Condu को Wi-Fi चालू या बंद नहीं करने दिया। macOS की अपनी Wi-Fi सेटिंग का उपयोग करें।
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS ने Condu को इसे बदलने नहीं दिया। गोपनीयता और सुरक्षा › ऑटोमेशन में Condu के लिए सिस्टम इवेंट की अनुमति दें।
+macOS doesn't tell the names of networks	macOS नेटवर्क के नाम नहीं बताता
+{} didn't connect. Is it switched on and near?	{} कनेक्ट नहीं हुआ। क्या वह चालू है और पास में है?
+{} didn't disconnect.	{} डिस्कनेक्ट नहीं हुआ।
+Answer macOS' question…	macOS के सवाल का जवाब दें…
+Private copies aren't kept until macOS lets Condu use its key.	जब तक macOS, Condu को उसकी कुंजी का उपयोग नहीं करने देता, गोपनीय कॉपी नहीं रखी जातीं।
+The link can't be kept without Condu's key: press Paste link again and allow it.	Condu की कुंजी के बिना लिंक नहीं रखा जा सकता: फिर से लिंक पेस्ट करें दबाएँ और अनुमति दें।
+The private copy stays sealed	गोपनीय कॉपी लॉक ही रही
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Condu के इनके लिंक खोलने से पहले macOS आपके Mac का पासवर्ड पूछेगा। हमेशा अनुमति दें चुनें।
+Unlock…	अनलॉक करें…
+Your calendars are locked	आपके कैलेंडर लॉक हैं
+macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS ने Condu को कुंजी नहीं दी। कुछ खोया नहीं है: आप फिर से प्रयास कर सकते हैं।
+macOS didn't let Condu use its key.	macOS ने Condu को उसकी कुंजी का उपयोग नहीं करने दिया।
+Allow it in System Settings, Privacy & Security, Bluetooth.	सिस्टम सेटिंग › गोपनीयता और सुरक्षा › Bluetooth में अनुमति दें।
+Condu may not see your Bluetooth devices	Condu को आपके Bluetooth डिवाइस देखने की अनुमति नहीं है
+For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	कवर, गाने में स्थिति और बटनों के लिए macOS पूछता है कि क्या Condu {} को नियंत्रित कर सकता है।
+Show what {} plays?	{} में जो चल रहा है, उसे दिखाएँ?
+Your devices show here when Condu may use Bluetooth.	Condu को Bluetooth की अनुमति मिलने पर आपके डिवाइस यहाँ दिखेंगे।
+macOS asks you once whether Condu may control it.	macOS आपसे एक बार पूछता है कि क्या Condu इसे नियंत्रित कर सकता है।
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	सिस्टम सेटिंग में Condu को स्क्रीन रिकॉर्ड करने की अनुमति दें। अगर पहले से चालू है, तो “−” से Condu को सूची से हटाएँ और फिर से क्षेत्र दबाएँ।
+Choose a folder…	फ़ोल्डर चुनें…
+Copy each screenshot	हर स्क्रीनशॉट कॉपी करें
+Into {}	{} में
+Needs LibreOffice (free)	LibreOffice (निःशुल्क) चाहिए
+Pictures/Screenshots	तस्वीरें/Screenshots
+Play the camera sound	कैमरे की ध्वनि चलाएँ
+Condu can't bring this moving wallpaper back. Click again to change it.	Condu इस चलते वॉलपेपर को वापस नहीं ला सकता। बदलने के लिए फिर से क्लिक करें।
+Choose your wallpaper again	अपना वॉलपेपर फिर से चुनें
+Choose the wallpaper of {}	{} का वॉलपेपर चुनें
+macOS doesn't tell which moving one it was.	macOS नहीं बताता कि वह कौन-सा चलता वॉलपेपर था।
+Screenshots folder	स्क्रीनशॉट फ़ोल्डर
+That PDF has no text	उस PDF में कोई टेक्स्ट नहीं है
+That film has no sound	उस वीडियो में कोई ध्वनि नहीं है
+The screenshot key doesn't work	स्क्रीनशॉट कुंजी काम नहीं कर रही
+The screenshots folder can't be written to	स्क्रीनशॉट फ़ोल्डर में लिखा नहीं जा सकता
+macOS can't read that picture	macOS वह चित्र नहीं पढ़ सकता
+macOS can't write MP3	macOS MP3 नहीं लिख सकता
+macOS' screenshot tool didn't answer	macOS के स्क्रीनशॉट टूल ने जवाब नहीं दिया
+Edit	बदलें
+Pick the apps you use most. They wait here, one click away.	सबसे ज़्यादा इस्तेमाल होने वाले ऐप्स चुनें। वे यहीं रहेंगे, बस एक क्लिक दूर।
+Show a row of my apps	मेरे ऐप्स की पंक्ति दिखाएँ
+The ones you pick, while nothing is typed.	आपके चुने हुए, जब तक कुछ टाइप न किया हो।
+Your apps: {} of {}	आपके ऐप्स: {} / {}
+Add	जोड़ें
+Same as the Mac	Mac के समान
+Start when I log in	लॉगइन करने पर शुरू करें
+Show the menu bar icon	मेन्यू बार आइकन दिखाएँ
+Without it, open Condu again from Applications to get to Settings.	इसके बिना, सेटिंग्स तक पहुँचने के लिए ऐप्लिकेशन फ़ोल्डर से Condu फिर से खोलें।
+With several screens: where the island goes.	कई स्क्रीन होने पर आइलैंड कहाँ रहे।
+Where the pointer is	जहाँ पॉइंटर हो
+The main screen	मुख्य स्क्रीन
+The one picked below	नीचे चुनी गई
+Picked screen	चुनी गई स्क्रीन
+While it isn't connected, the main one.	जब यह कनेक्ट न हो, तब मुख्य स्क्रीन।
+Tuesday	मंगलवार
+Wednesday	बुधवार
+Thursday	गुरुवार
+Friday	शुक्रवार
+Only once an address for updates is set.	केवल अपडेट का पता सेट होने के बाद।
+Colours	रंग
+Automatic is black on a notch, so the two are one, and glass elsewhere.	अपने-आप: नॉच पर काला, ताकि दोनों एक दिखें, और बाकी जगह ग्लास।
+Use the Mac's accent colour	Mac का एक्सेंट रंग इस्तेमाल करें
+How much of what is behind shows through.	पीछे का कितना हिस्सा झलके।
+Hanging from the edge	किनारे से लटका हुआ
+When nothing is going on	जब कुछ न हो रहा हो
+Hide for fullscreen apps	फ़ुल स्क्रीन ऐप्स में छिपाएँ
+Show the song's title on the closed island	बंद आइलैंड पर गाने का नाम दिखाएँ
+Stay a thin line while music plays	संगीत चलते समय पतली लाइन बना रहे
+Hanging from a notch, it is as wide as the notch needs.	नॉच से लटका होने पर चौड़ाई नॉच के हिसाब से होती है।
+Hanging from the edge, it is as tall as the menu bar.	किनारे से लटका होने पर ऊँचाई मेन्यू बार जितनी होती है।
+Thin line width	पतली लाइन की चौड़ाई
+Hanging from a notch, the line is the notch itself.	नॉच से लटका होने पर नॉच ही लाइन है।
+Room for pictures	चित्रों के लिए जगह
+At 0 no picture is kept.	0 पर कोई चित्र नहीं रखा जाता।
+Opens after	खुलने में देरी
+How long the pointer has to rest on it.	पॉइंटर को इस पर कितनी देर रुकना होगा।
+Closes after	बंद होने में देरी
+Show it instead of the Mac's own volume popup	Mac के अपने वॉल्यूम पॉपअप की जगह इसे दिखाएँ
+Condu then answers the volume keys itself.	तब वॉल्यूम कुंजियों का जवाब Condu खुद देता है।
+A Bluetooth device connects	Bluetooth डिवाइस कनेक्ट होने पर
+A Bluetooth device goes away	Bluetooth डिवाइस डिस्कनेक्ट होने पर
+A Wi-Fi network is joined or left	Wi-Fi नेटवर्क से जुड़ने या हटने पर
+The charger is plugged in or pulled	चार्जर लगाने या निकालने पर
+New notifications	नई सूचनाएँ
+Stay for	दिखने का समय
+Player	प्लेयर
+Whichever plays	जो भी चल रहा हो
+Spotify	Spotify
+Asks LRCLIB with the song's title and artist.	गाने के शीर्षक और कलाकार से LRCLIB से पूछता है।
+Say so ten minutes before an event	इवेंट से दस मिनट पहले बताएँ
+Say so five minutes before an event	इवेंट से पाँच मिनट पहले बताएँ
+Say so when an event starts	इवेंट शुरू होने पर बताएँ
+Play a sound with these and with reminders	इनके और रिमाइंडर के साथ ध्वनि चलाएँ
+Started: {}	शुरू हुआ: {}
+Week starts on	सप्ताह की शुरुआत
+As the region says	क्षेत्र के अनुसार
+Monday	सोमवार
+Sunday	रविवार
+Saturday	शनिवार
+Google Calendar, Outlook or Todoist, by their secret link.	Google Calendar, Outlook या Todoist, उनके गुप्त लिंक से।
+Manage…	प्रबंधित करें…
+Keep what I copy	मैं जो कॉपी करूँ, उसे रखें
+Keep at most	अधिकतम रखें
+Keep copies from password managers too	पासवर्ड मैनेजर से की गई कॉपी भी रखें
+They are encrypted for your account. Off: they are left out.	ये आपके खाते के लिए एन्क्रिप्ट की जाती हैं। बंद होने पर छोड़ दी जाती हैं।
+Key	कुंजी
+Such as alt+space or cmd+shift+k; empty for none.	जैसे alt+space या cmd+shift+k; कोई कुंजी न चाहिए तो खाली छोड़ें।
+Find files too	फ़ाइलें भी खोजें
+Place for the weather	मौसम के लिए जगह
+Only this goes to Open-Meteo.	Open-Meteo को केवल यही भेजा जाता है।
+Latitude	अक्षांश
+With both numbers, they go to Open-Meteo instead of the name.	दोनों संख्याएँ होने पर Open-Meteo को नाम की जगह वे भेजी जाती हैं।
+Longitude	देशांतर
+Istanbul	इस्तांबुल
+°C	°C
+°F	°F
+A new wallpaper every day	हर दिन नया वॉलपेपर
+Show the Mac's notifications	Mac की सूचनाएँ दिखाएँ
+None. The bell beside an app in the Notifications tab mutes it.	कोई नहीं। सूचनाएँ टैब में ऐप के पास की घंटी उसे म्यूट करती है।
+Reads what Notification Centre holds.	सूचना केंद्र में जो है, उसे पढ़ता है।
+Condu	Condu
+Your data	आपका डेटा
+Settings, notes, history: all of it is in one folder.	सेटिंग्स, नोट्स, इतिहास: सब एक ही फ़ोल्डर में।
+Show in Finder	Finder में दिखाएँ
+Every setting, as text.	हर सेटिंग, टेक्स्ट के रूप में।
+Look now	अभी जाँचें
+Permissions	अनुमतियाँ
+What macOS lets Condu do	macOS, Condu को क्या करने देता है
+Condu works without any of these; only what needs one is missing.	Condu इनमें से किसी के बिना भी चलता है; केवल वही नहीं मिलता जिसे अनुमति चाहिए।
+Full Disk Access	पूर्ण डिस्क ऐक्सेस
+Screen Recording	स्क्रीन रिकॉर्डिंग
+Automation: Music	ऑटोमेशन: संगीत
+Automation: Spotify	ऑटोमेशन: Spotify
+Automation: System Events	ऑटोमेशन: सिस्टम इवेंट
+For the volume keys, Caps Lock, and to leave the menus of the app in front free.	वॉल्यूम कुंजियों और Caps Lock के लिए, और सामने वाले ऐप के मेन्यू न ढकने के लिए।
+For the notifications of other apps. Condu only reads them.	दूसरे ऐप्स की सूचनाओं के लिए। Condu इन्हें केवल पढ़ता है।
+For screenshots that show other apps.	ऐसे स्क्रीनशॉट के लिए जिनमें दूसरे ऐप्स दिखते हैं।
+For the names of Wi-Fi networks. Condu never asks where you are.	Wi-Fi नेटवर्क के नामों के लिए। Condu कभी नहीं पूछता कि आप कहाँ हैं।
+For your devices by name, and to connect them.	आपके डिवाइस के नाम और उन्हें कनेक्ट करने के लिए।
+For the cover, the place in the song and the buttons.	कवर, गाने में स्थिति और बटनों के लिए।
+For switching dark mode.	डार्क मोड बदलने के लिए।
+With the Location permission the network's name is shown too.	स्थान की अनुमति होने पर नेटवर्क का नाम भी दिखता है।
+With the Bluetooth permission the device's name is shown too.	Bluetooth की अनुमति होने पर डिवाइस का नाम भी दिखता है।
+{} is allowed	{} की अनुमति है
+Needs a permission from macOS: {}	macOS से अनुमति चाहिए: {}
+Allowed	अनुमति है
+Not allowed	अनुमति नहीं है
+Not asked yet	अभी पूछा नहीं गया
+Not used: the Mac's notifications are switched off	उपयोग में नहीं: Mac की सूचनाएँ बंद हैं
+Can't be told while that app isn't running	वह ऐप चालू न हो तो पता नहीं चल सकता
+The Calendar tab is switched off	कैलेंडर टैब बंद है
+Switch it on in Settings, Tabs.	इसे सेटिंग्स › टैब में चालू करें।
+Once a day. A new one is installed only when you say so.	दिन में एक बार। नया संस्करण आपके कहने पर ही इंस्टॉल होता है।
+Condu {} is out	Condu {} आ गया है
+Install it from Settings, General.	इसे सेटिंग्स › सामान्य से इंस्टॉल करें।
+The update address didn't answer.	अपडेट के पते ने जवाब नहीं दिया।
+What came isn't signed by Condu's makers. Nothing has changed.	जो मिला, उस पर Condu बनाने वालों के हस्ताक्षर नहीं हैं। कुछ नहीं बदला।
+Condu can't replace itself where it is. Move it to Applications and try again.	Condu जहाँ है, वहाँ खुद को बदल नहीं सकता। इसे ऐप्लिकेशन फ़ोल्डर में ले जाएँ और फिर से प्रयास करें।

@@ -699,3 +699,278 @@ Frequent	Thường dùng
 Pinned	Đã ghim
 Tray icons	Biểu tượng khay hệ thống
 Hidden	Ẩn
+
+# Condu: texts that are new in the Mac version.
+A Dynamic Island for the Mac. Free and open source.	Dynamic Island cho máy Mac. Miễn phí và mã nguồn mở.
+Add a task, such as “pay rent friday”	Thêm việc, ví dụ “pay rent friday”
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Thêm giờ, ví dụ “6pm”, “tomorrow 9:30” hoặc “in 10 min”.
+Apps, settings, files, or a sum	Ứng dụng, cài đặt, tệp hoặc phép tính
+Choose which ones in Settings.	Chọn trợ lý cần hiện trong Cài đặt.
+Clipboard history is off	Lịch sử bảng nhớ tạm đang tắt
+Close what is open on it and try again.	Đóng những gì đang mở trên ổ đĩa rồi thử lại.
+Coming in a later version	Sẽ có trong phiên bản sau
+Condu Settings	Cài đặt Condu
+Copied	Đã sao chép
+Done	Xong
+Drag files onto the island. They wait here until you drag them out again.	Kéo tệp vào island. Chúng sẽ ở đây cho đến khi bạn kéo ra lại.
+Go on	Tiếp tục
+No assistants shown	Không có trợ lý nào được hiện
+No drives found	Không tìm thấy ổ đĩa nào
+No notes yet	Chưa có ghi chú nào
+Nothing found	Không tìm thấy gì
+Nothing on the shelf	Ngăn tệp đang trống
+Nothing you copy is kept.	Những gì bạn sao chép không được lưu.
+Opened lately	Đã mở gần đây
+Pause	Tạm dừng
+Pause the island	Tạm dừng island
+Picture	Ảnh
+Pictures	Ảnh
+Press + to write one.	Nhấn + để viết ghi chú.
+Private	Riêng tư
+Quit Condu	Thoát Condu
+Reset	Đặt lại
+Restart Condu	Khởi động lại Condu
+Return copies it	Return để sao chép
+Search the web	Tìm trên web
+Search this Mac	Tìm trên máy Mac này
+Settings…	Cài đặt…
+Show the island again	Hiện lại island
+That is as many reminders as fit.	Không còn chỗ cho lời nhắc mới.
+That is as many tasks as fit.	Không còn chỗ cho việc mới.
+That time is over.	Thời điểm đó đã qua.
+Time is up	Hết giờ
+Turn it on	Bật
+Was due {}	Đã đến hạn: {}
+What you copy shows up here.	Những gì bạn sao chép sẽ hiện ở đây.
+What you open from here is listed next time.	Những gì bạn mở từ đây sẽ được liệt kê vào lần sau.
+Write a task above and press Return.	Nhập một việc ở trên rồi nhấn Return.
+Write something. It is saved by itself.	Hãy viết gì đó. Nội dung được tự động lưu.
+Your {} timer has ended.	Hẹn giờ {} của bạn đã kết thúc.
+and {} more	và {} mục khác
+config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	Không đọc được config.toml ở dạng hiện tại. Cài đặt của bạn vẫn giữ nguyên và không thể thay đổi cho đến khi tệp được sửa.
+Nothing was changed	Chưa có gì thay đổi
+config.toml can't be read as it is. Settings says why.	Không đọc được config.toml ở dạng hiện tại. Xem lý do trong Cài đặt.
+config.toml has lines Condu doesn't understand:	config.toml có những dòng Condu không hiểu:
+d	ngày
+done	đã xong
+h	giờ
+{} free of {}	Còn trống {} / {}
+{} is in use	{} đang được sử dụng
+Network	Mạng
+Focus	Tập trung
+Screen Time	Thời gian sử dụng
+Software Update	Cập nhật phần mềm
+Control Centre	Trung tâm điều khiển
+Desktop & Dock	Màn hình nền & Dock
+Displays	Màn hình
+Screen Saver	Trình bảo vệ màn hình
+Battery	Pin
+Lock Screen	Màn hình khóa
+Touch ID & Password	Touch ID & Mật khẩu
+Users & Groups	Người dùng & Nhóm
+Passwords	Mật khẩu
+Internet Accounts	Tài khoản internet
+Keyboard	Bàn phím
+Trackpad	Bàn di chuột
+Printers & Scanners	Máy in & Máy quét
+Privacy & Security	Quyền riêng tư & Bảo mật
+Login Items	Mục đăng nhập
+Sharing	Chia sẻ
+Date & Time	Ngày & Giờ
+Language & Region	Ngôn ngữ & Vùng
+Game Centre	Game Center
+Wallet & Apple Pay	Ví & Apple Pay
+The Search key doesn't work	Phím tìm kiếm không hoạt động
+{} is taken by another app, or is no key combination. Choose another in config.toml.	{} đang được ứng dụng khác sử dụng hoặc không phải là tổ hợp phím. Hãy chọn tổ hợp khác trong config.toml.
+A new picture from “{}” every day	Mỗi ngày một ảnh mới từ “{}”
+Couldn't remember your own wallpaper, so nothing was changed	Không thể ghi nhớ hình nền của bạn nên chưa có gì thay đổi
+No calendars yet	Chưa có lịch nào
+No new picture every day	Đã tắt ảnh mới mỗi ngày
+Only read: Condu never changes your calendar.	Chỉ đọc: Condu không bao giờ thay đổi lịch của bạn.
+macOS didn't take the picture	macOS không nhận ảnh
+Allow Condu in System Settings, Privacy & Security. It only reads.	Cho phép Condu trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật. Condu chỉ đọc.
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Cho phép Condu điều khiển {} trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Tự động hóa: để có ảnh bìa, vị trí trong bài hát và các nút.
+Allow it in System Settings, Privacy & Security, Automation.	Cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Tự động hóa.
+Allow…	Cho phép…
+Bluetooth can't be asked on this Mac	Không thể truy vấn Bluetooth trên máy Mac này
+Charger connected	Đã cắm sạc
+Condu may not ask {} what plays	Condu không được phép hỏi {} đang phát gì
+Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu đọc Trung tâm thông báo và không thay đổi gì trong đó. Condu cần Quyền truy cập đầy đủ vào ổ đĩa, do bạn cấp trong Cài đặt hệ thống.
+Dark mode	Chế độ tối
+It counts them as your location. Allow Location for Condu to list them.	macOS coi đó là vị trí của bạn. Cho phép Condu dùng vị trí để liệt kê các mạng.
+It is switched on and off in System Settings.	Bật và tắt trong Cài đặt hệ thống.
+It stays on your Mac. Off in Settings, Tabs.	Dữ liệu chỉ lưu trên máy Mac. Tắt trong Cài đặt › Tab.
+Night Shift	Night Shift
+No Wi-Fi on this Mac	Máy Mac này không có Wi-Fi
+No battery	Không có pin
+No microphone	Không có micrô
+Not adjustable on this output	Không thể điều chỉnh trên đầu ra này
+On battery	Đang dùng pin
+Open System Settings…	Mở Cài đặt hệ thống…
+Power	Nguồn
+Show your Mac's notifications here?	Hiện thông báo của máy Mac ở đây?
+Start something in Music or Spotify and it shows up here	Phát gì đó trong Nhạc hoặc Spotify và nó sẽ hiện ở đây
+Switch on	Bật
+This macOS keeps its notifications in a way Condu can't read	Phiên bản macOS này lưu thông báo theo cách Condu không đọc được
+What Condu itself says still shows here.	Thông báo của chính Condu vẫn hiện ở đây.
+Your Mac's notifications need Full Disk Access	Thông báo của máy Mac cần Quyền truy cập đầy đủ vào ổ đĩa
+charging	đang sạc
+macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS không cho Condu bật tắt Wi-Fi. Hãy dùng cài đặt Wi-Fi của macOS.
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS không cho Condu chuyển đổi mục này. Cho phép Condu dùng Sự kiện Hệ thống trong Quyền riêng tư & Bảo mật › Tự động hóa.
+macOS doesn't tell the names of networks	macOS không cho biết tên các mạng
+{} didn't connect. Is it switched on and near?	{} chưa kết nối được. Thiết bị có đang bật và ở gần không?
+{} didn't disconnect.	Không thể ngắt kết nối {}.
+Answer macOS' question…	Hãy trả lời câu hỏi của macOS…
+Private copies aren't kept until macOS lets Condu use its key.	Các bản sao riêng tư không được lưu cho đến khi macOS cho Condu dùng khóa của mình.
+The link can't be kept without Condu's key: press Paste link again and allow it.	Không thể lưu liên kết nếu thiếu khóa của Condu: nhấn lại Dán liên kết và cho phép.
+The private copy stays sealed	Bản sao riêng tư vẫn bị khóa
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	macOS sẽ hỏi mật khẩu máy Mac trước khi Condu mở liên kết của các lịch. Hãy chọn Luôn cho phép.
+Unlock…	Mở khóa…
+Your calendars are locked	Lịch của bạn đang bị khóa
+macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS không đưa khóa cho Condu. Không có gì bị mất: bạn có thể thử lại.
+macOS didn't let Condu use its key.	macOS không cho Condu dùng khóa của mình.
+Allow it in System Settings, Privacy & Security, Bluetooth.	Cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Bluetooth.
+Condu may not see your Bluetooth devices	Condu không được phép xem thiết bị Bluetooth của bạn
+For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Để có ảnh bìa, vị trí trong bài hát và các nút, macOS sẽ hỏi Condu có được điều khiển {} không.
+Show what {} plays?	Hiện nội dung {} đang phát?
+Your devices show here when Condu may use Bluetooth.	Thiết bị của bạn sẽ hiện ở đây khi Condu được dùng Bluetooth.
+macOS asks you once whether Condu may control it.	macOS sẽ hỏi bạn một lần xem Condu có được điều khiển ứng dụng này không.
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Cho phép Condu ghi màn hình trong Cài đặt hệ thống. Nếu đã bật, hãy xóa Condu khỏi danh sách bằng “−” rồi nhấn lại Vùng.
+Choose a folder…	Chọn thư mục…
+Copy each screenshot	Sao chép mỗi ảnh chụp màn hình
+Into {}	Vào {}
+Needs LibreOffice (free)	Cần LibreOffice (miễn phí)
+Pictures/Screenshots	Ảnh/Screenshots
+Play the camera sound	Phát âm thanh chụp ảnh
+Condu can't bring this moving wallpaper back. Click again to change it.	Condu không thể khôi phục hình nền động này. Nhấp lại để thay đổi.
+Choose your wallpaper again	Hãy chọn lại hình nền của bạn
+Choose the wallpaper of {}	Chọn hình nền cho {}
+macOS doesn't tell which moving one it was.	macOS không cho biết đó là hình nền động nào.
+Screenshots folder	Thư mục ảnh chụp màn hình
+That PDF has no text	PDF đó không có văn bản
+That film has no sound	Video đó không có âm thanh
+The screenshot key doesn't work	Phím chụp màn hình không hoạt động
+The screenshots folder can't be written to	Không thể ghi vào thư mục ảnh chụp màn hình
+macOS can't read that picture	macOS không đọc được ảnh đó
+macOS can't write MP3	macOS không thể ghi MP3
+macOS' screenshot tool didn't answer	Công cụ chụp màn hình của macOS không phản hồi
+Edit	Sửa
+Pick the apps you use most. They wait here, one click away.	Chọn những ứng dụng bạn dùng nhiều nhất. Chúng nằm ở đây, chỉ cần một cú nhấp.
+Show a row of my apps	Hiện một hàng ứng dụng của tôi
+The ones you pick, while nothing is typed.	Những ứng dụng bạn chọn, khi chưa nhập gì.
+Your apps: {} of {}	Ứng dụng của bạn: {} / {}
+Add	Thêm
+Same as the Mac	Giống máy Mac
+Start when I log in	Khởi động khi tôi đăng nhập
+Show the menu bar icon	Hiện biểu tượng trên thanh menu
+Without it, open Condu again from Applications to get to Settings.	Nếu không có, hãy mở lại Condu từ thư mục Ứng dụng để vào Cài đặt.
+With several screens: where the island goes.	Khi có nhiều màn hình: nơi đặt island.
+Where the pointer is	Nơi có con trỏ
+The main screen	Màn hình chính
+The one picked below	Màn hình chọn bên dưới
+Picked screen	Màn hình đã chọn
+While it isn't connected, the main one.	Khi chưa kết nối, dùng màn hình chính.
+Tuesday	Thứ Ba
+Wednesday	Thứ Tư
+Thursday	Thứ Năm
+Friday	Thứ Sáu
+Only once an address for updates is set.	Chỉ khi đã đặt địa chỉ cập nhật.
+Colours	Màu sắc
+Automatic is black on a notch, so the two are one, and glass elsewhere.	Tự động là màu đen ở notch để hòa làm một, còn nơi khác là kính.
+Use the Mac's accent colour	Dùng màu nhấn của máy Mac
+How much of what is behind shows through.	Mức độ nhìn thấy những gì ở phía sau.
+Hanging from the edge	Treo từ cạnh
+When nothing is going on	Khi không có gì diễn ra
+Hide for fullscreen apps	Ẩn khi có ứng dụng toàn màn hình
+Show the song's title on the closed island	Hiện tên bài hát trên island khi đóng
+Stay a thin line while music plays	Giữ đường mỏng khi đang phát nhạc
+Hanging from a notch, it is as wide as the notch needs.	Khi treo từ notch, chiều rộng theo kích thước notch.
+Hanging from the edge, it is as tall as the menu bar.	Khi treo từ cạnh, chiều cao bằng thanh menu.
+Thin line width	Chiều rộng đường mỏng
+Hanging from a notch, the line is the notch itself.	Khi treo từ notch, đường mỏng chính là notch.
+Room for pictures	Dung lượng cho ảnh
+At 0 no picture is kept.	Ở mức 0, không ảnh nào được lưu.
+Opens after	Mở sau
+How long the pointer has to rest on it.	Thời gian con trỏ phải dừng trên island.
+Closes after	Đóng sau
+Show it instead of the Mac's own volume popup	Hiện thay cho chỉ báo âm lượng của máy Mac
+Condu then answers the volume keys itself.	Khi đó Condu tự xử lý các phím âm lượng.
+A Bluetooth device connects	Thiết bị Bluetooth kết nối
+A Bluetooth device goes away	Thiết bị Bluetooth ngắt kết nối
+A Wi-Fi network is joined or left	Kết nối hoặc rời mạng Wi-Fi
+The charger is plugged in or pulled	Cắm hoặc rút sạc
+New notifications	Thông báo mới
+Stay for	Thời gian hiện
+Player	Trình phát
+Whichever plays	Trình phát nào đang phát
+Spotify	Spotify
+Asks LRCLIB with the song's title and artist.	Hỏi LRCLIB bằng tên bài hát và nghệ sĩ.
+Say so ten minutes before an event	Báo trước sự kiện mười phút
+Say so five minutes before an event	Báo trước sự kiện năm phút
+Say so when an event starts	Báo khi sự kiện bắt đầu
+Play a sound with these and with reminders	Phát âm thanh cho các mục này và lời nhắc
+Started: {}	Đã bắt đầu: {}
+Week starts on	Tuần bắt đầu vào
+As the region says	Theo vùng
+Monday	Thứ Hai
+Sunday	Chủ Nhật
+Saturday	Thứ Bảy
+Google Calendar, Outlook or Todoist, by their secret link.	Google Calendar, Outlook hoặc Todoist, qua liên kết bí mật.
+Manage…	Quản lý…
+Keep what I copy	Lưu những gì tôi sao chép
+Keep at most	Lưu tối đa
+Keep copies from password managers too	Lưu cả bản sao từ trình quản lý mật khẩu
+They are encrypted for your account. Off: they are left out.	Chúng được mã hóa cho tài khoản của bạn. Khi tắt, chúng bị bỏ qua.
+Key	Phím
+Such as alt+space or cmd+shift+k; empty for none.	Ví dụ alt+space hoặc cmd+shift+k; để trống nếu không dùng.
+Find files too	Tìm cả tệp
+Place for the weather	Địa điểm xem thời tiết
+Only this goes to Open-Meteo.	Chỉ thông tin này được gửi đến Open-Meteo.
+Latitude	Vĩ độ
+With both numbers, they go to Open-Meteo instead of the name.	Khi có cả hai số, chúng được gửi đến Open-Meteo thay cho tên.
+Longitude	Kinh độ
+Istanbul	Istanbul
+°C	°C
+°F	°F
+A new wallpaper every day	Hình nền mới mỗi ngày
+Show the Mac's notifications	Hiện thông báo của máy Mac
+None. The bell beside an app in the Notifications tab mutes it.	Không có. Nhấp chuông cạnh một ứng dụng trong tab Thông báo để tắt thông báo của ứng dụng đó.
+Reads what Notification Centre holds.	Đọc nội dung trong Trung tâm thông báo.
+Condu	Condu
+Your data	Dữ liệu của bạn
+Settings, notes, history: all of it is in one folder.	Cài đặt, ghi chú, lịch sử: tất cả nằm trong một thư mục.
+Show in Finder	Hiển thị trong Finder
+Every setting, as text.	Mọi cài đặt, dưới dạng văn bản.
+Look now	Kiểm tra ngay
+Permissions	Quyền
+What macOS lets Condu do	Những gì macOS cho phép Condu
+Condu works without any of these; only what needs one is missing.	Condu vẫn hoạt động khi không có các quyền này; chỉ thiếu tính năng cần đến chúng.
+Full Disk Access	Quyền truy cập đầy đủ vào ổ đĩa
+Screen Recording	Ghi màn hình
+Automation: Music	Tự động hóa: Nhạc
+Automation: Spotify	Tự động hóa: Spotify
+Automation: System Events	Tự động hóa: Sự kiện Hệ thống
+For the volume keys, Caps Lock, and to leave the menus of the app in front free.	Để dùng phím âm lượng, Caps Lock và không che menu của ứng dụng phía trước.
+For the notifications of other apps. Condu only reads them.	Để đọc thông báo của các ứng dụng khác. Condu chỉ đọc chúng.
+For screenshots that show other apps.	Để chụp màn hình có các ứng dụng khác.
+For the names of Wi-Fi networks. Condu never asks where you are.	Để biết tên các mạng Wi-Fi. Condu không bao giờ hỏi bạn đang ở đâu.
+For your devices by name, and to connect them.	Để biết tên thiết bị của bạn và kết nối chúng.
+For the cover, the place in the song and the buttons.	Để có ảnh bìa, vị trí trong bài hát và các nút.
+For switching dark mode.	Để chuyển đổi chế độ tối.
+With the Location permission the network's name is shown too.	Khi có quyền vị trí, tên mạng cũng được hiện.
+With the Bluetooth permission the device's name is shown too.	Khi có quyền Bluetooth, tên thiết bị cũng được hiện.
+{} is allowed	Đã cho phép: {}
+Needs a permission from macOS: {}	Cần quyền từ macOS: {}
+Allowed	Đã cho phép
+Not allowed	Không được phép
+Not asked yet	Chưa hỏi
+Not used: the Mac's notifications are switched off	Không dùng: thông báo của máy Mac đang tắt
+Can't be told while that app isn't running	Không thể biết khi ứng dụng đó chưa chạy
+The Calendar tab is switched off	Tab Lịch đang tắt
+Switch it on in Settings, Tabs.	Bật trong Cài đặt › Tab.
+Once a day. A new one is installed only when you say so.	Mỗi ngày một lần. Chỉ cài đặt bản mới khi bạn đồng ý.
+Condu {} is out	Đã có Condu {}
+Install it from Settings, General.	Cài đặt từ Cài đặt › Chung.
+The update address didn't answer.	Địa chỉ cập nhật không phản hồi.
+What came isn't signed by Condu's makers. Nothing has changed.	Tệp nhận được không có chữ ký của nhà phát triển Condu. Không có gì thay đổi.
+Condu can't replace itself where it is. Move it to Applications and try again.	Condu không thể tự thay thế ở vị trí hiện tại. Hãy chuyển nó vào thư mục Ứng dụng rồi thử lại.

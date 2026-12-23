@@ -699,3 +699,278 @@ Frequent	Частые
 Pinned	Закреплённые
 Tray icons	Значки в трее
 Hidden	Скрыт
+
+# Condu: texts that are new in the Mac version.
+A Dynamic Island for the Mac. Free and open source.	Dynamic Island для Mac. Бесплатно, с открытым кодом.
+Add a task, such as “pay rent friday”	Добавьте задачу, например “pay rent friday”
+Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Добавьте время, например “6pm”, “tomorrow 9:30” или “in 10 min”.
+Apps, settings, files, or a sum	Приложения, настройки, файлы или пример
+Choose which ones in Settings.	Выберите, какие показывать, в Параметрах.
+Clipboard history is off	Журнал буфера обмена выключен
+Close what is open on it and try again.	Закройте все, что на нем открыто, и повторите попытку.
+Coming in a later version	Появится в одной из следующих версий
+Condu Settings	Параметры Condu
+Copied	Скопировано
+Done	Готово
+Drag files onto the island. They wait here until you drag them out again.	Перетащите файлы на остров. Они будут ждать здесь, пока вы не вытащите их обратно.
+Go on	Дальше
+No assistants shown	Ассистенты не показаны
+No drives found	Диски не найдены
+No notes yet	Заметок пока нет
+Nothing found	Ничего не найдено
+Nothing on the shelf	На полке пусто
+Nothing you copy is kept.	Скопированное не сохраняется.
+Opened lately	Недавно открытые
+Pause	Пауза
+Pause the island	Приостановить остров
+Picture	Изображение
+Pictures	Изображения
+Press + to write one.	Нажмите +, чтобы создать заметку.
+Private	Скрыто
+Quit Condu	Завершить Condu
+Reset	Сбросить
+Restart Condu	Перезапустить Condu
+Return copies it	Return — скопировать
+Search the web	Искать в Интернете
+Search this Mac	Искать на этом Mac
+Settings…	Параметры…
+Show the island again	Снова показать остров
+That is as many reminders as fit.	Больше напоминаний не помещается.
+That is as many tasks as fit.	Больше задач не помещается.
+That time is over.	Это время уже прошло.
+Time is up	Время вышло
+Turn it on	Включить
+Was due {}	Срок был: {}
+What you copy shows up here.	Здесь появится то, что вы скопируете.
+What you open from here is listed next time.	То, что вы откроете отсюда, появится здесь в следующий раз.
+Write a task above and press Return.	Введите задачу выше и нажмите Return.
+Write something. It is saved by itself.	Напишите что-нибудь. Текст сохраняется сам.
+Your {} timer has ended.	Завершился таймер: {}.
+and {} more	и еще {}
+config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.	Не удается прочитать config.toml в его нынешнем виде. Параметры остались прежними, но изменить их нельзя, пока файл не исправлен.
+Nothing was changed	Ничего не изменено
+config.toml can't be read as it is. Settings says why.	Не удается прочитать config.toml в его нынешнем виде. Причина указана в Параметрах.
+config.toml has lines Condu doesn't understand:	В config.toml есть строки, непонятные Condu:
+d	дн.
+done	выполнено
+h	ч
+{} free of {}	Свободно {} из {}
+{} is in use	Диск {} используется
+Network	Сеть
+Focus	Фокусирование
+Screen Time	Экранное время
+Software Update	Обновление ПО
+Control Centre	Пункт управления
+Desktop & Dock	Рабочий стол и Dock
+Displays	Дисплеи
+Screen Saver	Заставка
+Battery	Аккумулятор
+Lock Screen	Экран блокировки
+Touch ID & Password	Touch ID и пароль
+Users & Groups	Пользователи и группы
+Passwords	Пароли
+Internet Accounts	Учетные записи интернета
+Keyboard	Клавиатура
+Trackpad	Трекпад
+Printers & Scanners	Принтеры и сканеры
+Privacy & Security	Конфиденциальность и безопасность
+Login Items	Объекты входа
+Sharing	Общий доступ
+Date & Time	Дата и время
+Language & Region	Язык и регион
+Game Centre	Game Center
+Wallet & Apple Pay	Wallet и Apple Pay
+The Search key doesn't work	Клавиши поиска не работают
+{} is taken by another app, or is no key combination. Choose another in config.toml.	Сочетание {} занято другим приложением или не является сочетанием клавиш. Выберите другое в config.toml.
+A new picture from “{}” every day	Каждый день новое изображение из раздела «{}»
+Couldn't remember your own wallpaper, so nothing was changed	Не удалось запомнить ваши обои, поэтому ничего не изменено
+No calendars yet	Календарей пока нет
+No new picture every day	Ежедневная смена выключена
+Only read: Condu never changes your calendar.	Только чтение: Condu никогда не изменяет ваш календарь.
+macOS didn't take the picture	macOS не приняла изображение
+Allow Condu in System Settings, Privacy & Security. It only reads.	Разрешите доступ для Condu: Системные настройки › Конфиденциальность и безопасность. Только чтение.
+Allow Condu to control {} in System Settings, Privacy & Security, Automation: for the cover, the place in the song and the buttons.	Разрешите Condu управлять приложением {}: Системные настройки › Конфиденциальность и безопасность › Автоматизация. Это нужно для обложки, позиции в песне и кнопок.
+Allow it in System Settings, Privacy & Security, Automation.	Разрешите в разделе Системные настройки › Конфиденциальность и безопасность › Автоматизация.
+Allow…	Разрешить…
+Bluetooth can't be asked on this Mac	На этом Mac не удается узнать состояние Bluetooth
+Charger connected	Зарядка подключена
+Condu may not ask {} what plays	Condu нельзя узнать, что играет в {}
+Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings.	Condu читает Центр уведомлений и ничего в нем не меняет. Для этого нужен «Доступ к диску», который дается в Системных настройках.
+Dark mode	Темный режим
+It counts them as your location. Allow Location for Condu to list them.	Для macOS это сведения о вашей геопозиции. Чтобы увидеть список, разрешите Condu доступ к геопозиции.
+It is switched on and off in System Settings.	Включается и выключается в Системных настройках.
+It stays on your Mac. Off in Settings, Tabs.	Данные остаются на Mac. Отключить: Параметры › Вкладки.
+Night Shift	Night Shift
+No Wi-Fi on this Mac	На этом Mac нет Wi-Fi
+No battery	Нет аккумулятора
+No microphone	Нет микрофона
+Not adjustable on this output	Не настраивается на этом выходе
+On battery	От аккумулятора
+Open System Settings…	Открыть Системные настройки…
+Power	Питание
+Show your Mac's notifications here?	Показывать здесь уведомления Mac?
+Start something in Music or Spotify and it shows up here	Включите что-нибудь в Музыке или Spotify, и оно появится здесь
+Switch on	Включить
+This macOS keeps its notifications in a way Condu can't read	Эта версия macOS хранит уведомления в виде, который Condu не может прочитать
+What Condu itself says still shows here.	Сообщения самого Condu по-прежнему появляются здесь.
+Your Mac's notifications need Full Disk Access	Для уведомлений Mac нужен «Доступ к диску»
+charging	заряжается
+macOS didn't let Condu switch Wi-Fi. Use its own Wi-Fi settings.	macOS не разрешила Condu переключить Wi-Fi. Используйте настройки Wi-Fi в macOS.
+macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation.	macOS не разрешила Condu это переключить. Разрешите для Condu «Системные события»: Конфиденциальность и безопасность › Автоматизация.
+macOS doesn't tell the names of networks	macOS не сообщает имена сетей
+{} didn't connect. Is it switched on and near?	Не удалось подключить {}. Устройство включено и находится рядом?
+{} didn't disconnect.	Не удалось отключить {}.
+Answer macOS' question…	Ответьте на запрос macOS…
+Private copies aren't kept until macOS lets Condu use its key.	Скрытые копии не сохраняются, пока macOS не разрешит Condu использовать свой ключ.
+The link can't be kept without Condu's key: press Paste link again and allow it.	Без ключа Condu ссылку нельзя сохранить: снова нажмите «Вставить ссылку» и дайте разрешение.
+The private copy stays sealed	Скрытая копия осталась закрытой
+macOS will ask for your Mac's password before Condu opens their links. Choose Always Allow.	Прежде чем Condu откроет ссылки на них, macOS запросит пароль Mac. Выберите «Разрешать всегда».
+Unlock…	Снять защиту…
+Your calendars are locked	Ваши календари защищены
+macOS didn't give Condu the key. Nothing is lost: you can try again.	macOS не дала Condu ключ. Ничего не потеряно: можно попробовать еще раз.
+macOS didn't let Condu use its key.	macOS не разрешила Condu использовать свой ключ.
+Allow it in System Settings, Privacy & Security, Bluetooth.	Разрешите в разделе Системные настройки › Конфиденциальность и безопасность › Bluetooth.
+Condu may not see your Bluetooth devices	Condu не разрешено видеть ваши устройства Bluetooth
+For the cover, the place in the song and the buttons, macOS asks whether Condu may control {}.	Для обложки, позиции в песне и кнопок macOS спросит, может ли Condu управлять приложением {}.
+Show what {} plays?	Показывать, что играет в {}?
+Your devices show here when Condu may use Bluetooth.	Ваши устройства появятся здесь, когда Condu получит доступ к Bluetooth.
+macOS asks you once whether Condu may control it.	macOS один раз спросит, может ли Condu им управлять.
+Allow Condu to record the screen in System Settings. If it is on already, take Condu out of the list with “−” and press Area again.	Разрешите Condu запись экрана в Системных настройках. Если она уже разрешена, удалите Condu из списка кнопкой «−» и снова нажмите «Область».
+Choose a folder…	Выбрать папку…
+Copy each screenshot	Копировать каждый снимок экрана
+Into {}	В папку «{}»
+Needs LibreOffice (free)	Нужен LibreOffice (бесплатно)
+Pictures/Screenshots	Изображения/Screenshots
+Play the camera sound	Воспроизводить звук затвора
+Condu can't bring this moving wallpaper back. Click again to change it.	Condu не сможет вернуть эти движущиеся обои. Щелкните еще раз, чтобы сменить их.
+Choose your wallpaper again	Выберите свои обои заново
+Choose the wallpaper of {}	Выберите обои для экрана {}
+macOS doesn't tell which moving one it was.	macOS не сообщает, какие именно движущиеся обои были выбраны.
+Screenshots folder	Папка снимков экрана
+That PDF has no text	В этом PDF нет текста
+That film has no sound	В этом видео нет звука
+The screenshot key doesn't work	Клавиши снимка экрана не работают
+The screenshots folder can't be written to	В папку снимков экрана нельзя записывать
+macOS can't read that picture	macOS не удается прочитать это изображение
+macOS can't write MP3	macOS не умеет записывать MP3
+macOS' screenshot tool didn't answer	Инструмент снимков экрана macOS не ответил
+Edit	Изменить
+Pick the apps you use most. They wait here, one click away.	Выберите приложения, которыми пользуетесь чаще всего. Они будут здесь, в одном щелчке.
+Show a row of my apps	Показывать ряд моих приложений
+The ones you pick, while nothing is typed.	Выбранные вами, пока ничего не введено.
+Your apps: {} of {}	Ваши приложения: {} из {}
+Add	Добавить
+Same as the Mac	Как на Mac
+Start when I log in	Запускать при входе в систему
+Show the menu bar icon	Показывать значок в строке меню
+Without it, open Condu again from Applications to get to Settings.	Без него параметры можно открыть, снова запустив Condu из папки «Программы».
+With several screens: where the island goes.	Где показывать остров, если экранов несколько.
+Where the pointer is	Где находится указатель
+The main screen	Основной экран
+The one picked below	Выбранный ниже
+Picked screen	Выбранный экран
+While it isn't connected, the main one.	Пока он не подключен — основной.
+Tuesday	Вторник
+Wednesday	Среда
+Thursday	Четверг
+Friday	Пятница
+Only once an address for updates is set.	Только после того, как задан адрес обновлений.
+Colours	Цвета
+Automatic is black on a notch, so the two are one, and glass elsewhere.	«Автоматически»: у выреза черный, чтобы слиться с ним, в других случаях стекло.
+Use the Mac's accent colour	Использовать цветовой акцент Mac
+How much of what is behind shows through.	Насколько видно то, что находится позади.
+Hanging from the edge	Свисает с края
+When nothing is going on	Когда ничего не происходит
+Hide for fullscreen apps	Скрывать в полноэкранных приложениях
+Show the song's title on the closed island	Показывать название песни на закрытом острове
+Stay a thin line while music plays	Оставаться тонкой линией во время музыки
+Hanging from a notch, it is as wide as the notch needs.	Под вырезом ширина определяется самим вырезом.
+Hanging from the edge, it is as tall as the menu bar.	Если остров свисает с края, его высота равна высоте строки меню.
+Thin line width	Ширина тонкой линии
+Hanging from a notch, the line is the notch itself.	Под вырезом линией служит сам вырез.
+Room for pictures	Место для изображений
+At 0 no picture is kept.	При 0 изображения не сохраняются.
+Opens after	Открывать через
+How long the pointer has to rest on it.	Сколько указатель должен оставаться на острове.
+Closes after	Закрывать через
+Show it instead of the Mac's own volume popup	Показывать вместо индикатора громкости Mac
+Condu then answers the volume keys itself.	Тогда на клавиши громкости реагирует сам Condu.
+A Bluetooth device connects	Подключение устройства Bluetooth
+A Bluetooth device goes away	Отключение устройства Bluetooth
+A Wi-Fi network is joined or left	Подключение к сети Wi-Fi или отключение от нее
+The charger is plugged in or pulled	Подключение или отключение зарядки
+New notifications	Новые уведомления
+Stay for	Время показа
+Player	Плеер
+Whichever plays	Тот, что играет
+Spotify	Spotify
+Asks LRCLIB with the song's title and artist.	Запрашивает LRCLIB по названию песни и исполнителю.
+Say so ten minutes before an event	Сообщать за десять минут до события
+Say so five minutes before an event	Сообщать за пять минут до события
+Say so when an event starts	Сообщать о начале события
+Play a sound with these and with reminders	Воспроизводить звук для них и для напоминаний
+Started: {}	Началось: {}
+Week starts on	Первый день недели
+As the region says	Как принято в регионе
+Monday	Понедельник
+Sunday	Воскресенье
+Saturday	Суббота
+Google Calendar, Outlook or Todoist, by their secret link.	Google Календарь, Outlook или Todoist по секретной ссылке.
+Manage…	Управлять…
+Keep what I copy	Сохранять то, что я копирую
+Keep at most	Хранить не более
+Keep copies from password managers too	Сохранять и копии из менеджеров паролей
+They are encrypted for your account. Off: they are left out.	Они шифруются для вашей учетной записи. Если выключено, они не сохраняются.
+Key	Клавиши
+Such as alt+space or cmd+shift+k; empty for none.	Например, alt+space или cmd+shift+k; пусто — без клавиш.
+Find files too	Искать и файлы
+Place for the weather	Место для погоды
+Only this goes to Open-Meteo.	В Open-Meteo отправляется только это.
+Latitude	Широта
+With both numbers, they go to Open-Meteo instead of the name.	Если заданы оба числа, в Open-Meteo отправляются они, а не название.
+Longitude	Долгота
+Istanbul	Стамбул
+°C	°C
+°F	°F
+A new wallpaper every day	Новые обои каждый день
+Show the Mac's notifications	Показывать уведомления Mac
+None. The bell beside an app in the Notifications tab mutes it.	Нет. Чтобы заглушить приложение, нажмите колокольчик рядом с ним на вкладке «Уведомления».
+Reads what Notification Centre holds.	Читает содержимое Центра уведомлений.
+Condu	Condu
+Your data	Ваши данные
+Settings, notes, history: all of it is in one folder.	Параметры, заметки, журнал: все в одной папке.
+Show in Finder	Показать в Finder
+Every setting, as text.	Все параметры в виде текста.
+Look now	Проверить
+Permissions	Разрешения
+What macOS lets Condu do	Что macOS разрешает Condu
+Condu works without any of these; only what needs one is missing.	Condu работает и без них; недоступно лишь то, для чего нужно разрешение.
+Full Disk Access	Доступ к диску
+Screen Recording	Запись экрана
+Automation: Music	Автоматизация: Музыка
+Automation: Spotify	Автоматизация: Spotify
+Automation: System Events	Автоматизация: Системные события
+For the volume keys, Caps Lock, and to leave the menus of the app in front free.	Для клавиш громкости, Caps Lock и чтобы не закрывать меню активного приложения.
+For the notifications of other apps. Condu only reads them.	Для уведомлений других приложений. Condu их только читает.
+For screenshots that show other apps.	Для снимков экрана, на которых видны другие приложения.
+For the names of Wi-Fi networks. Condu never asks where you are.	Для имен сетей Wi-Fi. Condu никогда не запрашивает, где вы находитесь.
+For your devices by name, and to connect them.	Для имен ваших устройств и их подключения.
+For the cover, the place in the song and the buttons.	Для обложки, позиции в песне и кнопок.
+For switching dark mode.	Для переключения темного режима.
+With the Location permission the network's name is shown too.	С доступом к геопозиции показывается и имя сети.
+With the Bluetooth permission the device's name is shown too.	С доступом к Bluetooth показывается и имя устройства.
+{} is allowed	Разрешено: {}
+Needs a permission from macOS: {}	Нужно разрешение macOS: {}
+Allowed	Разрешено
+Not allowed	Не разрешено
+Not asked yet	Еще не запрашивалось
+Not used: the Mac's notifications are switched off	Не используется: уведомления Mac выключены
+Can't be told while that app isn't running	Нельзя узнать, пока это приложение не запущено
+The Calendar tab is switched off	Вкладка «Календарь» выключена
+Switch it on in Settings, Tabs.	Включите ее: Параметры › Вкладки.
+Once a day. A new one is installed only when you say so.	Раз в день. Новая версия устанавливается только по вашей команде.
+Condu {} is out	Вышла версия Condu {}
+Install it from Settings, General.	Установите ее: Параметры › Общие.
+The update address didn't answer.	Адрес обновлений не ответил.
+What came isn't signed by Condu's makers. Nothing has changed.	Полученный файл не подписан разработчиками Condu. Ничего не изменилось.
+Condu can't replace itself where it is. Move it to Applications and try again.	Condu не может обновить себя в текущей папке. Переместите его в папку «Программы» и повторите попытку.
