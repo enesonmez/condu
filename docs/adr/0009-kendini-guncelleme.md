@@ -75,10 +75,6 @@ Olumsuz ve açık kalan:
 - **Kullanıcının kendi hakkıyla çalışan bir program** son bakışla yer değiştirme
   arasında `Condu.app.new`'u değiştirebilir. Böyle bir program Condu'yu
   güncelleme olmadan da değiştirebilirdi; bu yol ona yeni bir hak vermez.
-- **Yer değiştirme iki adımdır.** Eskisi kenara alınır, yenisi yerine konur.
-  İkincisi olmazsa birincisi geri alınır; ama tam o arada Condu öldürülür ya da
-  elektrik kesilirse yerinde uygulama kalmaz: eskisi `Condu.app.old`, yenisi
-  `Condu.app.new` adıyla yanında durur ve kullanıcı adı elle düzeltir.
 - **Eski bir beslemeyi tutmak:** adresi ele geçiren yeni bir sürümü gizleyebilir
   ya da çalışandan yeni ama en yeni olmayan imzalı bir sürümü sunabilir.
   Beslemenin süresi yoktur.

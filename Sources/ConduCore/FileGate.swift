@@ -125,7 +125,7 @@ public final class FileGate {
 
         if isOurs(path) { return true }
         guard let own = own else { return false }
-        return FileGate.isInside(path, own) || path == own + ".new" || path == own + ".old"
+        return FileGate.isInside(path, own) || path == own + ".new"
     }
 
     /// Condu's own places. (Looked at first: the temporary folder lives under /private/var.)
@@ -199,6 +199,13 @@ public final class FileGate {
         try check(to)
         try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
         try FileManager.default.moveItem(at: from, to: to)
+    }
+
+    /// Two things of ours on one disk change places in a single step: at no moment is either one missing.
+    public func swap(_ a: URL, _ b: URL) throws {
+        try checkBelow(a)
+        try checkBelow(b)
+        guard renamex_np(a.path, b.path, UInt32(RENAME_SWAP)) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }
 
     /// Copies a file the user has into a place of ours; `from` is only read.

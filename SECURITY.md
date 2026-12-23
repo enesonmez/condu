@@ -73,7 +73,7 @@ data folder does not open the gate.
 | Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 11–12 |
 
 **Only while an update is put in place:** the app's own bundle and, next to it,
-`<bundle>.new` and `<bundle>.old`. The permission is given in one function,
+`<bundle>.new`. The permission is given in one function,
 `Updater.put` (`grantOwnBundle`), and taken back when it ends, however it ends.
 
 **Always refused** (even if the user picked it)
@@ -705,9 +705,7 @@ are empty; with either empty nothing is asked and nothing is installed.
 **When something goes online.** Looking fetches one small file, the feed (at most
 16 KB): by itself only while "Look for updates" is on (off by default), otherwise
 only on "Look now". The package is fetched only on "Install and restart". Who is
-asked, and how often, is in [PRIVACY.md](PRIVACY.md#what-goes-online). One
-exception to the switch: if it is turned off within about a minute after a start
-(or after it was turned on), the one look that was already set still happens.
+asked, and how often, is in [PRIVACY.md](PRIVACY.md#what-goes-online).
 
 **What is checked, in this order:**
 
@@ -727,11 +725,10 @@ The seal says that nothing was changed, not who made the app; that is what the
 key is for.
 
 **What a failure leaves.** Up to here the installed app has not been touched;
-the work folder and the copy are removed. Then the old app is renamed to
-`Condu.app.old` and the new one takes its name; if the second step fails, the
-first is undone. If Condu is killed or the power goes exactly between the two,
-no app is left under its name, and the old and the new one lie beside it. After
-the swap the old one is deleted and Condu starts again.
+the work folder and the copy are removed. Then the two change places in one
+step (`renamex_np` with `RENAME_SWAP`): at no moment is there no app under its
+name, also when Condu is killed or the power goes. After the swap the old one,
+which now lies under `Condu.app.new`, is deleted and Condu starts again.
 
 **What this does not stop.**
 

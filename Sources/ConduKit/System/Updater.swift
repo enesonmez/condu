@@ -13,8 +13,9 @@
 //      the user can enter), it is an app whose seal is whole, with Condu's id
 //      and the feed's version;
 //   5. copied beside this app, it is looked at again where it then lies.
-// Then this app is moved aside, the new one into its place, and Condu
-// starts again. A step that fails leaves everything as it was.
+// Then the two change places in one step (there is no moment without an
+// app), the old one is removed, and Condu starts again. A step that fails
+// leaves everything as it was.
 //
 // With no key or no address (`[update] feed`) nothing here ever runs; both
 // are empty until the project has a place to publish from.
@@ -35,6 +36,8 @@ public final class Updater {
         case notOurs
         /// This app lies where it can't be replaced.
         case cantReplace
+        /// It was the makers' own, and could not be unpacked or put in place (a full disk, say).
+        case notPut
     }
 
     public enum State: Equatable {
@@ -125,14 +128,14 @@ public final class Updater {
     static func fetchAndPut(_ feed: UpdateFeed, inPlaceOf bundle: URL, net: NetSource, runner: Runner, gate: FileGate) -> Why? {
         guard let package = net.bytes(feed.url, most: feed.size) else { return .noAnswer }
         guard package.count == feed.size, sha256(package) == feed.sha256 else { return .notOurs }
-        guard let work = try? gate.workFolder() else { return .noAnswer }
+        guard let work = try? gate.workFolder() else { return .notPut }
         defer { try? gate.remove(work) }
         let zip = work.appendingPathComponent("update.zip"), out = work.appendingPathComponent("out", isDirectory: true)
         guard (try? gate.write(package, to: zip)) != nil, (try? gate.makeDirectory(out)) != nil,
-              runner.run(.ditto, ["-x", "-k", zip.path, out.path], in: work, timeout: 120, stop: nil)?.worked == true else { return .noAnswer }
+              runner.run(.ditto, ["-x", "-k", zip.path, out.path], in: work, timeout: 120, stop: nil)?.worked == true else { return .notPut }
         let app = out.appendingPathComponent("Condu.app", isDirectory: true)
         guard isWhole(app, version: feed.version) else { return .notOurs }
-        return put(app, inPlaceOf: bundle, version: feed.version, gate: gate) ? nil : .cantReplace
+        return put(app, inPlaceOf: bundle, version: feed.version, gate: gate) ? nil : .notPut
     }
 
     /// Whether `app` is a Condu of `version` whose seal holds: every file as it was signed, nothing added.
@@ -147,29 +150,19 @@ public final class Updater {
 
     /// Puts `app` where `bundle` is: copied beside it, looked at again there, then the two change places.
     static func put(_ app: URL, inPlaceOf bundle: URL, version: String, gate: FileGate) -> Bool {
-        let new = URL(fileURLWithPath: bundle.path + ".new"), old = URL(fileURLWithPath: bundle.path + ".old")
+        let new = URL(fileURLWithPath: bundle.path + ".new")
         gate.grantOwnBundle(bundle)
         defer { gate.grantOwnBundle(nil) }
+        // Whatever lies under that name in the end goes: the copy when a step failed, the old app when all went
+        // well (the app that runs goes on running from it until it quits), what a cut-short attempt left.
+        defer { try? gate.remove(new) }
         do {
-            // (What an attempt that was cut short left behind.)
             try gate.remove(new)
-            try gate.remove(old)
             try gate.copy(app, to: new)
-            guard isWhole(new, version: version) else {
-                try? gate.remove(new)
-                return false
-            }
-            try gate.move(bundle, to: old)
-            do { try gate.move(new, to: bundle) } catch {
-                try? gate.move(old, to: bundle)
-                try? gate.remove(new)
-                return false
-            }
-            // The app that runs goes on running from it until it quits.
-            try? gate.remove(old)
+            guard isWhole(new, version: version) else { return false }
+            try gate.swap(new, bundle)
             return true
         } catch {
-            try? gate.remove(new)
             return false
         }
     }

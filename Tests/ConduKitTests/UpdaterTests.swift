@@ -164,6 +164,12 @@ import Testing
         #expect(version(of: installed) == "2.0.0" && Updater.isWhole(installed, version: "2.0.0"))
         let left = try FileManager.default.contentsOfDirectory(atPath: installed.deletingLastPathComponent().path)
         #expect(left == ["Condu.app"], "nothing lies beside it afterwards")
+        // And a copy that a cut-short attempt left beside it is no obstacle the next time.
+        let again = try zipped(try app(in: "later", version: "3.0.0"))
+        try FileManager.default.copyItem(at: installed, to: URL(fileURLWithPath: installed.path + ".new"))
+        #expect(fetchAndPut(try #require(UpdateFeed(json: try self.feed("3.0.0", package: again))), inPlaceOf: installed, package: again) == nil)
+        #expect(version(of: installed) == "3.0.0")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: installed.deletingLastPathComponent().path) == ["Condu.app"])
         #expect(!host.gate.allows(installed.appendingPathComponent("Contents/Info.plist")), "its own app is closed to it again")
         #expect((try FileManager.default.contentsOfDirectory(atPath: host.gate.tempDir.path)).isEmpty, "the work folder is gone")
     }
@@ -183,7 +189,7 @@ import Testing
         #expect(try tried(nil, fetched: good + Data([0])) == .noAnswer, "longer than the feed says: not even taken")
         // No package at all, and one that is no archive.
         #expect(fetchAndPut(try #require(UpdateFeed(json: try feed("2.0.0", package: good))), inPlaceOf: installed, package: nil) == .noAnswer)
-        #expect(try tried(Data("not an archive".utf8)) == .noAnswer)
+        #expect(try tried(Data("not an archive".utf8)) == .notPut)
         // An app changed after it was sealed, one that was never sealed, another app, and another version than the feed names.
         let changed = try app(in: "changed", version: "2.0.0")
         try Data("added".utf8).write(to: changed.appendingPathComponent("Contents/extra.txt"))

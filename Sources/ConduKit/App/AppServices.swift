@@ -219,8 +219,9 @@ public enum AppServices {
     private static func syncUpdates(_ app: ConduApp) {
         let wanted = app.store.config.general.updates && updater?.canLook(app.store.config.update.feed) == true
         if wanted, updateTimer == nil {
+            // (Asked again at that moment: it may have been switched off since.)
             let look: (Timer) -> Void = { [weak app] _ in
-                if let app = app { updater?.look(at: app.store.config.update.feed) }
+                if let app = app, app.store.config.general.updates { updater?.look(at: app.store.config.update.feed) }
             }
             updateTimer = Timer.main(24 * 3600, repeats: true, tolerance: 3600, look)
             _ = Timer.main(60, repeats: false, tolerance: 30, look)
@@ -249,6 +250,7 @@ public enum AppServices {
         case .noAnswer: return tr("The update address didn't answer.")
         case .notOurs: return tr("What came isn't signed by Condu's makers. Nothing has changed.")
         case .cantReplace: return tr("Condu can't replace itself where it is. Move it to Applications and try again.")
+        case .notPut: return tr("The update couldn't be put in place. Nothing has changed.")
         }
     }
 

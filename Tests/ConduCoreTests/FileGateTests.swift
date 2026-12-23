@@ -101,6 +101,7 @@ func homeGate() -> FileGate {
         gate.grantOwnBundle(app)
         #expect(gate.allows(app.appendingPathComponent("Contents/MacOS/Condu")))
         #expect(gate.allows(URL(fileURLWithPath: app.path + ".new")))
+        #expect(!gate.allows(URL(fileURLWithPath: app.path + ".old")) && !gate.allows(URL(fileURLWithPath: app.path + "x")))
         gate.grantOwnBundle(nil)
         #expect(!gate.allows(app.appendingPathComponent("Contents/MacOS/Condu")))
     }
@@ -133,6 +134,23 @@ func homeGate() -> FileGate {
                 #expect(files.allSatisfy { FileManager.default.fileExists(atPath: $0.path) }, "\(folder.path)")
             }
         }
+    }
+
+    @Test func twoOfItsOwnChangePlacesInOneStepAndNothingElseDoes() throws {
+        let (gate, root) = testGate()
+        let a = gate.dataDir.appendingPathComponent("a"), b = gate.dataDir.appendingPathComponent("b/inner.txt")
+        try gate.write("file", to: a)
+        try gate.write("folder", to: b)
+        try gate.swap(a, b.deletingLastPathComponent())
+        #expect(try String(contentsOf: gate.dataDir.appendingPathComponent("a/inner.txt"), encoding: .utf8) == "folder")
+        #expect(try String(contentsOf: gate.dataDir.appendingPathComponent("b"), encoding: .utf8) == "file")
+        let theirs = root.appendingPathComponent("home/Documents/theirs.txt")
+        try FileManager.default.createDirectory(at: theirs.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "theirs".write(to: theirs, atomically: true, encoding: .utf8)
+        #expect(throws: FileGateError.self) { try gate.swap(gate.dataDir.appendingPathComponent("b"), theirs) }
+        #expect(throws: FileGateError.self) { try gate.swap(gate.dataDir, gate.tempDir) }
+        #expect(throws: (any Error).self) { try gate.swap(gate.dataDir.appendingPathComponent("b"), gate.dataDir.appendingPathComponent("nothing")) }
+        #expect(try String(contentsOf: theirs, encoding: .utf8) == "theirs")
     }
 
     @Test func aFreeNameNeverTakesOneThatIsThere() throws {
