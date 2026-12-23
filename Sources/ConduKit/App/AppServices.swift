@@ -87,32 +87,37 @@ public enum AppServices {
     /// last time. macOS doesn't tell when the user changes the picture, so
     /// this looks when Condu changes it, when the Space changes and when the
     /// Mac wakes.
-    static func syncWallpaperTheme(_ app: ConduApp) {
-        guard app.store.config.theme == Theme.wallpaperName else {
+    static func syncWallpaperTheme(_ island: IslandController) {
+        guard island.config.theme == Theme.wallpaperName else {
             if seenPicture != nil {
                 seenPicture = nil
-                app.island.setWallpaperTheme(nil)
+                island.setWallpaperTheme(nil)
             }
             return
         }
-        guard let path = app.island.services.desktop.slots().first(where: { !$0.path.isEmpty })?.path else { return }
+        guard let path = island.services.desktop.slots().first(where: { !$0.path.isEmpty })?.path else { return }
         // Of a wallpaper that moves macOS doesn't say which it is: colours of another would be wrong.
-        guard path != app.island.services.desktop.standIn else {
+        guard path != island.services.desktop.standIn else {
             seenPicture = path
-            app.island.setWallpaperTheme(nil)
+            island.setWallpaperTheme(nil)
             return
         }
         let written = (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date
         let stamp = "\(path) \(written?.timeIntervalSince1970 ?? 0)"
         guard stamp != seenPicture else { return }
         seenPicture = stamp
-        let work = app.island.services.work
-        work.run { [weak app] in
+        let work = island.services.work
+        work.run { [weak island] in
             guard let pixels = PictureTools.pixels(URL(fileURLWithPath: path)) else { return }
             let theme = WallColours.theme(of: pixels)
-            work.main { app?.island.setWallpaperTheme(theme) }
+            work.main {
+                // An older picture that took longer to read is not the one that is up.
+                if seenPicture == stamp { island?.setWallpaperTheme(theme) }
+            }
         }
     }
+
+    static func syncWallpaperTheme(_ app: ConduApp) { syncWallpaperTheme(app.island) }
 
     /// What the keys that work in every app do.
     static func hotkey(_ name: String, _ app: ConduApp) {

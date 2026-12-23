@@ -243,6 +243,35 @@ import Testing
         #expect(notes.told == ["opened", "closed"] && (island.panel(.todo) as? Told)?.told == ["opened"])
     }
 
+    /// A large picture takes longer to read than the small one that was put up right after it.
+    @Test func theThemeHasTheColoursOfThePictureThatIsUpNotOfTheOneReadLast() throws {
+        let desk = try #require(host.services.desktop as? MemoryDesktop)
+        func putUp(_ name: String, _ colour: RGBA) throws {
+            let image = try #require(Painter.picture(width: 32, height: 32, theme: Theme()) { $0.fill(Rect(x: 0, y: 0, w: 32, h: 32), colour) }.image)
+            let url = host.gate.dataDir.appendingPathComponent(name)
+            try host.gate.write(try #require(Painter.png(image)), to: url)
+            desk.shown = [DeskSlot(screen: "1", path: url.path)]
+        }
+        var reading: [() -> Void] = []
+        host.services.work.run = { reading.append($0) }
+        let island = island()
+        island.store.set(table: "", key: "theme", value: "\"wallpaper\"")
+        defer {
+            island.store.set(table: "", key: "theme", value: "\"black\"")
+            AppServices.syncWallpaperTheme(island)
+            island.shutdown()
+        }
+        try putUp("red.png", RGBA(0xC0, 0x20, 0x20))
+        AppServices.syncWallpaperTheme(island)
+        try putUp("blue.png", RGBA(0x20, 0x40, 0xC0))
+        AppServices.syncWallpaperTheme(island)
+        try #require(reading.count == 2)
+        reading[1]()
+        let blue = island.theme
+        reading[0]()
+        #expect(blue != Theme() && island.theme == blue)
+    }
+
     /// What an earlier Condu wrote, letter for letter.
     @Test func theKeptTabIsReadFromTheFileAsItWasAlwaysWritten() throws {
         try host.gate.write(Data("{\n  \"tab\" : \"todo\"\n}".utf8), to: host.gate.dataDir.appendingPathComponent("state.json"))
