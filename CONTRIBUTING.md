@@ -117,6 +117,59 @@ an app, and tells the user so.
 - One commit does one thing. The documents go into the same commit as the code
   they describe.
 
+## Branches
+
+- **`main` can be released at any time.** What is in it is finished: its tests
+  pass, its documents say what is so.
+- **Work happens on a short branch** made from `main` and named after its commit
+  type: `feat/…`, `fix/…`, `docs/…`. It goes into `main` through a pull request,
+  or, for the makers, as a fast-forward once it was tried by hand. Then it is
+  deleted.
+- **There is no `develop`.** Until a release something may simply wait on its
+  branch.
+- **`release/0.1`** exists only when a version that is out needs a fix while
+  `main` holds work that can't go out yet. It starts at that version's tag; the
+  fix is made in `main` first and picked over.
+
+GitHub runs the build, the gates and `make test` for every pull request and
+for what reaches `main` (`.github/workflows/test.yml`); `make e2e` is run by
+hand.
+
+## Releases
+
+**The number** stands in one place, `Sources/ConduCore/Version.swift`, and
+follows [Semantic Versioning](https://semver.org/). What the commits since the
+last release are decides it:
+
+| Since the last release | Before 1.0 | From 1.0 on |
+|---|---|---|
+| only `fix`, `perf` and what the user doesn't notice | 0.1.0 → 0.1.1 | 1.0.0 → 1.0.1 |
+| a `feat` | 0.1.0 → 0.2.0 | 1.0.0 → 1.1.0 |
+| a `!` (something the user has breaks) | 0.1.0 → 0.2.0 | 1.0.0 → 2.0.0 |
+
+1.0.0 comes when the settings and the files in the data folder are meant to
+stay as they are. Numbers only, no `-beta`: the updater takes nothing else. One
+that is still to be tried is marked as a pre-release on GitHub instead.
+
+**Making one** (for the makers; the reasons are in
+[ADR 0010](docs/adr/0010-dagitim.md), in Turkish):
+
+1. On a branch: the number in `Version.swift`, and in `CHANGELOG.md`
+   `## [Unreleased]` becomes `## [0.1.0] - 2027-01-31`, with an empty
+   `## [Unreleased]` above it. Its commit is `chore: release 0.1.0`.
+2. Merge it into `main` and push.
+3. `make release`. It checks what is needed, runs every test, has Apple check the
+   packages and leaves a draft on GitHub, marked as a pre-release.
+4. Look at the draft and press **Publish**. That makes the tag `v0.1.0`, which is
+   never moved: a mistake is mended with the next number.
+5. Download it with a browser, on a Mac that never had this build, and try it.
+6. `gh release edit v0.1.0 --prerelease=false --latest`. From now on installed
+   Condus are offered it.
+
+Needed once, before the first: a "Developer ID Application" certificate, the
+notary's password in the keychain (`scripts/package.sh` says how) and the key
+updates are signed with (`make update-key`).
+
 ## Translations
 
 The words Condu shows are under `Resources/lang`, one file per language. Each

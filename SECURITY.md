@@ -191,6 +191,11 @@ to (its preferences, for one).
 - The app is signed with the hardened runtime on: with a certificate the
   person who builds it made for themselves (`make signing`), or ad hoc if there
   is none. Neither says anything to another Mac about who made the app.
+- `make package` signs with a "Developer ID Application" certificate if the
+  keychain holds one, and has Apple's notary check both packages. **No such
+  certificate exists yet**, so no package made so far has passed Apple. The
+  certificate, Apple's password and the key of the updates stay on the makers'
+  Mac: the tests on GitHub sign nothing and are given no secret.
 - `make signing` puts a key that is good for signing programs only into the
   login keychain of whoever runs it. It needs no administrator and changes no
   trust settings. Whoever gets hold of that key can sign a program that macOS

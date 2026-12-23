@@ -72,7 +72,7 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
 | What the app does; what has not been tried for real ("Not proven yet"); today's number of tests and size | `README.md` | English |
 | What is read, what is kept, what goes online | `PRIVACY.md` | English |
 | What the app can change, the layers that stop it, permissions, starting programs, sealing | `SECURITY.md` | English |
-| The checklist for a change, how a commit message is written, how to translate | `CONTRIBUTING.md` | English |
+| The checklist for a change, how a commit message is written, branches, version numbers, how a release is made, how to translate | `CONTRIBUTING.md` | English |
 | What changed and when, with the numbers measured then | `CHANGELOG.md` | English |
 | The phases, their gate, what comes next | `docs/ROADMAP.md` | English |
 | How the app is built today | `docs/TEKNIK-TASARIM.md` | Turkish |
@@ -108,6 +108,7 @@ make e2e       # builds the app, starts it and drives it end to end (E2ETests)
 make gates     # size, compatibility, forbidden APIs, documents, language files
 make all       # app, test, e2e, gates
 make package   # dist/: the .zip and .dmg handed out, and the updates' signed feed
+make release   # everything, then a draft on GitHub; ask first, as for a push
 ```
 
 - Do not call `swift test` directly: `scripts/test.sh` gives the path to Swift

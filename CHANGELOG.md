@@ -11,6 +11,19 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Added: what a first release needs
+
+- **How Condu is handed out** is decided: GitHub Releases, signed with a
+  Developer ID and checked by Apple, not the Mac App Store
+  ([ADR 0010](docs/adr/0010-dagitim.md), in Turkish). `make package` does it once
+  there is a certificate; there is none yet, so it was tried with stand-ins for
+  Apple's tools only.
+- `make release` looks whether everything is in place, runs every test and
+  leaves a draft on GitHub. Publishing stays a person's click.
+- The rules for version numbers, branches and releases are in
+  [CONTRIBUTING.md](CONTRIBUTING.md#releases).
+- GitHub runs the build, the gates and `make test` on macOS 15 and 26.
+
 ### Fixed: the volume covered the name of headphones that just connected
 
 - A moment after the popup with the name, the volume's took its place (`GD-10`,
