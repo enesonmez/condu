@@ -435,7 +435,8 @@ final class Reader {
     }
 
     func optionalNumber(_ key: String, _ range: ClosedRange<Double>) -> Double? {
-        guard table[key] != nil else { used.insert(key); return nil }
+        // What is no number is reported there and counts as not set, not as the lowest number allowed.
+        guard table[key]?.number != nil else { _ = number(key, 0, range); return nil }
         return number(key, range.lowerBound, range)
     }
 
