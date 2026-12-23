@@ -36,7 +36,7 @@ yinelenmez. Bugün olan dosyalar:
 | `FileGateTests.swift` | İzin verilen ve reddedilen yollar, `Kept` ve `.bad` dosyası, çeviri dosyaları, veri klasörünün yeri; Faz 5 ile sonuç teslimi (`deliver`) |
 | `FullDiskTests.swift` | Dolu bir diskte kaydetme: başarısız olduğunu söyler, eski dosya bayt bayt aynı kalır. Disk, testin kendi yaptığı 4 MB'lik bir disk görüntüsüdür; `hdiutil` yapamıyorsa "skipped" |
 | `ShellLogicTests.swift` | Pop-up kuyruğu, başlatma seçenekleri, Ayarlar modeli |
-| `CalendarTests.swift` | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, not ve görev kuralları |
+| `CalendarTests.swift` | Gün ve ay hesabı, `WallClock`, hatırlatıcı cümleleri, hatırlatıcı listesi, yaz saati geçişini aşan hatırlatıcı (`ReminderClockChangeTests`), not ve görev kuralları |
 | `SearchClipTests.swift` | Hesap, arama sıralaması ve son açılanlar, raf, pano deposu, sayaç |
 | `FeedsTests.swift` | Tekrar kuralları (`RepeatRuleTests`), saat dilimi adları (`ZonesTests`), takvim dosyası okuma (`ICSTests`), takip edilen takvimlerin kuralları (`FeedsTests`) |
 | `NetLogicTests.swift` | Ağ kuralları (`NetRulesTests`), hava durumu (`WeatherTests`), duvar kağıdı kaynakları (`WallSourcesTests`), masaüstü ve saklama kuralları (`WallDeskTests`), resimden renk (`WallColoursTests`), şarkı sözleri (`LyricsTests`) |
@@ -406,7 +406,6 @@ Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `KeptFilesE2E.swift`):
 | Faz | Senaryo |
 |---|---|
 | 6 | Her sekme, çevirileri tamamlanan on dilin her birinde iki genişlikte çizilir (bugün yalnızca Türkçe) |
-| 6 | Yaz saati geçişini aşan hatırlatıcı (takvim etkinlikleri için bu sınanıyor, hatırlatıcılar için değil) |
 
 ## 5. Kapılar
 

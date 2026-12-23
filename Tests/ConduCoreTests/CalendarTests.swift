@@ -251,6 +251,70 @@ import Testing
     }
 }
 
+/// Reminders over the night the clocks change. `changes` is the moment they do.
+@Suite struct ReminderClockChangeTests {
+    struct Night: CustomTestStringConvertible {
+        let zone: TimeZone, changes: Date, forward: Bool
+        var testDescription: String { "\(zone.identifier) \(forward ? "forward" : "back")" }
+
+        init(_ name: String, _ utc: String, forward: Bool) {
+            zone = TimeZone(identifier: name)!
+            changes = ISO8601DateFormatter().date(from: utc)!
+            self.forward = forward
+        }
+    }
+
+    static let nights = [
+        Night("America/New_York", "2026-03-08T07:00:00Z", forward: true), Night("America/New_York", "2026-11-01T06:00:00Z", forward: false),
+        Night("Europe/Berlin", "2026-03-29T01:00:00Z", forward: true), Night("Europe/Berlin", "2026-10-25T01:00:00Z", forward: false),
+    ]
+
+    /// When a reminder is said that is typed at `typed`: the list is looked at when the Calendar tab's timer
+    /// would (`Timer.when`: at the moment the wall clock shows its time), and for a day after. `often`: also every
+    /// minute before, as when the Mac wakes or another reminder comes.
+    func said(_ text: String, typed: Date, _ zone: TimeZone, often: Bool = false) throws -> [Date] {
+        let now = WallClock.minutes(typed, zone: zone)
+        let r = try ReminderWords.read(text, picked: WallClock.day(of: now), now: now).get()
+        var list = ReminderList(now: now), out: [Date] = []
+        list.add(r.what, at: r.at)
+        let first = often ? typed : max(typed, WallClock.date(minutes: r.at, zone: zone))
+        for minute in 0...1440 {
+            let at = first.addingTimeInterval(Double(minute) * 60)
+            out += list.takeDue(now: WallClock.minutes(at, zone: zone)).map { _ in at }
+        }
+        return out
+    }
+
+    @Test(arguments: nights) func theNightReallyChangesTheClock(_ n: Night) {
+        let jump = n.zone.secondsFromGMT(for: n.changes) - n.zone.secondsFromGMT(for: n.changes.addingTimeInterval(-1))
+        #expect(jump == (n.forward ? 3600 : -3600))
+    }
+
+    @Test(arguments: nights) func tomorrowAtNineIsNineOnThatDaysClock(_ n: Night) throws {
+        let day = WallClock.today(n.changes, zone: n.zone)
+        let evening = WallClock.date(minutes: day.number * 1440 - 4 * 60, zone: n.zone)
+        let all = try said("call mum tomorrow 9am", typed: evening, n.zone)
+        #expect(all.map { WallClock.minutes($0, zone: n.zone) } == [day.number * 1440 + 9 * 60])
+        // Thirteen hours on the wall, one less or one more in truth.
+        let hours = try #require(all.first).timeIntervalSince(evening) / 3600
+        #expect(hours == (n.forward ? 12 : 14))
+    }
+
+    @Test(arguments: nights, [false, true]) func inHalfAnHourIsHalfAnHourAlsoOverTheChange(_ n: Night, often: Bool) throws {
+        let typed = n.changes.addingTimeInterval(-600)
+        let minutes = try said("tea in 30 minutes", typed: typed, n.zone, often: often).map { $0.timeIntervalSince(typed) / 60 }
+        #expect(minutes == [30])
+    }
+
+    @Test(arguments: nights.filter(\.forward)) func aTimeTheClockSkipsIsSaidOnceSoonAfter(_ n: Night) throws {
+        let day = WallClock.today(n.changes, zone: n.zone)
+        let evening = WallClock.date(minutes: day.number * 1440 - 4 * 60, zone: n.zone)
+        let all = try said("take the pill tomorrow 02:30", typed: evening, n.zone)
+        #expect(all.count == 1)
+        #expect((0...3600).contains(try #require(all.first).timeIntervalSince(n.changes)))
+    }
+}
+
 @Suite struct NotesAndTodosTests {
     static let today = Day(year: 2026, month: 12, day: 7)
     static let now = today.number * 1440 + 14 * 60 + 5
