@@ -73,7 +73,7 @@ extension Condu {
         // (Nothing is opened while apps are picked, and the island stays open.)
         #expect(try app.state().bool("open") && app.opened().isEmpty)
         try app.type("search.q", "textedit")
-        try app.click("search.open:0")
+        try app.click(#require(try app.state().strings("hits").first { $0.hasPrefix("search.open:") }))
         try app.click("search.picked")
         let row = try app.panel("search").strings("row")
         #expect(row.count == 2)

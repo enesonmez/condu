@@ -170,7 +170,7 @@ extension FakeHost {
         let host = FakeHost()
         let (panel, _, board) = made(host)
         type(panel, "bluetooth")
-        panel.act(Action("search.open", "0"))
+        #expect(Draw.click(panel, Draw.panel(panel, "search/scratch"), "search.open:x-apple.systempreferences:com.apple.BluetoothSettings"))
         #expect(host.opened.last?.absoluteString.hasPrefix("x-apple.systempreferences:com.apple.") == true)
 
         panel.opened()
@@ -226,6 +226,28 @@ extension FakeHost {
         let after = panel.debugState()["results"] as? [String]
         #expect(after?.firstIndex(of: "file") == 1, "the file lands above the app that was selected")
         #expect(panel.key(.enter(command: false)))
+        #expect(host.opened.map(\.path) == ["/Applications/Notesnook.app"])
+    }
+
+    @Test func aClickOpensTheRowItBeganOnWhenFilesArriveMeanwhile() throws {
+        let host = FakeHost()
+        let sources = host.fakeSources()
+        sources.appList += [SearchResult(kind: .app, name: "Notesnook", target: "/Applications/Notesnook.app")]
+        sources.fileList = ["\(FakeSources.home)/Desktop/notes.txt"]
+        sources.holdFiles = true
+        let panel = SearchPanel(host: host)
+        panel.opened()
+        type(panel, "notes")
+        let p = Draw.panel(panel, "search/scratch")
+        let rows = p?.hits.regions.filter { $0.action.id == "search.open" } ?? []
+        let second = try #require(rows.count > 1 ? rows[1] : nil)
+        func send(_ phase: Press.Phase) {
+            panel.press(Press(action: second.action, phase: phase, x: second.rect.midX, y: second.rect.midY, rect: second.rect, clicks: 1))
+        }
+        send(.down)
+        sources.arrive()
+        #expect((panel.debugState()["results"] as? [String])?[1] == "file", "the file took the place under the pointer")
+        send(.up)
         #expect(host.opened.map(\.path) == ["/Applications/Notesnook.app"])
     }
 
@@ -1031,7 +1053,8 @@ extension FakeHost {
         #expect(Draw.click(panel, p, "search.pick"))
         #expect(panel.debugState()["picking"] as? Bool == true && host.focused == ["search.q"])
         p = Draw.panel(panel, "search/row-picking")
-        #expect(Draw.click(panel, p, "search.open:0") && Draw.click(panel, p, "search.open:3"))
+        #expect(Draw.click(panel, p, "search.open:/Applications/Safari.app"))
+        #expect(Draw.click(panel, p, "search.open:/Applications/Calculator.app"))
         // Typing narrows the apps; Return picks like a click and opens nothing.
         panel.fieldChanged("search.q", "visual")
         #expect(panel.debugState()["results"] as? [String] == ["app:Visual Studio Code"])

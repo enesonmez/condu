@@ -167,7 +167,7 @@ final class SearchPanel: Panel {
                 y += rowH
                 guard row.maxY > list.y, row.y < list.maxY else { continue }
                 if i == selected { p.fill(row, p.veil(0.12), radius: 8) }
-                p.hit(row, Action("search.open", String(i)))
+                p.hit(row, Action("search.open", item.target))
                 let (iconArea, words) = row.inset(dx: 6, dy: 0).cutLeft(28)
                 drawIcon(p, item, iconArea.centred(w: 22, h: 22))
                 if picking {
@@ -286,7 +286,7 @@ final class SearchPanel: Panel {
     override func act(_ action: Action) {
         switch action.id {
         case "search.open":
-            guard let i = Int(action.arg) else { return }
+            guard let i = results.firstIndex(where: { $0.target == action.arg }) else { return }
             if picking { toggle(i) } else { open(i, reveal: false) }
         case "search.app":
             host.open(URL(fileURLWithPath: action.arg))
