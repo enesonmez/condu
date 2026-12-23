@@ -270,7 +270,8 @@ Kabuk (`ShellTests.swift`):
    açar ya da macOS'e sordurur, verilen izin kendiliğinden görünür. Takvim
    sekmesi kapalıyken "Manage…" bunu söyler. Orada verilen bir boyut adaya,
    kapatılan bir yardımcı AI sekmesine hemen yansır. Dosyadaki
-   `start_at_login` alınır, macOS'e bir şey bildirilmez.
+   `start_at_login` alınır, macOS'e bir şey bildirilmez (bildirilecek
+   olanı uygulama kendinde tutar, test ona bakar).
 10. Pop-up görünür ve gider.
 11. Tam ekran uygulamada gizlenir ve geri gelir; bu sırada ya da Mac kilitliyken
     gelen hatırlatıcı bekler. Tam ekranda yalnızca ses tuşunun düzeyi görünür.

@@ -193,7 +193,8 @@ import Testing
         #expect(tiles.count == SettingsModel.assistants.count - 1 && !tiles.contains("Claude"))
     }
 
-    /// (On macOS 13 and later no program can look up what macOS starts for another: there the agent's file says nothing.)
+    /// On macOS 13 and later no program can look up what macOS starts for another, so the app gives what it kept to
+    /// itself: were it told to macOS instead, the list would be empty.
     @Test func startingAtLoginInTheFileIsTakenButTheTestsConduTellsMacOSNothing() throws {
         let agent = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/dev.condu.mac.plist")
         let before = try? Data(contentsOf: agent)
@@ -204,6 +205,7 @@ import Testing
         #expect(try on() && app.readConfig().contains("start_at_login = true"))
         #expect(try app.send("setting", ["id": "general.start_at_login", "value": false]).bool("written"))
         #expect(try !on() && (try? Data(contentsOf: agent)) == before)
+        #expect(try app.state()["loginUntold"] as? [Bool] == [true, false])
     }
 
     @Test func manageCalendarsSaysSoWhenTheirTabIsSwitchedOff() throws {

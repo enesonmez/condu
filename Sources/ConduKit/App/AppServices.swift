@@ -187,10 +187,17 @@ public enum AppServices {
     /// What the file said last. At the start nothing is told: the user may have switched Condu off in System Settings meanwhile.
     static var login: Bool?
 
+    /// What the tests' Condu would have told macOS: it isn't added to what starts with the user's Mac.
+    private(set) static var loginUntold: [Bool] = []
+
     private static func syncLogin(_ app: ConduApp) {
-        // The tests' Condu isn't added to what starts with the user's Mac.
-        guard app.options.e2eSocket == nil else { return }
-        syncLogin(app.store.config.general.startAtLogin, tell: LoginItem.set) {
+        let forTests = app.options.e2eSocket != nil
+        let tell: (Bool) -> Bool = { on in
+            guard forTests else { return LoginItem.set(on) }
+            loginUntold.append(on)
+            return true
+        }
+        syncLogin(app.store.config.general.startAtLogin, tell: tell) {
             app.store.set(table: "general", key: "start_at_login", value: ConfigEdit.literal($0))
         }
     }
