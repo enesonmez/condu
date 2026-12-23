@@ -603,7 +603,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [x] `GN-10` Ayarlar'daki izin satırları: izin kapatılıp açılınca satır birkaç saniye
       içinde kendiliğinden değişiyor; düğmeler doğru sayfayı açıyor; İzinler
       sayfası Sistem Ayarları'ndakiyle örtüşüyor.
-- [ ] `GN-11` `config.toml` içinde `[general] start_at_login = true` yazıp
+- [x] `GN-11` `config.toml` içinde `[general] start_at_login = true` yazıp
       kaydedince Condu, Sistem Ayarları → Giriş Öğeleri'nde görünüyor ve
       Ayarlar'daki anahtar açılıyor; `false` yazınca ikisi de geri dönüyor.
 - [ ] `GN-12` İki ekranla: Ayarlar, Genel, "Hangi ekran" "Aşağıda seçilen" yapılıp ikinci
@@ -613,9 +613,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       ekran, macOS'in ona verdiği numarayla tutulur (`Screens.id`). Dönmezse ya da
       ada başka ekrana giderse numara değişmiştir; kalıcı ad
       `CGDisplayCreateUUIDFromDisplayID` ile alınır.
-- [ ] `GN-13` Ayarlar penceresinde soldaki listede seçili sayfanın adı okunuyor (açık ve
+- [x] `GN-13` Ayarlar penceresinde soldaki listede seçili sayfanın adı okunuyor (açık ve
       koyu görünümde). Çizim testlerinin resimlerinde seçili satır siyah bir şerit
-      olarak çıkıyor; penceresiz çizimin kusuru mu, gerçek mi, yalnızca burada görülür.
+      olarak çıkıyor; bu, penceresiz çizimin kusuru. **Denenmeyen:** koyu görünüm.
 - [x] `GN-14` Çentikli ekranda, Pencere öğeleri'ndeki zamanlayıcı bir saatten uzun
       kurulup başlatılınca kapalı adadaki kalan süre ("1:15:30") kesilmeden görünüyor.
 
