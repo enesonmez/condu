@@ -332,8 +332,9 @@ final class ClipboardPanel: Panel {
         case .text:
             p.fill(box, p.veil(0.08), radius: 8)
             p.symbol(item.secret ? "lock.fill" : "text.alignleft", in: box, size: 13, color: item.secret ? Painter.orange : p.subtext)
-            main = item.secret ? "••••••••••" : item.text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }.prefix(3).joined(separator: " ⏎ ")
+            // As much of it as a row can show: a long text isn't read through at every draw.
+            main = item.secret ? "••••••••••" : item.text.drop { $0.isWhitespace }.prefix(1000).split(whereSeparator: \.isNewline)
+                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.prefix(3).joined(separator: " ⏎ ")
             sub = item.secret ? tr("Private") : ""
         }
         let (buttons, words) = afterThumb.cutRight(50)

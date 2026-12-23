@@ -721,6 +721,18 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func aRowReadsNoMoreOfALongTextThanItCanShow() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        board.copy(PasteboardContent(text: "\n  first\n\n second" + String(repeating: "\n", count: 50_000) + "far below"))
+        panel.look()
+        board.copy(PasteboardContent(text: String(repeating: "{\"minified\":true},", count: 5000)))
+        panel.look()
+        let drawn = TextWork.count { Draw.panel(panel, "clipboard/long") }.drawn
+        #expect(drawn.contains("first ⏎ second"), "the lines after the first letters are not looked for")
+        panel.stop()
+    }
+
     @Test func whatIsThereAtTheStartIsNotTakenAndTheSameIsNotTakenTwice() {
         let host = FakeHost()
         let board = host.fakeBoard()
