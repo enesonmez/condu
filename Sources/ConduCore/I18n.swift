@@ -111,7 +111,7 @@ public final class I18n {
                     i = pattern.index(after: close)
                     continue
                 }
-                if let n = Int(inner) {
+                if let n = Int(inner), n >= 0 {
                     if n < values.count { out += values[n] }
                     i = pattern.index(after: close)
                     continue
