@@ -72,7 +72,7 @@ import Testing
 }
 
 /// The island itself, told what happens on the Mac. It isn't started, so it has no screen and its window is made but
-/// never shown (AppKit makes one on the main thread only).
+/// not shown; a test that gives it one makes the window see-through first (AppKit makes one on the main thread only).
 @MainActor @Suite struct IslandTests {
     private let host = FakeHost()
     private let reminder = Popup(kind: .message, symbols: ["bell"], title: "Stand-up", canWait: true)
@@ -231,9 +231,8 @@ import Testing
             PanelFactory.makers = makers
         }
         island.store.set(table: "", key: "panels", value: "[\"notes\", \"todo\"]")
-        // Open before it has a screen, hidden by an app from then on: so no window shows.
+        island.window.alphaValue = 0
         island.expand()
-        island.fullscreenOverride = true
         island.configChanged()
         island.switchTo(.todo)
         let notes = try #require(island.panel(.notes) as? Told), todo = try #require(island.panel(.todo) as? Told)
@@ -300,6 +299,34 @@ import Testing
         notes.holds = false
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
         #expect(!island.isOpen)
+    }
+
+    @Test func anAppInFullScreenClosesItAndAVolumeKeyStillShowsItsLevel() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Told(id: .notes, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.window.alphaValue = 0
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.configChanged()
+        let rest = island.size
+        island.expand(.notes)
+        let notes = try #require(island.panel(.notes) as? Told)
+        #expect(notes.told == ["opened"] && island.size == .expanded)
+        island.fullscreenOverride = true
+        island.lookAround(animated: true)
+        #expect(!island.isOpen && notes.told == ["opened", "closed"] && !island.window.isVisible)
+        var level = Popup(kind: .level(0.5), symbols: ["speaker.wave.2.fill"], title: "Volume")
+        level.overFullscreen = true
+        island.show(level)
+        #expect(island.popup == level && island.size == .level && island.window.isVisible)
+        island.fullscreenOverride = false
+        island.lookAround(animated: true)
+        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero, clicks: 1))
+        #expect(!island.isOpen && island.size == rest && island.window.isVisible && notes.told == ["opened", "closed"])
     }
 
     /// What an earlier Condu wrote, letter for letter.

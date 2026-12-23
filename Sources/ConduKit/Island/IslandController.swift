@@ -324,6 +324,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // MARK: Layout and movement
 
     public func relayout(animated: Bool) {
+        // Hidden, it doesn't stay open out of sight. (Closing it comes back here.)
+        if isOpen, presence == .hidden { return collapse() }
         guard let ns = nsScreen else { return }
         guard presence == .normal || (onlyFullscreen && popups.current?.overFullscreen == true) else {
             ticker?.invalidate()
@@ -647,7 +649,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     private func presenceChanged() {
-        if presence == .hidden, isOpen { collapse() }
         relayout(animated: false)
         advancePopups()
     }

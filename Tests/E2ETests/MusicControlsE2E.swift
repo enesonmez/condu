@@ -249,6 +249,24 @@ import Testing
         #expect(said.dict("popup").string("title") == "Headphones" && said.dict("popup").string("body") == "Disconnected")
     }
 
+    @Test func anAppThatGoesFullScreenClosesTheOpenIslandAndAVolumeKeyShowsOnlyItsLevel() throws {
+        let app = try Condu()
+        let mac = Self.mac.merging(["volume": 0.5, "muted": false, "trusted": true, "follow": true]) { $1 }
+        #expect(try app.send("service", ["controls": mac]).bool("keys"))
+        try app.open("controls")
+        #expect(!(try app.panel("controls").strings("watching").isEmpty))
+        var s = try app.send("fullscreen", ["on": true])
+        #expect(!s.bool("open") && !s.bool("visible"))
+        #expect(try app.panel("controls").strings("watching").isEmpty, "the tab was told that it is closed")
+        #expect(try app.send("service", ["controls": ["say": "key up"]]).dict("popup").string("body") == "56%")
+        s = try app.send("finish")
+        #expect(s.bool("visible") && s.string("size") == "level", "the level alone, not the tab")
+        #expect(pictureHasContent(try app.shot()))
+        #expect(!(try app.send("clock", ["advance": 4.0]).bool("visible")))
+        s = try app.send("fullscreen", ["on": false])
+        #expect(s.bool("visible") && !s.bool("open") && s.string("size") != "expanded")
+    }
+
     @Test func theMacsOwnChangesPopUpAndTheVolumeKeysAreTakenOnlyWithThePermission() throws {
         let app = try Condu()
         var said = try app.send("service", ["controls": Self.mac.merging(["follow": true]) { a, _ in a }])
