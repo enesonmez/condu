@@ -121,7 +121,8 @@ public enum Weather {
     /// Whether to ask again on opening the tab.
     public static func stale(asked: Int?, failed: Bool, now: Int) -> Bool {
         guard let asked = asked else { return true }
-        return now - asked >= (failed ? retryMs : freshMs)
+        // (Asked "later" than now: the Mac's clock was set back since.)
+        return now < asked || now - asked >= (failed ? retryMs : freshMs)
     }
 
     // MARK: The addresses

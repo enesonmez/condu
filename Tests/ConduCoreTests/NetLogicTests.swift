@@ -127,6 +127,7 @@ private func json(_ text: String) -> Any? {
         #expect(Weather.stale(asked: nil, failed: false, now: 0))
         #expect(!Weather.stale(asked: 1000, failed: false, now: 1000 + 29 * 60_000))
         #expect(Weather.stale(asked: 1000, failed: false, now: 1000 + 30 * 60_000))
+        #expect(Weather.stale(asked: 86_400_000, failed: false, now: 1000), "the clock was set back: asked in what is now the future")
         #expect(!Weather.stale(asked: 1000, failed: true, now: 1000 + 19_000))
         #expect(Weather.stale(asked: 1000, failed: true, now: 1000 + 20_000))
     }
