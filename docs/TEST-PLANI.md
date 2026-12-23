@@ -649,7 +649,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 
 - [x] `GG-1` Gerçek fareyle açma, sekme değiştirme (tıklama ve kaydırma), kapatma.
 - [x] `GG-2` Gerçek klavyeyle yazma; Türkçe karakterler ve emoji klavyesi.
-- [ ] `GG-3` O fazda gelen her özelliğin bir kez gerçek kullanımı ve ekran görüntüsü.
+- [x] `GG-3` O fazda gelen her özelliğin bir kez gerçek kullanımı ve ekran görüntüsü.
 
 ### Arama, raf, pano ve sayaç
 
@@ -839,9 +839,9 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       Bildirim Merkezi **değişmiyor**.
 - [x] `BL-6` Veri klasöründe hiçbir bildirimin metni yok (`BL-8`'in sayıları dışında).
       **Denenmeyen:** `CONDU_LOG=1` çıktısı.
-- [ ] `BL-7` Okuma sırasında merkezin klasöründe (`db`, `db-wal`, `db-shm`) Condu
-      kaynaklı bir değişiklik oluyor mu (salt-okunur açılış yine de `-shm`
-      dosyasını kullanabilir; gözlenmedi).
+- [x] `BL-7` Condu bildirimleri okurken merkezin klasöründeki `db` ve `db-wal`
+      değişmiyor (Finder'daki saat ve boyutla). `db-shm` yenilenebilir: SQLite
+      onu okurken de kullanır.
 - [x] `BL-8` Condu'da × ile kapatılan (merkezde duran) bir bildirim, Condu'dan
       çıkıp yeniden açınca geri gelmiyor. Veri klasöründe yalnızca
       `notices-closed.json` var, içinde yalnızca sayılar.

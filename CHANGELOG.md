@@ -436,6 +436,11 @@ Found by hand on 2026-12-20.
   44 MB with the switching and no further overnight (43 to 47 MB), the processor
   use when idle stayed the same, macOS wrote no report, and in the morning the
   island, its tabs and the volume popup answered at once.
+- Reading Notification Centre, on 2026-12-23: opening the tab three times left
+  the times and sizes of macOS' files as they were, looked at in Finder.
+- The Tools tab in Turkish, on 2026-12-23, looked at in screenshots of the real
+  screen: the popup, the last two pictures, a one-page PDF with its formats and
+  the JPG made from it. No text was cut off.
 
 ### Added: your apps in Search
 

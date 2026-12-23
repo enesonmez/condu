@@ -344,11 +344,11 @@ yet".
   writes: no record is deleted or marked, and the centre is not told
   anything; "close" in the tab only shortens Condu's own list. A test checks
   that a database it made itself is byte for byte the same after being read.
-  Not looked at: the code expects macOS to keep this database in write-ahead
-  mode (it watches the `-wal` file), and with such a database SQLite's own
-  reader may use the shared-memory file beside it (`-shm`) for its locks.
-  Whether it does so here, on a real Notification Centre, has not been
-  observed.
+  macOS keeps this database in write-ahead mode, and with such a database
+  SQLite's own reader uses the shared-memory file beside it (`-shm`) for its
+  locks: seen with a made-up database, where the other two files stayed byte
+  for byte the same. On a real Notification Centre, looked at in Finder, their
+  times and sizes did not change while Condu read it.
 - Condu also watches the file beside it (`-wal`) for changes, with a
   file-system event source that carries no data, and reads again 0.6 seconds
   after the last change.
