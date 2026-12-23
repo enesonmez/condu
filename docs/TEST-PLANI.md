@@ -581,7 +581,7 @@ Her sürüm için (11, 12, 13, 14, 15):
       ayar sayfası doğru yeri açıyor (12 ve öncesinde eski adresler, 13 ve
       sonrasında yeniler).
 - [ ] `OS-9` ⌥Space Arama'yı açıyor ve klavye alana geçiyor.
-- [ ] `OS-10` Pano geçmişi kopyalananı alıyor; sayaç kapalı adada sürüyor ve bitince
+- [ ] `OS-10` Pano geçmişi kopyalananı alıyor; `YS-9` burada da geçiyor; sayaç kapalı adada sürüyor ve bitince
       ses çalıyor.
 - [ ] `OS-11` Bir takvim bağlantısı yapıştırılıyor, etkinlikleri kendi gününde
       görünüyor; hava durumu bir yer yazılınca geliyor; Duvar Kağıtları
@@ -673,6 +673,9 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [ ] `YS-7` Çıkarılabilir bir sürücüyü çıkarma; kullanımdayken reddedilince adanın
       söylemesi.
 - [x] `YS-8` Sayaç bitince "Glass" sesinin çalması.
+- [ ] `YS-9` Bir ekran görüntüsünü ve Pano listesinden bir resmi Önizleme'ye (Dosya
+      > Panodan Yeni), Mail'e ve tarayıcıda bir alana yapıştırma (panoda yalnızca
+      PNG var, TIFF'i macOS yapıyor).
 
 ### Takvim, hava durumu, duvar kağıdı
 

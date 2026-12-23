@@ -213,8 +213,8 @@ public final class MacPasteboard: Clipboard {
         if !content.files.isEmpty {
             board.writeObjects(content.files.map { URL(fileURLWithPath: $0) as NSURL })
         } else if let png = content.png {
+            // macOS makes a TIFF of it by itself, for an app that asks for one.
             board.setData(png, forType: .png)
-            if let rep = NSBitmapImageRep(data: png), let tiff = rep.tiffRepresentation { board.setData(tiff, forType: .tiff) }
         } else if let text = content.text {
             if content.concealed { board.setString("", forType: MacPasteboard.concealed) }
             board.setString(text, forType: .string)

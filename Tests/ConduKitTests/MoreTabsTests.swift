@@ -905,6 +905,21 @@ extension FakeHost {
         #expect(panel.debugState()["count"] as? Int == 1)
     }
 
+    /// Against the real macOS, on a clipboard of the test's own.
+    @Test func aPictureIsPutThereAsPNGAloneAndOtherAppsGetATIFFFromMacOS() throws {
+        let name = "dev.condu.test.\(UUID().uuidString)"
+        setenv("CONDU_PASTEBOARD", name, 1)
+        defer { unsetenv("CONDU_PASTEBOARD") }
+        let ours = MacPasteboard(), other = NSPasteboard(name: NSPasteboard.Name(name)), png = Self.png(40, 30, .red)
+        defer { other.releaseGlobally() }
+        ours.write(PasteboardContent(png: png))
+        #expect(other.pasteboardItems?.map(\.types) == [[.png]], "unpacked, a large screenshot is 59 MB")
+        #expect(ours.read(pictures: true) == PasteboardContent(png: png))
+        #expect(other.availableType(from: [.tiff]) == .tiff && other.canReadObject(forClasses: [NSImage.self], options: nil))
+        #expect(other.data(forType: .tiff).flatMap(NSBitmapImageRep.init(data:))?.pixelsWide == 40)
+        #expect(NSImage(pasteboard: other)?.representations.first?.pixelsHigh == 30)
+    }
+
     @Test func withPicturesOffTheirBytesAreNotEvenRead() {
         let host = FakeHost(config: "[clipboard]\nmax_images_mb = 0\n")
         let (panel, board) = made(host)
