@@ -414,8 +414,10 @@ func homeGate() -> FileGate {
         #expect(gate.canDeliver(to: URL(fileURLWithPath: "/Users/condu-nobody")))
     }
 
-    /// Only asks: the folders must be there for the disk to tell how they are really spelled.
-    @Test func aSystemPlaceSpelledInOtherLettersIsRefusedToo() {
+    /// Only asks: the folders must be there for the disk to tell how they are really spelled. (On a disk that tells
+    /// capital letters apart there is no such folder, and nothing to refuse.)
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: "/library")))
+    func aSystemPlaceSpelledInOtherLettersIsRefusedToo() {
         let (temp, _, _) = made()
         let gate = FileGate(dataDir: temp.dataDir, tempDir: temp.tempDir, home: FileGate.realHome())
         for path in ["/library/Preferences", "/applications", "/USR/bin", gate.home.path + "/library/LaunchAgents"] {

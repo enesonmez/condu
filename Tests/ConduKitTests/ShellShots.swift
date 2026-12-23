@@ -33,7 +33,7 @@ import Testing
         }
     }
 
-    /// A lyrics line, a calendar's event and what was copied can be of any length; all of it was laid out before.
+    /// A lyrics line, a calendar's event and what was copied can be of any length.
     @Test func ofAVeryLongTextOnlyWhatCanShowIsLaidOut() {
         let accents = "e" + String(repeating: "\u{301}", count: 1_000_000)
         for long in [String(repeating: "minified,", count: 111_112), String(repeating: "ş ", count: 500_000), accents] {
