@@ -124,26 +124,37 @@ public enum AppServices {
     }
 
     private static var hotkeys: [String: String] = [:]
+    /// Those of them that macOS didn't give: whatever held the key may have let go of it by the next time.
+    private static var refused: Set<String> = []
 
     private static func syncHotkeys(_ app: ConduApp) {
         // The tests' Condu takes no key from the user's own apps.
         guard app.options.e2eSocket == nil else { return }
-        let cfg = app.store.config
-        let wanted = ["search": cfg.panelOrder.contains(.search) ? cfg.search.hotkey : "",
-                      "screenshot": cfg.panelOrder.contains(.tools) ? cfg.screenshots.hotkey : ""]
-        for (name, combo) in wanted where hotkeys[name] != combo {
-            hotkeys[name] = combo
-            let works = Hotkeys.shared.set(name, combo) { [weak app] in
+        syncHotkeys(app.store.config, show: app.island.show) { name, combo in
+            Hotkeys.shared.set(name, combo) { [weak app] in
                 guard let app = app else { return }
                 hotkey(name, app)
             }
+        }
+    }
+
+    /// `take` registers a key and says whether macOS gave it. (Internal, for the tests, which take none.)
+    static func syncHotkeys(_ cfg: Config, show: (Popup) -> Void, take: (String, String) -> Bool) {
+        let wanted = ["search": cfg.panelOrder.contains(.search) ? cfg.search.hotkey : "",
+                      "screenshot": cfg.panelOrder.contains(.tools) ? cfg.screenshots.hotkey : ""]
+        let changed = wanted.filter { hotkeys[$0.key] != $0.value }
+        hotkeys = wanted
+        // First the old ones go: the two keys may have changed places.
+        for name in changed.keys { _ = take(name, "") }
+        for (name, combo) in wanted where changed[name] != nil || refused.contains(name) {
+            if take(name, combo) { refused.remove(name) } else { refused.insert(name) }
             // Said once, and kept until it can be seen: otherwise the key would just do nothing.
-            if !works {
+            if refused.contains(name), changed[name] != nil {
                 let title = name == "screenshot" ? tr("The screenshot key doesn't work") : tr("The Search key doesn't work")
-                app.island.show(Popup(kind: .message, symbols: ["keyboard"], title: title,
-                                      body: trf("{} is taken by another app, or is no key combination. Choose another in config.toml.",
-                                                Hotkeys.shown(combo).isEmpty ? combo : Hotkeys.shown(combo)),
-                                      canWait: true, key: name == "search" ? "hotkey" : "hotkey." + name))
+                show(Popup(kind: .message, symbols: ["keyboard"], title: title,
+                           body: trf("{} is taken by another app, or is no key combination. Choose another in config.toml.",
+                                     Hotkeys.shown(combo).isEmpty ? combo : Hotkeys.shown(combo)),
+                           canWait: true, key: name == "search" ? "hotkey" : "hotkey." + name))
             }
         }
     }

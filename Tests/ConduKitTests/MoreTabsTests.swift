@@ -330,6 +330,46 @@ extension FakeHost {
         #expect(Hotkeys.shown("ctrl+shift+4") == "⌃⇧4")
         #expect(Hotkeys.shown("cmd+k") == "⌘K")
     }
+
+    /// No key is really taken: `take` stands in for macOS, which gives a combination to one asker at a time.
+    @Test func aRefusedKeyIsTriedAgainAndTwoKeysCanChangePlaces() {
+        var held: [String: String] = [:], elsewhere: Set<String> = [], said: [String] = []
+        func sync(_ search: String, _ shot: String) {
+            let cfg = Config.parse("[search]\nhotkey = \"\(search)\"\n[screenshots]\nhotkey = \"\(shot)\"\n").0
+            AppServices.syncHotkeys(cfg, show: { said.append($0.title) }, take: { name, combo in
+                held[name] = nil
+                guard !combo.isEmpty else { return true }
+                guard !elsewhere.contains(combo), !held.values.contains(combo) else { return false }
+                held[name] = combo
+                return true
+            })
+        }
+        defer { sync("", "") }
+        sync("alt+space", "ctrl+shift+4")
+        #expect(held == ["search": "alt+space", "screenshot": "ctrl+shift+4"] && said.isEmpty)
+        // Condu itself holds it for the screenshot; said once, however often the settings change.
+        sync("ctrl+shift+4", "ctrl+shift+4")
+        sync("ctrl+shift+4", "ctrl+shift+4")
+        #expect(held == ["screenshot": "ctrl+shift+4"] && said == ["The Search key doesn't work"])
+        // Then the screenshot gets another key, and it is free.
+        sync("ctrl+shift+4", "ctrl+shift+5")
+        #expect(held == ["search": "ctrl+shift+4", "screenshot": "ctrl+shift+5"] && said.count == 1)
+        // Both in one edit of the file, in whichever order they come.
+        for _ in 0..<4 {
+            sync("ctrl+shift+5", "ctrl+shift+4")
+            #expect(held == ["search": "ctrl+shift+5", "screenshot": "ctrl+shift+4"])
+            sync("ctrl+shift+4", "ctrl+shift+5")
+            #expect(held == ["search": "ctrl+shift+4", "screenshot": "ctrl+shift+5"])
+        }
+        #expect(said.count == 1)
+        // Another app had it and has quit.
+        elsewhere = ["cmd+k"]
+        sync("cmd+k", "ctrl+shift+5")
+        #expect(held["search"] == nil && said.count == 2)
+        elsewhere = []
+        sync("cmd+k", "ctrl+shift+5")
+        #expect(held["search"] == "cmd+k" && said.count == 2)
+    }
 }
 
 @Suite struct AITab {

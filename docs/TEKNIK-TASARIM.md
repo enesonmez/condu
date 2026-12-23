@@ -689,7 +689,9 @@ Sınırlar: 300 görev, görev başına 300 karakter.
   bir değiştirici tuş şarttır; boş değer kısayolu kaldırır. Arama sekmesi
   kapalıysa kısayol kaydedilmez. Bileşimi başka bir uygulama tutuyorsa macOS
   kaydı reddeder; ada bunu bir kez, bekleyebilen bir pop-up ile söyler ("The
-  Search key doesn't work"). Ayar değişince kayıt yenilenir.
+  Search key doesn't work"). Ayar değişince kayıt yenilenir; reddedilen
+  bileşim her ayar değişikliğinde sessizce yeniden denenir (tuşu tutan bırakmış
+  olabilir).
 - `debugState` dosya ve klasör adlarını vermez; yalnızca türünü söyler.
 
 ### AI
