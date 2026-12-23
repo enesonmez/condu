@@ -279,6 +279,17 @@ private func ymd(_ t: Int) -> String {
         #expect(Zones.named("tzone://Microsoft/Custom") == nil)
     }
 
+    @Test func aPathOfAnyLengthBeforeAZonesNameIsPassedOverAtOnce() {
+        for name in TimeZone.knownTimeZoneIdentifiers + ["America/Argentina/ComodRivadavia"] {
+            #expect(Zones.named("/mozilla.org/20050126_1/" + name)?.identifier == TimeZone(identifier: name)?.identifier, "\(name)")
+        }
+        // Every part of the path was looked at with all that follows it: 10 seconds for this one.
+        let began = Date()
+        #expect(Zones.named(String(repeating: "/", count: 200_000)) == nil)
+        #expect(Zones.named(String(repeating: "a/", count: 100_000) + "Europe/Berlin")?.identifier == "Europe/Berlin")
+        #expect(Date().timeIntervalSince(began) < 3)
+    }
+
     @Test func everyWindowsNameLeadsToAZoneThisMacKnows() {
         #expect(Zones.windowsNames.count > 120)
         for (windows, usual) in Zones.windowsNames {

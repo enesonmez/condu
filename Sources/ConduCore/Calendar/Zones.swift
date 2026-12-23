@@ -23,14 +23,11 @@ public enum Zones {
     /// A zone as a calendar file names it; nil for one nobody knows.
     public static func named(_ name: String) -> TimeZone? {
         // Some write a path before the name: "/mozilla.org/20050126_1/Europe/Berlin", "tzone://Microsoft/Utc".
-        var tails = [Substring(name)]
-        var rest = Substring(name)
-        while let slash = rest.firstIndex(of: "/") {
-            rest = rest[rest.index(after: slash)...]
-            tails.append(rest)
-        }
-        for t in tails where !t.isEmpty {
-            if let z = usual(String(t)) ?? windows(String(t)) { return z }
+        // No zone's own name has more than three parts.
+        let parts = name.split(separator: "/").suffix(3)
+        for i in parts.indices {
+            let tail = parts[i...].joined(separator: "/")
+            if let z = usual(tail) ?? windows(tail) { return z }
         }
         return nil
     }
