@@ -20,18 +20,21 @@ public struct LaunchOptions: Equatable {
     public static func parse(_ args: [String]) -> LaunchOptions {
         var o = LaunchOptions()
         var i = 0
+        /// What follows an option as its value; the next option is not one.
+        func value() -> String? {
+            guard i + 1 < args.count, !args[i + 1].hasPrefix("--") else { return nil }
+            i += 1
+            return args[i]
+        }
         while i < args.count {
             let a = args[i]
             switch a {
             case "--data-dir":
-                i += 1
-                if i < args.count { o.dataDir = args[i] } else { o.unknown.append(a) }
+                if let v = value() { o.dataDir = v } else { o.unknown.append(a) }
             case "--e2e":
-                i += 1
-                if i < args.count { o.e2eSocket = args[i] } else { o.unknown.append(a) }
+                if let v = value() { o.e2eSocket = v } else { o.unknown.append(a) }
             case "--replaces":
-                i += 1
-                if i < args.count, let pid = Int32(args[i]) { o.replaces = pid } else { o.unknown.append(a) }
+                if let pid = value().flatMap({ Int32($0) }) { o.replaces = pid } else { o.unknown.append(a) }
             case "--settings": o.openSettings = true
             case "--version", "-v": o.showVersion = true
             case "--help", "-h": o.showHelp = true
