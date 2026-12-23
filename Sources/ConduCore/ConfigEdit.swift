@@ -66,14 +66,15 @@ public enum ConfigEdit {
 
     public static func literal(_ s: String) -> String {
         var out = "\""
-        for c in s {
+        // By scalars: to Swift "\r\n" is one character, which is neither of the two.
+        for c in s.unicodeScalars {
             switch c {
             case "\"": out += "\\\""
             case "\\": out += "\\\\"
             case "\n": out += "\\n"
             case "\t": out += "\\t"
             case "\r": out += "\\r"
-            default: out.append(c)
+            default: out.unicodeScalars.append(c)
             }
         }
         return out + "\""
