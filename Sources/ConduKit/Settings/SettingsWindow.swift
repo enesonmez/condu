@@ -38,6 +38,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             scroll.documentView?.scroll(.zero)
         }
     }
+    /// The rows of the page on view.
+    private var rows: [SettingRow] { SettingsModel.pages(store.config)[pageIndex].rows }
     private let list = NSTableView()
     private let content = NSStackView()
     private let scroll = NSScrollView()
@@ -100,7 +102,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     private func lines() -> [String: NeedLine] {
         let values = SettingsModel.values(store.config)
         var out: [String: NeedLine] = [:]
-        for row in pages[pageIndex].rows { out[row.id] = SettingsModel.line(row, values[row.id], permission) }
+        for row in rows { out[row.id] = SettingsModel.line(row, values[row.id], permission) }
         return out
     }
 
@@ -268,7 +270,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
                 + problems)
         }
 
-        for row in page.rows {
+        for row in rows {
             let line = rowView(row, values[row.id])
             content.addArrangedSubview(line)
             line.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -48).isActive = true
@@ -313,7 +315,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         let box = NSView()
         box.translatesAutoresizingMaskIntoConstraints = false
 
-        let label = NSTextField(labelWithString: row.id == "action.version" ? "Condu \(conduVersion)" : tr(row.label))
+        let label = NSTextField(labelWithString: row.id == "action.version" ? "Condu \(conduVersion)"
+            : row.table == SettingsModel.mutedTable ? row.label : tr(row.label))
         label.font = NSFont.systemFont(ofSize: 13)
         label.translatesAutoresizingMaskIntoConstraints = false
         label.lineBreakMode = .byTruncatingTail
@@ -481,7 +484,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     /// Sets a row as the window's controls do. Also the way the tests set one.
     @discardableResult
     public func apply(_ id: String, _ value: SettingValue) -> Bool {
-        guard let row = SettingsModel.row(id), let edit = SettingsModel.edit(row, value, config: store.config) else { return false }
+        guard let row = SettingsModel.row(id, store.config), let edit = SettingsModel.edit(row, value, config: store.config) else { return false }
         var may = true
         if id == "general.start_at_login", case .bool(let on) = value, let login = onLoginItem { may = !store.stuck && login(on) }
         if may, store.set(table: edit.table, key: edit.key, value: edit.literal) { return true }

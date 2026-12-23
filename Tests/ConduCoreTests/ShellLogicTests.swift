@@ -310,6 +310,14 @@ import Testing
         #expect(config.ai.show == ["poe"] && on() == ["poe"])
     }
 
+    @Test func aMutedAppHasARowUntilItIsSwitchedOff() throws {
+        let config = Config.parse("[notifications]\nmute = [\"Mail\", \"Say \\\"hi\\\"\", \"mail\"]\n").0
+        let rows = SettingsModel.pages(config).flatMap(\.rows).filter { $0.table == SettingsModel.mutedTable }
+        #expect(rows.map(\.label) == ["Mail", "Say \"hi\""] && SettingsModel.row("muted.Mail") == nil)
+        let mail = try #require(SettingsModel.row("muted.Mail", config))
+        #expect(SettingsModel.edit(mail, .bool(false), config: config)?.literal == #"["Say \"hi\""]"#, "however it is written")
+    }
+
     /// A slider offers all the file takes and nothing it refuses.
     @Test func everySliderGoesAsFarAsTheFileDoes() throws {
         for row in SettingsModel.pages().flatMap(\.rows) {

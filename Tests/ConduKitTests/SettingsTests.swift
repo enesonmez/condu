@@ -261,6 +261,24 @@ import Testing
         #expect(tab() == ["Claude"])
     }
 
+    @Test func aMutedAppIsShownByItsOwnNameAndHeardAgain() throws {
+        I18n.shared.use(.tr, folder: AppResources.url("lang"))
+        defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
+        let long = "An app with a name that is far too long for one line of the Settings window, whichever language it is in"
+        let (mac, w) = try following("notifications", "[notifications]\nmute = [\"Calendar\", \"\(long)\"]\n")
+        func says(_ words: String) throws -> Bool {
+            Self.all(NSTextField.self, in: try #require(w.contentView)).contains { $0.stringValue == words }
+        }
+        // (The word of the page list is translated, the app's name is not.)
+        #expect(try says("Calendar") && says(tr("These never pop up")))
+        mac.draw("notifications", "tr/settings-muted")
+        try control(NSSwitch.self, "muted.Calendar", w).performClick(nil)
+        #expect(try mac.settings.store.config.notifications.mute == [long] && !says("Calendar"))
+        try control(NSSwitch.self, "muted.\(long)", w).performClick(nil)
+        #expect(mac.settings.store.config.notifications.mute.isEmpty && mac.settings.store.problems.isEmpty)
+        #expect(try says(tr("None. The bell beside an app in the Notifications tab mutes it.")))
+    }
+
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
         let (mac, w) = try following("search")
         let key = try control(NSTextField.self, "search.hotkey", w)
@@ -433,7 +451,7 @@ import Testing
             default: break
             }
         }
-        words.append("The main screen")
+        words += ["The main screen", "These never pop up"]
         for word in words where !word.isEmpty && word != "config.toml" { #expect(there.contains(word), "no Turkish for \"\(word)\"") }
     }
 }

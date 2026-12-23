@@ -934,6 +934,7 @@ Istanbul	İstanbul
 °F	°F
 A new wallpaper every day	Her gün yeni bir duvar kağıdı
 Show the Mac's notifications	Mac'in bildirimlerini göster
+None. The bell beside an app in the Notifications tab mutes it.	Yok. Bildirimler sekmesinde bir uygulamanın yanındaki zil onu sessize alır.
 Reads what Notification Centre holds.	Bildirim Merkezi'ndekileri okur.
 Condu	Condu
 Your data	Verileriniz

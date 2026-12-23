@@ -77,6 +77,8 @@ public enum SettingsModel {
     public static let actionTable = "action"
     /// Its rows are the names in `[ai] show`.
     public static let aiTable = "assistant"
+    /// Its rows are the names in `[notifications] mute`.
+    public static let mutedTable = "muted"
     /// Nor are these: each is one of macOS' permissions.
     public static let permissionTable = "permission"
 
@@ -89,7 +91,9 @@ public enum SettingsModel {
         SettingChoice("poe", "Poe"), SettingChoice("huggingchat", "HuggingChat"),
     ]
 
-    public static func pages() -> [SettingsPage] {
+    /// `config` only adds rows for what the user has named in it.
+    public static func pages(_ config: Config = Config()) -> [SettingsPage] {
+        let muted = config.notifications.mute.reduce([]) { Notices.muted($0, with: $1) }
         let languages = [SettingChoice("system", "Same as the Mac")] + Lang.allCases.map { SettingChoice($0.rawValue, $0.nativeName) }
         let themes = [SettingChoice(Theme.autoName, "Automatic")] + Theme.builtins().map {
             SettingChoice($0.name, $0.name.prefix(1).uppercased() + $0.name.dropFirst())
@@ -213,7 +217,9 @@ public enum SettingsModel {
             SettingsPage(id: "notifications", title: "Notifications", symbol: "bell", rows: [
                 SettingRow("notifications", "system", "Show the Mac's notifications",
                            "Reads what Notification Centre holds.", .toggle, needs: .fullDisk),
-            ]),
+                SettingRow(actionTable, "muted", "Muted apps",
+                           muted.isEmpty ? "None. The bell beside an app in the Notifications tab mutes it." : "These never pop up", .info),
+            ] + muted.map { SettingRow(mutedTable, $0, $0, "", .toggle) }),
             SettingsPage(id: "permissions", title: "Permissions", symbol: "lock.shield", rows: [
                 SettingRow(actionTable, "permissions", "What macOS lets Condu do",
                            "Condu works without any of these; only what needs one is missing.", .info),
@@ -227,8 +233,8 @@ public enum SettingsModel {
         ]
     }
 
-    public static func row(_ id: String) -> SettingRow? {
-        for page in pages() { if let r = page.rows.first(where: { $0.id == id }) { return r } }
+    public static func row(_ id: String, _ config: Config = Config()) -> SettingRow? {
+        for page in pages(config) { if let r = page.rows.first(where: { $0.id == id }) { return r } }
         return nil
     }
 
@@ -309,6 +315,7 @@ public enum SettingsModel {
         let shown = c.panelOrder
         for id in PanelID.allCases { v["\(tabsTable).\(id.rawValue)"] = .bool(shown.contains(id)) }
         for a in assistants { v["\(aiTable).\(a.value)"] = .bool(c.ai.show.isEmpty || c.ai.show.contains(a.value)) }
+        for app in c.notifications.mute { v["\(mutedTable).\(app)"] = .bool(true) }
         return v
     }
 
@@ -329,6 +336,11 @@ public enum SettingsModel {
             let shown = assistants.map(\.value).filter { $0 == row.key ? on : config.ai.show.isEmpty || config.ai.show.contains($0) }
             // An empty list stands for all of them, so none needs a word that is no assistant.
             return ("ai", "show", ConfigEdit.literal(shown.isEmpty ? ["none"] : shown.count == assistants.count ? [] : shown))
+        }
+        if row.table == mutedTable {
+            guard case .bool(let on) = value else { return nil }
+            let others = config.notifications.mute.filter { !Notices.isMuted($0, [row.key]) }
+            return ("notifications", "mute", ConfigEdit.literal(on ? others + [row.key] : others))
         }
         // The week's first day is a number in the file and a choice in the window.
         if row.id == "calendar.first_weekday", case .string(let s) = value { return (row.table, row.key, String(Int(s) ?? 0)) }
