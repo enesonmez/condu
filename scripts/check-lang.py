@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Keeps the language files whole: every text the code gives to `tr` or `trf`
-has its line in each of them, all of them have the same lines, each once, and a
-translation keeps the `{}` of its key. A text the code keeps as data and hands
+has its line in each of them, all of them have the same lines, each once, a
+translation keeps the `{}` of its key, and no line is for a text the code does
+not have (it would only make the app bigger). A text the code keeps as data and hands
 to `tr` later (the rows of the Settings window) is not seen here; the drawing
 tests find those that have no line (`Tests/ConduKitTests/Languages.swift`)."""
 import glob
@@ -21,14 +22,17 @@ def plain(literal):
     return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), literal)
 
 
-def asked():
-    """The literals given to `tr` and `trf`, both of `a ? "…" : "…"` too."""
-    keys = set()
+def texts():
+    """Every literal in the code, and those of them given to `tr` and `trf` (both of `a ? "…" : "…"` too)."""
+    every, asked = set(), set()
     for path in glob.glob("Sources/**/*.swift", recursive=True):
         code = re.sub(r"^\s*//.*", "", open(path, encoding="utf-8").read(), flags=re.M)
+        every.update(plain(t) for t in re.findall(LITERAL, code))
         for m in re.finditer(r"\btrf?\(\s*(?:[^\"(),]*\?\s*%s\s*:\s*)?%s" % (LITERAL, LITERAL), code):
-            keys.update(plain(k) for k in m.groups() if k is not None)
-    return keys
+            asked.update(plain(t) for t in m.groups() if t is not None)
+    # The one text put together at run time: a theme is shown by its name in config.toml, with a capital.
+    themes = re.findall(r'^\s*\("(\w+)", ', open("Sources/ConduCore/Theme.swift", encoding="utf-8").read(), flags=re.M)
+    return every.union(t.capitalize() for t in themes), asked
 
 
 def places(text):
@@ -51,9 +55,11 @@ for path in sorted(glob.glob("Resources/lang/*.txt")):
             problems.append("%s:%d: not as many {} as in \"%s\"" % (path, n, key))
         lines[key] = words
 
-wanted = asked().union(*files.values())
+every, asked = texts()
+wanted = asked.union(*files.values()) & every
 for path, lines in files.items():
     problems += ["%s: no line for \"%s\"" % (path, key) for key in sorted(wanted - set(lines))]
+    problems += ["%s: \"%s\" is nowhere in the code" % (path, key) for key in sorted(set(lines) - every)]
 
 if problems:
     print("FAIL: the language files", file=sys.stderr)
