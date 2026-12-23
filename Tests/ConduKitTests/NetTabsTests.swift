@@ -200,6 +200,7 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         for lang in Lang.allCases {
             I18n.shared.use(lang, folder: AppResources.url("lang"))
             #expect(Set((0..<7).map { DateText.weekdayHead($0) }).count == 7, "\(lang): each day has a name of its own")
+            if lang == .vi { #expect(DateText.weekdayHead(0) == "T2" && DateText.weekdayHead(6) == "CN", "short on every macOS") }
         }
     }
 
