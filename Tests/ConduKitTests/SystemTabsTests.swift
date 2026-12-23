@@ -2058,6 +2058,25 @@ extension FakeHost {
         #expect(host.popups.count == 3)
     }
 
+    /// As macOS' log had it for real headphones: the new output at 62.5%, and 0.25 s later 62.2%, in the headphones' own steps.
+    @Test func headphonesThatSayTheirOwnLevelOnceConnectedDoNotCoverTheirName() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (popups, mac) = made(host)
+        defer { popups.stop() }
+        mac.level = 0.625
+        mac.say(.device)
+        TestClock.advance(minutes: 0.25 / 60)
+        mac.setVolume(0.622)
+        #expect(host.popups.isEmpty)
+        TestClock.advance(minutes: 2.0 / 60)
+        mac.say(.volume)
+        #expect(host.popups.isEmpty, "nor is it made up for later")
+        mac.setVolume(0.7)
+        #expect(host.popups.last?.kind == .level(0.7), "the user's own change shows as before")
+    }
+
     @Test func aPausedIslandLeavesTheVolumeKeysToMacOS() {
         let host = FakeHost()
         let mac = host.services.scriptControls()

@@ -27,6 +27,10 @@ final class SystemPopups {
     private var lastLevel: Double?
     private var lastMuted = false
     private var lastMic: Bool?
+    /// When another output came into use.
+    private var outputSince: UInt64?
+    /// How long it may take to say its own level: headphones did within 0.25 s, in steps of their own (62.2% for 62.5%).
+    private static let settlingMs: UInt64 = 1000
     private var lastBattery: Battery?
     private var lastWifi: (joined: Bool, name: String?) = (false, nil)
     private var lastDevices: [BluetoothDevice] = []
@@ -154,8 +158,10 @@ final class SystemPopups {
                 lastLevel = level
                 lastMuted = muted
             }
+            if change == .device { outputSince = Now.uptimeMs }
+            let settling = outputSince.map { Now.uptimeMs < $0 + SystemPopups.settlingMs } ?? false
             // Another output has another level: that is no change the user made.
-            guard change == .volume, config.volume, let l = level, l != lastLevel || muted != lastMuted else { return }
+            guard change == .volume, !settling, config.volume, let l = level, l != lastLevel || muted != lastMuted else { return }
             show(ControlsLogic.volumePopup(l, muted: muted))
         case .mic:
             let muted = audio.micMuted

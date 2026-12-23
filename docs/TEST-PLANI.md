@@ -716,7 +716,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       açılıyor, dosya düz simgeyle rafta duruyor.
 - [x] `GD-9` Ayarlar, Takvim, "Manage…", sonra adaya dokunmadan Ayarlar'a
       tıklanıyor: ada kapanıyor.
-- [ ] `GD-10` Hızlı Kontroller'de ses sürgüsü, Bluetooth kulaklıkta da, akıcı
+- [x] `GD-10` Hızlı Kontroller'de ses sürgüsü, Bluetooth kulaklıkta da, akıcı
       izleniyor. Ada duraklatılmışken Ayarlar'dan Bluetooth izni veriliyor:
       macOS soruyor, sonra bağlanan kulaklığın adı pop-up'ta.
 - [ ] `GD-11` Bir hesap tablosuna `ln -s` ile bağlantı yapılıp Araçlar'a

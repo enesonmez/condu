@@ -11,6 +11,17 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: the volume covered the name of headphones that just connected
+
+- A moment after the popup with the name, the volume's took its place (`GD-10`,
+  seen by hand on 2026-12-23). macOS sets the new output to a level, and the
+  headphones answer with the nearest of their own steps (62.2% for 62.5%), within
+  0.25 seconds in each of the four connections in macOS' log. Condu took that for
+  a change the user made. What a new output says of its level in its first second
+  is no longer shown; the volume keys Condu answers itself show as before.
+- Tried by hand the same day. After this: `make test` 811 tests in 105 suites,
+  `make e2e` 80 in 11.
+
 ### Fixed: the island stayed open after Settings' "Manage…"
 
 - Opened from Settings, Calendar, "Manage…", the island did not close on a click
