@@ -206,7 +206,7 @@ final class MusicPanel: Panel {
     }
 
     private func wantLyrics() {
-        guard host.config.music.lyrics, let t = shown, !t.title.isEmpty, lyrics?.key != t.key else { return }
+        guard open, host.config.music.lyrics, let t = shown, !t.title.isEmpty, lyrics?.key != t.key else { return }
         let key = t.key
         lyrics = (key, nil)
         host.services.lyrics.fetch(t.query) { [weak self] lines in

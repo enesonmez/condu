@@ -1056,6 +1056,33 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func noLyricsAreAskedForWhileTheIslandIsClosed() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[music]\nlyrics = true\n")
+        host.isOpen = false
+        let net = host.fakeNet { $0.contains("/api/get?") ? Data(#"{"syncedLyrics":"\#(MusicTab.lrc)"}"#.utf8) : nil }
+        let (panel, source) = made(host)
+        source.players = [.music]
+        for name in ["Low Tide", "Lighthouse", "Paper Boats"] {
+            source.answers[.music] = .track(MusicTab.playing(title: name))
+            source.say(.music, MusicTab.notice.merging(["Name": name]) { _, b in b })
+        }
+        #expect(net.asked.isEmpty, "nobody sees them: \(net.asked.count) requests")
+        panel.opened()
+        #expect(net.asked.count == 1 && net.asked.first?.contains("track_name=Paper%20Boats") == true, "only for the song on view")
+        #expect(panel.debugState()["lyrics"] as? Int == 4)
+        // Open, the next song's are asked for as it begins; closed, no more.
+        source.answers[.music] = .track(MusicTab.playing(title: "Lighthouse"))
+        source.say(.music, MusicTab.notice.merging(["Name": "Lighthouse"]) { _, b in b })
+        #expect(net.asked.count == 2)
+        panel.closed()
+        source.answers[.music] = .track(MusicTab.playing(title: "Low Tide"))
+        source.say(.music, MusicTab.notice.merging(["Name": "Low Tide"]) { _, b in b })
+        #expect(net.asked.count == 2)
+        panel.stop()
+    }
+
     @Test func noLyricsAreAskedForWhileTheyAreSwitchedOff() {
         TestClock.set()
         defer { TestClock.reset() }

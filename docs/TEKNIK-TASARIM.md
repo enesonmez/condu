@@ -1037,7 +1037,7 @@ albüm, süre). `LyricsSource` (`System/LyricsSource.swift`) bunu arka planda
 sorar ve son 30 parçanın yanıtını bellekte tutar; bulunamayan parça başka
 zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulur
 (varsayılan kapalı). Faz 4'ten beri bunu Müzik sekmesi çağırır (bölüm 20):
-gösterilen parça değişince sözler istenir, sekme açıkken söylenen satır ve
+sekme açılınca, bir de açıkken parça değişince sözler istenir; söylenen satır ve
 altındaki çizilir.
 
 ## 20. Faz 4: macOS ile konuşan sekmeler
@@ -1145,8 +1145,8 @@ Kurallar:
   hemen sonra (parça değişirken eskisinin kapağını verebilir). Gösterilen çalar
   değişince, kapağı yoksa, o çalara yeniden sorulur. Kapak yalnızca bellekte,
   en çok 264 piksele küçültülmüş olarak durur.
-- **Sözler.** `[music] lyrics = true` iken gösterilen parça değişince
-  `LyricsSource`'tan istenir; sekme yalnızca o parçanınkini tutar, öncekileri
+- **Sözler.** `[music] lyrics = true` iken, yalnızca sekme açıkken, gösterilen
+  parça için `LyricsSource`'tan istenir; sekme yalnızca o parçanınkini tutar, öncekileri
   `LyricsSource` hatırlar. Söz gelmediyse sekme açılınca yeniden istenir (servis
   o an yanıt vermemiş olabilir). Söylenen satır ve bir sonraki çizilir; sözü
   olmayan parçada "No lyrics for this track".
