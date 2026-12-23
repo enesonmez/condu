@@ -70,7 +70,10 @@ final class FakeHost: PanelHost {
         // As the real one does: the text is edited and read again.
         text = ConfigEdit.set(text, table: table, key: key, value: value)
         config = Config.parse(text).0
+        onConfig?()
     }
+    /// The app tells every tab of a new config. A test whose tab needs that names it here.
+    var onConfig: (() -> Void)?
     func switchTo(_ panel: PanelID) { switched.append(panel) }
     func focus(_ field: String) { focused.append(field) }
     func liveChanged() { liveChanges += 1 }

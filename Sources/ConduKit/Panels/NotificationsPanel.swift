@@ -334,7 +334,6 @@ final class NotificationsPanel: Panel {
             host.setConfig(table: "notifications", key: "mute", value: ConfigEdit.literal(next))
         case "notice.enable":
             host.setConfig(table: "notifications", key: "system", value: ConfigEdit.literal(true))
-            configChanged()
         case "notice.settings":
             if let url = URL(string: SystemSettings.Page.fullDiskAccess.rawValue) { host.open(url) }
             return

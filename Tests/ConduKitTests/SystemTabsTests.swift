@@ -450,6 +450,7 @@ extension FakeHost {
         defer { TestClock.reset() }
         let host = FakeHost()
         let (panel, source) = made(host)
+        host.onConfig = { [weak panel] in panel?.configChanged() }
         #expect(source.reads == 0 && !source.watched, "off by default: the first read is what makes macOS ask")
         panel.opened()
         #expect(source.reads == 0)
