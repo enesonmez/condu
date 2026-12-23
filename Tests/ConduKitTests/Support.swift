@@ -168,35 +168,47 @@ enum Draw {
     }
 }
 
-/// Counts what is handed to Core Text while `body` runs: the texts laid out only to be measured, and those drawn.
+/// Counts the work done on texts while `body` runs: those laid out only to be measured, those drawn, and how many were
+/// folded to be searched.
 enum TextWork {
     private(set) static var measured: [String] = []
     private(set) static var drawn: [String] = []
+    private(set) static var folded = 0
 
-    static func count(_ body: () -> Void) -> (measured: [String], drawn: [String]) {
+    static func count(_ body: () -> Void) -> (measured: [String], drawn: [String], folded: Int) {
         measured = []
         drawn = []
+        folded = 0
         swap()
         body()
         swap()
-        return (measured, drawn)
+        return (measured, drawn, folded)
     }
 
     private static func swap() {
-        for (real, counted) in [
-            (#selector(NSAttributedString.boundingRect(with:options:)), #selector(NSAttributedString.countedRect(with:options:))),
-            (#selector(NSAttributedString.draw(with:options:)), #selector(NSAttributedString.countedDraw(with:options:))),
+        for (type, real, counted): (AnyClass, Selector, Selector) in [
+            (NSString.self, #selector(NSString.folding(options:locale:)), #selector(NSString.countedFolding(options:locale:))),
+            (NSAttributedString.self, #selector(NSAttributedString.boundingRect(with:options:)), #selector(NSAttributedString.countedRect(with:options:))),
+            (NSAttributedString.self, #selector(NSAttributedString.draw(with:options:)), #selector(NSAttributedString.countedDraw(with:options:))),
         ] {
-            method_exchangeImplementations(class_getInstanceMethod(NSAttributedString.self, real)!,
-                                           class_getInstanceMethod(NSAttributedString.self, counted)!)
+            method_exchangeImplementations(class_getInstanceMethod(type, real)!,
+                                           class_getInstanceMethod(type, counted)!)
         }
     }
 
     fileprivate static func measure(_ s: String) { measured.append(s) }
     fileprivate static func draw(_ s: String) { drawn.append(s) }
+    fileprivate static func fold() { folded += 1 }
 }
 
-// While counting, each of these two stands in for the real one, and its own name calls the real one.
+private extension NSString {
+    @objc dynamic func countedFolding(options: NSString.CompareOptions, locale: Locale?) -> String {
+        TextWork.fold()
+        return countedFolding(options: options, locale: locale)
+    }
+}
+
+// While counting, each of these stands in for the real one, and its own name calls the real one.
 private extension NSAttributedString {
     @objc dynamic func countedRect(with size: NSSize, options: NSString.DrawingOptions) -> NSRect {
         TextWork.measure(string)

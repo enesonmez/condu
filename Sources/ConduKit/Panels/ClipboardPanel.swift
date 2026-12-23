@@ -8,10 +8,12 @@ import AppKit
 import ConduCore
 
 final class ClipboardPanel: Panel {
-    private var store = ClipStore()
+    private var store = ClipStore() { didSet { found = nil } }
     private var loaded = false
-    private var tab = ClipStore.Tab.all
-    private var query = ""
+    private var tab = ClipStore.Tab.all { didSet { found = nil } }
+    private var query = "" { didSet { found = nil } }
+    /// What the list shows, until one of the three above changes: searching a long history takes too long for every draw.
+    private var found: [ClipItem]?
     private var timer: Timer?
     private var lastCount = -1
     private let saver = Debounce(0.6)
@@ -207,6 +209,12 @@ final class ClipboardPanel: Panel {
 
     // MARK: Drawing
 
+    private func shown() -> [ClipItem] {
+        let list = found ?? store.shown(tab, query: query)
+        found = list
+        return list
+    }
+
     private func title(_ t: ClipStore.Tab) -> String {
         switch t {
         case .all: return tr("All")
@@ -269,7 +277,7 @@ final class ClipboardPanel: Panel {
             p.symbol("lock.fill", in: sign.centred(w: 12, h: 12), size: 10, color: Painter.orange)
             p.text(tr("Private copies aren't kept until macOS lets Condu use its key."), in: words, size: 10.5, color: p.subtext, lines: 2)
         }
-        let shown = store.shown(tab, query: query)
+        let shown = self.shown()
         guard !shown.isEmpty else {
             if store.items.isEmpty {
                 p.empty("doc.on.clipboard", tr("Nothing copied yet"), tr("What you copy shows up here."), in: list)
@@ -441,7 +449,7 @@ final class ClipboardPanel: Panel {
         for i in store.items { kinds[i.kind.rawValue, default: 0] += 1 }
         return ["count": store.items.count, "kinds": kinds, "pinned": store.items.filter(\.pinned).count,
                 "secret": store.items.filter(\.secret).count, "watching": timer != nil, "locked": locked,
-                "shown": store.shown(tab, query: query).count, "thumbs": thumbs.count]
+                "shown": shown().count, "thumbs": thumbs.count]
     }
 }
 

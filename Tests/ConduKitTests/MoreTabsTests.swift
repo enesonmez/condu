@@ -733,6 +733,54 @@ extension FakeHost {
         panel.stop()
     }
 
+    @Test func theHistoryIsSearchedOnceForWhatIsTypedNotAtEveryDraw() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        func copy(_ text: String) {
+            board.copy(PasteboardContent(text: text))
+            panel.look()
+        }
+        ["apple pie", "https://example.org/apple", "pear"].forEach(copy)
+        panel.opened()
+        /// The rows, after three draws, and how many texts were folded for all three.
+        func rows() -> (ids: [String], folded: Int) {
+            var p: Painter?
+            let work = TextWork.count { for _ in 0..<3 { p = Draw.panel(panel, "clipboard/searched") } }
+            return (p?.hits.regions.filter { $0.action.id == "clip.copy" }.map(\.action.arg) ?? [], work.folded)
+        }
+        // Each search folds what was typed and every text looked at, once.
+        func expect(_ ids: [String], folded: Int, _ what: String, sourceLocation: SourceLocation = #_sourceLocation) {
+            let got = rows()
+            #expect(got.ids == ids && got.folded == folded, "\(what): \(got)", sourceLocation: sourceLocation)
+        }
+        expect(["3", "2", "1"], folded: 1, "nothing typed")
+        panel.fieldChanged("clip.q", "apple")
+        expect(["2", "1"], folded: 4, "typed")
+        expect(["2", "1"], folded: 0, "nothing changed")
+        panel.fieldChanged("clip.q", "pear")
+        expect(["3"], folded: 4, "something else typed")
+        panel.fieldChanged("clip.q", "apple")
+        copy("apple juice")
+        expect(["4", "2", "1"], folded: 5, "something new copied")
+        copy("apple pie")
+        expect(["1", "4", "2"], folded: 5, "copied again")
+        panel.act(Action("clip.tab", "text"))
+        expect(["1", "4"], folded: 4, "another chip")
+        panel.act(Action("clip.tab", "pinned"))
+        expect([], folded: 1, "none is pinned")
+        panel.act(Action("clip.pin", "1"))
+        expect(["1"], folded: 2, "pinned")
+        panel.act(Action("clip.tab", "all"))
+        panel.act(Action("clip.delete", "4"))
+        expect(["1", "2"], folded: 4, "deleted")
+        panel.act(Action("clip.clear"))
+        expect(["1"], folded: 2, "cleared")
+        panel.closed()
+        panel.opened()
+        expect(["1"], folded: 1, "opened again: nothing typed")
+        panel.stop()
+    }
+
     @Test func whatIsThereAtTheStartIsNotTakenAndTheSameIsNotTakenTwice() {
         let host = FakeHost()
         let board = host.fakeBoard()
