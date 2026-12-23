@@ -58,6 +58,8 @@ public final class I18n {
     private let lock = NSLock()
     private var table: [String: String] = [:]
     public private(set) var lang = Lang.en
+    /// Told of every text that is asked for, and of what is put into it. Only the tests set it.
+    public static var asked: ((String, [String]) -> Void)?
 
     /// One file's entries. Lines without a tab, and empty translations, are skipped.
     public static func parse(_ text: String) -> [String: String] {
@@ -126,10 +128,13 @@ public final class I18n {
 
 /// The text in the current language.
 public func tr(_ key: String) -> String {
-    I18n.shared.text(key)
+    I18n.asked?(key, [])
+    return I18n.shared.text(key)
 }
 
 /// The text in the current language, with its `{}` filled in.
 public func trf(_ key: String, _ values: CustomStringConvertible...) -> String {
-    I18n.fill(I18n.shared.text(key), values.map(\.description))
+    let values = values.map(\.description)
+    I18n.asked?(key, values)
+    return I18n.fill(I18n.shared.text(key), values)
 }

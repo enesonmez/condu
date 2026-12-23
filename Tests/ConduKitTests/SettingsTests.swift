@@ -1,5 +1,5 @@
 // The Settings window, built and drawn without being shown: what it says about
-// macOS' permissions, and that every word of it has a Turkish line.
+// macOS' permissions, and that every page fits in every language.
 
 import AppKit
 import ConduCore
@@ -25,24 +25,29 @@ import Testing
             settings.onPermissionsChanged = { [weak self] in self?.changes += 1 }
         }
 
-        /// The page as it stands in the window, as a picture too.
-        func draw(_ page: String, _ name: String) {
+        /// The page as it stands in the window, as a picture too (which takes ten times as long as looking whether it fits).
+        func draw(_ page: String, _ name: String, picture: Bool = true) {
             settings.prepare(page: page)
             guard let root = settings.window?.contentView else {
                 Issue.record("no window")
                 return
             }
             root.layoutSubtreeIfNeeded()
-            guard let rep = root.bitmapImageRepForCachingDisplay(in: root.bounds) else {
-                Issue.record("no picture")
-                return
-            }
-            root.cacheDisplay(in: root.bounds, to: rep)
-            if let image = rep.cgImage {
-                #expect(Draw.colours(image) > 3, "\(name): nothing was drawn")
-                Draw.save(image, name)
+            if picture {
+                guard let rep = root.bitmapImageRepForCachingDisplay(in: root.bounds) else {
+                    Issue.record("no picture")
+                    return
+                }
+                root.cacheDisplay(in: root.bounds, to: rep)
+                if let image = rep.cgImage {
+                    #expect(Draw.colours(image) > 3, "\(name): nothing was drawn")
+                    Draw.save(image, name)
+                }
             }
             // No line is wider than its page, and none is cut off.
+            for text in SettingsWindowTests.all(NSTextField.self, in: root) where !text.isEditable && text.lineBreakMode == .byTruncatingTail {
+                #expect(text.frame.width + 0.5 >= text.cell!.cellSize.width || settings.store.config.notifications.mute.contains(text.stringValue), "\(name): \"\(text.stringValue)\" is cut")
+            }
             for text in SettingsWindowTests.all(NSTextField.self, in: root) where !text.isEditable && text.superview is NSStackView {
                 let frame = text.convert(text.bounds, to: root)
                 #expect(frame.maxX <= root.bounds.maxX - 20, "\(name): \"\(text.stringValue)\" leaves the window")
@@ -483,29 +488,15 @@ import Testing
         #expect(LoginItem.setAgent(false, gate: gate) && !files.fileExists(atPath: gate.launchAgent.path))
     }
 
-    @Test func inTurkishEveryWordIsThereAndFits() throws {
-        I18n.shared.use(.tr, folder: AppResources.url("lang"))
+    /// (That each word has its line is looked at wherever one is asked for: `Languages`.)
+    @Test func everyPageFitsInEveryLanguage() {
         defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
         let mac = Mac("[popups]\nwifi = true\n")
         mac.states = [.accessibility: .refused, .fullDisk: .refused, .location: .unasked, .bluetooth: .refused]
-        for page in SettingsModel.pages() { mac.draw(page.id, "tr/settings-\(page.id)") }
-
-        // Every text of the window has a line of its own in the file, also one that reads the same in both languages.
-        let file = try String(contentsOf: #require(AppResources.url("lang")).appendingPathComponent("tr.txt"), encoding: .utf8)
-        let there = Set(file.split(separator: "\n").compactMap { $0.split(separator: "\t").first.map(String.init) })
-        var words = SettingsModel.pages().map(\.title)
-        for row in SettingsModel.pages().flatMap(\.rows) {
-            // (An assistant's name is the same in every language.)
-            words += [row.table == SettingsModel.aiTable ? "" : row.label, row.detail, row.needs?.adds ?? ""]
-            switch row.control {
-            case .choice(let choices) where row.id != "general.language" && row.id != "theme": words += choices.map(\.label)
-            case .button(let title): words.append(title)
-            case .folder(let usual): words += [usual, "Choose a folder…"]
-            default: break
-            }
+        for (lang, lines) in Languages.all {
+            I18n.shared.use(lang, entries: lines)
+            for page in SettingsModel.pages() { mac.draw(page.id, "\(lang.rawValue)/settings-\(page.id)", picture: Draw.shooting) }
         }
-        words += ["The main screen", "These never pop up"]
-        for word in words where !word.isEmpty && word != "config.toml" { #expect(there.contains(word), "no Turkish for \"\(word)\"") }
     }
 }
 
@@ -621,24 +612,5 @@ import Testing
         try write(Data([0xEF, 0xBB, 0xBF]) + Data("theme = \"black\"\n".utf8))
         let store = ConfigStore(gate: host.gate)
         #expect(store.config.theme == "black" && store.problems.isEmpty)
-    }
-}
-
-@Suite struct LanguageFiles {
-    @Test func everyTranslationKeepsThePlaceholdersAndNoLineComesTwice() throws {
-        func placeholders(_ s: Substring) -> Int {
-            s.components(separatedBy: "{").dropFirst().filter { $0.drop(while: \.isNumber).hasPrefix("}") }.count
-        }
-        let folder = try #require(AppResources.url("lang"))
-        for lang in Lang.allCases where lang != .en {
-            let text = try String(contentsOf: folder.appendingPathComponent("\(lang.rawValue).txt"), encoding: .utf8)
-            var seen = Set<Substring>()
-            let wrong = text.split(whereSeparator: \.isNewline).first { line in
-                guard !line.hasPrefix("#"), let tab = line.firstIndex(of: "\t") else { return false }
-                let key = line[..<tab]
-                return !seen.insert(key).inserted || placeholders(key) != placeholders(line[tab...])
-            }
-            #expect(!seen.isEmpty && wrong == nil, "\(lang.rawValue): \(wrong ?? "no lines")")
-        }
     }
 }

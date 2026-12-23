@@ -1,6 +1,6 @@
 # Condu translations: Español (Spanish) (es)
 #
-# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# One entry per line: the English text, exactly as in the code, then ONE TAB, then the translation.
 # Keep every {} : a number or a name goes there. You may move it within the sentence,
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
@@ -974,3 +974,4 @@ Install it from Settings, General.	Instálalo desde Configuración › General.
 The update address didn't answer.	La dirección de actualizaciones no respondió.
 What came isn't signed by Condu's makers. Nothing has changed.	Lo recibido no está firmado por los creadores de Condu. No ha cambiado nada.
 Condu can't replace itself where it is. Move it to Applications and try again.	Condu no puede reemplazarse donde está. Muévelo a Aplicaciones e inténtalo de nuevo.
+call mum 6pm	llamar a mamá 18:00

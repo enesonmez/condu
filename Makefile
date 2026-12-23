@@ -1,5 +1,5 @@
 # Condu: the commands everybody needs. `make help` lists them.
-.PHONY: pictures help build app signing test shots e2e gates size compat forbidden docs measure package update-key clean all
+.PHONY: pictures help build app signing test shots e2e gates size compat forbidden docs lang measure package update-key clean all
 
 help:
 	@echo "make build      debug build"
@@ -9,7 +9,7 @@ help:
 	@echo "make shots      draws every tab into build/shots"
 	@echo "make pictures   shots, then the README's pictures into docs/pictures"
 	@echo "make e2e        starts the built app and drives it end to end"
-	@echo "make gates      size, compatibility, forbidden-API and document checks"
+	@echo "make gates      size, compatibility, forbidden-API, document and language checks"
 	@echo "make measure    memory and processor use, closed and open"
 	@echo "make package    dist/Condu-<version>.zip and .dmg, and the signed feed for updates"
 	@echo "make update-key once: the key updates are signed with"
@@ -52,7 +52,11 @@ forbidden:
 docs:
 	python3 scripts/check-docs.py
 
-gates: size compat forbidden docs
+# The language files: every text the code shows is in all of them.
+lang:
+	python3 scripts/check-lang.py
+
+gates: size compat forbidden docs lang
 
 measure:
 	sh scripts/measure.sh

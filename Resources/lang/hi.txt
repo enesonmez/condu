@@ -1,6 +1,6 @@
 # Condu translations: हिन्दी (Hindi) (hi)
 #
-# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# One entry per line: the English text, exactly as in the code, then ONE TAB, then the translation.
 # Keep every {} : a number or a name goes there. You may move it within the sentence,
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
@@ -974,3 +974,4 @@ Install it from Settings, General.	इसे सेटिंग्स › सा
 The update address didn't answer.	अपडेट के पते ने जवाब नहीं दिया।
 What came isn't signed by Condu's makers. Nothing has changed.	जो मिला, उस पर Condu बनाने वालों के हस्ताक्षर नहीं हैं। कुछ नहीं बदला।
 Condu can't replace itself where it is. Move it to Applications and try again.	Condu जहाँ है, वहाँ खुद को बदल नहीं सकता। इसे ऐप्लिकेशन फ़ोल्डर में ले जाएँ और फिर से प्रयास करें।
+call mum 6pm	माँ को फ़ोन करना 18:00

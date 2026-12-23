@@ -1,6 +1,6 @@
 # Condu translations: 한국어 (Korean) (ko)
 #
-# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# One entry per line: the English text, exactly as in the code, then ONE TAB, then the translation.
 # Keep every {} : a number or a name goes there. You may move it within the sentence,
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
@@ -974,3 +974,4 @@ Install it from Settings, General.	설정 › 일반에서 설치하세요.
 The update address didn't answer.	업데이트 주소가 응답하지 않습니다.
 What came isn't signed by Condu's makers. Nothing has changed.	다운로드한 파일에 Condu 제작자의 서명이 없습니다. 변경된 내용은 없습니다.
 Condu can't replace itself where it is. Move it to Applications and try again.	현재 위치에서는 Condu를 업데이트할 수 없습니다. 응용 프로그램으로 옮긴 다음 다시 시도하세요.
+call mum 6pm	엄마에게 전화 18:00

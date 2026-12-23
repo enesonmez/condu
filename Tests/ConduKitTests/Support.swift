@@ -26,6 +26,7 @@ final class FakeHost: PanelHost {
     let root: URL
 
     init(config text: String = "", theme: String = "black") {
+        Languages.listen()
         root = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-kit-\(UUID().uuidString.prefix(8))")
         gate = FileGate(dataDir: root.appendingPathComponent("data"), tempDir: root.appendingPathComponent("tmp"),
                         home: root.appendingPathComponent("home"))

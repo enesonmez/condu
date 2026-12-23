@@ -1,6 +1,6 @@
 # Condu translations: 日本語 (Japanese) (ja)
 #
-# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# One entry per line: the English text, exactly as in the code, then ONE TAB, then the translation.
 # Keep every {} : a number or a name goes there. You may move it within the sentence,
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
@@ -974,3 +974,4 @@ Install it from Settings, General.	[設定] › [全般] からインストー�
 The update address didn't answer.	更新用のアドレスから応答がありません。
 What came isn't signed by Condu's makers. Nothing has changed.	ダウンロードしたファイルに Condu の開発元の署名がありません。何も変更されていません。
 Condu can't replace itself where it is. Move it to Applications and try again.	今の場所では Condu を更新できません。アプリケーションに移動してから、もう一度お試しください。
+call mum 6pm	母に電話 18:00

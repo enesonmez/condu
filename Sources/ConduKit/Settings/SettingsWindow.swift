@@ -385,16 +385,17 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     }
 
     private func makeControl(_ row: SettingRow, _ value: SettingValue?) -> NSView? {
-        func menu(_ choices: [SettingChoice]) -> NSPopUpButton {
+        // `named` has names of its own, which are not translated.
+        func menu(_ choices: [SettingChoice], named: [SettingChoice] = []) -> NSPopUpButton {
             let pop = NSPopUpButton(frame: .zero, pullsDown: false)
             pop.controlSize = .small
             pop.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
             guard case .string(let now)? = value else { return pop }
             // What only the file can name (a theme of the user's own, a screen that isn't connected) is shown as it stands there.
-            let unknown = choices.contains { $0.value == now } ? [] : [SettingChoice(now, now)]
-            for c in choices + unknown {
+            let unknown = (choices + named).contains { $0.value == now } ? [] : [SettingChoice(now, now)]
+            for (c, title) in choices.map({ ($0, tr($0.label)) }) + (named + unknown).map({ ($0, $0.label) }) {
                 // (Not addItem(withTitle:), which takes out an item of the same name: two screens may have one.)
-                let item = NSMenuItem(title: tr(c.label), action: nil, keyEquivalent: "")
+                let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
                 item.representedObject = c.value
                 pop.menu?.addItem(item)
                 if c.value == now { pop.select(item) }
@@ -416,7 +417,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         case .choice(let choices):
             return menu(choices)
         case .screen:
-            return menu([SettingChoice("", "The main screen")] + NSScreen.screens.map { SettingChoice(Screens.id($0), $0.localizedName) })
+            return menu([SettingChoice("", "The main screen")], named: NSScreen.screens.map { SettingChoice(Screens.id($0), $0.localizedName) })
         case .slider(let lo, let hi, _, let unit):
             let slider = NSSlider(value: 0, minValue: lo, maxValue: hi, target: self, action: #selector(slid(_:)))
             slider.controlSize = .small
