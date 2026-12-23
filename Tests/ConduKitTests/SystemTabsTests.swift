@@ -1185,6 +1185,20 @@ extension FakeHost {
         #expect(MacMusic.answer([], error: 0, from: .spotify) == .noAnswer)
     }
 
+    /// The real AppleScript, with a script that talks to no app and counts how often it ran.
+    @MainActor @Test func aScriptThatIsKeptIsCompiledOnceAndAnewAfterAnError() {
+        let music = MacMusic()
+        let count = "property n : 0\nset n to n + 1\nif n is 3 then error \"gone\" number -600\nreturn n"
+        func ran(keep: Bool) -> [Int] {
+            (0..<4).map { _ in
+                let (value, error) = music.run(count, keep: keep)
+                return error == 0 ? Int(value?.int32Value ?? 0) : error
+            }
+        }
+        #expect(ran(keep: false) == [1, 1, 1, 1])
+        #expect(ran(keep: true) == [1, 2, -600, 1])
+    }
+
     /// The real listener, with a notice name of the test's own. macOS holds
     /// notices back from an app that was in front once; that is set by hand here.
     @Test func aPlayersNoticeArrivesAlsoWhenCondusTurnInFrontIsOver() {

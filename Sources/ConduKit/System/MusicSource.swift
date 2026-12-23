@@ -93,10 +93,16 @@ public final class MacMusic: NSObject, MusicSource {
     public func permission(_ player: MusicPlayer) -> Permission { Automation.look(player.bundleID, asking: false) }
     public func request(_ player: MusicPlayer) -> Permission { Automation.look(player.bundleID, asking: true) }
 
-    /// Runs a script; what it gave back, and macOS' error number (0 for none).
-    private func run(_ source: String) -> (NSAppleEventDescriptor?, Int) {
+    /// The scripts that never change, compiled: that takes some 50 ms of the main thread, running one that is a tenth of a millisecond.
+    private var compiled: [String: NSAppleScript] = [:]
+
+    /// Runs a script; what it gave back, and macOS' error number (0 for none). (Internal, for the tests.)
+    func run(_ source: String, keep: Bool = false) -> (NSAppleEventDescriptor?, Int) {
         var error: NSDictionary?
-        let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
+        let script = compiled[source] ?? NSAppleScript(source: source)
+        let result = script?.executeAndReturnError(&error)
+        // (One that failed is compiled anew the next time.)
+        if keep { compiled[source] = error == nil ? script : nil }
         return (result, (error?[NSAppleScript.errorNumber] as? NSNumber)?.intValue ?? 0)
     }
 
@@ -114,7 +120,7 @@ public final class MacMusic: NSObject, MusicSource {
 
     public func ask(_ player: MusicPlayer) -> MusicAnswer {
         guard running(player) else { return .notRunning }
-        let (result, error) = run(MusicLogic.askScript(player))
+        let (result, error) = run(MusicLogic.askScript(player), keep: true)
         return MacMusic.answer(result.map(MacMusic.values), error: error, from: player)
     }
 
@@ -133,7 +139,7 @@ public final class MacMusic: NSObject, MusicSource {
 
     public func cover() -> Data? {
         guard running(.music) else { return nil }
-        let (result, error) = run(MusicLogic.artScript)
+        let (result, error) = run(MusicLogic.artScript, keep: true)
         guard error == 0, let data = result?.data, data.count > 64 else { return nil }
         return data
     }

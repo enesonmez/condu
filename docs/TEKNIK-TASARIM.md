@@ -1117,7 +1117,8 @@ Kurallar:
   ve çaları paket kimliğiyle anar. İçlerine giren tek değişkenler ileri sarma
   saniyesi ve 0–100 arası sestir. Her betik `with timeout of 2 seconds` ile
   sarılıdır: `NSAppleScript` ana iş parçacığında çalışmak zorundadır, yanıt
-  vermeyen bir çalar arayüzü uzun süre tutamaz.
+  vermeyen bir çalar arayüzü uzun süre tutamaz. Hiç değişmeyen iki soru (ne
+  çalıyor, kapak) derlenmiş olarak saklanır; hata veren betik yeniden derlenir.
 - **İzin yoksa** (-1743) çalar `refused` kümesine girer: sekme bildirimlerin
   söylediğini göstermeye devam eder, altında nasıl izin verileceğini yazar ve
   Otomasyon sayfasını açan düğmeyi çizer. Çalara ulaşamayan bir düğme ekranda
