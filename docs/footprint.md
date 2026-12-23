@@ -114,16 +114,55 @@ Dökümdeki sayılar var olan derlemenin dosyalarından okundu. İndirilecek pak
 
 ## Bellek ve işlemci
 
-Aşağıdaki çubuklar dışında **ölçülmedi;** Faz 4 ve Faz 5 kapılarında da ölçülmedi. `scripts/measure.sh` henüz
-yazılmadı (Faz 6). Yazıldığında şunları
-ölçecek ve bu sayfaya işleyecek:
+### Kapalı, açık, yeniden kapalı (23 Aralık 2026)
 
-- boşta (ada kapalı) bellek,
-- ada açıkken bellek,
-- boşta işlemci kullanımı ve uyanma sayısı,
-- açılma animasyonu sırasında işlemci kullanımı.
+`scripts/measure.sh` (`make measure`) ile, `d30ef7a` commit'inin yerel
+sertifikayla imzalı sürüm derlemesinde, art arda üç koşuda ölçüldü. Sayılar üç
+koşunun en düşüğü ve en yükseğidir. Makine o sırada kullanımdaydı ve başka
+derlemeler ve testler de çalışıyordu.
 
-O zamana kadar bunun dışında bellek ya da işlemci için hiçbir belgede ölçüm diye sayı verilmez.
+| Durum | Bellek | En yüksek bellek | Yerleşik | İşlemci (60 sn'de) | Bir çekirdeğin yüzdesi | Uyanma (saniyede) | İş parçacığı |
+|---|---|---|---|---|---|---|---|
+| Kapalı, yeni başlamış (gerçek uygulama) | 14,4–16,9 MB | 14,5–17,0 MB | 74,0–74,9 MB | 0,017–0,040 sn | %0,03–0,07 | 1,4–1,6 | 6–7 |
+| Betikli: kapalı, yeni başlamış | 13,9–14,0 MB | 14,1–16,4 MB | 66,6–73,9 MB | 0,009–0,016 sn | %0,02–0,03 | 1,4–1,5 | 3–5 |
+| Betikli: Görev Yöneticisi açık | 29,6–30,0 MB | 50,8–51,1 MB | 87,9–93,4 MB | 0,200–0,228 sn | %0,33–0,38 | 2,0–2,2 | 5 |
+| Betikli: kapanalı bir dakika olmuş | 30,0–30,2 MB | 50,8–51,1 MB | 83,0–91,1 MB | 0,012–0,024 sn | %0,02–0,04 | 1,4–1,5 | 5–6 |
+
+- **Nasıl okundu.** Her satır 60 saniyelik bir aralıktır. İşlemci süresi ve
+  uyanma, çekirdeğin bu süreç için tuttuğu sayaçların (`proc_pid_rusage`)
+  aralığın başı ile sonu arasındaki farkıdır. Bellek ve iş parçacığı aralığın
+  sonunda okundu. "Bellek" fiziksel ayak izidir: `footprint` komutunun yazdığı
+  sayı. En yüksek bellek süreç başladığından beridir. Yerleşik bellek `ps`'ten
+  gelir ve başka uygulamalarla paylaşılan sistem kitaplıklarını da sayar. MB
+  burada 1024 × 1024 bayttır.
+- **Aralıklar.** Yeni başlamış uygulama önce 20 saniye bekletildi. Sekme
+  açıldıktan 5 saniye, kapandıktan 60 saniye sonra ölçüm başladı.
+- **Gerçek uygulama** boş bir veri klasörüyle ve varsayılan ayarlarla çalıştı;
+  yalnızca iki kısayolu kapalıydı ve kendi panosuna bakıyordu. Ekran süresinin
+  15 saniyelik bakışı ve panonun 0,7 saniyelik bakışı bu sayıların içindedir.
+  Erişilebilirlik izni yoktu: izin verilmişse eklenen saniyelik bakış bu
+  sayılarda yoktur.
+- **"Betikli" satırlar alt sınırdır.** Bir sekme dışarıdan yalnızca test
+  kanalıyla açılabilir ve o zaman Mac'i okuyan her parçanın yerinde bir vekil
+  durur. Ada, çizim ve zamanlayıcılar gerçektir; Görev Yöneticisi'nin
+  süreçleri okuması ile Ekran süresinin bakışı gerçek değildir, açılma
+  animasyonu hiç yoktur. Listede altı uydurma uygulama vardı.
+- **Bellek sekme kapanınca geri gelmiyor:** ilk açılış yaklaşık 16 MB ekliyor.
+  Bu sızıntı değil, bir kerelik bir bedel gibi görünüyor. Aynı gün elle, bir
+  kez bakıldı (`footprint`, betikli): başlangıçta 16 MB, Todo bir kez açılıp
+  kapanınca 31 MB, ardından Görev Yöneticisi bir kez açılıp kapanınca 32 MB, on
+  kez açılıp kapanınca yine 32 MB. Eklenenin yaklaşık 10 MB'ı grafik belleğidir
+  (`IOSurface`, `IOAccelerator`), 4 MB'ı uygulamanın kendi ayırdığı bellektir.
+
+Hâlâ ölçülmeyenler:
+
+- Gerçek uygulamada ada açıkken bellek ve işlemci, Görev Yöneticisi'nin
+  süreçleri gerçekten okumasının bedeli: **ölçülmedi.** Olağan kipte bir sekmeyi
+  betikten açmanın yolu yoktur; imleç ya da kısayol gerekir.
+- Açılma animasyonu sırasında işlemci kullanımı: **ölçülmedi.** Test kanalı
+  sekmeyi animasyonu atlayarak açar.
+- Öbür sekmeler, pencere sunucusunun payı (çubuklar dışında), enerji ve pil:
+  **ölçülmedi.** `powermetrics` yönetici hakkı ister.
 
 ### Kapalı adadaki üç çubuk (18 Aralık 2026)
 
@@ -214,7 +253,7 @@ Bunlar ölçüm değil, tasarım kararlarıdır:
 
 ## Boşta sessiz kalmasını sağlayanlar
 
-Bunlar da tasarım kararlarıdır; etkileri ölçülmedi:
+Bunlar da tasarım kararlarıdır; etkileri tek tek ölçülmedi:
 
 - Kare zamanlayıcısı (60 Hz) yalnızca bir animasyon sürerken çalışır; ada
   durunca durur.
@@ -267,13 +306,14 @@ Boşta sessizliğin bilinen iki istisnası vardır:
 - **Pano geçmişi açıkken (varsayılan) uygulama 0,7 saniyede bir uyanır** ve
   panonun değişiklik sayacına bakar (tolerans 0,3 sn), çünkü macOS pano
   değişince bildirim vermez. Bakış ucuzdur ama sürekli bir uyanmadır; maliyeti
-  ölçülmedi. Geçmiş ya da Pano sekmesi kapatılırsa bu zamanlayıcı kalkar.
+  tek başına ölçülmedi, boştaki toplamın içindedir (yukarıda). Geçmiş ya da Pano sekmesi kapatılırsa bu zamanlayıcı kalkar.
 - **Ekran süresi sekmesi açık konumdayken (varsayılan) uygulama, ekran açık
   olduğu sürece 15 saniyede bir uyanır** (tolerans 3 sn) ve önde hangi
   uygulamanın olduğuna, ne kadardır dokunulmadığına ve ekranı açık tutan bir
   şey olup olmadığına bakar; her dördüncü bakışta çalışan uygulamaların
   adlarını da sorar. Ekran kapanınca zamanlayıcı kalkar. Günlük diske en çok
-  dakikada bir yazılır. Maliyeti ölçülmedi. Sekme Ayarlar'da kapatılırsa
+  dakikada bir yazılır. Maliyeti tek başına ölçülmedi, boştaki toplamın
+  içindedir (yukarıda). Sekme Ayarlar'da kapatılırsa
   zamanlayıcı da sayım da kalkar.
 
 Erişilebilirlik izni verilmişse bir üçüncüsü eklenir: olay dinleyicisi her

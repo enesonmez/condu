@@ -113,7 +113,8 @@ make all       # app, test, e2e, gates
   Testing by hand, which the Command Line Tools need.
 - `make signing` makes a certificate in the user's keychain, once: only the
   user runs it.
-- `make measure` and `make package` have no script yet (Phase 6).
+- `make measure` shows a second island for about six minutes; `make package`
+  has no script yet (Phase 6).
 - `scripts/make-icon.swift` is run only when the icon changes.
 - `CONDU_LOG=1` writes debug output to stderr; `CONDU_LANG=tr` forces the
   language; `CONDU_RESOURCES=<folder>` changes the resource folder.

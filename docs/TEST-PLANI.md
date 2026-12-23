@@ -396,8 +396,11 @@ derlenmiş uygulamada sahte sunucuyla sürülmedi.
 | `scripts/check-forbidden.sh` | Kaynakta ve ikilide yasaklı çağrı yok; neye baktığı [SECURITY.md](../SECURITY.md) içinde |
 | `scripts/check-docs.py` | Belgelerde kırık bağlantı yok, test sayısı ve boyut yalnızca kendi yerinde, `CLAUDE.md` kısa, `.claude/rules/` dosyaları var olan dosyalara bakıyor |
 
-Planlanan: `scripts/measure.sh` (boşta bellek ve CPU) ve `scripts/package.sh`.
-`Makefile` içinde hedefleri var ama betikler henüz yazılmadı; Faz 6.
+`scripts/measure.sh` (`make measure`) kapı değildir: bellek ve işlemciyi ölçer,
+hiçbir sayıda düşmez; sonuçları [footprint.md](footprint.md) içindedir.
+
+Planlanan: `scripts/package.sh`. `Makefile` içinde hedefi var ama betik henüz
+yazılmadı; Faz 6.
 
 ## 6. Canlı testlerin kuralları
 
