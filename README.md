@@ -311,29 +311,256 @@ notification in them is anybody's. They show the Forest colours at 50 %
 opacity, on a landscape the tests draw themselves. For what each tab has and has not been
 tried against, see [Status](#status).
 
-| | |
-|---|---|
-| <img src="docs/pictures/music.png" width="420" alt="The Music tab: a song's cover, title and artist, the buttons, the player's volume, a seek line and two lines of lyrics"> | **Music.** What plays in Apple's Music or in Spotify: the cover, title and artist, which player, a seek line with the time passed and the time left, previous, play or pause and next, and the player's own volume. With `lyrics = true` under `[music]` (off at first) the line being sung shows with the next one under it, from [LRCLIB](https://lrclib.net). The title and artist come from the notice each player sends to every app, which needs no permission; the cover, the exact place in the song and the buttons are asked of the player itself, and for that macOS asks you once per player (Automation), when you press **Allow…** or one of the buttons. Say no and the tab still shows the song and says how to allow the rest. A player is never started from here. `player` under `[music]` picks Music or Spotify when both have something; at first the one that plays is shown. |
-| <img src="docs/pictures/music-closed.png" width="420" alt="The closed island while a song plays: the cover and the title at the left of the notch, the artist and three bars at the right"> | **While something plays, the closed island shows it:** the cover at the left of the notch and three moving bars at the right; on a screen without a notch both in the pill. The bars move for as long as the song plays, and stand still if you switched on macOS' "Reduce motion". At first the closed island keeps its usual small size. `music_title = true` under `[island]` ("Show the song's title on the closed island" in Settings) makes it wider while music plays and adds the title and the artist, which is what this picture shows; `music_line = true` keeps it a thin line instead. |
-| <img src="docs/pictures/notes.png" width="420" alt="The Notes tab"> | **Notes.** The notes at the left, the open one at the right. Whatever you write is saved by itself; a note is called by its first line. At most 100 notes. |
-| <img src="docs/pictures/todo.png" width="420" alt="The Todo tab"> | **Todo.** Write a task and press Return. A day or time in the words ("pay rent friday") becomes its date; overdue ones turn red, done ones fold away under "3 done". |
-| <img src="docs/pictures/calendar.png" width="420" alt="The Calendar tab"> | **Calendar.** The month and the picked day. Write "call mum 6pm", "dentist tomorrow 9:30" or "tea in 5 min" and the island says so with a short sound when the time comes; while it is open it waits until you close it. One that was due while Condu was off is said at the next start. The events of the calendars you follow show on their day in their calendar's colour, all-day ones first, mixed with your reminders by time; the island says so with a short sound ten minutes before one begins and when it starts (**Settings, Calendar** switches each of the two, a third note five minutes before, and the sound). Under a day there are up to three dots: one for a reminder, then one for each calendar. The arrow keys walk through the days. |
-| <img src="docs/pictures/calendars.png" width="420" alt="The list “Your calendars” in the Calendar tab"> | **Your calendars.** The small calendar button beside the day's title (or **Settings, Calendar, Your calendars, Manage…**) opens this list. Pick Google, Outlook or Todoist for three steps to its secret link and a button that opens its settings page in your browser; copy the link and press **Paste link**. Condu checks it first and says in words what it found. Up to 8 calendars, read only: Condu never writes to one. They are read again every 30 minutes, and when you open the tab after a while; one that stops answering keeps the events it had. Repeating events, moved and cancelled ones and time zones are followed. The link is a secret and is kept sealed; see [Your data](#your-data). |
-| <img src="docs/pictures/search.png" width="420" alt="The Search tab with results for “no”"> | **Search** (⌥Space). Apps, pages of System Settings and files by name. Return opens, ⌘Return shows a file in Finder, the arrows move. With nothing typed: a row of up to seven apps of your choice and the last 10 things you opened from here. Files come from the Mac's own index (Spotlight's), by name only, from your home folder without its Library; `files = false` under `[search]` switches that off. "Search the web for …" is always the last row and opens your browser. |
-| <img src="docs/pictures/search-apps.png" width="420" alt="The Search tab with nothing typed: a row of seven apps, dots under those that run, and the things opened lately"> | **Your apps in Search.** Press **Add** (later **Edit**), tick the apps you use most, then **Done**. They wait above the list while nothing is typed: a click opens an app or brings it to the front, a dot says it was running when the tab opened, and dragging one along the row moves it. ⌥Space and a click, and you are there. `apps = false` under `[search]` hides the row. It has nothing to do with the macOS Dock, which is neither read nor changed. |
-| <img src="docs/pictures/search-sum.png" width="420" alt="The Search tab answering a sum"> | **Sums in Search.** Type `12*7+3` or `200*15%` and the answer is the first row; Return copies it. |
-| <img src="docs/pictures/ai.png" width="420" alt="The AI tab"> | **AI.** Fourteen assistants (ChatGPT, Claude, Gemini, Perplexity, Copilot and others) one click away: a tile opens the site in your browser and nothing else. Choose which ones to show in **Settings, AI**, and add your own apps or sites with `[[ai.apps]]`; there is room for 21 tiles. |
-| <img src="docs/pictures/shelf.png" width="420" alt="The File shelf tab"> | **File shelf.** Drag files onto the island and they wait here until you drag them out again, into a folder or another app, as a copy or a move. A click shows the file in Finder. Only where the files are is kept; the files stay where they were. At most 60. |
-| <img src="docs/pictures/clipboard.png" width="420" alt="The Clipboard tab"> | **Clipboard.** The text, links, pictures and files you copied while Condu ran: click one to copy it again, pin it, search, or drag it out. What a password manager marks as private is not kept at all. On by default; **Settings, Clipboard** switches it off. More under [Your data](#your-data). |
-| <img src="docs/pictures/widgets.png" width="420" alt="The Widgets tab"> | **Widgets.** Three tiles. **Weather:** click "Town or city", type a place and press Return; until then nothing is asked. It shows the temperature now, the sky in words and what it feels like, today's low and high and the next three days. A click on the temperature switches °C and °F. From [Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30 minutes. **Drives:** how full they are (a click opens one in Finder, the eject button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45 a click away. |
-| <img src="docs/pictures/timer-closed.png" width="283" alt="The closed island showing a running timer"> | **The timer goes on while the island is closed**, which then shows the time left. It survives a restart, and when it ends the Mac plays a short sound and the island says so. |
-| <img src="docs/pictures/wallpapers.png" width="420" alt="The Wallpapers tab: nine sections as chips and the section's pictures as cards"> | **Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and Minimal (from Wallhaven: only pictures marked safe for work, at least as large as your screen), Today (Bing's picture of the day and the days before it) and Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it to your screen and puts it on every screen; the card on your desktop has a ring and a tick. **Yours**, always the second card, puts your own wallpaper back: Condu only remembers where it is and never copies or changes the file. One that moves can't be put back; see [Questions](#questions). The round arrow at the right makes the section on view give a new picture every day, also while the island is closed. Nothing is fetched before you open this tab for the first time. |
-| <img src="docs/pictures/taskmgr.png" width="420" alt="The Task Manager tab: four small graphs and a list of apps with their memory and processor use"> | **Task Manager.** Four small graphs of the last 60 readings: processors, memory, disks and network. Under them the apps that use the most, by processor or by memory (click the column's name), each app with all its helpers counted as one row, and a "Find an app" box. The Mac is measured once a second while this tab is open and not at all otherwise. The × ends an app: it asks "End" or "Cancel" first, End asks the app to quit the way its own Quit does (so it can still ask you to save), and only if it is still there three seconds later "Force end" is offered, which takes one more click. Only your own apps that sit in the Dock can be ended, never Finder, the Dock or Condu itself, and never a bare program. |
-| <img src="docs/pictures/screentime.png" width="420" alt="The Screen time tab: today's total, seven bars for the last seven days and a list of apps"> | **Screen time.** How long each app was in front today, on a day you pick from the seven bars, or over the last 7 days, and how long it ran behind the others ("+… background"). Counted while the tab is switched on, with the island open or closed; time the Mac slept or nobody was there (two minutes without keys or mouse, unless a video or a call keeps the screen on) is not counted. Kept for 14 days as names of apps and minutes, nothing else. The bin forgets everything, on the second click. **Settings, Tabs** switches the counting off with the tab. |
-| <img src="docs/pictures/notifications.png" width="420" alt="The Notifications tab: notifications grouped by app, each with a bell and a close button"> | **Notifications.** What Notification Centre holds, grouped by app, newest first. The bell beside an app mutes its popups in the island, × takes one off this list, also after Condu starts again, "Clear all" asks once more. Nothing here changes Notification Centre itself: it is only read. **Off until you switch it on** in the tab, because reading it needs Full Disk Access, which only you can give in System Settings; the tab has a button that opens that page. New ones pop up in the island once, and the closed island counts the unread ones; one you read or dismiss in its app or in Notification Centre is no longer counted. Condu's own reminders, event notes and ended timers are listed here too, under "Condu", with or without that permission. |
-| <img src="docs/pictures/controls.png" width="420" alt="The Quick Controls tab: eight tiles at the left, the volume and the sound outputs at the right"> | **Quick Controls.** Eight tiles and the sound. **Wi-Fi** and **Bluetooth** open their lists; **Dark mode** and **Microphone** (mute) are switches; **Night Shift**, **Focus**, **Display** and **Battery** (which shows the percent and "charging") open their page of System Settings, because macOS has no public way to switch them. At the right the volume with a mute button, and the sound outputs: a click makes one the output in use. Dark mode is switched through System Events, for which macOS asks you once (Automation); if it says no, the tab says so and shows nothing as done. Your Mac is read while this tab is open and not otherwise. |
-| <img src="docs/pictures/controls-wifi.png" width="420" alt="The Wi-Fi list in Quick Controls: the joined network first, then the others in range, a switch at the top right"> | **The Wi-Fi and Bluetooth lists.** Wi-Fi: the switch, and the networks in range, the joined one first, each name once, looked for again every 8 seconds while the list is open. macOS tells an app the names of networks only with the Location permission: without it the list says so, and "Allow…" makes macOS ask. Joining a network is not offered; "More Wi-Fi settings" opens macOS' own page. Bluetooth: your paired devices with Connect and Disconnect. macOS may ask for Bluetooth the first time you open that list, and Condu does not touch Bluetooth before. Bluetooth itself cannot be switched on or off from here. |
-| <img src="docs/pictures/tools.png" width="420" alt="The Tools tab: two screenshot buttons and the last two screenshots at the left, two pictures ready to convert and the formats to choose from at the right"> | **Tools.** Two tiles. **Screenshot:** **Area** opens macOS' own picker (drag an area, press Space for a window, Esc to leave), **Screen** takes the whole display the island is on, and ⌃⇧4 does the first from any app (`hotkey` under `[screenshots]`; it is registered only while the Tools tab is switched on). The island leaves the screen first, and the picture is taken 0.4 seconds later. Pictures are taken by macOS' own tool, `screencapture`; Condu never reads the screen itself. They are saved as "Screenshot 2026-12-18 at 03.45.12.png" in `Pictures/Screenshots` (**Settings, Tools** has a menu to choose another folder) and, with `copy = true` (the default), also put on the clipboard; `sound = true` (also the default) plays macOS' camera sound. A button opens the folder and the last two show as small pictures that open on a click and can be dragged out. A popup says "Screenshot taken" or "No screenshot" and why. Taking one needs the Screen Recording permission, see [Permissions](#permissions). **Convert files:** drop files onto the island while this tab is in front (on any other tab a drop still goes to the File shelf), or press **Choose files**. Files of one kind are converted together; a chip offers each format, a bar shows the progress, **Cancel** stops it, and the tab then says "Saved as …" with **Show it** (in Finder) and **More files**. The original is only read, and the new file goes **next to it** under a name nothing has yet ("report.pdf", then "report 2.pdf"): nothing is ever overwritten. If that folder cannot be written to, the tab offers **Choose a folder…**. A PDF or document of several pages turned into pictures, or a spreadsheet of several sheets into CSV, gets a folder named after the original. |
+<table>
+<tr><td width="56%"><img src="docs/pictures/music.png" width="628" alt="The Music tab: a song's cover, title and artist, the buttons, the player's volume, a seek line and two lines of lyrics"></td><td>
+
+**Music.** What plays in Apple's Music or in Spotify: the cover, title and
+artist, which player, a seek line with the time passed and the time left,
+previous, play or pause and next, and the player's own volume. With `lyrics =
+true` under `[music]` (off at first) the line being sung shows with the next
+one under it, from [LRCLIB](https://lrclib.net). The title and artist come
+from the notice each player sends to every app, which needs no permission; the
+cover, the exact place in the song and the buttons are asked of the player
+itself, and for that macOS asks you once per player (Automation), when you
+press **Allow…** or one of the buttons. Say no and the tab still shows the
+song and says how to allow the rest. A player is never started from here.
+`player` under `[music]` picks Music or Spotify when both have something; at
+first the one that plays is shown.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/music-closed.png" width="480" alt="The closed island while a song plays: the cover and the title at the left of the notch, the artist and three bars at the right"></td><td>
+
+**While something plays, the closed island shows it:** the cover at the left
+of the notch and three moving bars at the right; on a screen without a notch
+both in the pill. The bars move for as long as the song plays, and stand still
+if you switched on macOS' "Reduce motion". At first the closed island keeps
+its usual small size. `music_title = true` under `[island]` ("Show the song's
+title on the closed island" in Settings) makes it wider while music plays and
+adds the title and the artist, which is what this picture shows; `music_line =
+true` keeps it a thin line instead.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/notes.png" width="628" alt="The Notes tab"></td><td>
+
+**Notes.** The notes at the left, the open one at the right. Whatever you
+write is saved by itself; a note is called by its first line. At most 100
+notes.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/todo.png" width="628" alt="The Todo tab"></td><td>
+
+**Todo.** Write a task and press Return. A day or time in the words ("pay rent
+friday") becomes its date; overdue ones turn red, done ones fold away under "3
+done".
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/calendar.png" width="628" alt="The Calendar tab"></td><td>
+
+**Calendar.** The month and the picked day. Write "call mum 6pm", "dentist
+tomorrow 9:30" or "tea in 5 min" and the island says so with a short sound
+when the time comes; while it is open it waits until you close it. One that
+was due while Condu was off is said at the next start. The events of the
+calendars you follow show on their day in their calendar's colour, all-day
+ones first, mixed with your reminders by time; the island says so with a short
+sound ten minutes before one begins and when it starts (**Settings, Calendar**
+switches each of the two, a third note five minutes before, and the sound).
+Under a day there are up to three dots: one for a reminder, then one for each
+calendar. The arrow keys walk through the days.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/calendars.png" width="628" alt="The list “Your calendars” in the Calendar tab"></td><td>
+
+**Your calendars.** The small calendar button beside the day's title (or
+**Settings, Calendar, Your calendars, Manage…**) opens this list. Pick Google,
+Outlook or Todoist for three steps to its secret link and a button that opens
+its settings page in your browser; copy the link and press **Paste link**.
+Condu checks it first and says in words what it found. Up to 8 calendars, read
+only: Condu never writes to one. They are read again every 30 minutes, and
+when you open the tab after a while; one that stops answering keeps the events
+it had. Repeating events, moved and cancelled ones and time zones are
+followed. The link is a secret and is kept sealed; see [Your
+data](#your-data).
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/search.png" width="628" alt="The Search tab with results for “no”"></td><td>
+
+**Search** (⌥Space). Apps, pages of System Settings and files by name. Return
+opens, ⌘Return shows a file in Finder, the arrows move. With nothing typed: a
+row of up to seven apps of your choice and the last 10 things you opened from
+here. Files come from the Mac's own index (Spotlight's), by name only, from
+your home folder without its Library; `files = false` under `[search]`
+switches that off. "Search the web for …" is always the last row and opens
+your browser.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/search-apps.png" width="628" alt="The Search tab with nothing typed: a row of seven apps, dots under those that run, and the things opened lately"></td><td>
+
+**Your apps in Search.** Press **Add** (later **Edit**), tick the apps you use
+most, then **Done**. They wait above the list while nothing is typed: a click
+opens an app or brings it to the front, a dot says it was running when the tab
+opened, and dragging one along the row moves it. ⌥Space and a click, and you
+are there. `apps = false` under `[search]` hides the row. It has nothing to do
+with the macOS Dock, which is neither read nor changed.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/search-sum.png" width="628" alt="The Search tab answering a sum"></td><td>
+
+**Sums in Search.** Type `12*7+3` or `200*15%` and the answer is the first
+row; Return copies it.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/ai.png" width="628" alt="The AI tab"></td><td>
+
+**AI.** Fourteen assistants (ChatGPT, Claude, Gemini, Perplexity, Copilot and
+others) one click away: a tile opens the site in your browser and nothing
+else. Choose which ones to show in **Settings, AI**, and add your own apps or
+sites with `[[ai.apps]]`; there is room for 21 tiles.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/shelf.png" width="628" alt="The File shelf tab"></td><td>
+
+**File shelf.** Drag files onto the island and they wait here until you drag
+them out again, into a folder or another app, as a copy or a move. A click
+shows the file in Finder. Only where the files are is kept; the files stay
+where they were. At most 60.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/clipboard.png" width="628" alt="The Clipboard tab"></td><td>
+
+**Clipboard.** The text, links, pictures and files you copied while Condu ran:
+click one to copy it again, pin it, search, or drag it out. What a password
+manager marks as private is not kept at all. On by default; **Settings,
+Clipboard** switches it off. More under [Your data](#your-data).
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/widgets.png" width="628" alt="The Widgets tab"></td><td>
+
+**Widgets.** Three tiles. **Weather:** click "Town or city", type a place and
+press Return; until then nothing is asked. It shows the temperature now, the
+sky in words and what it feels like, today's low and high and the next three
+days. A click on the temperature switches °C and °F. From
+[Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30
+minutes. **Drives:** how full they are (a click opens one in Finder, the eject
+button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45
+a click away.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/timer-closed.png" width="330" alt="The closed island showing a running timer"></td><td>
+
+**The timer goes on while the island is closed**, which then shows the time
+left. It survives a restart, and when it ends the Mac plays a short sound and
+the island says so.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/wallpapers.png" width="628" alt="The Wallpapers tab: nine sections as chips and the section's pictures as cards"></td><td>
+
+**Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and
+Minimal (from Wallhaven: only pictures marked safe for work, at least as large
+as your screen), Today (Bing's picture of the day and the days before it) and
+Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it
+to your screen and puts it on every screen; the card on your desktop has a
+ring and a tick. **Yours**, always the second card, puts your own wallpaper
+back: Condu only remembers where it is and never copies or changes the file.
+One that moves can't be put back; see [Questions](#questions). The round arrow
+at the right makes the section on view give a new picture every day, also
+while the island is closed. Nothing is fetched before you open this tab for
+the first time.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/taskmgr.png" width="628" alt="The Task Manager tab: four small graphs and a list of apps with their memory and processor use"></td><td>
+
+**Task Manager.** Four small graphs of the last 60 readings: processors,
+memory, disks and network. Under them the apps that use the most, by processor
+or by memory (click the column's name), each app with all its helpers counted
+as one row, and a "Find an app" box. The Mac is measured once a second while
+this tab is open and not at all otherwise. The × ends an app: it asks "End" or
+"Cancel" first, End asks the app to quit the way its own Quit does (so it can
+still ask you to save), and only if it is still there three seconds later
+"Force end" is offered, which takes one more click. Only your own apps that
+sit in the Dock can be ended, never Finder, the Dock or Condu itself, and
+never a bare program.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/screentime.png" width="628" alt="The Screen time tab: today's total, seven bars for the last seven days and a list of apps"></td><td>
+
+**Screen time.** How long each app was in front today, on a day you pick from
+the seven bars, or over the last 7 days, and how long it ran behind the others
+("+… background"). Counted while the tab is switched on, with the island open
+or closed; time the Mac slept or nobody was there (two minutes without keys or
+mouse, unless a video or a call keeps the screen on) is not counted. Kept for
+14 days as names of apps and minutes, nothing else. The bin forgets
+everything, on the second click. **Settings, Tabs** switches the counting off
+with the tab.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/notifications.png" width="628" alt="The Notifications tab: notifications grouped by app, each with a bell and a close button"></td><td>
+
+**Notifications.** What Notification Centre holds, grouped by app, newest
+first. The bell beside an app mutes its popups in the island, × takes one off
+this list, also after Condu starts again, "Clear all" asks once more. Nothing
+here changes Notification Centre itself: it is only read. **Off until you
+switch it on** in the tab, because reading it needs Full Disk Access, which
+only you can give in System Settings; the tab has a button that opens that
+page. New ones pop up in the island once, and the closed island counts the
+unread ones; one you read or dismiss in its app or in Notification Centre is
+no longer counted. Condu's own reminders, event notes and ended timers are
+listed here too, under "Condu", with or without that permission.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/controls.png" width="628" alt="The Quick Controls tab: eight tiles at the left, the volume and the sound outputs at the right"></td><td>
+
+**Quick Controls.** Eight tiles and the sound. **Wi-Fi** and **Bluetooth**
+open their lists; **Dark mode** and **Microphone** (mute) are switches;
+**Night Shift**, **Focus**, **Display** and **Battery** (which shows the
+percent and "charging") open their page of System Settings, because macOS has
+no public way to switch them. At the right the volume with a mute button, and
+the sound outputs: a click makes one the output in use. Dark mode is switched
+through System Events, for which macOS asks you once (Automation); if it says
+no, the tab says so and shows nothing as done. Your Mac is read while this tab
+is open and not otherwise.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/controls-wifi.png" width="628" alt="The Wi-Fi list in Quick Controls: the joined network first, then the others in range, a switch at the top right"></td><td>
+
+**The Wi-Fi and Bluetooth lists.** Wi-Fi: the switch, and the networks in
+range, the joined one first, each name once, looked for again every 8 seconds
+while the list is open. macOS tells an app the names of networks only with the
+Location permission: without it the list says so, and "Allow…" makes macOS
+ask. Joining a network is not offered; "More Wi-Fi settings" opens macOS' own
+page. Bluetooth: your paired devices with Connect and Disconnect. macOS may
+ask for Bluetooth the first time you open that list, and Condu does not touch
+Bluetooth before. Bluetooth itself cannot be switched on or off from here.
+
+</td></tr>
+<tr><td width="56%"><img src="docs/pictures/tools.png" width="628" alt="The Tools tab: two screenshot buttons and the last two screenshots at the left, two pictures ready to convert and the formats to choose from at the right"></td><td>
+
+**Tools.** Two tiles. **Screenshot:** **Area** opens macOS' own picker (drag
+an area, press Space for a window, Esc to leave), **Screen** takes the whole
+display the island is on, and ⌃⇧4 does the first from any app (`hotkey` under
+`[screenshots]`; it is registered only while the Tools tab is switched on).
+The island leaves the screen first, and the picture is taken 0.4 seconds
+later. Pictures are taken by macOS' own tool, `screencapture`; Condu never
+reads the screen itself. They are saved as "Screenshot 2026-12-18 at
+03.45.12.png" in `Pictures/Screenshots` (**Settings, Tools** has a menu to
+choose another folder) and, with `copy = true` (the default), also put on the
+clipboard; `sound = true` (also the default) plays macOS' camera sound. A
+button opens the folder and the last two show as small pictures that open on a
+click and can be dragged out. A popup says "Screenshot taken" or "No
+screenshot" and why. Taking one needs the Screen Recording permission, see
+[Permissions](#permissions). **Convert files:** drop files onto the island
+while this tab is in front (on any other tab a drop still goes to the File
+shelf), or press **Choose files**. Files of one kind are converted together; a
+chip offers each format, a bar shows the progress, **Cancel** stops it, and
+the tab then says "Saved as …" with **Show it** (in Finder) and **More
+files**. The original is only read, and the new file goes **next to it** under
+a name nothing has yet ("report.pdf", then "report 2.pdf"): nothing is ever
+overwritten. If that folder cannot be written to, the tab offers **Choose a
+folder…**. A PDF or document of several pages turned into pictures, or a
+spreadsheet of several sheets into CSV, gets a folder named after the
+original.
+
+</td></tr>
+</table>
 
 **What the converter can make.** All of it with macOS' own frameworks, and
 nothing is asked of the internet.
