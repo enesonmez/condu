@@ -483,11 +483,18 @@ import Testing
         #expect(Set(plist.keys) == ["Label", "ProgramArguments", "RunAtLoad", "ProcessType"])
         #expect(plist["Label"] as? String == FileGate.bundleID && plist["RunAtLoad"] as? Bool == true)
         #expect(plist["ProgramArguments"] as? [String] == Bundle.main.executableURL.map { [$0.path] } && plist["ProcessType"] as? String == "Interactive")
+        // Another copy of Condu had written it, and is gone: the one that runs takes its place.
+        try gate.write(PropertyListSerialization.data(fromPropertyList: ["ProgramArguments": ["/gone/Condu"]], format: .xml, options: 0), to: gate.launchAgent)
+        LoginItem.renewAgent(gate: gate)
+        let renewed = try PropertyListSerialization.propertyList(from: Data(contentsOf: gate.launchAgent), format: nil) as? [String: Any]
+        #expect(renewed?["ProgramArguments"] as? [String] == plist["ProgramArguments"] as? [String])
         // A folder nothing can be taken out of.
         try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
         #expect(!LoginItem.setAgent(false, gate: gate) && files.fileExists(atPath: gate.launchAgent.path))
         try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
         #expect(LoginItem.setAgent(false, gate: gate) && !files.fileExists(atPath: gate.launchAgent.path))
+        LoginItem.renewAgent(gate: gate)
+        #expect(!files.fileExists(atPath: gate.launchAgent.path), "switched off, it stays off")
     }
 
     /// (That each word has its line is looked at wherever one is asked for: `Languages`.)

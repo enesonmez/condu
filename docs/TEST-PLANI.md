@@ -622,6 +622,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       olarak çıkıyor; bu, penceresiz çizimin kusuru.
 - [x] `GN-14` Çentikli ekranda, Pencere öğeleri'ndeki zamanlayıcı bir saatten uzun
       kurulup başlatılınca kapalı adadaki kalan süre ("1:15:30") kesilmeden görünüyor.
+- [x] `GN-15` "Oturum açınca başlat" açıkken Condu'nun o kopyası silinip başka bir
+      klasördeki kopya bir kez açılınca, sonraki oturum açılışında bu kopya başlıyor
+      ve Giriş Öğeleri'nde simgesi görünüyor.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 

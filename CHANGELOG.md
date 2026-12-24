@@ -11,6 +11,17 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: Condu did not start at login once the copy that was switched on was gone
+
+- Seen by hand on 2026-12-24 after a restart: Condu stood in macOS' list without
+  its icon and did not start. macOS keeps the place of the copy that was switched
+  on, and that folder had been deleted. The same would happen to anybody who
+  switches it on in Downloads and later opens another copy from Applications. Now
+  the copy that runs tells macOS its place at every start, as long as macOS still
+  starts it: who switched it off in System Settings is left alone.
+- Tried by hand the same day, with a second restart (`GN-15`). After this:
+  `make test` 812 tests in 105 suites, `make e2e` 80 in 11.
+
 ### Tried: a second screen, without a notch
 
 - By hand on 2026-12-24, on an external 1920 × 1080 display plugged in while Condu

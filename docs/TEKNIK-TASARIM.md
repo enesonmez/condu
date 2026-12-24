@@ -1654,6 +1654,10 @@ sırayla bakıldığı ve başarısızlığın ne bıraktığı:
 Oturum açılışında başlatma bağdaştırıcısı (`System/LoginItem.swift`) yazıldı:
 macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate` üzerinden yazılan
 kullanıcı LaunchAgent'ı. İlki macOS 26.3.1'de elle denendi, ikincisi denenmedi.
+İkisi de açan kopyanın yerini tutar; o kopya silinir ya da taşınırsa macOS sessizce
+hiçbir şey başlatmaz. Bu yüzden Condu, ayar açıkken her başlangıçta yerini yeniden
+bildirir (`LoginItem.renew`), ama yalnızca macOS onu hâlâ başlatıyorsa: Sistem
+Ayarları'ndan kapatan kullanıcının kararı geri alınmaz.
 
 ## 23. Uyumluluk stratejisi
 

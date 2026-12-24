@@ -42,6 +42,8 @@ public enum AppServices {
     static func start(_ app: ConduApp) {
         syncHotkeys(app)
         syncLogin(app)
+        // (Not the tests' Condu: it isn't what starts with the user's Mac.)
+        if app.options.e2eSocket == nil, app.store.config.general.startAtLogin { app.island.services.work.run { LoginItem.renew() } }
         let look: (Notification) -> Void = { [weak app] _ in
             if let app = app { syncWallpaperTheme(app) }
         }
@@ -184,7 +186,7 @@ public enum AppServices {
 
     // MARK: Starting at login
 
-    /// What the file said last. At the start nothing is told: the user may have switched Condu off in System Settings meanwhile.
+    /// What the file said last. At the start it is not told: the user may have switched Condu off in System Settings meanwhile.
     static var login: Bool?
 
     /// What the tests' Condu would have told macOS: it isn't added to what starts with the user's Mac.
