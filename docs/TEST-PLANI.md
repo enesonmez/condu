@@ -610,7 +610,7 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [x] `GN-11` `config.toml` içinde `[general] start_at_login = true` yazıp
       kaydedince Condu, Sistem Ayarları → Giriş Öğeleri'nde görünüyor ve
       Ayarlar'daki anahtar açılıyor; `false` yazınca ikisi de geri dönüyor.
-- [ ] `GN-12` İki ekranla: Ayarlar, Genel, "Hangi ekran" "Aşağıda seçilen" yapılıp ikinci
+- [x] `GN-12` İki ekranla: Ayarlar, Genel, "Hangi ekran" "Aşağıda seçilen" yapılıp ikinci
       ekran seçilince ada oraya gidiyor ve orada kalıyor; ekran çıkarılınca ana
       ekrana geçiyor ve satır "Bağlı olmayan bir ekran" diyor, takılınca dönüyor.
       Aynısı ekran başka bir yuvaya takılınca ve Mac yeniden başlayınca da oluyor:

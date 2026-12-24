@@ -27,7 +27,9 @@ shows "Coming in a later version" any more.
 - By hand on 2026-12-24, on an external 1920 × 1080 display plugged in while Condu
   ran: the island follows the pointer (`KD-1`), goes between its sizes (`CZ-2`),
   makes room for long menus (`MC-4`) and, floating, stays below the menu bar
-  (`CZ-1`).
+  (`CZ-1`). Picked in Settings, the display keeps the island also after it was
+  unplugged, plugged into the other port, and after a restart (`GN-12`): macOS
+  gave it the same number each time.
 
 ### Fixed: the island stood still while a player was asked what it plays
 
