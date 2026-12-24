@@ -11,6 +11,14 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Tried: macOS 27, and a night
+
+- A second person ran every test on macOS 27 (unit, drawing and end to end) and
+  used Condu by hand there (told on 2026-12-24); no fault was reported.
+- The weather is fresh after a night's sleep (`GD-4`, the half that was left).
+  The same night Condu asked nothing of the internet while the Mac slept, and
+  Screen time did not count it.
+
 ### Fixed: what the first tests on other versions of macOS found
 
 - A `config.toml` saved with a byte order mark, as some editors do, was not

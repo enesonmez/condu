@@ -127,8 +127,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   languages besides Turkish by a language model, and no native speaker has read it
   yet. If a line in yours is wrong or odd, please correct it:
   [how to](CONTRIBUTING.md#translations).
-- Condu has only been *run* on one machine: a MacBook Air M2 (Mac14,2) with
-  macOS 26.3.1. It is built for macOS 11.0 and every newer API is guarded, and
+- Condu has been *run* on macOS 26.3.1 (on a MacBook Air M2, Mac14,2, where it
+  is made) and, by a second person, on macOS 27: all its tests, and by hand. It
+  is built for macOS 11.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
   display was tried, with the lid open and closed.)
@@ -806,9 +807,9 @@ anew when macOS asks. If you build Condu yourself, run `make signing` once (see
 **Does it replace the Dock?** No, on purpose; see [Not coming](#not-coming).
 
 **Does it work on my Mac?** It should on any Mac with Apple silicon and
-macOS 11 or later, with or without a notch. It has only been run on a MacBook
-Air M2 with macOS 26.3.1 so far. If it misbehaves on yours, that is exactly
-what we want to hear.
+macOS 11 or later, with or without a notch. It has only been run on macOS
+26.3.1 (a MacBook Air M2) and macOS 27 so far. If it misbehaves on yours, that
+is exactly what we want to hear.
 
 **Does it work on an Intel Mac?** No. It is built for Apple silicon only.
 

@@ -571,7 +571,10 @@ yalnızca testlerin kendi boşlukları durur:
 İşaretli maddeler 19–22 Aralık 2026'da tek bir Mac'te geçti: MacBook Air M2,
 macOS 26.3.1. Nasıl denendikleri ve bu sırada bulunan hatalar
 [CHANGELOG](../CHANGELOG.md) içindedir; burada yalnızca **denenmeyen** yanları
-yazar. Başka bir Mac'te denenen maddeye o Mac ve macOS sürümü eklenir. İşaretsiz
+yazar. Başka bir Mac'te denenen maddeye o Mac ve macOS sürümü eklenir. macOS
+27'de ikinci bir kişi (24 Aralık 2026'da bildirildi) bütün testleri (birim, çizim, uçtan uca)
+koştu ve Condu'yu elle kullandı; sorun bildirmedi. Hangi maddeleri denediği
+yazılmadığı için maddelere eklenmedi. İşaretsiz
 madde yapılmamıştır. Maddenin numarası (`MZ-3`) kalıcıdır: silinen madde
 numarasını başkasına bırakmaz, yeni madde sona eklenir.
 
@@ -703,8 +706,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [x] `GD-3` Yapılacaklar'a ve Takvim'e yarım bir satır yazılıp başka bir
       uygulamaya tıklanıyor: ada yeniden açılınca yazı duruyor.
 - [x] `GD-4` Mac bir gece uyuduktan sonra hava durumu taze; Wi-Fi kapalıyken
-      "yanıt vermedi" diyor, dünün sayılarını göstermiyor. **Denenmeyen:** gece
-      uykusu.
+      "yanıt vermedi" diyor, dünün sayılarını göstermiyor.
 - [x] `GD-5` Arama, altı ya da daha çok "son açılan" varken: ↓ ile hepsinden
       geçilirken seçili satır hep görünüyor.
 - [x] `GD-6` Bir şarkı çalarken ve son sekme Müzik iken ada takılmadan

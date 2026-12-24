@@ -60,7 +60,8 @@ How a release is made is in
       then its public half and the feed's address in the program. Until both
       are there the updater does nothing; see the README's
       [Updates](../README.md#updates).
-- [ ] Condu started on macOS 27: it was only ever run on macOS 26.
+- [x] Condu started on macOS 27: a second person ran all its tests there and
+      used it by hand (2026-12-24).
 - [ ] 0.1.0 as a pre-release, tried from a browser's download; then for everybody.
 - [ ] 0.1.1, to see a real update.
 
