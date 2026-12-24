@@ -11,9 +11,11 @@
 ![Size: about 2.9 MB](https://img.shields.io/badge/size-2.9%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
+Owners: [@enesonmez](https://github.com/enesonmez) · [@mustgndgd](https://github.com/mustgndgd)
+
 > **It is early.** The island and all fifteen of its tabs work, and there is
-> no release to download yet. Most of it was tried by hand, but on one Mac
-> with one version of macOS only.
+> no release to download yet. Most of it was tried by hand, but on macOS 26
+> and 27 only.
 > [Status](#status) says exactly what works and what is proven.
 
 </div>
