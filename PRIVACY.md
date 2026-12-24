@@ -180,7 +180,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
   buttons, not when the tab opens. From then on Condu asks the player
   that runs where playback is, how loud it is and for the cover, and tells it
   to play, pause, skip, seek or change its own volume when you press that.
-  This goes through AppleScript; the permission is macOS' "Automation", one
+  This goes through Apple events; the permission is macOS' "Automation", one
   for each player. Say no, and Condu keeps to the notices.
 - A player that is not running is never addressed, so Condu never starts
   Music or Spotify.

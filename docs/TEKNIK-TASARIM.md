@@ -39,7 +39,8 @@ için kullanıldığı bölüm 17'deki bağdaştırıcı tablosundadır.
   ölçülmesi, ağ taraması, Bluetooth bağlama, Bildirim Merkezi'nin okunması)
   arka `DispatchQueue`'da yapılır ve sonucu ana kuyruğa döner. Tek istisna
   AppleScript'tir: `NSAppleScript` ana iş parçacığında çalışmak zorundadır;
-  bu yüzden her betiğin içinde kısa bir zaman aşımı vardır (bölüm 20). Faz 3'ten beri bunun
+  bu yüzden her betiğin içinde kısa bir zaman aşımı vardır ve çalarlara soru betikle
+  sorulmaz (bölüm 20). Faz 3'ten beri bunun
   tek yolu `Work`'tür (bölüm 19): `work.run` arka planda, `work.inTurn` sırayla
   tek tek, `work.main` ana kuyruğa dönüş. `PanelHost.redraw()`, `show(_:)` ve
   `liveChanged()` her iş parçacığından çağrılabilir; kendileri ana kuyruğa
@@ -585,7 +586,7 @@ bağdaştırıcılar:
 | `services.work` | `Work` (testte `Work.inline`) | `DispatchQueue` |
 | `services.desktop` | `Desktop` → `MacDesktop` (testte `MemoryDesktop`) | `NSWorkspace.desktopImageURL`, `setDesktopImageURL` |
 | `services.lyrics` | `LyricsSource` | `net` ve `work` üzerinden LRCLIB; Müzik sekmesi çağırır |
-| `services.music` | `MusicSource` → `MacMusic` (testte `ScriptedMusic`) | çalarların dağıtık bildirimleri; `NSAppleScript` |
+| `services.music` | `MusicSource` → `MacMusic` (testte `ScriptedMusic`) | çalarların dağıtık bildirimleri; Apple Event (`NSAppleEventDescriptor`), düğmeler için `NSAppleScript` |
 | `services.audio` | `AudioSource` → `MacAudio` | Core Audio: ana ses düzeyi, sessiz, varsayılan çıkış ve giriş, dinleyiciler |
 | `services.wifi` | `WifiSource` → `MacWifi` | CoreWLAN: güç, ağ adı, tarama; CoreLocation yalnızca adlar için izin sormak |
 | `services.bluetooth` | `BluetoothSource` → `MacBluetooth` | IOBluetooth: eşleşmiş aygıtlar, bağla, ayır, bağlanma/ayrılma bildirimleri |
@@ -1131,10 +1132,11 @@ jetonsuz, düz `watch`/`unwatch` kullanır.
    sorulmaz. Sekme bunu `start()` içinde, ada kapalıyken de dinler; çalar
    kapatılınca (`NSWorkspace.didTerminateApplicationNotification`) "durdu"
    sayılır.
-2. **AppleScript** (`NSAppleScript`, uygulamanın içinde; süreç başlatılmaz).
-   Bildirimin söylemediği şeyler için (parçadaki tam yer, kapak, çaların sesi)
-   ve düğmeler için (çal/duraklat, önceki, sonraki, ileri sarma, ses). macOS
-   her çalar için bir kez Otomasyon sorusu sorar.
+2. **Apple Event** (uygulamanın içinde; süreç başlatılmaz). Bildirimin
+   söylemediği şeyler (parçadaki tam yer, kapak, çaların sesi) bir AppleScript'in
+   göndereceği olaylarla, arka planda sorulur (`MacMusic.ask`, `cover`); düğmeler
+   (çal/duraklat, önceki, sonraki, ileri sarma, ses) birer betiktir
+   (`NSAppleScript`). macOS her çalar için bir kez Otomasyon sorusu sorar.
 
 Kurallar:
 
@@ -1157,12 +1159,16 @@ Kurallar:
   sonraki turunda. O arada ada kapanırsa sorulmaz.
 - **Çalışmayan çalara hiçbir şey söylenmez.** `tell application` çalışmayan
   uygulamayı başlatırdı; her betikten önce `running(player)` bakılır.
-- Betik metinleri `MusicLogic` içindedir (`askScript`, `script`, `artScript`)
-  ve çaları paket kimliğiyle anar. İçlerine giren tek değişkenler ileri sarma
-  saniyesi ve 0–100 arası sestir. Her betik `with timeout of 2 seconds` ile
-  sarılıdır: `NSAppleScript` ana iş parçacığında çalışmak zorundadır, yanıt
-  vermeyen bir çalar arayüzü uzun süre tutamaz. Hiç değişmeyen iki soru (ne
-  çalıyor, kapak) derlenmiş olarak saklanır; hata veren betik yeniden derlenir.
+- **Yanıt arka planda beklenir.** `NSAppleScript` ana iş parçacığında çalışmak
+  zorundadır ve Spotify her değeri yaklaşık bir karede verir: on değer adayı
+  150 ms durduruyordu (24 Aralık 2026'da macOS'in günlüğünden ölçüldü), yanıt
+  vermeyen bir çalar iki saniye. Sorular bu yüzden elle kurulan Apple Event'lerdir,
+  bir kuyrukta sırayla gider; her biri en çok iki saniye bekler. Yanıt yoldayken
+  gelen bildirim ya da basılan düğme daha yenidir (`news`): eskiyen yanıt atılır
+  ve çalara yeniden sorulur, başka bir parça duyulduysa onun kendi sorusu vardır.
+- Düğmelerin betikleri `MusicLogic.script` içindedir ve çaları paket kimliğiyle
+  anar. İçlerine giren tek değişkenler ileri sarma saniyesi ve 0–100 arası
+  sestir. Her betik `with timeout of 2 seconds` ile sarılıdır.
 - **İzin yoksa** (-1743) çalar `refused` kümesine girer: sekme bildirimlerin
   söylediğini göstermeye devam eder, altında nasıl izin verileceğini yazar ve
   Otomasyon sayfasını açan düğmeyi çizer. Çalara ulaşamayan bir düğme ekranda
@@ -1181,7 +1187,7 @@ Kurallar:
   saniyede iki kez yeniden çizilir; başka zaman zamanlayıcı yoktur.
 - **Düğme etkisini hemen gösterir** (`MusicLogic.after`); çaların kendi
   bildirimi sonra gelir ve üzerine yazar.
-- **Kapak.** Music'te AppleScript ile resmin baytları olarak gelir. Spotify
+- **Kapak.** Music'ten resmin baytları olarak gelir. Spotify
   bir adres verir; adres `NetRules.allowed`'dan geçer ve yalnızca Spotify'ın
   kendi resim sunucularındaysa (`MusicLogic.artAllowed`: `i.scdn.co`,
   `*.scdn.co`, `*.spotifycdn.com`) `Net` ile, en çok 3 MB olarak getirilir.

@@ -23,6 +23,10 @@ final class MusicPanel: Panel {
     private var waiting: Set<MusicPlayer> = []
     /// macOS' question about this one is on the screen.
     private var asking: MusicPlayer?
+    /// The players whose answer is on its way.
+    private var asked: Set<MusicPlayer> = []
+    /// How often each player was heard from or told something: an answer to a question from before that is out of date.
+    private var news: [MusicPlayer: Int] = [:]
     /// A player that was told to go to another song, the song it had then, and the timer that looks.
     private var expected: (player: MusicPlayer, key: String, timer: Timer)?
     /// The song whose cover was asked for last, and the picture once it is there.
@@ -62,18 +66,12 @@ final class MusicPanel: Panel {
     }
 
     private func heard(_ player: MusicPlayer, _ info: [String: Any]) {
+        news[player, default: 0] += 1
         if let t = MusicLogic.read(notice: info, from: player, nowMs: nowMs) {
             let old = tracks[player]
             tracks[player] = MusicLogic.merged(t, over: old, nowMs: nowMs)
             // Another song: its cover and its exact place are the player's to tell.
-            if old?.key != t.key {
-                let answered = refresh(player)
-                // Asked this early a player may not answer, or still name the song before: the notice knows better.
-                if !answered || (old != nil && tracks[player]?.key == old?.key) {
-                    tracks[player] = t
-                    expectChange(player, from: old?.key ?? "")
-                }
-            }
+            if old?.key != t.key { refresh(player, after: old?.key ?? "") }
         } else {
             tracks[player] = nil
             // Quit: there is nothing to allow any more.
@@ -92,7 +90,8 @@ final class MusicPanel: Panel {
         var looks = 0
         let t = Timer.main(0.5, repeats: true, tolerance: 0.1) { [weak self] timer in
             looks += 1
-            if self?.lookForChange() != false || looks >= 4 {
+            // (The fifth time only ends it: the answer to the fourth takes a moment.)
+            if looks > 4 || self?.lookForChange() != false {
                 timer.invalidate()
                 self?.expected = nil
             }
@@ -104,18 +103,20 @@ final class MusicPanel: Panel {
     @discardableResult
     func lookForChange() -> Bool {
         guard let e = expected, source.running(e.player), source.permission(e.player) == .allowed else { return true }
-        guard case .track(let t) = source.ask(e.player), t.key != e.key else { return false }
-        keep(t)
-        changed()
-        return true
+        let then = news[e.player]
+        source.ask(e.player) { [weak self] answer in
+            guard let self = self, then == self.news[e.player], case .track(let t) = answer, t.key != e.key else { return }
+            self.keep(t)
+            self.expected?.timer.invalidate()
+            self.expected = nil
+            self.changed()
+        }
+        return expected == nil
     }
 
     /// What follows from another song or another player, or from playing starting or stopping.
     private func changed() {
         let was = before
-        // The other player's song shows now and its cover wasn't asked for. (A player on its way to another
-        // song would still hand out the old cover: there `lookForChange` asks.)
-        if let t = shown, t.player != was?.player, cover?.key != t.key, expected?.player != t.player { refresh(t.player) }
         before = shown
         if shown?.key != was?.key {
             lastShown = nil
@@ -126,37 +127,53 @@ final class MusicPanel: Panel {
         if isLive != (was?.playing == true) { host.liveChanged() }
         pace()
         host.redraw()
+        // The other player's song shows now and its cover wasn't asked for. (A player on its way to another
+        // song would still hand out the old cover: there `lookForChange` asks.)
+        if let t = shown, t.player != was?.player, cover?.key != t.key, expected?.player != t.player, !asked.contains(t.player) {
+            refresh(t.player)
+        }
     }
 
-    /// Asks a player itself, if it may be asked: its place in the song, its volume, the cover.
-    /// False when it didn't answer: then what was known of it stays.
-    @discardableResult
-    private func refresh(_ player: MusicPlayer) -> Bool {
+    /// Asks a player itself, if it may be asked: its place in the song, its volume, the cover. The answer comes
+    /// later; what is known of it stays until then, and when there is none. `gone` is the song that has just
+    /// given way to another ("" for none), when that is why it is asked.
+    private func refresh(_ player: MusicPlayer, after gone: String? = nil) {
         refused.remove(player)
         waiting.remove(player)
         guard source.running(player) else {
             tracks[player] = nil
-            return true
+            return
         }
         switch source.permission(player) {
         case .allowed: break
         case .unasked:
             waiting.insert(player)
-            return true
+            return
         case .refused:
             refused.insert(player)
-            return true
+            return
         // (It is just starting: its own notice comes when something plays.)
-        case .unknown: return true
+        case .unknown: return
         }
-        switch source.ask(player) {
-        case .track(let t):
-            keep(t)
-        case .nothing, .notRunning: tracks[player] = nil
-        case .noAnswer: return false
-        case .notAllowed: refused.insert(player)
+        let key = tracks[player]?.key, then = news[player]
+        asked.insert(player)
+        source.ask(player) { [weak self] answer in
+            guard let self = self else { return }
+            self.asked.remove(player)
+            guard then == self.news[player] else {
+                // Overtaken by a notice or a button: asked anew. (Another song was asked about when it was named.)
+                if self.tracks[player]?.key == key { self.refresh(player, after: gone) }
+                return
+            }
+            switch answer {
+            case .track(let t) where t.key != gone: self.keep(t)
+            // Asked this early a player may not answer, or still name the song before: the notice knows better.
+            case .track, .noAnswer: if let gone = gone { self.expectChange(player, from: gone) }
+            case .nothing, .notRunning: self.tracks[player] = nil
+            case .notAllowed: self.refused.insert(player)
+            }
+            self.changed()
         }
-        return true
     }
 
     /// What a player said when it was asked: that isn't hearing from it, so it doesn't change which one shows.
@@ -189,14 +206,14 @@ final class MusicPanel: Panel {
     private func fetchCover(_ t: Track) {
         guard t.key == shown?.key, art(t) == nil else { return }
         cover = (t.key, nil)
-        let key = t.key, address = t.artAddress
-        // Music hands over the picture itself; Spotify says where it is.
-        let given = t.player == .music ? source.cover() : nil
-        guard given != nil || MusicLogic.artAllowed(address) else { return }
-        let net = host.services.net, work = host.services.work
+        let key = t.key, address = t.artAddress, handedOver = t.player == .music
+        guard handedOver || MusicLogic.artAllowed(address) else { return }
+        let source = self.source, net = host.services.net, work = host.services.work
         work.run { [weak self] in
+            // Music hands over the picture itself; Spotify says where it is.
+            let given = handedOver ? source.cover() : net.bytes(address, most: 3 * 1024 * 1024)
             // Three pixels for each of the 88 points it is drawn at: whole, 3000 × 3000 of them would take 36 MB.
-            let image = (given ?? net.bytes(address, most: 3 * 1024 * 1024)).flatMap { PictureTools.small($0, side: 264) }
+            let image = given.flatMap { PictureTools.small($0, side: 264) }
             work.main {
                 guard let self = self, let image = image, self.shown?.key == key else { return }
                 self.cover = (key, NSImage(cgImage: image, size: .zero))
@@ -271,7 +288,7 @@ final class MusicPanel: Panel {
             if self.lyrics?.lines?.isEmpty == true { self.lyrics = nil }
             self.changed()
         }
-        // A player holds the main thread until it answers: with a song to show meanwhile, not while the island still opens.
+        // Looking up the permission takes some 10 ms a player: with a song to show meanwhile, not while the island still opens.
         guard shown != nil else { return work.main(ask) }
         work.run {
             work.pause(0.4)
@@ -444,6 +461,7 @@ final class MusicPanel: Panel {
             changed()
             return
         }
+        news[t.player, default: 0] += 1
         tracks[t.player] = MusicLogic.after(command, t, nowMs: nowMs)
         lastShown = nil
         changed()

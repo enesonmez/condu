@@ -11,6 +11,19 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: the island stood still while a player was asked what it plays
+
+- At every new song Condu puts ten questions to the player, and Spotify answers
+  about one a frame. Condu waited for that where it draws: 139 to 175 ms each of
+  the 18 times in macOS' log of 2026-12-24, twice when a song was skipped, and up
+  to two seconds with a player that hangs. The questions are now sent as plain Apple
+  events and waited for in the background; to the player they are the same.
+- An answer that a notice or a button has overtaken is dropped and asked for
+  again, so a song paused meanwhile stays paused.
+- Tried by hand with Spotify and Apple's Music the same day (`MZ-10`): in macOS'
+  log none of their answers was waited for on the main thread. After this:
+  `make test` 812 tests in 105 suites, `make e2e` 80 in 11.
+
 ### Tried: macOS 27, and a night
 
 - A second person ran every test on macOS 27 (unit, drawing and end to end) and

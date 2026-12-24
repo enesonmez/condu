@@ -127,7 +127,10 @@ section 17. Here is how to write the code.
   again only at set moments.
 - **AppleScript** runs on the main thread, as Apple requires, so every script
   has a timeout written into it, and nothing is said to a player that is not
-  running: `tell` would start it. Error -1743 means "not allowed".
+  running: `tell` would start it. Error -1743 means "not allowed". What needs an
+  answer is asked with plain Apple events in the background instead
+  (`MacMusic.ask`): Spotify answers about once a frame, and ten values held the
+  island up for 150 ms.
 - **Never listen to Core Audio with the block form**
   (`AudioObjectAddPropertyListenerBlock`). Swift gives C a new copy of the block
   at every call, so `…Remove…Block` finds nothing, returns no error, and the

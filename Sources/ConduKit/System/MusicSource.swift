@@ -1,10 +1,15 @@
 // Music and Spotify, for the Music tab. Two public ways are used and no
 // other: the notice each player sends to every app when what plays changes
 // (the song's name, artist and album come with it, and nothing has to be
-// asked), and AppleScript for what a notice doesn't say (where playback is,
-// the cover, the volume) and for the buttons. AppleScript needs the user's
+// asked), and Apple events for what a notice doesn't say (where playback is,
+// the cover, the volume) and for the buttons. They need the user's
 // "yes" in macOS' own Automation question, once per player; without it the
 // tab shows what the notices say and tells how to allow the rest.
+//
+// The questions are the events AppleScript would send, made by hand: it runs on
+// the main thread only, and Spotify takes some 150 ms for its ten answers. A
+// button is one event, over in a millisecond or two, and still a script (whose
+// compiling takes some 50).
 //
 // A player is never started from here: nothing is said to one that isn't
 // running. What plays in a browser can't be seen: macOS has no public way.
@@ -33,11 +38,12 @@ public protocol MusicSource: AnyObject {
     /// Lets macOS ask the user, if nobody has answered yet, and waits for the
     /// answer: never on the main thread, and only after the user's click.
     func request(_ player: MusicPlayer) -> Permission
-    /// Asks the player itself. Only with the permission: without it macOS would ask the user. Main thread.
-    func ask(_ player: MusicPlayer) -> MusicAnswer
+    /// Asks the player itself. Only with the permission: without it macOS would ask the user. Called on the
+    /// main thread and answered there, but later: the player may have gone on meanwhile.
+    func ask(_ player: MusicPlayer, _ answered: @escaping (MusicAnswer) -> Void)
     /// False when the player didn't take it (not running, not allowed).
     func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool
-    /// The cover of what Music plays, as a picture's bytes. Main thread.
+    /// The cover of what Music plays, as a picture's bytes. Waits for the answer: never on the main thread.
     func cover() -> Data?
 }
 
@@ -93,38 +99,80 @@ public final class MacMusic: NSObject, MusicSource {
     public func permission(_ player: MusicPlayer) -> Permission { Automation.look(player.bundleID, asking: false) }
     public func request(_ player: MusicPlayer) -> Permission { Automation.look(player.bundleID, asking: true) }
 
-    /// The scripts that never change, compiled: that takes some 50 ms of the main thread, running one that is a tenth of a millisecond.
-    private var compiled: [String: NSAppleScript] = [:]
+    /// One question after the other, so the answers come in the order they were asked for.
+    private static let queue = DispatchQueue(label: "dev.condu.mac.music", qos: .userInitiated)
 
-    /// Runs a script; what it gave back, and macOS' error number (0 for none). (Internal, for the tests.)
-    func run(_ source: String, keep: Bool = false) -> (NSAppleEventDescriptor?, Int) {
-        var error: NSDictionary?
-        let script = compiled[source] ?? NSAppleScript(source: source)
-        let result = script?.executeAndReturnError(&error)
-        // (One that failed is compiled anew the next time.)
-        if keep { compiled[source] = error == nil ? script : nil }
-        return (result, (error?[NSAppleScript.errorNumber] as? NSNumber)?.intValue ?? 0)
+    public func ask(_ player: MusicPlayer, _ answered: @escaping (MusicAnswer) -> Void) {
+        guard running(player) else { return answered(.notRunning) }
+        MacMusic.ask(player, at: NSAppleEventDescriptor(bundleIdentifier: player.bundleID), answered)
     }
 
-    private static func values(_ list: NSAppleEventDescriptor) -> [Any] {
-        guard list.numberOfItems > 0 else { return list.stringValue.map { [$0] } ?? [] }
-        return (1...list.numberOfItems).compactMap { i -> Any? in
-            guard let item = list.atIndex(i) else { return nil }
-            switch item.descriptorType {
-            case typeIEEE64BitFloatingPoint, typeIEEE32BitFloatingPoint: return item.doubleValue
-            case typeSInt32, typeSInt16, typeUInt32, typeSInt64: return Double(item.int32Value)
-            default: return item.stringValue ?? ""
-            }
+    /// (Internal, for the tests, which answer themselves.)
+    static func ask(_ player: MusicPlayer, at address: NSAppleEventDescriptor, _ answered: @escaping (MusicAnswer) -> Void) {
+        queue.async {
+            let answer = wait(for: player, at: address)
+            DispatchQueue.main.async { answered(answer) }
         }
     }
 
-    public func ask(_ player: MusicPlayer) -> MusicAnswer {
-        guard running(player) else { return .notRunning }
-        let (result, error) = run(MusicLogic.askScript(player), keep: true)
-        return MacMusic.answer(result.map(MacMusic.values), error: error, from: player)
+    private static func wait(for player: MusicPlayer, at address: NSAppleEventDescriptor) -> MusicAnswer {
+        do {
+            let states = ["kPSS": "stopped", "kPSP": "playing", "kPSp": "paused"]
+            let told = try get(property("pPlS"), at: address).enumCodeValue
+            let state = states.first { code($0.key) == told }?.value ?? ""
+            guard state != "stopped" else { return answer([state], error: 0, from: player) }
+            // The song itself, not "the current one" each time: that could be another one by the next question.
+            let song = try get(property("pTrk"), at: address)
+            var asked = [property("pPos"), property("pDur", of: song), property("pVol"),
+                         property("pnam", of: song), property("pArt", of: song), property("pAlb", of: song)]
+            if player == .spotify { asked.append(property("aUrl", of: song)) }
+            return answer([state] + (try asked.map { value(try get($0, at: address)) }), error: 0, from: player)
+        } catch {
+            return answer(nil, error: (error as NSError).code, from: player)
+        }
     }
 
-    /// What a script's result or macOS' error number means. (Internal, for the tests.)
+    // MARK: Apple events, with the codes of the players' own dictionaries (`sdef`)
+
+    private static func code(_ four: String) -> OSType { four.utf8.reduce(0) { $0 << 8 | OSType($1) } }
+
+    /// What is asked for: a `want`, named by `data` in the way `form` says, of `container` (the app, if none).
+    private static func thing(_ want: String, _ form: String, _ data: NSAppleEventDescriptor,
+                              of container: NSAppleEventDescriptor?) -> NSAppleEventDescriptor {
+        let record = NSAppleEventDescriptor.record()
+        record.setDescriptor(NSAppleEventDescriptor(typeCode: code(want)), forKeyword: AEKeyword(keyAEDesiredClass))
+        record.setDescriptor(NSAppleEventDescriptor(enumCode: code(form)), forKeyword: AEKeyword(keyAEKeyForm))
+        record.setDescriptor(data, forKeyword: AEKeyword(keyAEKeyData))
+        record.setDescriptor(container ?? .null(), forKeyword: AEKeyword(keyAEContainer))
+        return record.coerce(toDescriptorType: typeObjectSpecifier) ?? record
+    }
+
+    private static func property(_ name: String, of container: NSAppleEventDescriptor? = nil) -> NSAppleEventDescriptor {
+        thing("prop", "prop", NSAppleEventDescriptor(typeCode: code(name)), of: container)
+    }
+
+    /// Asks for one thing and waits for it, two seconds at most.
+    private static func get(_ what: NSAppleEventDescriptor, at address: NSAppleEventDescriptor) throws -> NSAppleEventDescriptor {
+        let event = NSAppleEventDescriptor(eventClass: AEEventClass(kAECoreSuite), eventID: AEEventID(kAEGetData), targetDescriptor: address,
+                                           returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
+        event.setParam(what, forKeyword: keyDirectObject)
+        let reply = try event.sendEvent(options: .defaultOptions, timeout: 2)
+        guard let given = reply.paramDescriptor(forKeyword: keyDirectObject) else {
+            let error = reply.paramDescriptor(forKeyword: AEKeyword(keyErrorNumber))?.int32Value ?? Int32(errAEDescNotFound)
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(error))
+        }
+        return given
+    }
+
+    private static func value(_ item: NSAppleEventDescriptor) -> Any {
+        switch item.descriptorType {
+        case typeIEEE64BitFloatingPoint, typeIEEE32BitFloatingPoint: return item.doubleValue
+        case typeSInt32, typeSInt16, typeUInt32, typeSInt64: return Double(item.int32Value)
+        default: return item.stringValue ?? ""
+        }
+    }
+
+    /// What a player's values or macOS' error number mean. (Internal, for the tests.)
     static func answer(_ values: [Any]?, error: Int, from player: MusicPlayer) -> MusicAnswer {
         if error == Automation.notPermitted { return .notAllowed }
         guard error == 0, let values = values else { return .noAnswer }
@@ -133,15 +181,17 @@ public final class MacMusic: NSObject, MusicSource {
     }
 
     public func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool {
-        guard running(player) else { return false }
-        return run(MusicLogic.script(command, for: player)).1 == 0
+        guard running(player), let script = NSAppleScript(source: MusicLogic.script(command, for: player)) else { return false }
+        var error: NSDictionary?
+        script.executeAndReturnError(&error)
+        return error == nil
     }
 
     public func cover() -> Data? {
         guard running(.music) else { return nil }
-        let (result, error) = run(MusicLogic.artScript, keep: true)
-        guard error == 0, let data = result?.data, data.count > 64 else { return nil }
-        return data
+        let first = MacMusic.thing("cArt", "indx", NSAppleEventDescriptor(int32: 1), of: MacMusic.property("pTrk"))
+        let given = try? MacMusic.get(MacMusic.property("pRaw", of: first), at: NSAppleEventDescriptor(bundleIdentifier: MusicPlayer.music.bundleID))
+        return given.flatMap { $0.data.count > 64 ? $0.data : nil }
     }
 }
 
@@ -178,7 +228,16 @@ public final class ScriptedMusic: MusicSource {
         return reply
     }
 
-    public func ask(_ player: MusicPlayer) -> MusicAnswer {
+    /// The answers wait in `late` until the test hands them on, as a real player's take their time.
+    public var slow = false
+    public var late: [() -> Void] = []
+
+    public func ask(_ player: MusicPlayer, _ answered: @escaping (MusicAnswer) -> Void) {
+        let answer = said(player)
+        if slow { late.append { answered(answer) } } else { answered(answer) }
+    }
+
+    private func said(_ player: MusicPlayer) -> MusicAnswer {
         if permission(player) == .unasked { surprises += 1 }
         asked.append(player)
         guard players.contains(player) else { return .notRunning }

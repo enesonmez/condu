@@ -1218,18 +1218,118 @@ extension FakeHost {
         #expect(MacMusic.answer([], error: 0, from: .spotify) == .noAnswer)
     }
 
-    /// The real AppleScript, with a script that talks to no app and counts how often it ran.
-    @MainActor @Test func aScriptThatIsKeptIsCompiledOnceAndAnewAfterAnError() {
-        let music = MacMusic()
-        let count = "property n : 0\nset n to n + 1\nif n is 3 then error \"gone\" number -600\nreturn n"
-        func ran(keep: Bool) -> [Int] {
-            (0..<4).map { _ in
-                let (value, error) = music.run(count, keep: keep)
-                return error == 0 ? Int(value?.int32Value ?? 0) : error
+    /// The real questions, sent to this very process instead of a player: nobody has to allow that.
+    @Test func aPlayerIsAskedForEverythingAwayFromTheMainThread() {
+        final class Player: NSObject {
+            var state = "kPSP", error: Int32 = 0
+            var asked: [String] = [], onMain = false
+            @objc func get(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+                func four(_ s: String) -> OSType { s.utf8.reduce(0) { $0 << 8 | OSType($1) } }
+                func text(_ c: OSType) -> String { String(decoding: [24, 16, 8, 0].map { UInt8(truncatingIfNeeded: c >> $0) }, as: UTF8.self) }
+                onMain = onMain || Thread.isMainThread
+                guard let what = event.paramDescriptor(forKeyword: keyDirectObject), let name = what.forKeyword(four("seld"))?.typeCodeValue else { return }
+                // "current track" is asked for once; what belongs to a song is asked of the one that came back.
+                let ofSong = what.forKeyword(four("from"))?.forKeyword(four("seld"))?.stringValue == "song 1"
+                asked.append(text(name) + (ofSong ? " of song 1" : ""))
+                guard error == 0 else { return reply.setParam(NSAppleEventDescriptor(int32: error), forKeyword: four("errn")) }
+                let song = NSAppleEventDescriptor.record()
+                for (key, value) in [("want", NSAppleEventDescriptor(typeCode: four("cTrk"))), ("form", NSAppleEventDescriptor(enumCode: four("ID  "))),
+                                     ("seld", NSAppleEventDescriptor(string: "song 1")), ("from", NSAppleEventDescriptor.null())] {
+                    song.setDescriptor(value, forKeyword: four(key))
+                }
+                let answers: [String: NSAppleEventDescriptor?] = [
+                    "pPlS": NSAppleEventDescriptor(enumCode: four(state)), "pTrk": song.coerce(toDescriptorType: four("obj ")),
+                    "pPos": NSAppleEventDescriptor(double: 61.5), "pDur": NSAppleEventDescriptor(int32: 214_000), "pVol": NSAppleEventDescriptor(int32: 70),
+                    "pnam": NSAppleEventDescriptor(string: "July"), "pArt": NSAppleEventDescriptor(string: "Ada"), "pAlb": NSAppleEventDescriptor(string: "Months"),
+                    "aUrl": NSAppleEventDescriptor(string: "https://i.scdn.co/image/cover1"),
+                ]
+                if let answer = answers[text(name)] ?? nil { reply.setParam(answer, forKeyword: keyDirectObject) }
             }
         }
-        #expect(ran(keep: false) == [1, 1, 1, 1])
-        #expect(ran(keep: true) == [1, 2, -600, 1])
+        let player = Player(), events = NSAppleEventManager.shared()
+        events.setEventHandler(player, andSelector: #selector(Player.get(_:reply:)), forEventClass: AEEventClass(kAECoreSuite), andEventID: AEEventID(kAEGetData))
+        defer { events.removeEventHandler(forEventClass: AEEventClass(kAECoreSuite), andEventID: AEEventID(kAEGetData)) }
+        func ask(_ which: MusicPlayer) -> MusicAnswer {
+            player.asked = []
+            var answer: MusicAnswer?
+            MacMusic.ask(which, at: .currentProcess()) {
+                #expect(Thread.isMainThread, "the tab is told where it lives")
+                answer = $0
+            }
+            let until = Date().addingTimeInterval(5)
+            while answer == nil, Date() < until { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+            return answer ?? .notRunning
+        }
+        guard case .track(let t) = ask(.spotify) else { Issue.record("no song"); return }
+        #expect(!player.onMain, "the island would stand still until the player has answered")
+        #expect(player.asked == ["pPlS", "pTrk", "pPos", "pDur of song 1", "pVol", "pnam of song 1", "pArt of song 1", "pAlb of song 1", "aUrl of song 1"])
+        #expect(t.playing && t.title == "July" && t.artist == "Ada" && t.album == "Months" && t.artAddress == "https://i.scdn.co/image/cover1")
+        #expect(t.positionMs == 61_500 && t.durationMs == 214_000 && t.volume == 70)
+        // Music's songs have no such address.
+        player.state = "kPSp"
+        guard case .track(let m) = ask(.music) else { Issue.record("no song"); return }
+        #expect(!m.playing && m.durationMs == 214_000_000 && !player.asked.contains("aUrl of song 1"))
+        player.state = "kPSS"
+        #expect(ask(.music) == .nothing && player.asked == ["pPlS"])
+        // It says no, or has nothing to say: not asked further.
+        player.error = -1743
+        #expect(ask(.spotify) == .notAllowed && player.asked == ["pPlS"])
+        player.error = -1728
+        #expect(ask(.spotify) == .noAnswer)
+    }
+
+    @Test func whatHappensWhileAPlayerIsStillAnsweringIsNotUndoneByItsAnswer() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        func state(_ key: String) -> String { panel.debugState()[key].map { "\($0)" } ?? "" }
+        func song(_ name: String, _ state: String = "Playing") -> [String: Any] { MusicTab.notice.merging(["Name": name, "Player State": state]) { _, b in b } }
+        func goOn() {
+            while !source.late.isEmpty { source.late.removeFirst()() }
+        }
+        source.players = [.music]
+        source.slow = true
+        source.answers[.music] = .track(MusicTab.playing())
+        // Named by its notice, a song shows before the player has answered, and is asked about once.
+        source.say(.music, song("Paper Boats"))
+        #expect(state("title") == "Paper Boats" && state("cover") == "false" && source.late.count == 1)
+        goOn()
+        #expect(state("cover") == "true" && state("volume") == "70")
+        // Paused before the answer to another song is there: it stays paused, and the rest is still found out.
+        source.answers[.music] = .track(MusicTab.playing(title: "Low Tide"))
+        source.say(.music, song("Low Tide"))
+        source.answers[.music] = .track(MusicTab.playing(title: "Low Tide", playing: false))
+        source.say(.music, song("Low Tide", "Paused"))
+        source.late.removeFirst()()
+        #expect(state("playing") == "false", "the answer is from before")
+        goOn()
+        #expect(state("playing") == "false" && state("cover") == "true")
+        // The same with the tab's own button.
+        panel.opened()
+        panel.act(Action("music.play"))
+        source.answers[.music] = .track(MusicTab.playing(title: "Low Tide"))
+        source.late.removeFirst()()
+        #expect(state("playing") == "true")
+        goOn()
+        #expect(state("playing") == "true")
+        panel.closed()
+        // Two songs on: the answer about the first doesn't come back over the second.
+        source.answers[.music] = .track(MusicTab.playing(title: "Lighthouse"))
+        source.say(.music, song("Lighthouse"))
+        source.answers[.music] = .track(MusicTab.playing(title: "Unheard"))
+        source.say(.music, song("Unheard"))
+        source.late.removeFirst()()
+        #expect(state("title") == "Unheard" && source.late.count == 1)
+        goOn()
+        #expect(state("title") == "Unheard" && state("cover") == "true")
+        // Quit while it is asked: its answer doesn't bring the song back.
+        panel.opened()
+        source.players = []
+        source.say(.music, ["Player State": "Stopped"])
+        goOn()
+        #expect(state("players") == "0" && !panel.isLive)
+        panel.stop()
     }
 
     /// The real listener, with a notice name of the test's own. macOS holds

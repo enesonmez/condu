@@ -465,8 +465,6 @@ private func app(_ name: String) -> FrontApp {
 
     @Test func whatIsSaidToAPlayerNamesItByItsIdentifierAndNeverWaitsLong() {
         for player in MusicPlayer.allCases {
-            let ask = MusicLogic.askScript(player)
-            #expect(ask.contains("application id \"\(player.bundleID)\"") && ask.contains("with timeout of 2 seconds"))
             for c in [MusicCommand.playPause, .next, .previous, .seek(12.34), .volume(250)] {
                 let s = MusicLogic.script(c, for: player)
                 #expect(s.contains("application id \"\(player.bundleID)\"") && s.contains("with timeout of 2 seconds"))
@@ -474,8 +472,6 @@ private func app(_ name: String) -> FrontApp {
         }
         #expect(MusicLogic.script(.seek(12.34), for: .music).contains("set player position to 12.3"))
         #expect(MusicLogic.script(.volume(250), for: .spotify).contains("set sound volume to 100"))
-        #expect(MusicLogic.askScript(.spotify).contains("artwork url"))
-        #expect(!MusicLogic.askScript(.music).contains("artwork url"))
     }
 
     @Test func aCoverIsFetchedOnlyFromSpotifysOwnPictureHosts() {

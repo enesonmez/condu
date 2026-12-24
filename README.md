@@ -65,7 +65,7 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Today there are 811 unit and drawing tests and 80 end-to-end tests, on the one
+Today there are 812 unit and drawing tests and 80 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves

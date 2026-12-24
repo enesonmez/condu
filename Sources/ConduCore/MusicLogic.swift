@@ -188,20 +188,7 @@ public enum MusicLogic {
 
     // MARK: What is said to a player (AppleScript)
 
-    /// Asks a player what it plays. Never waits long for one that doesn't answer.
-    public static func askScript(_ player: MusicPlayer) -> String {
-        let extra = player == .spotify ? ", artwork url of t" : ""
-        return """
-        with timeout of 2 seconds
-        tell application id "\(player.bundleID)"
-        if player state is stopped then return {"stopped"}
-        set t to current track
-        return {(player state as text), player position, duration of t, sound volume, name of t, artist of t, album of t\(extra)}
-        end tell
-        end timeout
-        """
-    }
-
+    /// Never waits long for a player that doesn't answer.
     public static func script(_ command: MusicCommand, for player: MusicPlayer) -> String {
         let line: String
         switch command {
@@ -213,13 +200,6 @@ public enum MusicLogic {
         }
         return "with timeout of 2 seconds\ntell application id \"\(player.bundleID)\" to \(line)\nend timeout"
     }
-
-    /// The cover of what Music plays, as the bytes of a picture.
-    public static let artScript = """
-    with timeout of 2 seconds
-    tell application id "com.apple.Music" to return raw data of artwork 1 of current track
-    end timeout
-    """
 
     /// Whether a cover's address is one of Spotify's own picture hosts.
     public static func artAllowed(_ address: String) -> Bool {

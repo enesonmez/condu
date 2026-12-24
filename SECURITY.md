@@ -291,11 +291,13 @@ yet".
 ### AppleScript
 
 - Scripts are run inside the app with `NSAppleScript`. No process is started
-  and `osascript` is not used.
+  and `osascript` is not used. What is asked of a player goes as the plain Apple
+  events such a script would send (`MacMusic.ask`, `cover`), so that waiting for
+  the answer does not hold up the island; everything below holds for them too.
 - There are exactly three addressees: Apple's Music (`com.apple.Music`),
   Spotify (`com.spotify.client`) and System Events. The texts are fixed in
-  the code (`MusicLogic.askScript`, `MusicLogic.script`, `MusicLogic.artScript`
-  and the script in `MacAppearance`); the only things put into them are a
+  the code (`MusicLogic.script` and the script in `MacAppearance`), and so are
+  the questions to a player; the only things put into the scripts are a
   number of seconds for seeking, a volume from 0 to 100, and `true` or
   `false` for dark mode. Nothing the user typed and nothing that came from
   the internet or from a player becomes part of a script.
@@ -591,7 +593,7 @@ HTTP library.
 
 ### The one address that comes from another program
 
-The address of a song's cover comes from Spotify, through AppleScript, and is
+The address of a song's cover comes from Spotify, which was asked for it, and is
 then asked of the internet. It is asked only if it passes `NetRules.allowed`
 **and** its host is one of Spotify's own picture hosts
 (`MusicLogic.artAllowed`); any other address is dropped. The answer must be a

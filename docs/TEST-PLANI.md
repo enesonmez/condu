@@ -138,7 +138,7 @@ Mac'e hiç dokunmaz.
 
 | Betikli bağdaştırıcı | Yerine geçtiği | Test ona ne söyler, ondan ne okur |
 |---|---|---|
-| `ScriptedMusic` | `MacMusic` | hangi çalar çalışıyor, sorulunca ne yanıt veriyor (parça, "bir şey çalmıyor", yanıt yok, "izin yok"), kapak; `say` ile çaların bildirimi. Okunan: `asked` (kime soruldu), `sent` (hangi düğme söylendi) |
+| `ScriptedMusic` | `MacMusic` | hangi çalar çalışıyor, sorulunca ne yanıt veriyor (parça, "bir şey çalmıyor", yanıt yok, "izin yok"), kapak; `say` ile çaların bildirimi; `slow` ile yanıtlar `late` içinde bekler. Okunan: `asked` (kime soruldu), `sent` (hangi düğme söylendi) |
 | `ScriptedControls` (+ `ScriptedBluetooth`, `ScriptedWireless`, `ScriptedPower`) | `MacAudio`, `MacWifi`, `MacBluetooth`, `MacWireless`, `MacPower`, `MacAppearance`, `MacKeys` | ses düzeyi, sessiz, çıkışlar, mikrofon, Wi-Fi açık mı ve adı, menzildeki ağlar, adlara izin var mı, eşleşmiş aygıtlar, pil, koyu mu, Erişilebilirlik verilmiş mi; "macOS izin vermedi" durumları (`refusesPower`, `refusesConnect`, `refusesDark`); `press` ile tuş. Okunan: `did` (Mac'ten sırayla ne istendi) |
 | `ScriptedProcesses` | `MacProcesses` | sırayla verilecek ölçümler, hangi uygulama sonlandırılabilir, hangisi inatçı. Okunan: `quits`, `forced` |
 | `ScriptedUsage` | `MacUsage` | önde hangi uygulama var, neler çalışıyor, kaç ms'dir dokunulmadı, ekranı açık tutan bir şey var mı; `say` ile "öne geldi / gitti / döndü" |
@@ -470,8 +470,8 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
   okunmaz.
 - Hiçbir test izin sorusu çıkarmaz: Konum, Bluetooth, Otomasyon sorularını
   tetikleyen çağrılar (`requestWhenInUseAuthorization`, IOBluetooth,
-  `NSAppleScript`) hiçbir testte çalışmaz; Erişilebilirlik yalnızca
-  `AXIsProcessTrusted()` ile okunur.
+  `NSAppleScript`) hiçbir testte çalışmaz; çalara giden sorular testin kendi
+  sürecine sorulur. Erişilebilirlik yalnızca `AXIsProcessTrusted()` ile okunur.
 - Pano testleri kullanıcının panosuna hiç dokunmaz: kendi adlandırılmış
   panolarını kullanırlar.
 - Testler kullanıcının Anahtar Zinciri'ne yazmaz ve ondan okumaz.
@@ -835,6 +835,9 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       değiştiriyor; `music_title` ile çentikte solda şarkının, sağda sanatçının
       adı, çentiksiz ekranda ikisi hapın içinde yan yana.
 - [x] `MZ-9` Tarayıcıda çalan bir şey sekmede görünmüyor (beklenen).
+- [x] `MZ-10` Müzik sekmesi açıkken sonraki parçaya geçilince ada takılmıyor; kapak,
+      yer ve ses geliyor. Üç kez hızlıca geçip hemen duraklatınca doğru parça ve
+      durum görünüyor. Spotify ve Music ile.
 
 ### Hızlı Kontroller
 
