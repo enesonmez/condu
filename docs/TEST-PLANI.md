@@ -751,7 +751,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 ### Arama, raf, pano ve sayaç
 
 - [x] `YS-1` Başka bir uygulamadayken ⌥Space: Arama açılıyor, yazılan alana gidiyor,
-      aynı tuş kapatıyor. **Denenmeyen:** bu bileşimi başka bir uygulamanın tutması.
+      aynı tuş kapatıyor.
 - [x] `YS-2` Finder'dan adaya dosya sürükleme: ada Raf'ta açılıyor, dosya rafa
       giriyor.
 - [x] `YS-3` Raftan Finder'a sürükleme, "Copy" kipinde (dosya kopyalanıyor, rafta
@@ -773,6 +773,9 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [x] `YS-9` Bir ekran görüntüsünü ve Pano listesinden bir resmi Önizleme'ye (Dosya
       > Panodan Yeni), Mail'e ve tarayıcıda bir alana yapıştırma (panoda yalnızca
       PNG var, TIFF'i macOS yapıyor).
+- [x] `YS-10` ⌥Space'i kullanan başka bir uygulama (Gemini) açıkken: tuş yalnızca
+      Arama'yı açıyor ve yazılan alana gidiyor; Condu kapanınca tuş yeniden öbür
+      uygulamayı açıyor.
 
 ### Takvim, hava durumu, duvar kağıdı
 

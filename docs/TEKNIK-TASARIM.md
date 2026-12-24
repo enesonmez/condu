@@ -721,8 +721,10 @@ Sınırlar: 300 görev, görev başına 300 karakter.
   gerektirmez, uygulama yalnızca kendi bileşimine basıldığını öğrenir.
   `[search] hotkey` ("alt+space" varsayılan) `Hotkeys.parse` ile okunur; en az
   bir değiştirici tuş şarttır; boş değer kısayolu kaldırır. Arama sekmesi
-  kapalıysa kısayol kaydedilmez. Bileşimi başka bir uygulama tutuyorsa macOS
-  kaydı reddeder; ada bunu bir kez, bekleyebilen bir pop-up ile söyler ("The
+  kapalıysa kısayol kaydedilmez. Kayıt özeldir (`kEventHotKeyExclusive`): macOS
+  yoksa aynı bileşimi isteyen herkese haber verir, hiçbirini reddetmez. Böylece
+  Condu açıkken bileşimi paylaşımlı isteyen uygulama onu duymaz; bileşimi başka bir
+  uygulama özel olarak tutuyorsa macOS kaydı reddeder ve ada bunu bir kez, bekleyebilen bir pop-up ile söyler ("The
   Search key doesn't work"). Ayar değişince kayıt yenilenir; reddedilen
   bileşim her ayar değişikliğinde sessizce yeniden denenir (tuşu tutan bırakmış
   olabilir).

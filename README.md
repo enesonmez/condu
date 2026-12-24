@@ -65,7 +65,7 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Today there are 812 unit and drawing tests and 80 end-to-end tests, on the one
+Today there are 813 unit and drawing tests and 80 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
@@ -146,9 +146,8 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   - a removable drive, and macOS' question about the Desktop, Documents or
     Downloads folder when a result is put beside an original there. macOS
     26.3.1 did not ask, also without Full Disk Access; another version may.
-- Also left to try by hand: ejecting a drive, the island going from one screen to
-  another of the same size, and ⌥Space or ⌃⇧4 while another app holds it. The
-  whole list is section 9 of [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in
+- Also left to try by hand: ejecting a drive, and the island going from one screen
+  to another of the same size. The whole list is section 9 of [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in
   Turkish): its open boxes and what it marks "Denenmeyen".
 - Google and Outlook calendars were read with real accounts. A Todoist link was
   not; it is covered by made-up files.
@@ -400,10 +399,13 @@ Everything that was planned is written. What is left before a first release:
 
 ⌥Space is registered with macOS' own hot key service, which needs no
 permission: Condu is told when the combination is pressed and sees no other
-key. Change it with `hotkey` under `[search]` in `config.toml`
+key. While Condu runs it is Condu's alone: another app that wants the same
+combination doesn't hear it until Condu quits. Change it with `hotkey` under
+`[search]` in `config.toml`
 (`"ctrl+shift+k"`, for instance; a key always needs something held with it), or
-set it to `""` for none. If macOS refuses the combination (another app holds
-it, or it is no combination at all), the island says so once; pick another one.
+set it to `""` for none. If macOS refuses the combination (another app has it
+for itself alone, or it is no combination at all), the island says so once; pick
+another one.
 The screenshot key is the same kind of key: change it with `hotkey` under
 `[screenshots]` (or in **Settings, Tools**), and it is registered only while
 the Tools tab is switched on. Pressing it asks macOS for the Screen Recording

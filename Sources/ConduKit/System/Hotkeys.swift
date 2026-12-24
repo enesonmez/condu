@@ -1,6 +1,8 @@
 // Keys that work in every app (⌥Space for Search). Registered with the
 // system's own hot key service, which needs no permission: the app is told
-// when its combination is pressed and sees no other key.
+// when its combination is pressed and sees no other key. A combination is
+// Condu's alone while it runs: macOS else tells every app that wants it, and
+// two open at once, without either hearing of the other.
 
 import AppKit
 import Carbon.HIToolbox
@@ -83,7 +85,7 @@ public final class Hotkeys {
         nextID += 1
         var ref: EventHotKeyRef?
         let hotKeyID = EventHotKeyID(signature: OSType(0x434E4455), id: id)   // "CNDU"
-        guard RegisterEventHotKey(key, mods, hotKeyID, GetEventDispatcherTarget(), 0, &ref) == noErr, let made = ref else {
+        guard RegisterEventHotKey(key, mods, hotKeyID, GetEventDispatcherTarget(), OptionBits(kEventHotKeyExclusive), &ref) == noErr, let made = ref else {
             Log.debug("hot key \(name) is taken by something else")
             return false
         }

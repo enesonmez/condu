@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Testing
 @testable import ConduCore
 @testable import ConduKit
@@ -337,6 +338,44 @@ extension FakeHost {
         #expect(Hotkeys.shown("alt+space") == "⌥Space")
         #expect(Hotkeys.shown("ctrl+shift+4") == "⌃⇧4")
         #expect(Hotkeys.shown("cmd+k") == "⌘K")
+    }
+
+    /// Really asked of macOS, by a second program too, for a combination nobody uses (⌃⌥⇧⌘F12). No key is pressed.
+    @Test func aKeyOfCondusIsNotGivenToAnotherAppAsWell() throws {
+        /// What macOS answers another program that wants the combination for itself, which it then keeps until `done`.
+        func elsewhere(_ done: Bool = true) throws -> (answer: String, program: Process) {
+            let program = Process(), out = Pipe(), hold = Pipe()
+            program.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+            program.arguments = ["-I", "-c", """
+            import ctypes, sys
+            carbon = ctypes.CDLL("/System/Library/Frameworks/Carbon.framework/Carbon")
+            carbon.GetEventDispatcherTarget.restype = ctypes.c_void_p
+            class ID(ctypes.Structure): _fields_ = [("signature", ctypes.c_uint32), ("id", ctypes.c_uint32)]
+            ref = ctypes.c_void_p()
+            print(carbon.RegisterEventHotKey(\(kVK_F12), \(controlKey | optionKey | shiftKey | cmdKey), ID(1, 1),
+                ctypes.c_void_p(carbon.GetEventDispatcherTarget()), \(kEventHotKeyExclusive), ctypes.byref(ref)), flush=True)
+            sys.stdin.read()
+            """]
+            (program.standardOutput, program.standardInput) = (out, hold)
+            try program.run()
+            let answer = String(decoding: out.fileHandleForReading.availableData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+            if done {
+                try hold.fileHandleForWriting.close()
+                program.waitUntilExit()
+            }
+            return (answer, program)
+        }
+        let keys = Hotkeys(), combo = "ctrl+alt+shift+cmd+f12"
+        defer { keys.removeAll() }
+        #expect(keys.set("test", combo) {})
+        #expect(try elsewhere().answer == "\(eventHotKeyExistsErr)", "a key two apps hear opens both")
+        #expect(keys.set("test", "") {})
+        // The other way round Condu hears of it, and can say so.
+        let other = try elsewhere(false)
+        #expect(other.answer == "0" && !keys.set("test", combo) {})
+        other.program.terminate()
+        other.program.waitUntilExit()
+        #expect(keys.set("test", combo) {}, "free again")
     }
 
     /// No key is really taken: `take` stands in for macOS, which gives a combination to one asker at a time.

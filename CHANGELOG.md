@@ -11,6 +11,18 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: ⌥Space opened another app's window together with Search
+
+- With Google's Gemini open, which has the same key, ⌥Space opened both and
+  Gemini took the keyboard (seen by hand on 2026-12-24). macOS tells every app that
+  asked for a combination and refuses none of them, so Condu could not know. It
+  now asks for its keys for itself alone (`kEventHotKeyExclusive`): while Condu
+  runs the other app doesn't hear them, and when another app holds one that way,
+  the island says that the key doesn't work, which until now never happened.
+- Tried by hand with Gemini the same day (`YS-10`): the key opens Search alone,
+  and Gemini again once Condu has quit. After this: `make test` 813 tests in 105
+  suites, `make e2e` 80 in 11.
+
 ### Fixed: Condu did not start at login once the copy that was switched on was gone
 
 - Seen by hand on 2026-12-24 after a restart: Condu stood in macOS' list without
