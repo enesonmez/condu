@@ -11,6 +11,13 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Tried: a second screen, without a notch
+
+- By hand on 2026-12-24, on an external 1920 × 1080 display plugged in while Condu
+  ran: the island follows the pointer (`KD-1`), goes between its sizes (`CZ-2`),
+  makes room for long menus (`MC-4`) and, floating, stays below the menu bar
+  (`CZ-1`).
+
 ### Fixed: the island stood still while a player was asked what it plays
 
 - At every new song Condu puts ten questions to the player, and Spotify answers

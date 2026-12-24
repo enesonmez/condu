@@ -132,9 +132,7 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   is built for macOS 11.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 11 to 15 or on a Mac without a notch. (One external
-  display was tried, with the lid open and closed.)
-- **Leaving the menu bar free** was tried by hand on a notch, not yet on a
-  screen without one.
+  display, which has none, was tried with the lid open and closed.)
 - **The notifications of an app you switched off** in System Settings are
   listed all the same: macOS keeps them in its file, and nothing in it that
   Condu found tells them from the ones it shows. Close them once with ×.

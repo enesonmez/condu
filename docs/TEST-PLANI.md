@@ -654,8 +654,11 @@ Her sürüm için (11, 12, 13, 14, 15):
 
 ### Çentiksiz Mac
 
-- [ ] `CZ-1` Ada menü çubuğunun hemen altında, ortada; menü çubuğu öğelerini örtmüyor.
-- [ ] `CZ-2` İnce, boşta ve açık durumların geçişleri düzgün.
+Çentiksiz bir harici ekranda (1920×1080) denendi; çentiksiz bir Mac'in kendi
+ekranında denenmedi.
+
+- [x] `CZ-1` Ada menü çubuğunun hemen altında, ortada; menü çubuğu öğelerini örtmüyor.
+- [x] `CZ-2` İnce, boşta ve açık durumların geçişleri düzgün.
 
 ### Harici ekran
 
@@ -669,7 +672,7 @@ Her sürüm için (11, 12, 13, 14, 15):
 
 Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 
-- [ ] `KD-1` `follow` kipinde, Condu açıkken ikinci ekran takılınca ada imleci
+- [x] `KD-1` `follow` kipinde, Condu açıkken ikinci ekran takılınca ada imleci
       izliyor; iki ekran aynı boyuttaysa kapalı ada da geçiyor. **Denenmeyen:**
       ikinci yarısı (aynı boyutta iki ekran yok).
 - [x] `KD-2` Tam ekran bir uygulamadayken zamanı gelen hatırlatıcı, tam ekrandan
@@ -734,7 +737,7 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       simgeleri sağ kulağa kadar uzanınca ada yine çentiğe iniyor.
 - [x] `MC-3` Müzik çalarken (`music_title = true`) önce başlık gidiyor, kapak ve
       çubuklar kalıyor; yer yine yetmezse çentiğe iniyor.
-- [ ] `MC-4` Çentiksiz ekranda hap ince çizgiye iniyor.
+- [x] `MC-4` Çentiksiz ekranda hap ince çizgiye iniyor.
 
 ### Faz sonu gerçek girdi turu
 
