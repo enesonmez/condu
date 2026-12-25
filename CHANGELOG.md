@@ -11,6 +11,29 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Changed: opening the island takes a third less processor time
+
+- Looked at again on 2026-12-25 what a user had reported (below): right after
+  an opening with its animation, Condu's own row in the Task Manager read about
+  5%, then 1.5 to 1.9%, then 0.3% of the Mac. The first two readings are the
+  opening itself: the tab was drawn anew in each of its some 34 frames.
+- While the island moves to its size, the tab is now drawn once into a picture
+  and the frames show that. It is drawn again when it asks for it, when the
+  pointer comes onto something else, and in every frame while it moves itself (a
+  list gliding). At its size, while closing and in popups nothing changed.
+- Measured on the one Mac, five openings a run, four runs each
+  (`docs/footprint.md`): 0.25 to 0.26 s of processor time before and 0.17 s
+  after on Notes, 0.31 to 0.33 s before and 0.20 s after on the Task Manager.
+  Not drawing the tab at all in those frames would take 0.06 s; what is left is
+  showing the picture in each frame.
+- Tried by hand the same day (`GN-16`): the text keeps its place and weight
+  when the last frame gives way to the tab itself, a button under the pointer
+  lights up while it opens, and what is typed into Search at once arrives. A
+  window made for it had shown the picture and the drawing 9 of 255 apart at
+  most. After this: `make test` 817 tests in 105 suites, `make e2e` 81 in 11.
+- Memory did not change with it, nor over the eight days before: seven builds
+  through one scenario are in `docs/footprint.md`.
+
 ### Changed: the Task Manager asks macOS about the apps less often
 
 - A user on macOS 14 reported on 2026-12-25 that Condu's own row in the Task

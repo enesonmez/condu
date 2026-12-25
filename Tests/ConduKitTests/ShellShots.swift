@@ -411,6 +411,60 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(!island.isOpen)
     }
 
+    /// A tab that counts how often it is drawn, and can say that it is moving.
+    private final class Counted: Panel {
+        var draws = 0
+        var moves = false
+        override func draw(_ p: Painter, _ r: Rect) {
+            draws += 1
+            p.text("Counted", in: r)
+            if moves { p.requestFrame() }
+        }
+    }
+
+    @Test func whileItOpensTheTabIsDrawnOnceAndAgainOnlyWhenSomethingChanged() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Counted(id: .notes, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.window.alphaValue = 0
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.configChanged()
+        island.expand(.notes)
+        let tab = try #require(island.panel(.notes) as? Counted)
+        try #require(island.animating, "it is on its way to its size")
+        // (Without a run loop AppKit has made no layers yet; showing the window once makes them.)
+        island.window.display()
+        island.tick()
+        let first = tab.draws
+        #expect(first >= 1)
+        for _ in 0..<5 { island.tick() }
+        #expect(tab.draws == first && island.keptFrames == 5, "five frames showed the picture")
+        // The tab says that it changed: the next frame shows that, and the ones after it the new picture.
+        island.redraw()
+        island.tick()
+        for _ in 0..<3 { island.tick() }
+        #expect(tab.draws == first + 1 && island.keptFrames == 8)
+        // A tab that moves by itself is drawn in every frame.
+        tab.moves = true
+        island.redraw()
+        island.tick()
+        let moving = tab.draws
+        for _ in 0..<3 { island.tick() }
+        #expect(tab.draws == moving + 3 && island.keptFrames == 8)
+        try #require(island.animating, "still on its way: nothing above waited for the clock")
+        // At its size it is drawn as ever.
+        tab.moves = false
+        island.finishAnimation()
+        let there = tab.draws
+        island.canvas.display()
+        island.canvas.display()
+        #expect(!island.animating && tab.draws == there + 2 && island.keptFrames == 8)
+    }
+
     @Test func anAppInFullScreenClosesItAndAVolumeKeyStillShowsItsLevel() throws {
         let makers = PanelFactory.makers
         PanelFactory.makers = [.notes: { Told(id: .notes, host: $0) }]

@@ -31,6 +31,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var ticker: Timer?
     private var lastFrame = 0.0
     private var frameDt = 0.0
+    /// The open island's tab as a picture while the island moves (`MovingContent`), and what the pointer was on then.
+    private var pictured: (image: CGImage, painter: Painter, hovered: Action?, pressed: Action?)?
+    /// How many frames showed that picture instead of having the tab draw (the tests look).
+    private(set) var keptFrames = 0
 
     // What is going on.
     public private(set) var isOpen = false
@@ -372,7 +376,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         ticker = Timer.main(1.0 / 60, repeats: true) { [weak self] _ in self?.tick() }
     }
 
-    private func tick() {
+    /// One frame of whatever moves. (Not private: the tests step it.)
+    func tick() {
         let now = ProcessInfo.processInfo.systemUptime
         let dt = min(0.05, now - lastFrame)
         lastFrame = now
@@ -432,6 +437,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             canvas.setFields([])
             placeBars(nil)
             contentMoving = false
+            pictured = nil
             return
         }
         let cur = anim.current
@@ -450,15 +456,37 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         let progress = anim.settled ? 1 : clamp(1 - abs(goal.h - cur.rect.h) / max(1, abs(goal.h - anim.from.rect.h)), 0, 1)
         ctx.setAlpha(CGFloat(size == .expanded || size == .popup ? progress * progress : 1))
 
-        let p = Painter(ctx: ctx, theme: theme, live: true)
-        p.hovered = canvas.hovered
-        p.pressed = canvas.pressedAction
-        p.dt = frameDt
         // While the island moves it is drawn 60 times a second anyway, and cut to its shape; then the layers go on.
         let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        p.beat = still ? nil : CACurrentMediaTime()
-        p.barsMoveAlone = anim.settled && !still
-        drawContent(p)
+        func paint(_ p: Painter) {
+            p.hovered = canvas.hovered
+            p.pressed = canvas.pressedAction
+            p.dt = frameDt
+            p.beat = still ? nil : CACurrentMediaTime()
+            p.barsMoveAlone = anim.settled && !still
+            drawContent(p)
+        }
+        let how = MovingContent.rule(opening: size == .expanded && !anim.settled, tabMoves: contentMoving, have: pictured != nil && !canvas.asked, frame: frameDt > 0,
+                                     samePointer: pictured.map { $0.hovered == canvas.hovered && $0.pressed == canvas.pressedAction } ?? false)
+        if how == .pictured {
+            let made = Painter.picture(width: goal.w, height: goal.h, scale: Double(window.backingScaleFactor), theme: theme, live: true, paint)
+            pictured = made.image.flatMap { image in made.painter.map { (image, $0, canvas.hovered, canvas.pressedAction) } }
+        } else if how == .kept {
+            keptFrames += 1
+        } else {
+            pictured = nil
+        }
+        let p: Painter
+        if let have = pictured {
+            // (A picture has its first row at the top; this view counts downwards.)
+            ctx.translateBy(x: 0, y: goal.h)
+            ctx.scaleBy(x: 1, y: -1)
+            ctx.draw(have.image, in: CGRect(x: 0, y: 0, width: goal.w, height: goal.h))
+            p = have.painter
+        } else {
+            p = Painter(ctx: ctx, theme: theme, live: true)
+            paint(p)
+        }
         ctx.restoreGState()
         // (An island that was put away may still be asked to draw; nothing moves in it.)
         placeBars(window.isVisible ? p.rhythm : nil)

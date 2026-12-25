@@ -3,6 +3,26 @@
 
 import Foundation
 
+/// What the open island shows of its tab in one draw while it moves to its size. The tab fades in and does
+/// not change meanwhile; drawn anew in every frame, opening took half as much processor time again (docs/footprint.md).
+public enum MovingContent: Equatable {
+    /// The tab draws, as when nothing moves.
+    case drawn
+    /// The tab draws into a picture, which this draw shows and the next frames can.
+    case pictured
+    /// The picture made before is shown.
+    case kept
+
+    /// `opening`: the island is open and not yet at its size. `tabMoves`: the tab asked for another frame at
+    /// its last draw (a list gliding), so it draws in every one. `have`: there is a picture and nobody asked for
+    /// a new draw since. `frame`: this draw is a frame of the movement. `samePointer`: the pointer is on what it
+    /// was on when the picture was made.
+    public static func rule(opening: Bool, tabMoves: Bool, have: Bool, frame: Bool, samePointer: Bool) -> MovingContent {
+        guard opening, !tabMoves else { return .drawn }
+        return have && frame && samePointer ? .kept : .pictured
+    }
+}
+
 /// A damped spring towards a target. Stepped only while something moves.
 public struct Spring: Equatable {
     public var value: Double

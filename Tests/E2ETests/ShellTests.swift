@@ -58,6 +58,20 @@ import Testing
         #expect(try app.state().doubles("rect")[3] < 60)
     }
 
+    @Test func whileItOpensTheTabIsNotDrawnInEveryFrame() throws {
+        let app = try Condu(config: "[island]\nhover_delay_ms = 60\n")
+        try app.open("notes")
+        try app.send("close")
+        let before = try app.state()["keptFrames"] as? Int ?? -1
+        try app.send("hover", ["inside": true])
+        // (Nothing is asked meanwhile: asking draws.)
+        Thread.sleep(forTimeInterval: 1.2)
+        let after = try app.state()
+        #expect(after.bool("open") && !after.bool("animating") && after["tab"] as? String == "notes")
+        #expect((after["keptFrames"] as? Int ?? -1) - before >= 10, "most frames of the opening showed the picture made in the first")
+        #expect(after.strings("hits").contains("tab:notes") && after.strings("fields").isEmpty == false, "and at its size it is the tab itself")
+    }
+
     @Test func closedWhileAListGlidesItDrawsNoMore() throws {
         // With idle = "hidden" nothing is drawn once it is closed, and nothing must go on asking for frames.
         let app = try Condu(config: "[island]\nidle = \"hidden\"\n")

@@ -286,6 +286,19 @@ enum Screens {
 }
 
 @Suite struct MotionTests {
+    @Test func whileTheIslandOpensItsTabIsAPictureUnlessSomethingChanged() {
+        func rule(opening: Bool = true, tabMoves: Bool = false, have: Bool = true, frame: Bool = true, samePointer: Bool = true) -> MovingContent {
+            MovingContent.rule(opening: opening, tabMoves: tabMoves, have: have, frame: frame, samePointer: samePointer)
+        }
+        #expect(rule() == .kept)
+        #expect(rule(have: false) == .pictured, "the first frame, or somebody asked for a new draw")
+        #expect(rule(frame: false) == .pictured, "a draw that was asked for shows what is so now")
+        #expect(rule(samePointer: false) == .pictured, "what the pointer is on lights up")
+        #expect(rule(tabMoves: true) == .drawn, "a list that glides is drawn in every frame")
+        #expect(rule(opening: false) == .drawn, "at its size, closing, or closed")
+        #expect(rule(opening: false, have: false, frame: false) == .drawn)
+    }
+
     @Test func aSpringArrivesAndStops() {
         var s = Spring(0)
         s.target = 100

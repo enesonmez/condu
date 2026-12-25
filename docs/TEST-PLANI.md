@@ -625,6 +625,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [x] `GN-15` "Oturum açınca başlat" açıkken Condu'nun o kopyası silinip başka bir
       klasördeki kopya bir kez açılınca, sonraki oturum açılışında bu kopya başlıyor
       ve Giriş Öğeleri'nde simgesi görünüyor.
+- [x] `GN-16` Ada imleçle açılırken: sonunda yazılar yerinden ve kalınlığından
+      oynamıyor, açılırken imlecin altındaki düğme yanıyor, Arama'da hemen
+      yazılan harfler geliyor, Görev Yöneticisi açılır açılmaz doluyor.
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 

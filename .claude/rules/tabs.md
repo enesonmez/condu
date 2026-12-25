@@ -75,6 +75,12 @@ they switch it on in Settings.
 
 ## Drawing
 
+- **While the island opens, a tab is not drawn in every frame.** It is drawn
+  once into a picture, and the frames of the movement show that
+  (`MovingContent`). It is drawn again when it asks for it (`host.redraw()`),
+  when the pointer comes onto something else, and in every frame while it says
+  that it moves (`p.requestFrame()`). So what must change while the island
+  opens has to ask; nothing may count on `draw` being called 60 times a second.
 - `Painter.text` centres the text vertically in its rectangle. Give the text
   only the line height it needs, or use `top: true`.
 - `p.measure` measures one line unless told otherwise; for text that may wrap

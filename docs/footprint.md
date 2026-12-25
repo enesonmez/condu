@@ -176,7 +176,8 @@ Hâlâ ölçülmeyenler:
   ya da kısayol gerekir. Süreçlerin gerçekten okunduğu ve animasyonun oynadığı
   ölçüm aşağıdadır (25 Aralık 2026).
 - İmleç açık adanın üstünde gezerken işlemci kullanımı: **ölçülmedi.** Test
-  kanalının adası imleci dinlemez.
+  kanalının adası imleci dinlemez. (Her harekette değil, yalnızca imlecin
+  üstünde durduğu bölge değişince yeniden çizilir.)
 - Öbür sekmeler, pencere sunucusunun payı (çubuklar dışında), enerji ve pil:
   **ölçülmedi.** `powermetrics` yönetici hakkı ister.
 
@@ -219,6 +220,102 @@ listede 216 satır, bunların 48'i uygulamaydı. İşlemci bir çekirdeğin yüz
   (2940 × 1912) bir resim yalnızca TIFF olarak kopyalanınca bellek 17 MB'tan
   85 MB'a çıktı ve bir dakika kadar sonra 42 MB'taydı; aynı resim PNG olarak 14 MB'tan
   17 MB'a çıkardı. macOS 14'te hiçbir şey ölçülmedi.
+
+### Açılışın bedeli ve saklanan resim (25 Aralık 2026, akşam)
+
+Aynı bildirime ikinci bakış; yöntem yukarıdaki bölümle aynıdır (süreç kaynağı
+gerçek, öbürleri vekil; animasyonlu açılış `hover` komutuyla). Her sayı en az
+iki koşudan gelir; makine sakindi (yük ortalaması 2–3).
+
+**Bildirilen %2,4 açılışın kendisidir.** `5219be2` derlemesinde, animasyonlu bir
+açılıştan sonra Condu'nun kendi satırı üç denemede sırayla %4,9–5,8, %1,5–1,9,
+sonra %0,24–0,33 gösterdi (Mac'in payı, 8 çekirdek). Bildirilen görüntüde dört
+grafik de dümdüz ve yalnızca sonda bir basamak var: ikinci okumada alınmış.
+
+**Açılışın işlemci süresi.** İmleç geldikten sonraki 1,3 saniyede, bir koşuda
+beş açılışın ortalaması, dörder koşu:
+
+| Sekme | Önce (`5219be2`) | Sekme bir kez resme çizilince |
+|---|---|---|
+| Notlar | 0,246–0,262 sn | 0,165–0,174 sn |
+| Görev Yöneticisi (ilk iki ölçümü de bu aralıktadır) | 0,307–0,327 sn | 0,200–0,202 sn |
+
+- Bir açılışın yaklaşık 34 karesi resmi gösterir. Görev Yöneticisi bir açılışta
+  üç resim yapar: ilk iki ölçümü o sırada gelir ve yeniden çizim ister.
+- **Tavan:** sekme o karelerde hiç çizilmeyince açılış 1,6 saniyelik aralıkta
+  0,053–0,060 sn tuttu (aynı aralıkta önce 0,267–0,275 sn). Aradaki fark resmin
+  her karede gösterilmesidir.
+- **Denenip alınmayanlar** (hepsi geçici kopyada): resmi pencerenin renk
+  uzayında yapmak (Notlar 0,199–0,207 sn, Görev Yöneticisi 0,239–0,255 sn: daha
+  kötü), aygıt renkleriyle yapmak (0,170–0,176 ve 0,196–0,201 sn: aynı),
+  yumuşatmadan göstermek (aynı), görünümün kendi bağlamından bir `CGLayer`
+  (0,223–0,236 ve 0,280 sn: daha kötü).
+- **Resim canlı çizimle aynı görünüyor mu:** küçük bir deneme penceresinde aynı
+  yazılar bir kez doğrudan, bir kez resimden çizildi ve pencere geri okundu:
+  295 680 örneğin 1 465'i 2'den çok, en çok 9 (255 üzerinden) ayrıydı. Yazı
+  yumuşatması resimde kapatılınca fark 255'e çıktı; kapatılmadı. Gerçek adada
+  gözle bakılmadı.
+- Durağan hâl ve bellek bu değişiklikle aynı kaldı (sekme açıkken 52–57 MB, en
+  yüksek 65–66 MB, iki derlemede de).
+
+**Sık çizilen sekmenin grafik belleği.** Yukarıdaki bölümde nedeni bulunamayan
+20 MB Görev Yöneticisi'ne özgü değildir: Arama'ya yazarken de bellek 43 MB'tan
+59–63 MB'a çıktı, yazma bitince 46 MB'a indi. macOS'in hızlandırılmış çiziminin
+tamponlarıdır. Geçici kopyada çizim kendi bitmap'imize yapılıp katmana verilince
+(`layer.contents`) Görev Yöneticisi açıkken bellek 52–54 MB'tan 25–26 MB'a, en
+yüksek 62–65 MB'tan 33–34 MB'a indi; ama açılış 0,34–0,36 sn (önce 0,27),
+kapanış 0,19–0,25 sn (önce 0,055) tuttu. Alınmadı.
+
+Bu tamponlar yalnızca Retina ekranda vardır. Aynı derleme, Görev Yöneticisi
+12 sn açıkken: yerleşik ekranda (2×, 560 × 292 puan) 49 MB (`IOAccelerator`
+20 MB, `IOSurface` 5 MB), dış ekranda (ASUS 1920 × 1080, 1×, 560 × 260 puan)
+22 MB (`IOAccelerator` 16 KB, `IOSurface` yok); `MALLOC_SMALL` ikisinde 13–14 MB.
+Kullanıcı kendi Condu'sunda aynı farkı gördü: yerleşik ekranda 70–80 MB, dış
+ekranda 50–60 MB.
+
+**Çürüyen şüpheler.** Simgeler: Arama'da 107 farklı uygulama simgesi
+gösterildikten sonra kalan artış 3,5 MB. Süreç okuma: ayrı küçük bir programda
+bakış başına 4,7–4,8 ms (525 sürecin 331'i okunabiliyordu); her sürecin yolu
+hatırlanınca 2,4 ms. Yapılmadı.
+
+### Geçmiş: aynı senaryo yedi derlemede (25 Aralık 2026, gece)
+
+"Bellek arttı mı" sorusu üzerine geçmişten beş commit (her günün sonuncusu),
+`5219be2` ve yukarıdaki değişiklik aynı yöntemle derlendi (süreç kaynağı gerçek,
+öbürleri vekil) ve aynı senaryodan iki kez, ikincisinde ters sırayla geçirildi.
+Senaryo: başlat, 6 sn bekle; Görev Yöneticisi'ni aç, 6 sn sonra 20 saniyelik
+işlemci payı ve bellek; kapat; altı animasyonlu açılış (her biri 1,3 sn açık,
+1,7 sn kapalı); 5 sn sonra bellek ve o ana kadarki en yüksek değer. Her hücrede
+iki koşunun sayıları var.
+
+| Derleme | Yeni başlamış | Sekme açık | Durağan işlemci | Bir açılış | Sonunda kapalı | En yüksek |
+|---|---|---|---|---|---|---|
+| 17 Aralık, `6589da0` | 14 MB | 46 MB | %2,90 | 0,242–0,293 sn | 28 MB | 69–77 MB |
+| 18 Aralık, `370c0fe` | 14–15 MB | 53 MB | %2,21–3,06 | 0,235–0,247 sn | 29 MB | 73–74 MB |
+| 20 Aralık, `8ef5d96` | 15–17 MB | 49–54 MB | %1,88–2,06 | 0,231–0,255 sn | 28–29 MB | 70 MB |
+| 23 Aralık, `7615567` | 15 MB | 54–55 MB | %1,56–1,88 | 0,222–0,245 sn | 28–30 MB | 69–71 MB |
+| 24 Aralık, `428628e` | 15 MB | 49–55 MB | %1,70–1,76 | 0,225–0,236 sn | 28–29 MB | 67–69 MB |
+| 25 Aralık, `5219be2` | 15 MB | 54–56 MB | %1,60–1,89 | 0,227–0,241 sn | 27 MB | 68 MB |
+| Sekme bir kez resme çizilince | 15 MB | 54 MB | %1,54–1,60 | 0,118–0,124 sn | 28 MB | 68–69 MB |
+
+- 17 Aralık derlemesinin ilk koşusunda sekme açılmadı (26 MB, %0,10); o iki
+  hücrede yalnızca ikinci koşu var.
+- **Bellek bu sekiz günde büyümedi**, saklanan resimle de: yeni başlamış, sekme
+  açık, sonunda kapalı ve en yüksek değer aynı aralıkta.
+- Bu senaryoda açılış 0,23 sn'den 0,12 sn'ye indi; yukarıdaki bölümde (açılışlar
+  arası 2,2 sn, makine daha yeni sakinleşmişti) 0,31–0,33 sn'den 0,20 sn'ye.
+- Ayrı denemeler, `5219be2` ile değişiklik karşılaştırılarak: 30 açılıp
+  kapanıştan sonra Görev Yöneticisi açıkken 62–63 MB ve 62–64 MB, kapalıyken
+  ikisinde de 45 MB, 5 sn sonra 28 ve 29 MB; en yüksek 74 ve 76 MB (Notlar'da
+  65 ve 69 MB). Açılıştan sonraki ilk 4 saniyede en yüksek 62,0–63,5 MB ve
+  60,6–62,7 MB. Değişiklikle her açılış 4,7 MB'lık bir bloğu geri verir;
+  bunlardan en çok 14'ü `malloc`'un elinde bekler (`heap` sayar, 64 MB), ama
+  sayfaları geri verilmiştir (`footprint`: `MALLOC_LARGE` 0 B) ve ayak izine
+  girmez.
+- **Gerçek uygulamada en yüksek değer bunlardan büyüktür ve nedeni
+  bulunamadı:** kullanıcının Condu'su `6d905e2` ile 16 saatte 129 MB, `5219be2`
+  ile 6 dakikada 80 MB, bu değişiklikle 16 dakikada 104 MB gördü (kapalıyken
+  51, 36 ve 44 MB). Üç oturumda yapılanlar aynı değildi.
 
 ### Kapalı adadaki üç çubuk (18 Aralık 2026)
 

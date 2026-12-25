@@ -516,8 +516,8 @@ public final class Painter {
 
     // MARK: Pictures without a window
 
-    /// Draws into a picture of `width` by `height` points at `scale`.
-    public static func picture(width: Double, height: Double, scale: Double = 2, theme: Theme,
+    /// Draws into a picture of `width` by `height` points at `scale`. `live`: as for the window, text fields are left to it.
+    public static func picture(width: Double, height: Double, scale: Double = 2, theme: Theme, live: Bool = false,
                                _ draw: (Painter) -> Void) -> (image: CGImage?, painter: Painter?) {
         let pw = Int((width * scale).rounded()), ph = Int((height * scale).rounded())
         guard pw > 0, ph > 0, let ctx = CGContext(
@@ -526,7 +526,7 @@ public final class Painter {
         else { return (nil, nil) }
         ctx.translateBy(x: 0, y: CGFloat(ph))
         ctx.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
-        let p = Painter(ctx: ctx, theme: theme, live: false)
+        let p = Painter(ctx: ctx, theme: theme, live: live)
         draw(p)
         return (ctx.makeImage(), p)
     }

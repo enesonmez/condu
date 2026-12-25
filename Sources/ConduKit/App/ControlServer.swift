@@ -331,6 +331,7 @@ final class ControlServer {
             "paused": island.paused,
             "animating": island.animating,
             "ticking": island.ticking,
+            "keptFrames": island.keptFrames,
             "bars": ["moving": island.bars.moving, "heights": island.bars.heights],
             "hanging": island.layout.hanging,
             "theme": ["tint": island.theme.tint.hex, "accent": island.theme.accent.hex, "backdrop": island.theme.backdrop.rawValue],

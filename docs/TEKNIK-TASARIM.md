@@ -238,6 +238,15 @@ alan odaklanınca alır.
   gösterilirken yalnızca dakika değişince, Mac uyanınca ve saati ayarlanınca
   yeniden çizilir (`timeJumped`).
 - İçerik, ada boyutuna ulaştıkça belirir (opaklık ilerlemenin karesi).
+- **Ada açılırken sekme her karede çizilmez** (`MovingContent`, `ConduCore/Motion.swift`):
+  ilk karede bir resme çizilir (`Painter.picture`, `live: true`), sonraki kareler o
+  resmi gösterir; isabet bölgeleri ve metin alanları resmi çizen `Painter`'dan
+  gelir. Resim yeniden yapılır: biri yeni bir çizim istediyse (`IslandCanvas.asked`;
+  AppKit'in `needsDisplay`'i katmanlı bir görünümde bunu söylemez), çizim bir
+  hareket karesi değilse, imleç başka bir şeyin üstüne geldiyse. Sekme kendisi
+  hareket ediyorsa (`requestFrame`) resim kullanılmaz, her karede çizilir. Ada
+  boyutuna varınca, kapanırken ve pop-up'larda her şey eskisi gibidir. Ölçümü
+  [footprint.md](footprint.md) içinde.
 - `Scroll`: tekerleğin istediği yere süzülen, sınırlarında duran kaydırma konumu.
 - `Now`: her şeyin zamanı okuduğu yer. E2E testleri `Now.offset` ile saati ileri
   sarar; bu yüzden kodda `Date()` yerine `Now.date` kullanılır.

@@ -115,9 +115,20 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
 
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
+    /// A draw was asked for since the last one. (AppKit's own `needsDisplay` does not say so for a view with a layer.)
+    private(set) var asked = false
+    override var needsDisplay: Bool {
+        get { super.needsDisplay }
+        set {
+            if newValue { asked = true }
+            super.needsDisplay = newValue
+        }
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         owner?.draw(ctx, canvas: self)
+        asked = false
     }
 
     // MARK: Pointer
