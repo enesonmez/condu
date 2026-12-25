@@ -340,6 +340,86 @@ beş animasyonlu açılış ve kapanış.
 - **Ölçülmeyenler:** dış ekranda işlemci (orada bu tamponlar zaten yoktu;
   ölçüm sırasında ekran bağlı değildi), macOS 11–15.
 
+### Pano, günlük duvar kağıdı, ekran görüntüsü (25–26 Aralık 2026)
+
+Gerçek uygulamada görülen ve yukarıda nedeni bulunamayan yüksek değerlerin
+(16 saatte 129 MB, başlar başlamaz 94 MB) peşinden yapılan ölçümler. Hiçbiri
+için kod değişmedi; sayılar neyin kaçınılmaz, neyin azaltılabilir olduğunu
+göstermek içindir. Pano ölçümleri `1ef2281` derlemesinde, kendi adlı panosunda
+ve uydurma resimlerle yapıldı; başlangıç 15–17 MB'tır.
+
+**Yerel bir uygulama resmi TIFF olarak kopyalar.** `NSImage` olağan yolla
+panoya yazılınca (`writeObjects`) panoda yalnızca TIFF vardır ve PNG istenince
+hiçbir şey dönmez; PNG yazılınca macOS TIFF'i de sunar ve Condu PNG'yi alır.
+
+| Kopyalanan | Panodaki veri | En yüksek | 30 sn sonra | İşlemci |
+|---|---|---|---|---|
+| 800 × 600, TIFF | 1,9 MB | 23 MB | 17 MB | 0,04 sn |
+| 1920 × 1080, TIFF | 8,1 MB | 42 MB | 26 MB | 0,07 sn |
+| 2940 × 1912 (Retina ekran), TIFF | 22,0 MB | 86–91 MB | 43–48 MB | 0,13–0,24 sn |
+| 4032 × 3024 (12 MP fotoğraf), TIFF | 47,6 MB | 175–178 MB | 82–85 MB | 0,39–0,73 sn |
+| 5120 × 2880, TIFF | 57,6 MB | 196 MB | 85 MB | 0,51 sn |
+| 2940 × 1912, PNG | 3,2 MB | 21 MB | 21 MB | 0,05 sn |
+| 4032 × 3024, PNG | 16,6 MB | 50 MB | 34 MB | 0,06 sn |
+
+- **Baytlar, resim panoda durdukça süreçte kalır.** 12 MP fotoğraftan sonra
+  bellek 45 saniye 84 MB'ta kaldı, sonra 64–66 MB'a indi ve izlenen 120 saniye
+  boyunca orada durdu (`heap`: 46,5 MB'lık tek blok; `footprint`: `MALLOC_LARGE`
+  63 MB). 20. saniyede panoya birkaç sözcük kopyalanınca 35. saniyede 64 MB'a,
+  45. saniyede 18 MB'a indi. Bir fotoğraftan 12 saniye sonra bir ikincisi
+  kopyalanınca 90 MB'tan 108 MB'a çıktı: bir dakika içindeki kopyalar üst üste
+  biner.
+- **Bu AppKit'in önbelleğidir.** Küçük bir programda aynı TIFF dört yolla
+  okundu ve okuyan hiçbir şey tutmadı: `data(forType:)`, `NSPasteboardItem`,
+  `propertyList` ile okuyunca süreç 5 MB'tan 54 MB'a çıktı ve bir dakika sonra
+  da oradaydı; `NSImage` olarak okuyunca 104 MB, bir dakika sonra 57 MB;
+  yalnızca türler okununca 8 MB. Pano değişince 8 MB'a indi.
+- **İşe yaramayanlar** (uygulamada, 12 MP): otomatik bırakma havuzu ve
+  `CGImageDestinationAddImageFromSource` ile en yüksek 176–178 MB, kalan
+  84–86 MB (aynı); `kCGImageSourceShouldCache` kapalıyken de aynı.
+- **Sıçramanın 96 MB'ı okumanın kendisidir** (TIFF'in iki katı; küçük programda
+  okuduktan hemen sonra 101 MB), gerisi saklanacak dosyanın yapılması:
+
+| Saklanan (12 MP; Retina ekran) | Eklediği bellek | İşlemci | Diskte |
+|---|---|---|---|
+| Bellekte PNG (bugünkü) | 66 MB; 28 MB | 0,32 sn; 0,08 sn | 16,2 MB; 3,1 MB |
+| PNG doğrudan dosyaya | 48 MB; 23 MB | 0,32 sn; 0,08 sn | 16,2 MB; 3,1 MB |
+| TIFF'in kendi baytları | 0; 0 | 0,01 sn; 0,00 sn | 46,5 MB; 21,4 MB |
+| LZW'li TIFF | 69 MB; 29 MB | 0,38 sn; 0,11 sn | 19,9 MB; 4,1 MB |
+| Baytların zlib ile sıkıştırılması | 15 MB; 5 MB | 1,00 sn; 0,24 sn | 13,1 MB; 2,8 MB |
+| Baytların LZFSE ile sıkıştırılması | 18 MB; 8 MB | 3,15 sn; 0,69 sn | 14,2 MB; 3,6 MB |
+
+`[clipboard] max_images_mb = 0` iken resmin baytları hiç okunmaz.
+
+**Günlük duvar kağıdı, yeni günün ilk açılışında.** Kullanıcının Condu'su
+26 Aralık'ta 00:15:40'ta başladı, 00:15:41'de `wallpapers/` içine 2,3 MB'lık
+yeni resim yazıldı ve iki saniye sonraki ilk okumada en yüksek bellek 94 MB'tı
+(o an 31 MB). 16 saat çalışan kopyanın 129 MB'lık en yükseği de aynı işe
+uyuyor: dosya 25 Aralık 00:00:02'de yazılmış. İndirilen resmi ekran boyutuna
+(2560 × 1664) kesmenin (`PictureTools.cut`) bedeli, küçük bir programda:
+
+| Kaynak resim | Bugünkü yol | Küçültülmüş çözme (`Thumbnail`) | Önbelleksiz çözme |
+|---|---|---|---|
+| 2560 × 1664 (JPEG 1,5 MB) | +31 MB, 0,08 sn | +49 MB | +32 MB |
+| 3840 × 2160 (JPEG 2,9 MB) | +65 MB, 0,19 sn | +84 MB | +63 MB |
+| 5120 × 2880 (JPEG 5,2 MB) | +114 MB, 0,22 sn | +132 MB | +114 MB |
+
+Günde bir kez, bir saniyeden kısa sürer ve geri verilir; daha ucuz bir yol
+bulunamadı.
+
+**Ekran görüntüsü panoya kopyalanınca** (`[screenshots] copy = true`) panodaki
+verinin sahibi Condu'dur. Kendi koyduğu veriyi süreç tutar; küçük bir
+programda:
+
+| Panoya konan | Yazdıktan 3 sn sonra | Geri okuduktan sonra | Bir dakika sonra |
+|---|---|---|---|
+| 3 MB | 5 → 11 MB | 12 MB | 11 MB |
+| 8 MB | 5 → 21 MB | 22 MB | 22 MB |
+| 16 MB | 5 → 37 MB | 38 MB | 22 MB |
+
+Kullanıcının o geceki son alan görüntüsü 0,1 MB'tı; tam ekran bir Retina
+görüntüsünde bu 10–16 MB eder ve pano değişince geri verilir.
+
 ### Kaydırırken çizim (26 Aralık 2026)
 
 Kullanıcı, Görev Yöneticisi'nin listesini her kaydırışında Condu'nun kendi
