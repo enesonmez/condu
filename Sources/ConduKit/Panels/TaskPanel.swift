@@ -60,6 +60,7 @@ final class TaskPanel: Panel {
         timer = nil
         // The graphs start anew next time; nothing of the Mac is held meanwhile.
         rows = []
+        sorted = nil
         before = [:]
         last = nil
         icons = [:]
@@ -124,8 +125,14 @@ final class TaskPanel: Panel {
         host.redraw()
     }
 
+    /// The rows in the order shown, sorted once for a look, an order and what was typed: not at every draw.
+    private var sorted: (rows: [TaskRow], of: [TaskRow], by: SortBy, find: String)?
     private var shown: [TaskRow] {
-        find.trimmingCharacters(in: .whitespaces).isEmpty ? TaskLogic.top(rows, by: host.config.taskmgr.sort) : TaskLogic.find(rows, find)
+        let by = host.config.taskmgr.sort
+        if let have = sorted, have.by == by, have.find == find, have.of == rows { return have.rows }
+        let made = find.trimmingCharacters(in: .whitespaces).isEmpty ? TaskLogic.top(rows, by: by) : TaskLogic.find(rows, find)
+        sorted = (made, rows, by, find)
+        return made
     }
 
     // MARK: Drawing

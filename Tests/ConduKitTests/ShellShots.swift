@@ -11,6 +11,31 @@ import Testing
         Draw.panel(ComingPanel(id: .music, host: host), "shell/coming-narrow", w: Draw.narrow.w)
     }
 
+    @Test func aSymbolIsDrawnInItsColourAndTheSameEveryTime() throws {
+        func drawn(_ colour: RGBA, times: Int = 1) throws -> [UInt8] {
+            let made = Painter.picture(width: 24, height: 24, theme: Theme()) { p in
+                for _ in 0..<times { p.symbol("xmark", in: Rect(x: 0, y: 0, w: 24, h: 24), size: 14, color: colour) }
+            }
+            let image = try #require(made.image), data = try #require(image.dataProvider?.data as Data?)
+            return [UInt8](data)
+        }
+        // The first draw makes the symbol's picture, the second shows that one: no pixel differs.
+        let red = try drawn(RGBA(255, 0, 0)), again = try drawn(RGBA(255, 0, 0))
+        #expect(red == again)
+        // Red and nothing else, and something is there. (Four bytes a pixel: red, green, blue, alpha; colour times alpha.)
+        var inked = 0, off = 0
+        for i in stride(from: 0, to: red.count, by: 4) {
+            if red[i + 3] > 200 { inked += 1 }
+            if red[i + 1] != 0 || red[i + 2] != 0 || red[i] != red[i + 3] { off += 1 }
+        }
+        #expect(inked > 0 && off == 0)
+        // Another colour is another picture, not the red one again.
+        let blue = try drawn(RGBA(0, 0, 255))
+        var wrong = 0
+        for i in stride(from: 0, to: blue.count, by: 4) where blue[i] != 0 || blue[i + 2] != blue[i + 3] { wrong += 1 }
+        #expect(blue != red && wrong == 0)
+    }
+
     @Test func theTabRowFitsEveryNumberOfTabs() {
         let host = FakeHost()
         for n in [1, 5, 15] {
@@ -471,6 +496,45 @@ private final class Dragged: NSObject, NSDraggingInfo {
         island.canvas.display()
         #expect(!island.animating && tab.draws == there + 2 && island.keptFrames == 8)
         #expect(picture.isHidden && picture.contents == nil, "at its size the tab is drawn, and its picture is gone")
+    }
+
+    @Test func whileFramesAreDrawnAnAskedForDrawRidesOnTheNextOne() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Counted(id: .notes, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.window.alphaValue = 0
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.configChanged()
+        island.expand(.notes)
+        let tab = try #require(island.panel(.notes) as? Counted)
+        island.window.display()
+        // A list that glides: the tab is drawn in every frame, 60 times a second.
+        tab.moves = true
+        island.finishAnimation()
+        island.tick()
+        try #require(island.ticking)
+        let before = tab.draws
+        // Every turn of the wheel asks for a draw. None of them draws by itself...
+        for _ in 0..<5 {
+            island.redraw()
+            island.canvas.displayIfNeeded()
+        }
+        #expect(tab.draws == before, "\(tab.draws - before) draws between two frames")
+        // ...the next frame shows what they asked for.
+        island.tick()
+        #expect(tab.draws == before + 1)
+        // Nothing moves any more: a draw that is asked for is drawn.
+        tab.moves = false
+        island.tick()
+        try #require(!island.ticking)
+        let still = tab.draws
+        island.redraw()
+        island.canvas.displayIfNeeded()
+        #expect(tab.draws == still + 1)
     }
 
     /// A tab that fills a red patch at its top left and remembers where that was.

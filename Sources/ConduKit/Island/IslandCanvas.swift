@@ -118,7 +118,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
     /// A draw was asked for since the last one. (AppKit's own `needsDisplay` does not say so for a view with a layer.)
-    private(set) var asked = false
+    /// Set by the island alone when the next frame is to show what was asked for.
+    var asked = false
     override var needsDisplay: Bool {
         get { super.needsDisplay }
         set {

@@ -309,6 +309,8 @@ public final class Painter {
     // MARK: Pictures
 
     private static var symbols: [String: NSImage] = [:]
+    /// Symbols in their colour and size, as pictures (`symbol`).
+    private static var tinted: [String: CGImage] = [:]
 
     /// The first of `names` this macOS has, at `size` points.
     public static func symbolImage(_ names: [String], size: Double, weight: NSFont.Weight = .regular) -> NSImage? {
@@ -337,15 +339,27 @@ public final class Painter {
         s = CGSize(width: Double(s.width) * fit, height: Double(s.height) * fit)
         let target = CGRect(x: (r.midX - Double(s.width) / 2).rounded(), y: (r.midY - Double(s.height) / 2).rounded(),
                             width: s.width, height: s.height)
-        ctx.saveGState()
-        ctx.beginTransparencyLayer(in: target, auxiliaryInfo: nil)
-        withGraphics {
-            img.draw(in: target, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        // In its colour the symbol is drawn once, into a picture: the tab row alone shows fifteen at every draw.
+        let tint = color ?? theme.text, scale = Double(abs(ctx.ctm.a))
+        let key = "\(names.joined(separator: ","))|\(pt)|\(weight.rawValue)|\(tint.r),\(tint.g),\(tint.b),\(tint.a)|\(scale)|\(s.width)x\(s.height)"
+        var made = Painter.tinted[key]
+        if made == nil {
+            made = Painter.picture(width: Double(s.width), height: Double(s.height), scale: scale, theme: theme) { p in
+                let whole = CGRect(x: 0, y: 0, width: s.width, height: s.height)
+                p.withGraphics { img.draw(in: whole, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil) }
+                p.ctx.setBlendMode(.sourceIn)
+                p.ctx.setFillColor(tint.cg)
+                p.ctx.fill(whole)
+            }.image
+            if Painter.tinted.count >= 400 { Painter.tinted.removeAll() }
+            Painter.tinted[key] = made
         }
-        ctx.setBlendMode(.sourceIn)
-        ctx.setFillColor((color ?? theme.text).cg)
-        ctx.fill(target)
-        ctx.endTransparencyLayer()
+        guard let picture = made else { return }
+        ctx.saveGState()
+        // (A picture has its first row at the top; this context counts downwards.)
+        ctx.translateBy(x: target.minX, y: target.maxY)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(picture, in: CGRect(x: 0, y: 0, width: target.width, height: target.height))
         ctx.restoreGState()
     }
 

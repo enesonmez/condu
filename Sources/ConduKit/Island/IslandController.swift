@@ -842,9 +842,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // MARK: PanelHost
 
     public func redraw() {
-        if Thread.isMainThread { canvas.needsDisplay = true } else {
-            DispatchQueue.main.async { [weak self] in self?.canvas.needsDisplay = true }
+        if Thread.isMainThread { askForDraw() } else {
+            DispatchQueue.main.async { [weak self] in self?.askForDraw() }
         }
+    }
+
+    /// While frames are drawn anyway, what is asked for rides on the next one. A draw of its own doubled the work
+    /// of a scroll: every turn of the wheel drew the tab once more, where the list had not even moved (docs/footprint.md).
+    private func askForDraw() {
+        if ticker != nil { canvas.asked = true } else { canvas.needsDisplay = true }
     }
 
     /// Posted (on the main thread) when the island was asked to say something

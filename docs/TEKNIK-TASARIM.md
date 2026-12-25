@@ -250,6 +250,11 @@ alan odaklanınca alır.
   hareket ediyorsa (`requestFrame`) resim kullanılmaz, her karede çizilir. Ada
   boyutuna varınca, kapanırken ve pop-up'larda her şey eskisi gibidir. Ölçümü
   [footprint.md](footprint.md) içinde.
+- **Kareler çizilirken istenen çizim sıradaki kareye biner** (`IslandController.redraw`):
+  kare zamanlayıcısı çalışıyorsa `host.redraw()` ayrı bir çizim başlatmaz, yalnızca
+  "istendi" diye işaretler (`IslandCanvas.asked`); en geç 1/60 sn sonraki kare onu
+  gösterir. Önce her tekerlek olayı sekmeyi bir kez daha çizdiriyordu, liste o
+  çizimde ilerlemediği hâlde: kaydırırken saniyede 120 çizim.
 - `Scroll`: tekerleğin istediği yere süzülen, sınırlarında duran kaydırma konumu.
 - `Now`: her şeyin zamanı okuduğu yer. E2E testleri `Now.offset` ile saati ileri
   sarar; bu yüzden kodda `Date()` yerine `Now.date` kullanılır.
@@ -280,7 +285,8 @@ takımıdır. Koordinatlar nokta cinsindendir, başlangıç sol üsttedir.
 - Şekiller: `fill`, `line`, `polyline`, `circle`, `ring`, `clip`.
 - Metin: `text` (dikey ortalar, sığmayanı "…" ile keser), `measure`.
 - Resim: `symbol` (SF Symbols; verilen adlardan bu macOS'te olan ilki; hiçbiri
-  yoksa küçük bir nokta), `image`.
+  yoksa küçük bir nokta; rengiyle bir kez bir resme çizilir, sonra o resim
+  gösterilir, en çok 400 tanesi tutulur), `image`.
 - Denetimler: `button`, `iconButton`, `chip`, `toggle`, `slider`, `progress`,
   `card`, `empty`, `scroll`, `field`.
 

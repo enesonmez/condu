@@ -11,6 +11,26 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Changed: scrolling a list draws half as often
+
+- Scrolling the Task Manager's list, Condu's own row jumped to 7 or 8% at every
+  scroll (seen by the user on 2026-12-26). It was not the reading of the
+  processes, as it looked: while the list moved, 84% of the time went into
+  drawing and 8% into reading. Every turn of the wheel asked for a draw of its
+  own beside the frames the gliding list draws anyway, and in that draw the list
+  had not even moved: up to 120 draws a second.
+- While frames are drawn, a draw that is asked for now rides on the next one: 60
+  a second, whatever the wheel does. Symbols are drawn once in their colour and
+  kept as pictures (the tab row alone shows fifteen at every draw), and the
+  Task Manager sorts its list once for a look, not at every draw.
+- Measured by the instructions executed in six seconds of scrolling, the
+  processes really read, four runs before and three after
+  (`docs/footprint.md`): 354 to 720 draws and 11.8 to 23.5 billion before, 361
+  draws and 9.8 to 10.1 billion after; a draw takes 27 million instead of 33.
+- Tried by hand the same day (`GY-7`): the list glides smoothly, the jump in
+  Condu's own row is small, and the symbols look and light up as before. After
+  this: `make test` 821 tests in 105 suites, `make e2e` 83 in 11.
+
 ### Changed: the Task Manager measures once the island has opened
 
 - Opened on the Task Manager, the island showed Condu's own row at 5 to 6%, then

@@ -924,6 +924,8 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       geç 5 saniyede geliyor; kapanan uygulama listeden düşüyor.
 - [x] `GY-6` Ada Görev Yöneticisi'nde açılınca liste yarım saniye kadar geç doluyor ve
       Condu'nun kendi satırı yüksek bir sayıyla başlamıyor.
+- [x] `GY-7` Liste kaydırılırken akıcı, Condu'nun kendi satırındaki sıçrama küçük;
+      sekme satırındaki simgeler ve × düğmeleri eskisi gibi, üzerine gelince renk değiştiriyor.
 
 `GY-1`'de sayılar bire bir aynı değildir ve bu hata değildir: ikisi farklı sayar
 ([TEKNIK-TASARIM.md](TEKNIK-TASARIM.md#görev-yöneticisi)).

@@ -340,6 +340,40 @@ beş animasyonlu açılış ve kapanış.
 - **Ölçülmeyenler:** dış ekranda işlemci (orada bu tamponlar zaten yoktu;
   ölçüm sırasında ekran bağlı değildi), macOS 11–15.
 
+### Kaydırırken çizim (26 Aralık 2026)
+
+Kullanıcı, Görev Yöneticisi'nin listesini her kaydırışında Condu'nun kendi
+satırının %7–8'e sıçradığını gördü ve bunu süreçlerin okunmasına bağladı.
+Ölçüm: geçici kopyada (süreç kaynağı gerçek) sekme açıkken 6 saniye boyunca
+saniyede 60 kaydırma olayı gönderildi, bir trackpad gibi.
+
+- **Süre çizime gidiyor, okumaya değil.** Kaydırma sırasında alınan çağrı
+  örneğinde beklemeyen sürenin %84'ü ana iş parçacığı (çizim), %8'i süreçlerin
+  okunması, %9'u öbür iş parçacıklarıydı. Çizimin içinde: dört kutucuk %26,
+  liste satırları %26, sekme satırı %14; simgelerin tümü %19, yazıların tümü
+  %19, listenin her çizimde yeniden sıralanması %4 (son üçü öbürleriyle
+  örtüşür).
+- **Saniyede 120'ye varan çizim.** Her tekerlek olayı kendi çizimini istiyordu;
+  kayan listenin kare zamanlayıcısı da saniyede 60 kare çiziyordu, ve olayın
+  istediği çizimde liste ilerlememişti bile.
+- **İşlemci süresi bu ölçümde güvenilmezdi:** aynı iş, çalıştığı çekirdeğe ve
+  makinenin yüküne göre bir çekirdeğin %17'si ile %85'i arasında okundu. Bu
+  yüzden karşılaştırma yürütülen komut sayısıyla yapıldı (`proc_pid_rusage`,
+  `ri_instructions`).
+
+| 6 sn kaydırma | Önce (dört koşu) | Sonra (üç koşu) |
+|---|---|---|
+| Çizim | 354–720 | 361 |
+| Yürütülen komut | 11,8–23,5 milyar | 9,8–10,1 milyar |
+| Çizim başına | 32,7–34,6 milyon | 27,1–27,9 milyon |
+
+"Sonra": kareler çizilirken istenen çizim sıradaki kareye biner; simgeler
+rengiyle bir kez çizilip resim olarak saklanır; liste ölçüm başına bir kez
+sıralanır. Ayrı ayrı (geçici kopyada, üçer koşu): yalnızca binen çizim 361
+çizim ve 12,0–12,4 milyar komut; simge resimleri çizim başına %9, sıralama %3,
+ikisi birlikte %16–18 azalttı. Kaydırırken değişmeyen parçaları (kutucuklar,
+sekme satırı) hiç çizmemek denenmedi.
+
 ### İlk ölçüm ada açıldıktan sonra (26 Aralık 2026)
 
 Kullanıcı, ada Görev Yöneticisi'nde açılınca Condu'nun kendi satırında sırayla

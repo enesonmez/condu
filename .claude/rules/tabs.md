@@ -81,6 +81,9 @@ they switch it on in Settings.
   when the pointer comes onto something else, and in every frame while it says
   that it moves (`p.requestFrame()`). So what must change while the island
   opens has to ask; nothing may count on `draw` being called 60 times a second.
+- While frames are drawn anyway (the island moves, a list glides),
+  `host.redraw()` draws nothing by itself: what was asked for is shown by the
+  next frame, a sixtieth of a second later at most.
 - `opened()` is called before the island sets out for its size. `host.moving`
   says whether it is still on its way; the Task Manager waits for it before
   its first look at the Mac, so as not to measure its own opening.
