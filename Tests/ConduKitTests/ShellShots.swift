@@ -575,10 +575,12 @@ private final class Dragged: NSObject, NSDraggingInfo {
     @Test func aTabIsDrawnOnceMoreWhenItsNoteIsOver() {
         let host = FakeHost(), panel = Panel(id: .notes, host: host)
         func drawnAgain() -> Int {
-            let before = host.redraws
+            let before = host.redraws, over = DispatchSemaphore(value: 0)
             panel.redraw(after: 0)
-            Thread.sleep(forTimeInterval: 0.1)
-            return DispatchQueue.main.sync { host.redraws - before }
+            // Waits on the same clock as the tab, which comes first there however late a busy Mac is; a sleep can end before it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { over.signal() }
+            over.wait()
+            return host.redraws - before
         }
         #expect(drawnAgain() == 1)
         host.isOpen = false
