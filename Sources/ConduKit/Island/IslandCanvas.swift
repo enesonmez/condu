@@ -1,9 +1,11 @@
 // The island's window and the one view in it. The view draws the island's
-// shape and what is in it, turns the pointer and keys into presses on what
-// the tabs drew, and holds the real text fields the tabs ask for.
+// shape and what is in it, into surfaces of its own that its layer shows,
+// turns the pointer and keys into presses on what the tabs drew, and holds
+// the real text fields the tabs ask for.
 
 import AppKit
 import ConduCore
+import IOSurface
 
 /// A borderless panel above the menu bar that never activates the app. It
 /// takes the keyboard only when a text field in it is clicked.
@@ -123,6 +125,60 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
             if newValue { asked = true }
             super.needsDisplay = newValue
         }
+    }
+
+    /// The island is drawn into memory of its own, surfaces which the layer shows. Left to `draw`, macOS keeps the
+    /// buffers of its accelerated drawing for a view that is drawn often, on a Retina screen 30 MB with the Task
+    /// Manager open (docs/footprint.md).
+    ///
+    /// A draw takes a surface that is not on its way to the screen: not the one the layer was handed last, and none
+    /// the window server still holds. Two taken blindly in turn flickered: while something moved, four draws in
+    /// five went into a surface still shown. So there are as many as that takes, and a draw never waits for one
+    /// (what can be clicked is found out by drawing); beyond `most`, those nobody holds are let go again.
+    private(set) var surfaces: [IOSurface] = []
+    private var handed: IOSurface?
+    static let most = 4
+    /// No surface could be made: AppKit's own way is taken instead.
+    private var plain = false
+    /// Eight bits each of blue, green, red and alpha ("BGRA"), which Core Graphics draws into and the layer shows as it is.
+    private static let format: UInt32 = 0x4247_5241
+    private static let pixels = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+    private static let space = CGColorSpace(name: CGColorSpace.sRGB)!
+
+    override var wantsUpdateLayer: Bool { !plain }
+
+    override func updateLayer() {
+        let scale = window?.backingScaleFactor ?? 2
+        let w = Int((bounds.width * scale).rounded()), h = Int((bounds.height * scale).rounded())
+        guard w > 0, h > 0 else { return }
+        if let have = surfaces.first, have.width != w || have.height != h { surfaces = [] }
+        var free = surfaces.first { $0 !== handed && !$0.isInUse }
+        if free == nil, let made = IOSurface(properties: [.width: w, .height: h, .bytesPerElement: 4, .pixelFormat: IslandCanvas.format]) {
+            if let colours = IslandCanvas.space.copyPropertyList() { made.setAttachment(colours, forKey: kIOSurfaceColorSpace as String) }
+            surfaces.append(made)
+            free = made
+        }
+        guard let surface = free else {
+            plain = true
+            layer?.contents = nil
+            needsDisplay = true
+            return
+        }
+        if surfaces.count > IslandCanvas.most { surfaces.removeAll { $0 !== surface && $0 !== handed && !$0.isInUse } }
+        surface.lock(options: [], seed: nil)
+        if let ctx = CGContext(data: surface.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: surface.bytesPerRow,
+                               space: IslandCanvas.space, bitmapInfo: IslandCanvas.pixels) {
+            ctx.clear(CGRect(x: 0, y: 0, width: w, height: h))
+            // As the context AppKit gives this view: in points, counted from the top left.
+            ctx.translateBy(x: 0, y: CGFloat(h))
+            ctx.scaleBy(x: scale, y: -scale)
+            owner?.draw(ctx, canvas: self)
+        }
+        surface.unlock(options: [], seed: nil)
+        layer?.contentsScale = scale
+        layer?.contents = surface
+        handed = surface
+        asked = false
     }
 
     override func draw(_ dirtyRect: NSRect) {

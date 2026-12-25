@@ -278,6 +278,68 @@ gösterildikten sonra kalan artış 3,5 MB. Süreç okuma: ayrı küçük bir pr
 bakış başına 4,7–4,8 ms (525 sürecin 331'i okunabiliyordu); her sürecin yolu
 hatırlanınca 2,4 ms. Yapılmadı.
 
+### Tuval kendi yüzeylerine çizince (26 Aralık 2026, gece yarısı)
+
+Yukarıdaki iki bulgunun (sık çizilen sekmenin grafik belleği, yalnızca Retina
+ekranda) üzerine tuval AppKit'in `draw` yolundan alındı: pencerenin piksel
+boyutunda `IOSurface`'lere çizer ve katmanına verir. Yöntem aynıdır (süreç
+kaynağı gerçek, öbürleri vekil). `1ef2281` ile bu değişiklik art arda, dörder
+koşu, yerleşik Retina ekranda, makine sakinken (yük ortalaması 1,8–4,1). Bir
+koşu: Görev Yöneticisi 12 sn açık, üç kaydırma, Notlar, Arama'ya sekiz yazış,
+beş animasyonlu açılış ve kapanış.
+
+| | `1ef2281` | Kendi yüzeyleri |
+|---|---|---|
+| Yeni başlamış | 13 MB | 13 MB |
+| Görev Yöneticisi açık | 52 MB | 26 MB |
+| Notlar açık (kaydırmalardan sonra) | 33 MB | 30–31 MB |
+| Sonunda kapalı | 31–32 MB | 26–27 MB |
+| Koşunun en yükseği | 78–79 MB | 48–49 MB |
+| Durağan işlemci (bir çekirdeğin yüzdesi) | %2,71–2,93 | %2,22–2,41 |
+| Bir açılış (Görev Yöneticisi, 1,3 sn) | 0,202–0,209 sn | 0,163–0,168 sn |
+| Bir kapanış (1,5 sn) | 0,128–0,141 sn | 0,113–0,122 sn |
+| Kayan liste (1,4 sn) | 0,341–0,350 sn | 0,283–0,291 sn |
+| Arama'ya sekiz yazış | 0,22–0,24 sn | 0,24–0,25 sn |
+
+- **İlk hâli titriyordu.** İki yüzey körlemesine sırayla kullanılıyordu;
+  kullanıcı açar açmaz yanıp sönme ve kaydırırken titreme gördü. Sayılınca:
+  386 çizimin 317'si pencere sunucusunun hâlâ elinde tuttuğu yüzeye yapılmıştı
+  (açılışın 38 karesinin 34'ü). Şimdi bir çizim ne katmana en son verilen
+  yüzeyi ne de sunucunun tuttuğunu alır: 772 çizimin 0'ı; hareket sırasında en
+  çok 4 yüzey gerekti. O ilk hâlin sayıları (yedi ve altı koşu) daha düşüktü,
+  çünkü yalnızca iki yüzey vardı: Görev Yöneticisi açık 23 MB, Notlar 24–26 MB,
+  en yüksek 42–43 MB; işlemcide fark yoktu.
+- **Titremeyi ekrandan okuyarak gösteremedim:** küçük bir deneme penceresi iki
+  yolla saniyede 60 kez çizilip başka bir iş parçacığından 640–710 kez geri
+  okundu; körlemesine yolda 388'e varan çizim kullanımdaki yüzeye gittiği hâlde
+  yarım çizilmiş tek kare okunmadı. Kanıt sayımdır ve kullanıcının gözüdür.
+- **Yola nasıl gelindi** (hepsi geçici kopyada, olağan yolla eşli):
+  her çizimde yeni bir bitmap ve `CGImage` belleği indirdi ama açılışı
+  0,35–0,43 sn'ye, kapanışı 0,21–0,23 sn'ye çıkardı; iki yüzey belleği aynı
+  indirdi, durağan işlemciyi ve kaydırmayı düşürdü, ama açılış 0,201 sn'den
+  0,268 sn'ye çıktı (dört çift).
+- **Açılışın bedeli saklanan resimdi.** Bir açılışın kareleri resimsiz
+  0,066–0,084 sn, resimle 0,330–0,367 sn tuttu: 1120 × 584 piksellik resmin her
+  karede opaklıkla yüzeye basılması. Resmin piksel düzenini yüzeyinkiyle
+  eşlemek, yumuşatmayı kapatmak, kırpmayı dikdörtgen yapmak bunu değiştirmedi.
+  Resim tuvalin üstünde kendi katmanına alındı; opaklığını ve adanın şekline
+  kırpılmasını pencere sunucusu yapar. Üstteki tablo bu hâlidir.
+- **Bellek başka bir sürece taşınmadı** (iki yüzeyli hâlde ölçüldü): pencere
+  sunucusunun belleği (`top`) ada açılınca iki yolda da 472 MB'tan 482 MB'a
+  çıktı (dört çift), işlemci süresi 15 saniyede 4,6–5,9 sn ile ayırt edilemedi.
+  Sistem genelindeki grafik belleği (`ioreg`, `IOAccelerator`) Condu hiç
+  çalışmazken de 279–500 MB arasında oynadı: ölçülemedi.
+- **Ekrandaki görüntü:** küçük bir deneme penceresinde aynı yazılar doğrudan,
+  bir `CGImage` ve bir `IOSurface` katman içeriği olarak çizilip pencere geri
+  okundu: yüzey doğrudan çizimden Retina ekranda en çok 10 (295 680 örneğin
+  718'i 2'den çok), 1080p ekranda en çok 12 (73 920'nin 3 699'u) ayrıydı; üstü
+  üstteydi.
+- **Dayanıklılık testi** (91 tur, başı ile sonu arası; sınır 4 MB), makine
+  yüklüyken, iki yüzeyli hâlde: `1ef2281` 0,2 ve 3,7 MB, değişiklik 4,7, −1,7
+  ve −2,1 MB.
+- **Ölçülmeyenler:** dış ekranda işlemci (orada bu tamponlar zaten yoktu;
+  ölçüm sırasında ekran bağlı değildi), macOS 11–15.
+
 ### Geçmiş: aynı senaryo yedi derlemede (25 Aralık 2026, gece)
 
 "Bellek arttı mı" sorusu üzerine geçmişten beş commit (her günün sonuncusu),

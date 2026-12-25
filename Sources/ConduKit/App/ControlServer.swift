@@ -9,6 +9,7 @@
 
 import AppKit
 import ConduCore
+import IOSurface
 
 final class ControlServer {
     private let path: String
@@ -332,6 +333,7 @@ final class ControlServer {
             "animating": island.animating,
             "ticking": island.ticking,
             "keptFrames": island.keptFrames,
+            "surface": (island.canvas.layer?.contents as? IOSurface).map { [$0.width, $0.height] } ?? [],
             "bars": ["moving": island.bars.moving, "heights": island.bars.heights],
             "hanging": island.layout.hanging,
             "theme": ["tint": island.theme.tint.hex, "accent": island.theme.accent.hex, "backdrop": island.theme.backdrop.rawValue],

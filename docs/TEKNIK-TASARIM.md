@@ -241,7 +241,10 @@ alan odaklanınca alır.
 - **Ada açılırken sekme her karede çizilmez** (`MovingContent`, `ConduCore/Motion.swift`):
   ilk karede bir resme çizilir (`Painter.picture`, `live: true`), sonraki kareler o
   resmi gösterir; isabet bölgeleri ve metin alanları resmi çizen `Painter`'dan
-  gelir. Resim yeniden yapılır: biri yeni bir çizim istediyse (`IslandCanvas.asked`;
+  gelir. Resim tuvale çizilmez: tuvalin üstünde kendi katmanında durur
+  (`IslandController.picture`), opaklığı ve adanın o anki şekline kırpılması
+  (maskesi bir `CAShapeLayer`) her karede ayarlanır, işi pencere sunucusu yapar.
+  Tuval o karelerde yalnızca adanın şeklini doldurur. Resim yeniden yapılır: biri yeni bir çizim istediyse (`IslandCanvas.asked`;
   AppKit'in `needsDisplay`'i katmanlı bir görünümde bunu söylemez), çizim bir
   hareket karesi değilse, imleç başka bir şeyin üstüne geldiyse. Sekme kendisi
   hareket ediyorsa (`requestFrame`) resim kullanılmaz, her karede çizilir. Ada
@@ -253,9 +256,23 @@ alan odaklanınca alır.
 
 ## 8. Çizim: `Painter`, isabet bölgeleri, metin alanları
 
-`IslandCanvas.draw` → `IslandController.draw`: adanın şekli (`IslandShape.path`)
+`IslandCanvas.updateLayer` → `IslandController.draw`: adanın şekli (`IslandShape.path`)
 tema rengiyle doldurulur, içerik o şekle kırpılır, sonra `drawContent` boyuta göre
 açık adayı, pop-up'ı ya da kapalı adayı çizer.
+
+**Tuval kendi belleğine çizer.** `IslandCanvas` AppKit'in `draw` yolunu kullanmaz:
+pencerenin piksel boyutunda `IOSurface`'ler tutar, her çizimi bunlardan birine
+yapar (8 bit BGRA, sRGB, önce temizlenir) ve onu katmanının `contents`'ine verir.
+**Ekrana giden yüzeye çizilmez:** bir çizim, katmana en son verilen yüzeyi ve
+pencere sunucusunun hâlâ elinde tuttuklarını (`isInUse`) almaz; boşta yoksa yenisi
+yapılır, çizim hiç beklemez (tıklanabilir bölgeler çizerken bulunur). Dörtten
+fazlası, boşalınca bırakılır. İlk hâli iki yüzeyi körlemesine sırayla kullanıyordu
+ve titriyordu: bir şey hareket ederken beş çizimden dördü ekrandaki yüzeye
+yapılıyordu. Pencere boyut değiştirince yüzeyler yeniden yapılır; ada kapanınca
+küçük olanlar kalır. Neden: `draw` yolunda macOS, sık
+çizilen bir görünüm için hızlandırılmış çiziminin tamponlarını tutar; Retina
+ekranda Görev Yöneticisi açıkken 30 MB ([footprint.md](footprint.md)). Yüzey
+yapılamazsa (`plain`) AppKit'in kendi yoluna dönülür.
 
 `Painter` (`UI/Painter.swift`) Core Graphics ve Core Text üzerinde küçük bir araç
 takımıdır. Koordinatlar nokta cinsindendir, başlangıç sol üsttedir.

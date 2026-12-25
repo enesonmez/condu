@@ -1,4 +1,5 @@
 import AppKit
+import IOSurface
 import Testing
 @testable import ConduCore
 @testable import ConduKit
@@ -443,6 +444,12 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(first >= 1)
         for _ in 0..<5 { island.tick() }
         #expect(tab.draws == first && island.keptFrames == 5, "five frames showed the picture")
+        // The picture is in a layer of its own, as large as the open island and cut to the island's shape as it is now.
+        let picture = island.picture, cut = try #require((picture.mask as? CAShapeLayer)?.path)
+        #expect(!picture.isHidden && picture.contents != nil && picture.opacity >= 0 && picture.opacity <= 1)
+        #expect(Double(picture.frame.width) == island.layout.rect.w && Double(picture.frame.height) == island.layout.rect.h)
+        #expect(picture.bounds.insetBy(dx: -1, dy: -1).contains(cut.boundingBoxOfPath) && cut.boundingBoxOfPath.height < picture.bounds.height,
+                "still on its way: the shape is smaller than the island will be")
         // The tab says that it changed: the next frame shows that, and the ones after it the new picture.
         island.redraw()
         island.tick()
@@ -463,6 +470,77 @@ private final class Dragged: NSObject, NSDraggingInfo {
         island.canvas.display()
         island.canvas.display()
         #expect(!island.animating && tab.draws == there + 2 && island.keptFrames == 8)
+        #expect(picture.isHidden && picture.contents == nil, "at its size the tab is drawn, and its picture is gone")
+    }
+
+    /// A tab that fills a red patch at its top left and remembers where that was.
+    private final class Marked: Panel {
+        var given = Rect.zero
+        override func draw(_ p: Painter, _ r: Rect) {
+            given = r
+            p.fill(Rect(x: r.x, y: r.y, w: 20, h: 10), RGBA(255, 0, 0))
+        }
+    }
+
+    @Test func theIslandIsDrawnIntoSurfacesOfItsOwnTheRightWayUpAndNeverIntoOneOnTheScreen() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.notes: { Marked(id: .notes, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.window.alphaValue = 0
+        island.store.set(table: "", key: "panels", value: "[\"notes\"]")
+        island.configChanged()
+        island.expand(.notes)
+        island.finishAnimation()
+        // (Without a run loop AppKit has made no layers yet; showing the window once makes them.)
+        island.window.display()
+        let canvas = island.canvas, scale = Double(island.window.backingScaleFactor)
+        canvas.display()
+        let first = try #require(canvas.layer?.contents as? IOSurface, "the layer shows a surface, not what AppKit would draw")
+        #expect(first.width == Int((Double(canvas.bounds.width) * scale).rounded()) && first.height == Int((Double(canvas.bounds.height) * scale).rounded()))
+        // What a pixel holds, counted in points from the island's top left: blue, green, red, alpha.
+        func pixel(_ surface: IOSurface, _ x: Double, _ y: Double) -> [UInt8] {
+            surface.lock(options: .readOnly, seed: nil)
+            defer { surface.unlock(options: .readOnly, seed: nil) }
+            let column = Int((Double(canvas.origin.x) + x) * scale), row = Int((Double(canvas.origin.y) + y) * scale)
+            let at = surface.baseAddress.advanced(by: row * surface.bytesPerRow + column * 4).assumingMemoryBound(to: UInt8.self)
+            return (0..<4).map { at[$0] }
+        }
+        let tab = try #require(island.panel(.notes) as? Marked), r = tab.given
+        #expect(pixel(first, r.x + 10, r.y + 5) == [0, 0, 255, 255], "the patch is where the tab drew it: the top is at the top")
+        #expect(pixel(first, r.x + 10, r.maxY - 5) != [0, 0, 255, 255])
+        // The next draw goes into another surface: never into the one the layer was handed last...
+        canvas.display()
+        let second = try #require(canvas.layer?.contents as? IOSurface)
+        #expect(second !== first && pixel(second, r.x + 10, r.y + 5) == [0, 0, 255, 255])
+        // ...and never into one the window server still holds, which would show a half-drawn frame. With every
+        // other one held a new one is made, however many there are: a draw never waits, for it also says what can be clicked.
+        var held: [IOSurface] = []
+        for _ in 0..<IslandCanvas.most + 2 {
+            let before = try #require(canvas.layer?.contents as? IOSurface)
+            canvas.surfaces.filter { made in !held.contains { $0 === made } }.forEach {
+                $0.incrementUseCount()
+                held.append($0)
+            }
+            canvas.display()
+            let drawn = try #require(canvas.layer?.contents as? IOSurface)
+            #expect(drawn !== before && !held.contains { $0 === drawn } && pixel(drawn, r.x + 10, r.y + 5) == [0, 0, 255, 255])
+        }
+        #expect(canvas.surfaces.count > IslandCanvas.most)
+        // Let go of by the window server, the spare ones are given back.
+        held.forEach { $0.decrementUseCount() }
+        canvas.display()
+        canvas.display()
+        #expect(canvas.surfaces.count <= IslandCanvas.most)
+        // Closed, the island holds no more than its small self needs.
+        island.collapse()
+        island.finishAnimation()
+        canvas.display()
+        let closed = try #require(canvas.layer?.contents as? IOSurface)
+        #expect(closed.height < first.height && canvas.surfaces.allSatisfy { $0.height == closed.height })
     }
 
     @Test func anAppInFullScreenClosesItAndAVolumeKeyStillShowsItsLevel() throws {

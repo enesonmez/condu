@@ -58,6 +58,20 @@ import Testing
         #expect(try app.state().doubles("rect")[3] < 60)
     }
 
+    @Test func itIsDrawnIntoASurfaceOfItsOwnAsLargeAsItsWindow() throws {
+        let app = try Condu()
+        func fits(_ s: [String: Any]) -> Bool {
+            let window = s.doubles("window"), scale = (s["screen"] as? [String: Any])?["scale"] as? Double ?? 0
+            return s.doubles("surface") == [(window[2] * scale).rounded(), (window[3] * scale).rounded()]
+        }
+        let closed = try app.state()
+        #expect(fits(closed), "not AppKit's own way of drawing, which would show no surface")
+        let open = try app.open("notes")
+        #expect(fits(open) && open.doubles("surface")[1] > closed.doubles("surface")[1])
+        // Closed again, the large surfaces are gone.
+        #expect(try app.send("close").doubles("surface") == closed.doubles("surface"))
+    }
+
     @Test func whileItOpensTheTabIsNotDrawnInEveryFrame() throws {
         let app = try Condu(config: "[island]\nhover_delay_ms = 60\n")
         try app.open("notes")

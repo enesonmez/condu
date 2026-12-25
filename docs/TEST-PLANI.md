@@ -628,6 +628,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [x] `GN-16` Ada imleçle açılırken: sonunda yazılar yerinden ve kalınlığından
       oynamıyor, açılırken imlecin altındaki düğme yanıyor, Arama'da hemen
       yazılan harfler geliyor, Görev Yöneticisi açılır açılmaz doluyor.
+- [x] `GN-17` Yerleşik Retina ekranda: ada açılıp kapanırken yanıp sönmüyor,
+      Görev Yöneticisi'nin listesi kayarken titremiyor, kaydırma durunca liste
+      yerinde kalıyor. (İlk denemede üçü de bozuktu; düzeltilince yeniden bakıldı.)
 
 ### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
 

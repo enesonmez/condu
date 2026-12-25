@@ -11,6 +11,37 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Changed: the open island takes half the memory on a Retina screen
+
+- With the Task Manager open Condu's own row read 70 to 80 MB on the built-in
+  screen and 50 to 60 MB on an external one (seen by the user on 2026-12-25).
+  The difference is not Condu's: for a view that is drawn often macOS keeps the
+  buffers of its accelerated drawing, on a Retina screen only (20 MB and 5 MB of
+  49 MB there, nothing of 22 MB on the 1080p screen).
+- The island is now drawn into surfaces of its own, which its layer shows;
+  AppKit's own way stays as the way out should no surface be made. A draw never
+  goes into a surface on its way to the screen. The first try took two blindly
+  in turn and flickered, as the user saw at once: while something moved, four
+  draws in five (317 of 386) went into a surface the window server still held.
+  Now none does (0 of 772), with four surfaces at most while something moves.
+  And while the island opens, the tab's picture is no longer drawn into the
+  canvas in every frame but shown by a layer above it, which the window server
+  fades in and cuts to the island's shape: drawn by Condu itself that alone took
+  0.25 s of an opening.
+- Measured on the one Mac, the commit before and this one in turn, four runs
+  each (`docs/footprint.md`): with the Task Manager open 52 MB before and 26 MB
+  after, the highest value in a run 78 to 79 MB and 48 to 49 MB. Processor time
+  went down as well or stayed: at rest 2.8% and 2.3% of one core, an opening
+  0.21 s and 0.17 s, a list gliding 0.35 s and 0.29 s.
+- Tried by hand on 2026-12-26, on the built-in screen (`GN-17`): no flicker
+  when it opens and closes, the Task Manager's list glides without jitter and
+  stays where the scroll ends. Read back from a window made for it, what the
+  layer shows is the direct drawing but for 10 of 255 at most (12 on the 1080p
+  screen); that reading back did not show the flicker when it was there. Not
+  measured or seen: an external screen, where there was nothing to gain, and
+  macOS 11 to 15. After this: `make test` 818 tests in 105 suites, `make e2e` 82
+  in 11; the app now links 51 public libraries (IOSurface is the new one).
+
 ### Changed: opening the island takes a third less processor time
 
 - Looked at again on 2026-12-25 what a user had reported (below): right after

@@ -33,6 +33,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var frameDt = 0.0
     /// The open island's tab as a picture while the island moves (`MovingContent`), and what the pointer was on then.
     private var pictured: (image: CGImage, painter: Painter, hovered: Action?, pressed: Action?)?
+    /// Shows that picture above the canvas, so that fading it in and cutting it to the island's shape is the
+    /// window server's work: drawn into the canvas in every frame, it was most of what an opening cost (docs/footprint.md).
+    let picture = CALayer()
+    private let pictureShape = CAShapeLayer()
     /// How many frames showed that picture instead of having the tab draw (the tests look).
     private(set) var keptFrames = 0
 
@@ -99,6 +103,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         canvas.frame = root.bounds
         root.addSubview(canvas)
         root.layer?.addSublayer(bars.layer)
+        picture.zPosition = 5   // above the canvas and its text fields, below the bars
+        picture.isHidden = true
+        picture.mask = pictureShape
+        root.layer?.addSublayer(picture)
         window.contentView = root
 
         let nc = NotificationCenter.default
@@ -438,6 +446,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             placeBars(nil)
             contentMoving = false
             pictured = nil
+            placePicture(nil, cut: nil, alpha: 0)
             return
         }
         let cur = anim.current
@@ -454,7 +463,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         // What is in it comes in as the island reaches its size.
         let goal = layout.rect
         let progress = anim.settled ? 1 : clamp(1 - abs(goal.h - cur.rect.h) / max(1, abs(goal.h - anim.from.rect.h)), 0, 1)
-        ctx.setAlpha(CGFloat(size == .expanded || size == .popup ? progress * progress : 1))
+        let alpha = size == .expanded || size == .popup ? progress * progress : 1
+        ctx.setAlpha(CGFloat(alpha))
 
         // While the island moves it is drawn 60 times a second anyway, and cut to its shape; then the layers go on.
         let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -478,15 +488,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         }
         let p: Painter
         if let have = pictured {
-            // (A picture has its first row at the top; this view counts downwards.)
-            ctx.translateBy(x: 0, y: goal.h)
-            ctx.scaleBy(x: 1, y: -1)
-            ctx.draw(have.image, in: CGRect(x: 0, y: 0, width: goal.w, height: goal.h))
             p = have.painter
         } else {
             p = Painter(ctx: ctx, theme: theme, live: true)
             paint(p)
         }
+        placePicture(pictured?.image, cut: shape, alpha: alpha)
         ctx.restoreGState()
         // (An island that was put away may still be asked to draw; nothing moves in it.)
         placeBars(window.isVisible ? p.rhythm : nil)
@@ -500,6 +507,28 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         canvas.setFields(isOpen ? fields : [])
         contentMoving = p.wantsFrame
         if p.wantsFrame { startTicker() }
+    }
+
+    /// Shows the tab's picture where the tab belongs, cut to `cut` (the island's shape now, in the window from its
+    /// top left) and at `alpha`; nil takes it away.
+    private func placePicture(_ image: CGImage?, cut: CGPath?, alpha: Double) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        guard let image = image, let cut = cut, let root = window.contentView else {
+            picture.isHidden = true
+            picture.contents = nil
+            return
+        }
+        let o = canvas.origin, w = layout.rect.w, h = layout.rect.h
+        // (Layers count from the bottom, the island from the top.)
+        picture.frame = CGRect(x: Double(o.x), y: Double(root.bounds.height) - Double(o.y) - h, width: w, height: h)
+        picture.contentsScale = window.backingScaleFactor
+        picture.contents = image
+        picture.opacity = Float(alpha)
+        var turned = CGAffineTransform(translationX: -o.x, y: CGFloat(h) + o.y).scaledBy(x: 1, y: -1)
+        pictureShape.path = cut.copy(using: &turned)
+        picture.isHidden = false
     }
 
     private func placeBars(_ wanted: RhythmRequest?) {
