@@ -31,13 +31,17 @@ public struct SystemSample {
     public var names: [String: String] = [:]
     /// The apps among them that may be ended from here, by their folder (found in the same pass as the names).
     public var endable: Set<String> = []
+    /// The apps that run, by their folder, and when macOS was asked about them (`names`, `endable`), on `atNs`' clock.
+    public var apps: Set<String> = []
+    public var namesAtNs: UInt64 = 0
 
     public init() {}
 }
 
 public protocol ProcessSource: AnyObject {
-    /// Measures the Mac. Slow enough to be done in the background.
-    func sample() -> SystemSample
+    /// Measures the Mac. Slow enough to be done in the background. `last` is the measurement before:
+    /// what macOS said about the apps is taken from it while `TaskLogic.asksNames` says no.
+    func sample(after last: SystemSample?) -> SystemSample
     /// Whether the row is an app of the user's own that may be ended from here (for one app; a sample says it for all).
     func canEnd(_ key: String) -> Bool
     /// Asks the app to quit, as its own Quit would; how many were asked.
@@ -62,7 +66,7 @@ public final class MacProcesses: ProcessSource {
         timebase.denom == 0 ? ticks : ticks &* UInt64(timebase.numer) / UInt64(timebase.denom)
     }
 
-    public func sample() -> SystemSample {
+    public func sample(after last: SystemSample?) -> SystemSample {
         var s = SystemSample()
         s.atNs = ns(mach_absolute_time())
         s.cpus = max(1, ProcessInfo.processInfo.activeProcessorCount)
@@ -72,6 +76,13 @@ public final class MacProcesses: ProcessSource {
         s.diskBytes = diskBytes()
         s.netBytes = netBytes()
         s.procs = processes()
+        s.apps = Set(s.procs.compactMap { TaskLogic.appFolder($0.path) })
+        // Asked about every app at every look, macOS' launchservicesd was four times as busy (docs/footprint.md).
+        if let l = last, !TaskLogic.asksNames(apps: s.apps, asked: l.apps, sinceNs: s.atNs &- l.namesAtNs) {
+            (s.names, s.endable, s.namesAtNs) = (l.names, l.endable, l.namesAtNs)
+            return s
+        }
+        s.namesAtNs = s.atNs
         for app in NSWorkspace.shared.runningApplications {
             guard let path = app.bundleURL?.path else { continue }
             if let name = app.localizedName { s.names[path] = name }
@@ -196,10 +207,13 @@ public final class ScriptedProcesses: ProcessSource {
     /// An app that doesn't quit when asked.
     public var stubborn: Set<String> = []
     private var taken = 0
+    /// How many measurements were handed the one before.
+    public private(set) var followed = 0
 
     public init() {}
 
-    public func sample() -> SystemSample {
+    public func sample(after last: SystemSample?) -> SystemSample {
+        if last != nil { followed += 1 }
         guard !samples.isEmpty else { return SystemSample() }
         var s = samples[min(taken, samples.count - 1)]
         s.endable = endable

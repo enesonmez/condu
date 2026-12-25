@@ -66,6 +66,8 @@ public enum TaskLogic {
     /// How often the Mac is measured while the tab is open (seconds), and the first time sooner.
     public static let sampleEvery = 1.0
     public static let firstSample = 0.3
+    /// How long what macOS said about the apps is used while the same apps run (ns): an app can come to the Dock a moment after it starts.
+    public static let namesEveryNs: UInt64 = 5_000_000_000
     /// How long a polite close may take before "Force end" is offered (ms).
     public static let forceAfterMs = 3000
     /// Rows listed at most.
@@ -76,6 +78,11 @@ public enum TaskLogic {
     public static func cpuPercent(before: UInt64, now: UInt64, elapsedNs: UInt64, cpus: Int) -> Double {
         guard now >= before, elapsedNs > 0, cpus > 0 else { return 0 }
         return min(100, Double(now - before) * 100 / (Double(elapsedNs) * Double(cpus)))
+    }
+
+    /// Whether macOS must be asked about the apps again: other apps run than when it was asked, or that was a while ago.
+    public static func asksNames(apps: Set<String>, asked: Set<String>, sinceNs: UInt64) -> Bool {
+        apps != asked || sinceNs >= namesEveryNs
     }
 
     /// The app a program belongs to: the outermost folder ending in ".app"

@@ -392,12 +392,33 @@ private func app(_ name: String) -> FrontApp {
         #expect(panel.debugState()["endable"] as? Int == 4)
     }
 
+    @Test func aLookIsHandedTheOneBeforeUntilTheTabCloses() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        panel.opened()
+        #expect(source.followed == 0, "the first look has nothing to take the apps' names from")
+        for _ in 0..<3 { panel.measure() }
+        #expect(source.followed == 3)
+        panel.closed()
+        panel.opened()
+        #expect(source.followed == 3, "nothing of the Mac was held while the tab was closed")
+    }
+
     @Test func theRealMacCanBeMeasured() {
         // Counts only: which programs run on this Mac is not looked at.
         let source = MacProcesses()
-        let first = source.sample()
+        let first = source.sample(after: nil)
         Thread.sleep(forTimeInterval: 0.25)
-        let second = source.sample()
+        let second = source.sample(after: first)
+        #expect(first.namesAtNs == first.atNs && !first.names.isEmpty && !first.apps.isEmpty)
+        // macOS is not asked about the same apps again a moment later, and is after a while.
+        if second.apps == first.apps { #expect(second.namesAtNs == first.namesAtNs && second.names == first.names && second.endable == first.endable) }
+        var old = first
+        old.namesAtNs = first.atNs - TaskLogic.namesEveryNs
+        let third = source.sample(after: old)
+        #expect(third.namesAtNs == third.atNs)
         #expect(second.atNs > first.atNs)
         #expect(second.cpuAll > first.cpuAll)
         #expect(second.cpuBusy >= first.cpuBusy && second.cpuBusy <= second.cpuAll)

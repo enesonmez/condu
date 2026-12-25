@@ -181,7 +181,7 @@ saklamaz; hiçbiri izin istemez ve hiçbir şeyi değiştirmez.
 
 | Test | Gerçekten çalışan | Baktığı |
 |---|---|---|
-| `theRealMacCanBeMeasured` | `MacProcesses.sample()` iki kez, 0,25 sn arayla | saat ilerledi, işlemci sayaçları arttı, bellek 1 GB'tan büyük ve kullanılan ≤ toplam, 10'dan çok süreç ve testin kendisi aralarında, paylar 0–100 arası. Var olmayan bir uygulama ve Finder "sonlandırılamaz" çıkar; hiçbir şey sonlandırılmaz |
+| `theRealMacCanBeMeasured` | `MacProcesses.sample(after:)` üç kez: ilki, 0,25 sn sonra onun ardından, bir de adları eski sayılan bir ölçümün ardından | ilk ölçüm uygulamaları macOS'e sordu; aynı uygulamalar çalışıyorsa ikincisi sormadı ve aynı adları taşıdı; üçüncüsü yeniden sordu (adların kendisine bakılmaz). Saat ilerledi, işlemci sayaçları arttı, bellek 1 GB'tan büyük ve kullanılan ≤ toplam, 10'dan çok süreç ve testin kendisi aralarında, paylar 0–100 arası. Var olmayan bir uygulama ve Finder "sonlandırılamaz" çıkar; hiçbir şey sonlandırılmaz |
 | `theRealMacSaysWhatIsInFrontWithoutBeingAskedInALoop` | `MacUsage`'ın çağrıları | yalnızca yanıt verdikleri; ne yanıt verdikleri (öndeki uygulamanın adı) bakılmaz |
 | `theRealSwitchesCanBeReadWithoutTouchingThem` | `MacAudio` (düzey, sessiz, mikrofon, çıkışlar, dinleyici ekle/çıkar), `MacPower`, `MacWifi` (`on`, `joined`, `name`), `MacWireless` (bak, dinleyici ekle/çıkar), `MacAppearance().dark`, `MacKeys().trusted` | düzey 0–1 arası, en çok bir varsayılan çıkış, yüzde 0–100; Erişilebilirlik verilmemişse tuş dinlemesinin **başlamadığı**; Wi-Fi kapalıyken bağlı, adı varken bağlı değil denmediği. IOBluetooth'a hiç dokunulmaz |
 | `theCentresDatabaseIsReadWithoutBeingChanged` | `MacNotices`, ama **testin kendi oluşturduğu** bir veritabanına karşı | beklenen düzendeki kayıtlar okunur, sözcüksüz kayıtlar atılır, dosya okunduktan sonra bayt bayt aynıdır; olmayan dosya "erişim gerek", başka bir veritabanı "okunamıyor" der. Kullanıcının gerçek Bildirim Merkezi'ne bakılmaz |
@@ -914,6 +914,8 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       soruyor, zorlanmıyor; 3 saniye sonra "Force end" çıkıyor ve ancak
       basılınca zorluyor; "Cancel" her adımda vazgeçiyor.
 - [x] `GY-4` Finder, Dock, Condu ve çıplak programlarda × yok.
+- [x] `GY-5` Sekme açıkken açılan bir uygulama adıyla listeye giriyor, × düğmesi en
+      geç 5 saniyede geliyor; kapanan uygulama listeden düşüyor.
 
 `GY-1`'de sayılar bire bir aynı değildir ve bu hata değildir: ikisi farklı sayar
 ([TEKNIK-TASARIM.md](TEKNIK-TASARIM.md#görev-yöneticisi)).

@@ -1337,6 +1337,14 @@ kapalı olsa da çalışır.
   I/O Kit'in blok depolama istatistikleri; ağ baytları için arayüzlerin
   sayaçları (`getifaddrs`). Başka kullanıcının programı yönetici yetkisi
   olmadan okunamaz ve listeye girmez.
+- **Uygulamaların adı ve sonlandırılabilirliği** her ölçümde sorulmaz
+  (`NSWorkspace.runningApplications`): sekme önceki ölçümünü kaynağa verir
+  (`sample(after:)`), kaynak da çalışan `.app` klasörleri aynıysa ve son
+  sorudan beri 5 saniye geçmediyse (`TaskLogic.asksNames`, `namesEveryNs`)
+  yanıtı ondan alır. 5 saniye, açıldıktan biraz sonra Dock'a yerleşen bir
+  uygulamanın × düğmesi içindir. Tutulan yanıt ölçümün içindedir, kaynakta
+  değil: sekme kapanınca o da bırakılır. Neden ve ne kazandırdığı
+  [footprint.md](footprint.md) içinde.
 - **Dört grafik** (CPU %, RAM %, DISK ve NET bayt/sn), her biri son 60 okuma
   (`History`; ilk okuma bütün geçmişi doldurur, grafik baştan kutusunu
   kaplar). **GPU kutucuğu yoktur:** macOS bunun için belgelenmiş bir çağrı

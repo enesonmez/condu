@@ -270,7 +270,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - **Only while its tab is open.** Once a second Condu then reads how busy the
   processors are, how much memory is used, how many bytes the disks and the
   network moved, and for each running program of yours its path, its
-  processor time and its memory; and the names macOS shows for running apps.
+  processor time and its memory. The names macOS shows for running apps are
+  asked for when the tab opens, when other apps run than before, and every
+  five seconds.
   Programs of other users cannot be read and are left out.
 - When the tab closes, everything measured is dropped. Nothing is kept on
   disk and nothing is sent anywhere.

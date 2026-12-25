@@ -135,6 +135,15 @@ private func app(_ name: String) -> FrontApp {
         #expect(TaskLogic.cpuPercent(before: 0, now: 9_900_000_000, elapsedNs: 1_000_000_000, cpus: 1) == 100)
     }
 
+    @Test func macOSIsAskedAboutTheAppsOnlyWhenTheyChangeOrAfterAWhile() {
+        let apps: Set = ["/Applications/Browser.app", "/Applications/Notes.app"]
+        #expect(!TaskLogic.asksNames(apps: apps, asked: apps, sinceNs: 1_000_000_000))
+        #expect(TaskLogic.asksNames(apps: apps.union(["/Applications/Music.app"]), asked: apps, sinceNs: 1_000_000_000), "one was opened")
+        #expect(TaskLogic.asksNames(apps: ["/Applications/Notes.app"], asked: apps, sinceNs: 1_000_000_000), "one was quit")
+        #expect(TaskLogic.asksNames(apps: apps, asked: apps, sinceNs: TaskLogic.namesEveryNs), "an app may have come to the Dock since")
+        #expect(TaskLogic.asksNames(apps: apps, asked: [], sinceNs: 0), "never asked")
+    }
+
     @Test func anAppsHelpersAreCountedWithIt() {
         let browser = "/Applications/Browser.app"
         #expect(TaskLogic.appFolder("\(browser)/Contents/MacOS/Browser") == browser)

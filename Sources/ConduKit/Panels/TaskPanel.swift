@@ -76,9 +76,9 @@ final class TaskPanel: Panel {
         guard !measuring else { return }
         measuring = true
         let look = looks
-        let source = self.source, work = host.services.work
+        let source = self.source, work = host.services.work, last = self.last
         work.run { [weak self] in
-            let sample = source.sample()
+            let sample = source.sample(after: last)
             work.main {
                 guard let self = self, self.looks == look else { return }
                 self.measuring = false

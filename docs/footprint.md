@@ -171,13 +171,54 @@ derlemeler ve testler de çalışıyordu.
 
 Hâlâ ölçülmeyenler:
 
-- Gerçek uygulamada ada açıkken bellek ve işlemci, Görev Yöneticisi'nin
-  süreçleri gerçekten okumasının bedeli: **ölçülmedi.** Olağan kipte bir sekmeyi
-  betikten açmanın yolu yoktur; imleç ya da kısayol gerekir.
-- Açılma animasyonu sırasında işlemci kullanımı: **ölçülmedi.** Test kanalı
-  sekmeyi animasyonu atlayarak açar.
+- Gerçek uygulamada (hiçbir vekil olmadan) ada açıkken bellek ve işlemci:
+  **ölçülmedi.** Olağan kipte bir sekmeyi betikten açmanın yolu yoktur; imleç
+  ya da kısayol gerekir. Süreçlerin gerçekten okunduğu ve animasyonun oynadığı
+  ölçüm aşağıdadır (25 Aralık 2026).
+- İmleç açık adanın üstünde gezerken işlemci kullanımı: **ölçülmedi.** Test
+  kanalının adası imleci dinlemez.
 - Öbür sekmeler, pencere sunucusunun payı (çubuklar dışında), enerji ve pil:
   **ölçülmedi.** `powermetrics` yönetici hakkı ister.
+
+### Görev Yöneticisi, süreçler gerçekten okunurken (25 Aralık 2026)
+
+Bir kullanıcı macOS 14'te Görev Yöneticisi'nde Condu'nun kendi satırında 126 MB
+ve %2,4 gördüğünü bildirdi. Ölçüm için `6d905e2` commit'inin geçici bir
+kopyasında tek satır değiştirildi: test kipinde süreç kaynağı vekil değil,
+gerçeğidir (`MacProcesses`); öbür kaynaklar yine vekildir. Sekme test kanalıyla
+açıldı; animasyonlu açılış kanalın `hover` komutuyladır. Sayılar çekirdeğin
+süreç sayaçlarıdır (`proc_pid_rusage`). Makinede o sırada 583 süreç vardı;
+listede 216 satır, bunların 48'i uygulamaydı. İşlemci bir çekirdeğin yüzdesidir.
+
+| Durum | Bellek | İşlemci |
+|---|---|---|
+| Kapalı, yeni başlamış | 13,2–13,9 MB | %0,0–0,1 |
+| Görev Yöneticisi açık, 30–40 sn (beş koşu) | 51–54 MB | %2,57–2,69 |
+| Aynısı, adlar yalnızca gerektiğinde sorulurken (iki koşu) | 48–53 MB | %2,49–2,59 |
+| Animasyonlu açılışın ilk saniyesi (iki koşu) | 61–62 MB'a kadar | 0,29–0,31 sn |
+| Kapandıktan 4 sn sonra | 26 MB | %0,1 |
+| On dört öbür sekme birer kez açıldıktan sonra, kapalı | 42 MB | |
+| Ardından Görev Yöneticisi açık | 63–64 MB | |
+
+- **Öbür sekmeler** ilk açılışta yaklaşık 1 MB ekler (26 MB'tan 41 MB'a, on dört
+  sekme); Görev Yöneticisi açıkken 20 MB kadar daha ekler ve kapanınca geri
+  verir. Bu 20 MB grafik belleğidir (`footprint`: `IOAccelerator` 7 MB'tan
+  21 MB'a, `IOSurface` 5 MB'tan 10 MB'a). Simgeler çizilmeyince 3 MB azaldı,
+  grafikler çizilmeyince değişmedi; liste kaydırılınca büyümedi (en çok 61 MB).
+  Neden yalnızca bu sekmede olduğu bulunamadı.
+- **Adların sorulması.** Her ölçümde sorulurken `launchservicesd` 40 saniyede
+  0,19 sn işlemci süresi harcadı (iki koşu), yalnızca gerektiğinde sorulurken
+  0,04–0,05 sn; sekme kapalıyken 30 saniyede 0,01 sn. Condu'nun kendi süresi
+  ölçüm gürültüsünün içinde kaldı. Ayrı küçük bir programda, saniyede bir:
+  312 süreci okumak ölçüm başına 6,9–7,6 ms, 48 uygulamayı sormak 0,9 ms
+  işlemci süresi tuttu.
+- **Bir ilk ölçüm yanıltıcıydı:** adlar hiç sorulmayınca işlemci tek koşuda
+  %1,31 göründü; iki kez yinelenince %2,42 ve %2,45 çıktı (sorulurken %2,58 ve
+  %2,64). Tek koşuya güvenilmez.
+- **126 MB görülmedi.** Ölçülen tek büyük sıçrama panodandır: ekran boyutunda
+  (2940 × 1912) bir resim yalnızca TIFF olarak kopyalanınca bellek 17 MB'tan
+  85 MB'a çıktı ve bir dakika kadar sonra 42 MB'taydı; aynı resim PNG olarak 14 MB'tan
+  17 MB'a çıkardı. macOS 14'te hiçbir şey ölçülmedi.
 
 ### Kapalı adadaki üç çubuk (18 Aralık 2026)
 

@@ -11,6 +11,25 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Changed: the Task Manager asks macOS about the apps less often
+
+- A user on macOS 14 reported on 2026-12-25 that Condu's own row in the Task
+  Manager showed 126 MB and 2.4%. Measured the same day on the one Mac
+  (`docs/footprint.md`): with the tab open and the processes really read, 51 to
+  54 MB and 2.6% of one core, and about 0.3 s of processor time in the second
+  the island opens. The 126 MB did not show.
+- Every look asked macOS for the name of each running app. That kept macOS'
+  `launchservicesd` busy for 0.19 s in 40 s. The names are now asked for when
+  the tab opens, when other apps run than at the look before, and every five
+  seconds: 0.04 to 0.05 s in 40 s. Condu's own processor time did not change
+  with it (2.57 and 2.61% before, 2.59 and 2.49% after); it goes to reading
+  the processes and to drawing.
+- An app that comes to the Dock a moment after it starts may get its × up to
+  five seconds later. Tried by hand the same day (`GY-5`): an app opened while
+  the tab is open comes into the list with its name and its ×, and leaves it
+  when quit. After this: `make test` 815 tests in 105 suites, `make e2e` 80 in
+  11.
+
 ### Fixed: ⌥Space opened another app's window together with Search
 
 - With Google's Gemini open, which has the same key, ⌥Space opened both and
