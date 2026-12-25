@@ -977,6 +977,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     var animating: Bool { !anim.settled }
+    /// (A tab is told that it opened before the island sets out: open and not yet at the open size is on its way too.)
+    public var moving: Bool { animating || (isOpen && size != .expanded) }
     /// Whether it is being drawn 60 times a second.
     var ticking: Bool { ticker != nil }
     var popup: Popup? { popups.current }

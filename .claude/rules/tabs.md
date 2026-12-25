@@ -81,6 +81,9 @@ they switch it on in Settings.
   when the pointer comes onto something else, and in every frame while it says
   that it moves (`p.requestFrame()`). So what must change while the island
   opens has to ask; nothing may count on `draw` being called 60 times a second.
+- `opened()` is called before the island sets out for its size. `host.moving`
+  says whether it is still on its way; the Task Manager waits for it before
+  its first look at the Mac, so as not to measure its own opening.
 - `Painter.text` centres the text vertically in its rectangle. Give the text
   only the line height it needs, or use `top: true`.
 - `p.measure` measures one line unless told otherwise; for text that may wrap

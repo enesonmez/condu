@@ -11,6 +11,22 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Changed: the Task Manager measures once the island has opened
+
+- Opened on the Task Manager, the island showed Condu's own row at 5 to 6%, then
+  1 to 2%, then 0.4 to 0.5% (seen by the user on 2026-12-26). The first two were
+  the opening itself, which Condu draws: the first look at the Mac was taken the
+  moment the tab opened, the second 0.3 s later, in the middle of the movement.
+- The first look now waits until the island stands at its size (the tab asks
+  every tenth of a second), so the first numbers are about the Mac. Measured
+  with the processes really read, eight openings each (`docs/footprint.md`):
+  Condu's own row read 1.6 to 3.2% and then 0.5 to 1.0% before, 0.5 to 0.9% and
+  then 0.2 to 0.5% after. The list fills about half a second later.
+- A test caught the first try: a tab is told that it opened before the island
+  sets out, so the island looked as if it stood still. Tried by hand the same
+  day (`GY-6`). After this: `make test` 819 tests in 105 suites, `make e2e` 83
+  in 11.
+
 ### Changed: the open island takes half the memory on a Retina screen
 
 - With the Task Manager open Condu's own row read 70 to 80 MB on the built-in

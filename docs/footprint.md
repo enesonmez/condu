@@ -340,6 +340,26 @@ beş animasyonlu açılış ve kapanış.
 - **Ölçülmeyenler:** dış ekranda işlemci (orada bu tamponlar zaten yoktu;
   ölçüm sırasında ekran bağlı değildi), macOS 11–15.
 
+### İlk ölçüm ada açıldıktan sonra (26 Aralık 2026)
+
+Kullanıcı, ada Görev Yöneticisi'nde açılınca Condu'nun kendi satırında sırayla
+%5–6, %1–2, %0,4–0,5 gördü. İlk iki okuma açılışın kendisiydi: ilk bakış sekme
+açılır açılmaz, ikincisi 0,3 sn sonra, yani hareketin ortasında atılıyordu
+(betikli ölçümde o 0,35 saniyede 0,035–0,054 sn, sonraki saniyede 0,097–0,116 sn
+işlemci süresi). İlk bakış artık ada boyutuna varınca atılır. `c52b2be` ile bu
+değişiklik, sekizer animasyonlu açılış, makine sakinken (yük ortalaması 2,3):
+
+| Okuma | `c52b2be` | İlk bakış ada durunca |
+|---|---|---|
+| İlk | %1,62–3,23 (0,8 sn'de) | %0,54–0,92 (1,3–1,5 sn'de) |
+| İkinci | %0,53–1,04 | %0,22–0,48 |
+| Sonrakiler | %0,17–0,39 | %0,19–0,45 |
+
+Yüzdeler Mac'in payıdır (8 çekirdek). Okumalar satırı saniyede dört kez soran
+bir betikle alındı; durağan değerlerde o sormanın payı da vardır. Gerçek
+uygulamadaki açılış (imleç adanın içindeyken) ölçülmedi; kullanıcının gördüğü
+sayılar betiklilerin yaklaşık iki katıydı.
+
 ### Geçmiş: aynı senaryo yedi derlemede (25 Aralık 2026, gece)
 
 "Bellek arttı mı" sorusu üzerine geçmişten beş commit (her günün sonuncusu),

@@ -392,6 +392,30 @@ private func app(_ name: String) -> FrontApp {
         #expect(panel.debugState()["endable"] as? Int == 4)
     }
 
+    @Test func theFirstLookWaitsUntilTheIslandStandsAtItsSize() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        host.moving = true
+        panel.opened()
+        #expect(source.looks == 0 && panel.debugState()["measuring"] as? Bool == true, "nothing is measured while the island opens")
+        // (As its timer does, a tenth of a second on.)
+        panel.begin()
+        #expect(source.looks == 0)
+        host.moving = false
+        panel.begin()
+        #expect(source.looks == 1 && panel.debugState()["measured"] as? Bool == false, "the first look; numbers come with the second")
+        panel.measure()
+        #expect(panel.debugState()["measured"] as? Bool == true)
+        // Closed while it still waits: it waits no longer.
+        panel.closed()
+        host.moving = true
+        panel.opened()
+        panel.closed()
+        #expect(panel.debugState()["measuring"] as? Bool == false && source.looks == 2)
+    }
+
     @Test func aLookIsHandedTheOneBeforeUntilTheTabCloses() {
         TestClock.set()
         defer { TestClock.reset() }

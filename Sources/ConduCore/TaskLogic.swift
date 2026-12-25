@@ -66,6 +66,8 @@ public enum TaskLogic {
     /// How often the Mac is measured while the tab is open (seconds), and the first time sooner.
     public static let sampleEvery = 1.0
     public static let firstSample = 0.3
+    /// How often the tab looks whether the island has reached its size, before its first look at the Mac (seconds).
+    public static let islandWait = 0.1
     /// How long what macOS said about the apps is used while the same apps run (ns): an app can come to the Dock a moment after it starts.
     public static let namesEveryNs: UInt64 = 5_000_000_000
     /// How long a polite close may take before "Force end" is offered (ms).

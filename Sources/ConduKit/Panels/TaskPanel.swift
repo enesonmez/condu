@@ -40,6 +40,17 @@ final class TaskPanel: Panel {
         find = ""
         end = .idle
         scroll.jump(to: 0)
+        begin()
+    }
+
+    /// The first look, once the island stands at its size (the timer's, and the tests'). Taken while it opened, the
+    /// first numbers were about the opening itself: Condu's own row read 2.4 to 2.8% and then 1% (docs/footprint.md).
+    func begin() {
+        timer?.invalidate()
+        guard !host.moving else {
+            timer = Timer.main(TaskLogic.islandWait, repeats: false) { [weak self] _ in self?.begin() }
+            return
+        }
         measure()
         arm(TaskLogic.firstSample)
     }

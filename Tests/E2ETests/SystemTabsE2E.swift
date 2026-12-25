@@ -13,6 +13,25 @@ import Testing
         return abs(v - wanted) < within
     }
 
+    @Test func theTaskManagerLooksAtTheMacOnlyOnceTheIslandHasOpened() throws {
+        let app = try Condu(config: "[island]\nhover_delay_ms = 20\n")
+        func looks() throws -> Int { try app.send("service", ["processes": [String: Any]()])["looks"] as? Int ?? -1 }
+        try app.send("service", ["processes": ["apps": [["path": "/Applications/Browser.app/Contents/MacOS/Browser", "cpuMs": 300, "memoryMB": 400]]]])
+        // The tab the pointer will open is this one.
+        try app.open("taskmgr")
+        #expect(try app.waitPanel("taskmgr") { $0["measured"] as? Bool == true })
+        try app.send("close")
+        let before = try looks()
+        try app.send("hover", ["inside": true])
+        #expect(try app.wait { $0.bool("open") })
+        // Still on its way: nothing was measured yet. (On a Mac so slow that it has arrived already, this says nothing.)
+        let moving = try app.state().bool("animating"), early = try looks()
+        #expect(!moving || early == before, "\(early - before) looks while the island opened")
+        #expect(try app.wait { !$0.bool("animating") })
+        #expect(try app.waitPanel("taskmgr") { $0["measured"] as? Bool == true })
+        #expect(try looks() >= before + 2)
+    }
+
     @Test func screenTimeCountsTheAppInFrontAndKeepsNamesAndMinutesOnly() throws {
         let app = try Condu()
         try app.send("service", ["usage": ["front": "Code editor", "running": ["Code editor", "Browser"], "say": "front"]])

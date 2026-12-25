@@ -207,12 +207,15 @@ public final class ScriptedProcesses: ProcessSource {
     /// An app that doesn't quit when asked.
     public var stubborn: Set<String> = []
     private var taken = 0
+    /// How many measurements were asked for.
+    public private(set) var looks = 0
     /// How many measurements were handed the one before.
     public private(set) var followed = 0
 
     public init() {}
 
     public func sample(after last: SystemSample?) -> SystemSample {
+        looks += 1
         if last != nil { followed += 1 }
         guard !samples.isEmpty else { return SystemSample() }
         var s = samples[min(taken, samples.count - 1)]

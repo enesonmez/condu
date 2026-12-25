@@ -52,7 +52,7 @@ extension AppServices {
             }
             if let endable = told["endable"] as? [String] { source.endable = Set(endable) }
             if let stubborn = told["stubborn"] as? [String] { source.stubborn = Set(stubborn) }
-            return ["ok": true, "quits": source.quits, "forced": source.forced]
+            return ["ok": true, "quits": source.quits, "forced": source.forced, "looks": source.looks]
         }
         if let told = args["notices"] as? [String: Any], let source = app.island.services.notices as? ScriptedNotices {
             switch told["problem"] as? String {

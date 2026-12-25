@@ -1353,9 +1353,12 @@ kapalı olsa da çalışır.
 `TaskPanel` + `TaskLogic`, `History`, `EndState` (`ConduCore/TaskLogic.swift`)
 + `ProcessSource` (`MacProcesses`, `System/Processes.swift`).
 
-- **Ölçüm yalnızca sekme açıkken.** `opened()` hemen bir kez, 0,3 sn sonra bir
-  kez daha, sonra saniyede bir ölçer (arka planda; bir ölçüm sürerken yenisi
-  başlamaz). `closed()` zamanlayıcıyı kaldırır ve tutulan her şeyi bırakır:
+- **Ölçüm yalnızca sekme açıkken, ve ada yerine oturduktan sonra.** `opened()`
+  ada hâlâ yoldaysa (`host.moving`) 0,1 saniyede bir yeniden bakar; ada durunca
+  bir kez, 0,3 sn sonra bir kez daha, sonra saniyede bir ölçer (arka planda; bir
+  ölçüm sürerken yenisi başlamaz). Ada açılırken ölçülünce ilk sayılar açılışın
+  kendisini gösteriyordu ([footprint.md](footprint.md)). Ada zaten açıkken sekmeye
+  geçilince beklenmez. `closed()` zamanlayıcıyı kaldırır ve tutulan her şeyi bırakır:
   satırlar, önceki örnek, simgeler, grafikler.
 - **Çağrılar:** işlemci ve bellek için Mach host istatistikleri
   (`host_statistics`, `host_statistics64`); süreçler için libproc
