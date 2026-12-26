@@ -298,6 +298,36 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         }
     }
 
+    @Test func aPictureOfTheDaySwitchedOffWhileItIsOnItsWayDoesNotGoUp() throws {
+        let stub = try StubServer()
+        defer { stub.stop() }
+        let lock = NSLock()
+        var sent = false
+        stub.answer { r in
+            let answer = NetE2E.pictures(r)
+            guard r.host == "w.wallhaven.cc" else { return answer }
+            // (Long enough for a change of mind.)
+            Thread.sleep(forTimeInterval: 1)
+            lock.lock()
+            sent = true
+            lock.unlock()
+            return answer
+        }
+        let app = try Condu(config: "[wallpapers]\ndaily = true\nsection = \"calm\"\n", env: ["CONDU_NET": stub.address])
+        #expect(try app.wait { _ in stub.requests.contains { $0.host == "w.wallhaven.cc" } })
+        #expect(try app.send("setting", ["id": "wallpapers.daily", "value": false]).bool("written"))
+        #expect(try app.wait { _ in
+            lock.lock()
+            defer { lock.unlock() }
+            return sent
+        })
+        #expect(try app.waitPanel("wallpapers") { !$0.bool("dailyRunning") })
+        #expect(try app.send("service", ["desktop": true]).strings("sets").isEmpty)
+        // And wanted again, it does.
+        #expect(try app.send("setting", ["id": "wallpapers.daily", "value": true]).bool("written"))
+        #expect(try app.wait(10) { _ in try! app.send("service", ["desktop": true]).strings("sets").count == 1 })
+    }
+
     @Test func wallpapersAreListedCutToTheScreenAndPutOnTheDesktop() throws {
         let stub = try StubServer()
         defer { stub.stop() }

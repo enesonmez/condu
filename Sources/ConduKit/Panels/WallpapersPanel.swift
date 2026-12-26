@@ -33,14 +33,17 @@ final class WallpapersPanel: Panel {
     /// A word about what a click did, and until when it shows (ms).
     private var note: (words: String, until: Int)?
     /// The picture of the day: when it was last seen to, and for what.
-    private var dailyAt: (at: Int, day: Int, section: WallSection)?
+    private var dailyAt: (at: Int, day: Int, section: WallSection, ok: Bool)?
     private var dailyRunning = false
+    /// Something was to be seen to while it ran.
+    private var dailyAgain = false
     private var open = false
     private var hourly: Timer?
     private var observers: [NSObjectProtocol] = []
     /// macOS tells several times of one screen that comes: looked at once that is over.
     let screensSettle = Debounce(2)
-    private lazy var jobs = WallpaperJobs(host: host) { [weak self] in self?.news($0) }
+    private lazy var jobs = WallpaperJobs(host: host, wanted: { [weak self] in self?.observers.isEmpty == false ? self?.daily : nil },
+                                          news: { [weak self] in self?.news($0) })
 
     init(host: PanelHost) {
         super.init(id: .wallpapers, host: host)
@@ -81,6 +84,7 @@ final class WallpapersPanel: Panel {
             NSWorkspace.shared.notificationCenter.removeObserver($0)
         }
         observers = []
+        jobs.stop()
     }
 
     /// A look every hour while a picture of the day is wanted; none otherwise.
@@ -94,16 +98,21 @@ final class WallpapersPanel: Panel {
     }
 
     private func seeToDaily() {
-        guard let section = daily, !dailyRunning, WallDesk.dailyDue(dailyAt, now: nowMs, today: today, section: section) else { return }
-        dailyRunning = true
-        dailyAt = (nowMs, today, section)
+        guard let section = daily, WallDesk.dailyDue(dailyAt, now: nowMs, today: today, section: section), dailyFree() else { return }
+        dailyAt = (nowMs, today, section, true)
         jobs.daily(section)
     }
 
     private func seeToScreens() {
-        guard daily != nil, !dailyRunning else { return }
-        dailyRunning = true
+        guard daily != nil, dailyFree() else { return }
         jobs.screensChanged()
+    }
+
+    /// Whether another run may start now; if not, it is seen to again once this one is over.
+    private func dailyFree() -> Bool {
+        dailyAgain = dailyRunning
+        dailyRunning = true
+        return !dailyAgain
     }
 
     override func configChanged() {
@@ -144,7 +153,8 @@ final class WallpapersPanel: Panel {
             moving = m
             if m { cards[.yours] = nil }
         case .card(let pick, let image):
-            guard open else { return }
+            // (One of the section before may still be on its way.)
+            guard open, pick == .yours || shelves[section]?.pictures.contains(where: { .picture($0.id) == pick }) == true else { return }
             cards[pick] = image
         case .pickAgain(let screen):
             if let url = URL(string: SystemSettings.Page.wallpaper.rawValue) { host.open(url) }
@@ -155,17 +165,27 @@ final class WallpapersPanel: Panel {
             shelves[s, default: Shelf()].looking = false
             shelves[s, default: Shelf()].looked = (nowMs, today, why == nil)
             if s == section { trouble = why }
+        case .unfinished(let s):
+            shelves[s, default: Shelf()].looking = false
+            if s == section, open { look() }
         case .changed(let why):
             trouble = why
             if let next = changes.done() { jobs.choose(next) }
         case .daily(let why):
             dailyRunning = false
-            if why == WallpaperJobs.later {
+            if why == WallpaperJobs.later || why == WallpaperJobs.unwanted {
                 dailyAt = nil
             } else if let why = why {
-                // Looked for again with the next look.
-                dailyAt = nil
+                // Looked for again with a look that comes a while later.
+                dailyAt?.ok = false
                 trouble = why
+            }
+            // (Not in full screen: its end is a change of the Space, which looks again. Nor once the tab is off.)
+            let again = dailyAgain && why != WallpaperJobs.later && !observers.isEmpty
+            dailyAgain = false
+            if again {
+                seeToDaily()
+                seeToScreens()
             }
         }
         host.redraw()

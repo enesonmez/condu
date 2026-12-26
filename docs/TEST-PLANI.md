@@ -333,7 +333,7 @@ Ağ (`NetE2E.swift`; sonuncusu istenmedikçe atlanır):
    Sistem Ayarları'nı açar.
 8. Her gün yeni duvar kağıdı, ada kapalıyken konur; bir uygulama tam ekrandayken
    değil, tam ekran bitince. Sonradan bağlanan ekrandaki eski Condu resminin
-   yerine de konur.
+   yerine de konur. Resim yoldayken kapatılırsa konmaz.
 9. Ada renklerini masaüstünün resminden alır.
 10. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
 

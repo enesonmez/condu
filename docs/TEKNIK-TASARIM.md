@@ -1059,7 +1059,9 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 - **İşler** (`WallpaperJobs`) arka planda, `work.inTurn` ile tek tek yapılır:
   bölümün bugünkü listesi, küçük kartlar, tam resmi getirip kesmek, masaüstüne
   koymak, kullanıcınınkine dönmek, temizlik. Sekmeye sonuçları ana kuyrukta
-  bildirir.
+  bildirir. Küçük kartlar daha yeni bir işe yol verir: indirilmekte olan karttan
+  sonra iş biter (`WallNews.unfinished`) ve bölüm hâlâ görünüyorsa sıranın sonuna
+  yeniden girer.
 - **Tıklama.** Tam resim getirilir (en çok 40 MB; JPEG ya da PNG gibi
   başlamıyorsa reddedilir), ortasından en büyük ekranın piksel boyutuna tam
   kesilir, JPEG olarak yeniden yazılır (`PictureTools.cut`) ve
@@ -1085,7 +1087,10 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   zamanlayıcı yoktur). Bir ekranda tam ekran bir uygulama varken
   (`Desktop.fullscreen`) konmaz: macOS resmi öndeki Space'e, yani o uygulamanın
   geçici Space'ine koyar ve uygulama tam ekrandan çıkınca resim onunla gider
-  (21 Aralık 2026'da macOS'in duvar kağıdı kaydında görüldü). İş bunu
+  (21 Aralık 2026'da macOS'in duvar kağıdı kaydında görüldü). Hâlâ istenip
+  istenmediğine ve tam ekrana, hizmete bir şey sorulmadan önce ve resim konmadan
+  hemen önce bakılır (`notNow`). Gelmeyen resim en erken 20 saniye sonraki bir
+  bakışta yeniden istenir. İş tam ekranı
   `WallpaperJobs.later` diye bildirir, kullanıcıya bir şey denmez; tam ekrandan
   çıkış bir Space değişimidir, resim o zaman konur. Aynı
   resim iki kez konmaz (`kept.json` içindeki `daily`), yani kendi resmine dönen

@@ -484,9 +484,12 @@ private func json(_ text: String) -> Any? {
         #expect(!WallDesk.stale((at: 0, day: 1, ok: false), now: 19_000, today: 1))
         #expect(WallDesk.stale((at: 0, day: 1, ok: false), now: 20_000, today: 1))
         #expect(WallDesk.dailyDue(nil, now: 0, today: 1, section: .calm))
-        #expect(!WallDesk.dailyDue((at: 0, day: 1, section: .calm), now: 1000, today: 1, section: .calm))
-        #expect(WallDesk.dailyDue((at: 0, day: 1, section: .calm), now: 1000, today: 1, section: .space))
-        #expect(WallDesk.dailyDue((at: 0, day: 1, section: .calm), now: 1000, today: 2, section: .calm))
+        #expect(!WallDesk.dailyDue((at: 0, day: 1, section: .calm, ok: true), now: 1000, today: 1, section: .calm))
+        #expect(WallDesk.dailyDue((at: 0, day: 1, section: .calm, ok: true), now: 1000, today: 1, section: .space))
+        #expect(WallDesk.dailyDue((at: 0, day: 1, section: .calm, ok: true), now: 1000, today: 2, section: .calm))
+        // One that failed: soon again, but not with every look.
+        #expect(!WallDesk.dailyDue((at: 0, day: 1, section: .calm, ok: false), now: 1000, today: 1, section: .calm))
+        #expect(WallDesk.dailyDue((at: 0, day: 1, section: .calm, ok: false), now: WallDesk.retryMs, today: 1, section: .calm))
     }
 }
 

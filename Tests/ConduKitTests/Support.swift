@@ -298,13 +298,16 @@ final class HeldWork {
     init(_ host: FakeHost) {
         let work = Work.inline
         work.run = { self.jobs.append($0) }
+        work.inTurn = { self.jobs.append($0) }
         host.services.slots["work"] = work
     }
 
-    /// Does what waits, but not what that asks for in turn.
-    func release() {
+    /// Does what waits, but not what that asks for in turn. Gives how much it was.
+    @discardableResult
+    func release() -> Int {
         let now = jobs
         jobs = []
         now.forEach { $0() }
+        return now.count
     }
 }

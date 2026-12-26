@@ -748,6 +748,157 @@ private func pixelSize(_ url: URL) -> [Int] {
 
     var folder: (FakeHost) -> URL { { FileGate.resolved($0.gate.dataDir).appendingPathComponent("wallpapers") } }
 
+    static func isFull(_ url: String) -> Bool { url.hasPrefix("https://w.wallhaven.cc/full/") }
+    static func isCard(_ url: String) -> Bool { url.hasPrefix("https://th.wallhaven.cc/lg/") }
+    func space() { NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: nil) }
+
+    /// A tab whose services do `meanwhile` while the `n`th address `like` this is on its way.
+    func made(_ config: String, like: @escaping (String) -> Bool, _ n: Int = 1, meanwhile: @escaping (FakeHost, WallpapersPanel) -> Void)
+        -> (FakeHost, FakeNet, WallpapersPanel) {
+        TestClock.set()
+        let host = FakeHost(config: config), net = host.fakeNet()
+        _ = own(host)
+        let panel = WallpapersPanel(host: host)
+        host.onConfig = { [weak panel] in panel?.configChanged() }
+        var seen = 0
+        net.answers = { [unowned host, weak panel] url in
+            if like(url) {
+                seen += 1
+                if seen == n, let panel = panel { meanwhile(host, panel) }
+            }
+            return WallpapersTab.services(url)
+        }
+        return (host, net, panel)
+    }
+
+    @Test func aPictureOfTheDayNobodyWantsAnyMoreStaysAway() {
+        defer { TestClock.reset() }
+        let on = "[wallpapers]\ndaily = true\nsection = \"calm\"\n"
+        // Switched off while the picture was on its way.
+        let (host, _, panel) = made(on, like: Self.isFull) { host, _ in host.setConfig(table: "wallpapers", key: "daily", value: "false") }
+        panel.start()
+        #expect(host.desk.sets.isEmpty && panel.debugState()["trouble"] == nil && panel.debugState()["dailyRunning"] as? Bool == false)
+        panel.stop()
+        // The whole tab switched off.
+        let (host2, _, panel2) = made(on, like: Self.isFull) { _, panel in panel.stop() }
+        panel2.start()
+        #expect(host2.desk.sets.isEmpty)
+        // Another section instead: its picture goes up, at once and alone.
+        let (host3, net3, panel3) = made(on, like: Self.isFull) { host, _ in host.setConfig(table: "wallpapers", key: "section", value: "\"nature\"") }
+        panel3.start()
+        #expect(host3.desk.sets.count == 1 && net3.asked.filter(Self.isFull).count >= 1)
+        #expect(FileManager.default.fileExists(atPath: folder(host3).appendingPathComponent("list-nature.json").path), "nature was asked for")
+        #expect(panel3.debugState()["dailyRunning"] as? Bool == false)
+        panel3.stop()
+    }
+
+    @Test func whileAnAppIsInFullScreenNoServiceIsAsked() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[wallpapers]\ndaily = true\nsection = \"today\"\n"), net = host.fakeNet(WallpapersTab.services)
+        _ = own(host)
+        host.desk.fullscreen = true
+        let panel = WallpapersPanel(host: host)
+        panel.start()
+        for _ in 0..<10 { space() }
+        #expect(net.asked.isEmpty && host.desk.sets.isEmpty)
+        host.desk.fullscreen = false
+        space()
+        #expect(host.desk.sets.count == 1 && net.asked.count == 3, "the two halves of the list and the picture, once it may go up")
+        panel.stop()
+    }
+
+    /// A projector is plugged in and the talk begins before the picture is there. The looks must not go on asking for each other.
+    @Test func aScreenAndThenAFullScreenAppWhileItIsFetchedEndInWaiting() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[wallpapers]\ndaily = true\nsection = \"calm\"\n"), held = HeldWork(host)
+        host.fakeNet(WallpapersTab.services)
+        _ = own(host)
+        let panel = WallpapersPanel(host: host)
+        func rounds() -> Int { (0..<50).first { _ in held.release() == 0 } ?? 50 }
+        panel.start()
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        panel.screensSettle.flush()
+        host.desk.fullscreen = true
+        #expect(rounds() < 5)
+        #expect(host.desk.sets.isEmpty && panel.debugState()["dailyRunning"] as? Bool == false)
+        host.desk.fullscreen = false
+        space()
+        #expect(rounds() < 5 && host.desk.sets.count == 1, "its end puts it up")
+        panel.stop()
+    }
+
+    @Test func aPictureOfTheDayThatDoesNotArriveIsNotAskedForAtEveryChangeOfTheSpace() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[wallpapers]\ndaily = true\nsection = \"calm\"\n")
+        let net = host.fakeNet { Self.isFull($0) ? nil : WallpapersTab.services($0) }
+        _ = own(host)
+        let panel = WallpapersPanel(host: host)
+        panel.start()
+        for _ in 0..<10 { space() }
+        #expect(net.asked.filter(Self.isFull).count == 1)
+        net.answers = WallpapersTab.services
+        TestClock.advance(minutes: 1)
+        space()
+        #expect(host.desk.sets.count == 1, "a while later it is")
+        panel.stop()
+    }
+
+    @Test func screensThatComeWhileAPictureIsFetchedGetItToo() {
+        defer { TestClock.reset() }
+        let (host, _, panel) = made("[wallpapers]\ndaily = true\nsection = \"calm\"\n", like: Self.isFull, 2) { host, panel in
+            // The second full picture is the one for the larger screen: a third screen comes meanwhile.
+            host.desk.shown.append(DeskSlot(screen: "3", path: (host.desk.shown[0].path as NSString).deletingLastPathComponent + "/wh-older1-jpg_640x360.jpg"))
+            NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+            panel.screensSettle.flush()
+        }
+        panel.start()
+        let old = (host.desk.shown[0].path as NSString).deletingLastPathComponent + "/wh-older1-jpg_640x360.jpg"
+        host.desk.size = PixelSize(1280, 720)
+        host.desk.shown.append(DeskSlot(screen: "2", path: old))
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        panel.screensSettle.flush()
+        #expect(host.desk.shown.count == 3 && !host.desk.shown.contains { $0.path == old }, "\(host.desk.shown.map(\.path))")
+        panel.stop()
+    }
+
+    @Test func aClickDoesNotWaitForTheSmallCards() throws {
+        defer { TestClock.reset() }
+        let (host, net, panel) = made("", like: Self.isCard, 3) { _, panel in panel.act(Action("wall.pick", "wh-abcd00-jpg")) }
+        panel.start()
+        panel.opened()
+        #expect(host.desk.sets.count == 1)
+        #expect(net.asked.firstIndex(where: Self.isFull) == 4, "after the list and the three cards that were on their way")
+        #expect(net.asked.filter(Self.isCard).count == 9 && panel.debugState()["cards"] as? Int == 10, "the others come afterwards, each once")
+        panel.stop()
+    }
+
+    @Test func anotherSectionDoesNotWaitForTheCardsOfTheOneBefore() {
+        defer { TestClock.reset() }
+        // (The sections of the same service would share their made-up pictures.)
+        let (host, net, panel) = made("", like: Self.isCard, 3) { _, panel in panel.act(Action("wall.section", "photos")) }
+        defer { withExtendedLifetime(host) {} }
+        panel.start()
+        panel.opened()
+        #expect(net.asked.filter(Self.isCard).count == 3, "no more of them")
+        #expect(panel.debugState()["section"] as? String == "photos" && panel.debugState()["cards"] as? Int == 2, "only what is on view is held")
+        // Back again: the rest is fetched then.
+        panel.act(Action("wall.section", "calm"))
+        #expect(net.asked.filter(Self.isCard).count == 9 && panel.debugState()["cards"] as? Int == 10)
+        panel.stop()
+        // And none once the tab is switched off.
+        let (host2, net2, panel2) = made("", like: Self.isCard, 3) { _, panel in
+            panel.closed()
+            panel.stop()
+        }
+        defer { withExtendedLifetime(host2) {} }
+        panel2.start()
+        panel2.opened()
+        #expect(net2.asked.filter(Self.isCard).count == 3)
+    }
+
     @Test func nothingIsAskedBeforeTheTabIsOpened() {
         TestClock.set()
         defer { TestClock.reset() }

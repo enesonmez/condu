@@ -20,6 +20,8 @@ enum WallNews {
     case pickAgain(String?)
     /// The section's list is up to date, or why not.
     case looked(WallSection, String?)
+    /// The section gave way to something the user asked for since: not all of its cards are there.
+    case unfinished(WallSection)
     /// A change is done, or why not.
     case changed(String?)
     /// The picture of the day is up, or why not.
@@ -31,8 +33,8 @@ final class WallpaperJobs {
     static let offline = "The picture service didn't answer"
     static let notSet = "macOS didn't take the picture"
     static let notKept = "Couldn't remember your own wallpaper, so nothing was changed"
-    /// Not said to the user: the picture of the day waits for the next look.
-    static let later = "later"
+    /// Not said to the user: the picture of the day waits for the next look, or nobody wants it any more.
+    static let later = "later", unwanted = "unwanted"
     static let notSaved = "Couldn't save the picture"
     static let noOwn = "There is no wallpaper of your own to go back to"
     /// Posted (on the main thread) when Condu has changed the desktop's picture.
@@ -45,10 +47,15 @@ final class WallpaperJobs {
     private let desktop: Desktop
     private let work: Work
     private let news: (WallNews) -> Void
+    /// The section a new picture is wanted from every day, asked on the main thread; nil when none is, or the tab is gone.
+    private let wanted: () -> WallSection?
     private let folder: URL
     private let small: URL
+    /// Counts what was asked for (on the main thread), so that fetching the small cards can give way to something newer.
+    private var asked = 0
 
-    init(host: PanelHost, news: @escaping (WallNews) -> Void) {
+    init(host: PanelHost, wanted: @escaping () -> WallSection?, news: @escaping (WallNews) -> Void) {
+        self.wanted = wanted
         gate = host.gate
         net = host.services.net
         desktop = host.services.desktop
@@ -57,6 +64,9 @@ final class WallpaperJobs {
         folder = FileGate.resolved(host.gate.dataDir).appendingPathComponent("wallpapers")
         small = folder.appendingPathComponent("small")
     }
+
+    /// The tab is switched off: no more cards are fetched.
+    func stop() { asked += 1 }
 
     private func send(_ n: WallNews) {
         let news = self.news
@@ -116,6 +126,8 @@ final class WallpaperJobs {
         let slots = desktop.slots(), size = desktop.screenSize, standIn = desktop.standIn
         let today = WallClock.today().number
         let home = gate.home.path
+        asked += 1
+        let turn = asked
         work.inTurn { [self] in
             ready()
             let known: WallListed = read(WallSources.listFile(section)) ?? WallListed()
@@ -128,7 +140,7 @@ final class WallpaperJobs {
             send(.moving(own.contains { $0 == standIn }))
             if let path = own.first(where: { $0 != standIn }), WallDesk.readsWithoutAsking(path, home: home) { sendCard(.yours, URL(fileURLWithPath: path)) }
             for p in known.pictures { sendCard(.picture(p.id), smallFile(p.id)) }
-            if refresh { send(.looked(section, lookForNew(section, known, size: size, today: today))) }
+            if refresh, !lookForNew(section, known, size: size, today: today, turn: turn) { send(.unfinished(section)) }
         }
     }
 
@@ -144,10 +156,17 @@ final class WallpaperJobs {
         return new
     }
 
-    private func lookForNew(_ section: WallSection, _ known: WallListed, size: PixelSize, today: Int) -> String? {
-        guard let new = todays(section, size: size, today: today) else { return WallpaperJobs.offline }
+    /// False when something newer was asked for meanwhile: the user would wait for all these cards.
+    private func lookForNew(_ section: WallSection, _ known: WallListed, size: PixelSize, today: Int, turn: Int) -> Bool {
+        func givesWay() -> Bool { work.onMain { asked != turn } }
+        if givesWay() { return false }
+        guard let new = todays(section, size: size, today: today) else {
+            send(.looked(section, WallpaperJobs.offline))
+            return true
+        }
         if new.pictures != known.pictures { send(.pictures(section, new.pictures)) }
         for p in new.pictures {
+            if givesWay() { return false }
             let file = smallFile(p.id)
             if exists(file) {
                 if !known.pictures.contains(p) { sendCard(.picture(p.id), file) }
@@ -159,7 +178,8 @@ final class WallpaperJobs {
             sendCard(.picture(p.id), file)
         }
         tidy(work.onMain { desktop.slots() })
-        return nil
+        send(.looked(section, nil))
+        return true
     }
 
     /// Deletes what nothing needs any more: old pictures off the desktop and
@@ -197,17 +217,26 @@ final class WallpaperJobs {
         init(_ words: String) { self.words = words }
     }
 
-    /// Puts picture `id` on every screen (or on those of `screens`), remembering the user's own first.
-    /// Gives back why it didn't work, if it didn't.
-    private func putUp(_ id: String, size: PixelSize, daily: Bool = false, on screens: [String]? = nil) -> String? {
+    /// Why the picture of the day must not go up now, nil when it may: the user has changed their mind while it was
+    /// fetched, or an app is in full screen (it comes by itself, maybe over a film). `section`: nil for any.
+    private func notNow(_ section: WallSection?) -> String? {
+        work.onMain {
+            guard let wanted = wanted(), section == nil || section == wanted else { return WallpaperJobs.unwanted }
+            return desktop.fullscreen ? WallpaperJobs.later : nil
+        }
+    }
+
+    /// Puts picture `id` on every screen (or on those of `screens`), remembering the user's own first; `not` is asked
+    /// before it is fetched and again before it goes up. Gives back why it didn't work, if it didn't.
+    private func putUp(_ id: String, size: PixelSize, unless not: () -> String? = { nil }, on screens: [String]? = nil) -> String? {
+        if let why = not() { return why }
         let file: URL
         switch fullFile(id, size: size) {
         case .failure(let e): return e.words
         case .success(let f): file = f
         }
         let trouble: String? = work.onMain {
-            // Clicked, the island is in front; the picture of the day comes by itself, maybe over a film.
-            if daily, desktop.fullscreen { return WallpaperJobs.later }
+            if let why = not() { return why }
             let slots = desktop.slots()
             guard !slots.isEmpty else { return WallpaperJobs.notSet }
             guard let kept = readKept() else { return WallpaperJobs.notKept }
@@ -264,6 +293,7 @@ final class WallpaperJobs {
 
     /// Changes the wallpaper, as clicked.
     func choose(_ pick: WallPick) {
+        asked += 1
         let size = desktop.screenSize
         work.inTurn { [self] in
             let trouble: String?
@@ -281,9 +311,15 @@ final class WallpaperJobs {
 
     /// Puts the section's picture of the day up if it hasn't been yet.
     func daily(_ section: WallSection) {
+        asked += 1
         let size = desktop.screenSize
         let today = WallClock.today().number
         work.inTurn { [self] in
+            // (Before any list is asked for: in full screen every change of the Space comes here.)
+            if let why = notNow(section) {
+                send(.daily(why))
+                return
+            }
             ready()
             guard let first = todays(section, size: size, today: today)?.pictures.first else {
                 send(.daily(WallpaperJobs.offline))
@@ -297,7 +333,7 @@ final class WallpaperJobs {
                 send(.daily(bringUp(kept, size: size)))
                 return
             }
-            let trouble = putUp(first.id, size: size, daily: true)
+            let trouble = putUp(first.id, size: size, unless: { notNow(section) })
             if trouble == nil {
                 note { ($0.daily, $0.byHand) = (first.id, false) }
                 afterChange()
@@ -316,7 +352,7 @@ final class WallpaperJobs {
     private func bringUp(_ kept: WallKept, size: PixelSize) -> String? {
         let late = WallDesk.behind(work.onMain { desktop.slots() }, kept, folder: folder.path)
         guard !late.isEmpty else { return nil }
-        let trouble = putUp(kept.daily, size: size, daily: true, on: late)
+        let trouble = putUp(kept.daily, size: size, unless: { notNow(nil) }, on: late)
         if trouble == nil { afterChange() }
         return trouble
     }

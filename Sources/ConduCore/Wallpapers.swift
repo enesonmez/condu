@@ -457,9 +457,10 @@ public enum WallDesk {
         return l.day != today || now - l.at >= (l.ok ? freshMs : retryMs)
     }
 
-    public static func dailyDue(_ last: (at: Int, day: Int, section: WallSection)?, now: Int, today: Int, section: WallSection) -> Bool {
+    /// The same for the picture of the day. `ok` is false once it didn't work.
+    public static func dailyDue(_ last: (at: Int, day: Int, section: WallSection, ok: Bool)?, now: Int, today: Int, section: WallSection) -> Bool {
         guard let l = last else { return true }
-        return l.day != today || l.section != section || now - l.at >= freshMs
+        return l.section != section || stale((l.at, l.day, l.ok), now: now, today: today)
     }
 }
 
