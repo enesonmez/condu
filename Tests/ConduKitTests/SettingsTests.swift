@@ -430,6 +430,15 @@ import Testing
         mac.draw("general", "settings-broken-file")
         try mac.host.gate.write(Data("[popups]\nmic = true\n".utf8), to: mac.host.gate.dataDir.appendingPathComponent("config.toml"))
         #expect(mac.settings.apply("popups.mic", .bool(false)) && !says("can't be read as it is"))
+        // One that can be read and not written: no switch turns back without a word.
+        let folder = mac.host.gate.dataDir.path, fm = FileManager.default
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
+        #expect(!mac.settings.apply("popups.mic", .bool(true)) && says("config.toml can't be written to"))
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder)
+        #expect(mac.settings.apply("popups.mic", .bool(true)))
+        mac.settings.refresh()
+        #expect(!says("can't be written to"))
     }
 
     /// Nothing is told to macOS: `tell` stands in for it.
@@ -605,6 +614,18 @@ import Testing
         store.reload()
         #expect(!store.stuck && store.problems.count == 1 && store.config.island.expandedW == 560 && store.config.music.lyrics)
         #expect(store.set(table: "music", key: "player", value: "\"music\""))
+    }
+
+    @Test func aFolderThatTakesNoFileIsKnownUntilItTakesOneAgain() throws {
+        let store = ConfigStore(gate: host.gate)
+        let folder = host.gate.dataDir.path, fm = FileManager.default
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
+        #expect(!store.set(table: "music", key: "lyrics", value: "true") && store.shut && !store.stuck && !store.config.music.lyrics)
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder)
+        #expect(store.set(table: "music", key: "lyrics", value: "true") && !store.shut)
+        // A value that is refused is another matter.
+        #expect(!store.set(table: "island", key: "idle", value: "\"nonsense\"") && !store.shut)
     }
 
     /// One harmless problem before, one that spoils the whole file after: the same number, not the same trouble.

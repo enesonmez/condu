@@ -32,6 +32,9 @@ was taken out again once to see its test fail.
   as before.
 - Island: text a program types and enters in one go stayed in the field, and a
   second Return added the task again.
+- Settings: with a config.toml that can be read but not written (a link into the
+  user's own files) every switch went back without a word. Settings and the tab
+  say so.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

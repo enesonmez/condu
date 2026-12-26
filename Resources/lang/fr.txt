@@ -545,3 +545,4 @@ Move Condu to a folder of your own first.	Déplacez d'abord Condu dans un de vos
 call mum 6pm	appeler maman 18:00
 The update couldn't be put in place. Nothing has changed.	Impossible d'installer la mise à jour. Rien n'a changé.
 That is more than {} pages	Cela fait plus de {} pages
+config.toml can't be written to	Impossible d'écrire dans config.toml

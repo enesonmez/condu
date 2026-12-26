@@ -545,3 +545,4 @@ Move Condu to a folder of your own first.	Mova o Condu para uma pasta sua primei
 call mum 6pm	ligar para a mãe 18:00
 The update couldn't be put in place. Nothing has changed.	Não foi possível aplicar a atualização. Nada foi alterado.
 That is more than {} pages	São mais de {} páginas
+config.toml can't be written to	Não é possível gravar em config.toml

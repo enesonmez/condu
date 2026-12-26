@@ -367,7 +367,9 @@ tutar.
 - **`ConfigStore`:** dosyayı açılışta okur; veri klasörünü ve dosyayı
   `DispatchSource` ile izler (kimi düzenleyici yeni dosya yazıp eskisinin üstüne
   taşır, kimi olanın içine yazar). Değişiklik 0,2 sn bekletilip okunur; gerçekten bir şey
-  değiştiyse `onChange` çağrılır. Dosya bütünüyle kullanılamıyorsa (`stuck`)
+  değiştiyse `onChange` çağrılır. Okunup yazılamayan dosyayı (`shut`; dosya
+  almayan klasör ya da Condu'nun yeri olmayan bir yere bağ) Ayarlar ve düğmesine
+  basılan sekme söyler. Dosya bütünüyle kullanılamıyorsa (`stuck`)
   o an geçerli olan ayarlar kalır (açılışta varsayılanlar, pano geçmişi
   kapalı: yoksa daha uzun bir geçmiş kırpılırdı) ve dosyaya
   hiçbir şey yazılmaz; dosya düzelince her şey kendiliğinden sürer.

@@ -545,3 +545,4 @@ Move Condu to a folder of your own first.	पहले Condu को अपने
 call mum 6pm	माँ को फ़ोन करना 18:00
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
 That is more than {} pages	यह {} से ज़्यादा पृष्ठों का है
+config.toml can't be written to	config.toml में लिखा नहीं जा सकता

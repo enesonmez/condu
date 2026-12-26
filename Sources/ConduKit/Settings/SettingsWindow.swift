@@ -266,6 +266,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         if store.stuck {
             warn(tr("config.toml can't be read as it is. Your settings stay as they were, and none can be changed until it is mended.")
                 + problems)
+        } else if store.shut {
+            warn(tr("config.toml can't be written to"))
         }
 
         for row in rows {

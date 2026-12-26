@@ -11,6 +11,8 @@ public final class ConfigStore {
     public private(set) var text = ""
     /// The file can't be read as it is: the settings stay as they were and nothing is written.
     public private(set) var stuck = false
+    /// The last change couldn't be written: the folder takes no file, or config.toml is a link to a place that isn't Condu's.
+    public private(set) var shut = false
     public let gate: FileGate
     public var onChange: (() -> Void)?
 
@@ -47,6 +49,7 @@ public final class ConfigStore {
     @discardableResult
     func reload() -> Bool {
         let before = (config, text, problems)
+        shut = false
         if let fresh = read() {
             let (parsed, found) = Config.parse(fresh)
             problems = found
@@ -92,7 +95,8 @@ public final class ConfigStore {
             Log.debug("config: \(table).\(key) not written: it would not be valid")
             return false
         }
-        return (try? gate.write(next, to: url)) != nil
+        shut = (try? gate.write(next, to: url)) == nil
+        return !shut
     }
 
     /// Tells `onChange` when the file is edited. Most editors write a new one and move it over the old, which only the

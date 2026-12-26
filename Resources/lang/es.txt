@@ -545,3 +545,4 @@ Move Condu to a folder of your own first.	Mueve primero Condu a una carpeta tuya
 call mum 6pm	llamar a mamá 18:00
 The update couldn't be put in place. Nothing has changed.	No se pudo aplicar la actualización. No ha cambiado nada.
 That is more than {} pages	Son más de {} páginas
+config.toml can't be written to	No se puede escribir en config.toml

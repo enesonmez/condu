@@ -271,6 +271,23 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(island.isOpen)
     }
 
+    @Test func aSettingThatCannotBeWrittenIsSaid() throws {
+        let island = island()
+        defer { island.shutdown() }
+        // As with a config.toml kept among the user's own files, and a link to it here: Condu doesn't write there.
+        let own = host.root.appendingPathComponent("dotfiles.toml"), link = island.store.url
+        try Data("[general]\nlanguage = \"en\"\n".utf8).write(to: own)
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: own)
+        island.setConfig(table: "music", key: "lyrics", value: "true")
+        #expect(island.popup?.title == "Nothing was changed" && island.popup?.body == "config.toml can't be written to")
+        #expect(try String(contentsOf: own, encoding: .utf8) == "[general]\nlanguage = \"en\"\n")
+        // A file of its own again: nothing more to say.
+        try FileManager.default.removeItem(at: link)
+        island.setConfig(table: "music", key: "lyrics", value: "true")
+        #expect(!island.store.shut && island.config.music.lyrics)
+    }
+
     @Test func whileAPictureOfTheScreenIsTakenItStaysAwayAndAReminderWaits() {
         let island = island()
         defer { island.shutdown() }

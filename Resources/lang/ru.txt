@@ -545,3 +545,4 @@ Move Condu to a folder of your own first.	Сначала переместите 
 call mum 6pm	позвонить маме 18:00
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
 That is more than {} pages	Это больше {} страниц
+config.toml can't be written to	В config.toml нельзя записывать

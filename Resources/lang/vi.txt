@@ -545,3 +545,4 @@ Move Condu to a folder of your own first.	Trước tiên, hãy chuyển Condu v�
 call mum 6pm	gọi cho mẹ 18:00
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
 That is more than {} pages	Dài hơn {} trang
+config.toml can't be written to	Không thể ghi vào config.toml
