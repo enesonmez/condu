@@ -548,3 +548,4 @@ That is more than {} pages	Dài hơn {} trang
 config.toml can't be written to	Không thể ghi vào config.toml
 That couldn't be saved	Không thể lưu
 Is the disk full? Condu tries again.	Ổ đĩa đã đầy? Condu sẽ thử lại.
+If yours is one that moves, Condu can't bring it back.	Nếu hình nền của bạn là loại động, Condu không thể khôi phục.

@@ -548,3 +548,4 @@ That is more than {} pages	यह {} से ज़्यादा पृष्�
 config.toml can't be written to	config.toml में लिखा नहीं जा सकता
 That couldn't be saved	सहेजा नहीं जा सका
 Is the disk full? Condu tries again.	क्या डिस्क भर गई है? Condu फिर कोशिश करेगा।
+If yours is one that moves, Condu can't bring it back.	अगर आपका वॉलपेपर चलता है, तो Condu उसे वापस नहीं ला सकता।

@@ -54,6 +54,8 @@ was taken out again once to see its test fail.
   did not arrive is not asked for at every change of Space.
 - Widgets: with the island open on another tab, any changed setting asked for the
   weather. Only the open Widgets tab does.
+- Wallpapers: the switch in Settings says that a wallpaper that moves can't be
+  brought back; the tab always did.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

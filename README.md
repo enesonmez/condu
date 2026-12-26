@@ -932,7 +932,7 @@ you probably copied the calendar's public page instead of its secret address.
 by giving macOS the file it showed before. For the ones that move (macOS 14 and
 later) macOS names the same file to every app, whichever of them it is, so there
 is nothing to go back to. Condu says so before it changes one: that takes a second
-click. "Yours" then opens System Settings, Wallpaper, where you choose it again.
+click, and the switch in Settings says it below. "Yours" then opens System Settings, Wallpaper, where you choose it again.
 
 **Why is there no card for my own wallpaper?** If its file is in your Desktop,
 Documents or Downloads folder, in iCloud Drive or on another drive, macOS

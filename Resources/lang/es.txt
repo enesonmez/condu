@@ -548,3 +548,4 @@ That is more than {} pages	Son más de {} páginas
 config.toml can't be written to	No se puede escribir en config.toml
 That couldn't be saved	No se pudo guardar
 Is the disk full? Condu tries again.	¿Está lleno el disco? Condu lo intentará de nuevo.
+If yours is one that moves, Condu can't bring it back.	Si el tuyo es animado, Condu no podrá recuperarlo.

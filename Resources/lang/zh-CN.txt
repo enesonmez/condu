@@ -548,3 +548,4 @@ That is more than {} pages	超过 {} 页
 config.toml can't be written to	无法写入 config.toml
 That couldn't be saved	未能保存
 Is the disk full? Condu tries again.	磁盘满了吗？Condu 会再试一次。
+If yours is one that moves, Condu can't bring it back.	如果你用的是动态壁纸，Condu 无法将其恢复。

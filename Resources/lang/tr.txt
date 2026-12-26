@@ -548,3 +548,4 @@ That is more than {} pages	Bu {} sayfadan uzun
 config.toml can't be written to	config.toml dosyasına yazılamıyor
 That couldn't be saved	Kaydedilemedi
 Is the disk full? Condu tries again.	Disk dolu mu? Condu yeniden deneyecek.
+If yours is one that moves, Condu can't bring it back.	Sizinki hareketliyse Condu onu geri getiremez.

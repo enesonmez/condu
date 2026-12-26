@@ -204,7 +204,7 @@ public enum SettingsModel {
                 SettingRow("widgets", "unit", "Temperature", "", .choice([
                     SettingChoice("auto", "As the region says"), SettingChoice("celsius", "°C"), SettingChoice("fahrenheit", "°F"),
                 ])),
-                SettingRow("wallpapers", "daily", "A new wallpaper every day", "", .toggle),
+                SettingRow("wallpapers", "daily", "A new wallpaper every day", "If yours is one that moves, Condu can't bring it back.", .toggle),
             ]),
             SettingsPage(id: "notifications", title: "Notifications", symbol: "bell", rows: [
                 SettingRow("notifications", "system", "Show the Mac's notifications",

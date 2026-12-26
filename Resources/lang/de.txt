@@ -548,3 +548,4 @@ That is more than {} pages	Das sind mehr als {} Seiten
 config.toml can't be written to	config.toml ist schreibgeschützt
 That couldn't be saved	Das wurde nicht gesichert
 Is the disk full? Condu tries again.	Ist die Festplatte voll? Condu versucht es erneut.
+If yours is one that moves, Condu can't bring it back.	Einen bewegten Hintergrund kann Condu nicht zurückholen.

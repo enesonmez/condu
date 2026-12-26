@@ -548,3 +548,4 @@ That is more than {} pages	{}ページを超えています
 config.toml can't be written to	config.tomlに書き込めません
 That couldn't be saved	保存できませんでした
 Is the disk full? Condu tries again.	ディスクがいっぱいですか？Conduは再試行します。
+If yours is one that moves, Condu can't bring it back.	動く壁紙を使っている場合、Conduは元に戻せません。
