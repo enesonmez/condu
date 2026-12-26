@@ -23,7 +23,7 @@ enum ConvertDocuments {
     /// An A4 sheet in points, and its margins.
     static let sheet = CGSize(width: 595.28, height: 841.89)
     static let margin: CGFloat = 72
-    /// More pages than this are not laid out: a file that would give more is no document to print.
+    /// A text that would give more pages than this is refused: it is no document to print.
     static let mostPages = 3000
 
     /// The reader for a file's ending; nil for any other ending.
@@ -70,41 +70,65 @@ enum ConvertDocuments {
         }
     }
 
-    /// The document laid out onto A4 pages, as a PDF; nil if it couldn't
-    /// be, or if `stop` was set while it was.
-    static func pdf(_ text: NSAttributedString, stop: StopFlag) -> Data? {
+    /// Gives the layout manager a page whenever it has filled the last one. Asked for its glyphs page by page
+    /// instead, it goes through all the pages there are each time: 1600 of them took two minutes.
+    private final class Pages: NSObject, NSLayoutManagerDelegate {
+        private let most: Int, stop: StopFlag
+        private var reached = 0
+
+        init(_ layout: NSLayoutManager, most: Int, stop: StopFlag) {
+            (self.most, self.stop) = (most, stop)
+            super.init()
+            layout.delegate = self
+            add(to: layout)
+        }
+
+        private func add(to layout: NSLayoutManager) {
+            let container = NSTextContainer(size: CGSize(width: sheet.width - 2 * margin, height: sheet.height - 2 * margin))
+            container.lineFragmentPadding = 0
+            layout.addTextContainer(container)
+        }
+
+        func layoutManager(_ layout: NSLayoutManager, didCompleteLayoutFor container: NSTextContainer?, atEnd: Bool) {
+            guard !atEnd, let full = container, layout.textContainers.count < most, !stop.isSet else { return }
+            // Nothing new fitted on an empty page (letters larger than it, a table's row that is): no more pages would help.
+            let end = NSMaxRange(layout.glyphRange(for: full))
+            guard end > reached else { return }
+            reached = end
+            add(to: layout)
+        }
+    }
+
+    /// The document laid out onto A4 pages, as a PDF; a failure says why it couldn't be. What this doesn't notice:
+    /// of a table's row that is taller than a page TextKit may leave words out.
+    static func pdf(_ text: NSAttributedString, stop: StopFlag, most: Int = mostPages) throws -> Data {
         let storage = NSTextStorage(attributedString: text)
         let layout = NSLayoutManager()
         layout.allowsNonContiguousLayout = false
         storage.addLayoutManager(layout)
-        let room = CGSize(width: sheet.width - 2 * margin, height: sheet.height - 2 * margin)
-
-        // A container for each page, until every glyph has a place.
-        var pages: [NSTextContainer] = []
-        repeat {
-            if stop.isSet { return nil }
-            let container = NSTextContainer(size: room)
-            container.lineFragmentPadding = 0
-            layout.addTextContainer(container)
-            pages.append(container)
-            let range = layout.glyphRange(for: container)
-            // Nothing fits on an empty page (a picture larger than it): no more pages would help.
-            if range.length == 0, layout.numberOfGlyphs > 0, pages.count > 1 {
-                pages.removeLast()
-                break
-            }
-        } while NSMaxRange(layout.glyphRange(for: pages[pages.count - 1])) < layout.numberOfGlyphs && pages.count < mostPages
+        let pages = Pages(layout, most: most, stop: stop)
+        // (The layout manager doesn't hold its delegate.)
+        withExtendedLifetime(pages) { layout.ensureLayout(forCharacterRange: NSRange(location: 0, length: storage.length)) }
+        if stop.isSet { throw ConvertStopped() }
+        let count = layout.numberOfGlyphs
+        guard count == 0 || layout.textContainer(forGlyphAt: count - 1, effectiveRange: nil, withoutAdditionalLayout: true) != nil else {
+            throw ConvertFailure(layout.textContainers.count >= most ? Tools.Why.tooLong(most) : Tools.Why.failed)
+        }
 
         let data = NSMutableData()
         guard let consumer = CGDataConsumer(data: data as CFMutableData),
-              let ctx = CGContext(consumer: consumer, mediaBox: nil, nil) else { return nil }
+              let ctx = CGContext(consumer: consumer, mediaBox: nil, nil) else { throw ConvertFailure(Tools.Why.failed) }
         let before = NSGraphicsContext.current
         defer { NSGraphicsContext.current = before }
-        for container in pages {
+        var next = 0
+        repeat {
             if stop.isSet {
                 ctx.closePDF()
-                return nil
+                throw ConvertStopped()
             }
+            // The glyphs of the page the next one is on; a text without any is one empty page.
+            var glyphs = NSRange()
+            if count > 0 { layout.textContainer(forGlyphAt: next, effectiveRange: &glyphs, withoutAdditionalLayout: true) }
             var box = CGRect(origin: .zero, size: sheet)
             ctx.beginPage(mediaBox: &box)
             ctx.saveGState()
@@ -112,14 +136,14 @@ enum ConvertDocuments {
             ctx.translateBy(x: 0, y: sheet.height)
             ctx.scaleBy(x: 1, y: -1)
             NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
-            let glyphs = layout.glyphRange(for: container)
             let origin = CGPoint(x: margin, y: margin)
             layout.drawBackground(forGlyphRange: glyphs, at: origin)
             layout.drawGlyphs(forGlyphRange: glyphs, at: origin)
             NSGraphicsContext.current = nil
             ctx.restoreGState()
             ctx.endPage()
-        }
+            next = NSMaxRange(glyphs)
+        } while next > 0 && next < count
         ctx.closePDF()
         return data as Data
     }

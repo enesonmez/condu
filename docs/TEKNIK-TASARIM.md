@@ -1630,7 +1630,8 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
   Film (mp4, mov, m4v, 3gp) → MP4 (sistemin dışa aktarıcısı, en yüksek
   kalite), MP4 720p (kısa kenar en çok 720, `Tools.smallFilm`; saniyedeki bit
   sayısı `Tools.smallFilmRate` ile hesaplanır), M4A, WAV. Belge (docx, doc, rtf, odt, txt) → PDF
-  (TextKit ile A4, 1 inç kenar boşluğu; en çok 3000 sayfa), Word, Metin, RTF,
+  (TextKit ile A4, 1 inç kenar boşluğu; 3000 sayfadan uzunu kesilmez, neden
+  söylenerek geri çevrilir), Word, Metin, RTF,
   JPG, PNG (`ConvertDocuments`, AppKit'in belge okuyucuları). PDF → Metin, JPG,
   PNG (PDFKit ve Core Graphics). Tablo (xlsx, xls, xlsm, ods, csv) → PDF,
   Excel, CSV (her sayfa için bir dosya) ve sunum (pptx, ppt, pptm, ppsx, pps,
@@ -1640,7 +1641,9 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
 - **Bilinçli kayıplar:** HTML ve web arşivi hiç okunmaz (okuyucusu internetten
   bir şey yükleyebilir). Word dosyası AppKit'in okuyucusuyla okunur: metin,
   yazı tipi, renk, kalın/italik, paragraf, liste ve basit tablo kalır; içindeki
-  resimler, başlık/altbilgi, dipnot, sütun ve sayfa düzeni kalmaz. Bir resmin
+  resimler, başlık/altbilgi, dipnot, sütun ve sayfa düzeni kalmaz. PDF'te bir
+  sayfadan uzun tablo satırının sığmayan sözlerini TextKit söylemeden bırakabilir
+  (`.rtf`, `.doc` ve `.odt` ile görüldü, 26 Aralık 2026). Bir resmin
   kendi verisi (makine, yer, tarih) taşınmaz; yönü pikseline uygulanır. Hareketli
   bir GIF'ten ilk kare alınır. Bir film ya da ses dosyası, başka yerde adı geçen
   ortam getirilmeyecek biçimde açılır. HEIC yazamayan bir Mac'te HEIC

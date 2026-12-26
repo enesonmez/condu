@@ -544,3 +544,4 @@ Not signed by Condu's makers: nothing was changed.	Condu'yu yapanların imzası 
 Move Condu to a folder of your own first.	Önce Condu'yu kendi klasörünüze taşıyın.
 call mum 6pm	annemi ara 18:00
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
+That is more than {} pages	Bu {} sayfadan uzun

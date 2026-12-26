@@ -544,3 +544,4 @@ Not signed by Condu's makers: nothing was changed.	Condu 開発元の署名が�
 Move Condu to a folder of your own first.	まずConduを自分のフォルダに移動してください。
 call mum 6pm	母に電話 18:00
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
+That is more than {} pages	{}ページを超えています

@@ -544,3 +544,4 @@ Not signed by Condu's makers: nothing was changed.	Нет подписи авт�
 Move Condu to a folder of your own first.	Сначала переместите Condu в свою папку.
 call mum 6pm	позвонить маме 18:00
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
+That is more than {} pages	Это больше {} страниц

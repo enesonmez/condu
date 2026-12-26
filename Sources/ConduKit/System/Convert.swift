@@ -211,10 +211,7 @@ public final class MacConverter: Converter {
             let text = try document(file)
             part(0.2)
             if stop.isSet { throw ConvertStopped() }
-            guard let data = ConvertDocuments.pdf(text, stop: stop) else {
-                if stop.isSet { throw ConvertStopped() }
-                throw ConvertFailure(Tools.Why.failed)
-            }
+            let data = try ConvertDocuments.pdf(text, stop: stop)
             if to == .pdf {
                 try keep(data, result)
                 return .file(result)

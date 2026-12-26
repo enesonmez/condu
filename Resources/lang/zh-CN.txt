@@ -544,3 +544,4 @@ Not signed by Condu's makers: nothing was changed.	没有 Condu 开发者的签�
 Move Condu to a folder of your own first.	请先将 Condu 移到你自己的文件夹。
 call mum 6pm	给妈妈打电话 18:00
 The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。
+That is more than {} pages	超过 {} 页

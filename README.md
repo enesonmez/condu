@@ -584,7 +584,8 @@ itself asks the internet nothing. What the converter cannot do:
 - **MP3 cannot be written.** macOS has no MP3 encoder; the chip is dimmed.
 - A Word file is read by macOS' own reader: text, fonts, colours, lists and
   simple tables survive; pictures inside it, headers and footers, footnotes
-  and the page layout do not.
+  and the page layout do not. In a PDF a table's row that is taller than a page
+  may lose words.
 - HTML and web archives are never read, because their reader could load
   things from the internet. A film or sound file is opened so that media it
   names elsewhere is never fetched.

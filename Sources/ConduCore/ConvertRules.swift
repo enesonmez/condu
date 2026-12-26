@@ -108,6 +108,7 @@ public extension Tools {
         public static var nothingCameOut: String { tr("Nothing came out of that file") }
         public static var cantWriteFolder: String { tr("That folder can't be written to") }
         public static var noRoom: String { tr("There is no room to work in") }
+        public static func tooLong(_ pages: Int) -> String { trf("That is more than {} pages", pages) }
         public static var noName: String { tr("That file has no name") }
         public static var notThatFormat: String { tr("This file can't be made into that format") }
         public static var failed: String { tr("This file couldn't be converted") }

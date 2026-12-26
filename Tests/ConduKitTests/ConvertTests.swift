@@ -540,6 +540,49 @@ private let red = [255, 0, 0], blue = [0, 0, 255], white = [255, 255, 255]
         #expect(PDFDocument(url: bench.url("menu.pdf"))?.string?.contains("Café crème") == true)
     }
 
+    /// Page after page it took as long as the pages before it together: this one two minutes.
+    @Test func aLongTextIsLaidOutInOneGoAndWhole() throws {
+        let bench = ConvertBench()
+        let log = bench.put(Data((1...80_000).map { "line \($0) of a log that goes on" }.joined(separator: "\n").utf8), "log.txt")
+        let start = Date()
+        let out = bench.convert([log], .document, .pdf)
+        #expect(Date().timeIntervalSince(start) < 40)
+        #expect(out.made == [bench.url("log.pdf").path] && out.failed.isEmpty)
+        let pdf = try #require(PDFDocument(url: bench.url("log.pdf")))
+        #expect(pdf.pageCount == 1633)
+        let second = pdf.page(at: 1)?.string?.split(separator: "\n"), last = pdf.page(at: 1632)?.string?.split(separator: "\n")
+        #expect(second?.first == "line 50 of a log that goes on" && second?.count == 49, "the pages break where they did")
+        #expect(last?.last == "line 80000 of a log that goes on")
+    }
+
+    @Test func aTextOfTooManyPagesIsRefusedAndNotCutShort() throws {
+        func text(_ lines: Int, size: CGFloat = 12) -> NSAttributedString {
+            NSAttributedString(string: (1...lines).map { "line \($0)" }.joined(separator: "\n"), attributes: [.font: NSFont(name: "Helvetica", size: size)!])
+        }
+        func pages(_ text: NSAttributedString, most: Int = 3, stop: StopFlag = StopFlag()) throws -> Int {
+            PDFDocument(data: try ConvertDocuments.pdf(text, stop: stop, most: most))?.pageCount ?? -1
+        }
+        #expect(try pages(text(3 * 49)) == 3)
+        #expect { try pages(text(3 * 49 + 1)) } throws: { ($0 as? ConvertFailure)?.why == Tools.Why.tooLong(3) }
+        #expect(try pages(NSAttributedString(string: "")) == 1, "a text without a word is an empty page")
+        #expect(throws: ConvertFailure.self, "letters larger than the page fit nowhere") { try pages(text(2, size: 2000)) }
+        // Nor does a table's row that is taller than a page: said at once, not after three thousand pages of trying.
+        let table = NSTextTable(), rows = NSMutableAttributedString()
+        table.numberOfColumns = 3
+        for i in 0..<3 {
+            let cell = NSMutableParagraphStyle()
+            cell.textBlocks = [NSTextTableBlock(table: table, startingRow: 0, rowSpan: 1, startingColumn: i, columnSpan: 1)]
+            let words = (1...200).map { "word\($0)" }.joined(separator: " ") + "\n"
+            rows.append(NSAttributedString(string: words, attributes: [.font: NSFont(name: "Helvetica", size: 24)!, .paragraphStyle: cell]))
+        }
+        let start = Date()
+        #expect { try ConvertDocuments.pdf(rows, stop: StopFlag()) } throws: { ($0 as? ConvertFailure)?.why == Tools.Why.failed }
+        #expect(Date().timeIntervalSince(start) < 3)
+        let stopped = StopFlag()
+        stopped.set()
+        #expect(throws: ConvertStopped.self) { try pages(text(9), stop: stopped) }
+    }
+
     @Test func aDocumentKeepsItsWordsAsWordRTFAndText() throws {
         let bench = ConvertBench()
         let words = "Minutes of the meeting: tea, biscuits and a plan."
