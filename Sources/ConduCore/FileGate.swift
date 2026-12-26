@@ -80,16 +80,16 @@ public final class FileGate {
         URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true).appendingPathComponent(bundleID, isDirectory: true)
     }
 
-    /// The path with links followed, also when the last parts don't exist yet.
+    /// The path with links followed, also when the last parts don't exist yet. (Not tidied up first: a `..` after a
+    /// link leads up from where the link goes.)
     public static func resolved(_ url: URL) -> URL {
         var missing: [String] = []
-        var existing = url.standardizedFileURL
-        let fm = FileManager.default
-        while existing.path != "/", !fm.fileExists(atPath: existing.path) {
-            missing.insert(existing.lastPathComponent, at: 0)
-            existing = existing.deletingLastPathComponent()
+        var path = url.absoluteURL.path
+        while path.count > 1, !FileManager.default.fileExists(atPath: path) {
+            missing.insert((path as NSString).lastPathComponent, at: 0)
+            path = (path as NSString).deletingLastPathComponent
         }
-        var out = existing.resolvingSymlinksInPath()
+        var out = URL(fileURLWithPath: path).resolvingSymlinksInPath()
         for part in missing { out = out.appendingPathComponent(part) }
         return out.standardizedFileURL
     }

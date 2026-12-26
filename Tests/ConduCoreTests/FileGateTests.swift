@@ -49,6 +49,26 @@ func homeGate() -> FileGate {
         #expect(!gate.allows(URL(fileURLWithPath: gate.dataDir.path + "2/x")), "not a folder that only starts alike")
     }
 
+    @Test func aWayUpFromBehindALinkLeadsUpFromWhereTheLinkGoes() throws {
+        let (gate, root) = testGate()
+        let fm = FileManager.default
+        let fonts = root.appendingPathComponent("home/Library/Fonts"), sub = gate.dataDir.appendingPathComponent("sub")
+        for folder in [fonts, sub] { try fm.createDirectory(at: folder, withIntermediateDirectories: true) }
+        try fm.createSymbolicLink(at: gate.dataDir.appendingPathComponent("link"), withDestinationURL: fonts)
+        let out = URL(fileURLWithPath: gate.dataDir.path + "/link/../new.plist")
+        #expect(!gate.allows(out))
+        #expect(throws: FileGateError.self) { try gate.write("x", to: out) }
+        #expect(throws: FileGateError.self) { try gate.makeDirectory(out) }
+        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("home/Library").path) == ["Fonts"])
+        // The same behind a folder that isn't there: tidied up, the way leads through the link.
+        let round = URL(fileURLWithPath: gate.dataDir.path + "/no/../link/f")
+        #expect(!gate.allows(round))
+        #expect(throws: FileGateError.self) { try gate.write("x", to: round) }
+        #expect(try fm.contentsOfDirectory(atPath: fonts.path).isEmpty)
+        // Without a link in between it is the folder it says, also when what is in between isn't there.
+        for path in ["sub/../a", "sub/no/../../a", "no/../a"] { #expect(gate.allows(URL(fileURLWithPath: gate.dataDir.path + "/" + path)), "\(path)") }
+    }
+
     @Test func aLinkOutOfTheDataFolderDoesNotOpenTheGate() throws {
         let (gate, root) = testGate()
         try FileManager.default.createDirectory(at: gate.dataDir, withIntermediateDirectories: true)

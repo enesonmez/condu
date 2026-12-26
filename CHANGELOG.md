@@ -11,6 +11,14 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: what the review of 26 December found
+
+Every fault was shown first, by a failing test or a measurement, and every fix
+was taken out again once to see its test fail.
+
+- Files: the gate judged `<link>/../name` as if the link were a folder of
+  Condu's own; it now goes up from where the link leads, as macOS does. Nothing
+  in Condu builds such a path.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.
