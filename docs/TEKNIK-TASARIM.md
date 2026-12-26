@@ -966,7 +966,10 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
   atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur); sekme açılınca da,
   son okuma 5 dakikadan eskiyse (`Feeds.stale`). Etkinlikler
   yalnızca bellekte durur: bugünden 62 gün geriye, 400 gün ileriye. Yanıt
-  vermeyen takvim elindeki etkinlikleri korur (`FeedState.apply`). Hiç takvim
+  vermeyen takvim elindeki etkinlikleri korur (`FeedState.apply`). Hiç
+  okunamamış olan (girişte ağ henüz yoktur) dakikada bir, en çok beş kez daha
+  sorulur (`Feeds.unreadEvery`). Saat dilimi değişince hepsi yeniden okunur:
+  etkinlikler okundukları dilimin saatiyle durur. Hiç takvim
   yokken ne istek ne zamanlayıcı vardır.
 - **Etkinlik uyarıları.** Tüm gün sürmeyen bir etkinliği ada 10 dakika önce ve
   başlarken, istenirse 5 dakika önce de söyler (`canWait` olan ileti pop-up'ı;

@@ -48,7 +48,10 @@ final class CalendarPanel: Panel {
         let nc = NotificationCenter.default, workspace = NSWorkspace.shared.notificationCenter
         observers = [
             nc.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: .main, using: look),
-            nc.addObserver(forName: .NSSystemTimeZoneDidChange, object: nil, queue: .main, using: look),
+            nc.addObserver(forName: .NSSystemTimeZoneDidChange, object: nil, queue: .main) { [weak self] n in
+                look(n)
+                self?.feeds.zoneChanged()
+            },
             nc.addObserver(forName: ControlServer.clockMoved, object: nil, queue: .main, using: look),
             workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] n in
                 look(n)

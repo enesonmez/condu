@@ -56,6 +56,10 @@ was taken out again once to see its test fail.
   weather. Only the open Widgets tab does.
 - Wallpapers: the switch in Settings says that a wallpaper that moves can't be
   brought back; the tab always did.
+- Calendar: after a change of the time zone followed events kept the old clock
+  for up to half an hour.
+- Calendar: a calendar that did not answer at the start showed nothing for half
+  an hour. It is asked again after a minute, up to five times.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

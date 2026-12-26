@@ -148,11 +148,24 @@ final class CalendarFeeds {
         schedule(in: 20)
     }
 
-    private func schedule(in wait: TimeInterval = Feeds.every) {
+    private func schedule(in wait: TimeInterval = Feeds.every, unread: Bool = false) {
         again?.invalidate()
         again = nil
         guard !state.feeds.isEmpty else { return }
-        again = Timer.main(wait, repeats: false, tolerance: wait / 30) { [weak self] _ in self?.fetchAll() }
+        again = Timer.main(wait, repeats: false, tolerance: wait / 30) { [weak self] _ in self?.fetchAll(unread: unread) }
+    }
+
+    /// How often in a row those never read were asked again.
+    private var tries = 0
+    /// The zone changed while they were read.
+    private var moved = false
+
+    /// The Mac is in another time zone: what was read is in the clock of the old one, and counts as not read yet.
+    func zoneChanged() {
+        moved = fetching
+        tries = 0
+        for i in state.feeds.indices { state.feeds[i].count = nil }
+        fetchAll()
     }
 
     /// What reading one calendar needs, taken on the main thread.
@@ -172,15 +185,15 @@ final class CalendarFeeds {
         Reader(net: host.services.net, today: WallClock.today(), local: ICS.local(), nameless: tr("Busy"))
     }
 
-    /// Reads every calendar again; one that can't be read keeps its events.
-    func fetchAll() {
+    /// Reads every calendar again, or only those never read yet; one that can't be read keeps its events.
+    func fetchAll(unread: Bool = false) {
         load()
         guard !fetching, !state.feeds.isEmpty else {
             schedule()
             return
         }
         fetching = true
-        let feeds = state.feeds.map { ($0.id, $0.link) }
+        let feeds = state.feeds.filter { !unread || $0.count == nil }.map { ($0.id, $0.link) }
         let reader = self.reader
         let work = host.services.work
         work.run { [weak self] in
@@ -193,9 +206,11 @@ final class CalendarFeeds {
             work.main {
                 guard let self = self else { return }
                 self.fetching = false
-                self.lastRead = Now.date
+                if self.moved { return self.zoneChanged() }
+                if !unread { self.lastRead = Now.date }
                 self.state.apply(fetched)
-                self.schedule()
+                self.tries = self.state.feeds.contains { $0.count == nil } ? self.tries + 1 : 0
+                if (1...Feeds.unreadTries).contains(self.tries) { self.schedule(in: Feeds.unreadEvery, unread: true) } else { self.schedule() }
                 self.check()
                 self.host.redraw()
             }

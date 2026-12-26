@@ -137,6 +137,9 @@ public struct FeedState {
 public enum Feeds {
     /// How often the events are fetched again (seconds).
     public static let every = 30.0 * 60
+    /// One that was never read yet shows nothing at all (at the start the network may not be there): it is asked again
+    /// after this long, this many times.
+    public static let unreadEvery = 60.0, unreadTries = 5
     /// Or sooner, when the tab is opened and the last read is older than this (seconds).
     public static let stale = 5.0 * 60
     /// An event that started less than this many minutes ago is still said to have started (the Mac slept).

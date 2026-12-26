@@ -109,6 +109,85 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    /// At login the network may come after Condu. The events are not on the disk: without them no meeting is announced.
+    @Test func aCalendarThatCouldNotBeReadAtTheStartIsAskedAgainSoonAndNotForEver() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(), other = "https://calendar.example.com/other.ics"
+        var there: Set<String> = [CalendarFeedsTab.secret, other]
+        let net = host.fakeNet { there.contains($0) ? ics("Team", [("Stand-up", local(15 * 60))]) : nil }
+        let (first, board) = made(host)
+        first.act(Action("cal.manage"))
+        first.act(Action("cal.paste"))
+        board.copy(PasteboardContent(text: other))
+        first.act(Action("cal.paste"))
+        first.stop()
+        // The next start: one answers, the other doesn't.
+        there = [other]
+        net.forget()
+        let panel = CalendarPanel(host: host)
+        panel.start()
+        func next() -> TimeInterval { panel.feeds.again?.fireDate.timeIntervalSinceNow ?? 0 }
+        #expect(net.asked.count == 2 && panel.feeds.state.events.count == 1 && (50...60).contains(next()))
+        for n in 1...Feeds.unreadTries {
+            panel.feeds.again?.fire()
+            #expect(net.asked.count == 2 + n && net.asked.last == CalendarFeedsTab.secret, "only the one that is missing")
+        }
+        #expect(next() > 25 * 60, "it may be gone for good: from then on with the others")
+        there.insert(CalendarFeedsTab.secret)
+        panel.feeds.again?.fire()
+        #expect(panel.feeds.state.events.count == 2 && next() > 25 * 60)
+        panel.stop()
+    }
+
+    @Test func inAnotherTimeZoneTheEventsMoveWithTheClock() {
+        func zone(_ name: String) {
+            setenv("TZ", name, 1)
+            NSTimeZone.resetSystemTimeZone()
+        }
+        zone("Europe/Istanbul")
+        defer {
+            unsetenv("TZ")
+            NSTimeZone.resetSystemTimeZone()
+        }
+        let host = FakeHost(), written = DateFormatter()
+        written.locale = Locale(identifier: "en_US_POSIX")
+        written.timeZone = TimeZone(secondsFromGMT: 0)
+        written.dateFormat = "yyyyMMdd'T'HHmm'00Z'"
+        let call = ics("Team", [("Call", "DTSTART:" + written.string(from: Now.date.addingTimeInterval(20 * 60)))])
+        let net = host.fakeNet { _ in call }
+        let (panel, _) = made(host)
+        panel.act(Action("cal.manage"))
+        panel.act(Action("cal.paste"))
+        func away() -> Int { (panel.feeds.state.events.first?.event.start ?? 0) - WallClock.minutes() }
+        #expect((19...20).contains(away()))
+        zone("Europe/London")
+        NotificationCenter.default.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        #expect((19...20).contains(away()), "still in twenty minutes, not in three hours: \(away())")
+        // Changed while they are read: that read was for the old zone.
+        var meanwhile: (() -> Void)? = {
+            zone("Europe/Istanbul")
+            NotificationCenter.default.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        }
+        net.answers = { _ in
+            let change = meanwhile
+            meanwhile = nil
+            change?()
+            return call
+        }
+        panel.feeds.fetchAll()
+        #expect((19...20).contains(away()), "\(away())")
+        // Without the network (in the plane): asked again soon, not in half an hour.
+        net.answers = { _ in nil }
+        zone("Europe/London")
+        NotificationCenter.default.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        #expect((50...60).contains(panel.feeds.again?.fireDate.timeIntervalSinceNow ?? 0))
+        net.answers = { _ in call }
+        panel.feeds.again?.fire()
+        #expect((19...20).contains(away()), "\(away())")
+        panel.stop()
+    }
+
     @Test func wakingAfterHalfAnHourReadsTheCalendarsAgainButNotBefore() {
         TestClock.set()
         defer { TestClock.reset() }
