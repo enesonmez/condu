@@ -73,8 +73,9 @@ was taken out again once to see its test fail.
 - Gone: two icons and four parameters nobody used.
 - Tried by hand the same day: the island and the pointer (`IN-1`, `IN-7`), a scan
   of four pages and texts of 1,225 and more than 3,000 pages (`IN-2`, `IN-3`),
-  "every day" switched off at once (`IN-4`). Not yet: `IN-5`, `IN-6`, `IN-8` and
-  `IN-9` in docs/TEST-PLANI.md. After this:
+  "every day" switched off at once (`IN-4`), another time zone (`IN-5`), a task
+  typed and entered in one go (`IN-6`) and a second screen (`IN-8`). Not yet: `IN-9`
+  in docs/TEST-PLANI.md, which needs the first look of a day. After this:
   `make test` 852 tests in 106 suites, `make e2e` 86 in 11.
 
 ### Fixed: a screen connected later kept an old picture of the day

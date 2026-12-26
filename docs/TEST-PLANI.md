@@ -757,11 +757,11 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       resme "Yours" döndürür.
 - [ ] `IN-9` Günün ilk açılışında bir duvar kağıdına tıklanınca "Changing…" bütün
       kartların gelmesini beklemiyor.
-- [ ] `IN-5` Takip edilen bir takvim varken sistemin saat dilimi değiştiriliyor:
+- [x] `IN-5` Takip edilen bir takvim varken sistemin saat dilimi değiştiriliyor:
       etkinlikler birkaç saniye içinde yeni saatte.
-- [ ] `IN-6` Bir metin genişletici Yapılacaklar'a "süt al" ve Return'ü tek
+- [x] `IN-6` Bir metin genişletici Yapılacaklar'a "süt al" ve Return'ü tek
       seferde yazıyor: görev bir kez ekleniyor, alan boşalıyor.
-- [ ] `IN-8` İki ekranla: imleç öbür ekranın üst ortasında beklerken oraya gelen
+- [x] `IN-8` İki ekranla: imleç öbür ekranın üst ortasında beklerken oraya gelen
       ada kendiliğinden açılıyor.
 
 ### Menü çubuğuna yer açma
