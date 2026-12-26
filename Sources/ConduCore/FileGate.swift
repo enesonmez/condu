@@ -91,7 +91,9 @@ public final class FileGate {
         }
         var out = URL(fileURLWithPath: path).resolvingSymlinksInPath()
         for part in missing { out = out.appendingPathComponent(part) }
-        return out.standardizedFileURL
+        out = out.standardizedFileURL
+        // A `..` among the parts that aren't there leads back to ones that are, and those may be links.
+        return missing.contains("..") ? resolved(out) : out
     }
 
     static func isInside(_ path: String, _ root: String) -> Bool {
@@ -302,8 +304,14 @@ public final class FileGate {
                 if errno == EEXIST { return false }
                 throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
             }
-            for name in try fm.contentsOfDirectory(atPath: from.path) {
-                try fm.copyItem(at: from.appendingPathComponent(name), to: to.appendingPathComponent(name))
+            do {
+                for name in try fm.contentsOfDirectory(atPath: from.path) {
+                    try fm.copyItem(at: from.appendingPathComponent(name), to: to.appendingPathComponent(name))
+                }
+            } catch {
+                // Half of it (a full disk) would look like a finished result.
+                try? fm.removeItem(at: to)
+                throw error
             }
         } else {
             guard copyfile(from.path, to.path, nil, copyfile_flags_t(COPYFILE_ALL | COPYFILE_EXCL)) == 0 else {

@@ -19,6 +19,8 @@ was taken out again once to see its test fail.
 - Files: the gate judged `<link>/../name` as if the link were a folder of
   Condu's own; it now goes up from where the link leads, as macOS does. Nothing
   in Condu builds such a path.
+- Files: a result of several files that did not fit on another disk (the pages
+  of a PDF on a full stick) left a folder with some of them. It leaves nothing.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

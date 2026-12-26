@@ -76,4 +76,33 @@ private final class SmallDisk {
         try FileManager.default.removeItem(at: disk.volume.appendingPathComponent("filler"))
         #expect(kept.save([Note(id: 1, text: String(repeating: "longer ", count: 40_000), atMs: 6)]))
     }
+
+    /// To another disk a result is copied: a file, or a folder of pages.
+    @Test(.enabled(if: canMakeDisks, "hdiutil can't make a disk image here"))
+    func whatDoesNotFitOnAnotherDiskLeavesNothingThereAndNothingIsWrittenOver() throws {
+        let disk = try #require(SmallDisk())
+        let (gate, _) = testGate()
+        let fm = FileManager.default
+        func pages(_ sizes: [Int]) throws -> URL {
+            let box = try gate.workFolder().appendingPathComponent("box")
+            for (i, size) in sizes.enumerated() { try gate.write(Data(repeating: 1, count: size), to: box.appendingPathComponent("p \(i + 1).png")) }
+            return box
+        }
+        func file(_ text: String) throws -> URL {
+            let url = try gate.workFolder().appendingPathComponent("r")
+            try gate.write(text, to: url)
+            return url
+        }
+        let stick = disk.volume.appendingPathComponent("out")
+        try fm.createDirectory(at: stick, withIntermediateDirectories: true)
+        #expect(try gate.deliver(file("first"), to: stick, base: "report", ext: "txt").lastPathComponent == "report.txt")
+        #expect(try gate.deliver(file("second"), to: stick, base: "report", ext: "txt").lastPathComponent == "report 2.txt")
+        #expect(try String(contentsOf: stick.appendingPathComponent("report.txt"), encoding: .utf8) == "first", "also there nothing is written over")
+        #expect(try gate.deliver(pages([100, 200]), to: stick, base: "slides", ext: "").lastPathComponent == "slides")
+
+        let big = try pages([100_000, 9_000_000])
+        #expect(throws: (any Error).self) { try gate.deliver(big, to: stick, base: "scan", ext: "") }
+        #expect(try fm.contentsOfDirectory(atPath: stick.path).sorted() == ["report 2.txt", "report.txt", "slides"], "no half of it")
+        #expect(fm.fileExists(atPath: big.path), "it is still ours, for another folder")
+    }
 }
