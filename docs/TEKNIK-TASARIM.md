@@ -830,7 +830,9 @@ kalır.
   kayıtlar `max_items` (varsayılan 200) ile, resimler toplam `max_images_mb`
   (varsayılan 200) ile sınırlanır; en eski iğnesizler önce gider. Resimler
   `clipboard/<SHA-256'nın ilk 10 baytı>.png` olarak durur; listede kalmayan
-  resmin dosyası silinir.
+  resmin dosyası silinir. Listenin hiç tanımadığı bir resim (Condu, listeyi
+  yazamadan bitmiştir) bir sonraki başlangıçta silinir; okunamayan bir liste
+  kenarda (`.bad`) duruyorsa silinmez, resimler onun olabilir.
 - **Sekme.** Tür çipleri (All, Text, Links, Pictures, Files, Pinned), arama
   alanı, iğneleme, tek tek silme, iğnesizleri topluca temizleme. Satıra
   tıklamak onu panoya geri koyar, adayı kapatır ve "Copied" der.

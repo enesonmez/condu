@@ -58,7 +58,17 @@ final class ClipboardPanel: Panel {
 
     override func start() {
         load()
+        sweep()
         watch()
+    }
+
+    /// Takes away pictures the list doesn't know: Condu ended between writing one and the list. (Not while an unreadable
+    /// list lies aside: they may be its own.)
+    private func sweep() {
+        let fm = FileManager.default
+        func names(_ url: URL) -> [String] { (try? fm.contentsOfDirectory(atPath: url.path)) ?? [] }
+        guard !names(host.gate.dataDir).contains(where: { $0.hasPrefix("clipboard.json") && $0.hasSuffix(".bad") }) else { return }
+        remove(files: names(folder))
     }
 
     override func stop() {

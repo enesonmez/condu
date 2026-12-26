@@ -789,6 +789,26 @@ extension FakeHost {
         #expect(board.askedForPictures == nil && panel.debugState()["count"] as? Int == 1)
     }
 
+    /// Condu ended (a power cut) after a copied picture was written and before the list was.
+    @Test func aPictureNoListKnowsIsTakenAwayAtTheNextStart() throws {
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        copyAll(panel, board)
+        panel.stop()
+        let folder = host.gate.dataDir.appendingPathComponent("clipboard")
+        func names() -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted() }
+        let known = names()
+        #expect(known.count == 1)
+        try host.gate.write(Self.png(9, 9, .red), to: folder.appendingPathComponent("lost.png"))
+        made(host).0.stop()
+        #expect(names() == known, "the one of the list stays")
+        // The list itself couldn't be read and lies aside: the pictures may be its.
+        try host.gate.write("{", to: host.gate.dataDir.appendingPathComponent("clipboard.json"))
+        for _ in 0..<2 { made(host).0.stop() }
+        #expect(names() == known)
+    }
+
     @Test func drawsOffEmptyAndFull() {
         defer { TestClock.reset() }
         let off = FakeHost(config: "[clipboard]\nenabled = false\n")
