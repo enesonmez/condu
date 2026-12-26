@@ -309,7 +309,7 @@ Yeni sekmeler (`MoreTabsE2E.swift`):
    bekler ve yeniden başlatmada kalır.
 6. Kopyalanan şey saklanır ve geri kopyalanabilir.
 7. Gizli kopyalar, saklanmaları istendiğinde mühürlenir.
-8. Pano geçmişi kapatılıp açılabilir.
+8. Pano geçmişi kapatılıp açılabilir; çalışırken kapatılınca da hiçbir şey alınmaz.
 9. Sayaç kapalı adada sürer ve bitince söyler (saat ileri sarılarak).
 10. Seçilen uygulamalar Arama'da bir satırda durur ve tek tıklamayla açılır.
 11. ⌘A ve ⌘Z adanın alanlarında çalışır (gerçek tuş basışlarıyla).

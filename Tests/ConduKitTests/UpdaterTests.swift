@@ -211,6 +211,16 @@ import Testing
         #expect(try tried(try Data(contentsOf: zip)) == .notOurs)
     }
 
+    /// Between the look at it in the work folder and the change of places it is copied: that copy is looked at again.
+    @Test func whatIsNotWholeOnceItLiesBesideTheAppIsNotPutInItsPlace() throws {
+        let installed = try app(in: "Applications", version: "1.0.0"), new = try app(in: "made", version: "2.0.0")
+        #expect(Updater.isWhole(new, version: "2.0.0"))
+        try Data("added".utf8).write(to: new.appendingPathComponent("Contents/extra.txt"))
+        #expect(!Updater.put(new, inPlaceOf: installed, version: "2.0.0", gate: host.gate))
+        #expect(version(of: installed) == "1.0.0" && Updater.isWhole(installed, version: "1.0.0"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: installed.deletingLastPathComponent().path) == ["Condu.app"])
+    }
+
     @Test func anAppThatCantBeReplacedIsLeftAlone() throws {
         let installed = try app(in: "Applications", version: "1.0.0")
         let folder = installed.deletingLastPathComponent().path, fm = FileManager.default

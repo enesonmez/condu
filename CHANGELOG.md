@@ -62,6 +62,9 @@ was taken out again once to see its test fail.
   an hour. It is asked again after a minute, up to five times.
 - Quick Controls: with the charger popup switched off every opening left a port
   of macOS' behind.
+- Tests for four things that only the code said so far: a program that does not
+  listen is ended, the second look at an update, a torn Notification Centre file,
+  and a clipboard history switched off while it runs.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

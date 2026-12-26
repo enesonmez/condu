@@ -816,6 +816,14 @@ extension FakeHost {
         sqlite3_exec(db, "CREATE TABLE something (x INTEGER);", nil, nil, nil)
         sqlite3_close(db)
         if case .failure(let why) = MacNotices(file: other).read() { #expect(why == .unreadable) } else { Issue.record("read another database as the centre's") }
+        // One that can be read only in part: half a list would look like the whole.
+        let torn = folder.appendingPathComponent("torn")
+        try Self.database(torn, records: (1...200).map { ($0, "com.example.mail", ["req": ["titl": String(repeating: "Invoice \($0) ", count: 40)]], Double($0)) })
+        let hole = try FileHandle(forWritingTo: torn)
+        hole.seek(toFileOffset: hole.seekToEndOfFile() / 2)
+        hole.write(Data(repeating: 0xFF, count: 16 * 1024))
+        hole.closeFile()
+        if case .failure(let why) = MacNotices(file: torn).read() { #expect(why == .unreadable) } else { Issue.record("half a list taken for the whole") }
         try Data("plain text".utf8).write(to: folder.appendingPathComponent("text"))
         if case .success = MacNotices(file: folder.appendingPathComponent("text")).read() { Issue.record("read a text file as the centre's") }
     }

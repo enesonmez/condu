@@ -311,6 +311,10 @@ extension Condu {
         #expect(try app.panel("clipboard")["count"] as? Int == 0, "what was copied before is not taken afterwards")
         app.copy("copied while it was on")
         #expect(try app.waitPanel("clipboard") { $0["count"] as? Int == 1 })
+        #expect(try app.send("setting", ["id": "clipboard.enabled", "value": false]).bool("written"))
+        app.copy("copied once it was off again")
+        usleep(1_200_000)
+        #expect(try app.panel("clipboard")["count"] as? Int == 1)
     }
 
     @Test func aTimerRunsOnTheClosedIslandAndSaysWhenItIsOver() throws {

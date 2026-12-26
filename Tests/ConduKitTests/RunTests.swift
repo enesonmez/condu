@@ -74,6 +74,17 @@ import Testing
         #expect(Date().timeIntervalSince(began) < 3)
     }
 
+    /// Asked to end it goes on. Waited for without end, the converter would stand still for good.
+    @Test func oneThatDoesNotListenIsEndedAllTheSame() throws {
+        let (runner, folder) = made("/bin/sh")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let began = Date()
+        let deaf = ["-c", "trap '' TERM; while :; do sleep 0.2; done"]
+        let result = try #require(runner.run(.screencapture, deaf, in: folder, timeout: 0.3, stop: nil))
+        #expect(result.end == .timedOut && result.status == SIGKILL)
+        #expect((MacRunner.grace...MacRunner.grace + 4).contains(Date().timeIntervalSince(began)), "it was given its moment to end by itself")
+    }
+
     @Test func theUsersStopEndsIt() throws {
         let (runner, folder) = made("/bin/sleep")
         defer { try? FileManager.default.removeItem(at: folder) }

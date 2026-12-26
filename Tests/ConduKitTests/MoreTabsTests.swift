@@ -809,6 +809,24 @@ extension FakeHost {
         #expect(names() == known)
     }
 
+    /// Settings can switch the history off at any time: from then on nothing is looked at.
+    @Test func switchedOffWhileItRunsNothingMoreIsTaken() {
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        board.copy(PasteboardContent(text: "before"))
+        panel.look()
+        host.onConfig = { panel.configChanged() }
+        host.setConfig(table: "clipboard", key: "enabled", value: "false")
+        board.copy(PasteboardContent(text: "meanwhile"))
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 1 && panel.debugState()["watching"] as? Bool == false)
+        host.setConfig(table: "clipboard", key: "enabled", value: "true")
+        panel.look()
+        #expect(panel.debugState()["count"] as? Int == 1, "nor afterwards what was copied meanwhile")
+        panel.stop()
+    }
+
     @Test func drawsOffEmptyAndFull() {
         defer { TestClock.reset() }
         let off = FakeHost(config: "[clipboard]\nenabled = false\n")
