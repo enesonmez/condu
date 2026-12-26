@@ -11,6 +11,22 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Changed: a copied picture takes a quarter less memory on its way into the history
+
+- A picture a native app copies arrives as TIFF only, and while Condu made the
+  PNG it keeps, the TIFF's bytes, the unpacked picture and the PNG were all in
+  memory at once: 172 MB for a 12-megapixel photo (`docs/footprint.md`).
+- The TIFF's bytes now go into a file in a work folder first and out of Condu's
+  hands; the PNG is made from that file, and the folder is removed. Measured in
+  the app, twice each: 40 MB before and 32 MB after for 1920 by 1080, 84 and
+  63 MB for a Retina screen, 172 and 126 MB for a 12-megapixel photo, 194 and
+  138 MB for 5120 by 2880. The PNG that is kept is the same.
+- What stays: the reading itself takes twice the picture's bytes for a moment,
+  and one copy is held by macOS for as long as the picture is on the clipboard.
+  Tried by hand the same day (`YS-11`): a picture copied in a native app shows
+  in the Clipboard tab and can be copied back. After this: `make test` 821
+  tests in 105 suites, `make e2e` 83 in 11.
+
 ### Changed: scrolling a list draws half as often
 
 - Scrolling the Task Manager's list, Condu's own row jumped to 7 or 8% at every

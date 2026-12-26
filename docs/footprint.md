@@ -420,6 +420,44 @@ programda:
 Kullanıcının o geceki son alan görüntüsü 0,1 MB'tı; tam ekran bir Retina
 görüntüsünde bu 10–16 MB eder ve pano değişince geri verilir.
 
+### Panodaki TIFF önce dosyaya (26 Aralık 2026)
+
+Yukarıdaki pano ölçümünün üzerine. Sıçramanın bileşimi (12 MP, 47,6 MB TIFF):
+macOS'in önbelleğindeki kopya, Condu'nun elindeki kopya, çözülmüş resim
+(48,8 MB) ve bellekteki PNG (16,2 MB). Condu'nun kopyası, PNG yapılmadan önce
+bir dosyaya yazılıp bırakılabilir. Küçük bir programda, en yüksek bellek
+(okuma dahil), ikişer koşu:
+
+| Yol | 12 MP | Retina ekran | 5120 × 2880 |
+|---|---|---|---|
+| Bugünkü: bayttan çöz, bellekte PNG | 165 MB | 76–77 MB | 186 MB |
+| PNG doğrudan dosyaya | 147 MB | 71–72 MB | 176 MB |
+| Baytlar önce dosyaya, PNG bellekte (alınan) | 118 MB | 55 MB | 130 MB |
+| Baytlar önce dosyaya, PNG dosyadan dosyaya | 100 MB | 50 MB | 120 MB |
+
+- Baytlar ancak kendi otomatik bırakma havuzları boşalınca gider: aynı havuzun
+  içinde bırakılınca okumadan sonraki 98 MB yerinde kaldı ve en yüksek 147 MB
+  oldu. `malloc_zone_pressure_relief` hiçbir şey değiştirmedi.
+- Son yol alınmadı: bir çerçevenin dosyaya kendisinin yazması
+  (`CGImageDestinationCreateWithURL`) dönüştürücünün dışında yasaktır
+  (`make gates`), ve kalan fark PNG'nin kendisi kadardır.
+- İşlemci süresi yollar arasında ayırt edilemedi; saklanan PNG aynıdır.
+
+Uygulamada, `74cc0a3` ile bu değişiklik art arda, ikişer koşu, yerel bir
+uygulamanın kopyaladığı gibi (yalnızca TIFF):
+
+| Kopyalanan | Önce | Sonra | 20 sn sonra (ikisinde) |
+|---|---|---|---|
+| 1920 × 1080 | 40–41 MB | 32 MB | 24–29 MB |
+| 2940 × 1912 | 84 MB | 63 MB | 36–42 MB |
+| 4032 × 3024 | 171–172 MB | 126 MB | 64–79 MB |
+| 5120 × 2880 | 194 MB | 137–138 MB | 81 MB |
+
+Başlangıç 13–14 MB'tır. Kalan: okumanın kendisi (bir an için verinin iki
+katı) ve resim panoda durdukça macOS'in tuttuğu tek kopya. Eski derlemenin bir
+koşusunda (12 MP) 20 saniye sonra bellek hâlâ 171 MB'tı ve hiçbir şey
+saklanmamıştı; yinelenmedi, nedeni aranmadı.
+
 ### Kaydırırken çizim (26 Aralık 2026)
 
 Kullanıcı, Görev Yöneticisi'nin listesini her kaydırışında Condu'nun kendi

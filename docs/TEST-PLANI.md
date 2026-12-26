@@ -782,6 +782,8 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [x] `YS-10` ⌥Space'i kullanan başka bir uygulama (Gemini) açıkken: tuş yalnızca
       Arama'yı açıyor ve yazılan alana gidiyor; Condu kapanınca tuş yeniden öbür
       uygulamayı açıyor.
+- [x] `YS-11` Yerel bir uygulamadan (TIFF olarak) kopyalanan resim Pano sekmesinde
+      küçük resmiyle görünüyor, oradan geri kopyalanıp yapıştırılabiliyor.
 
 ### Takvim, hava durumu, duvar kağıdı
 

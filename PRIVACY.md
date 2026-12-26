@@ -119,7 +119,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
   pictures and the paths of copied files, while Condu runs. It notices a copy
   by looking at the clipboard's change counter every 0.7 seconds. What was on
   the clipboard before Condu started, or while the history was off, is not
-  taken.
+  taken. A picture an app copies as TIFF lies in a file of its own in Condu's
+  temporary folder for the moment it takes to make the PNG that is kept, and
+  is removed then.
 - **What it leaves alone:** a copy that a password manager marks as private
   (the `org.nspasteboard` "concealed" marker, and 1Password's own) is not kept
   at all. A copy an app marks as passing or machine-made ("transient",

@@ -137,6 +137,7 @@ final class ClipboardPanel: Panel {
     /// a good part of a second for a large one. Only then is it added, if it is still wanted.
     private func keepPicture(png: Data?, tiff: Data?) {
         making = true
+        let tiff = tiff.map(Bytes.init)
         let at = DateText.nowMs, turn = self.turn
         let folder = self.folder, gate = host.gate, work = host.services.work
         work.run {
@@ -151,19 +152,40 @@ final class ClipboardPanel: Panel {
         }
     }
 
+    /// A picture's bytes on their way into the history: held by one hand only, which can let go of them for everybody.
+    private final class Bytes {
+        var data: Data?
+        init(_ data: Data) { self.data = data }
+    }
+
     /// The picture as a PNG file in `folder`, and the item for it; nil if it is no picture, too large, or not written.
-    private static func makePicture(png: Data?, tiff: Data?, into folder: URL, gate: FileGate) -> ClipItem? {
-        guard let data = png ?? tiff.flatMap(Self.pngFromTIFF), data.count <= MacPasteboard.biggestPicture,
+    private static func makePicture(png: Data?, tiff: Bytes?, into folder: URL, gate: FileGate) -> ClipItem? {
+        guard let data = png ?? tiff.flatMap({ pngFromTIFF($0, gate: gate) }), data.count <= MacPasteboard.biggestPicture,
               let size = CGImageSourceCreateWithData(data as CFData, nil).flatMap(PictureTools.pixelSize) else { return nil }
         let name = KeychainSeal.fingerprint(data) + ".png"
         do { try gate.write(data, to: folder.appendingPathComponent(name)) } catch { return nil }
         return ClipItem(kind: .image, file: name, bytes: data.count, width: size.w, height: size.h, mark: "image:\(name)")
     }
 
-    private static func pngFromTIFF(_ tiff: Data) -> Data? {
-        guard let source = CGImageSourceCreateWithData(tiff as CFData, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-        return ConvertPictures.encode(image, as: "public.png")
+    /// The TIFF as a PNG. Its bytes go into a file first and out of our hands: held while the picture was
+    /// unpacked and packed anew, a 12-megapixel photo took Condu to 178 MB (docs/footprint.md).
+    private static func pngFromTIFF(_ tiff: Bytes, gate: FileGate) -> Data? {
+        guard let work = try? gate.workFolder() else { return nil }
+        defer { try? gate.remove(work) }
+        let file = work.appendingPathComponent("copied.tiff")
+        guard put(tiff, into: file, gate: gate) else { return nil }
+        return autoreleasepool {
+            guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+            return ConvertPictures.encode(image, as: "public.png")
+        }
+    }
+
+    /// Writes the bytes to `file` and lets go of them. (A function of its own: nothing of them is held once it is back.)
+    private static func put(_ bytes: Bytes, into file: URL, gate: FileGate) -> Bool {
+        guard let data = bytes.data else { return false }
+        bytes.data = nil
+        return (try? gate.write(data, to: file)) != nil
     }
 
     private func remove(files: [String]) {

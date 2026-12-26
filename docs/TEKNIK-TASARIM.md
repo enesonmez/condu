@@ -806,6 +806,10 @@ kalır.
 - **Ne alınır.** Sırayla: dosya adresleri (yalnızca yolları), metin (en çok
   100 000 karakter; tek bir bağlantıysa tür "link"), PNG ya da TIFF resim (PNG'ye
   çevrilir, 24 MB'tan büyüğü alınmaz, `max_images_mb = 0` ise hiç alınmaz).
+  TIFF'in baytları çevrilmeden önce iş klasöründeki bir dosyaya yazılıp elden
+  bırakılır (`ClipboardPanel.pngFromTIFF`, `Bytes`), PNG o dosyadan yapılır ve
+  iş klasörü silinir: baytlar çözülmüş resimle aynı anda bellekte durmaz
+  ([footprint.md](footprint.md)).
   "Geçici" ya da "kendiliğinden üretilmiş" diye işaretli kopyalar hiç alınmaz.
 - **Gizli kopyalar.** `org.nspasteboard.ConcealedType` (ve 1Password'ün kendi
   türü) taşıyan kopya, `keep_private` kapalıyken hiç saklanmaz. Açıkken metin

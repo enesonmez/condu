@@ -1045,6 +1045,12 @@ extension FakeHost {
         let file = host.gate.dataDir.appendingPathComponent("clipboard").appendingPathComponent(name)
         #expect(try Data(contentsOf: file).prefix(4) == Data([0x89, 0x50, 0x4E, 0x47]))
         #expect(panel.debugState()["count"] as? Int == 1)
+        // It is the picture that was copied...
+        let kept = try #require(NSBitmapImageRep(data: try Data(contentsOf: file)))
+        #expect(kept.pixelsWide == 40 && kept.pixelsHigh == 30 && (kept.colorAt(x: 20, y: 15)?.redComponent ?? 0) > 0.9)
+        // ...and of the file its bytes went through on the way, nothing is left behind.
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: host.gate.tempDir.path)) ?? []
+        #expect(!left.contains { $0.hasPrefix("work-") }, "\(left)")
     }
 
     /// Against the real macOS, on a clipboard of the test's own.
