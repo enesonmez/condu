@@ -680,7 +680,7 @@ tarih satırın sağında etiket olarak görünür. Okunamayan ya da geçmiş bi
 sözcükleri olduğu gibi bırakır, tarihsiz. Yarım kalan satır (Takvim'de de) ada
 kapanınca silinmez; eklenince boşalır, uygulama kapanınca gider. Sıra: açık görevler önce (tarihliler
 zamanına göre, sonra en yeniler), bitenler sonda ve "N done" altında katlı.
-Sınırlar: 300 görev, görev başına 300 karakter.
+Sınırlar: 300 görev, görev başına 300 karakter. Yalnızca görünen satırlar çizilir.
 
 ### Takvim ve hatırlatıcılar
 

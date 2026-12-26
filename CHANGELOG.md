@@ -41,6 +41,8 @@ was taken out again once to see its test fail.
 - Notes, Todo, Calendar: what could not be written (a full disk) was gone after
   a restart, and nobody was told. It is said once and tried again when the tab
   closes and when Condu quits.
+- Todo: every task was drawn, seen or not. Scrolling 300 of them took 5.4 billion
+  instructions a second, now 0.9.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

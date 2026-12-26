@@ -173,6 +173,21 @@ import Testing
         return (host, panel)
     }
 
+    @Test func onlyTheTasksInSightAreDrawn() {
+        let host = FakeHost()
+        host.keep("todos.json", (1...300).map { Todo(id: $0, text: "task number \($0)", done: $0 > 150, addedMs: $0) })
+        let panel = TodoPanel(host: host)
+        panel.opened()
+        panel.act(Action("todo.fold"))
+        func drawn() -> [String] {
+            TextWork.count { _ = Painter.picture(width: 508, height: 210, theme: host.theme) { panel.draw($0, Rect(x: 0, y: 0, w: 508, h: 210)) } }
+                .drawn.filter { $0.hasPrefix("task") }
+        }
+        #expect((5...8).contains(drawn().count), "of 300: \(drawn())")
+        panel.scroll.jump(to: 1e9)
+        #expect((5...8).contains(drawn().count), "at the end, among the done ones: \(drawn())")
+    }
+
     @Test func drawsEmptyAndFull() {
         let host = FakeHost()
         let empty = TodoPanel(host: host)

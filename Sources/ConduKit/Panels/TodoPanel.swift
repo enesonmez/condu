@@ -64,10 +64,13 @@ final class TodoPanel: Panel {
         let height = Double(open.count) * rowH + (done.isEmpty ? 0 : 28 + (showDone ? Double(done.count) * rowH : 0))
         p.scroll(in: list, contentHeight: height, &scroll) { offset in
             var y = list.y - offset
-            for t in open {
-                row(p, t, Rect(x: list.x, y: y, w: list.w - 5, h: rowH), now: now)
-                y += rowH
+            func rows(_ todos: [Todo]) {
+                for t in todos {
+                    if y + rowH > list.y, y < list.maxY { row(p, t, Rect(x: list.x, y: y, w: list.w - 5, h: rowH), now: now) }
+                    y += rowH
+                }
             }
+            rows(open)
             guard !done.isEmpty else { return }
             let head = Rect(x: list.x, y: y + 2, w: list.w - 5, h: 24)
             let label = "\(done.count) \(tr("done"))"
@@ -83,11 +86,7 @@ final class TodoPanel: Panel {
                 p.button(clear, in: Rect(x: head.maxX - cw, y: head.y + 1, w: cw, h: 22), Action("todo.clear"), size: 11)
             }
             y += 28
-            guard showDone else { return }
-            for t in done {
-                row(p, t, Rect(x: list.x, y: y, w: list.w - 5, h: rowH), now: now)
-                y += rowH
-            }
+            if showDone { rows(done) }
         }
     }
 
