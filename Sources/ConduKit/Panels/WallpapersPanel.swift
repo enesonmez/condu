@@ -38,6 +38,8 @@ final class WallpapersPanel: Panel {
     private var open = false
     private var hourly: Timer?
     private var observers: [NSObjectProtocol] = []
+    /// macOS tells several times of one screen that comes: looked at once that is over.
+    let screensSettle = Debounce(2)
     private lazy var jobs = WallpaperJobs(host: host) { [weak self] in self?.news($0) }
 
     init(host: PanelHost) {
@@ -62,11 +64,16 @@ final class WallpapersPanel: Panel {
             NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil,
                                                               queue: .main, using: look),
         ]
+        observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil,
+                                                                queue: .main) { [weak self] _ in
+            self?.screensSettle.schedule { self?.seeToScreens() }
+        })
         pace()
         seeToDaily()
     }
 
     override func stop() {
+        screensSettle.cancel()
         hourly?.invalidate()
         hourly = nil
         observers.forEach {
@@ -91,6 +98,12 @@ final class WallpapersPanel: Panel {
         dailyRunning = true
         dailyAt = (nowMs, today, section)
         jobs.daily(section)
+    }
+
+    private func seeToScreens() {
+        guard daily != nil, !dailyRunning else { return }
+        dailyRunning = true
+        jobs.screensChanged()
     }
 
     override func configChanged() {

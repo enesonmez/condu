@@ -67,14 +67,14 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Today there are 821 unit and drawing tests and 83 end-to-end tests, on the one
+Today there are 823 unit and drawing tests and 83 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand: five ask the real services on the
 internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 2,896 KB
-(2,980 KB on disk) of the 10,240 KB it may be.
+in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 2,929 KB
+(3,012 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -463,7 +463,8 @@ ring and a tick. **Yours**, always the second card, puts your own wallpaper
 back: Condu only remembers where it is and never copies or changes the file.
 One that moves can't be put back; see [Questions](#questions). The round arrow
 at the right makes the section on view give a new picture every day, also
-while the island is closed. Nothing is fetched before you open this tab for
+while the island is closed; a screen you connect later gets it too, if an older
+picture of Condu's is on it. Nothing is fetched before you open this tab for
 the first time.
 
 </td></tr>

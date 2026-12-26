@@ -326,7 +326,7 @@ private func json(_ text: String) -> Any? {
     }
 
     @Test func keptStateReadsBackAndAnOldFileStillReads() throws {
-        let k = WallKept(yours: [slot("/Users/sam/Pictures/own.jpg")], daily: "OHR.X_1")
+        let k = WallKept(yours: [slot("/Users/sam/Pictures/own.jpg")], daily: "OHR.X_1", byHand: true)
         #expect(try JSONDecoder().decode(WallKept.self, from: JSONEncoder().encode(k)) == k)
         #expect(try JSONDecoder().decode(WallKept.self, from: Data("{}".utf8)) == WallKept())
     }
@@ -352,6 +352,16 @@ private func json(_ text: String) -> Any? {
         #expect(WallDesk.isNewOwn(slot(""), WallKept(), folder: f))
         #expect(WallDesk.isNewOwn(slot("/Users/sam/Pictures/new.jpg"), kept, folder: f))
         #expect(!WallDesk.isNewOwn(slot("\(f)/ps-7_1920x1080.jpg"), kept, folder: f))
+    }
+
+    @Test func onlyAScreenWithAnOlderPictureOfOursIsBehind() {
+        let f = WallDeskTests.folder
+        let now = [slot("\(f)/ps-7_1920x1080.jpg", "A"), slot("\(f)/ps-3_2940x1912.jpg", "B"), slot("/Users/sam/Pictures/own.jpg", "C"), slot("", "D"),
+                   slot("\(f)/ps-7_640x360.jpg", "E")]
+        #expect(WallDesk.behind(now, WallKept(daily: "ps-7"), folder: f) == ["B"], "not today's in another size, nor the user's own")
+        #expect(WallDesk.behind(now, WallKept(daily: "ps-7", byHand: true), folder: f).isEmpty)
+        #expect(WallDesk.behind(now, WallKept(), folder: f).isEmpty, "none went up by itself yet")
+        #expect(WallDesk.allShow(now, "\(f)/ps-3_2940x1912.jpg", on: ["B"]) && !WallDesk.allShow(now, "x", on: ["gone"]))
     }
 
     @Test func eachScreenKeepsItsOwnPicture() {

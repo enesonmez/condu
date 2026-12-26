@@ -384,6 +384,12 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         var desk = try app.send("service", ["desktop": true])
         #expect(desk.strings("sets").first?.hasSuffix("/wallpapers/OHR.Dunes_EN-US1_640x360.jpg") == true)
         #expect(try app.panel("wallpapers").string("daily") == "today")
+        // A screen connected later still shows a picture of ours of days ago: it gets today's, and no service is asked.
+        let today = desk.strings("sets")[0]
+        stub.forget()
+        try app.send("service", ["desktop": true, "connect": today.replacingOccurrences(of: "Dunes", with: "Older")])
+        #expect(try app.wait(10) { _ in (try? app.send("service", ["desktop": true]).strings("shown")) == [today, today] })
+        #expect(stub.requests.isEmpty)
         // Later the same day, and after a restart on the same day: not again.
         try app.send("clock", ["advance": 3.0 * 3600])
         try app.restart()

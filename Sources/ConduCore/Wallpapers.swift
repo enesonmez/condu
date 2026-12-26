@@ -301,16 +301,20 @@ public struct WallKept: Codable, Equatable {
     public var yours: [DeskSlot] = []
     /// The last picture put up by itself.
     public var daily = ""
+    /// Whether the user has picked another one since: then that one isn't handed on to a screen that comes later.
+    public var byHand = false
 
-    public init(yours: [DeskSlot] = [], daily: String = "") {
+    public init(yours: [DeskSlot] = [], daily: String = "", byHand: Bool = false) {
         self.yours = yours
         self.daily = daily
+        self.byHand = byHand
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         yours = try c.decodeIfPresent([DeskSlot].self, forKey: .yours) ?? []
         daily = try c.decodeIfPresent(String.self, forKey: .daily) ?? ""
+        byHand = try c.decodeIfPresent(Bool.self, forKey: .byHand) ?? false
     }
 }
 
@@ -340,9 +344,17 @@ public enum WallDesk {
         return false
     }
 
-    /// Whether every screen shows this file.
-    public static func allShow(_ slots: [DeskSlot], _ path: String) -> Bool {
-        !slots.isEmpty && slots.allSatisfy { $0.path == path }
+    /// Whether every screen (or every one of `screens`) shows this file.
+    public static func allShow(_ slots: [DeskSlot], _ path: String, on screens: [String]? = nil) -> Bool {
+        let asked = slots.filter { screens?.contains($0.screen) ?? true }
+        return !asked.isEmpty && asked.allSatisfy { $0.path == path }
+    }
+
+    /// The screens that still show an older picture of ours than the last picture of the day: they weren't there when it
+    /// went up, and macOS gave them back what they showed before. None once the user has picked one by hand.
+    public static func behind(_ slots: [DeskSlot], _ kept: WallKept, folder: String) -> [String] {
+        guard !kept.daily.isEmpty, !kept.byHand else { return [] }
+        return slots.filter { s in ours(s.path, folder: folder).map { $0 != kept.daily } ?? false }.map(\.screen)
     }
 
     /// Whether the user's own wallpaper is back: every screen shows what it

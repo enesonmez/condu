@@ -28,9 +28,9 @@ public protocol Desktop: AnyObject {
 }
 
 public extension Desktop {
-    /// Puts the picture on every screen, filling it; false when one didn't take it.
-    func setAll(_ path: String) -> Bool {
-        let now = slots()
+    /// Puts the picture on every screen (or on those of `screens`), filling it; false when one didn't take it.
+    func setAll(_ path: String, on screens: [String]? = nil) -> Bool {
+        let now = slots().filter { screens?.contains($0.screen) ?? true }
         guard !now.isEmpty else { return false }
         return now.map { set(DeskSlot(screen: $0.screen, path: path)) }.allSatisfy { $0 }
     }

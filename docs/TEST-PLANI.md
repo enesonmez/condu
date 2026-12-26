@@ -331,7 +331,8 @@ Ağ (`NetE2E.swift`; sonuncusu istenmedikçe atlanır):
    konur; hareketli bir duvar kağıdını değiştirmek iki tıklama ister ve "Yours"
    Sistem Ayarları'nı açar.
 8. Her gün yeni duvar kağıdı, ada kapalıyken konur; bir uygulama tam ekrandayken
-   değil, tam ekran bitince.
+   değil, tam ekran bitince. Sonradan bağlanan ekrandaki eski Condu resminin
+   yerine de konur.
 9. Ada renklerini masaüstünün resminden alır.
 10. (`CONDU_LIVE_NET=1` ile) gerçek hizmetler gerçek uygulamaya yanıt verir.
 
@@ -825,6 +826,10 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       hiçbir şey bozulmuyor; resim Sistem Ayarları'ndan değiştirilince renk bir
       sonraki Space değişiminde ya da uyanışta güncelleniyor.
 - [x] `AG-13` Ağ kapalıyken üç özelliğin her biri ne olduğunu söylüyor, ada takılmıyor.
+- [x] `AG-14` "Her gün yeni duvar kağıdı" açıkken ikinci ekran çıkarılıyor, günün
+      resmi değişiyor, ekran yeniden bağlanıyor: birkaç saniye içinde
+      günün resmi onda da görünüyor. **Denenmeyen:** kullanıcının kendi resmini
+      gösteren bir ekranın olduğu gibi kalması.
 
 ### Müzik (Otomasyon: Music, Spotify)
 

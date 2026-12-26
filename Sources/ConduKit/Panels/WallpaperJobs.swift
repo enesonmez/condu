@@ -197,33 +197,35 @@ final class WallpaperJobs {
         init(_ words: String) { self.words = words }
     }
 
-    /// Puts picture `id` on every screen, remembering the user's own first.
-    /// Gives back what is kept then, or why it didn't work.
-    private func putUp(_ id: String, size: PixelSize, daily: Bool = false) -> Result<WallKept, WallError> {
+    /// Puts picture `id` on every screen (or on those of `screens`), remembering the user's own first.
+    /// Gives back why it didn't work, if it didn't.
+    private func putUp(_ id: String, size: PixelSize, daily: Bool = false, on screens: [String]? = nil) -> String? {
         let file: URL
         switch fullFile(id, size: size) {
-        case .failure(let e): return .failure(e)
+        case .failure(let e): return e.words
         case .success(let f): file = f
         }
-        let begun: Result<WallKept, WallError> = work.onMain {
+        let trouble: String? = work.onMain {
             // Clicked, the island is in front; the picture of the day comes by itself, maybe over a film.
-            if daily, desktop.fullscreen { return .failure(WallError(WallpaperJobs.later)) }
+            if daily, desktop.fullscreen { return WallpaperJobs.later }
             let slots = desktop.slots()
-            guard !slots.isEmpty else { return .failure(WallError(WallpaperJobs.notSet)) }
-            guard let kept = readKept() else { return .failure(WallError(WallpaperJobs.notKept)) }
+            guard !slots.isEmpty else { return WallpaperJobs.notSet }
+            guard let kept = readKept() else { return WallpaperJobs.notKept }
             let next = WallDesk.remember(slots, kept, folder: folder.path)
-            if next != kept, !write("kept.json", next) { return .failure(WallError(WallpaperJobs.notKept)) }
-            return desktop.setAll(file.path) ? .success(next) : .failure(WallError(WallpaperJobs.notSet))
+            if next != kept, !write("kept.json", next) { return WallpaperJobs.notKept }
+            return desktop.setAll(file.path, on: screens) ? nil : WallpaperJobs.notSet
         }
-        guard case .success(var next) = begun else { return begun }
+        if let t = trouble { return t }
         // macOS says "done" at once and reports the old picture for a moment more.
-        guard settled({ WallDesk.allShow($0, file.path) }) else { return .failure(WallError(WallpaperJobs.notSet)) }
-        // Only once it is up: one that didn't go up is tried again.
-        if daily {
-            next.daily = id
-            if !write("kept.json", next) { Log.debug("the picture of the day wasn't noted") }
-        }
-        return .success(next)
+        return settled({ WallDesk.allShow($0, file.path, on: screens) }) ? nil : WallpaperJobs.notSet
+    }
+
+    /// Notes what is up now. Only once it is up: a picture of the day that didn't go up is tried again.
+    private func note(_ change: (inout WallKept) -> Void) {
+        guard let kept = readKept() else { return }
+        var next = kept
+        change(&next)
+        if next != kept, !write("kept.json", next) { Log.debug("what went up wasn't noted") }
     }
 
     /// Waits, off the main thread, until the desktop reports what `done` asks for.
@@ -264,13 +266,15 @@ final class WallpaperJobs {
     func choose(_ pick: WallPick) {
         let size = desktop.screenSize
         work.inTurn { [self] in
-            var trouble: String?
+            let trouble: String?
             switch pick {
             case .yours: trouble = putBack()
-            case .picture(let id):
-                if case .failure(let e) = putUp(id, size: size) { trouble = e.words }
+            case .picture(let id): trouble = putUp(id, size: size)
             }
-            if trouble == nil { afterChange() }
+            if trouble == nil {
+                note { $0.byHand = pick != .picture($0.daily) }
+                afterChange()
+            }
             send(.changed(trouble))
         }
     }
@@ -290,15 +294,30 @@ final class WallpaperJobs {
                 return
             }
             if kept.daily == first.id {
-                send(.daily(nil))
+                send(.daily(bringUp(kept, size: size)))
                 return
             }
-            switch putUp(first.id, size: size, daily: true) {
-            case .failure(let e): send(.daily(e.words))
-            case .success:
+            let trouble = putUp(first.id, size: size, daily: true)
+            if trouble == nil {
+                note { ($0.daily, $0.byHand) = (first.id, false) }
                 afterChange()
-                send(.daily(nil))
             }
+            send(.daily(trouble))
         }
+    }
+
+    /// Screens have come or gone: one that is back may show a picture of ours of days ago. Asks no service for a list.
+    func screensChanged() {
+        let size = desktop.screenSize
+        work.inTurn { [self] in send(.daily(readKept().flatMap { bringUp($0, size: size) })) }
+    }
+
+    /// Puts the last picture of the day on the screens that weren't there when it went up; gives back why it didn't work.
+    private func bringUp(_ kept: WallKept, size: PixelSize) -> String? {
+        let late = WallDesk.behind(work.onMain { desktop.slots() }, kept, folder: folder.path)
+        guard !late.isEmpty else { return nil }
+        let trouble = putUp(kept.daily, size: size, daily: true, on: late)
+        if trouble == nil { afterChange() }
+        return trouble
     }
 }

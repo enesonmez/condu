@@ -871,6 +871,37 @@ private func pixelSize(_ url: URL) -> [Int] {
         #expect(host.desk.sets.count == 1, "once a day")
     }
 
+    @Test func aScreenThatComesLaterGetsThePictureOfTheDayInPlaceOfAnOldOneOfOurs() throws {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[wallpapers]\ndaily = true\nsection = \"nature\"\n")
+        host.fakeNet(WallpapersTab.services)
+        let panel = WallpapersPanel(host: host)
+        panel.start()
+        defer { panel.stop() }
+        let today = try #require(host.desk.shown.first?.path)
+        // macOS gives it back what it showed when it was last there; the third shows a picture of the user's.
+        let old = folder(host).appendingPathComponent("wh-older1-jpg_640x360.jpg").path
+        host.desk.shown += [DeskSlot(screen: "2", path: old), DeskSlot(screen: "3", path: "/Users/sam/Pictures/own.jpg")]
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        #expect(panel.screensSettle.waiting && host.desk.sets.count == 1, "several notices come for one screen")
+        panel.screensSettle.flush()
+        #expect(host.desk.shown.map(\.path) == [today, today, "/Users/sam/Pictures/own.jpg"])
+        #expect(host.desk.sets.count == 2, "the first screen is left alone too")
+        // Without the notice (Condu wasn't running, a film was on) the next look sees to it.
+        host.desk.shown[1].path = old
+        TestClock.advance(minutes: 180)
+        #expect(host.desk.shown.map(\.path) == [today, today, "/Users/sam/Pictures/own.jpg"])
+        // One picked by hand since: the screen that comes keeps what it has.
+        panel.act(Action("wall.pick", "wh-abcd55-jpg"))
+        host.desk.shown[1].path = old
+        let sets = host.desk.sets.count
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        panel.screensSettle.flush()
+        TestClock.advance(minutes: 180)
+        #expect(host.desk.sets.count == sets)
+    }
+
     @Test func aWallpaperThatMovesIsNotMistakenForThePictureMacOSNamesForIt() {
         TestClock.set()
         defer { TestClock.reset() }

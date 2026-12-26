@@ -1079,10 +1079,18 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   çıkış bir Space değişimidir, resim o zaman konur. Aynı
   resim iki kez konmaz (`kept.json` içindeki `daily`), yani kendi resmine dönen
   kullanıcı o gün rahat bırakılır.
+- **Sonradan bağlanan ekran.** macOS bir ekrana, son bağlı olduğunda gösterdiği
+  resmi geri verir. Bu, Condu'nun günün resminden eski bir resmiyse
+  (`WallDesk.behind`) yerine günün resmi konur; kullanıcının kendi resmine
+  dokunulmaz. Ekranlar değişince (iki saniye durulduktan sonra, hizmete liste
+  sormadan) ve yukarıdaki her bakışta yapılır; Condu kapalıyken bağlanan ekran da
+  böyle yakalanır, öndeki Space'te kalmış eski bir resim de. Kullanıcı
+  günün resminden sonra elle bir şey seçtiyse (`kept.json` içindeki `byHand`)
+  ertesi resme kadar yapılmaz.
 - **Dosyalar** (`wallpapers/`): `list-<bölüm>.json` (günün listesi), `small/`
   (kartlar), `<resim>_<genişlik>x<yükseklik>.jpg` (konan resimler), `kept.json`.
 - **Temizlik** (`WallDesk.canGo`, `cardsToGo`): Condu'nun koyduğu resimlerden en
-  yeni 12'si kalır, bir ekranın gösterdiği asla silinmez, macOS her ekranın ne
+  yeni 12'si kalır, bağlı bir ekranın gösterdiği asla silinmez, macOS her ekranın ne
   gösterdiğini söyleyemiyorsa hiçbir şey silinmez; hiçbir bölümün listelemediği
   kartlar silinir.
 - **Sekme açılmadan** hiçbir şey sorulmaz ("her gün" açık değilse).

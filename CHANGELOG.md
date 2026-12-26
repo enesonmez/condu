@@ -11,6 +11,23 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: a screen connected later kept an old picture of the day
+
+- The new wallpaper went up at midnight while the second screen was not connected.
+  Connected again, it showed the picture of days ago that macOS remembered for
+  it, until the next midnight (seen by the user on 2026-12-26). Condu put the
+  picture only on the screens that were there, and looked no further once it was
+  up. The old picture's file was gone by then as well: only what a connected
+  screen shows is kept beyond the 12 newest.
+- When screens come or go, and at every look there was already, a screen that
+  still shows an older picture of Condu's gets the picture of the day. One that
+  shows a picture of the user's own is left alone, and so are all once the user
+  has picked another picture that day. An older picture on another Space is
+  replaced in the same way when a look finds that Space in front.
+- Tried by hand the same day (`AG-14`): the second screen, connected again, got
+  the picture of the day within seconds. After this: `make test` 823 tests in
+  105 suites, `make e2e` 83 in 11.
+
 ### Changed: a copied picture takes a quarter less memory on its way into the history
 
 - A picture a native app copies arrives as TIFF only, and while Condu made the

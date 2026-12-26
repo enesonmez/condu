@@ -57,8 +57,8 @@ later phases. When a feature is added, its row moves from "Planned" to
 | The place you typed for the weather | `config.toml` (`place` under `[widgets]`) | until you clear it in Settings or in the file |
 | Each wallpaper section's list of pictures for the day: the pictures' names at their service and their titles | `wallpapers/list-<section>.json` | until the next day's list replaces it |
 | The small cards of the pictures listed | `wallpapers/small/` | until no section lists that picture any more |
-| The pictures Condu put on your desktop, cut to your screen's size, as JPEG | `wallpapers/` | the 12 newest stay, and whatever a screen shows is never deleted; older ones are removed |
-| Where your own wallpaper's file is and how it was fitted to the screen, for each screen; the name of the last picture put up by "a new wallpaper every day" | `wallpapers/kept.json` | until you delete it |
+| The pictures Condu put on your desktop, cut to your screen's size, as JPEG | `wallpapers/` | the 12 newest stay, and whatever a connected screen shows is never deleted; older ones are removed |
+| Where your own wallpaper's file is and how it was fitted to the screen, for each screen; the name of the last picture put up by "a new wallpaper every day", and whether you have picked another since | `wallpapers/kept.json` | until you delete it |
 | Screen time: for each day and app, the app's name and the milliseconds it was in front and it ran behind others; and for each app where it is on disk (for its icon) | `screentime.json` | 14 days; or until you press the bin in the tab twice |
 | That you have opened the Bluetooth list: `{"bluetooth": true}` and nothing else | `controls.json` | until you delete it |
 | Which apps' notifications should not pop up (their names), if you muted any | `config.toml` (`mute` under `[notifications]`) | until you unmute them |

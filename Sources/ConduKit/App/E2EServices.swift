@@ -173,6 +173,11 @@ extension AppServices {
                 desk.shown = desk.shown.map { DeskSlot(screen: $0.screen, path: path) }
                 syncWallpaperTheme(app)
             }
+            // A second screen is connected and shows this.
+            if let path = args["connect"] as? String {
+                desk.shown.append(DeskSlot(screen: "2", path: path))
+                NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+            }
             if let refuses = args["refuses"] as? Bool { desk.refuses = refuses }
             if let lag = args["lag"] as? Int { desk.lag = lag }
             if let on = args["fullscreen"] as? Bool { desk.fullscreen = on }
