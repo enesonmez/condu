@@ -66,6 +66,9 @@ was taken out again once to see its test fail.
   listen is ended, the second look at an update, a torn Notification Centre file,
   and a clipboard history switched off while it runs.
 - Gone: two icons and four parameters nobody used.
+- Not tried by hand yet: `IN-1` to `IN-6` in docs/TEST-PLANI.md. After this:
+  `make test` 851 tests in 106 suites, `make e2e` 86 in 11.
+
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

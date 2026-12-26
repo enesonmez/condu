@@ -740,6 +740,26 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [x] `GD-11` Bir hesap tablosuna `ln -s` ile bağlantı yapılıp Araçlar'a
       bırakılıyor, PDF seçiliyor: PDF bağlantının yanında, asıl dosya değişmemiş.
 
+### 26 Aralık incelemesinden sonra
+
+Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
+
+- [ ] `IN-1` İmleç ekranın üst ortasında, adanın hemen altındaki bir pencerenin
+      üstünde kıpırdamadan dururken bir hatırlatıcı geliyor: pop-up görünüp
+      gidiyor, ada açılmıyor. İmleç pop-up'ın üstünde kıpırdatılınca açılıyor.
+      İki ekranla: imleç öbür ekranın üst ortasında beklerken oraya gelen ada
+      kendiliğinden açılıyor.
+- [ ] `IN-2` Çok sayfalı bir TIFF tarama PDF'e çevriliyor: bütün sayfalar orada.
+- [ ] `IN-3` Birkaç megabaytlık bir metin dosyası PDF'e saniyeler içinde
+      çevriliyor ve son satırı PDF'te.
+- [ ] `IN-4` "Her gün yeni" açılıp bir iki saniye içinde kapatılıyor: duvar
+      kağıdı değişmiyor. Günün ilk açılışında bir resme tıklanınca
+      "Changing…" bütün kartların gelmesini beklemiyor.
+- [ ] `IN-5` Takip edilen bir takvim varken sistemin saat dilimi değiştiriliyor:
+      etkinlikler birkaç saniye içinde yeni saatte.
+- [ ] `IN-6` Bir metin genişletici Yapılacaklar'a "süt al" ve Return'ü tek
+      seferde yazıyor: görev bir kez ekleniyor, alan boşalıyor.
+
 ### Menü çubuğuna yer açma
 
 - [x] `MC-1` Menüsü uzun bir uygulama öndeyken (Chrome, Xcode) saatli kapalı ada
