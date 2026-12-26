@@ -230,44 +230,90 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(island.popup == reminder)
     }
 
-    /// The pointer rests on a browser's tabs, say, below the closed island. (At once, so that being on it opens it.)
-    @Test func grownUnderAPointerThatLiesStillItDoesNotOpen() throws {
+    /// The island as in the app, with a pointer the test places. (`hover_delay_ms` 0: being on it opens it at once.)
+    private func hovered() -> (IslandController, says: (NSEvent.EventType, NSPoint) -> Void) {
         let island = island()
-        defer { island.shutdown() }
         island.store.set(table: "island", key: "hover_delay_ms", value: "0")
+        island.pointerOverride = NSPoint(x: -1000, y: -1000)
         island.lookAround(animated: false)
-        island.e2ePointer = nil
-        func lies(at y: CGFloat) -> Bool {
-            let spot = NSPoint(x: island.window.frame.midX, y: y)
-            island.pointerOverride = spot
-            return NSMouseInRect(spot, island.window.frame, false)
-        }
-        let below = island.window.frame.minY - 10
-        #expect(!lies(at: below))
-        island.show(reminder)
         island.finishAnimation()
-        #expect(lies(at: below), "the popup reaches under it")
-        #expect(!island.isOpen && island.popup == reminder)
-        // It moves a little: now it is on the island.
-        let moved = try #require(NSEvent.mouseEvent(with: .mouseMoved, location: .zero, modifierFlags: [], timestamp: 0,
-                                                    windowNumber: island.window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0))
-        island.canvas.mouseMoved(with: moved)
+        island.e2ePointer = nil
+        // What macOS tells the window when the pointer is at `spot`.
+        return (island, { kind, spot in
+            island.pointerOverride = spot
+            let any = NSEvent()
+            switch kind {
+            case .mouseEntered: island.canvas.mouseEntered(with: any)
+            case .mouseExited: island.canvas.mouseExited(with: any)
+            default:
+                island.canvas.mouseMoved(with: NSEvent.mouseEvent(with: .mouseMoved, location: .zero, modifierFlags: [], timestamp: 0,
+                                                                  windowNumber: island.window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0)!)
+            }
+        })
+    }
+
+    /// The pointer rests on a browser's tabs, say, below the closed island. macOS says by itself that it is on a window that
+    /// grew under it (seen on 26 December 2026), and a hand at rest moves it by a point or two.
+    @Test func grownUnderAPointerThatLiesStillItDoesNotOpen() {
+        let (island, says) = hovered()
+        defer { island.shutdown() }
+        let closed = island.window.frame, spot = NSPoint(x: closed.midX, y: closed.minY - 10)
+        island.pointerOverride = spot
+        for _ in 0..<2 {
+            island.show(reminder)
+            says(.mouseEntered, spot)
+            island.finishAnimation()
+            #expect(NSMouseInRect(spot, island.window.frame, false), "the popup reaches under it")
+            says(.mouseMoved, NSPoint(x: spot.x + 2, y: spot.y - 1))
+            #expect(!island.isOpen && island.popup == reminder)
+            // It goes again, and another comes: the same.
+            island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero))
+            island.finishAnimation()
+        }
+        // Moved for good, it is on the island.
+        island.show(reminder)
+        says(.mouseEntered, spot)
+        says(.mouseMoved, NSPoint(x: spot.x + 12, y: spot.y))
+        #expect(island.isOpen)
+    }
+
+    /// Closing, the island looks closed after a quarter of a second, and its window is still as large as it was for as long again.
+    @Test func whereItStoodOpenIsNotTheIslandAnyMoreOnceItCloses() {
+        let (island, says) = hovered()
+        defer { island.shutdown() }
+        let closed = island.window.frame
+        let on = NSPoint(x: closed.midX, y: closed.midY), below = NSPoint(x: closed.midX, y: closed.minY - 150), away = NSPoint(x: closed.midX, y: closed.minY - 900)
+        says(.mouseEntered, on)
+        island.finishAnimation()
+        #expect(island.isOpen && NSMouseInRect(below, island.window.frame, false))
+        says(.mouseExited, away)
+        island.collapse()
+        #expect(NSMouseInRect(below, island.window.frame, false), "the window is still there")
+        says(.mouseEntered, below)
+        says(.mouseMoved, NSPoint(x: below.x + 20, y: below.y))
+        #expect(!island.isOpen)
+        // And onto what is the island now: it opens again, in the middle of the movement too.
+        says(.mouseMoved, on)
+        #expect(island.isOpen)
+        // Closed by a key with the pointer where only the open one reached: the island is free for its next coming.
+        says(.mouseMoved, below)
+        island.collapse()
+        says(.mouseMoved, NSPoint(x: below.x + 20, y: below.y))
+        #expect(!island.isOpen && !island.pointerInside)
+        says(.mouseMoved, on)
         #expect(island.isOpen)
     }
 
     /// With several screens it follows the pointer, which waits for it there.
     @Test func comeToThePointerFromAnotherScreenItOpens() {
-        let island = island()
+        let (island, says) = hovered()
         defer { island.shutdown() }
-        island.store.set(table: "island", key: "hover_delay_ms", value: "0")
-        island.lookAround(animated: false)
-        island.finishAnimation()
-        island.e2ePointer = nil
-        island.pointerOverride = NSPoint(x: island.window.frame.midX, y: island.window.frame.maxY - 5)
-        // As if it had stood elsewhere so far. (The popup only makes it take its place anew.)
-        island.settledOn = "the other screen"
+        // (The popup makes it take its place anew, and reaches a spot where it was not before, as on another screen.)
+        let spot = NSPoint(x: island.window.frame.midX, y: island.window.frame.minY - 10)
+        island.placedOn = .zero
+        island.pointerOverride = spot
         island.show(reminder)
-        island.finishAnimation()
+        says(.mouseEntered, spot)
         #expect(island.isOpen)
     }
 

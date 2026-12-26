@@ -26,7 +26,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// The window's rectangle on the screen, from its top left.
     private var windowRect = Rect.zero
     /// Where the screen it was last placed on is among the screens.
-    private var placedOn = NSRect.zero
+    var placedOn = NSRect.zero
     private var anim = ShapeAnim()
     private var ticker: Timer?
     private var lastFrame = 0.0
@@ -344,12 +344,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             ticker = nil
             placeBars(nil)
             window.orderOut(nil)
+            place = .zero
+            pointerMoved()
             return
         }
         let newSize = wantedSize()
         let newLayout = Placement.layout(screen, config.island, newSize)
         // (A layout counts from its screen's own corner: on another screen of the same size it is the same.)
         let moved = newLayout != layout || newSize != size || ns.frame != placedOn || !window.isVisible
+        let came = ns.frame != placedOn
         size = newSize
         layout = newLayout
         placedOn = ns.frame
@@ -359,7 +362,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         }
         canvas.resetPointer()
 
-        let target = windowGoal
+        let target = windowGoal, spot = pointerSpot, wasOn = NSMouseInRect(spot, place, false)
+        place = Screens.appKit(target, on: ns)
+        // Come from another screen, it is what the pointer waits for.
+        if !isOpen, !came, !wasOn, NSMouseInRect(spot, place, false) { lay = spot }
         let goal = ShapeAnim.Shape(rect: layout.rect, radius: layout.radius, shoulder: layout.shoulder)
         if animated, window.isVisible {
             anim.go(to: goal)
@@ -415,19 +421,29 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         window.setFrame(Screens.appKit(windowRect, on: ns), display: false)
         applyShape()
         canvas.needsDisplay = true
-        // The window moved under a pointer that stood still: nobody said whether it is inside. Come to it from another
-        // screen, it is what the pointer waits for; grown where it stood (a popup, the clock coming back), the pointer
-        // rests on what lay below, and says itself when it moves (`IslandCanvas.mouseMoved`).
-        let inside = NSMouseInRect(pointerOverride ?? NSEvent.mouseLocation, window.frame, false)
-        let came = settledOn != screen.id
-        settledOn = screen.id
-        if inside != pointerInside, e2ePointer == nil, isOpen || came || !inside { pointer(inside: inside) }
+        // The window moved under a pointer that stood still: nobody said whether it is inside.
+        pointerMoved()
     }
 
-    /// The screen it last came to rest on.
-    var settledOn = ""
+    /// Where the island belongs. (Not its window: that stays as large as the open island for a moment after it looks closed.)
+    private var place = NSRect.zero
+    /// Where the pointer lay when the closed island grew under it (a popup, the clock coming back): it rests on what is
+    /// below. macOS says "entered" all the same.
+    private var lay: NSPoint?
+    /// A hand at rest moves the pointer by less than this.
+    private static let atRest = 4.0
     /// Where the pointer is, for the tests.
     var pointerOverride: NSPoint?
+    private var pointerSpot: NSPoint { pointerOverride ?? NSEvent.mouseLocation }
+
+    /// The pointer came or moved, or the island did.
+    func pointerMoved() {
+        guard e2ePointer == nil else { return }
+        let spot = pointerSpot, on = NSMouseInRect(spot, place, false)
+        if on, !isOpen, let l = lay, hypot(spot.x - l.x, spot.y - l.y) < IslandController.atRest { return }
+        lay = nil
+        if on != pointerInside { pointer(inside: on) }
+    }
 
     /// Puts the glass and the canvas where the shape is now.
     private func applyShape() {
@@ -826,7 +842,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     func dragExited() {
         draggingIn = false
         // While something is dragged nobody says that the pointer left. (After Esc it is still here.)
-        pointer(inside: e2ePointer ?? NSMouseInRect(NSEvent.mouseLocation, window.frame, false))
+        pointer(inside: e2ePointer ?? NSMouseInRect(pointerSpot, place, false))
     }
 
     func dropped(_ urls: [URL]) {

@@ -744,11 +744,11 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 
 Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 
-- [ ] `IN-1` İmleç ekranın üst ortasında, adanın hemen altındaki bir pencerenin
+- [x] `IN-1` İmleç ekranın üst ortasında, adanın hemen altındaki bir pencerenin
       üstünde kıpırdamadan dururken bir hatırlatıcı geliyor: pop-up görünüp
       gidiyor, ada açılmıyor. İmleç pop-up'ın üstünde kıpırdatılınca açılıyor.
-      İki ekranla: imleç öbür ekranın üst ortasında beklerken oraya gelen ada
-      kendiliğinden açılıyor.
+- [x] `IN-7` Ada kapanır kapanmaz imleç, adanın az önce açıkken kapladığı boş yere
+      götürülüyor: ada yeniden açılmıyor. Küçük adanın üstüne götürülünce açılıyor.
 - [ ] `IN-2` Çok sayfalı bir TIFF tarama PDF'e çevriliyor: bütün sayfalar orada.
 - [ ] `IN-3` Birkaç megabaytlık bir metin dosyası PDF'e saniyeler içinde
       çevriliyor ve son satırı PDF'te.
@@ -759,6 +759,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       etkinlikler birkaç saniye içinde yeni saatte.
 - [ ] `IN-6` Bir metin genişletici Yapılacaklar'a "süt al" ve Return'ü tek
       seferde yazıyor: görev bir kez ekleniyor, alan boşalıyor.
+- [ ] `IN-8` İki ekranla: imleç öbür ekranın üst ortasında beklerken oraya gelen
+      ada kendiliğinden açılıyor.
 
 ### Menü çubuğuna yer açma
 

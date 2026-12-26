@@ -29,7 +29,12 @@ was taken out again once to see its test fail.
 - Island: a popup, or the clock coming back, that grew under a pointer lying
   still opened the whole island over the window the user was in. It opens once
   the pointer moves on it; come from another screen to a waiting pointer it opens
-  as before.
+  as before. (The first try missed that macOS itself says "entered" to a pointer
+  that never moved: found by hand by the user the same day.)
+- Island: right after it closed, a pointer going to where it had been open opened
+  it again (found by hand by the user on 26 December 2026). Its window stays that
+  large for a third of a second after it looks closed. What counts now is where
+  the island is.
 - Island: text a program types and enters in one go stayed in the field, and a
   second Return added the task again.
 - Settings: with a config.toml that can be read but not written (a link into the
@@ -66,8 +71,9 @@ was taken out again once to see its test fail.
   listen is ended, the second look at an update, a torn Notification Centre file,
   and a clipboard history switched off while it runs.
 - Gone: two icons and four parameters nobody used.
-- Not tried by hand yet: `IN-1` to `IN-6` in docs/TEST-PLANI.md. After this:
-  `make test` 851 tests in 106 suites, `make e2e` 86 in 11.
+- Tried by hand the same day: the island and the pointer (`IN-1`, `IN-7`). Not yet:
+  `IN-2` to `IN-6` and `IN-8` in docs/TEST-PLANI.md. After this:
+  `make test` 852 tests in 106 suites, `make e2e` 86 in 11.
 
 ### Fixed: a screen connected later kept an old picture of the day
 
