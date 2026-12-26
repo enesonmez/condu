@@ -860,4 +860,30 @@ private final class Dragged: NSObject, NSDraggingInfo {
         }
         DispatchQueue.main.sync { #expect(!keyboard()) }
     }
+
+    /// A program that types ("buy milk" and Return at once) leaves no moment for a draw in between.
+    @Test func whatIsTypedAndEnteredInOneGoDoesNotStayInTheField() throws {
+        let window: Window = DispatchQueue.main.sync {
+            _ = NSApplication.shared
+            let window = Window(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: .borderless, backing: .buffered, defer: true)
+            window.isReleasedWhenClosed = false
+            window.contentView = IslandCanvas(frame: .zero)
+            return window
+        }
+        /// The tab wants its field empty: before, and again once it has taken what was entered.
+        func draw() {
+            DispatchQueue.main.sync {
+                (window.contentView as? IslandCanvas)?.setFields([FieldRequest(id: "a.field", rect: Rect(x: 0, y: 0, w: 100, h: 20), text: "", placeholder: "",
+                                                                               multiline: false, size: 13, focus: false)])
+            }
+        }
+        draw()
+        let field: NSTextField = try DispatchQueue.main.sync { try #require(window.contentView?.subviews.compactMap { $0 as? NSTextField }.first) }
+        DispatchQueue.main.sync {
+            field.stringValue = "buy milk"
+            (window.contentView as? IslandCanvas)?.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))
+        }
+        draw()
+        #expect(DispatchQueue.main.sync { field.stringValue }.isEmpty)
+    }
 }

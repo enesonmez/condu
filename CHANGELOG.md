@@ -30,6 +30,8 @@ was taken out again once to see its test fail.
   still opened the whole island over the window the user was in. It opens once
   the pointer moves on it; come from another screen to a waiting pointer it opens
   as before.
+- Island: text a program types and enters in one go stayed in the field, and a
+  second Return added the task again.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

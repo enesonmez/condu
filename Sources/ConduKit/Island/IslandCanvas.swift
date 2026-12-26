@@ -315,7 +315,9 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         var wanted = wanted
         // One draw asks for the keyboard; another may come before the field is there to take it.
         for i in wanted.indices where requests.contains(where: { $0.focus && $0.id == wanted[i].id }) { wanted[i].focus = true }
-        guard wanted != requests else { return }
+        // (What stands in a field may be another text though the tab asks for the same: typed and entered in one go,
+        // by a program say, with no draw in between, it would stay there.)
+        guard wanted != requests || wanted.contains(where: { reported[$0.id] != $0.text }) else { return }
         requests = wanted
         DispatchQueue.main.async { [weak self] in self?.syncFields() }
     }
