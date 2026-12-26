@@ -60,6 +60,8 @@ was taken out again once to see its test fail.
   for up to half an hour.
 - Calendar: a calendar that did not answer at the start showed nothing for half
   an hour. It is asked again after a minute, up to five times.
+- Quick Controls: with the charger popup switched off every opening left a port
+  of macOS' behind.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

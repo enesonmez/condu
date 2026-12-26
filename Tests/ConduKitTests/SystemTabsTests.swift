@@ -2142,6 +2142,22 @@ extension FakeHost {
         #expect(Date().timeIntervalSince(began) < 1.5)
     }
 
+    /// Quick Controls listens while it is open. macOS keeps a port for every listener that was ever made.
+    @Test func listeningToTheBatteryAgainAndAgainLeavesNothingBehind() {
+        func ports() -> Int {
+            var names: mach_port_name_array_t?, types: mach_port_type_array_t?, n: mach_msg_type_number_t = 0, t: mach_msg_type_number_t = 0
+            guard mach_port_names(mach_task_self_, &names, &n, &types, &t) == KERN_SUCCESS else { return -1 }
+            vm_deallocate(mach_task_self_, vm_address_t(bitPattern: names), vm_size_t(n) * 4)
+            vm_deallocate(mach_task_self_, vm_address_t(bitPattern: types), vm_size_t(t) * 4)
+            return Int(n)
+        }
+        let power = MacPower()
+        power.unwatch(power.watch { _ in })
+        let before = ports()
+        for _ in 0..<50 { power.unwatch(power.watch { _ in }) }
+        #expect(ports() - before < 10, "\(before) at first, now \(ports())")
+    }
+
     @Test func theRealSwitchesCanBeReadWithoutTouchingThem() {
         // Read only, and only that the calls answer: nothing is set, no permission is asked for, Bluetooth is left alone.
         let audio = MacAudio()

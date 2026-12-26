@@ -485,7 +485,11 @@ public protocol PowerSource: AnyObject {
 
 public final class MacPower: PowerSource {
     private let watchers = Watchers<Void>()
-    private var source: CFRunLoopSource?
+    /// Made once and only taken off the run loop: macOS keeps a port of its own for every one that is made.
+    private lazy var source = IOPSNotificationCreateRunLoopSource({ context in
+        guard let context = context else { return }
+        Unmanaged<MacPower>.fromOpaque(context).takeUnretainedValue().watchers.tell(())
+    }, Unmanaged.passUnretained(self).toOpaque())?.takeRetainedValue()
 
     public init() {}
 
@@ -503,24 +507,13 @@ public final class MacPower: PowerSource {
     }
 
     public func watch(_ changed: @escaping (()) -> Void) -> Int {
-        let token = watchers.add(changed)
-        if source == nil {
-            let me = Unmanaged.passUnretained(self).toOpaque()
-            source = IOPSNotificationCreateRunLoopSource({ context in
-                guard let context = context else { return }
-                Unmanaged<MacPower>.fromOpaque(context).takeUnretainedValue().watchers.tell(())
-            }, me)?.takeRetainedValue()
-            if let s = source { CFRunLoopAddSource(CFRunLoopGetMain(), s, .defaultMode) }
-        }
-        return token
+        if let s = source { CFRunLoopAddSource(CFRunLoopGetMain(), s, .defaultMode) }
+        return watchers.add(changed)
     }
 
     public func unwatch(_ token: Int) {
         watchers.remove(token)
-        if watchers.isEmpty, let s = source {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .defaultMode)
-            source = nil
-        }
+        if watchers.isEmpty, let s = source { CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .defaultMode) }
     }
 }
 
