@@ -35,6 +35,9 @@ was taken out again once to see its test fail.
 - Settings: with a config.toml that can be read but not written (a link into the
   user's own files) every switch went back without a word. Settings and the tab
   say so.
+- Keys: a letter in a key ("cmd+shift+z") was looked for where an American
+  keyboard has it, so a German one gave the key marked Y. It is the key with
+  that letter now, on any layout.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

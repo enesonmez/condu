@@ -17,7 +17,7 @@ public final class Hotkeys {
     private var installed = false
 
     /// What "alt+space" or "ctrl+shift+4" means: a key and what is held with it. Nil when it can't be read.
-    public static func parse(_ text: String) -> (key: UInt32, modifiers: UInt32)? {
+    static func parse(_ text: String, layout: Data? = currentLayout) -> (key: UInt32, modifiers: UInt32)? {
         let parts = text.lowercased().split(separator: "+").map { $0.trimmingCharacters(in: .whitespaces) }
         guard let last = parts.last, !last.isEmpty else { return nil }
         var mods: UInt32 = 0
@@ -32,7 +32,29 @@ public final class Hotkeys {
         }
         // A key alone would be taken from every app: there must be something held with it.
         guard mods != 0, let key = keyCodes[last] else { return nil }
-        return (key, mods)
+        return (last.count == 1 && last >= "a" ? self.key(with: last, in: layout, held: mods) ?? key : key, mods)
+    }
+
+    /// The key with `letter` on it: the table below knows the American keyboard, on a German one Y and Z have changed
+    /// places. Nil when the layout can't be read. (`held`: one layout, a Dvorak, is another while ⌘ is held.)
+    static func key(with letter: String, in layout: Data?, held: UInt32) -> UInt32? {
+        layout?.withUnsafeBytes { raw in
+            let table = raw.bindMemory(to: UCKeyboardLayout.self).baseAddress
+            return (0..<UInt16(kVK_ANSI_KeypadDecimal)).first { key in
+                var dead: UInt32 = 0, count = 0, typed: UniChar = 0
+                let status = UCKeyTranslate(table, key, UInt16(kUCKeyActionDisplay), (held & UInt32(cmdKey)) >> 8, UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysMask),
+                                            &dead, 1, &count, &typed)
+                return status == noErr && count == 1 && String(utf16CodeUnits: [typed], count: 1) == letter
+            }.map(UInt32.init)
+        }
+    }
+
+    /// The keyboard the user writes with; with Russian or Greek the one macOS takes the shortcuts from.
+    /// shortcut: looked up when a key is set, so after a change of keyboard the old place holds until the next start or change of the settings.
+    static var currentLayout: Data? {
+        guard let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let table = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        return Unmanaged<CFData>.fromOpaque(table).takeUnretainedValue() as Data
     }
 
     static let keyCodes: [String: UInt32] = {

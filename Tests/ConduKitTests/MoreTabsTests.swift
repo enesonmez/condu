@@ -327,7 +327,7 @@ extension FakeHost {
     @Test func hotKeysAreReadAndShown() {
         // The key's number and Carbon's bits: ⌘ 256, ⇧ 512, ⌥ 2048, ⌃ 4096.
         for (text, key, held) in [("alt+space", 49, 2048), ("ctrl+shift+4", 21, 4608), ("Cmd + Option + K", 40, 2304)] as [(String, UInt32, UInt32)] {
-            let read = Hotkeys.parse(text)
+            let read = Hotkeys.parse(text, layout: nil)
             #expect(read?.key == key && read?.modifiers == held, "\(text)")
         }
         #expect(Hotkeys.parse("cmd+a+b") == nil)
@@ -338,6 +338,28 @@ extension FakeHost {
         #expect(Hotkeys.shown("alt+space") == "⌥Space")
         #expect(Hotkeys.shown("ctrl+shift+4") == "⌃⇧4")
         #expect(Hotkeys.shown("cmd+k") == "⌘K")
+    }
+
+    /// A letter is the key that has it in the user's own keyboard layout. (macOS' layouts are only read, none is switched to.)
+    @Test func aLetterMeansTheKeyThatHasItOnTheUsersKeyboard() throws {
+        func layout(_ name: String) throws -> Data {
+            let wanted = [kTISPropertyInputSourceID as String: "com.apple.keylayout.\(name)"] as CFDictionary
+            let found = try #require(TISCreateInputSourceList(wanted, true)?.takeRetainedValue() as? [TISInputSource]).first
+            let table = try #require(TISGetInputSourceProperty(try #require(found), kTISPropertyUnicodeKeyLayoutData))
+            return Unmanaged<CFData>.fromOpaque(table).takeUnretainedValue() as Data
+        }
+        func key(_ letter: String, _ name: String) throws -> UInt32? { Hotkeys.parse("cmd+shift+\(letter)", layout: try layout(name))?.key }
+        #expect(try key("z", "German") == Hotkeys.keyCodes["y"] && key("y", "German") == Hotkeys.keyCodes["z"])
+        #expect(try key("a", "French") == Hotkeys.keyCodes["q"])
+        // On a Turkish keyboard "i" has a key of its own beside the one with "ı".
+        #expect(try key("i", "Turkish-QWERTY-PC") == UInt32(kVK_ANSI_Quote))
+        for c in "abcdefghijklmnopqrstuvwxyz" { #expect(try key(String(c), "US") == Hotkeys.keyCodes[String(c)], "\(c)") }
+        // A Dvorak that is a QWERTY as long as ⌘ is held.
+        #expect(try key("k", "DVORAK-QWERTYCMD") == Hotkeys.keyCodes["k"] && Hotkeys.parse("alt+k", layout: layout("DVORAK-QWERTYCMD"))?.key != Hotkeys.keyCodes["k"])
+        // Digits lie where they lie, also where they need Shift; and a layout without the letter leaves the American key.
+        #expect(try key("4", "French") == Hotkeys.keyCodes["4"] && key("k", "Russian") == Hotkeys.keyCodes["k"])
+        #expect(Hotkeys.parse("cmd+z", layout: nil)?.key == Hotkeys.keyCodes["z"])
+        #expect(Hotkeys.currentLayout != nil)
     }
 
     /// Really asked of macOS, by a second program too, for a combination nobody uses (⌃⌥⇧⌘F12). No key is pressed.

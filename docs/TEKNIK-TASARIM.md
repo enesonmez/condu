@@ -756,7 +756,8 @@ Sınırlar: 300 görev, görev başına 300 karakter.
   şey yazılmamışken bu liste gösterilir.
 - **Genel kısayol** (`System/Hotkeys.swift`): Carbon `RegisterEventHotKey`; izin
   gerektirmez, uygulama yalnızca kendi bileşimine basıldığını öğrenir.
-  `[search] hotkey` ("alt+space" varsayılan) `Hotkeys.parse` ile okunur; en az
+  `[search] hotkey` ("alt+space" varsayılan) `Hotkeys.parse` ile okunur; harf, kullanıcının
+  klavye düzeninde o harfi taşıyan tuştur (`Hotkeys.key(with:in:)`); en az
   bir değiştirici tuş şarttır; boş değer kısayolu kaldırır. Arama sekmesi
   kapalıysa kısayol kaydedilmez. Kayıt özeldir (`kEventHotKeyExclusive`): macOS
   yoksa aynı bileşimi isteyen herkese haber verir, hiçbirini reddetmez. Böylece
