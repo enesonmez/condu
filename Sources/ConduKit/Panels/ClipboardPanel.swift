@@ -161,7 +161,7 @@ final class ClipboardPanel: Panel {
     /// The picture as a PNG file in `folder`, and the item for it; nil if it is no picture, too large, or not written.
     private static func makePicture(png: Data?, tiff: Bytes?, into folder: URL, gate: FileGate) -> ClipItem? {
         guard let data = png ?? tiff.flatMap({ pngFromTIFF($0, gate: gate) }), data.count <= MacPasteboard.biggestPicture,
-              let size = CGImageSourceCreateWithData(data as CFData, nil).flatMap(PictureTools.pixelSize) else { return nil }
+              let size = CGImageSourceCreateWithData(data as CFData, nil).flatMap({ PictureTools.pixelSize($0) }) else { return nil }
         let name = KeychainSeal.fingerprint(data) + ".png"
         do { try gate.write(data, to: folder.appendingPathComponent(name)) } catch { return nil }
         return ClipItem(kind: .image, file: name, bytes: data.count, width: size.w, height: size.h, mark: "image:\(name)")

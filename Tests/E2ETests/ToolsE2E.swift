@@ -83,6 +83,21 @@ func names(_ folder: URL) -> [String] {
         #expect(!FileManager.default.fileExists(atPath: shots.path))
     }
 
+    @Test func aScanOfThreePagesKeepsThemAll() throws {
+        let app = try Condu()
+        let dir = app.root.appendingPathComponent("files"), scan = dir.appendingPathComponent("scan.tiff")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let page = try #require(CGImageSourceCreateWithData(try madeUpPNG(true) as CFData, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) })
+        let pages = try #require(CGImageDestinationCreateWithURL(scan as CFURL, "public.tiff" as CFString, 3, nil))
+        for _ in 0..<3 { CGImageDestinationAddImage(pages, page, nil) }
+        #expect(CGImageDestinationFinalize(pages))
+        try app.open("tools")
+        try app.send("drop", ["paths": [scan.path]])
+        try app.click("tools.to:png")
+        #expect(try app.waitPanel("tools") { $0.strings("madeNames") == ["scan"] })
+        #expect(names(dir.appendingPathComponent("scan")) == ["scan 01.png", "scan 02.png", "scan 03.png"])
+    }
+
     @Test func realPicturesAreConvertedBesideTheirOriginalAndNothingIsOverwritten() throws {
         let app = try Condu()
         let dir = app.root.appendingPathComponent("files")

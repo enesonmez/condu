@@ -136,6 +136,15 @@ enum Sample {
         return data as Data
     }
 
+    /// A scan: a TIFF with a page of each width, 40 high.
+    static func scan(_ widths: [Int]) -> Data {
+        let data = NSMutableData()
+        let dest = CGImageDestinationCreateWithData(data, "public.tiff" as CFString, widths.count, nil)!
+        for w in widths { CGImageDestinationAddImage(dest, picture(w, 40), nil) }
+        CGImageDestinationFinalize(dest)
+        return data as Data
+    }
+
     static func png(_ w: Int, _ h: Int, clear: Bool = false) -> Data { file(picture(w, h, clear: clear), "public.png") }
 
     /// A PDF of `pages` pages of `size` points, each with its words drawn by Core Text; `password` locks it.
@@ -370,6 +379,33 @@ private let red = [255, 0, 0], blue = [0, 0, 255], white = [255, 255, 255]
         #expect(bytes.count < 400 * 200 * 3)
         #expect(parts.count > 2)
         #expect(bench.names() == ["bad.png", "tall.jpg", "wide.pdf", "wide.png"])
+    }
+
+    @Test func aScanOfSeveralPagesLosesNoneOfThem() throws {
+        let bench = ConvertBench()
+        let scan = bench.put(Sample.scan([60, 80, 100]), "scan.tiff"), photo = bench.put(Sample.png(20, 40), "photo.png")
+        let out = bench.convert([scan, photo], .picture, .pdf)
+        #expect(out.made == [bench.url("scan.pdf").path] && out.failed.isEmpty)
+        let pdf = try #require(PDFDocument(url: bench.url("scan.pdf")))
+        let shapes = (0..<pdf.pageCount).compactMap { pdf.page(at: $0)?.bounds(for: .mediaBox).size }.map { ($0.width / $0.height * 40).rounded() }
+        #expect(shapes == [60, 80, 100, 20], "every page of the scan in its order, then the photo")
+        // As pictures: a folder, as a PDF of several pages gives; one page alone is one picture.
+        #expect(bench.convert([scan], .picture, .png).made == [bench.url("scan").path])
+        #expect(bench.names(bench.url("scan")) == ["scan 01.png", "scan 02.png", "scan 03.png"])
+        #expect(stored(bench.url("scan/scan 03.png"))! == (100, 40))
+        // Two pages of one size are two pages; one picture in two sizes, as AppKit writes it for both kinds of screen, is one.
+        #expect(ConvertPictures.count(URL(fileURLWithPath: bench.put(Sample.scan([60, 60]), "two.tiff"))) == 2)
+        let logo = NSImage(size: NSSize(width: 30, height: 20))
+        for scale in [1, 2] {
+            let rep = NSBitmapImageRep(cgImage: Sample.picture(30 * scale, 20 * scale))
+            rep.size = logo.size
+            logo.addRepresentation(rep)
+        }
+        let both = bench.put(try #require(logo.tiffRepresentation), "logo.tiff")
+        #expect(CGImageSourceGetCount(try #require(CGImageSourceCreateWithURL(URL(fileURLWithPath: both) as CFURL, nil))) == 2)
+        #expect(bench.convert([both], .picture, .png).made == [bench.url("logo.png").path])
+        let single = bench.put(Sample.scan([60]), "single.tif")
+        #expect(bench.convert([single], .picture, .jpg).made == [bench.url("single.jpg").path])
     }
 
     @Test func picturesThatCantBeReadMakeNoPDF() {

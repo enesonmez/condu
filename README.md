@@ -568,7 +568,7 @@ nothing is asked of the internet.
 
 | From | Into |
 |---|---|
-| Pictures (png, jpg, heic, tiff, bmp, gif, webp) | PNG, JPG, HEIC, PDF (several pictures become one PDF, a page each), TIFF, BMP |
+| Pictures (png, jpg, heic, tiff, bmp, gif, webp) | PNG, JPG, HEIC, PDF (several pictures become one PDF, a page each), TIFF, BMP; a scan of several pages (tiff) keeps them all |
 | Sound (mp3, m4a, wav, flac, aac, aiff, caf) | M4A, WAV, FLAC |
 | Video (mp4, mov, m4v, 3gp) | MP4, MP4 720p, M4A and WAV (the sound only) |
 | Documents (docx, doc, rtf, odt, txt) | PDF, Word, Text, RTF, JPG and PNG (a picture of each page) |

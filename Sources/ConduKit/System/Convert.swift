@@ -189,8 +189,7 @@ public final class MacConverter: Converter {
         case (.picture, .pdf):
             return try picturesPDF(files, into: result, stop: stop, part: part, skipped: &skipped)
         case (.picture, .png), (.picture, .jpg), (.picture, .heic), (.picture, .tiff), (.picture, .bmp):
-            try picture(file, to: to, into: result, part: part)
-            return .file(result)
+            return try picture(file, to: to, work: work, stem: stem, stop: stop, part: part)
 
         case (.pdf, .png), (.pdf, .jpg):
             let (pdf, why) = ConvertPictures.open(CGPDFDocument(file as CFURL))
@@ -255,16 +254,30 @@ public final class MacConverter: Converter {
 
     // MARK: Pictures and pages
 
-    private func picture(_ file: URL, to: ConvertTo, into result: URL, part: (Double) -> Void) throws {
-        guard let type = ConvertPictures.type(to) else { throw ConvertFailure(Tools.Why.notThatFormat) }
-        guard ConvertPictures.canWrite(type) else {
-            Log.debug("convert: this Mac can't write \(type)")
+    private func picture(_ file: URL, to: ConvertTo, work: URL, stem: String, stop: StopFlag, part: (Double) -> Void) throws -> Made {
+        guard let type = ConvertPictures.type(to), ConvertPictures.canWrite(type) else {
+            Log.debug("convert: this Mac can't write \(to)")
             throw ConvertFailure(Tools.Why.notThatFormat)
         }
-        guard let image = ConvertPictures.read(file) else { throw ConvertFailure(Tools.Why.unreadablePicture) }
-        part(0.5)
-        guard let data = ConvertPictures.encode(image, as: type) else { throw ConvertFailure(Tools.Why.unwritablePicture) }
-        try keep(data, result)
+        return try numbered(ConvertPictures.count(file), to: to, work: work, stem: stem, stop: stop, part: part) { index in
+            guard let image = ConvertPictures.read(file, index - 1) else { throw ConvertFailure(Tools.Why.unreadablePicture) }
+            guard let data = ConvertPictures.encode(image, as: type) else { throw ConvertFailure(Tools.Why.unwritablePicture) }
+            return data
+        }
+    }
+
+    /// `count` pictures in the work folder, named "report 01"… in their order; one alone is just that picture.
+    private func numbered(_ count: Int, to: ConvertTo, work: URL, stem: String, stop: StopFlag, part: (Double) -> Void,
+                          _ picture: (_ index: Int) throws -> Data) throws -> Made {
+        var made: [(file: URL, name: String)] = []
+        for index in 1...max(count, 1) {
+            if stop.isSet { throw ConvertStopped() }
+            let file = work.appendingPathComponent("pages", isDirectory: true).appendingPathComponent("\(index).\(to.ending)")
+            try autoreleasepool { try keep(try picture(index), file) }
+            made.append((file, Tools.partName(stem, index, of: count)))
+            part(Double(index) / Double(max(count, 1)))
+        }
+        return made.count == 1 ? .file(made[0].file) : .files(made)
     }
 
     /// One PDF of the pictures, a page each; one that can't be read is left out and said.
@@ -274,15 +287,19 @@ public final class MacConverter: Converter {
         var pages = 0
         for (i, file) in files.enumerated() {
             if stop.isSet { throw ConvertStopped() }
-            // One picture at a time: read, kept as a JPEG, drawn, and let go before the next is read.
-            let done: Bool? = autoreleasepool {
-                ConvertPictures.read(URL(fileURLWithPath: file)).map { book.add($0) }
+            let url = URL(fileURLWithPath: file)
+            var whole = true
+            for index in 0..<ConvertPictures.count(url) {
+                if stop.isSet { throw ConvertStopped() }
+                // One picture at a time: read, kept as a JPEG, drawn, and let go before the next is read.
+                let done: Bool? = autoreleasepool { ConvertPictures.read(url, index).map { book.add($0) } }
+                switch done {
+                case nil: whole = false
+                case true?: pages += 1
+                case false?: throw ConvertFailure(Tools.Why.unwritablePicture)
+                }
             }
-            switch done {
-            case nil: skipped.append((file, Tools.Why.unreadablePicture))
-            case true?: pages += 1
-            case false?: throw ConvertFailure(Tools.Why.unwritablePicture)
-            }
+            if !whole { skipped.append((file, Tools.Why.unreadablePicture)) }
             part(0.8 * Double(i + 1) / Double(files.count))
         }
         guard pages > 0 else { throw ConvertFailure(Tools.Why.unreadablePicture) }
@@ -296,23 +313,13 @@ public final class MacConverter: Converter {
     private func pages(_ pdf: CGPDFDocument, to: ConvertTo, work: URL, stem: String, stop: StopFlag,
                        part: (Double) -> Void) throws -> Made {
         guard let type = ConvertPictures.type(to) else { throw ConvertFailure(Tools.Why.notThatFormat) }
-        let count = pdf.numberOfPages
-        var made: [(file: URL, name: String)] = []
-        for index in 1...max(count, 1) {
-            if stop.isSet { throw ConvertStopped() }
-            let data: Data? = autoreleasepool {
-                ConvertPictures.page(pdf, index).flatMap { ConvertPictures.encode($0, as: type) }
-            }
-            guard let bytes = data else {
-                Log.debug("convert: page \(index) of \(count) couldn't be drawn")
+        return try numbered(pdf.numberOfPages, to: to, work: work, stem: stem, stop: stop, part: part) { index in
+            guard let data = ConvertPictures.page(pdf, index).flatMap({ ConvertPictures.encode($0, as: type) }) else {
+                Log.debug("convert: page \(index) couldn't be drawn")
                 throw ConvertFailure(Tools.Why.unreadablePDF)
             }
-            let file = work.appendingPathComponent("pages", isDirectory: true).appendingPathComponent("\(index).\(to.ending)")
-            try keep(bytes, file)
-            made.append((file, Tools.partName(stem, index, of: count)))
-            part(Double(index) / Double(count))
+            return data
         }
-        return made.count == 1 ? .file(made[0].file) : .files(made)
     }
 
     /// The text of every page, as UTF-8.

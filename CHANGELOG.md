@@ -21,6 +21,8 @@ was taken out again once to see its test fail.
   in Condu builds such a path.
 - Files: a result of several files that did not fit on another disk (the pages
   of a PDF on a full stick) left a folder with some of them. It leaves nothing.
+- Tools: a scan of several pages (TIFF) became a PDF or a picture of its first
+  page only, and Condu said "Converted". All pages are kept.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

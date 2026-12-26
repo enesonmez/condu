@@ -6,7 +6,8 @@
 //
 // What is lost on purpose: a picture's own data (camera, place, date) is
 // not carried into the new file, and its orientation is applied to the
-// pixels instead of written down. An animated GIF gives its first frame.
+// pixels instead of written down. An animated GIF gives its first frame,
+// a TIFF of several pages (a scan) all of them.
 
 import AppKit
 import ConduCore
@@ -30,23 +31,36 @@ enum ConvertPictures {
         (CGImageDestinationCopyTypeIdentifiers() as? [String] ?? []).contains(type)
     }
 
-    /// The picture in `url` as it is meant to be seen (its orientation
-    /// applied) at its full size; the first frame of one that moves. Nil
-    /// when it can't be read or has more than `PictureTools.mostPixels`.
-    static func read(_ url: URL) -> CGImage? {
+    /// How many pictures are wanted of the file: every page of a scan (TIFF), only the first of any other, which may be one that moves.
+    static func count(_ url: URL) -> Int {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), CGImageSourceGetType(source) as String? == "public.tiff" else { return 1 }
+        let count = CGImageSourceGetCount(source)
+        if count == 2 {
+            // One picture for both kinds of screen, as AppKit writes it: the second has twice the pixels, and is as large.
+            let sizes = (0..<2).compactMap { PictureTools.pixelSize(source, $0) }
+            let dots = (0..<2).map { ((CGImageSourceCopyPropertiesAtIndex(source, $0, nil) as? [CFString: Any])?[kCGImagePropertyDPIWidth] as? NSNumber)?.intValue ?? 72 }
+            if sizes.count == 2, dots.sorted() == [72, 144], sizes[0].w * dots[1] == sizes[1].w * dots[0], sizes[0].h * dots[1] == sizes[1].h * dots[0] { return 1 }
+        }
+        return max(1, count)
+    }
+
+    /// Picture `index` in `url` as it is meant to be seen (its orientation
+    /// applied) at its full size. Nil when it can't be read or has more than
+    /// `PictureTools.mostPixels`.
+    static func read(_ url: URL, _ index: Int = 0) -> CGImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
-              let (w, h) = PictureTools.pixelSize(source), w <= PictureTools.mostPixels / h else { return nil }
-        let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+              let (w, h) = PictureTools.pixelSize(source, index), w <= PictureTools.mostPixels / h else { return nil }
+        let info = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
         let orientation = (info?[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
         if orientation == 1 {
-            return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+            return CGImageSourceCreateImageAtIndex(source, index, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
         }
         // A "thumbnail" as large as the picture is the picture, turned upright.
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: max(w, h), kCGImageSourceShouldCacheImmediately: true,
         ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        return CGImageSourceCreateThumbnailAtIndex(source, index, options as CFDictionary)
     }
 
     /// The colour space a picture is drawn again in: its own if it is one of red, green and blue.
