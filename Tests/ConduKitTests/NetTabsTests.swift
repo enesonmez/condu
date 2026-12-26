@@ -436,6 +436,23 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         return (panel, panel.weather)
     }
 
+    /// The island is open on another tab, and one of its switches writes the settings.
+    @Test func aChangedSettingAsksNothingWhileTheTabIsNotOnView() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[widgets]\nplace = \"Lisbon\"\n")
+        let net = host.fakeNet { Data(($0.contains("geocoding") ? WeatherTab.place : WeatherTab.forecast()).utf8) }
+        let (panel, _) = made(host)
+        panel.configChanged()
+        #expect(host.isOpen && net.asked.isEmpty)
+        panel.opened()
+        #expect(net.asked.count == 2)
+        panel.closed()
+        TestClock.advance(minutes: 31)
+        panel.configChanged()
+        #expect(net.asked.count == 2)
+    }
+
     @Test func nothingIsAskedUntilAPlaceIsTyped() {
         TestClock.set()
         defer { TestClock.reset() }

@@ -52,6 +52,8 @@ was taken out again once to see its test fail.
   switched off, or to another section, while the picture was on its way is
   heeded. While an app is in full screen no service is asked, and a picture that
   did not arrive is not asked for at every change of Space.
+- Widgets: with the island open on another tab, any changed setting asked for the
+  weather. Only the open Widgets tab does.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

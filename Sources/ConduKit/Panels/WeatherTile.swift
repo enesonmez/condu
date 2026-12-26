@@ -20,6 +20,8 @@ final class WeatherTile {
     private var position: (latitude: Double, longitude: Double)?
     /// Where the place is, once found: it is looked up once, not every half hour.
     private var found: WeatherPlace?
+    /// The Widgets tab is on view: only then is anything asked.
+    private var open = false
 
     init(host: PanelHost) {
         self.host = host
@@ -63,7 +65,7 @@ final class WeatherTile {
                 self.waiting = false
                 // Another place meanwhile: this answer is not wanted any more, the new place's is.
                 guard self.place == place, self.found == known else {
-                    if self.host.isOpen { self.ask() }
+                    if self.open { self.ask() }
                     self.host.redraw()
                     return
                 }
@@ -82,18 +84,20 @@ final class WeatherTile {
     func start() { follow() }
 
     func opened() {
+        open = true
         follow()
         editing = false
         ask()
     }
 
     func closed() {
+        open = false
         editing = false
     }
 
     func configChanged() {
         follow()
-        if host.isOpen { ask() }
+        if open { ask() }
     }
 
     /// The island stays open though the pointer has left: the field has the keyboard.
