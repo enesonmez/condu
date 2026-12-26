@@ -53,7 +53,9 @@ paths:
    only with `host.open(url)` and `host.reveal(url)` (E2E catches these).
 8. Stored data is read and written with `Kept<T>("notes.json", gate:
    host.gate)`. While the user types, save after a short pause with `Debounce`;
-   in `closed()` and `stop()` write what is pending at once (`flush`). For time
+   in `closed()` and `stop()` write what is pending at once (`flush`). What the
+   user wrote is written with `keep { … }`, which says so when it fails, and
+   `keepAgain()` in `closed()` and `stop()`. For time
    use `Now.date`, `Now.uptimeMs` and `WallClock`, not `Date()`: the tests move
    the clock. Date and time texts are written with `DateText`.
 9. Shown in the closed island (like music): `isLive` and `drawClosed`. A count:

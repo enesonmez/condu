@@ -23,12 +23,15 @@ final class TodoPanel: Panel {
     }
 
     private func save() {
-        kept.save(todos)
+        keep { [unowned self] in kept.save(todos) }
     }
 
     override func opened() {
         load()
     }
+
+    override func closed() { keepAgain() }
+    override func stop() { keepAgain() }
 
     override func draw(_ p: Painter, _ r: Rect) {
         load()

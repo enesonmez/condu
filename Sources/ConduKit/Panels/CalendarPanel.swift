@@ -37,7 +37,7 @@ final class CalendarPanel: Panel {
     }
 
     private func save() {
-        kept.save(reminders.list)
+        keep { [unowned self] in kept.save(reminders.list) }
     }
 
     // MARK: Saying reminders, also while the island is closed
@@ -59,7 +59,10 @@ final class CalendarPanel: Panel {
         feeds.start()
     }
 
+    override func closed() { keepAgain() }
+
     override func stop() {
+        keepAgain()
         feeds.stop()
         timer?.invalidate()
         timer = nil

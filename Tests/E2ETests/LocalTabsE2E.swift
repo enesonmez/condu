@@ -32,6 +32,21 @@ import Testing
         #expect(text.contains("Paint for the fence") && !text.contains("Second note"))
     }
 
+    @Test func aNoteThatCannotBeWrittenIsSaidAndKeptOnceItCan() throws {
+        let app = try Condu(), fm = FileManager.default
+        let field = try #require(try app.open("notes").strings("fields").first { $0.hasPrefix("note.") })
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: app.data.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.data.path) }
+        try app.type(field, "Paint for the fence")
+        try app.send("close")
+        #expect(try app.wait { $0.dict("popup").string("title") == "That couldn't be saved" })
+        let file = app.data.appendingPathComponent("notes.json")
+        #expect(!fm.fileExists(atPath: file.path))
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.data.path)
+        app.stop()
+        #expect(try String(contentsOf: file, encoding: .utf8).contains("Paint for the fence"), "at the latest when Condu quits")
+    }
+
     @Test func tasksAreAddedTickedAndKept() throws {
         let app = try Condu()
         try app.open("todo")

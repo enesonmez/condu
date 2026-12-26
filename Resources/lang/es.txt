@@ -546,3 +546,5 @@ call mum 6pm	llamar a mamá 18:00
 The update couldn't be put in place. Nothing has changed.	No se pudo aplicar la actualización. No ha cambiado nada.
 That is more than {} pages	Son más de {} páginas
 config.toml can't be written to	No se puede escribir en config.toml
+That couldn't be saved	No se pudo guardar
+Is the disk full? Condu tries again.	¿Está lleno el disco? Condu lo intentará de nuevo.

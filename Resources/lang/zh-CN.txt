@@ -546,3 +546,5 @@ call mum 6pm	给妈妈打电话 18:00
 The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。
 That is more than {} pages	超过 {} 页
 config.toml can't be written to	无法写入 config.toml
+That couldn't be saved	未能保存
+Is the disk full? Condu tries again.	磁盘满了吗？Condu 会再试一次。

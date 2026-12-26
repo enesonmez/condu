@@ -669,6 +669,9 @@ hemen yazılır. Boş not dosyaya girmez ve aynı anda yalnızca bir boş not ol
 Üzerinde yazılan not listenin başına geçer. En çok 100 not olur; bir notun
 uzunluğunun sınırı yoktur, liste her notun yalnızca başını okur.
 
+Yazılamayan (dolu disk) not, görev ya da hatırlatıcı bir kez pop-up ile söylenir;
+sekme kapanırken ve uygulama çıkarken yeniden denenir (`Panel.keep`, `keepAgain`).
+
 ### Todo
 
 `TodoPanel` + `Todos`. Üstte yazma satırı, altında kayan liste. Satırdaki gün ya

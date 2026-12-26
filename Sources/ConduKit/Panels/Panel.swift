@@ -89,6 +89,23 @@ open class Panel {
         }
     }
 
+    private var unkept: (() -> Bool)?
+
+    /// Writes what the user wrote. When that fails (a full disk) it is said, once, and `write` waits for `keepAgain`.
+    final func keep(_ write: @escaping () -> Bool) {
+        let failed = !write()
+        if failed, unkept == nil {
+            host.show(Popup(kind: .message, symbols: ["exclamationmark.triangle"], title: tr("That couldn't be saved"),
+                            body: tr("Is the disk full? Condu tries again."), canWait: true, key: "unkept"))
+        }
+        unkept = failed ? write : nil
+    }
+
+    /// Tries again what couldn't be written: when the tab closes and when Condu quits.
+    final func keepAgain() {
+        if let write = unkept { keep(write) }
+    }
+
     /// Files dragged over the island: whether this tab takes them.
     open func accepts(_ urls: [URL]) -> Bool { false }
     open func dropped(_ urls: [URL]) {}

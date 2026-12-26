@@ -546,3 +546,5 @@ call mum 6pm	annemi ara 18:00
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
 That is more than {} pages	Bu {} sayfadan uzun
 config.toml can't be written to	config.toml dosyasına yazılamıyor
+That couldn't be saved	Kaydedilemedi
+Is the disk full? Condu tries again.	Disk dolu mu? Condu yeniden deneyecek.

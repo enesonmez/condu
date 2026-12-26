@@ -546,3 +546,5 @@ call mum 6pm	母に電話 18:00
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
 That is more than {} pages	{}ページを超えています
 config.toml can't be written to	config.tomlに書き込めません
+That couldn't be saved	保存できませんでした
+Is the disk full? Condu tries again.	ディスクがいっぱいですか？Conduは再試行します。

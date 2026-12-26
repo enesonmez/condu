@@ -38,6 +38,9 @@ was taken out again once to see its test fail.
 - Keys: a letter in a key ("cmd+shift+z") was looked for where an American
   keyboard has it, so a German one gave the key marked Y. It is the key with
   that letter now, on any layout.
+- Notes, Todo, Calendar: what could not be written (a full disk) was gone after
+  a restart, and nobody was told. It is said once and tried again when the tab
+  closes and when Condu quits.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

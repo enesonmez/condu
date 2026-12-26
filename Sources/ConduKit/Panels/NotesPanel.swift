@@ -26,7 +26,7 @@ final class NotesPanel: Panel {
     }
 
     private func save() {
-        kept.save(Notes.tidied(notes))
+        keep { [unowned self] in kept.save(Notes.tidied(notes)) }
     }
 
     override func opened() {
@@ -38,11 +38,10 @@ final class NotesPanel: Panel {
 
     override func closed() {
         saver.flush()
+        keepAgain()
     }
 
-    override func stop() {
-        saver.flush()
-    }
+    override func stop() { closed() }
 
     private func newNote(focus: Bool) {
         // One blank note is enough.

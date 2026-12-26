@@ -295,6 +295,7 @@ Yerel sekmeler (`LocalTabsE2E.swift`):
    söylenir.
 5. Ada açıkken zamanı gelen hatırlatıcı, ada kapanana kadar bekler.
 6. Takvim aylar ve günler arasında gezer.
+7. Yazılamayan not söylenir ve klasör yeniden yazılabilir olunca kaydedilir.
 
 Yeni sekmeler (`MoreTabsE2E.swift`):
 

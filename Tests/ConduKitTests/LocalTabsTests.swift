@@ -123,6 +123,41 @@ import Testing
     }
 }
 
+/// What the user writes, on a disk that takes nothing for a while.
+@Suite final class WhatCannotBeWritten {
+    init() { TestClock.set() }
+    deinit { TestClock.reset() }
+
+    @Test func isSaidOnceAndKeptOnceThereIsRoomAgain() throws {
+        let host = FakeHost(), fm = FileManager.default, folder = host.gate.dataDir.path
+        let notes = NotesPanel(host: host), todo = TodoPanel(host: host), calendar = CalendarPanel(host: host)
+        for panel in [notes, todo, calendar] as [Panel] { panel.opened() }
+        let note = try #require(notes.debugState()["current"] as? Int)
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder) }
+        notes.fieldChanged("note.\(note)", "Paint for the fence")
+        notes.closed()
+        notes.closed()
+        for line in ["buy milk", "water the plants"] { todo.fieldCommitted("todo.new", line) }
+        calendar.fieldCommitted("cal.new", "call mum 6pm")
+        #expect(host.popups.map(\.title) == Array(repeating: "That couldn't be saved", count: 3), "each tab says it once")
+        #expect(host.popups.allSatisfy { $0.canWait && $0.key == "unkept" }, "seen although the island is open, and one of them only")
+
+        // Room again: the next closing keeps it, or Condu's end.
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder)
+        notes.closed()
+        todo.stop()
+        calendar.closed()
+        let (n, t, r): ([Note], [Todo], [Reminder]) = (host.kept("notes.json", []), host.kept("todos.json", []), host.kept("reminders.json", []))
+        #expect(n.map(\.text) == ["Paint for the fence"] && t.map(\.text) == ["buy milk", "water the plants"] && r.count == 1)
+        #expect(host.popups.count == 3)
+        // And the next trouble is news again.
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+        todo.fieldCommitted("todo.new", "pay rent")
+        #expect(host.popups.count == 4)
+    }
+}
+
 @Suite final class TodoTab {
     init() { TestClock.set() }
     deinit { TestClock.reset() }

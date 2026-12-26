@@ -546,3 +546,5 @@ call mum 6pm	gọi cho mẹ 18:00
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
 That is more than {} pages	Dài hơn {} trang
 config.toml can't be written to	Không thể ghi vào config.toml
+That couldn't be saved	Không thể lưu
+Is the disk full? Condu tries again.	Ổ đĩa đã đầy? Condu sẽ thử lại.
