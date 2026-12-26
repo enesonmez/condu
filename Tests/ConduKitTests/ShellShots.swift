@@ -230,6 +230,47 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(island.popup == reminder)
     }
 
+    /// The pointer rests on a browser's tabs, say, below the closed island. (At once, so that being on it opens it.)
+    @Test func grownUnderAPointerThatLiesStillItDoesNotOpen() throws {
+        let island = island()
+        defer { island.shutdown() }
+        island.store.set(table: "island", key: "hover_delay_ms", value: "0")
+        island.lookAround(animated: false)
+        island.e2ePointer = nil
+        func lies(at y: CGFloat) -> Bool {
+            let spot = NSPoint(x: island.window.frame.midX, y: y)
+            island.pointerOverride = spot
+            return NSMouseInRect(spot, island.window.frame, false)
+        }
+        let below = island.window.frame.minY - 10
+        #expect(!lies(at: below))
+        island.show(reminder)
+        island.finishAnimation()
+        #expect(lies(at: below), "the popup reaches under it")
+        #expect(!island.isOpen && island.popup == reminder)
+        // It moves a little: now it is on the island.
+        let moved = try #require(NSEvent.mouseEvent(with: .mouseMoved, location: .zero, modifierFlags: [], timestamp: 0,
+                                                    windowNumber: island.window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0))
+        island.canvas.mouseMoved(with: moved)
+        #expect(island.isOpen)
+    }
+
+    /// With several screens it follows the pointer, which waits for it there.
+    @Test func comeToThePointerFromAnotherScreenItOpens() {
+        let island = island()
+        defer { island.shutdown() }
+        island.store.set(table: "island", key: "hover_delay_ms", value: "0")
+        island.lookAround(animated: false)
+        island.finishAnimation()
+        island.e2ePointer = nil
+        island.pointerOverride = NSPoint(x: island.window.frame.midX, y: island.window.frame.maxY - 5)
+        // As if it had stood elsewhere so far. (The popup only makes it take its place anew.)
+        island.settledOn = "the other screen"
+        island.show(reminder)
+        island.finishAnimation()
+        #expect(island.isOpen)
+    }
+
     @Test func whileAPictureOfTheScreenIsTakenItStaysAwayAndAReminderWaits() {
         let island = island()
         defer { island.shutdown() }

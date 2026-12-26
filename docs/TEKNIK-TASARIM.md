@@ -204,7 +204,10 @@ Ekran Kaydı izni gerekmez.
 
 İmleç bir `NSTrackingArea` ile izlenir (`mouseEntered/Exited/Moved`); kapalıyken
 imleç yoklanmaz. `HoverDwell` imlecin `hover_delay_ms` (varsayılan 250) kadar
-durmasını bekler. Ada kapandıktan sonra imleç hâlâ üzerindeyse, bir kez dışarı
+durmasını bekler. Ada, duran bir imlecin altına büyürse (pop-up, geri gelen saat)
+bu sayılmaz: imleç altındaki pencerenin işindedir, ilk kıpırdayışı adaya gelişi
+olur. İmleci izleyip başka ekrandan gelen ada ise onu bekleyenin altına gelmiştir
+(`IslandController.settle`). Ada kapandıktan sonra imleç hâlâ üzerindeyse, bir kez dışarı
 çıkmadan yeniden açılmaz. İmleç çıkınca `collapse_delay_ms` (varsayılan 350) sonra
 kapanır; bir metin alanı klavyedeyse, dosya sürükleniyorsa ya da sekme
 `holdsOpen` diyorsa açık kalır. Ada açıkken başka yere yapılan tıklama onu

@@ -26,6 +26,10 @@ was taken out again once to see its test fail.
 - Tools: a long text took minutes to become a PDF (1,633 pages 111 s, now 3 s),
   and beyond 3,000 pages the rest was left out without a word. It is laid out
   in one go, and a longer one is refused with the reason.
+- Island: a popup, or the clock coming back, that grew under a pointer lying
+  still opened the whole island over the window the user was in. It opens once
+  the pointer moves on it; come from another screen to a waiting pointer it opens
+  as before.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

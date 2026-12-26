@@ -59,7 +59,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var popups = PopupQueue()
     private var popupTimer: Timer?
     private var rangAt: UInt64?
-    private var pointerInside = false
+    private(set) var pointerInside = false
     private var dwell = HoverDwell()
     private var openTimer: Timer?
     private var closeTimer: Timer?
@@ -415,10 +415,19 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         window.setFrame(Screens.appKit(windowRect, on: ns), display: false)
         applyShape()
         canvas.needsDisplay = true
-        // The window moved under a pointer that stood still: nobody said whether it is inside.
-        let inside = NSMouseInRect(NSEvent.mouseLocation, window.frame, false)
-        if inside != pointerInside, e2ePointer == nil { pointer(inside: inside) }
+        // The window moved under a pointer that stood still: nobody said whether it is inside. Come to it from another
+        // screen, it is what the pointer waits for; grown where it stood (a popup, the clock coming back), the pointer
+        // rests on what lay below, and says itself when it moves (`IslandCanvas.mouseMoved`).
+        let inside = NSMouseInRect(pointerOverride ?? NSEvent.mouseLocation, window.frame, false)
+        let came = settledOn != screen.id
+        settledOn = screen.id
+        if inside != pointerInside, e2ePointer == nil, isOpen || came || !inside { pointer(inside: inside) }
     }
+
+    /// The screen it last came to rest on.
+    var settledOn = ""
+    /// Where the pointer is, for the tests.
+    var pointerOverride: NSPoint?
 
     /// Puts the glass and the canvas where the shape is now.
     private func applyShape() {

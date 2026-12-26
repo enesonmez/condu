@@ -69,6 +69,7 @@ public enum IslandShape {
 protocol CanvasOwner: AnyObject {
     func draw(_ ctx: CGContext, canvas: IslandCanvas)
     func pointer(inside: Bool)
+    var pointerInside: Bool { get }
     func pressed(_ press: Press)
     func clickedNothing()
     func scrolled(dy: Double, x: Double, y: Double)
@@ -212,6 +213,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     }
 
     override func mouseMoved(with event: NSEvent) {
+        // The island grew under a pointer that stood still: its first move is its coming.
+        if owner?.pointerInside == false { owner?.pointer(inside: true) }
         let p = local(event)
         let region = hits.at(Double(p.x), Double(p.y))
         setHovered(region?.hover == true ? region?.action : nil)
