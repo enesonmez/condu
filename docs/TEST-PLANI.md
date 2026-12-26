@@ -752,9 +752,11 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `IN-2` Çok sayfalı bir TIFF tarama PDF'e çevriliyor: bütün sayfalar orada.
 - [x] `IN-3` Birkaç megabaytlık bir metin dosyası PDF'e saniyeler içinde
       çevriliyor ve son satırı PDF'te.
-- [ ] `IN-4` "Her gün yeni" açılıp bir iki saniye içinde kapatılıyor: duvar
-      kağıdı değişmiyor. Günün ilk açılışında bir resme tıklanınca
-      "Changing…" bütün kartların gelmesini beklemiyor.
+- [x] `IN-4` "Her gün yeni" açılıp resim daha inerken (hemen ardından) kapatılıyor:
+      duvar kağıdı değişmiyor. Resim konduktan sonra kapatmak onu geri almaz; eski
+      resme "Yours" döndürür.
+- [ ] `IN-9` Günün ilk açılışında bir duvar kağıdına tıklanınca "Changing…" bütün
+      kartların gelmesini beklemiyor.
 - [ ] `IN-5` Takip edilen bir takvim varken sistemin saat dilimi değiştiriliyor:
       etkinlikler birkaç saniye içinde yeni saatte.
 - [ ] `IN-6` Bir metin genişletici Yapılacaklar'a "süt al" ve Return'ü tek
