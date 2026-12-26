@@ -45,6 +45,8 @@ was taken out again once to see its test fail.
   instructions a second, now 0.9.
 - Clipboard: a picture written just before Condu was ended by force stayed for
   good, and the bin did not know it. The next start takes it away.
+- Clipboard: a letter typed into the search took 130 ms with 200 texts of 20,000
+  letters in the history, now 33.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

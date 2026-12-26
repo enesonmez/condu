@@ -40,9 +40,14 @@ public struct SearchResult: Equatable, Codable {
 public extension String {
     /// As what is typed is compared with a name: without case and accents, and with a dotless "ı" as "i",
     /// so "iş" finds "İş Bankası" and "muzik" "Müzik". What is typed is folded once, not for every name.
+    /// (By `NSString`: with a history of long copies Swift's own search took a tenth of a second for every letter typed.)
     var folded: String {
-        folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).replacingOccurrences(of: "ı", with: "i")
+        let plain = folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) as NSString
+        return plain.replacingOccurrences(of: "ı", with: "i", options: .literal, range: NSRange(location: 0, length: plain.length))
     }
+
+    /// Whether `other` is in it, both `folded`.
+    func holds(_ other: String) -> Bool { (self as NSString).range(of: other).location != NSNotFound }
 }
 
 public enum SearchRank {

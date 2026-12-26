@@ -183,7 +183,7 @@ public struct ClipStore: Codable, Equatable {
             }
             if q.isEmpty { return true }
             if item.secret || item.kind == .image { return false }
-            return item.text.folded.contains(q)
+            return item.text.folded.holds(q)
         }
     }
 
