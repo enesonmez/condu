@@ -64,10 +64,9 @@ public enum PresenceRules {
     }
 
     /// The area that counts as "on" the closed island. A thin line is hard to
-    /// hit, so it catches the pointer in a strip at least `catchH` tall and
-    /// `catchW` wide.
-    public static func catchZone(_ island: Rect, catchW: Double = 120, catchH: Double = 6) -> Rect {
-        let w = max(island.w, catchW), h = max(island.h, catchH)
+    /// hit, so it catches the pointer in a strip at least 120 wide and 6 tall.
+    public static func catchZone(_ island: Rect) -> Rect {
+        let w = max(island.w, 120), h = max(island.h, 6)
         return Rect(x: island.midX - w / 2, y: island.y, w: w, h: h)
     }
 }

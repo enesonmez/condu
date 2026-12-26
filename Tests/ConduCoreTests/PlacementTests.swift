@@ -8,21 +8,21 @@ import Testing
 /// relies on them, it asks the screen.
 enum Screens {
     static let airM2 = ScreenInfo(id: "air-m2", width: 1470, height: 956, notchX: 645.5, notchWidth: 179,
-                                  notchHeight: 32, menuBarHeight: 33, isBuiltin: true)
+                                  notchHeight: 32, menuBarHeight: 33)
     static let air15 = ScreenInfo(id: "air-15", width: 1710, height: 1112, notchX: 765.5, notchWidth: 179,
-                                  notchHeight: 32, menuBarHeight: 33, isBuiltin: true)
+                                  notchHeight: 32, menuBarHeight: 33)
     static let pro14 = ScreenInfo(id: "pro-14", width: 1512, height: 982, notchX: 663.5, notchWidth: 185,
-                                  notchHeight: 32, menuBarHeight: 33, isBuiltin: true)
+                                  notchHeight: 32, menuBarHeight: 33)
     static let pro16 = ScreenInfo(id: "pro-16", width: 1728, height: 1117, notchX: 771.5, notchWidth: 185,
-                                  notchHeight: 32, menuBarHeight: 33, isBuiltin: true)
+                                  notchHeight: 32, menuBarHeight: 33)
     /// MacBook Air and Pro 13" with M1 or M2: no notch.
-    static let airM1 = ScreenInfo(id: "air-m1", width: 1440, height: 900, menuBarHeight: 24, isBuiltin: true)
-    static let imac24 = ScreenInfo(id: "imac-24", width: 2240, height: 1260, menuBarHeight: 24, isBuiltin: true)
+    static let airM1 = ScreenInfo(id: "air-m1", width: 1440, height: 900, menuBarHeight: 24)
+    static let imac24 = ScreenInfo(id: "imac-24", width: 2240, height: 1260, menuBarHeight: 24)
     static let studioDisplay = ScreenInfo(id: "studio", width: 2560, height: 1440, menuBarHeight: 24)
     static let fullHD = ScreenInfo(id: "hd", width: 1920, height: 1080, menuBarHeight: 24, scale: 1, isPrimary: false)
     static let ultrawide = ScreenInfo(id: "wide", width: 3440, height: 1440, menuBarHeight: 24, scale: 1, isPrimary: false)
     /// The smallest scaling a 13" panel offers.
-    static let small = ScreenInfo(id: "small", width: 1024, height: 640, menuBarHeight: 24, isBuiltin: true)
+    static let small = ScreenInfo(id: "small", width: 1024, height: 640, menuBarHeight: 24)
 
     static let withNotch = [airM2, air15, pro14, pro16]
     static let withoutNotch = [airM1, imac24, studioDisplay, fullHD, ultrawide, small]

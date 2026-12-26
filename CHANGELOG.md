@@ -65,6 +65,7 @@ was taken out again once to see its test fail.
 - Tests for four things that only the code said so far: a program that does not
   listen is ended, the second look at an update, a torn Notification Centre file,
   and a clipboard history switched off while it runs.
+- Gone: two icons and four parameters nobody used.
 ### Fixed: a screen connected later kept an old picture of the day
 
 - The new wallpaper went up at midnight while the second screen was not connected.

@@ -85,14 +85,16 @@ public struct PopupQueue: Equatable {
         if waiting.count > PopupQueue.waitingMost { waiting.removeFirst() }
     }
 
-    /// Call when time has passed or the island became free. `messageFactor`
-    /// is how much longer text stays than a level. True when what shows has changed.
+    /// How long one stays: text three times as long as a level.
+    private static func stay(_ p: Popup, _ durationMs: Int) -> Double { Double(durationMs) * (p.size == .popup ? 3 : 1) }
+
+    /// Call when time has passed or the island became free. True when what shows has changed.
     @discardableResult
-    public mutating func tick(nowMs: UInt64, durationMs: Int, busy: Bool, onlyFullscreen: Bool = false, messageFactor: Double = 3) -> Bool {
+    public mutating func tick(nowMs: UInt64, durationMs: Int, busy: Bool, onlyFullscreen: Bool = false) -> Bool {
         var changed = false
         if let c = current {
             let busy = busy && !(onlyFullscreen && c.overFullscreen)
-            let stay = c.size == .popup ? Double(durationMs) * messageFactor : Double(durationMs)
+            let stay = PopupQueue.stay(c, durationMs)
             if busy || Double(nowMs - min(nowMs, since)) >= stay {
                 // One that must be seen and was cut short comes back later.
                 if busy, c.canWait, Double(nowMs - min(nowMs, since)) < stay { waiting.insert(c, at: 0) }
@@ -114,9 +116,8 @@ public struct PopupQueue: Equatable {
     }
 
     /// How long until `tick` has something to do, if anything shows.
-    public func msLeft(nowMs: UInt64, durationMs: Int, messageFactor: Double = 3) -> Int? {
+    public func msLeft(nowMs: UInt64, durationMs: Int) -> Int? {
         guard let c = current else { return nil }
-        let stay = c.size == .popup ? Double(durationMs) * messageFactor : Double(durationMs)
-        return max(0, Int(stay) - Int(nowMs - min(nowMs, since)))
+        return max(0, Int(PopupQueue.stay(c, durationMs)) - Int(nowMs - min(nowMs, since)))
     }
 }

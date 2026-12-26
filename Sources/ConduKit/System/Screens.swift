@@ -24,12 +24,10 @@ public enum Screens {
                 if notchW <= 0 { (notchX, notchW, notchH) = (0, 0, 0) }
             }
         }
-        let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
-        let builtin = number.map { CGDisplayIsBuiltin($0.uint32Value) != 0 } ?? false
         return ScreenInfo(
             id: id(screen), width: Double(f.width), height: Double(f.height), notchX: notchX, notchWidth: notchW,
             notchHeight: notchH, menuBarHeight: Double(max(0, f.maxY - screen.visibleFrame.maxY)),
-            scale: Double(screen.backingScaleFactor), isBuiltin: builtin, isPrimary: screen == NSScreen.screens.first)
+            scale: Double(screen.backingScaleFactor), isPrimary: screen == NSScreen.screens.first)
     }
 
     public static func all() -> [(NSScreen, ScreenInfo)] {

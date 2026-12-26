@@ -39,8 +39,7 @@ author.
 
 ## Lobe Icons
 
-<https://github.com/lobehub/lobe-icons>, MIT. The icons in `Resources/brands`,
-except the two named below.
+<https://github.com/lobehub/lobe-icons>, MIT. The icons in `Resources/brands`.
 
     MIT License
 
@@ -63,11 +62,6 @@ except the two named below.
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
-
-## Simple Icons
-
-<https://simpleicons.org>, CC0 1.0 (no conditions; named as a courtesy). The
-icons `youtube.svg` and `youtubemusic.svg` in `Resources/brands`.
 
 ## Logos
 

@@ -1593,8 +1593,8 @@ extension FakeHost {
         source.answers[.music] = .track(MusicTab.playing())
         panel.opened()
         panel.closed()
-        let notch = ScreenInfo(id: "n", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 32, scale: 2, isBuiltin: true)
-        let plain = ScreenInfo(id: "p", width: 1920, height: 1080, notchX: 0, notchWidth: 0, notchHeight: 0, menuBarHeight: 24, scale: 2, isBuiltin: false)
+        let notch = ScreenInfo(id: "n", width: 1470, height: 956, notchX: 646, notchWidth: 179, notchHeight: 32, menuBarHeight: 32, scale: 2)
+        let plain = ScreenInfo(id: "p", width: 1920, height: 1080, notchX: 0, notchWidth: 0, notchHeight: 0, menuBarHeight: 24, scale: 2)
         for (name, screen, size) in [("notch", notch, SizeClass.collapsed), ("plain", plain, .collapsed), ("notch-title", notch, .music), ("plain-title", plain, .music)] {
             host.setConfig(table: "island", key: "music_title", value: size == .music ? "true" : "false")
             let layout = Placement.layout(screen, host.config.island, size)

@@ -25,11 +25,10 @@ public struct ScreenInfo: Equatable {
     public var notchHeight: Double
     public var menuBarHeight: Double
     public var scale: Double
-    public var isBuiltin: Bool
     public var isPrimary: Bool
 
     public init(id: String, width: Double, height: Double, notchX: Double = 0, notchWidth: Double = 0,
-                notchHeight: Double = 0, menuBarHeight: Double = 24, scale: Double = 2, isBuiltin: Bool = false,
+                notchHeight: Double = 0, menuBarHeight: Double = 24, scale: Double = 2,
                 isPrimary: Bool = true) {
         self.id = id
         self.width = width
@@ -39,7 +38,6 @@ public struct ScreenInfo: Equatable {
         self.notchHeight = notchHeight
         self.menuBarHeight = menuBarHeight
         self.scale = scale
-        self.isBuiltin = isBuiltin
         self.isPrimary = isPrimary
     }
 

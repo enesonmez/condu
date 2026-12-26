@@ -338,7 +338,7 @@ final class ControlServer {
             "hanging": island.layout.hanging,
             "theme": ["tint": island.theme.tint.hex, "accent": island.theme.accent.hex, "backdrop": island.theme.backdrop.rawValue],
             "screen": ["id": s.id, "width": s.width, "height": s.height, "notchX": s.notchX, "notchWidth": s.notchWidth,
-                       "notchHeight": s.notchHeight, "menuBarHeight": s.menuBarHeight, "scale": s.scale, "builtin": s.isBuiltin],
+                       "notchHeight": s.notchHeight, "menuBarHeight": s.menuBarHeight, "scale": s.scale],
             "hits": hitNames(),
             "fields": island.canvas.fieldIDs,
             "language": I18n.shared.lang.rawValue,
