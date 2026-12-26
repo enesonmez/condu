@@ -71,8 +71,9 @@ was taken out again once to see its test fail.
   listen is ended, the second look at an update, a torn Notification Centre file,
   and a clipboard history switched off while it runs.
 - Gone: two icons and four parameters nobody used.
-- Tried by hand the same day: the island and the pointer (`IN-1`, `IN-7`). Not yet:
-  `IN-2` to `IN-6` and `IN-8` in docs/TEST-PLANI.md. After this:
+- Tried by hand the same day: the island and the pointer (`IN-1`, `IN-7`), a scan
+  of four pages and texts of 1,225 and more than 3,000 pages (`IN-2`, `IN-3`). Not
+  yet: `IN-4` to `IN-6` and `IN-8` in docs/TEST-PLANI.md. After this:
   `make test` 852 tests in 106 suites, `make e2e` 86 in 11.
 
 ### Fixed: a screen connected later kept an old picture of the day

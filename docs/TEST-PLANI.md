@@ -749,8 +749,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       gidiyor, ada açılmıyor. İmleç pop-up'ın üstünde kıpırdatılınca açılıyor.
 - [x] `IN-7` Ada kapanır kapanmaz imleç, adanın az önce açıkken kapladığı boş yere
       götürülüyor: ada yeniden açılmıyor. Küçük adanın üstüne götürülünce açılıyor.
-- [ ] `IN-2` Çok sayfalı bir TIFF tarama PDF'e çevriliyor: bütün sayfalar orada.
-- [ ] `IN-3` Birkaç megabaytlık bir metin dosyası PDF'e saniyeler içinde
+- [x] `IN-2` Çok sayfalı bir TIFF tarama PDF'e çevriliyor: bütün sayfalar orada.
+- [x] `IN-3` Birkaç megabaytlık bir metin dosyası PDF'e saniyeler içinde
       çevriliyor ve son satırı PDF'te.
 - [ ] `IN-4` "Her gün yeni" açılıp bir iki saniye içinde kapatılıyor: duvar
       kağıdı değişmiyor. Günün ilk açılışında bir resme tıklanınca
