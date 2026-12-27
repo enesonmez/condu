@@ -81,13 +81,13 @@ enum ConvertPictures {
     }
 
     /// The picture as a file of `type`; nil if it couldn't be written.
-    static func encode(_ image: CGImage, as type: String, quality: Double = 0.9) -> Data? {
+    static func encode(_ image: CGImage, as type: String) -> Data? {
         var image = image
         if type == "public.jpeg", let flat = onWhite(image) { image = flat }
         let data = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(data, type as CFString, 1, nil) else { return nil }
         let lossy = type == "public.jpeg" || type == "public.heic"
-        CGImageDestinationAddImage(dest, image, (lossy ? [kCGImageDestinationLossyCompressionQuality: quality] : [:]) as CFDictionary)
+        CGImageDestinationAddImage(dest, image, (lossy ? [kCGImageDestinationLossyCompressionQuality: 0.9] : [:]) as CFDictionary)
         return CGImageDestinationFinalize(dest) && data.length > 0 ? data as Data : nil
     }
 

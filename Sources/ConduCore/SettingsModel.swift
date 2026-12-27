@@ -122,7 +122,7 @@ public enum SettingsModel {
                 SettingRow("island", "hide_in_fullscreen", "Hide for fullscreen apps", "", .toggle),
                 SettingRow("island", "music_title", "Show the song's title on the closed island", "", .toggle),
                 SettingRow("island", "music_line", "Stay a thin line while music plays", "", .toggle),
-                SettingRow("island", "expanded_w", "Open width", "", .slider(min: 520, max: 1200, step: 10, unit: "pt")),
+                SettingRow("island", "expanded_w", "Open width", "", .slider(min: Placement.openWidthMin, max: 1200, step: 10, unit: "pt")),
                 SettingRow("island", "expanded_h", "Open height", "", .slider(min: 200, max: 600, step: 10, unit: "pt")),
                 SettingRow("island", "radius_expanded", "Open corners", "", .slider(min: 0, max: 60, step: 1, unit: "pt")),
                 SettingRow("island", "collapsed_w", "Closed width", "Hanging from a notch, it is as wide as the notch needs.",

@@ -244,7 +244,7 @@ public struct Config: Equatable {
             c.island.shape = r.choice("shape", c.island.shape)
             c.island.collapsedW = r.number("collapsed_w", c.island.collapsedW, 110...600)
             c.island.collapsedH = r.number("collapsed_h", c.island.collapsedH, 20...80)
-            c.island.expandedW = r.number("expanded_w", c.island.expandedW, 520...1200)
+            c.island.expandedW = r.number("expanded_w", c.island.expandedW, Placement.openWidthMin...1200)
             c.island.expandedH = r.number("expanded_h", c.island.expandedH, 200...600)
             c.island.radiusCollapsed = r.number("radius_collapsed", c.island.radiusCollapsed, 0...60)
             c.island.radiusExpanded = r.number("radius_expanded", c.island.radiusExpanded, 0...60)

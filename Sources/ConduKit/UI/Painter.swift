@@ -368,7 +368,7 @@ public final class Painter {
     }
 
     /// A picture filling `r` (cut to fit) or, with `fit`, shown whole inside it.
-    public func image(_ img: NSImage, in r: Rect, radius: Double = 0, fit: Bool = false, alpha: Double = 1) {
+    public func image(_ img: NSImage, in r: Rect, radius: Double = 0, fit: Bool = false) {
         guard !r.isEmpty, img.size.width > 0, img.size.height > 0 else { return }
         let iw = Double(img.size.width), ih = Double(img.size.height)
         let scale = fit ? min(r.w / iw, r.h / ih) : max(r.w / iw, r.h / ih)
@@ -378,7 +378,7 @@ public final class Painter {
         ctx.clip()
         ctx.interpolationQuality = .high
         withGraphics {
-            img.draw(in: target, from: .zero, operation: .sourceOver, fraction: CGFloat(alpha), respectFlipped: true, hints: nil)
+            img.draw(in: target, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
         }
         ctx.restoreGState()
     }
@@ -450,11 +450,11 @@ public final class Painter {
     }
 
     /// A switch, 36 by 20, at the right end of `r`.
-    public func toggle(in r: Rect, on: Bool, _ action: Action, enabled: Bool = true) {
+    public func toggle(in r: Rect, on: Bool, _ action: Action) {
         let track = Rect(x: r.maxX - 36, y: r.midY - 10, w: 36, h: 20)
-        fill(track, on ? accent.alpha(enabled ? 1 : 0.4) : veil(0.18), radius: 10)
+        fill(track, on ? accent : veil(0.18), radius: 10)
         circle(on ? track.maxX - 10 : track.x + 10, track.midY, 8, .white)
-        if enabled { hit(r, action, hover: false) }
+        hit(r, action, hover: false)
     }
 
     public func progress(in r: Rect, value: Double, color: RGBA? = nil) {

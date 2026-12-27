@@ -6,8 +6,6 @@ import Foundation
 
 public enum NetRules {
     public static let userAgent = "Condu/\(conduVersion)"
-    /// Larger answers are refused unless the caller says otherwise.
-    public static let mostBytes = 40 * 1024 * 1024
     /// An answer is waited for this long (seconds).
     public static let patience = 20.0
 

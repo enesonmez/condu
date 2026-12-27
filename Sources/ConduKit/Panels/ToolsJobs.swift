@@ -41,7 +41,7 @@ enum ToolsJobs {
     /// The longest side of a small picture, in pixels: about twice what the tile shows.
     static let thumbSide = 240
     /// A larger picture isn't put on the clipboard: the clipboard history wouldn't keep it anyway.
-    static let mostCopied = 24 * 1024 * 1024
+    static let mostCopied = MacPasteboard.biggestPicture
 
     /// The newest PNG pictures of `folder`, small, newest first. Only reads;
     /// a folder that isn't there gives none. Never on the main thread.

@@ -872,8 +872,7 @@ bekletir) ve yanlış giden her şeyde `nil` döner. Kurallar saf koddur
   başlıkları, boyut sınırları, adresin günlüğe yazılmaması)
   [SECURITY.md](../SECURITY.md#one-way-out-net) içindedir. Oturum
   `URLSessionConfiguration.ephemeral`'dır; sürüm `Version.swift`'ten gelir.
-- **Boyut sınırı:** çağıran en çok kaç bayt istediğini söyler; söylenmezse
-  40 MB.
+- **Boyut sınırı:** çağıran en çok kaç bayt istediğini söyler (`most`).
 - **Sabır:** istek başına 20 saniye. `Net` kendiliğinden yeniden denemez; ne
   zaman yeniden sorulacağına çağıran karar verir.
 - **Ana iş parçacığı:** orada yapılan istek reddedilir (`nil`) ve hata ayıklama

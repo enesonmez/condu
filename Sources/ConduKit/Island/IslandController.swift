@@ -995,8 +995,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // MARK: For the tests
 
     /// A picture of what is in the island now, without its window.
-    func snapshot(scale: Double = 2) -> CGImage? {
-        Painter.picture(width: layout.rect.w, height: layout.rect.h, scale: scale, theme: theme) { p in
+    func snapshot() -> CGImage? {
+        Painter.picture(width: layout.rect.w, height: layout.rect.h, theme: theme) { p in
             let shape = IslandShape.path(Rect(x: 0, y: 0, w: self.layout.rect.w, h: self.layout.rect.h),
                                          radius: self.layout.radius, shoulder: self.layout.shoulder, hanging: self.layout.hanging)
             p.ctx.addPath(shape)

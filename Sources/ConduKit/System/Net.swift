@@ -1,7 +1,8 @@
 // The few requests Condu makes to the internet, each for something the user
-// asked for (PRIVACY.md, "What goes online", has them all). No cookies, no cache on disk, no sign-in kept, only https, and never more
-// than a set size: the rest of an answer that is too long is not read. What
-// is kept, the callers keep in the data folder.
+// asked for (PRIVACY.md, "What goes online", has them all). No cookies, no
+// cache on disk, no sign-in kept, only https, and never more than a set size:
+// the rest of an answer that is too long is not read. What is kept, the
+// callers keep in the data folder.
 //
 // The calls block, so they are made on a background queue (`Work`), never
 // on the main thread. The address is never written to the log: a calendar's
@@ -17,10 +18,6 @@ public protocol NetSource: AnyObject {
 }
 
 public extension NetSource {
-    func bytes(_ address: String) -> Data? {
-        bytes(address, most: NetRules.mostBytes)
-    }
-
     /// What the answer holds, when it is JSON.
     func json(_ address: String) -> Any? {
         guard let data = bytes(address, most: 8 * 1024 * 1024) else { return nil }

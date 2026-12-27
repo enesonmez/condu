@@ -29,11 +29,11 @@ enum ConvertDocuments {
     /// The reader for a file's ending; nil for any other ending.
     static func reader(_ ending: String) -> NSAttributedString.DocumentType? {
         switch ending.lowercased() {
-        case "docx", "docm", "dotx": return .officeOpenXML
+        case "docx": return .officeOpenXML
         case "doc": return .docFormat
         case "rtf": return .rtf
         case "odt": return .openDocument
-        case "txt", "text": return .plain
+        case "txt": return .plain
         default: return nil
         }
     }

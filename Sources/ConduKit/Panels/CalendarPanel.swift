@@ -146,14 +146,14 @@ final class CalendarPanel: Panel {
             drawCalendars(p, r)
             return
         }
-        let now = WallClock.minutes(), today = WallClock.day(of: now)
+        let today = WallClock.day(of: WallClock.minutes())
         let monthW = min(270.0, r.w * 0.54)
         let (rest, left) = r.cutRight(monthW)
-        drawDay(p, left.cutRight(12).1, now: now, today: today)
+        drawDay(p, left.cutRight(12).1, today: today)
         drawMonth(p, rest, today: today)
     }
 
-    private func drawDay(_ p: Painter, _ r: Rect, now: Int, today: Day) {
+    private func drawDay(_ p: Painter, _ r: Rect, today: Day) {
         let (manage, head) = r.cutTop(34).0.cutRight(26)
         let afterHead = r.cutTop(34).1
         p.iconButton(["calendar.badge.plus", "calendar"], in: manage.centred(w: 24, h: 24), Action("cal.manage"), size: 11.5,
