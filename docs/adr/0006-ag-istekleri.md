@@ -3,7 +3,7 @@
 Durum: kabul edildi (Faz 3)
 
 **Not (27 Aralık 2026):** sorulan sunucuların listesi artık
-[PRIVACY.md](../../PRIVACY.md#what-goes-online) ile README'nin tablosundadır;
+[PRIVACY.md](../PRIVACY.md#what-goes-online) ile README'nin tablosundadır;
 SECURITY.md oraya bağlanır.
 
 ## Bağlam
@@ -66,7 +66,7 @@ kitaplığı yok), ve testler kullanıcının Mac'inde koşar.
   Gerçek hizmetlere soran testler ayrıdır ve yalnızca elle,
   `CONDU_LIVE_NET=1` ile koşar.
 - **Sunucu listesi belgelidir.** Sorulan her sunucu README'nin "What goes
-  online" tablosunda, [PRIVACY.md](../../PRIVACY.md) ve
+  online" tablosunda, [PRIVACY.md](../PRIVACY.md) ve
   [SECURITY.md](../../SECURITY.md) içinde yazılıdır; yeni bir sunucu bu üç yere
   satır eklemeden gelmez.
 

@@ -29,7 +29,7 @@ permission macOS has. Each has its own section below.
 
 What is written here is what the code does. Nearly all the parts that need a
 permission were also tried by hand, on one Mac; what was not is in the
-[docs/STATUS.md](docs/STATUS.md) under "Not proven yet".
+[docs/STATUS.md](STATUS.md) under "Not proven yet".
 
 ## Today
 
@@ -66,7 +66,7 @@ named below (a calendar's link, and private clipboard copies if you keep
 them). A `.json` file directly in that folder that Condu can't read is put aside
 with `.bad` at the end of its name, and stays until you delete it. Outside the
 folder Condu keeps only its key in your Keychain (see
-[SECURITY.md](SECURITY.md#secret-data)) and, on macOS 11 and 12 while "Start
+[SECURITY.md](../SECURITY.md#secret-data)) and, on macOS 11 and 12 while "Start
 when I log in" is on,
 `~/Library/LaunchAgents/dev.condu.mac.plist`. Nothing else is kept. The app
 writes no log file.
@@ -97,7 +97,7 @@ devices; the volume, the battery and the other switches.
   sealed, with a key in your login Keychain. It is not shown after it was pasted
   and never written to the debug output. After an update macOS asks you before
   Condu may use the key again, and only after a click of yours. The key and the
-  sealing are described in [SECURITY.md](SECURITY.md#secret-data).
+  sealing are described in [SECURITY.md](../SECURITY.md#secret-data).
 - **Read only.** Condu asks for the calendar file and reads it. It never
   writes to a calendar and has no way to.
 - **What leaves your Mac:** a request for that link, to the link's own host, at
@@ -174,7 +174,7 @@ devices; the volume, the battery and the other switches.
   loud it is and for the cover, and tells it to play, pause, skip, seek or
   change its own volume when you press that. Say no, and Condu keeps to the
   notices. How a player is asked, and that none is ever started, is in
-  [SECURITY.md](SECURITY.md#applescript).
+  [SECURITY.md](../SECURITY.md#applescript).
 - Nothing about any song or player is kept. (A `music.json` left by an earlier
   version is deleted.)
 - Two things about a song go online: its title, artist, album and length if you
@@ -198,21 +198,21 @@ devices; the volume, the battery and the other switches.
 - **Screen Recording.** macOS lets its tool show other apps' windows only if
   Condu has this permission; without it Condu takes no picture. macOS asks only
   after a click or a key of yours: see
-  [SECURITY.md](SECURITY.md#macos-permissions).
+  [SECURITY.md](../SECURITY.md#macos-permissions).
 - **Converting files.** You give Condu the files (a drop on the island while
   the Tools tab is in front, or macOS' file window). Condu reads them and saves
   the new file next to the original, which is never changed. Nothing about a
   file, its name or its content goes online, and nothing of it is kept or
   logged: the file names you gave are held in memory while the tab shows them,
   and the work is done in a temporary folder that is removed afterwards. How it
-  is done is in [SECURITY.md](SECURITY.md#the-converter).
+  is done is in [SECURITY.md](../SECURITY.md#the-converter).
 - **LibreOffice,** if you have it in `/Applications`, is started by Condu to
   convert a spreadsheet, a presentation or a PDF into Word, on a copy of the
   file. It is another program with its own privacy rules (see "What goes
   online").
 - For a file in your Desktop, Documents or Downloads folder, in iCloud Drive or
   on another drive, macOS may ask once whether Condu may use that folder: see
-  [SECURITY.md](SECURITY.md#macos-permissions).
+  [SECURITY.md](../SECURITY.md#macos-permissions).
 
 ### Notifications
 
@@ -225,7 +225,7 @@ devices; the volume, the battery and the other switches.
   nothing else.
 - **Read only.** Closing a notification in the tab, or "Clear all", takes it off
   Condu's list; Notification Centre itself is not changed. How that file is read
-  is in [SECURITY.md](SECURITY.md#reading-notification-centre).
+  is in [SECURITY.md](../SECURITY.md#reading-notification-centre).
 - **What is read:** for the newest 200 notifications, which app sent it, its
   title, subtitle and text, and when it came. They are shown in the tab, the
   newest one is shown once as a popup in the island (unless you muted that
@@ -256,7 +256,7 @@ devices; the volume, the battery and the other switches.
 - When the tab closes, everything measured is dropped. Nothing is kept on
   disk and nothing is sent anywhere.
 - **Ending an app** happens only when you press its × and confirm it. Which apps
-  can be ended, and how, is in [SECURITY.md](SECURITY.md#ending-an-app).
+  can be ended, and how, is in [SECURITY.md](../SECURITY.md#ending-an-app).
 
 ### Quick Controls and the popups from your Mac
 
@@ -287,7 +287,7 @@ devices; the volume, the battery and the other switches.
   in memory only; their names are not read for this. Nothing is looked at with
   both Bluetooth popups switched off.
 - When macOS asks for Location and for Bluetooth is in
-  [SECURITY.md](SECURITY.md#macos-permissions).
+  [SECURITY.md](../SECURITY.md#macos-permissions).
 - **What Condu changes, and only when you press it:** the volume and mute,
   the output in use, the microphone's mute, Wi-Fi on or off, a Bluetooth
   device connected or disconnected, light or dark. Each is done with the
@@ -307,7 +307,7 @@ devices; the volume, the battery and the other switches.
   modifier keys. It acts on volume up, volume down, mute and Caps Lock only.
   **The letters, digits and everything else you type are never handed to
   Condu,** and nothing about any key is kept or sent. How this is made sure of
-  is in [SECURITY.md](SECURITY.md#the-event-tap).
+  is in [SECURITY.md](../SECURITY.md#the-event-tap).
 
 ### What the app looks at
 
@@ -347,7 +347,7 @@ devices; the volume, the battery and the other switches.
   changes, when the Mac wakes). The Wallpapers tab reads your own wallpaper only
   to draw its card. For a picture in a folder macOS guards, such as Desktop,
   macOS asks you first, or it is left unread: see
-  [SECURITY.md](SECURITY.md#macos-permissions).
+  [SECURITY.md](../SECURITY.md#macos-permissions).
 - **The size of your largest screen in pixels:** pictures are cut to it.
 - **Whether the Mac is locked:** when the island has something to say, and when
   another app comes to the front, Condu looks whether macOS' login window is in
@@ -394,11 +394,11 @@ referrer, and names the app (`User-Agent: Condu/0.1.0`) but not the languages
 your Mac prefers, which macOS would otherwise tell every service. As with every
 request on the internet, the service sees your internet address, and its own
 privacy rules apply to what it does with that. How this is made sure of, and how
-large an answer may be, is in [SECURITY.md](SECURITY.md#network).
+large an answer may be, is in [SECURITY.md](../SECURITY.md#network).
 
 A service may pass a request on to another address, as Picsum does (see the
 table). Condu sends there no more than it sent to the first; what it follows
-at all is in [SECURITY.md](SECURITY.md#network).
+at all is in [SECURITY.md](../SECURITY.md#network).
 
 Four things open a page in your browser, only when you click them, and the
 browser then connects as it always does:
@@ -444,10 +444,10 @@ been tried, and Condu does not stop it.
 - Delete the data folder: `~/Library/Application Support/Condu/`. The app
   starts with empty settings the next time it opens.
 - To remove the app completely, follow the steps in the
-  [guide](docs/GUIDE.md#your-data): a key in your Keychain, a wallpaper and macOS'
+  [guide](GUIDE.md#your-data): a key in your Keychain, a wallpaper and macOS'
   permissions are outside the data folder.
 
 ## Questions
 
 Use the repository's issues. Put nothing private in an issue: anyone can read
-it. For security vulnerabilities, see [SECURITY.md](SECURITY.md).
+it. For security vulnerabilities, see [SECURITY.md](../SECURITY.md).

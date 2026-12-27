@@ -714,7 +714,7 @@ only when you click them:
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page, where its link is | a visit; nothing from Condu |
 | "Get LibreOffice" in the Tools tab (shown only when LibreOffice is not installed) | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
 
-The whole [privacy page](../PRIVACY.md) is short, too.
+The whole [privacy page](PRIVACY.md) is short, too.
 
 ## Your data
 
@@ -771,7 +771,7 @@ overwritten, and stays there until you delete it.
 anything that can read your home folder can read what you copied, as with any
 clipboard manager. What a password manager marks as private is not kept, unless
 you switch on **Keep copies from password managers too**; it is then sealed. What
-is taken, and when, is in [PRIVACY.md](../PRIVACY.md#the-clipboard-history).
+is taken, and when, is in [PRIVACY.md](PRIVACY.md#the-clipboard-history).
 **Settings, Clipboard** switches the history off, and the trash button in the tab
 clears everything that is not pinned.
 

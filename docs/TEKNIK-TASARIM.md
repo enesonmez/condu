@@ -5,7 +5,7 @@ Bu belge Condu'nun **bugün kodda olan** tasarımını anlatır; sırada ne oldu
 
 Burada yalnızca *nasıl* yazılıdır. Kararların nedeni [adr/](adr/), izinler ve
 koruma katmanları [SECURITY.md](../SECURITY.md), internete ne gittiği ve neyin
-saklandığı [PRIVACY.md](../PRIVACY.md), kaynak projeden farklar
+saklandığı [PRIVACY.md](PRIVACY.md), kaynak projeden farklar
 [ANALIZ.md](ANALIZ.md), testler [TEST-PLANI.md](TEST-PLANI.md), gerçeğine karşı
 neyin denenmediği [STATUS.md](STATUS.md) içindedir.
 
@@ -809,7 +809,7 @@ kalır.
   ([footprint.md](footprint.md)).
 - **İşaretli kopyalar.** `MacPasteboard` gizli ve geçici işaretlerini `concealed`
   ve `transient` olarak bildirir. Hangisinin ne zaman alındığı
-  [PRIVACY.md](../PRIVACY.md#the-clipboard-history), mühürlenen gizli metne ne
+  [PRIVACY.md](PRIVACY.md#the-clipboard-history), mühürlenen gizli metne ne
   olduğu [SECURITY.md](../SECURITY.md#secret-data) içindedir.
 - **Depo** (`ClipStore`, `clipboard.json`): en yeni önce. Aynı şey yeniden
   kopyalanırsa ikinci kez eklenmez, başa taşınır (iğnesi korunur). İğnelenmemiş
@@ -857,7 +857,7 @@ kalır.
 ## 19. Faz 3: internetten gelenler
 
 Kullanıcı istemeden hiçbir şey sorulmaz; kime, ne zaman, ne gönderildiği
-[PRIVACY.md](../PRIVACY.md#what-goes-online) içindeki tablodadır. Karar ve elenen
+[PRIVACY.md](PRIVACY.md#what-goes-online) içindeki tablodadır. Karar ve elenen
 seçenekler: [ADR 0006](adr/0006-ag-istekleri.md).
 
 ### Ağ: `Net` ve `NetRules`
@@ -1414,7 +1414,7 @@ kapalı olsa da çalışır.
 
 `ScreenTimePanel` + `ScreenLog`, `ScreenCounter` (`ConduCore/ScreenTime.swift`)
 + `UsageSource` (`MacUsage`, `System/Usage.swift`). Ne okunduğu, neyin sayılmadığı
-ve ne kadar saklandığı [PRIVACY.md](../PRIVACY.md#screen-time) içindedir.
+ve ne kadar saklandığı [PRIVACY.md](PRIVACY.md#screen-time) içindedir.
 
 - **Olaya dayalı.** macOS başka bir uygulama öne geldiğinde, Mac uyuyup
   uyandığında, ekran kapanıp açıldığında ve oturum el değiştirdiğinde haber
@@ -1444,7 +1444,7 @@ ve ne kadar saklandığı [PRIVACY.md](../PRIVACY.md#screen-time) içindedir.
 `NoticeSource` (`MacNotices`, `System/NoticeSource.swift`). Dosyanın yeri, nasıl
 açıldığı ve düzeni uymayınca ne olduğu
 [SECURITY.md](../SECURITY.md#reading-notification-centre), ne okunup ne saklandığı
-[PRIVACY.md](../PRIVACY.md#notifications), neden varsayılanda kapalı olduğu
+[PRIVACY.md](PRIVACY.md#notifications), neden varsayılanda kapalı olduğu
 [ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md) içindedir.
 
 - **Açma:** sekmenin sorusundaki "Switch on" `[notifications] system` ayarını

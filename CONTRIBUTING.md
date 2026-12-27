@@ -62,7 +62,7 @@ Turkish).
       eleven language files.
 - [ ] A new setting is in `Config.swift` and `SettingsModel.swift`.
 - [ ] If something new goes online, is kept, or is read from outside Condu's
-      own folder, it is in [PRIVACY.md](PRIVACY.md) and in the short tables
+      own folder, it is in [PRIVACY.md](docs/PRIVACY.md) and in the short tables
       of [docs/GUIDE.md](docs/GUIDE.md).
 - [ ] If the app can change something new outside its own folder, or a feature
       needs a permission, it is in [SECURITY.md](SECURITY.md).
@@ -175,7 +175,7 @@ that is still to be tried is marked as a pre-release on GitHub instead.
 6. `gh release edit v0.1.0 --prerelease=false --latest`. From now on installed
    Condus are offered it.
 7. Correct what the release made untrue: the version and its date in
-   `docs/STATUS.md`, the version at the top of `PRIVACY.md`, and `docs/ROADMAP.md`.
+   `docs/STATUS.md`, the version at the top of `docs/PRIVACY.md`, and `docs/ROADMAP.md`.
    The README's download button leads to the latest release by itself, because the
    `.dmg` is called `Condu.dmg` in every one.
 

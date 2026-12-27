@@ -384,7 +384,7 @@ yet".
 ### Reading Notification Centre
 
 - What is read of a notification, what is kept and how it is switched on is in
-  [PRIVACY.md](PRIVACY.md#notifications). Here is how the file is read.
+  [PRIVACY.md](docs/PRIVACY.md#notifications). Here is how the file is read.
 - macOS keeps Notification Centre in an SQLite file
   (`~/Library/Group Containers/group.com.apple.usernoted/db2/db` on newer
   versions; under the user's own temporary folder on older ones). An app can
@@ -471,7 +471,7 @@ that it isn't used, and nothing is read to find out.
 ## What the app reads outside its own folder
 
 What is read, when, and what of it is kept is listed in
-[PRIVACY.md](PRIVACY.md#today), feature by feature. Reading is never more than
+[PRIVACY.md](docs/PRIVACY.md#today), feature by feature. Reading is never more than
 that: nothing outside Condu's own folder is changed by it. The macOS call behind
 each source is in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md), section 17
 (in Turkish). Two things people ask about:
@@ -533,7 +533,7 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
   switched on. It is not registered with `--e2e`.
 - The picture may go to the clipboard too (`[screenshots] copy`, on by
   default, at most 24 MB). Condu's own clipboard history then keeps that copy
-  like any other copy, if the history is on; see [PRIVACY.md](PRIVACY.md).
+  like any other copy, if the history is on; see [PRIVACY.md](docs/PRIVACY.md).
 
 ### The converter
 
@@ -562,7 +562,7 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
 ## Network
 
 Who is asked, when, and what each one gets is the table "What goes online" in
-[PRIVACY.md](PRIVACY.md#what-goes-online). Nothing is asked until the user does
+[PRIVACY.md](docs/PRIVACY.md#what-goes-online). Nothing is asked until the user does
 one of the things in its first column. Here is what keeps it that way. The app
 never listens on a network port.
 
@@ -678,7 +678,7 @@ The tests drive the app over a local Unix socket
 
 **The clipboard history is not secret data to Condu.** It lies in ordinary
 files, without encryption. What it takes, what it leaves alone and how to switch
-it off is in [PRIVACY.md](PRIVACY.md#the-clipboard-history).
+it off is in [PRIVACY.md](docs/PRIVACY.md#the-clipboard-history).
 
 **Private copies, only if the user asks.** With `[clipboard] keep_private =
 true`, text that a password manager marked as private is sealed before it
@@ -744,7 +744,7 @@ update was ever installed:** 0.1.0 is the first release.
 **When something goes online.** Looking fetches one small file, the feed (at most
 16 KB): by itself only while "Look for updates" is on (off by default), otherwise
 only on "Look now". The package is fetched only on "Install and restart". Who is
-asked, and how often, is in [PRIVACY.md](PRIVACY.md#what-goes-online).
+asked, and how often, is in [PRIVACY.md](docs/PRIVACY.md#what-goes-online).
 
 **What is checked, in this order:**
 

@@ -1,5 +1,5 @@
 // The few requests Condu makes to the internet, each for something the user
-// asked for (PRIVACY.md, "What goes online", has them all). No cookies, no
+// asked for (docs/PRIVACY.md, "What goes online", has them all). No cookies, no
 // cache on disk, no sign-in kept, only https, and never more than a set size:
 // the rest of an answer that is too long is not read. What is kept, the
 // callers keep in the data folder.

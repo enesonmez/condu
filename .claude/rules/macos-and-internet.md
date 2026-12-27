@@ -9,7 +9,7 @@ paths:
 
 What each permission is for and when macOS asks is in
 [SECURITY.md](../../SECURITY.md#macos-permissions), what is read, kept and sent
-in [PRIVACY.md](../../PRIVACY.md), the list of adapters and the macOS call
+in [PRIVACY.md](../../docs/PRIVACY.md), the list of adapters and the macOS call
 behind each in [TEKNIK-TASARIM.md](../../docs/TEKNIK-TASARIM.md) (in Turkish),
 section 17. Here is how to write the code.
 
@@ -43,7 +43,7 @@ section 17. Here is how to write the code.
   fullest.
 - A request is `net.bytes(address, most:)` or `net.json(address)`; both give
   nil for anything that went wrong, and on the main thread. What may be asked
-  at all is in `NetRules`. A new host means a new row in PRIVACY.md and in
+  at all is in `NetRules`. A new host means a new row in docs/PRIVACY.md and in
   "What goes online" in `docs/GUIDE.md`.
 - A followed calendar's link is a secret. It is sealed before it is written and
   never goes into the log, a popup, `debugState()` or a test's output; `Net`

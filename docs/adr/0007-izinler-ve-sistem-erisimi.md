@@ -127,7 +127,7 @@ Olumlu:
 
 - Kullanıcıya her izin için ne istendiği, ne zaman sorulacağı ve verilmezse
   ne olacağı tam söylenebilir (README "Permissions",
-  [PRIVACY.md](../../PRIVACY.md), [SECURITY.md](../../SECURITY.md)).
+  [PRIVACY.md](../PRIVACY.md), [SECURITY.md](../../SECURITY.md)).
 - Yeni kurulmuş bir Condu hiçbir izin sorusu çıkarmaz ve hiçbir izin
   olmadan çalışır.
 - Süreç başlatılmadığı için 5 numaralı kural olduğu gibi durur:

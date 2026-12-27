@@ -81,7 +81,7 @@ It is early. Good to know before you install it:
 | | |
 |---|---|
 | [Guide](docs/GUIDE.md) | every tab, setting and key, the permissions, common questions |
-| [Privacy](PRIVACY.md) | what is read, what is kept, what goes online |
+| [Privacy](docs/PRIVACY.md) | what is read, what is kept, what goes online |
 | [Security](SECURITY.md) | what Condu can change on your Mac, and what stops it |
 | [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) | what comes next, what changed |
 
