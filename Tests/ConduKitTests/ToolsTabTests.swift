@@ -349,6 +349,7 @@ private let longSheet = "Quarterly figures for the north and south shops, final1
 
     @Test func theFolderButtonShowsTheFolderAboveWhileThereIsNoFolderYet() {
         let t = Tab()
+        t.host.fakeSources().gone = [t.host.gate.dataDir.appendingPathComponent("screenshots").path]
         t.panel.opened()
         #expect(t.click(t.draw("scratch"), "tools.folder"))
         #expect(t.host.opened.map(\.path) == [t.host.gate.dataDir.path])

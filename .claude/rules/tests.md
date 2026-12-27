@@ -45,11 +45,12 @@ answer. Logic taken over from the source project brings its tests along.
 - `FakeHost` puts a stand-in behind everything that reaches out
   (`services.slots`): `NoNet` (no answer to anything), `MemoryDesktop` (`sets`:
   what was put up; `refuses`: macOS says no), `Work.inline` (slow work runs on the
-  spot), a seal whose key is a file in the test's folder, and the scripted
-  adapters below. So a test that forgets one reads nothing of this Mac, starts no
-  program and converts no file. A test that wants to say what they answer takes
+  spot), a seal whose key is a file in the test's folder, `FakeSources` (apps,
+  files; `gone`: those that are not there), `FakeBoard`, `FakeVolumes` and the
+  scripted adapters below. So a test that forgets one reads nothing of this Mac,
+  starts no program and converts no file. A test that wants to say what they answer takes
   its own: a `FakeNet` in `services.slots["net"]` (it remembers every address
-  asked), `FakeSources` (apps, files), `FakeBoard`, `FakeVolumes`,
+  asked), `host.fakeSources()`, `host.fakeBoard()`, `host.fakeVolumes()`,
   `host.fakeMusic()`, `host.fakeUsage()`, `host.fakeProcesses()`,
   `host.fakeNotices()`, `host.fakeSeal(locked:)`, `host.services.scriptControls()`.
 - `ConvertTests.swift` names the real converter, on made-up files in a folder of
@@ -96,8 +97,9 @@ test says (`say…`: something changed). What it is told, and what a test reads:
   of the built app in the test's own folder.
 - `--e2e` only starts together with `--data-dir`, and not on the usual data
   folder (`ConduApp.main`). Every adapter is then the scripted one
-  (`AppServices.adapters`) except the converter: the real `MacConverter` behind
-  the scripted runner, so a test converts pictures it made itself. No key is
+  (`AppServices.adapters`), except the search, the drives, the clipboard (one of the
+  test's own) and the converter: the real `MacConverter` behind the scripted
+  runner, so a test converts pictures it made itself. No key is
   registered; ask for what a key does through the socket.
 - The tests' island opens and closes at the top of the screen beside the user's
   own. It heeds only the tests (`heedOnlyTests`), not the pointer, the lock or an

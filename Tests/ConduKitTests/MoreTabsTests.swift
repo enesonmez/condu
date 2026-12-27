@@ -469,6 +469,7 @@ extension FakeHost {
         name = "Not an address"
         target = "assistant.example.org"
         """)
+        host.fakeSources().gone = ["/Applications/No Such Assistant.app"]
         let panel = AIPanel(host: host)
         panel.opened()
         let p = Draw.panel(panel, "ai/some")
@@ -646,6 +647,7 @@ extension FakeHost {
         let urls = files(host, ["here.txt"])
         let paths = [urls[0].path, "/nowhere/gone.txt", "/Volumes/Condu test stick/away.txt"]
         host.keep("shelf.json", Shelf(paths: paths, move: true))
+        host.fakeSources().gone = Set(paths.dropFirst()).union(["/Volumes/Condu test stick"])
         let panel = ShelfPanel(host: host)
         panel.opened()
         #expect(panel.debugState()["names"] as? [String] == ["here.txt", "away.txt"], "one on a disk that was pulled out stays")
