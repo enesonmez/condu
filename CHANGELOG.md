@@ -6,10 +6,10 @@ version has been released yet.
 
 ## [Unreleased]
 
-The version number in the code is 0.1.0. Phases 0, 1, 2, 3, 4 and 5 are
-finished; Phase 6 (Completion) is written and has passed its gate, and stays
-open until what no test can do was tried by hand. All fifteen tabs work; none
-shows "Coming in a later version" any more.
+## [0.1.0] - 2026-12-27
+
+The first version. All fifteen tabs work. Below is what was done on the way to
+it, the latest at the top.
 
 ### Added: the updates' key and address, and a package Apple has checked
 
