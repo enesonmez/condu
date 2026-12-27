@@ -647,6 +647,36 @@ açıkken görünen bölümün kartları; Faz 4 ile ekran süresi günlüğü (1
 çok 200), ve yalnızca kendi sekmeleri açıkken Görev Yöneticisi'nin ölçümleri
 ile uygulama simgeleri.
 
+### Sekmeler dolaşılınca bellek neden büyüyor (27 Aralık 2026)
+
+Kullanıcı, 15 MB ile açılan Condu'nun sekmeler dolaşıldıkça 60–70 MB'a çıktığını
+gördü. Kaynağı `29fb8b5` olan derleme; bellek `proc_pid_rusage` ve `footprint` ile
+okundu. Betikli kopyada (bağdaştırıcılar vekil, geçici veri klasörü) on beş
+sekmenin hepsi dört tur açılıp kapatıldı, tek koşu:
+
+| An | Bellek |
+|---|---|
+| Yeni başlamış | 14,9 MB |
+| 1. turdan sonra | 26,0 MB |
+| 2., 3. ve 4. turdan sonra | 26,3, 26,1 ve 26,1 MB |
+| Koşunun en yükseği | 28,1 MB |
+
+- **Birikme yok:** artış ilk turdadır. En çok ilk açılan sekme ekledi (Notlar,
+  3,6 MB), sonra Hızlı Kontroller (1,9 MB) ve Todo (1,3 MB); öbürleri 0,1–1,1 MB.
+- **Ayarlar penceresi** tek başına en büyük parçadır: yeni başlamış ayrı bir
+  kopyada açılınca bellek 15,0 MB'tan 29,6 MB'a çıktı, başka bir sayfadan sonra
+  30,4 MB'ta kaldı. Pencere kapandıktan sonrası ölçülmedi.
+- **Kullanıcının kendi Condu'su,** başlayalı dört dakika olmuş, sekmeler
+  dolaşılmış ve Ayarlar açılmış: 50 MB, en yüksek 66,7 MB; `leaks` 0 bayt buldu.
+  34 MB'ı uygulamanın ayırdığı küçük bloklardır.
+- **Renk çevirme tabloları:** o kopyada 352 KB'lık bloklar önce 18, biraz sonra
+  27 taneydi (yaklaşık 9 MB). İzlenen üçünden ikisini `ColorSyncTransform`
+  tutuyordu, yani macOS'in renk çevirmesi. Neyin tetiklediği ve bir üst sınırı olup
+  olmadığı bulunamadı; duvar kağıdı kartları değildir (193'ünün hiçbirinde renk
+  profili yok). Bir kısmı Ayarlar'ın payının içinde olabilir: bu sayılar toplanmaz.
+- **Kod değişmedi.** Sekmelerin payını boşaltmak her açılışı yavaşlatırdı; Ayarlar
+  penceresini kapanınca bırakmak denenmedi, kullanıcı böyle kalmasını seçti.
+
 ### Etkinlik İzleyicisi'nin yanında (20 Aralık 2026)
 
 Aynı beş saniyede, 8 çekirdekte: bir uygulama Etkinlik İzleyicisi'nin ölçeğiyle
