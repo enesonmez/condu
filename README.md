@@ -70,7 +70,7 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Today there are 854 unit and drawing tests and 87 end-to-end tests, on the one
+Today there are 855 unit and drawing tests and 88 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand, because they use the real internet or the
 real Mac; which, and when each was last run, is in
@@ -298,7 +298,8 @@ from the notice each player sends to every app, which needs no permission; the
 cover, the exact place in the song and the buttons are asked of the player
 itself, and for that macOS asks you once per player (Automation), when you
 press **Allow…** or one of the buttons. Say no and the tab still shows the
-song and says how to allow the rest. A player is never started from here.
+song (one that plays already when Condu starts, only once it changes) and says how
+to allow the rest. A player is never started from here.
 `player` under `[music]` picks Music or Spotify when both have something; at
 first the one that plays is shown.
 

@@ -11,6 +11,14 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: a song that played already did not show after a restart
+
+Found by hand by the user on 27 December 2026: Condu restarted while a song
+played, and the closed island showed no cover, title or bars until the next song.
+A player sends its notice only when something changes. Condu now asks the players
+that run once when it starts, if it may; macOS is never made to ask. Tried by
+hand the same day.
+
 ### Fixed: "More Wi-Fi settings" on macOS 11 and 12
 
 On 27 December 2026. It used the address of macOS 13 there, though Search had the

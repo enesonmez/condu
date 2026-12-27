@@ -59,6 +59,8 @@ final class MusicPanel: Panel {
         // An earlier Condu remembered here which players had answered.
         try? host.gate.remove(host.gate.dataDir.appendingPathComponent("music.json"))
         source.watch { [weak self] player, info in self?.heard(player, info) }
+        // A song that plays already is in no notice until it changes. (Once Condu has started: the look takes a moment.)
+        host.services.work.main { [weak self] in MusicPlayer.allCases.forEach { self?.refresh($0) } }
     }
 
     override func stop() {

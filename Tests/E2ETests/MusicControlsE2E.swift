@@ -143,6 +143,18 @@ import Testing
         #expect(try app.send("service", ["music": [:] as [String: Any]]).strings("sent").isEmpty)
     }
 
+    @Test func aSongThatPlaysAlreadyShowsInTheClosedIslandWithoutANotice() throws {
+        // The tab starts listening when it is switched on, as it does when Condu starts.
+        let app = try Condu(config: "panels = [\"notes\"]\n")
+        try app.send("service", ["music": ["running": ["music"], "music": Self.song]])
+        #expect(try app.state().string("size") == "idle")
+        try app.writeConfig("panels = [\"notes\", \"music\"]\n")
+        #expect(try app.wait { $0.string("size") == "collapsed" })
+        #expect(try app.panel("music").string("title") == "Paper Boats")
+        let said = try app.send("service", ["music": [:] as [String: Any]])
+        #expect(said.strings("requested").isEmpty && said["surprises"] as? Int == 0)
+    }
+
     @Test func spotifysCoverIsFetchedOnceForAnAlbumAndNotForAThinLine() throws {
         let stub = try StubServer()
         defer { stub.stop() }

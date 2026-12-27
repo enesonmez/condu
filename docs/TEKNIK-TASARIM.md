@@ -1182,6 +1182,9 @@ Kurallar:
   ya da çaların bir düğmesinden doğar (`request`, arka planda, çünkü yanıtı
   bekler); "evet"ten sonra basılan düğme yerine getirilir. İzin varken parça
   değişince çalara kendiliğinden sorulur.
+- **Başlangıçta bir kez sorulur** (`start`): çalmakta olan parça için, o değişene
+  kadar bildirim gelmez. Ana kuyruğun sonraki turunda, yalnızca çalışan ve izni
+  olan çalara; soru çıkmaz.
 - **Açılış çaları beklemez.** Sekme açılınca çalara ada yerleştikten sonra
   sorulur: gösterilecek bir parça varsa 0,4 saniye sonra, yoksa ana kuyruğun bir
   sonraki turunda. O arada ada kapanırsa sorulmaz.

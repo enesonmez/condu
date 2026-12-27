@@ -246,6 +246,8 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
    dinlemeyi bırakır; ses tuşu yalnızca düzeyi gösterir.
 9. Spotify'ın kapağı bir albümün parçaları için bir kez istenir, kapalı ada ince
    çizgiyken hiç istenmez.
+10. Dinleme başladığında zaten çalan parça, bildirim gelmeden kapalı adada görünür;
+    macOS'e soru çıkarılmaz.
 
 Araçlar (`ToolsE2E.swift`):
 

@@ -1201,6 +1201,8 @@ extension FakeHost {
             now.forEach { $0() }
         }
         let (panel, source) = made(host)
+        // What it looks for when it starts: no player runs yet.
+        goOn()
         source.players = [.music]
         source.answers[.music] = .track(MusicTab.playing())
         panel.opened()
@@ -1484,6 +1486,30 @@ extension FakeHost {
     static func july(_ state: String) -> [String: Any] {
         ["Player State": state, "Name": "July", "Artist": "Ada", "Album": "Low Tide", "Duration": 214_000,
          "Playback Position": 20.0]
+    }
+
+    @Test func aSongThatPlaysAlreadyShowsWhenConduStarts() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        host.isOpen = false
+        let source = host.fakeMusic()
+        source.art = landscapeJPEG(300, 300, hue: 200, seed: 3)
+        source.players = [.music]
+        source.answers[.music] = .track(MusicTab.playing())
+        // No notice comes until the song changes.
+        let panel = MusicPanel(host: host)
+        panel.start()
+        #expect(panel.isLive && host.liveChanges == 1, "the closed island shows it")
+        let state = panel.debugState()
+        #expect(state["title"] as? String == "Paper Boats" && state["cover"] as? Bool == true)
+        panel.stop()
+        // Where macOS would have to ask first, nobody is asked.
+        source.permissions[.music] = .unasked
+        let again = MusicPanel(host: host)
+        again.start()
+        #expect(!again.isLive && source.asked == [.music] && source.requested.isEmpty && source.surprises == 0)
+        again.stop()
     }
 
     @Test func aCoverNobodySeesIsNotFetched() {
