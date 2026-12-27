@@ -27,7 +27,7 @@ Point at the top of the screen and they are there; move away and they are gone.
 
 | | |
 |---|---|
-| <img src="docs/pictures/music.png" width="400" alt="The Music tab"><br>**Music** from Apple Music and Spotify, with lyrics if you like | <img src="docs/pictures/search.png" width="400" alt="The Search tab"><br>**Search** for apps, files and settings, with ⌥Space |
+| <img src="docs/pictures/music.png" width="400" alt="The Music tab"><br>**Music** from Apple Music and Spotify | <img src="docs/pictures/search.png" width="400" alt="The Search tab"><br>**Search** for apps, files and settings, with ⌥Space |
 | <img src="docs/pictures/clipboard.png" width="400" alt="The Clipboard tab"><br>**Clipboard**: what you copied, ready to copy again | <img src="docs/pictures/widgets.png" width="400" alt="The Widgets tab"><br>**Widgets**: the weather, your drives and a timer |
 | <img src="docs/pictures/wallpapers.png" width="400" alt="The Wallpapers tab"><br>**Wallpapers**, a new one every day if you like | <img src="docs/pictures/controls.png" width="400" alt="The Quick Controls tab"><br>**Quick Controls**: Wi-Fi, dark mode, volume and more |
 
@@ -37,6 +37,10 @@ switched off. On a screen without a notch Condu is a small pill at the top edge.
 **[The guide](docs/GUIDE.md#the-tabs) shows every tab.**
 
 ## Why Condu
+
+The small things we need all day on a Mac each lived in an app of their own:
+clipboard history, notes, a calendar, a task manager, a place to park files. We
+wanted them in one spot, and the ease of knowing they are there.
 
 - **Small.** Native Swift and AppKit, no third-party libraries. A closed tab does
   no work.
