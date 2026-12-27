@@ -83,8 +83,9 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
 | Size, memory and processor use as measured | `docs/footprint.md` | Turkish |
 
 - **One copy is on purpose:** the README's short tables of permissions, of what
-  goes online and of the data folder, for a reader who opens nothing else.
-  Change them together with `SECURITY.md` and `PRIVACY.md`.
+  goes online, of the data folder and of performance, for a reader who opens
+  nothing else. Change them together with `SECURITY.md`, `PRIVACY.md` and
+  `docs/footprint.md`.
 - **History is not a copy.** `CHANGELOG.md`, `docs/adr/` and the dated rows of
   `docs/footprint.md` say what was true that day and are not updated. An
   accepted ADR is not edited: a changed decision is a new ADR, and the old

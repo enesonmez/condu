@@ -512,6 +512,30 @@ bir betikle alındı; durağan değerlerde o sormanın payı da vardır. Gerçek
 uygulamadaki açılış (imleç adanın içindeyken) ölçülmedi; kullanıcının gördüğü
 sayılar betiklilerin yaklaşık iki katıydı.
 
+### Bugünkü derleme (27 Aralık 2026)
+
+`make measure`, kaynağı `8ff9276` olan sürüm derlemesinde, tek koşu; Mac prizde
+ve sakindi (yük ortalaması 1,9–2,0). Yöntem 23 Aralık bölümündekiyle aynıdır.
+
+| Durum | Bellek | En yüksek bellek | Yerleşik | İşlemci (60 sn'de) | Bir çekirdeğin yüzdesi | Uyanma (saniyede) | İş parçacığı |
+|---|---|---|---|---|---|---|---|
+| Kapalı, yeni başlamış (gerçek uygulama) | 15,4 MB | 15,5 MB | 77,0 MB | 0,056 sn | %0,09 | 1,9 | 6 |
+| Betikli: kapalı, yeni başlamış | 15,6 MB | 15,6 MB | 76,8 MB | 0,043 sn | %0,07 | 2,1 | 4 |
+| Betikli: Görev Yöneticisi açık | 26,1 MB | 26,2 MB | 93,2 MB | 0,735 sn | %1,22 | 2,6 | 3 |
+| Betikli: kapanalı bir dakika olmuş | 18,4 MB | 26,2 MB | 77,5 MB | 0,041 sn | %0,07 | 2,1 | 4 |
+
+- **Bellek 23 Aralık'a göre azaldı:** sekme açıkken 30 MB'tan 26 MB'a, en
+  yüksek 51 MB'tan 26 MB'a, kapandıktan sonra 30 MB'tan 18 MB'a.
+- **İşlemci süresi her satırda yaklaşık iki ile dört katı.** Nedeni aranmadı.
+  Süre, işin çalıştığı çekirdeğe ve hızına göre değişir ("Kaydırırken çizim"
+  bölümü) ve bu tek koşudur; derlemenin pahalılaştığı da pahalılaşmadığı da
+  buradan söylenemez.
+- **Kullanıcının kendi Condu'su,** aynı derleme, aynı sırada: başlayalı 18,5
+  saat olmuştu, 55 MB (`footprint`), en yüksek 223 MB, toplam 101 saniye işlemci
+  süresi. Ölçüm sürerken 346 saniyede 0,37 saniye harcadı (%0,11). 223 MB'ın
+  nedeni bilinmiyor; kopyalanan büyük bir resim bu boyda bir sıçrama yapabilir
+  ("Panodaki TIFF önce dosyaya" bölümü).
+
 ### Geçmiş: aynı senaryo yedi derlemede (25 Aralık 2026, gece)
 
 "Bellek arttı mı" sorusu üzerine geçmişten beş commit (her günün sonuncusu),

@@ -31,7 +31,8 @@ at it and it opens downwards into a row of tabs.
 
 - **Light.** The whole app is about 2.9 MB today and may never be larger than
   10 MB: every build is checked against that limit. No frameworks are bundled
-  and there are no third-party dependencies.
+  and there are no third-party dependencies. What it takes of memory and
+  processor is under [Performance](#performance).
 - **Private.** No account and no tracking. What it keeps stays in one folder in
   your Library. It asks nothing of the internet until you ask for something
   that lives there: a calendar you follow, the weather for a place you typed,
@@ -57,8 +58,9 @@ at it and it opens downwards into a row of tabs.
 [The tabs](#the-tabs) · [Settings](#settings) · [Coming next](#coming-next) ·
 [Keys](#keys) · [Permissions](#permissions) ·
 [What goes online](#what-goes-online) · [Your data](#your-data) ·
-[Questions](#questions) · [Build it yourself](#build-it-yourself) ·
-[Contributing](#contributing) · [Licence](#licence)
+[Performance](#performance) · [Questions](#questions) ·
+[Build it yourself](#build-it-yourself) · [Contributing](#contributing) ·
+[Licence](#licence)
 
 ## Status
 
@@ -162,9 +164,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   was tried with a made-up key, a made-up feed and a server on the same Mac, in
   a test's folder and not in Applications. `make package` was run on this Mac
   only, and a copy that was really downloaded has not been opened on any Mac.
-- Memory and processor use have not been measured, apart from what the moving
-  bars of a song cost. What single looks showed is in
-  [docs/footprint.md](docs/footprint.md) (in Turkish).
+- Memory and processor use were measured on one Mac only
+  ([Performance](#performance)). What Condu takes from the battery, and any of
+  it on macOS 11 to 15, was not.
 
 ## Install
 
@@ -963,6 +965,44 @@ Keychain Access. A wallpaper Condu put up is a file in that folder: put your own
 first (the card "Yours", or System Settings), or the desktop is left pointing
 at a file that is gone. If you gave Condu a permission, take it out of that
 list under System Settings, Privacy & Security.
+
+## Performance
+
+Measured on a MacBook Air M2 with macOS 26.3.1, in December 2026. 100% is one
+core of the processor, as in Activity Monitor.
+
+| | Memory | Processor |
+|---|---|---|
+| Closed, just started | 15 MB | 0.1% |
+| The Task Manager open | 26 MB | 2.2 to 2.4% |
+| Closed, while a song plays | not measured | Condu 0%; macOS' window server, which moves the three bars, about 7% |
+
+**In daily use it is more.** The first time a tab is opened macOS sets memory
+aside for drawing, and part of it stays. One copy in daily use stood at 55 MB
+eighteen hours after its start, still at 0.1%. Copying a large picture takes
+more for a moment: a 12-megapixel photo copied as TIFF went up to 126 MB. Part of
+that is given back within a minute, and the rest once something else is copied:
+macOS keeps the picture in Condu's memory for as long as it is on the clipboard.
+
+**Why Condu's own line jumps when you open the Task Manager.** The first reading
+still has some of the island's opening in it, which is drawn frame by frame;
+the next ones settle. While the tab is open Condu reads every process and
+draws the list again once a second. Scrolling draws more, so the line goes up
+for as long as you scroll. Close the tab and the reading stops altogether.
+Its line there counts [the whole Mac as 100%](#questions), not one core.
+
+**Why it is quiet when closed.** A closed tab does no work, and nothing is drawn
+until something changes. A few short looks still wake Condu: the clipboard
+history looks at the clipboard's change counter every 0.7 seconds, and Screen
+time looks every 15 seconds which app is in front. Switch either off in
+[Settings](#settings) and its timer is gone. For the volume keys and Caps Lock
+Condu also looks every few seconds whether Accessibility was given, and once a
+second while it is. With more than one screen, and the island set to follow the
+pointer, it looks every 0.6 seconds which screen the pointer is on.
+
+How each number was taken, and what was tried and dropped, is in
+[docs/footprint.md](docs/footprint.md) (in Turkish). `make measure` takes the
+closed island's numbers on your own Mac.
 
 ## Questions
 

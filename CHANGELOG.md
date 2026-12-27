@@ -11,6 +11,12 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Measured: memory and processor of today's build
+
+On 27 December 2026, a MacBook Air M2: closed 15 MB and 0.1% of one core. The
+README has a Performance section now, and no longer says that this was never
+measured.
+
 ### Fixed: what the review of 26 December found
 
 Every fault was shown first, by a failing test or a measurement, and every fix
