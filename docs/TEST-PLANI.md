@@ -899,9 +899,10 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 
 ### Güncelleme ve paket (ilk yayınla)
 
-- [ ] `GU-1` Tarayıcıyla indirilen `.dmg`: Applications'a sürükleniyor, ilk
-      açılışta macOS durduruyor, "Open Anyway" ile açılıyor. `.zip` ile de.
-- [ ] `GU-2` O kopya `/Applications` içindeyken gerçek adresten kendini
+- [ ] `GU-1` Apple sertifikası olmadan yapılmış, tarayıcıyla indirilen `.dmg`:
+      Applications'a sürükleniyor, ilk açılışta macOS durduruyor, "Open Anyway" ile
+      açılıyor. `.zip` ile de.
+- [ ] `GU-2` İndirilen Apple onaylı kopya `/Applications` içindeyken gerçek adresten kendini
       güncelliyor; macOS "App Management" için bir şey sorarsa ya da engellerse ne
       olduğu yazılıyor.
 - [ ] `GU-3` Güncellemeden sonra Gatekeeper sormuyor ve aynı sertifikayla

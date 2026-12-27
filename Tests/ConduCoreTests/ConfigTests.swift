@@ -76,7 +76,8 @@ import Testing
 
     @Test func whatReachesOutOrKeepsSecretsStartsSwitchedOff() {
         let c = Config()
-        #expect(c.general.startAtLogin == false && c.general.updates == false && c.update.feed == "")
+        #expect(c.general.startAtLogin == false && c.general.updates == false)
+        #expect(NetRules.allowed(c.update.feed), "an address that can't be asked would keep every Condu from its updates")
         #expect(c.notifications.system == false && c.clipboard.keepPrivate == false)
         #expect(c.music.lyrics == false && c.wallpapers.daily == false && c.popups.wifi == false)
     }

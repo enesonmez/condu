@@ -195,10 +195,10 @@ to (its preferences, for one).
   person who builds it made for themselves (`make signing`), or ad hoc if there
   is none. Neither says anything to another Mac about who made the app.
 - `make package` signs with a "Developer ID Application" certificate if the
-  keychain holds one, and has Apple's notary check both packages. **No such
-  certificate exists yet**, so no package made so far has passed Apple. The
-  certificate, Apple's password and the key of the updates stay on the makers'
-  Mac: the tests on GitHub sign nothing and are given no secret.
+  keychain holds one, and has Apple's notary check both packages; the first
+  passed on 27 December 2026. The certificate, Apple's password and the key of
+  the updates stay on the makers' Mac: the tests on GitHub sign nothing and are
+  given no secret.
 - `make signing` puts a key that is good for signing programs only into the
   login keychain of whoever runs it. It needs no administrator and changes no
   trust settings. Whoever gets hold of that key can sign a program that macOS
@@ -736,9 +736,10 @@ The decision and what it leaves open:
 [docs/adr/0009-kendini-guncelleme.md](docs/adr/0009-kendini-guncelleme.md) (in
 Turkish). The code is `Sources/ConduKit/System/Updater.swift`.
 
-**Today none of this runs.** It needs the public half of the makers' key in the
-program (`Updater.key`) and an address in the settings (`[update] feed`). Both
-are empty; with either empty nothing is asked and nothing is installed.
+It needs the public half of the makers' key in the program (`Updater.key`) and an
+address in the settings (`[update] feed`; at first this project's releases on
+GitHub). With either empty nothing is asked and nothing is installed. **No real
+update was ever fetched:** there is no release yet.
 
 **When something goes online.** Looking fetches one small file, the feed (at most
 16 KB): by itself only while "Look for updates" is on (off by default), otherwise

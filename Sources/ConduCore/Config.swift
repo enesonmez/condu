@@ -151,8 +151,8 @@ public struct ScreenshotsConfig: Equatable {
 }
 
 public struct UpdateConfig: Equatable {
-    /// Where update.json is; empty until the project has a release address.
-    public var feed = ""
+    /// Where update.json is: GitHub's "latest" passes over a pre-release. Empty: never looks.
+    public var feed = "https://github.com/enesonmez/condu/releases/latest/download/update.json"
 }
 
 public struct ConfigProblem: Equatable, CustomStringConvertible {

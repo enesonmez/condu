@@ -11,6 +11,16 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Added: the updates' key and address, and a package Apple has checked
+
+On 27 December 2026. The program now holds the public half of the key its updates
+are signed with, and looks on this project's GitHub releases, still only if the
+switch is on or "Look now" is pressed. There is no release there yet. `make
+package` was run with a real "Developer ID Application" certificate for the first
+time: Apple's notary took the `.zip` after about 25 minutes and the `.dmg` after
+about one, and `spctl` takes copies marked as downloaded. Not tried: a copy that
+was really downloaded, and another Mac.
+
 ### Added: a symbol beside "Pause the island"
 
 On 27 December 2026, asked for by the user: a pause symbol in the menu, and a play

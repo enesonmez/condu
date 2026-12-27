@@ -185,14 +185,9 @@ Needed once, before the first:
   line with its public half, which goes into
   `Sources/ConduKit/System/Updater.swift`.
 - The address of the updates' file, as the default of `UpdateConfig.feed` in
-  `Sources/ConduCore/Config.swift`:
-  `https://github.com/<owner>/<repository>/releases/latest/download/update.json`.
-  No script checks this one, and without it an installed Condu never looks.
-  `ConfigTests` expects the empty default: change it there too.
-
-The commit that brings the key and the address also corrects what the README,
-`PRIVACY.md` and `SECURITY.md` say about there being neither. `SECURITY.md` and
-the README also say that there is no certificate yet.
+  `Sources/ConduCore/Config.swift`. No script checks that it leads to this
+  repository's releases, and with a wrong one an installed Condu never hears of
+  a new version.
 
 ## Translations
 

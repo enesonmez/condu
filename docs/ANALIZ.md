@@ -138,7 +138,7 @@ her biri ayrı ayrı değerlendirildi.
 | 15 | **Parlaklığı ayarlar** (WMI, harici ekranda DDC/CI) | `controls/display.rs` | **Yapılmıyor** (bölüm 6) |
 | 16 | **Başka pencereleri izler:** öndeki pencere, tam ekran, ekranı kaplama | `window/foreground.rs`, `taskbar/winwatch.rs` | Tam ekran denetimi: pencere listesinden boyut ve katman okunur, ad ve içerik okunmaz. Faz 4 ile ekran süresi için öndeki uygulamanın adı ve paket yolu da okunur (`NSWorkspace`; macOS öne gelen uygulamayı kendisi bildirir); pencere, başlık ya da belge yine okunmaz. Kapalı ada yer açsın diye öndeki uygulamanın menülerinin (Erişilebilirlik izniyle) ve menü çubuğu simgelerinin yeri ve boyutu okunur, adları okunmaz |
 | 17 | **Explorer'daki seçili dosyayı okur** (önizleme için) | `preview/selection.rs` | **Yapılmıyor.** macOS'te Quick Look yerleşik |
-| 18 | **Kendini günceller:** çalışan `.exe` yeniden adlandırılır, yenisi yerine konur | `update/`, `setup/install.rs` | İmzalı (P-256), yalnızca tıklamayla, besleme adresi verilene kadar kapalı. `FileGate` kendi paketine yazmaya yalnızca güncelleme sırasında izin verir |
+| 18 | **Kendini günceller:** çalışan `.exe` yeniden adlandırılır, yenisi yerine konur | `update/`, `setup/install.rs` | İmzalı (P-256), yalnızca tıklamayla; kendiliğinden bakması kapalı gelir. `FileGate` kendi paketine yazmaya yalnızca güncelleme sırasında izin verir |
 | 19 | **Gizli pano metnini DPAPI ile mühürler** | `clipboard/secret.rs` | CryptoKit AES-GCM; anahtar oturum Anahtar Zinciri'nde. Faz 3'ten beri takip edilen takvimlerin gizli bağlantıları da aynı anahtarla mühürlenir |
 | 20 | **Office'i gizli bir süreçte sürer** (belge dönüştürme) | `tools/office.rs`, `tools/libre.rs` | `NSAttributedString`, PDFKit, ImageIO, AVFoundation. Excel/PowerPoint yalnızca LibreOffice kuruluysa. Office sürülmez. Faz 5'te yapıldı: LibreOffice yalnızca `Run.swift` üzerinden, kullanıcının dosyasının bir kopyasında, iş klasöründe ve kendi ayar klasörüyle çalıştırılır ([ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md)) |
 | 21 | **Ekran görüntüsünü alır** | `tools/` | `/usr/sbin/screencapture` (macOS'in kendi aracı ve seçici arayüzü) yalnızca `Run.swift` üzerinden başlatılır; Condu ekranı kendisi okumaz. Ekran Kaydı izni gerekir ve yalnızca kullanıcının tıklamasıyla sorulur. Faz 5'te yapıldı |
@@ -173,7 +173,7 @@ karşı denendiği için README'nin [Status](../README.md#status) bölümü.
 | Pop-up'lar + tuş yakalama | Ses/sessiz tuşları `CGEventTap` ile yakalanır, macOS göstergesi yerine adada gösterilir; Caps Lock, mikrofon, şarj aleti, Bluetooth, Wi-Fi, hatırlatıcı, bildirim | Faz 4'te yapıldı. Tuşlar yalnızca Erişilebilirlik izni varken alınır; izin yokken düzey, değişince yine adada gösterilir (macOS'in göstergesiyle birlikte). Parlaklık yok (bölüm 6). |
 | Ayarlar penceresi, 12 dil | AppKit; kaynaktaki sekmeyle ayrılmış dil dosyası biçimi ve çevirileri (MIT) yeniden kullanılır | Tam |
 | Windows ile başlat | `SMAppService` (13+), 11–12'de kullanıcı LaunchAgent'ı; varsayılan kapalı | Tam |
-| İmzalı güncelleme | CryptoKit P-256, yalnızca tıklamayla; yerel besleme ile test edilir | Yayın adresi verilene kadar kapalı |
+| İmzalı güncelleme | CryptoKit P-256, yalnızca tıklamayla; yerel besleme ile test edilir | Kendiliğinden bakması kapalı gelir |
 | Dock, Jump List, tepsi simgeleri, Win+1–9 | — | Kullanıcı kararıyla kapsam dışı |
 | Space ile dosya önizleme | — | macOS'te yerleşik (Quick Look) |
 | Kurulum, paket kimliği, sertifika | — | macOS'te gereksiz; `.app` olarak dağıtılır |

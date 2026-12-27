@@ -10,8 +10,7 @@
 // one. Then the two change places in one step and Condu starts again. A step
 // that fails leaves everything as it was.
 //
-// With no key or no address (`[update] feed`) nothing here ever runs; both
-// are empty until the project has a place to publish from.
+// With no key or no address (`[update] feed`) nothing here ever runs.
 
 import ConduCore
 import CryptoKit
@@ -20,7 +19,7 @@ import Security
 
 public final class Updater {
     /// The public half of the key updates are signed with, as `scripts/update-key.sh` prints it. Empty: no updates.
-    public static let key = ""
+    public static let key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtKMTzJa60UAG6f5OAbW7kpqWK+GfAWSLmdODjI1ckRHFhaVdCvplIKnRZ3z6uUxWnEghsduZHBzmN1FjTwk89Q=="
 
     public enum Why: Equatable {
         /// The address didn't answer, or the package didn't arrive whole.

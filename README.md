@@ -160,17 +160,19 @@ not run on Intel Macs.
 ### A copy you downloaded
 
 `make package` makes a `.dmg` (open it and drag Condu to Applications) and a
-`.zip`. Neither is signed by an Apple developer or notarised, so macOS refuses
-the first start of a copy that came from the internet. If you trust where it
-came from: try to open it once, then press **Open Anyway** under System Settings,
-Privacy & Security. On older versions of macOS, right-click the app and choose
-**Open**. An app you built yourself opens without that question.
+`.zip`. The makers' are signed with an Apple Developer ID and checked by Apple:
+macOS' own check takes them, though no copy that was really downloaded has been
+opened yet. A package made without such a certificate is refused at the first
+start if it came from the internet. If you trust where it came from: try to open
+it once, then press **Open Anyway** under System Settings, Privacy & Security. On
+older versions of macOS, right-click the app and choose **Open**. An app you
+built yourself opens without that question.
 
 ### Updates
 
-Condu can install a newer version of itself. **Today's builds can't yet:** the
-project has no release address and no signing key, so the updater stays dark and
-Settings says so. Once there are both:
+Condu can install a newer version of itself, from this project's releases on
+GitHub. **There is no release yet,** so today "Look now" says that the update
+address didn't answer. Once there is one:
 
 - **Settings, General, Look for updates** (off at first) looks a minute after each
   start and once a day; **Look now** looks at once. Either only tells you.
@@ -617,10 +619,11 @@ show_menu_icon = true     # false: open Condu again from Applications to get to 
 follow = "follow"         # follow (the pointer), primary or fixed (the one below)
 fixed_screen = ""         # easiest picked in Settings, which writes it here
 system_accent = false     # true: the Mac's accent colour; not in a set that has its own
-updates = false           # true: look for a newer Condu once a day; needs [update] feed
+updates = false           # true: look for a newer Condu once a day
 
 [update]
-feed = ""                 # https address of the updates' file; empty: never looks
+# https address of the updates' file; empty: never looks
+feed = "https://github.com/enesonmez/condu/releases/latest/download/update.json"
 
 [island]
 idle = "clock"            # clock, line, pill or hidden
@@ -712,9 +715,9 @@ Everything that was planned is written. What is left before a first release:
 
 - **Trying by hand what no test can show.** The list is under
   [Not proven yet](#status).
-- **A release.** The updater and the packaging are written
-  ([Updates](#updates)); they still need a signing key, an address and an
-  Apple Developer certificate, so that macOS opens a download without a warning.
+- **A release.** The updater, its key and its address are in place
+  ([Updates](#updates)), and Apple has checked a trial package. What is left is to
+  publish one, and to try it from a real download.
 
 ### Not coming
 
@@ -843,7 +846,7 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Switch "a new wallpaper every day" on | the same service, for the chosen section: asked when Condu starts and when the day changes. The list is asked for once a day (Today's again after two hours, any after a failure), though Condu looks every hour and when you change Spaces. The day's picture is fetched once, and once more when a larger screen is connected | the same |
 | Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Play something in Spotify, once you have allowed Condu to ask it (the Music tab switched on) | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: when a song with another cover starts, also while the island is closed, because it shows the cover then too (not while it is a thin line, `music_line = true`) | a request for that picture; nothing else |
-| Switch "Look for updates" on (off at first) or press "Look now", once there is an update address and a key; today there is neither | that address: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
+| Switch "Look for updates" on (off at first) or press "Look now" | GitHub (`github.com`, which passes on to `release-assets.githubusercontent.com`), or the address you set: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
 
 Every request goes over https, without cookies or a sign-in, and names the app and
 its version. As with any request, the service sees your internet address. The
