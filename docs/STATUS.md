@@ -1,0 +1,85 @@
+# Status
+
+Version 0.1.0, out since 27 December 2026. All seven phases are written; the last one,
+phase 6 (finishing), passed its tests on 23 December 2026 and stays open
+until what no test can do was tried by hand. The full plan is in
+[docs/ROADMAP.md](ROADMAP.md).
+
+Today there are 855 unit and drawing tests and 88 end-to-end tests, on the one
+Mac named below, and all of them pass.
+Eight run only when asked for by hand, because they use the real internet or the
+real Mac; which, and when each was last run, is in
+[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 2,949 KB
+(3,020 KB on disk) of the 10,240 KB it may be.
+
+**How it is tested.** In the tests, everything
+that talks to macOS is replaced by a stand-in that only does what the test
+tells it, so that no test reads your notifications, asks your music player,
+flips a switch of your Mac, takes a key from you or starts a program. That
+keeps the tests honest about the tabs and harmless to run, and it also means
+that only trying by hand shows how Condu gets on with the real thing. What has
+**not been tried that way yet** is listed under "Not proven yet" below.
+
+**Works today:** [the island](GUIDE.md#the-island) itself, all fifteen of its
+[tabs](GUIDE.md#the-tabs), the popups from your Mac, colours from your desktop's picture
+and the [keys](GUIDE.md#keys) that work in every app.
+
+**Not there yet**
+
+- What macOS has no public way for, or no reader for: making MP3, what plays in a
+  browser, the graphics processor in the Task Manager, switching Bluetooth, Night
+  Shift, Focus or the brightness, and spreadsheets without LibreOffice. The why of
+  each is under [Questions](GUIDE.md#questions).
+- Joining a Wi-Fi network from the list is not offered; the list only shows
+  what is in range.
+- **VoiceOver can't read the island yet:** it draws its tabs itself and doesn't tell
+  macOS what is in them. The Settings window is an ordinary one.
+- What Settings says about a mistake in `config.toml` is in English only.
+- The reminder line and the dates in a task are read in English only ("call mum
+  6pm", "friday"), whatever language Condu speaks.
+
+**Not proven yet**
+
+- **The translations.** What was written for Condu itself was put into the ten
+  languages besides Turkish by a language model, and no native speaker has read it
+  yet. If a line in yours is wrong or odd, please correct it:
+  [how to](../CONTRIBUTING.md#translations).
+- Condu has been *run* on macOS 26.3.1 (on a MacBook Air M2, Mac14,2, where it
+  is made) and, by a second person, on macOS 27: all its tests, and by hand. It
+  is built for macOS 11.0 and every newer API is guarded, and
+  placement on other Macs is tested with their screen measurements, but nobody
+  has started it on macOS 11 to 15 or on a Mac without a notch. (One external
+  display, which has none, was tried with the lid open and closed.)
+- **The notifications of an app you switched off** in System Settings are
+  listed all the same: macOS keeps them in its file, and nothing in it that
+  Condu found tells them from the ones it shows. Close them once with ×.
+- The real Notification Centre was read on macOS 26.3.1 only; its file has no
+  documented layout, and on a macOS that keeps it differently the tab says it
+  can't read it.
+- **The converter.** Tried by hand with real files; what is left:
+  - LibreOffice with a file that names something on the internet, such as a
+    linked picture. (LibreOffice itself was tried, version 26.8.4);
+  - a Mac that cannot write HEIC;
+  - a removable drive, and macOS' question about the Desktop, Documents or
+    Downloads folder when a result is put beside an original there. macOS
+    26.3.1 did not ask, also without Full Disk Access; another version may.
+- Also left to try by hand: ejecting a drive, a shelf file on a network share that
+  is gone, a Mac without a battery, removing Condu completely, and the island
+  going from one screen to another of the same size. The whole list is section 9 of [docs/TEST-PLANI.md](TEST-PLANI.md) (in
+  Turkish): its open boxes and what it marks "Denenmeyen".
+- Google and Outlook calendars were read with real accounts. A Todoist link was
+  not; it is covered by made-up files.
+- The picture services are other people's. Their addresses, limits and
+  answers can change, and a section may then stay empty until Condu is
+  updated.
+- "Start when I log in" works on macOS 26.3.1. macOS 11 and 12 need another way
+  of doing it, which nobody has tried.
+- **Updates and the downloaded app.** "Look now" was tried with the real address,
+  but 0.1.0 is the first release, so no real update was ever installed: that was
+  tried with a made-up key, a made-up feed and a server on the same Mac, in a
+  test's folder and not in Applications. Nor is it known yet whether macOS keeps
+  Condu's permissions over an update. The released `.dmg` was downloaded and
+  opened on the Mac it was made on, not on one that never had Condu.
+- Memory and processor use were measured on one Mac only
+  ([Performance](GUIDE.md#performance)). What Condu takes from the battery, and any of
+  it on macOS 11 to 15, was not.

@@ -290,7 +290,7 @@ The user allowed the changes in the table above; all are at user level and
 done with public APIs. Four of the ways deserve their own description. What is
 written here is what the code does; in the tests each stands behind an adapter
 that is replaced by a scripted one, and which of them have been tried against
-the real thing is in the README under [Status](README.md#status), "Not proven
+the real thing is in [docs/STATUS.md](docs/STATUS.md), "Not proven
 yet".
 
 ### AppleScript
@@ -487,8 +487,8 @@ each source is in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md), section 17
 ## How Condu starts a program and writes for the user
 
 The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md](docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md)
-(in Turkish). What has been tried for real is in the README under
-[Status](README.md#status).
+(in Turkish). What has been tried for real is in
+[docs/STATUS.md](docs/STATUS.md).
 
 ### Starting a program (`Run.swift`)
 

@@ -58,7 +58,7 @@ answer. Logic taken over from the source project brings its tests along.
   `RunTests.swift` the real `MacRunner`, on harmless programs (`MacRunner(paths:)`);
   `SealTests.swift` the real seal, on a Keychain file of its own. The few tests
   that read the real Mac are listed in TEST-PLANI, section 3.
-- A picture the README shows is added in `scripts/pictures.sh`, not by hand.
+- A picture the README or the guide shows is added in `scripts/pictures.sh`, not by hand.
 
 Each scripted adapter lies in the file of the real one and answers only what the
 test says (`say…`: something changed). What it is told, and what a test reads:

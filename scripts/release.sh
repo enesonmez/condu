@@ -39,6 +39,6 @@ make package CONDU_PACKAGE_URL="https://github.com/$REPO/releases/download/$TAG/
 [ -f dist/update.json ] || no "make package made no feed"
 
 gh release create "$TAG" --draft --prerelease --target "$(git rev-parse HEAD)" --title "Condu $VERSION" --notes-file "$NOTES" \
-  "dist/Condu-$VERSION.dmg" "dist/Condu-$VERSION.zip" dist/update.json
+  dist/Condu.dmg "dist/Condu-$VERSION.zip" dist/update.json
 echo "release: the draft is on GitHub. Look at it, press Publish, download it with a browser and try it; then:"
 echo "  gh release edit $TAG --prerelease=false --latest"

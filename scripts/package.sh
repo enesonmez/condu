@@ -1,6 +1,7 @@
 #!/bin/sh
 # Makes what is handed out: dist/Condu-<version>.zip, which is also what an
-# update fetches, dist/Condu-<version>.dmg, to drag into Applications, and,
+# update fetches, dist/Condu.dmg, to drag into Applications (one name for
+# every version, so that the README's button always finds the newest), and,
 # with the key of `make update-key`, the feed that announces them.
 #
 #   make package CONDU_PACKAGE_URL=https://…/Condu-<version>.zip
@@ -52,7 +53,7 @@ mkdir -p "$WORK" dist
 # (Its build files apart too: the next `make app` then has nothing to build again.)
 CONDU_SIGN="${ID:-${CONDU_SIGN:-}}" CONDU_NOTARY="${ID:+1}" sh scripts/build-app.sh "$APP" -Xswiftc -DSHIP --scratch-path .build/ship
 VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$APP/Contents/Info.plist")"
-ZIP="dist/Condu-$VERSION.zip" DMG="dist/Condu-$VERSION.dmg" FEED=dist/update.json
+ZIP="dist/Condu-$VERSION.zip" DMG=dist/Condu.dmg FEED=dist/update.json
 rm -f "$ZIP" "$DMG" "$FEED"
 
 sh scripts/check-size.sh "$APP"

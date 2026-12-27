@@ -11,7 +11,7 @@ help:
 	@echo "make e2e        starts the built app and drives it end to end"
 	@echo "make gates      size, compatibility, forbidden-API, document and language checks"
 	@echo "make measure    memory and processor use, closed and open"
-	@echo "make package    dist/Condu-<version>.zip and .dmg, and the signed feed for updates"
+	@echo "make package    dist/Condu-<version>.zip, Condu.dmg and the signed feed for updates"
 	@echo "make update-key once: the key updates are signed with"
 	@echo "make release    every test, the packages, and a draft on GitHub"
 	@echo "make all        app, test, e2e, gates"

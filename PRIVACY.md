@@ -29,7 +29,7 @@ permission macOS has. Each has its own section below.
 
 What is written here is what the code does. Nearly all the parts that need a
 permission were also tried by hand, on one Mac; what was not is in the
-[README](README.md#status) under "Not proven yet".
+[docs/STATUS.md](docs/STATUS.md) under "Not proven yet".
 
 ## Today
 
@@ -444,7 +444,7 @@ been tried, and Condu does not stop it.
 - Delete the data folder: `~/Library/Application Support/Condu/`. The app
   starts with empty settings the next time it opens.
 - To remove the app completely, follow the steps in the
-  [README](README.md#your-data): a key in your Keychain, a wallpaper and macOS'
+  [guide](docs/GUIDE.md#your-data): a key in your Keychain, a wallpaper and macOS'
   permissions are outside the data folder.
 
 ## Questions

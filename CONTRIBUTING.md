@@ -31,7 +31,9 @@ An Apple Silicon Mac and Apple's Command Line Tools are enough
 
 `make help` lists the main commands; `make app` builds `build/Condu.app` and
 `make all` builds it and runs every test and check. Do not run the tests with
-`swift test` directly.
+`swift test` directly. `make e2e` drives a copy of the app with a data folder of its
+own and stand-ins for your Mac and the internet: it touches nothing of yours, but
+the island flickers at the top of your screen while it runs.
 
 Each check of `make gates` also runs alone: `make size` and `make compat` look
 at the built app, `make forbidden` at the source and the built app, `make docs`
@@ -50,7 +52,7 @@ Turkish).
 - [ ] The logic is in pure functions in `ConduCore`, with a unit test.
 - [ ] If it touches the interface, it has a drawing test: at the usual and the
       narrow width, with long values; nothing overflows. The `make shots`
-      pictures were looked at. If a picture the README shows changed,
+      pictures were looked at. If a picture the README or the guide shows changed,
       `make pictures` was run.
 - [ ] If it touches behaviour, it has an end-to-end scenario.
 - [ ] `make all` is green.
@@ -60,12 +62,12 @@ Turkish).
       eleven language files.
 - [ ] A new setting is in `Config.swift` and `SettingsModel.swift`.
 - [ ] If something new goes online, is kept, or is read from outside Condu's
-      own folder, it is in [PRIVACY.md](PRIVACY.md) and in the README's short
-      tables.
+      own folder, it is in [PRIVACY.md](PRIVACY.md) and in the short tables
+      of [docs/GUIDE.md](docs/GUIDE.md).
 - [ ] If the app can change something new outside its own folder, or a feature
       needs a permission, it is in [SECURITY.md](SECURITY.md).
-- [ ] The README describes as working only what really works; `CHANGELOG.md`
-      is up to date.
+- [ ] [docs/GUIDE.md](docs/GUIDE.md) and [docs/STATUS.md](docs/STATUS.md) describe
+      as working only what really works; `CHANGELOG.md` is up to date.
 - [ ] No document says the same thing twice, and none was left saying what is no
       longer true
       ([every fact has one home](CLAUDE.md#every-fact-has-one-home)).
@@ -172,9 +174,10 @@ that is still to be tried is marked as a pre-release on GitHub instead.
 5. Download it with a browser, on a Mac that never had this build, and try it.
 6. `gh release edit v0.1.0 --prerelease=false --latest`. From now on installed
    Condus are offered it.
-7. Correct what the release made untrue: the version and its date in the README
-   (Status), the version at the top of `PRIVACY.md`, and `docs/ROADMAP.md`. The
-   README's download link leads to the latest release by itself.
+7. Correct what the release made untrue: the version and its date in
+   `docs/STATUS.md`, the version at the top of `PRIVACY.md`, and `docs/ROADMAP.md`.
+   The README's download button leads to the latest release by itself, because the
+   `.dmg` is called `Condu.dmg` in every one.
 
 Needed once, before the first:
 

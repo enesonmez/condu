@@ -5,6 +5,13 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The README is a short front page with a button that downloads Condu at once. What
+  it said in full is in [docs/GUIDE.md](docs/GUIDE.md) and
+  [docs/STATUS.md](docs/STATUS.md).
+- The `.dmg` is called `Condu.dmg` in every release.
+
 ### Tried by hand: the first release
 
 On 27 December 2026, by the user, on the Mac Condu is made on. The `.dmg` of 0.1.0

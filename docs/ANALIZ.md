@@ -152,7 +152,7 @@ yazma ve başka sürecin penceresine dokunma, kural olarak dışarıdadır.
 Onaylanan plandaki tablo; koda göre ayrışan tek yer notunda belirtildi. "Tam"
 notu, özelliğin public API ile eksiksiz yapılabildiğini söyler; bugün kodda olup
 olmadığını değil. Bugünkü durum için [ROADMAP.md](ROADMAP.md), neyin gerçeğine
-karşı denendiği için README'nin [Status](../README.md#status) bölümü.
+karşı denendiği için [STATUS.md](STATUS.md).
 
 | Kaynak | macOS karşılığı | Not |
 |---|---|---|

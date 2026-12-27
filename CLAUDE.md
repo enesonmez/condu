@@ -69,7 +69,9 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
 | The rules, the commands, this table | `CLAUDE.md` | English |
 | How to work in one area (a tab, an adapter, a test…) and its pitfalls | `.claude/rules/` | English |
 | What a source file is for and why it is the way it is | the comment at its top | English |
-| What the app does; what has not been tried for real ("Not proven yet"); today's number of tests and size | `README.md` | English |
+| What Condu is and how to get it: the front page, kept short | `README.md` | English |
+| How it is used: every tab, setting and key, common questions | `docs/GUIDE.md` | English |
+| What works; what has not been tried for real ("Not proven yet"); today's number of tests and size | `docs/STATUS.md` | English |
 | What is read, what is kept, what goes online | `PRIVACY.md` | English |
 | What the app can change, the layers that stop it, permissions, starting programs, sealing | `SECURITY.md` | English |
 | The checklist for a change, how a commit message is written, branches, version numbers, how a release is made, how to translate | `CONTRIBUTING.md` | English |
@@ -82,7 +84,7 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
 | The source project, where Condu differs from it and what was left out | `docs/ANALIZ.md` | Turkish |
 | Size, memory and processor use as measured | `docs/footprint.md` | Turkish |
 
-- **One copy is on purpose:** the README's short tables of permissions, of what
+- **One copy is on purpose:** the guide's short tables of permissions, of what
   goes online, of the data folder and of performance, for a reader who opens
   nothing else. Change them together with `SECURITY.md`, `PRIVACY.md` and
   `docs/footprint.md`.
@@ -90,7 +92,7 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
   `docs/footprint.md` say what was true that day and are not updated. An
   accepted ADR is not edited: a changed decision is a new ADR, and the old
   one's status says which one replaced it.
-- When something was tried by hand: take it off the README's "Not proven yet",
+- When something was tried by hand: take it off "Not proven yet" in `docs/STATUS.md`,
   tick it in `docs/TEST-PLANI.md`, add a line to `CHANGELOG.md`. Nothing else.
 - Before you call a change done, look for what it made untrue:
   `git grep -n <the name of the function, setting or feature>` over `*.md`.

@@ -7,7 +7,7 @@ Burada yalnızca *nasıl* yazılıdır. Kararların nedeni [adr/](adr/), izinler
 koruma katmanları [SECURITY.md](../SECURITY.md), internete ne gittiği ve neyin
 saklandığı [PRIVACY.md](../PRIVACY.md), kaynak projeden farklar
 [ANALIZ.md](ANALIZ.md), testler [TEST-PLANI.md](TEST-PLANI.md), gerçeğine karşı
-neyin denenmediği README'nin "Not proven yet" bölümündedir.
+neyin denenmediği [STATUS.md](STATUS.md) içindedir.
 
 ## 1. Genel bakış
 
@@ -1387,8 +1387,8 @@ kapalı olsa da çalışır.
   (`ri_phys_footprint`) toplamı. RAM kutusunda: (uygulamaların sayfaları + sabit
   sayfalar + sıkıştırılmış sayfalar − boşaltılabilir sayfalar) ÷ takılı bellek;
   macOS'in hazır tuttuğu dosya önbelleği sayılmaz.
-- **Etkinlik İzleyicisi başka sayar;** farkın ne olduğu README'nin
-  [Questions](../README.md#questions) bölümünde, ölçüsü
+- **Etkinlik İzleyicisi başka sayar;** farkın ne olduğu kılavuzun
+  [Questions](GUIDE.md#questions) bölümünde, ölçüsü
   [footprint.md](footprint.md) içindedir.
 - **Sıra ve arama:** işlemciye ya da belleğe göre (`[taskmgr] sort`; sütun
   adına tıklama ayarı yazar); "Find an app" kutusu adın başını, bir sözcüğün
@@ -1733,7 +1733,7 @@ yazamadığı (`ConvertPictures.canWrite`).
    `._` dosyaları olarak girer; `ditto` onları geri toplar ama `unzip` ile
    açanın uygulamasında mühür bozulur (denendi). Arşiv açılıp mühre bir daha
    bakılır.
-3. `dist/Condu-<sürüm>.dmg`: `hdiutil` ile sıkıştırılmış, salt-okunur, içinde
+3. `dist/Condu.dmg`: `hdiutil` ile sıkıştırılmış, salt-okunur, içinde
    uygulama ve `/Applications` bağlantısı.
 4. Anahtar zincirinde "Developer ID Application" sertifikası varsa ikisi de onunla
    ve Apple'ın zaman damgasıyla imzalanır, `notarytool` ile Apple'a gönderilir ve

@@ -14,8 +14,8 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 # Every agent reads CLAUDE.md at the start of every session.
 CLAUDE_LINES = 200
-# Today's numbers are in the README; the dated ones are history.
-NUMBERS_HOME = ("README.md", "CHANGELOG.md", "docs/footprint.md", "docs/adr/")
+# Today's numbers are in docs/STATUS.md; the dated ones are history.
+NUMBERS_HOME = ("docs/STATUS.md", "CHANGELOG.md", "docs/footprint.md", "docs/adr/")
 NUMBERS = [
     (r"\b\d{3,}\s+(?:unit and drawing |drawing |unit )?tests?\b|\b\d+ tests in \d+ suites\b", "a number of tests"),
     (r"\b\d+ takımda \d+|\b\d{3,} test\b", "a number of tests"),
@@ -75,7 +75,7 @@ def check_numbers(path, text):
             if LIMIT.search(m.group(0)) or (path, m.group(0)) in NOT_OURS:
                 continue
             line = text.count("\n", 0, m.start()) + 1
-            problems.append("%s:%d: %s (\"%s\") belongs in README.md or, dated, in CHANGELOG.md or docs/footprint.md"
+            problems.append("%s:%d: %s (\"%s\") belongs in docs/STATUS.md or, dated, in CHANGELOG.md or docs/footprint.md"
                             % (path, line, what, " ".join(m.group(0).split())))
 
 

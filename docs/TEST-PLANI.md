@@ -2,7 +2,7 @@
 
 Bu belge Condu'nun nasıl sınandığını, hangi testlerin neyi sınadığını ve neyin
 testle **sınanamadığını** anlatır. Bugünkü test sayısı ve uygulamanın boyutu
-[README](../README.md#status) içinde, her fazın kapısında ölçülen sayılar
+[STATUS.md](STATUS.md) içinde, her fazın kapısında ölçülen sayılar
 [CHANGELOG](../CHANGELOG.md) içindedir. Bir testin nasıl yazıldığı, sahte
 parçalar ve hiçbir testin yapamayacağı şeyler
 [.claude/rules/tests.md](../.claude/rules/tests.md) içindedir (İngilizce).
@@ -361,8 +361,8 @@ yazılırsa `CONDU_LIVE_…` biçiminde, istenince koşan testler olarak eklenir
 
 ## 8. Testlerin gösteremediği
 
-Gerçeğine karşı neyin denenip neyin denenmediği tek yerde, README'nin
-[Status](../README.md#status) bölümündeki "Not proven yet" listesindedir. Burada
+Gerçeğine karşı neyin denenip neyin denenmediği tek yerde,
+[STATUS.md](STATUS.md) içindeki "Not proven yet" listesindedir. Burada
 yalnızca testlerin kendi boşlukları durur:
 
 - **macOS 11–15 ve başka Mac'ler.** Uyum dolaylı sağlanır: derleyici 11.0

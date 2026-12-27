@@ -17,7 +17,7 @@ A phase closes when all of these hold:
 - [ ] `make gates` is clean.
 - [ ] The pictures of `make shots` were looked at, at the usual and the narrow
       width, and `make pictures` was run, so the README shows the current ones.
-- [ ] `README.md` describes what works as of that phase, with today's number of
+- [ ] `docs/STATUS.md` describes what works as of that phase, with today's number of
       tests and size; what was not tried for real is under "Not proven yet".
 - [ ] `CHANGELOG.md` has the phase with the numbers of its gate,
       [footprint.md](footprint.md) the size, this page the new status. Every

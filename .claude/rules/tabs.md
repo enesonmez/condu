@@ -69,7 +69,7 @@ paths:
     content.
 11. `host.redraw()`, `host.show(_:)` and `host.liveChanged()` can be called
     from any thread.
-12. Add a drawing test and an E2E scenario, and update the README.
+12. Add a drawing test and an E2E scenario, and update `docs/GUIDE.md`.
 
 A new kind of tab (one that is not in `PanelID`) also needs a case, a title and
 symbols there. It doesn't show for users who have their own `panels` list until
