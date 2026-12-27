@@ -230,6 +230,12 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 /// Pages of macOS' own Settings, opened by their address. Nothing is changed there for the user.
 public enum SystemSettings {
+    /// macOS 13 gave the pages of `SettingsPages` new addresses.
+    static var modern: Bool {
+        if #available(macOS 13, *) { return true }
+        return false
+    }
+
     public enum Page: String {
         case fullDiskAccess = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
         case accessibility = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
@@ -238,7 +244,6 @@ public enum SystemSettings {
         case location = "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"
         case bluetoothPrivacy = "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth"
         case bluetooth = "x-apple.systempreferences:com.apple.preferences.Bluetooth"
-        case wifi = "x-apple.systempreferences:com.apple.wifi-settings-extension"
         case displays = "x-apple.systempreferences:com.apple.preference.displays"
         case sound = "x-apple.systempreferences:com.apple.preference.sound"
         case focus = "x-apple.systempreferences:com.apple.preference.notifications?focus"

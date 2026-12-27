@@ -41,7 +41,8 @@ final class ControlsPanel: Panel {
     private var listTimer: Timer?
     /// Whether macOS tells the networks' names, as of the last look. (Not asked at every draw: it takes a while.)
     private var names = Permission.unknown
-    private var file: ConduCore.Kept<Kept> { ConduCore.Kept("controls.json", gate: host.gate) }
+    private var file: ConduCore.Kept<Kept> { ControlsPanel.file(host.gate) }
+    static func file(_ gate: FileGate) -> ConduCore.Kept<Kept> { ConduCore.Kept("controls.json", gate: gate) }
 
     init(host: PanelHost) {
         super.init(id: .controls, host: host)
@@ -399,8 +400,10 @@ final class ControlsPanel: Panel {
         redraw(after: 4000)
     }
 
-    private func openSettings(_ page: SystemSettings.Page) {
-        if let url = URL(string: page.rawValue) { host.open(url) }
+    private func openSettings(_ page: SystemSettings.Page) { openSettings(page.rawValue) }
+
+    private func openSettings(_ address: String) {
+        if let url = URL(string: address) { host.open(url) }
         host.collapse()
     }
 
@@ -497,7 +500,8 @@ final class ControlsPanel: Panel {
             // (Answered with no before: macOS wouldn't ask again and the button would do nothing.)
             if s.wifi.namesPermission == .refused { openSettings(.location) } else { s.wifi.askForNames() }
         case "ctl.allowBluetooth": openSettings(.bluetoothPrivacy)
-        case "ctl.more": openSettings(detail == .bluetooth ? .bluetooth : .wifi)
+        case "ctl.more":
+            openSettings(detail == .bluetooth ? SystemSettings.Page.bluetooth.rawValue : SettingsPages.address(.wifi, modern: SystemSettings.modern))
         case "ctl.bt": link(action.arg)
         default: return
         }

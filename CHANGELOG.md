@@ -11,6 +11,14 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Fixed: "More Wi-Fi settings" on macOS 11 and 12
+
+On 27 December 2026. It used the address of macOS 13 there, though Search had the
+older one all along; both take it from the same table now. Found by reading: it
+was not tried on such a Mac. Three more values that stood in two places (the
+largest picture kept, the least open width, the name of `controls.json`) have one
+home, and what nobody used is gone.
+
 ### Changed: a Spotify cover is asked for only when it is new and seen
 
 On 27 December 2026. Every song of an album fetched the same cover again: three

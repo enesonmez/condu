@@ -91,11 +91,6 @@ final class SearchPanel: Panel {
         running = row.isEmpty ? [] : host.services.usage.running(of: row.map(\.target))
     }
 
-    private var modern: Bool {
-        if #available(macOS 13, *) { return true }
-        return false
-    }
-
     /// Results that arrive later (files, apps) move rows: a row the user went down to stays selected, the top one stays the top.
     private func refresh() {
         let keep = selected > 0 && results.indices.contains(selected) ? results[selected].target : nil
@@ -107,7 +102,7 @@ final class SearchPanel: Panel {
             results = recents.filter { r in !away.contains(r.target) && !row.contains { $0.target == r.target } }
         } else {
             let src = sources
-            results = SearchRank.results(query: q, apps: apps, pages: SettingsPages.results(modern: modern),
+            results = SearchRank.results(query: q, apps: apps, pages: SettingsPages.results(modern: SystemSettings.modern),
                                          files: filesFor == q ? files : [], home: NSHomeDirectory()) { src.isFolder($0) }
         }
         if let keep = keep, let at = results.firstIndex(where: { $0.target == keep }) { selected = at }

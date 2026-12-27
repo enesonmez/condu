@@ -215,10 +215,14 @@ public enum SettingsPages {
         /// The pane's address on macOS 13 and later, and before.
         public let new: String
         public let old: String
+
+        /// Quick Controls opens it too.
+        public static let wifi = Page(name: "Wi-Fi", words: ["wifi", "wireless", "internet", "network"],
+                                      new: "com.apple.wifi-settings-extension", old: "com.apple.preference.network")
     }
 
     public static let all: [Page] = [
-        Page(name: "Wi-Fi", words: ["wifi", "wireless", "internet", "network"], new: "com.apple.wifi-settings-extension", old: "com.apple.preference.network"),
+        .wifi,
         Page(name: "Bluetooth", words: ["headphones", "airpods", "pair"], new: "com.apple.BluetoothSettings", old: "com.apple.preferences.Bluetooth"),
         Page(name: "Network", words: ["ethernet", "vpn", "dns", "proxy", "internet"], new: "com.apple.Network-Settings.extension", old: "com.apple.preference.network"),
         Page(name: "Notifications", words: ["alerts", "banners"], new: "com.apple.Notifications-Settings.extension", old: "com.apple.preference.notifications"),

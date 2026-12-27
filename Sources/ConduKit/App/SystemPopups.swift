@@ -78,7 +78,7 @@ final class SystemPopups {
         // The devices by name only once the user has used their list in Quick Controls, and while macOS allows
         // it: it may have forgotten that (Condu was rebuilt), and listening would then make it ask at the start.
         // Until then what can be seen without asking, without names.
-        let used = Kept<ControlsPanel.Kept>("controls.json", gate: gate).load(ControlsPanel.Kept()).bluetooth
+        let used = ControlsPanel.file(gate).load(ControlsPanel.Kept()).bluetooth
         let wanted = c.bluetooth || c.bluetoothGone
         let named = wanted && used && services.bluetooth.permission == .allowed
         want("wireless", wanted && !named) {

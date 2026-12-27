@@ -105,6 +105,7 @@ import Testing
         #expect(r.first?.target == "x-apple.systempreferences:com.apple.Displays-Settings.extension")
         #expect(SettingsPages.results(modern: false).first { $0.result.name == "Displays" }?.result.target
             == "x-apple.systempreferences:com.apple.preference.displays")
+        #expect(SettingsPages.address(.wifi, modern: false) == "x-apple.systempreferences:com.apple.preference.network", "what Quick Controls opens there")
         #expect(SearchRank.results(query: "dark mode", apps: [], pages: pages, files: [], home: "").first?.name == "Appearance")
     }
 
