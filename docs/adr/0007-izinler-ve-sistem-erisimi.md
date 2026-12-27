@@ -4,6 +4,13 @@ Durum: kabul edildi (Faz 4). Karardaki gerçek bağdaştırıcıların izin iste
 kısımları yalnızca betikli ikizleriyle sınandı; gerçek macOS'e karşı henüz
 çalıştırılmadı.
 
+**Not (27 Aralık 2026):** çalara sorulan sorular artık `NSAppleScript` ile
+ana iş parçacığında değil, elle kurulan Apple Event'lerle arka planda gider;
+çaların düğmeleri ve karanlık mod betik olarak kaldı
+([TEKNIK-TASARIM.md](../TEKNIK-TASARIM.md#müzik)). Erişilebilirlik izni sonradan
+verilince birkaç saniyede fark edilir. İzin isteyen yollar elle denendi
+([TEST-PLANI.md](../TEST-PLANI.md), bölüm 9).
+
 ## Bağlam
 
 Faz 3'ün sonuna kadar Condu macOS'ten hiçbir izin istemiyordu. Faz 4'ün altı

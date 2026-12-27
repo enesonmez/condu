@@ -2,6 +2,11 @@
 
 Durum: kabul edildi (Faz 0); üçüncü katman henüz yazılmadı
 
+**Not (27 Aralık 2026):** üçüncü katman Faz 6'da yazıldı: bütün
+senaryolar değil, her sekmeden geçen bir test çitin içinde koşar. Yetki dosyasına
+Wi-Fi adları için konum yetkisi de eklendi. Bugünkü hâli:
+[SECURITY.md](../../SECURITY.md#layer-3-the-write-fence-test).
+
 ## Bağlam
 
 "Sistem dosyalarına dokunmaz" sözünü vermenin olağan yolu App Sandbox'tır. Ama

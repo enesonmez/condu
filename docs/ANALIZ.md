@@ -64,11 +64,15 @@ eksik donanımda özellik gri görünür.
 Condu bu mimariyi korur; karşılıkları [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md)
 içindedir. İki bilinçli fark:
 
-- Kaynak, ada görünürken imleci 100 ms'de bir yoklar. Condu yoklamaz; AppKit'in
-  izleme alanını (tracking area) kullanır.
+- Kaynak, ada görünürken imleci 100 ms'de bir yoklar. Condu imlecin adaya
+  geldiğini AppKit'in izleme alanıyla (tracking area) öğrenir. Yalnızca birden
+  çok ekran varken ve ada imleci izlerken, imlecin hangi ekranda olduğuna arada
+  bir bakar ([footprint.md](footprint.md)).
 - Kaynakta ada, ekranı kaplayan pencerenin üzerinde ince çizgiye iner
   (`dodge`). macOS'te ekranı kaplayan pencere menü çubuğunu örtmediği için Condu'da
-  yalnızca "gizli" ve "normal" durumları vardır; tam ekranda gizlenir.
+  bu yoktur; ada tam ekranda gizlenir. Kapalı ada yalnızca altına uzanan
+  menülere ve menü çubuğu simgelerine yer açmak için çentiğe (çentiksiz ekranda
+  ince çizgiye) iner.
 
 İnternetten gelen özelliklerde (Faz 3), macOS ile konuşan sekmelerde (Faz 4)
 ve Araçlar sekmesinde (Faz 5) bilerek yapılan farklar bölüm 5'in altında,
@@ -132,11 +136,11 @@ her biri ayrı ayrı değerlendirildi.
 | 13 | **Uygulama sonlandırır:** onay → kibarca kapat → zorla | `taskmgr/endtask.rs` | `NSRunningApplication.terminate`, gerekirse `forceTerminate`. Onay ister, önce kibarca dener, yalnızca kullanıcının kendi uygulamaları. Faz 4'te yapıldı: yalnızca Dock'ta yeri olan uygulamalar (Condu, Finder, Dock, loginwindow ve SystemUIServer asla; çıplak program asla); "zorla" ancak uygulama 3 saniye sonra hâlâ oradaysa sunulur ve ikinci bir tıklama ister; sinyal ve `kill` yok |
 | 14 | **Wi-Fi ve Bluetooth radyolarını açıp kapatır** | `controls/radios.rs` | Wi-Fi: CoreWLAN ile aç/kapa. Bluetooth gücü: public API yok, Sistem Ayarları açılır; aygıt bağlama/ayırma IOBluetooth ile. Faz 4'te yapıldı; IOBluetooth'a kullanıcı Bluetooth listesini açana kadar dokunulmaz |
 | 15 | **Parlaklığı ayarlar** (WMI, harici ekranda DDC/CI) | `controls/display.rs` | **Yapılmıyor.** Seviyeyi okumanın ya da ayarlamanın public API'si yok. Plan adım düğmeleri öngörüyordu; onların da public bir yolu olmadığı için Faz 4'te yazılmadı: "Display" kutucuğu Sistem Ayarları'nın sayfasını açar, parlaklık tuşları macOS'e bırakılır |
-| 16 | **Başka pencereleri izler:** öndeki pencere, tam ekran, ekranı kaplama | `window/foreground.rs`, `taskbar/winwatch.rs` | Tam ekran denetimi: pencere listesinden boyut ve katman okunur, ad ve içerik okunmaz. Faz 4 ile ekran süresi için öndeki uygulamanın adı ve paket yolu da okunur (`NSWorkspace`; macOS öne gelen uygulamayı kendisi bildirir); pencere, başlık ya da belge yine okunmaz |
+| 16 | **Başka pencereleri izler:** öndeki pencere, tam ekran, ekranı kaplama | `window/foreground.rs`, `taskbar/winwatch.rs` | Tam ekran denetimi: pencere listesinden boyut ve katman okunur, ad ve içerik okunmaz. Faz 4 ile ekran süresi için öndeki uygulamanın adı ve paket yolu da okunur (`NSWorkspace`; macOS öne gelen uygulamayı kendisi bildirir); pencere, başlık ya da belge yine okunmaz. Kapalı ada yer açsın diye öndeki uygulamanın menülerinin (Erişilebilirlik izniyle) ve menü çubuğu simgelerinin yeri ve boyutu okunur, adları okunmaz |
 | 17 | **Explorer'daki seçili dosyayı okur** (önizleme için) | `preview/selection.rs` | **Yapılmıyor.** macOS'te Quick Look yerleşik |
 | 18 | **Kendini günceller:** çalışan `.exe` yeniden adlandırılır, yenisi yerine konur | `update/`, `setup/install.rs` | İmzalı (P-256), yalnızca tıklamayla, besleme adresi verilene kadar kapalı. `FileGate` kendi paketine yazmaya yalnızca güncelleme sırasında izin verir |
 | 19 | **Gizli pano metnini DPAPI ile mühürler** | `clipboard/secret.rs` | CryptoKit AES-GCM; anahtar oturum Anahtar Zinciri'nde. Faz 3'ten beri takip edilen takvimlerin gizli bağlantıları da aynı anahtarla mühürlenir |
-| 20 | **Office'i gizli bir süreçte sürer** (belge dönüştürme) | `tools/office.rs`, `tools/libre.rs` | `NSAttributedString`, PDFKit, ImageIO, AVFoundation. Excel/PowerPoint yalnızca LibreOffice kuruluysa. Office sürülmez. Faz 5'te yapıldı: LibreOffice yalnızca `Run.swift` üzerinden, kullanıcının dosyasının bir kopyasında, iş klasöründe ve kendi ayar klasörüyle çalıştırılır; gerçek LibreOffice hiç çalıştırılmadı ([ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md)) |
+| 20 | **Office'i gizli bir süreçte sürer** (belge dönüştürme) | `tools/office.rs`, `tools/libre.rs` | `NSAttributedString`, PDFKit, ImageIO, AVFoundation. Excel/PowerPoint yalnızca LibreOffice kuruluysa. Office sürülmez. Faz 5'te yapıldı: LibreOffice yalnızca `Run.swift` üzerinden, kullanıcının dosyasının bir kopyasında, iş klasöründe ve kendi ayar klasörüyle çalıştırılır ([ADR 0008](adr/0008-surec-baslatma-ve-sonuc-teslimi.md)) |
 | 21 | **Ekran görüntüsünü alır** | `tools/` | `/usr/sbin/screencapture` (macOS'in kendi aracı ve seçici arayüzü) yalnızca `Run.swift` üzerinden başlatılır; Condu ekranı kendisi okumaz. Ekran Kaydı izni gerekir ve yalnızca kullanıcının tıklamasıyla sorulur. Faz 5'te yapıldı |
 
 Bu tablodaki "yapılmıyor" satırlarının hiçbiri bir eksiklik olarak sonradan
@@ -157,7 +161,7 @@ karşı denendiği için README'nin [Status](../README.md#status) bölümü.
 | Arama (⌥Space) | Uygulamalar, Sistem Ayarları sayfaları, dosyalar (`NSMetadataQuery`), hesap, son 10, web'de ara; kısayol Carbon `RegisterEventHotKey` ile | Tam. Faz 2'de yapıldı |
 | AI, Notlar, Todo, Takvim + hatırlatıcılar, ICS takvimleri | Aynı mantık; saat dilimleri Foundation'dan | Tam. ICS dışında hepsi Faz 2'de yapıldı; logolar için küçük bir SVG okuyucu yazıldı (macOS 11–12 SVG okumaz). ICS takvimleri Faz 3'te yapıldı: tekrar eden, taşınmış ve iptal edilmiş etkinlikler dahil; Outlook'un yazdığı Windows dilim adları için koda 140 adlık bir tablo eklendi; liste Ayarlar'da değil Takvim sekmesinde |
 | Widget'lar (hava, diskler, sayaç) | Open-Meteo, bağlı birimler (Finder'da açılır) | Tam. Diskler ve sayaç Faz 2'de, hava durumu Faz 3'te yapıldı |
-| Duvar kağıtları | Bing/Wallhaven/Picsum; `NSWorkspace.setDesktopImageURL` | Faz 3'te yapıldı. Kullanıcının kendi duvar kağıdının yalnızca yolu hatırlanır (kaynak kopyalar). macOS yalnızca öndeki Space'i değiştirir ve diğer Space'lerin ne gösterdiğini söylemez; dinamik bir sistem duvar kağıdı tam eski haline dönmeyebilir. |
+| Duvar kağıtları | Bing/Wallhaven/Picsum; `NSWorkspace.setDesktopImageURL` | Faz 3'te yapıldı. Kullanıcının kendi duvar kağıdının yalnızca yolu hatırlanır (kaynak kopyalar). macOS yalnızca öndeki Space'i değiştirir ve diğer Space'lerin ne gösterdiğini söylemez; hareketli bir duvar kağıdı geri konamaz, çünkü macOS hepsi için aynı dosyayı söyler. |
 | Araçlar: ekran görüntüsü | `/usr/sbin/screencapture` (macOS'in kendi seçim arayüzü), `Run.swift` üzerinden; Ekran Kaydı izni | Faz 5'te yapıldı. Alan seçme, Boşluk ile pencere, tam ekran; klasör ve pano ayarlanabilir; son iki resim sekmede |
 | Araçlar: dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString` (Word/RTF/ODT/metin; Office gerekmez); Excel/PowerPoint için LibreOffice varsa | Faz 5'te yapıldı. MP3 kodlama macOS'te yok → gri. Sonuç asıl dosyanın yanına, ezmeden; kaynaklar ve biçimler [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) bölüm 21'de. |
 | Dosya rafı | Sürükle-bırak, yalnızca yol tutulur, kopyala/taşı | Tam. Faz 2'de yapıldı |
@@ -257,7 +261,7 @@ dönüştürme); aşağıdaki noktalarda bilerek ayrılır (tasarım
 | Görev Yöneticisi'nde GPU kutucuğu | macOS belgelenmiş bir çağrı vermiyor |
 | Uygulama başına ses, bir Wi-Fi ağına listeden katılma | Uygulama başına sesin public API'si yok; ağa katılma parola gerektirir, macOS'in kendi sayfası açılır |
 | Parlaklık pop-up'ı | Seviye okunamadığı için gösterilecek bir şey yok; tuşlar macOS'e bırakılır |
-| Ekranı kaplayan pencerede ince çizgiye inme (`dodge`) | macOS'te pencere menü çubuğunu örtmez; gerek yok |
+| Ekranı kaplayan pencerede ince çizgiye inme (`dodge`) | macOS'te pencere menü çubuğunu örtmez; gerek yok. Menülere yer açmak ayrıdır (bölüm 2) |
 | Tarayıcıda çalan müziği gösterme | Sistem genelinde "şu an çalan" bilgisinin public API'si yok; yalnızca Music ve Spotify sorulabilir |
 | MP3'e dönüştürme | macOS'te MP3 kodlayıcı yok; seçenek gri görünür |
 | Parlaklık seviyesini okuma/ayarlama | Public API yok; adım düğmesi de yok, "Display" kutucuğu Sistem Ayarları'nı açar |
@@ -267,8 +271,8 @@ dönüştürme); aşağıdaki noktalarda bilerek ayrılır (tasarım
 
 PixelPerch MIT lisanslıdır (telif: Rover1218). Condu ondan şunları alır:
 tasarım ve özellik kümesi, `config.toml` ve dil dosyası biçimleri, çeviriler.
-Marka simgeleri kaynak projenin de kullandığı Lobe Icons (LobeHub, MIT) ve Simple
-Icons (CC0) setlerindendir. Condu'nun Swift kodu yeniden yazılmıştır; uygulama
+Marka simgeleri kaynak projenin de kullandığı Lobe Icons (LobeHub, MIT)
+setindendir. Condu'nun Swift kodu yeniden yazılmıştır; uygulama
 simgesi Condu için çizilmiştir, PixelPerch'in logosu kullanılmaz. Telif satırları
 ve lisans metinleri [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)
 dosyasındadır ve uygulamanın içine de konur; [LICENSE](../LICENSE) yalnızca

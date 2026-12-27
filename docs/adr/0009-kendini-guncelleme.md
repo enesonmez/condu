@@ -5,6 +5,10 @@ yerel bir sunucuyla sınandı; gerçek bir yayına karşı hiç çalıştırılm
 Programdaki anahtar ve ayardaki adres bugün boştur: ikisi de dolmadan hiçbir
 şey çalışmaz.
 
+**Not (27 Aralık 2026):** Apple geliştirici hesabı ve Apple onayı için
+yazılanları [ADR 0010](0010-dagitim.md) değiştirdi: dağıtılan sürüm Developer ID
+ile imzalanacak ve onaylanacak. Sertifika henüz yoktur.
+
 ## Bağlam
 
 Condu App Store'da değildir ve Apple geliştirici hesabı yoktur. Yeni bir sürümü

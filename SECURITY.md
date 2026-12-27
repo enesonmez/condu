@@ -2,8 +2,7 @@
 
 Condu's security model in one sentence: **the app cannot touch system files or
 other apps' data; if it tried, three separate layers would catch it.** This
-page describes that model, keeping what is in the code today apart from what
-comes in later phases.
+page describes that model as it is in the code today.
 
 ## What Condu never does
 
@@ -17,9 +16,9 @@ comes in later phases.
   through the public call macOS has for it and each only when the user
   presses the control for it: the desktop picture, the volume and mute, the
   sound output in use, the microphone's mute, Wi-Fi on or off, a Bluetooth
-  device's connection, and light or dark (see "What the app changes outside
-  its own folder today"). For everything else it only opens the page of
-  System Settings in question.
+  device's connection, light or dark, and whether Condu starts at login (see
+  "What the app changes outside its own folder today"). For everything else it
+  only opens the page of System Settings in question.
 - It starts a program in three cases only, each after a click or key of the
   user and all through one file, `Sources/ConduKit/System/Run.swift`, with a
   list that is written in that file: macOS' own `/usr/sbin/screencapture` for
@@ -27,7 +26,7 @@ comes in later phases.
   presentation if the user installed LibreOffice in `/Applications`, and
   macOS' own `/usr/bin/ditto` to unpack an update (see "Updates"). There is
   no `osascript`, no shell and no other program; at launch and at rest it
-  starts none. AppleScript is run inside the app. See "How Phase 5 starts a
+  starts none. AppleScript is run inside the app. See "How Condu starts a
   program and writes for the user".
 - It never brings up a macOS permission question on its own, and no feature
   stops working for the rest of the app when a permission is missing (see
@@ -85,7 +84,10 @@ data folder does not open the gate.
 - everything under `~/Library` (apart from the two exceptions above): that is
   where other apps keep their settings and data
 
-**Accepted if the user picked it:** a folder for a result. Since Phase 5 this
+The user's own temporary folder lies under `/private/var` but is not the
+system's: a result may be put there if the user picked it.
+
+**Accepted if the user picked it:** a folder for a result. This
 is `deliver(_:to:base:ext:create:)`, and it is the only way something Condu
 made reaches a folder outside its own: the folder of a file the user gave to
 convert, a folder the user chose with "Choose a folder…", or the screenshots
@@ -109,8 +111,8 @@ More rules:
 - Work folders are removed by whoever asked for them when the work ends;
   one that a quit left behind is removed (`sweepWork()`) when the Tools tab
   starts, if it is more than a day old.
-- Writes are atomic: the file is first written next to its place, then moved
-  into it.
+- Writes are atomic: the file is first written somewhere else (macOS picks
+  where), then moved into its place.
 - For a copy only the destination is checked; the source is only read.
 - `freeName` never gives a name that exists ("report.pdf", "report 2.pdf"…):
   no file is ever overwritten.
@@ -221,25 +223,27 @@ to (its preferences, for one).
 ## What the app changes outside its own folder today
 
 Two kinds of file are written outside the data folder, both through
-`FileGate.deliver` (see "How Phase 5 starts a program and writes for the
+`FileGate.deliver` (see "How Condu starts a program and writes for the
 user"): a screenshot the user took, and a file the user had converted.
-Besides them only Condu's own app is replaced, by an update.
-Nothing else is. These are the things the fifteen tabs and the popups do
-beyond the data folder, all with public APIs, all at user level, and each only
-when the user does what the last column says:
+Besides them there are only Condu's temporary files, its own app, which an
+update replaces, and on macOS 11 and 12 its launch agent, while it starts at
+login (see "Layer 1"). These are the things Condu does beyond the data folder,
+all with public APIs, all at user level, and each only when the user does what
+the last column says:
 
 | What | How | When |
 |---|---|---|
 | Puts something on the clipboard | `NSPasteboard` | a click on an entry of the Clipboard tab; Return on a sum in Search |
 | Opens an app, a file, a folder, a System Settings page or a web address | `NSWorkspace.openApplication` for an app (macOS is not asked to pass on a right to write into it), `NSWorkspace.open` for the rest | a click or Return on a result or a tile |
-| Shows a file in Finder | `NSWorkspace.activateFileViewerSelecting` | ⌘Return in Search; a click on a file on the shelf |
+| Shows a file in Finder | `NSWorkspace.activateFileViewerSelecting` | ⌘Return in Search; a click on a file on the shelf; the button for a converted file in the Tools tab; the one for the data folder in Settings |
 | Ejects a drive | `NSWorkspace.unmountAndEjectDevice` | the eject button next to a drive that can be ejected; if macOS refuses, the island says the drive is in use |
-| Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list |
+| Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list, or a screenshot out of the Tools tab |
 | Registers one key combination for itself | Carbon `RegisterEventHotKey` | at start, if the Search tab is switched on and `[search] hotkey` is not empty (⌥Space by default); a second one for the screenshot key, see below. While Condu runs, other apps that registered the same combination don't hear it |
-| Plays the system sound "Glass" | `NSSound` | a timer ends |
+| Plays the system sound "Glass" or "Ping" | `NSSound` | a timer ends ("Glass"); a reminder or the note before an event shows, with `[calendar] sound = true`, the default ("Ping") |
+| Has macOS start Condu at login | `SMAppService.mainApp`; on macOS 11 and 12 a launch agent, written through `FileGate` | "Start when I log in" is switched on or off (off by default); while it is on, again at every start, so that macOS starts the copy in use |
 | Adds one item to the login Keychain | `SecItemAdd` | the first time something is sealed: when a calendar is followed, or with `[clipboard] keep_private = true` when a private copy is kept (see "Secret data") |
 | Changes the desktop picture, on every screen | `NSWorkspace.setDesktopImageURL` | a click on a card in the Wallpapers tab; once a day if the user switched "a new wallpaper every day" on, and then also on a screen connected later that still shows an older picture of Condu's (`[wallpapers] daily`, off by default) |
-| Asks a service on the internet | `URLSession` (see "Network") | a calendar's link was pasted; a place was typed for the weather; the Wallpapers tab was opened, or "every day" is on; lyrics were switched on; the Music tab was used while Spotify plays |
+| Asks a service on the internet | `URLSession` (see "Network") | a calendar's link was pasted; a place was typed for the weather; the Wallpapers tab was opened, or "every day" is on; lyrics were switched on; another song shows while Spotify plays, once the user has allowed Condu to ask Spotify |
 | Sets the volume and mute of the output in use | Core Audio (`AudioObjectSetPropertyData`: the device's main volume and mute) | the volume line or the mute button in Quick Controls is used; a volume key is pressed, if Condu was given Accessibility and `take_volume_keys` is on |
 | Makes another sound output the one in use | Core Audio (the default output device) | a click on an output in Quick Controls |
 | Mutes or unmutes the microphone | Core Audio (the default input device's mute) | the Microphone tile |
@@ -279,7 +283,7 @@ no permission is needed. If macOS refuses the registration (another app
 holds the combination, or the setting is no combination), Condu's key does
 nothing and the island says so once.
 
-## How Phase 4 reaches into macOS
+## How Condu reaches into macOS
 
 The user allowed the changes in the table above; all are at user level and
 done with public APIs. Four of the ways deserve their own description. What is
@@ -307,11 +311,12 @@ yet".
   when the Dark mode tile is pressed and it isn't running.)
 - A player is asked only once the user has allowed it. Before every script
   Condu looks whether it may (`AEDeterminePermissionToAutomateTarget` without
-  asking); macOS' question comes only from "Allow…" in the Music tab or one of
-  the player's buttons. Until then only the notices the players send to every
-  app are used. System Events is addressed only when the Dark mode tile is
-  pressed, and the script runs only once macOS has said yes: the question is
-  waited for in the background.
+  asking); macOS' question comes only from "Allow…" in the Music tab or in
+  Settings, or one of the player's buttons. Until then only the notices the
+  players send to every app are used. System Events is told to switch only when
+  the Dark mode tile is pressed, and the script runs only once macOS has said
+  yes: the question, which "Allow…" in Settings can bring up too, is waited for
+  in the background.
 - Scripts run on the main thread, as Apple requires, with a timeout written
   into each (2 seconds for the players, 3 for System Events), so a player
   that does not answer cannot hold the app for long.
@@ -330,7 +335,9 @@ yet".
   Privacy & Security, Accessibility. Condu never requests that permission
   and never brings up its question; it only looks: when it starts, when the Mac
   wakes, when the settings change, and every three seconds while a popup needs
-  the tap and the permission isn't there.
+  the tap and the permission isn't there. It also looks when the app in front,
+  the Space or the screens change, to see where the menus are, and while a page
+  of Settings shows where the permission stands.
 - Installed only while a popup needs it: `[popups] volume` together with
   `take_volume_keys`, or `caps_lock`. Otherwise there is no tap, with or
   without the permission. A Condu started with `--e2e` never installs one.
@@ -416,7 +423,8 @@ Touching the Dock is among the things that are not allowed, and is not done.
 
 **All are optional, and none is asked for on the app's own initiative.** A
 question from macOS appears only as the direct result of something the user
-just did, and the Accessibility and Full Disk Access permissions are never
+just did: what the table names, or "Allow…" in Settings, for one nobody
+has answered yet. The Accessibility and Full Disk Access permissions are never
 requested at all: the user adds Condu in System Settings. Without a
 permission only that feature is affected; it shows what it can and says how
 to allow the rest.
@@ -468,14 +476,14 @@ each source is in [docs/TEKNIK-TASARIM.md](docs/TEKNIK-TASARIM.md), section 17
 (in Turkish). Two things people ask about:
 
 - The **size and layer** of the windows on screen and the app they belong to are
-  read, to tell whether an app is full screen and whether macOS' window for emoji
-  is open; their names and contents are not, so this needs no Screen Recording
-  permission.
+  read, to tell whether an app is full screen, where the menu bar's icons are and
+  whether macOS' window for emoji is open; their names and contents are not, so
+  this needs no Screen Recording permission.
 - While the island is open Condu is told that somewhere else was clicked (to
   close the island), not on what. Where the pointer is then is looked at only to
   see whether it is over that window for emoji. Keystrokes are not listened to.
 
-## How Phase 5 starts a program and writes for the user
+## How Condu starts a program and writes for the user
 
 The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md](docs/adr/0008-surec-baslatma-ve-sonuc-teslimi.md)
 (in Turkish). What has been tried for real is in the README under
@@ -618,9 +626,9 @@ picture's bytes.
   A full picture is never written as it came: it is decoded, cut to the
   screen's size and written anew as a JPEG. A small card is written as it
   came, after the same check and under the 4 MB limit.
-- **Everything is written through `FileGate`,** into `wallpapers/` in the data
+- **Wallpapers are written through `FileGate`,** into `wallpapers/` in the data
   folder and nowhere else. Nothing fetched is ever run or opened with another
-  app.
+  app, apart from an update of Condu itself (see "Updates").
 - What remains: pictures from the internet are decoded by macOS' own ImageIO
   inside the app, as in any app that shows pictures from the web.
 - From Wallhaven only pictures the service marks as safe for work are asked

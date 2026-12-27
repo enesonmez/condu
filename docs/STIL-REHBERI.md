@@ -9,8 +9,8 @@ benzemelidir. Kesin kurallar (neye dokunulmaz, hangi API yasak)
 
 ### Dosyalar
 
-- Her dosya iki üç satırlık bir açıklamayla başlar: dosya ne yapar ve **neden**
-  böyle yapar. Nasıl yaptığını kod söyler.
+- `Sources/` altındaki her dosya kısa bir açıklamayla başlar: dosya ne yapar ve
+  **neden** böyle yapar. Nasıl yaptığını kod söyler.
 
   ```swift
   // The Notes tab: the notes at the left, the open one at the right, ready to
@@ -20,8 +20,10 @@ benzemelidir. Kesin kurallar (neye dokunulmaz, hangi API yasak)
 - Saf mantık `ConduCore`'a (yalnızca Foundation), pencere, çizim ve sistem
   `ConduKit`'e girer. `ConduCore` içindeki bir dosya AppKit istiyorsa yeri
   yanlıştır. Saf dosyaların başlık yorumunda "(pure)" yazar.
-- Bir sekme tek dosyadır: `Sources/ConduKit/Panels/<Ad>Panel.swift`. Mantığı
-  büyürse `ConduCore`'da kendi dosyasına taşınır ve orada test edilir.
+- Bir sekmenin yeri `Sources/ConduKit/Panels/<Ad>Panel.swift` dosyasıdır.
+  Mantığı büyürse `ConduCore`'da kendi dosyasına taşınır ve orada test edilir;
+  arka plan işi ya da bir parçası büyürse aynı klasörde kendi dosyasını alır
+  (`WallpaperJobs.swift`, `WeatherTile.swift`).
 - Uzun dosyalar `// MARK: Başlık` ile bölünür.
 
 ### Yorumlar
@@ -49,19 +51,20 @@ benzemelidir. Kesin kurallar (neye dokunulmaz, hangi API yasak)
 
 - Erken çıkış: `guard … else { return }`. İç içe `if` yerine.
 - Kapanışlar `self`'i zayıf tutar: `{ [weak self] _ in self?.check() }`.
-- `!` ile zorla açma yapılmaz. Bugün kodda bilinen tek istisna `Painter`
-  içindeki sabit renk uzayıdır.
+- `!` ile zorla açma, yalnızca değerin orada olduğu kesinse yapılır (hemen önce
+  denetlenmiş bir değer, sistemin sabit renk uzayı gibi).
 - `async/await` yok, SwiftUI yok, dış paket yok (dil kipi Swift 5, dağıtım
   hedefi macOS 11). Arka plan işi kuyrukta yapılır, sonuç ana iş parçacığına
   döner.
 - macOS 12 ve sonrasına ait her API `#available` içinde durur ve eski sürüm için
   bir yedek yol yazılır. `scripts/check-compat.sh` bunu sınar.
 - Dosya yazan her şey `FileGate` üzerinden geçer; saklanan veri `Kept<T>` ile
-  okunur ve yazılır. Zaman `Now` ve `WallClock`'tan okunur, `Date()`'ten değil.
+  okunur ve yazılır. Sekmelerde zaman `Now` ve
+  `WallClock`'tan okunur, `Date()`'ten değil.
 - Hata yutulmaz ama kullanıcıya teknik metin de gösterilmez: `Log` ile yazılır
   (yalnızca `CONDU_LOG` açıkken stderr'e), kullanıcı düz bir cümle görür.
-- Satır uzunluğu hedefi 130 sütundur. Bugün bu hedefi aşan satırlar var (en
-  uzunu 175 sütun); yeni kod aşmamalı, dokunulan eski satır düzeltilmeli.
+- Satır uzunluğu hedefi 130 sütundur. Yeni kod aşmamalı, dokunulan eski satır
+  düzeltilmeli.
 
 ### Testler
 
@@ -111,10 +114,12 @@ ve Ayarlar penceresinde kullanılır.
 
 ### Renk
 
-- Renk yalnızca temadan gelir: `p.text`, `p.subtext`, `p.accent`,
+- Renk temadan gelir: `p.text`, `p.subtext`, `p.accent`,
   `p.onAccent` (vurgu üstündeki yazı), `p.veil(alpha)` (yarı saydam örtü).
 - Üç sabit anlam rengi vardır: `Painter.red` (gecikmiş, hata),
-  `Painter.green` (tamam), `Painter.orange` (uyarı). Başka sabit renk yazılmaz.
+  `Painter.green` (tamam), `Painter.orange` (uyarı). Başka sabit renk
+  yalnızca temanın veremediği yerde yazılır: bir ölçümün ya da havanın kendi
+  rengi, bir resmin üstündeki yazı ve örtü, kısa bir bildirimin koyu zemini.
 - Vurgu rengi az kullanılır: bugünün günü, etkin düğme, sıradaki hatırlatıcının
   saati. Her şey vurguluysa hiçbir şey vurgulu değildir.
 - Her sekme 11 temanın hepsinde okunur olmalıdır; `make shots` görsellerine
@@ -124,9 +129,9 @@ ve Ayarlar penceresinde kullanılır.
 
 - SF Symbols kullanılır. Yeni macOS sürümünde gelen bir simge için yedek adlar
   liste olarak verilir, ilk bulunan çizilir: `["bell.fill", "bell"]`.
-- Marka simgeleri `Resources/brands/` içindedir (kaynak projeden, lisansları
-  `LICENSE.txt` dosyasında). Yeni marka simgesi eklenirken lisansı oraya ve
-  `THIRD-PARTY-NOTICES.md` dosyasına da eklenir.
+- Marka simgeleri `Resources/brands/` içindedir (kaynakları ve lisansları
+  oradaki `LICENSE.txt` dosyasında). Yeni marka simgesi eklenirken
+  lisansı oraya ve `THIRD-PARTY-NOTICES.md` dosyasına da eklenir.
   Bu SVG'ler kendi küçük okuyucumuzla çizilir (`SVGIcon`): yalnızca yol, daire,
   dikdörtgen, düz renk ve geçiş okunur. Daha fazlasını kullanan bir dosya
   eklenmeden önce yalınlaştırılır; `p.brand(ad, in:)` çizemezse `false` döner
@@ -176,7 +181,8 @@ commit'e girmeyeceği ve push kuralı [CLAUDE.md](../CLAUDE.md) içindedir.
 - Belge yalnızca kodda olanı "çalışıyor" diye anlatır. Planlanan her şey
   "Planlanan" ya da "Coming next" başlığı altında durur. Sınanmamış şey için
   "kanıtlanmadı" yazılır.
-- Belgelerde kişi adı, e-posta, kullanıcı adı ya da kişisel klasör yolu olmaz.
+- Belgelerde kişi adı, e-posta, kullanıcı adı ya da kişisel klasör yolu olmaz;
+  README'nin başındaki proje sahipleri ve lisansların telif satırları hariç.
   Sınama makinesi yalnızca "MacBook Air M2 (Mac14,2), macOS 26.3.1" diye anılır.
 - Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir. Test sayısı ve
   uygulamanın boyutu yalnızca README'de (bugünkü), `CHANGELOG.md`'de ve

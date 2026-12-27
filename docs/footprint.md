@@ -657,8 +657,8 @@ Bunlar ölçüm değil, tasarım kararlarıdır:
   PDFKit) kullanılır ve pakete girmez.
 - SwiftUI yok, gömülü web görünümü yok.
 - Arayüz kodla çizilir; pakette görsel olarak yalnızca uygulama simgesi ve küçük
-  marka SVG'leri vardır (16 dosya, toplam 27 KB; kendi küçük okuyucumuzla
-  çizilir). Diğer simgeler sistemin SF Symbols'ünden gelir.
+  marka SVG'leri vardır (14 dosya, toplam yaklaşık 25 KB; kendi küçük
+  okuyucumuzla çizilir). Diğer simgeler sistemin SF Symbols'ünden gelir.
 - Yalnızca arm64; evrensel ikili değil.
 - Çeviriler düz metin dosyalarıdır.
 
@@ -673,7 +673,8 @@ Bunlar da tasarım kararlarıdır; etkileri tek tek ölçülmedi:
   zamanlayıcıyla beklenir.
 - Sayaç yalnızca çalışırken saniyede bir uyanır; durunca zamanlayıcısı kalmaz.
 - Hiç takvim takip edilmiyorken ağ isteği de zamanlayıcı da yoktur. Takip
-  edilirken takvimler 30 dakikada bir okunur; etkinlikten önceki not için saate
+  edilirken takvimler 30 dakikada bir okunur (hiç okunamamış bir takvim varsa bir
+  dakika arayla en çok beş kez yeniden denenir); etkinlikten önceki not için saate
   aralıklarla bakılmaz, sıradaki etkinliğe tek bir zamanlayıcı kurulur.
 - Hava durumu yalnızca Widget'lar sekmesi açılınca, en çok 30 dakikada bir
   sorulur; sekme kapalıyken zamanlayıcısı yoktur.
@@ -688,8 +689,9 @@ Bunlar da tasarım kararlarıdır; etkileri tek tek ölçülmedi:
 - Hızlı Kontroller Mac'i yalnızca sekmesi açıkken okur ve dinler; Wi-Fi ağları
   yalnızca listesi açıkken, 8 saniyede bir aranır.
 - Müzik için yoklama yoktur: çalarların kendi gönderdiği bildirim beklenir.
-  Sekme açık ve bir şey çalıyorken süre için saniyede iki kez yeniden çizilir;
-  başka zaman zamanlayıcı yoktur. Kapalı adadaki üç çubuğu macOS'in pencere
+  Sekme açık ve bir şey çalıyorken süre için saniyede iki kez yeniden çizilir.
+  Parça değişirken çalar yenisini henüz söylemediyse yarım saniyede bir, en çok
+  dört kez yeniden sorulur; başka zaman zamanlayıcı yoktur. Kapalı adadaki üç çubuğu macOS'in pencere
   sunucusu oynatır (ölçümü yukarıda).
 - Mac'ten gelen pop-up'lar için yoklama yoktur: Core Audio, I/O Kit (pil ve
   giriş aygıtları), CoreWLAN ve IOBluetooth değişikliği kendileri bildirir; her biri yalnızca pop-up'ı
@@ -712,8 +714,11 @@ Bunlar da tasarım kararlarıdır; etkileri tek tek ölçülmedi:
   ekranda olduğuna 0,6 saniyede bir bakılır.
 - Uygulama günlük dosyası yazmaz.
 
-Boşta sessizliğin bilinen iki istisnası vardır:
+Boşta sessizliğin bilinen üç istisnası vardır:
 
+- **Uygulama her dakika başında bir uyanır** (tolerans 0,5 sn): kapalı ada saati
+  gösteriyorsa yeniden çizilir, bekleyen pop-up'lara da bakılır. Maliyeti tek
+  başına ölçülmedi, boştaki toplamın içindedir (yukarıda).
 - **Pano geçmişi açıkken (varsayılan) uygulama 0,7 saniyede bir uyanır** ve
   panonun değişiklik sayacına bakar (tolerans 0,3 sn), çünkü macOS pano
   değişince bildirim vermez. Bakış ucuzdur ama sürekli bir uyanmadır; maliyeti
@@ -727,7 +732,7 @@ Boşta sessizliğin bilinen iki istisnası vardır:
   içindedir (yukarıda). Sekme Ayarlar'da kapatılırsa
   zamanlayıcı da sayım da kalkar.
 
-Erişilebilirlik izni verilmişse bir üçüncüsü eklenir: olay dinleyicisi her
+Erişilebilirlik izni verilmişse bir dördüncüsü eklenir: olay dinleyicisi her
 medya tuşu ve her değiştirici tuş değişiminde uygulamayı uyandırır; ayrıca iznin
 durduğuna saniyede bir, izin yokken ise verildi mi diye üç saniyede bir bakılır (bakışı 20 Aralık 2026'da 0,013 ms ölçüldü).
 Olayların maliyeti ölçülmedi.

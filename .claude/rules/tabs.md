@@ -122,8 +122,8 @@ they switch it on in Settings.
   keeps the closed island at the "collapsed" size. Only Music gets the wider
   one with room for a title, and only with `[island] music_title = true` (off
   by default; `music_line = true` keeps the thin line instead). On a notch the
-  title is not drawn even then: the cover is in the left ear, the bars in the
-  right.
+  cover is in the left ear and the bars are in the right; with `music_title` the
+  title stands beside the cover and the artist beside the bars.
 - **Something drawn in the closed island moves only while the island does.**
   What must go on moving is a layer with a repeating animation, not a timer:
   `p.rhythm(in:)` and `RhythmBars`. It is taken away when the island opens,

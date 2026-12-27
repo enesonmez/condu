@@ -16,14 +16,17 @@ section 17. Here is how to write the code.
 ## Adapters
 
 - An adapter stands behind a protocol and is taken through `host.services`:
-  `host.services.get("audio") { CoreAudioAdapter() }`. Every one has a scripted
-  twin for tests in the same file (`ScriptedMusic`, `ScriptedControls`, …),
-  which a test puts into `services.slots["audio"]`.
+  `host.services.audio`, which is `get("audio") { MacAudio() as AudioSource }` in
+  `Controls.swift`. Most have a scripted twin for tests in the same file
+  (`ScriptedMusic`, `ScriptedControls`, …), which a test puts into
+  `services.slots["audio"]`; those for the search, the clipboard and the drives
+  are in `MoreTabsTests.swift` (`FakeSources`, `FakeBoard`, `FakeVolumes`).
 - A tab does not call `NSPasteboard`, `URLSession`, Core Audio, CoreWLAN,
   `NSAppleScript` or `NSWorkspace`'s desktop calls directly. Whether a path
   exists and what its icon is come from `host.services.files` (`FileLook`),
-  drives coming and going from `volumes.watch`. (The one direct call left is
-  the Calendar tab listening for the Mac waking up.)
+  drives coming and going from `volumes.watch`. (Two tabs listen to
+  `NSWorkspace`'s own notices directly: Calendar for the Mac waking up,
+  Wallpapers for another Space coming to the front.)
 - A source that several things listen to (`audio`, `wifi`, `bluetooth`,
   `power`: the Quick Controls tab and `SystemPopups`) gives a token back from
   `watch` and takes it in `unwatch`. The Mac is listened to while there is at

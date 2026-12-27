@@ -10,6 +10,10 @@ olan bir test koşucusundan, ekranın köşesinde 8 × 8 noktalık bir kare içi
 seçme sonradan elle denendi ve çalışıyor; resimde başka uygulamalar görünüyor.
 Aşağıdaki "Kanıt eksiği" maddesi karar günündeki durumu anlatır.
 
+**Not (27 Aralık 2026):** listeye üçüncü bir program eklendi: güncelleme
+paketini açan `ditto` ([ADR 0009](0009-kendini-guncelleme.md)). LibreOffice de
+elle denendi.
+
 ## Bağlam
 
 Faz 4'ün sonuna kadar Condu hiçbir program başlatmadı ve kullanıcının

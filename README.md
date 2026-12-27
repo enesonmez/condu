@@ -42,8 +42,9 @@ at it and it opens downwards into a row of tabs.
 - **Keeps its hands off the system.** No administrator password, no helper
   tools, no private frameworks, no changes to other apps' settings. Every file
   it writes goes through one gate, which keeps it to its own folders and to
-  the two things you ask for: a screenshot, and a converted file next to its
-  original. System folders and your Library are always refused. The only
+  what you ask for: a screenshot, a converted file next to its original, an
+  update of Condu itself and, on macOS 11 and 12, the small file that starts it
+  at login. System folders and the rest of your Library are always refused. The only
   programs it ever starts are macOS' own screenshot tool, macOS' own unpacker
   for an update you asked for and, if you have
   it, LibreOffice. What it switches on your Mac (the volume, dark mode, Wi-Fi) is what
@@ -76,7 +77,7 @@ internet, one changes the real desktop picture and puts it back, one moves
 the real volume by a quarter of a key's step and puts it back, and one takes
 a tiny screenshot with macOS' own tool and deletes it. When each was last run is
 in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 2,949 KB
-(3,012 KB on disk) of the 10,240 KB it may be.
+(3,020 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -150,8 +151,9 @@ that only trying by hand shows how Condu gets on with the real thing. What has
   - a removable drive, and macOS' question about the Desktop, Documents or
     Downloads folder when a result is put beside an original there. macOS
     26.3.1 did not ask, also without Full Disk Access; another version may.
-- Also left to try by hand: ejecting a drive, and the island going from one screen
-  to another of the same size. The whole list is section 9 of [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in
+- Also left to try by hand: ejecting a drive, a shelf file on a network share that
+  is gone, a Mac without a battery, removing Condu completely, and the island
+  going from one screen to another of the same size. The whole list is section 9 of [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in
   Turkish): its open boxes and what it marks "Denenmeyen".
 - Google and Outlook calendars were read with real accounts. A Todoist link was
   not; it is covered by made-up files.
@@ -235,7 +237,8 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
 - **Popups.** The island shows a level, a word or a two-line message for a
   moment, one at a time, and keeps the ones that must be seen until it is
   free. Condu's own: a reminder, an event that is near or starts, a timer
-  that ended, "Copied". From your Mac: the volume and mute as a level; the
+  that ended, "Copied", or what became of a screenshot, a conversion or an
+  update. From your Mac: the volume and mute as a level; the
   microphone muted or on, the charger going in or out (with the battery's
   percent) and Caps Lock as one word; a Bluetooth device connecting, a Wi-Fi
   network joined or left and a new notification as two lines (a click opens
@@ -265,8 +268,8 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
 
 **Colours**: **Settings, Look** has the sets (Automatic, Wallpaper, Glass,
 Mono, Black, Graphite, Light, Ocean, Forest, Sunset, Rose, Violet), **Opacity**
-(20 to 100 %) and **Use the Mac's accent colour**. Automatic is black on a
-notch and glass elsewhere. **Wallpaper** looks at your desktop's picture: the
+(20 to 100 %) and **Use the Mac's accent colour**. Automatic is black while the
+island hangs from a notch and glass elsewhere. **Wallpaper** looks at your desktop's picture: the
 hue there is most of becomes a dark tint and an accent light enough to read.
 macOS does not tell an app when you change the picture, so Condu looks when it
 starts, when it changes the picture itself, when you switch Spaces and when
@@ -358,7 +361,7 @@ ones first, mixed with your reminders by time; the island says so with a short
 sound ten minutes before one begins and when it starts (**Settings, Calendar**
 switches each of the two, a third note five minutes before, and the sound).
 Under a day there are up to three dots: one for a reminder, then one for each
-calendar. The arrow keys walk through the days.
+calendar. The arrow keys walk through the days ([Keys](#keys)).
 
 </td></tr>
 <tr><td width="56%"><img src="docs/pictures/calendars.png" width="628" alt="The list “Your calendars” in the Calendar tab"></td><td>
@@ -433,7 +436,7 @@ press Return; until then nothing is asked. It shows the temperature now, the
 sky in words and what it feels like, today's low and high and the next three
 days. A click on the temperature switches °C and °F. From
 [Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30
-minutes. **Drives:** how full they are (a click opens one in Finder, the eject
+minutes (after a failure, sooner). **Drives:** how full they are (a click opens one in Finder, the eject
 button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45
 a click away.
 
@@ -449,7 +452,7 @@ the island says so.
 
 **Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and
 Minimal (from Wallhaven: only pictures marked safe for work, at least as large
-as your screen), Today (Bing's picture of the day and the days before it) and
+as your screen, up to 4K), Today (Bing's picture of the day and the days before it) and
 Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it
 to your screen and puts it on every screen; the card on your desktop has a
 ring and a tick. **Yours**, always the second card, puts your own wallpaper
@@ -458,7 +461,7 @@ One that moves can't be put back; see [Questions](#questions). The round arrow
 at the right makes the section on view give a new picture every day, also
 while the island is closed; a screen you connect later gets it too, if an older
 picture of Condu's is on it. Nothing is fetched before you open this tab for
-the first time.
+the first time or switch that on in Settings.
 
 </td></tr>
 <tr><td width="56%"><img src="docs/pictures/taskmgr.png" width="628" alt="The Task Manager tab: four small graphs and a list of apps with their memory and processor use"></td><td>
@@ -497,8 +500,8 @@ switch it on** in the tab, because reading it needs Full Disk Access, which
 only you can give in System Settings; the tab has a button that opens that
 page. New ones pop up in the island once, and the closed island counts the
 unread ones; one you read or dismiss in its app or in Notification Centre is
-no longer counted. Condu's own reminders, event notes and ended timers are
-listed here too, under "Condu", with or without that permission.
+no longer counted. Condu's own reminders, event notes, ended timers and
+messages are listed here too, under "Condu", with or without that permission.
 
 </td></tr>
 <tr><td width="56%"><img src="docs/pictures/controls.png" width="628" alt="The Quick Controls tab: eight tiles at the left, the volume and the sound outputs at the right"></td><td>
@@ -549,9 +552,9 @@ the tab then says "Saved as …" with **Show it** (in Finder) and **More
 files**. The original is only read, and the new file goes **next to it** under
 a name nothing has yet ("report.pdf", then "report 2.pdf"): nothing is ever
 overwritten. If that folder cannot be written to, the tab offers **Choose a
-folder…**. A PDF or document of several pages turned into pictures, or a
-spreadsheet of several sheets into CSV, gets a folder named after the
-original.
+folder…**. What becomes several files (the pages of a PDF, a document, a scan
+or slides as pictures, the sheets of a spreadsheet as CSV) gets a folder named
+after the original.
 
 </td></tr>
 </table>
@@ -570,9 +573,10 @@ nothing is asked of the internet.
 | Presentations (pptx, ppt, pptm, ppsx, pps, odp) | PDF, PowerPoint, JPG, PNG: **only with LibreOffice** |
 | A PDF into Word | **only with LibreOffice** |
 
-Without LibreOffice in `/Applications` those chips say "Needs LibreOffice
-(free)", and one opens libreoffice.org's download page in your browser; Condu
-itself asks the internet nothing. What the converter cannot do:
+Without LibreOffice in `/Applications` a spreadsheet or presentation shows "Needs
+LibreOffice (free)" and one button, **Get LibreOffice**, which opens its download
+page in your browser; a PDF is then not offered as Word. Condu itself asks the
+internet nothing. What the converter cannot do:
 
 - **MP3 cannot be written.** macOS has no MP3 encoder; the chip is dimmed.
 - A Word file is read by macOS' own reader: text, fonts, colours, lists and
@@ -604,9 +608,9 @@ from macOS it says whether that is there, with a button while it isn't.
 | **Clipboard** | whether a history is kept, how much of it, and copies from password managers | [Your data](#your-data) |
 | **Search** | its key, files, the row of your apps | [Keys](#keys) |
 | **Tools** | the screenshots' key, folder, copy and sound | [Keys](#keys), [The tabs](#the-tabs) |
-| **Widgets** | the weather's place and unit, a new wallpaper every day | [The tabs](#the-tabs) |
+| **Widgets** | the weather's place (by name, or by latitude and longitude) and unit, a new wallpaper every day | [The tabs](#the-tabs) |
 | **Notifications** | whether the Mac's notifications are read, and the apps you muted | [Permissions](#permissions) |
-| **Permissions** | nothing: it lists what macOS lets Condu do | [Permissions](#permissions) |
+| **Permissions** | nothing: it lists what macOS lets Condu do, with a button beside what it doesn't | [Permissions](#permissions) |
 | **Data & about** | nothing: the version, the data folder, `config.toml` and what is wrong in it | [Your data](#your-data) |
 
 **The same in a file.** Edit `config.toml` (**Settings, Data & about** opens
@@ -648,7 +652,7 @@ music_line = false        # true: stay a thin line while music plays
 expanded_w = 560          # open: width, 520 to 1200
 expanded_h = 260          # height, 200 to 600
 radius_expanded = 28      # corners, 0 to 60
-collapsed_w = 200         # closed: width, 110 to 600; on a notch as wide as that needs
+collapsed_w = 200         # closed: width, 110 to 600; the clock takes 172 at most; on a notch as wide as that needs
 collapsed_h = 34          # height, 20 to 80; hanging, as tall as the menu bar
 radius_collapsed = 17     # corners, 0 to 60
 top_offset = 8            # floating only: the gap above it, 0 to 200
@@ -667,7 +671,7 @@ bluetooth = true          # a device connects; by name once you used the Bluetoo
 bluetooth_gone = false
 wifi = false
 notifications = true      # only with [notifications] system = true
-duration_ms = 1500        # 300 to 10000
+duration_ms = 1500        # 300 to 10000; a message of two lines stays three times as long
 
 [music]
 player = "auto"           # auto (the one that plays), music or spotify
@@ -746,10 +750,11 @@ Everything that was planned is written. What is left before a first release:
 | ⌥Space, in any app | Opens Search with the keyboard in its field; again closes it |
 | ⌃⇧4, in any app | Closes the island and lets you pick an area or a window to take a picture of (while the Tools tab is switched on) |
 | ↑ ↓ or Tab, in Search | Move through the results |
-| Return, in Search | Opens the result; on a sum, copies the answer |
+| Return, in Search | Opens the result; on a sum, copies the answer; while you pick your apps, ticks one |
 | ⌘Return, in Search | Shows the file in Finder |
 | Return, in Todo and Calendar | Adds the task or the reminder |
-| ← → ↑ ↓, in Calendar | Walk through the days, while the line is empty |
+| ↑ ↓, in Calendar | A week back or on, while the line is empty |
+| ← →, in Calendar | A day back or on, while the cursor is not in the line |
 | Esc, in "Your calendars" | Goes back to the calendar |
 | Return, in the weather's place field | Takes the place and asks for its weather |
 | Esc, in the weather's place field | Leaves the field; the place stays as it was |
@@ -781,7 +786,9 @@ handed then, and what it does not see, is under [Permissions](#permissions).
 ## Permissions
 
 **Every permission is optional, and Condu never brings up a permission
-question on its own.** Each belongs to one feature. Without it that feature
+question on its own.** Where macOS has one, it comes when you press the button
+for it: in the tab the table names, or "Allow…" in **Settings**. Each
+belongs to one feature. Without it that feature
 says so and says how to allow it; everything else works. Most of the app needs
 none: Search asks the Mac's own index for file names in your home folder, the
 clipboard history reads what you copy, the shelf and the clipboard list hand
@@ -809,7 +816,8 @@ volume up, volume down and mute and lets every other one pass. And the moment
 a modifier key changes (Shift, Control, Option, Command, Caps Lock), of which
 it looks at Caps Lock only. Letters, digits and whatever you type are never
 handed to Condu. This is on only while a popup that needs it is switched on
-(`volume` with `take_volume_keys`, or `caps_lock`, under `[popups]`).
+(`volume` with `take_volume_keys`, or `caps_lock`, under `[popups]`); the menus'
+place is looked up for as long as the permission is there.
 
 One more question can come from macOS. With the **Wallpaper** colour set,
 Condu reads your desktop's picture to take its colours. If that picture is in your Desktop, Documents or
@@ -825,8 +833,10 @@ iCloud Drive or on another drive, macOS may ask once whether Condu may use
 that folder. That question has not been seen yet. Say no and the tab offers
 **Choose a folder…**.
 
-One thing is stored outside Condu's folder, and only if you ask for it: a
-sealing key in your login Keychain, named "Condu key for calendar links and private copies"
+Two things are stored outside Condu's folder, and only if you ask for them. On
+macOS 11 and 12 "Start when I log in" is a small file,
+`~/Library/LaunchAgents/dev.condu.mac.plist`; from macOS 13 on macOS keeps that
+itself. The other is a sealing key in your login Keychain, named "Condu key for calendar links and private copies"
 ("Condu clipboard key" if an earlier version made it). It is made
 the first time something has to be sealed, which is when you follow a calendar
 (its link is sealed) or when **Keep copies from password managers too** is on
@@ -846,23 +856,21 @@ You can take any permission back under System Settings, Privacy & Security.
 macOS ties a permission to the very copy of the app it was given to, so after
 an update, or when you build Condu yourself, it may have to be given again;
 Condu then waits for your click as it did the first time. Condu never asks for
-an administrator password, for any feature. Most features behind a permission
-were tested with stand-ins only. See [Status](#status).
+an administrator password, for any feature.
 
 ## What goes online
 
-**Nothing, until you do one of the things in the first column.** Condu does
-contain network code now, and this table is everything it asks today. There
+**Nothing, until you do one of the things in the first column.** This table is everything it asks. There
 is no account and no tracking, and nothing about you or your files is sent.
 
 | What you do | Who is asked, and when | What it gets |
 |---|---|---|
-| Paste a calendar's link into "Your calendars" | that link's own host (Google, Outlook, Todoist, or wherever the link points): once to check it, then at every start, every 30 minutes while Condu runs, and when you open the Calendar tab after 5 minutes or more; also when the time zone changes, and soon again when the first read failed | the link itself, which is the request; nothing else |
-| Type a place into the weather tile | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com` once for where the place is, then `api.open-meteo.com`): when you open the Widgets tab, at most every 30 minutes | the place's name, then its position rounded to two decimals |
+| Paste a calendar's link into "Your calendars" | that link's own host (Google, Outlook, Todoist, or wherever the link points): once to check it, then at every start, every 30 minutes while Condu runs (after the Mac slept, soon after it wakes), and when you open the Calendar tab after 5 minutes or more; also when the time zone changes or you press "Unlock…", and up to five times a minute apart when the first read failed | the link itself, which is the request; nothing else |
+| Type a place into the weather tile | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com` once in each run for where the place is, then `api.open-meteo.com`): when you open the Widgets tab, at most every 30 minutes, or 20 seconds after a failure | the place's name, then its position rounded to two decimals |
 | Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
-| Switch "a new wallpaper every day" on | the same service, for the chosen section: looked at when Condu starts, every hour, when the day changes and, if something is still missing, when you change Spaces; the day's picture goes up once | the same |
+| Switch "a new wallpaper every day" on | the same service, for the chosen section: asked when Condu starts and when the day changes. Condu looks again every hour and when you change Spaces, and asks only if the last answer is more than two hours old or failed. The day's picture is fetched once, and once more when a larger screen is connected | the same |
 | Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
-| Open the Music tab while Spotify plays | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once each time a song comes into view, and only after you have allowed Condu to ask Spotify | a request for that picture; nothing else |
+| Play something in Spotify, once you have allowed Condu to ask it (the Music tab switched on) | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once for each new song, also while the island is closed, because it shows the cover then too | a request for that picture; nothing else |
 | Switch "Look for updates" on (off at first) or press "Look now", once there is an update address and a key; today there is neither | that address: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
 
 How every one of these requests is made: over https only, and a redirect is
@@ -875,9 +883,8 @@ A request names the app (`User-Agent: Condu/0.1.0`) and says
 As with any request, the service sees your internet address.
 
 The cover of a song in Apple's Music does not come from the internet: Music
-hands it over itself. Asking Music or Spotify what plays, and everything else
-phase 4 added (Quick Controls, the Task Manager, Screen time, Notifications),
-stays on your Mac. So does everything the Tools tab does: screenshots and
+hands it over itself. Asking Music or Spotify what plays, Quick Controls, the
+Task Manager, Screen time and Notifications stay on your Mac. So does everything the Tools tab does: screenshots and
 converted files are made on your Mac with macOS' own tools and go nowhere
 else.
 
@@ -895,7 +902,10 @@ The whole [privacy page](PRIVACY.md) is short, too.
 
 ## Your data
 
-Everything is in one folder: `~/Library/Application Support/Condu/`.
+Everything Condu keeps for itself is in one folder:
+`~/Library/Application Support/Condu/`. (What lies elsewhere is under
+[Permissions](#permissions): a key in the Keychain and, on macOS 11 and 12, the
+file that starts Condu at login.)
 **Settings, Data & about** shows it in Finder.
 
 | What | Where |
@@ -908,8 +918,8 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 | The last 10 things opened from Search | `search.json` |
 | The apps you picked for the row in Search | `apps.json` |
 | Where the files on the shelf are (at most 60; never the files themselves) | `shelf.json` |
-| What you copied: text, links and the paths of files (200 at first) | `clipboard.json` |
-| Pictures you copied (200 MB at first) | `clipboard/` |
+| What you copied: text (its first 100,000 characters), links and the paths of files (200 at first) | `clipboard.json` |
+| Pictures you copied (200 MB at first; none above 24 MB) | `clipboard/` |
 | The timer | `timer.json` |
 | The calendars you follow (at most 8): name, colour and the link, sealed | `calendars.json` |
 | Each wallpaper section's list for the day | `wallpapers/list-<section>.json` |
@@ -924,12 +934,12 @@ Two kinds of files are **not** in that folder, because they are yours: the
 screenshots, in `~/Pictures/Screenshots` (or the folder you chose), and the
 files the converter makes, each next to the file it was made from or in the
 folder you picked. Condu writes them and then never touches them again; it
-keeps no list of them. While a conversion runs, its work is done in a
-temporary folder of Condu's own, which is removed when the conversion ends
-(and one a quit left behind is removed the next time the Tools tab starts, if
-it is more than a day old).
+keeps no list of them. A conversion, a screenshot, a picture copied as TIFF and
+an update pass through a temporary folder of Condu's own, which is removed when
+the work ends (and one a quit left behind is removed the next time the Tools tab
+starts, if it is more than a day old).
 
-That is all there is in Condu's own folder today. The events of the calendars you follow are kept in
+The events of the calendars you follow are kept in
 memory only (from 62 days back to 400 days ahead) and are fetched again at the
 next start; the weather is not kept either. **Nothing a notification says is
 ever written to disk:** the list in the Notifications tab (at most 200) is in
@@ -937,9 +947,9 @@ memory and gone when Condu quits; only which ones you closed is kept, by
 number and time. The same goes for what plays, its cover and
 its lyrics, for what the Task Manager measures, and for the names of Wi-Fi
 networks and Bluetooth devices. Screen time keeps nothing of what you did in
-an app: no window, no title, nothing typed. Each tab's file is added to this
-table when the tab is built. A file Condu can't read is put aside with `.bad` at the end of
-its name instead of being overwritten.
+an app: no window, no title, nothing typed. A file with your own content that
+Condu can't read is put aside with `.bad` at the end of its name instead of being
+overwritten, and stays there until you delete it.
 
 **About the clipboard history.** These files are ordinary files in your
 Library: anything that can read your home folder can read what you copied, as
@@ -992,13 +1002,16 @@ for as long as you scroll. Close the tab and the reading stops altogether.
 Its line there counts [the whole Mac as 100%](#questions), not one core.
 
 **Why it is quiet when closed.** A closed tab does no work, and nothing is drawn
-until something changes. A few short looks still wake Condu: the clipboard
+until something changes. A few short looks still wake Condu. Once a
+minute it draws the clock. The clipboard
 history looks at the clipboard's change counter every 0.7 seconds, and Screen
 time looks every 15 seconds which app is in front. Switch either off in
 [Settings](#settings) and its timer is gone. For the volume keys and Caps Lock
 Condu also looks every few seconds whether Accessibility was given, and once a
 second while it is. With more than one screen, and the island set to follow the
-pointer, it looks every 0.6 seconds which screen the pointer is on.
+pointer, it looks every 0.6 seconds which screen the pointer is on. The rest runs
+only while you use it: a timer of yours (every second), calendars you follow
+(every 30 minutes) and a new wallpaper every day (every hour).
 
 How each number was taken, and what was tried and dropped, is in
 [docs/footprint.md](docs/footprint.md) (in Turkish). `make measure` takes the
@@ -1065,8 +1078,7 @@ instead. Reading an MP3 works.
 **Why does the converter want LibreOffice for spreadsheets and
 presentations?** macOS has no reader for them, and Condu bundles no
 library that has one. If the free LibreOffice is in `/Applications`, Condu
-starts it (this is the only program Condu ever starts besides macOS'
-screenshot tool) on a copy of your file in its own work folder and takes the
+starts it on a copy of your file in its own work folder and takes the
 result from there. Without it the tab says so and offers a link to the
 download page, which opens in your browser.
 
@@ -1147,7 +1159,7 @@ make test     # unit tests and drawing tests
 make shots    # draws the island's pictures into build/shots
 make pictures # shots, then copies the ones this README shows into docs/pictures
 make e2e      # builds the app, starts it and drives it end to end
-make gates    # size (10 MB at most), macOS 11 compatibility, forbidden-API scan
+make gates    # size (10 MB at most), macOS 11, forbidden APIs, documents, language files
 make package  # a .zip and a .dmg in dist/, built without the tests' way in
 open build/Condu.app
 ```
@@ -1169,8 +1181,8 @@ roadmap there is in English.
 ## Contributing
 
 Thank you for wanting to help. Keep each change to one fix or one feature, add
-tests for it, and read [CONTRIBUTING.md](CONTRIBUTING.md) first. Three rules
-are not up for discussion: the app stays under 10 MB, it uses public macOS APIs
+tests for it, and read [CONTRIBUTING.md](CONTRIBUTING.md) first. Among the
+[rules that are not up for discussion](CLAUDE.md#rules-that-are-not-up-for-negotiation): the app stays under 10 MB, it uses public macOS APIs
 only, and every file it writes goes through its one gate, which never lets it
 touch system files.
 

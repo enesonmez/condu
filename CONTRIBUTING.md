@@ -7,7 +7,7 @@ all welcome.
 
 - **Found a bug?** Open an issue in the repository: what you did, what
   happened, the Condu version, the macOS version and the Mac model. Condu has
-  only been run on a single machine so far; reports from other models and from
+  only been run on macOS 26 and 27 so far; reports from other models and from
   older macOS versions are especially valuable.
 - **Thinking of a big change?** Open an issue and talk the idea through before
   writing the code. Condu wants to stay small and light; features that would
@@ -26,11 +26,17 @@ Apple Silicon Mac since macOS 11. Read them before you start. The reasons are in
 ## Setup
 
 An Apple Silicon Mac and Apple's Command Line Tools are enough
-(`xcode-select --install`). Xcode is not needed.
+(`xcode-select --install`). Xcode is needed only to make a
+[release](#releases).
 
-`make help` lists the commands; `make app` builds `build/Condu.app` and
+`make help` lists the main commands; `make app` builds `build/Condu.app` and
 `make all` builds it and runs every test and check. Do not run the tests with
 `swift test` directly.
+
+Each check of `make gates` also runs alone: `make size` and `make compat` look
+at the built app, `make forbidden` at the source and the built app, `make docs`
+at the documents and `make lang` at the language files. `make clean` removes
+`.build`, `build` and `dist`.
 
 [CLAUDE.md](CLAUDE.md) is written for people as well as for coding agents: the
 commands, how the code is put together, and which document holds what. How to
@@ -72,12 +78,12 @@ Turkish).
 The details are in [docs/STIL-REHBERI.md](docs/STIL-REHBERI.md) (in Turkish).
 In short:
 
-- Keep to the style of the code around you. Every file starts with a short
-  header comment that says what it is for and why. Comments are short, plain
-  English and say *why*.
+- Keep to the style of the code around you. Every file in
+  `Sources/` starts with a short comment that says what it is for and why.
+  Comments are short, plain English and say *why*.
 - Test names are sentences that describe the behaviour.
-- Colours come from the theme; do not write fixed colours. Symbols are SF
-  Symbols and are given with a fallback name for older macOS.
+- Colours come from the theme; the style guide names the few places for a fixed
+  one. Symbols are SF Symbols and are given with a fallback name for older macOS.
 
 ## Commit messages
 
@@ -132,8 +138,8 @@ an app, and tells the user so.
   fix is made in `main` first and picked over.
 
 GitHub runs the build, the gates and `make test` for every pull request and
-for what reaches `main` (`.github/workflows/test.yml`); `make e2e` is run by
-hand.
+for what reaches `main` or a `release/…` branch (`.github/workflows/test.yml`);
+`make e2e` is run by hand.
 
 ## Releases
 
@@ -165,10 +171,28 @@ that is still to be tried is marked as a pre-release on GitHub instead.
 5. Download it with a browser, on a Mac that never had this build, and try it.
 6. `gh release edit v0.1.0 --prerelease=false --latest`. From now on installed
    Condus are offered it.
+7. Correct what the release made untrue. After the first one that is every "no
+   release yet": in the README (the top, Status, Install, Updates, Coming next),
+   at the top of `CHANGELOG.md` and in `docs/ROADMAP.md`.
 
-Needed once, before the first: a "Developer ID Application" certificate, the
-notary's password in the keychain (`scripts/package.sh` says how) and the key
-updates are signed with (`make update-key`).
+Needed once, before the first:
+
+- A "Developer ID Application" certificate in the keychain.
+- Xcode, for Apple's check, and the notary's password in the keychain
+  (`scripts/package.sh` says how).
+- GitHub's `gh`, signed in (`gh auth login`).
+- The key updates are signed with: `make update-key` makes it and prints the
+  line with its public half, which goes into
+  `Sources/ConduKit/System/Updater.swift`.
+- The address of the updates' file, as the default of `UpdateConfig.feed` in
+  `Sources/ConduCore/Config.swift`:
+  `https://github.com/<owner>/<repository>/releases/latest/download/update.json`.
+  No script checks this one, and without it an installed Condu never looks.
+  `ConfigTests` expects the empty default: change it there too.
+
+The commit that brings the key and the address also corrects what the README,
+`PRIVACY.md` and `SECURITY.md` say about there being neither. `SECURITY.md` and
+the README also say that there is no certificate yet.
 
 ## Translations
 

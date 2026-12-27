@@ -2,6 +2,10 @@
 
 Durum: kabul edildi (Faz 0)
 
+**Not (27 Aralık 2026):** otomatik başlatma Faz 6'dan beri dosya elle
+değiştirilince de uygulanır
+([TEKNIK-TASARIM.md](../TEKNIK-TASARIM.md#oturum-açılışında-başlatma)).
+
 ## Bağlam
 
 Kaynak proje ayarlarını, kullanıcının bir metin düzenleyicide açıp

@@ -98,7 +98,7 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
 ## Commands
 
 The Command Line Tools alone are enough; Xcode is not needed. `make help`
-lists everything; what you need most:
+lists the others; what you need most:
 
 ```sh
 make app       # build/Condu.app: release build, arm64, signed
@@ -134,7 +134,7 @@ make release   # everything, then a draft on GitHub; ask first, as for a push
 | `Tests/ConduKitTests` | Drawing tests that open no window. |
 | `Tests/E2ETests` | Tests that start the built app and drive it over a control socket. |
 
-Every file starts with a comment that says what it is for and why. To find the
+Every file in `Sources/` starts with a comment that says what it is for and why. To find the
 one you need: `head -3 Sources/ConduCore/*.swift Sources/ConduKit/*/*.swift`.
 
 - **One UI thread.** Anything slow is done on a background queue and the
@@ -173,6 +173,7 @@ tool, or when you plan before opening files, read the one you need.
   [CONTRIBUTING.md](CONTRIBUTING.md#commit-messages); read them before you
   commit. Closing a phase can be a single commit.
 - `build/`, `.build/`, personal data and keys do not go into a commit. No
-  person's name, address or home folder path is written into a document.
+  person's name, address or home folder path is written into a document (but the
+  owners' GitHub names at the top of the README, and names a licence asks for).
 - Only what exists in the code today is described as working; what was not
   tried for real is said to be so.

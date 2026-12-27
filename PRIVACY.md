@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed: 23 December 2026. Applies to Condu 0.1.0 (an unreleased
+Last changed: 27 December 2026. Applies to Condu 0.1.0 (an unreleased
 development version).
 
 **In short:** Condu has no accounts, no ads and no tracking (telemetry).
@@ -8,15 +8,15 @@ Nothing about you reaches the people who make the app. Everything the app
 keeps stays on your Mac, in a single folder. Condu asks nothing of the
 internet until you ask it for something that lives there: a calendar you
 follow by its link, the weather for a place you typed, wallpapers, the lyrics
-of the song that plays. Each request goes straight to that service, carries
-no cookie and no account, and says nothing about you or your files. The whole
-list is under "What goes online" below.
+of the song that plays, the cover of a song in Spotify. Each request goes
+straight to that service, carries no cookie and no account, and says nothing
+about you or your files. The whole list is under "What goes online" below.
 
-Since Phase 4 Condu also reads more of your Mac than before: which app is in
-front (for Screen time), what runs (while the Task Manager is open), what
+Condu also reads some things of your Mac: which app is in front (for Screen
+time), what runs (while the Task Manager is open), what
 plays in Music or Spotify, the Mac's own switches, and, only if you switch it
 on and give the permission, your notifications. All of that stays on your
-Mac, most of it only in memory. Since Phase 5 the Tools tab takes screenshots
+Mac, most of it only in memory. The Tools tab takes screenshots
 (with macOS' own tool) and converts files; both stay on your Mac too, and the
 results are files in your own folders, not in Condu's. Every macOS permission
 is optional, and Condu never brings up a permission question on its own.
@@ -28,13 +28,9 @@ Screen time is on by default and keeps which apps you used and for how long.
 And the Notifications tab, which is off by default, needs the broadest
 permission macOS has. Each has its own section below.
 
-One more thing to know: most parts that need a permission have been tested
-with stand-ins only (the [README](README.md#status) says exactly which). What
-is written here is what the code does.
-
-This page has two parts: what really happens today, and what will happen in
-later phases. When a feature is added, its row moves from "Planned" to
-"Today".
+What is written here is what the code does. Nearly all the parts that need a
+permission were also tried by hand, on one Mac; what was not is in the
+[README](README.md#status) under "Not proven yet".
 
 ## Today
 
@@ -68,7 +64,12 @@ later phases. When a feature is added, its row moves from "Planned" to
 All of it is in the `~/Library/Application Support/Condu/` folder, in plain
 files (JSON, TOML, PNG, JPEG); they are not encrypted, with the two exceptions
 named below (a calendar's link, and private clipboard copies if you keep
-them). Nothing else is kept. The app writes no log file.
+them). A `.json` file directly in that folder that Condu can't read is put aside
+with `.bad` at the end of its name, and stays until you delete it. Outside the
+folder Condu keeps only its key in your Keychain (see "The calendars you
+follow") and, on macOS 11 and 12 while "Start when I log in" is on,
+`~/Library/LaunchAgents/dev.condu.mac.plist`. Nothing else is kept. The app
+writes no log file.
 
 Two kinds of file are made by Condu but are **not in that folder and not
 Condu's to keep**: your screenshots (in `~/Pictures/Screenshots`, or the folder
@@ -97,7 +98,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
   before it is written, and keeps it in `calendars.json`. The key is in your
   login Keychain, under the name "Condu key for calendar links and private copies"; it is made the first time something is sealed. After an update
   macOS asks you before Condu may use it again, and only once you press
-  **Unlock…** in the Calendar tab.
+  **Unlock…**, paste a calendar's link or click a private copy.
   The link is not shown on screen after it was pasted and is never written to
   the debug output.
 - **Read only.** Condu asks for the calendar file and reads it. It never
@@ -178,9 +179,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
   song's title, artist and album, its length and whether it plays. No
   permission is involved and Condu asks nothing.
 - **A player is asked itself only after you have allowed it.** macOS puts that
-  question when you press "Allow…" in the Music tab or one of the player's
-  buttons, not when the tab opens. From then on Condu asks the player
-  that runs where playback is, how loud it is and for the cover, and tells it
+  question when you press "Allow…" in the Music tab or in Settings, or one of
+  the player's buttons, not when the tab opens. From then on Condu asks the
+  player that runs where playback is, how loud it is and for the cover, and tells it
   to play, pause, skip, seek or change its own volume when you press that.
   This goes through Apple events; the permission is macOS' "Automation", one
   for each player. Say no, and Condu keeps to the notices.
@@ -191,8 +192,10 @@ of Bluetooth devices; the volume, the battery and the other switches.
   deleted.)
 - **With "Synced lyrics" on** (off by default) the title, artist, album and
   length of each song that starts are sent to LRCLIB to get its lines; see
-  "What goes online". **With Spotify,** the cover is fetched from the address
-  Spotify gives, on Spotify's own picture hosts.
+  "What goes online". **With Spotify,** once you have allowed Condu to ask it,
+  the cover of each new song is fetched from the address Spotify gives, on
+  Spotify's own picture hosts: also with the tab closed, because the closed
+  island shows the cover.
 - What plays in a browser is not seen at all: macOS has no public way to ask.
 
 ### Screenshots and converting files
@@ -212,9 +215,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
   Condu has this permission; without it a picture would show only the desktop
   picture and Condu's own windows, so Condu takes none and says so. Condu looks
   where the permission stands before each picture and remembers nothing about
-  it. macOS' question comes only when you press a screenshot button or use the
-  key, never when you merely open the tab. No other feature uses the
-  permission.
+  it. macOS' question comes only when you press a screenshot button, use the
+  key or press "Allow…" in Settings, never when you merely open the tab. No
+  other feature uses the permission.
 - **Converting files.** You give Condu the files (a drop on the island while
   the Tools tab is in front, or macOS' file window). Condu reads them, makes
   the new file with macOS' own frameworks inside the app, and saves it next to
@@ -300,8 +303,9 @@ of Bluetooth devices; the volume, the battery and the other switches.
   it changed; nothing is recorded.
 - **Names of Wi-Fi networks** are something macOS counts as your location: it
   gives them to an app only with the Location permission. Condu makes macOS
-  ask for it only when you press "Allow…" in the Wi-Fi list. Condu never asks
-  macOS where you are, and the names are neither kept nor sent. Without the
+  ask for it only when you press "Allow…" in the Wi-Fi list or in
+  Settings. Condu never asks macOS where you are, and the names are neither
+  kept nor sent. Without the
   permission Condu still knows whether a network is joined, not which.
 - **Bluetooth** is not touched until you open the Bluetooth list for the
   first time; macOS asks you then, and only then: if it has forgotten your
@@ -329,7 +333,7 @@ of Bluetooth devices; the volume, the battery and the other switches.
   Condu needs the **Accessibility** permission. Condu never asks for it and
   macOS does not offer it: you add Condu yourself in System Settings. Without
   it Condu sees no key pressed outside its own fields, apart from its own
-  ⌥Space.
+  ⌥Space and ⌃⇧4.
 - With it, macOS hands Condu two kinds of events and no others: the top-row
   media keys, and the moment a modifier key (Shift, Control, Option, Command,
   Caps Lock) goes down or up. Of the first Condu acts on volume up, volume
@@ -349,10 +353,11 @@ of Bluetooth devices; the volume, the battery and the other switches.
   Space changes: the closed island leaves them free. Only their place and
   size is read, never a name or what a menu holds, and nothing is kept. The
   menus of the app in front are read only with the Accessibility permission.
-- The size of the windows on screen: the island hides while an app is full
-  screen. Window names and contents are not read. (A screenshot is the one
-  time something looks at what is on your screen, and that is macOS' own
-  tool, started by you.)
+- The size of the windows on screen, and which app they belong to: the island
+  hides while an app is full screen, and stays open while you pick an emoji in
+  macOS' own window. Window names and contents are not read. (A
+  screenshot is the one time something looks at what is on your screen, and
+  that is macOS' own tool, started by you.)
 - Whether the pointer is over the island; whether somewhere else was clicked
   while the island is open.
 - Your Mac's language and accent colour.
@@ -395,10 +400,8 @@ of Bluetooth devices; the volume, the battery and the other switches.
 - **The icons of apps** shown in the Task Manager, Screen time and
   Notifications tabs, and where those apps are.
 
-Apart from what the table above lists, none of this is recorded, and none of
-it is sent anywhere. The two exceptions that do leave your Mac are named
-under "What plays": a song's title, artist, album and length if you switch
-lyrics on, and a request for the cover's picture when Spotify plays.
+Apart from what the table above lists, none of this is recorded. Only what the
+next section names leaves your Mac.
 
 ### What goes online
 
@@ -412,7 +415,7 @@ request today's Condu can make:
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour, when the day changes and, if something is still missing then, when you change Spaces (after a failure, 20 seconds later at the earliest; never while an app is in full screen); the day's picture is fetched once, and once more when a larger screen is connected | the same |
 | Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
-| Use the Music tab while Spotify plays | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once each time a song comes into view, after you have allowed Condu to ask Spotify | a request for the cover's picture, at the address Spotify itself gave |
+| Allow Condu to ask Spotify, with the Music tab switched on | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | once each time another song from Spotify shows, whether the tab is open or not: the closed island shows the cover too; one that didn't come is asked for again when the tab is opened | a request for the cover's picture, at the address Spotify itself gave |
 | Switch "Look for updates" on (**Settings, General**; off by default), or press "Look now" there; both only once an update address is set (`[update] feed`) and the program has the makers' key, and today it has neither | the host of that address; after "Install and restart", the host the feed's file names for the package (that address is not part of what is signed; the package is tied to the feed by its size and hash) | with the switch on, a minute after each start and then once a day; with "Look now", at once; the package only when you press "Install and restart" | a plain request for the file: no number or name of your Mac, but, as in every request, the version of Condu that asks |
 
 With `latitude` and `longitude` given under `[widgets]`, the name is not sent;
@@ -447,10 +450,6 @@ The Tools tab asks the internet nothing itself. LibreOffice, which it starts for
 spreadsheets, presentations and a PDF into Word, is another program: it may load
 what a file names, such as a linked picture, from the internet. That has not
 been tried, and Condu does not stop it.
-
-## Planned
-
-Nothing new that would be kept on your Mac or go online.
 
 ## What you can do
 

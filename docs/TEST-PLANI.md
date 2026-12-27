@@ -43,6 +43,7 @@ yinelenmez. Bugün olan dosyalar:
 | `SystemTabsTests.swift` | Ekran süresi (`ScreenLogTests`), görev yöneticisi (`TaskLogicTests`), bildirimler (`NoticesTests`), müzik (`MusicLogicTests`), Hızlı Kontroller ve pop-up'lar (`ControlsLogicTests`) |
 | `ToolsLogicTests.swift` | Faz 5: dosya türleri ve ayrımı (`ToolsKindTests`), sunulan biçimler (`ToolsOffersTests`), sekmenin sözleri (`ToolsWordsTests`), ekran görüntüsü adı ve klasörü (`ToolsScreenshotTests`), küçük resmin yerleşmesi (`ToolsFittedTests`), dönüştürücünün durumu (`ConvertWorkTests`) |
 | `ConvertRulesTests.swift` | Faz 5: küçük filmin boyutu ve bit hızı, PDF sayfasının ve resmin boyutu, çok parçalı sonucun adları, tablo adı, her nedenin ayrı bir cümle olması |
+| `UpdateTests.swift` | Faz 6: güncelleme beslemesinin dosyası (`UpdateFeedTests`), hangi sürümün daha yeni olduğu (`VersionTests`) |
 
 Tekrar kuralları (RRULE) üç yoldan sınandı:
 
@@ -114,12 +115,15 @@ Bugün olanlar:
 
 | Dosya | Takımlar |
 |---|---|
+| `Support.swift` | Testlerin ortak parçaları: `FakeHost`, `Draw` |
 | `ShellShots.swift` | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
 | `Scene.swift` | README resimlerinin arka planı: testin kendi çizdiği manzara ve üstünde cam ada (yalnızca `CONDU_SHOTS` varken) |
 | `LocalTabsTests.swift` | Notlar, Todo, Takvim |
 | `MoreTabsTests.swift` | Arama, AI, SVG görselleri, Raf, Pano, Widget'lar, Türkçe |
 | `NetTabsTests.swift` | Takip edilen takvimler, hava durumu, Duvar Kağıtları, resim araçları |
 | `SystemTabsTests.swift` | Faz 4'ün sekmeleri ve Mac'ten gelen pop-up'lar |
+| `SettingsTests.swift` | Ayarlar penceresi: izinler için ne dediği, her sayfanın her dilde sığması; `config.toml`'un izlenmesi (`ConfigStoreTests`) |
+| `KeysTests.swift` | Ses tuşlarının geldiği kapı (`MacKeys`), gerçek olay dinleyicisi olmadan: izin gidince kapı da gider |
 | `Languages.swift` | Her metin her dilde: satırı var mı, sığıyor mu |
 | `SealTests.swift` | Mühür: gerçek `KeychainSeal`, testin kendi Anahtar Zinciri dosyasıyla |
 | `RunTests.swift` | Faz 5: süreç başlatan tek kapı (`MacRunner`, sistemin zararsız programlarıyla; `ScriptedRunner`) |
@@ -283,6 +287,11 @@ Kabuk (`ShellTests.swift`):
 17. Bir liste kayarken kapanan ada artık çizilmez.
 18. Kapalı ada, altına uzanan bir menüye yer açıp çentiğe iner; yer kalınca saate
     döner.
+19. Ada, penceresiyle aynı boyda kendi yüzeyine çizilir; kapanınca büyük yüzey
+    bırakılır.
+20. Ada açılırken sekme her karede yeniden çizilmez, saklanan resmi gösterilir.
+21. `--e2e`, `--data-dir` olmadan ya da olağan veri klasörüyle verilince uygulama
+    başlamaz.
 
 Yerel sekmeler (`LocalTabsE2E.swift`):
 
@@ -348,6 +357,7 @@ Sistem sekmeleri (`SystemTabsE2E.swift`):
 4. Başka yerde okunan bildirim kapalı adanın sayısından düşer; sekmede
    kapatılan, merkez onu tutarken uygulama yeniden başlayınca da kapalı kalır
    (ayar arada kapatılır, betikli merkez ilk okumadan önce doldurulsun diye).
+5. Görev Yöneticisi ilk ölçümünü ada açılıp yerine oturduktan sonra yapar.
 
 Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
 
@@ -365,6 +375,8 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
    söylenir.
 7. Mac'in kendi değişiklikleri pop-up olur ve ses tuşları yalnızca izin
    varken alınır.
+8. Öndeki uygulama tam ekrana geçince açık ada kapanır ve sekmesi Mac'i
+   dinlemeyi bırakır; ses tuşu yalnızca düzeyi gösterir.
 
 Araçlar (`ToolsE2E.swift`):
 
@@ -451,10 +463,12 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
   için başlatır ve resmi siler. `RunTests` gerçek `MacRunner`'ı yalnızca
   sistemin zararsız programlarıyla sınar (`MacRunner(paths:)`); LibreOffice
   hiçbir testte başlatılmaz, onu oynayan bir taklit vardır.
-- Testin kendisi yalnızca `sandbox-exec` (yazma çiti), `hdiutil` (dolu disk) ve,
-  güncelleme testlerinde, yalnızca kendi yaptığı dosyalar üzerinde `ditto`,
-  `codesign` ve `security` başlatır; yaptığı diski Finder'da göstermeden bağlar,
-  sonunda ayırır ve siler.
+- Testin kendisi Condu'dan ve `RunTests`'in programlarından başka yalnızca şunları
+  başlatır: `sandbox-exec` (yazma çiti), `hdiutil` (dolu disk), `security` (kendi
+  Anahtar Zinciri dosyası), güncelleme testlerinde `ditto`, `zip`, `codesign` ve
+  projenin imza betikleri, kısayol testinde de `python3` (aynı tuşu isteyen ikinci
+  program). Hepsi testin kendi yaptığı dosyalarla çalışır. Test, yaptığı diski
+  Finder'da göstermeden bağlar, sonunda ayırır ve siler.
 - Gerçek ses düzeyini değiştiren tek test (`theRealVolumeFollowsAndComesBack`)
   yalnızca `CONDU_LIVE_AUDIO=1` ile koşar: düzeyi bir tuş adımının çeyreği
   kadar (1/64) oynatır ve eski yerine koyar; sessiz durumuna ve kullanılan
@@ -468,7 +482,7 @@ Testler kullanıcının Mac'inde koşar, o yüzden:
   çalıştıran test koşucusunun izni neyse onunla çalışır.
 - Wi-Fi, Bluetooth ve karanlık mod testlerde **hiç** değiştirilmez; anahtarlama
   betikli bağdaştırıcıyla sınanır. Aynı biçimde hiçbir testte bir çalara
-  (Music, Spotify) soru sorulmaz ya da komut verilmez, hiçbir tuş macOS'ten
+  (Music, Spotify) soru sorulmaz ya da komut verilmez, hiçbir ses tuşu macOS'ten
   alınmaz (olay dinleyicisi kurulmaz) ve kullanıcının Bildirim Merkezi
   okunmaz.
 - Hiçbir test izin sorusu çıkarmaz: Konum, Bluetooth, Otomasyon sorularını
@@ -506,6 +520,9 @@ güncellenir:
 | `CONDU_LIVE_DESKTOP=1 make test` | `aPictureGoesUpAndTheUsersOwnComesBack`: gerçek masaüstü | 17 Aralık 2026, geçti |
 | `CONDU_LIVE_AUDIO=1 make test` | `theRealVolumeFollowsAndComesBack`: gerçek ses düzeyi | 19 Aralık 2026, geçti |
 | `CONDU_LIVE_SCREEN=1 make test` | `theRealToolWritesAPicture`: gerçek ekran görüntüsü aracı | 19 Aralık 2026, geçti |
+
+Olağan koşularda bir test daha atlanır: `theFeedJustMadeIsOneThisConduTakes`. Onu
+`scripts/package.sh`, imzalı bir besleme yazdığında yeni yaptığı paketle koşar.
 
 ## 7. İzin gerektiren testler
 
@@ -553,7 +570,9 @@ yalnızca testlerin kendi boşlukları durur:
   geçer, ama soket şunları gerçekten yapamaz: başka bir uygulamaya sürükleyip
   bırakmak (AppKit sürükleme oturumu), Finder'dan adaya dosya sürüklemek (`drop`
   komutu yolları doğrudan verir) ve genel kısayola basmak (test kopyası onu
-  kaydetmez; `RegisterEventHotKey` hiçbir testte çalışmaz).
+  kaydetmez). Yalnızca bir çizim testi gerçekten bir kısayol kaydeder: kimsenin
+  kullanmadığı ⌃⌥⇧⌘F12'yi, başka bir programa da verilmediğini görmek için.
+  Tuşa basılmaz.
 - **Gerçek dosya araması.** Soru kurulur ama `NSMetadataQuery` hiçbir testte
   başlatılmaz; bilerek, kullanıcının dosya adları okunmasın diye.
 - Gerçek sürücü çıkarma ve gerçek ses çalma (sahte kaynak; ses yalnızca
@@ -571,7 +590,7 @@ yalnızca testlerin kendi boşlukları durur:
 
 ## 9. Elle denetim listeleri
 
-İşaretli maddeler 19–22 Aralık 2026'da tek bir Mac'te geçti: MacBook Air M2,
+İşaretli maddeler 19 Aralık 2026'dan beri tek bir Mac'te geçti: MacBook Air M2,
 macOS 26.3.1. Nasıl denendikleri ve bu sırada bulunan hatalar
 [CHANGELOG](../CHANGELOG.md) içindedir; burada yalnızca **denenmeyen** yanları
 yazar. Başka bir Mac'te denenen maddeye o Mac ve macOS sürümü eklenir. macOS

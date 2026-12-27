@@ -1,7 +1,7 @@
 # The tests and checks on GitHub's Macs, for every pull request and for what
-# reaches main. Two versions of macOS: Condu itself was only ever run on one
-# Mac. It signs ad hoc and makes no release: the keys never leave the makers'
-# Mac (scripts/release.sh).
+# reaches main or a release/… branch. Two versions of macOS, one of them older
+# than those Condu was tried on by hand (26 and 27). It signs ad hoc and makes
+# no release: the keys never leave the makers' Mac (scripts/release.sh).
 #
 # Not here: `make e2e`. It opens windows and types into them, which nobody has
 # tried on such a machine; it runs before every release instead.
