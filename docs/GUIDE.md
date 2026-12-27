@@ -146,8 +146,8 @@ accent = "#BEA6FF"
 
 These fifteen work today. The pictures are drawn by the app's own drawing
 tests with made-up content (`make pictures`): no song, network, app or
-notification in them is anybody's. They show the Forest colours at 50 %
-opacity, on a landscape the tests draw themselves. For what each tab has and has not been
+notification in them is anybody's. They show the Wallpaper
+colours, taken from a landscape the tests draw themselves. For what each tab has and has not been
 tried against, see [Status](STATUS.md).
 
 <table>

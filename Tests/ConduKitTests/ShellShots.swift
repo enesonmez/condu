@@ -49,7 +49,7 @@ import Testing
         // Each as it comes, on the Notes tab; "Wallpaper" with the colours of the README's landscape.
         for (name, theme) in Theme.builtins(wallpaper: Draw.shooting ? Draw.sceneTheme() : nil) {
             let host = FakeHost(theme: name)
-            host.keep("notes.json", NotesTab.some)
+            host.keep("notes.json", NotesTab.tidy)
             let notes = NotesPanel(host: host)
             notes.opened()
             Draw.panel(notes, "themes/\(name)", theme: theme)

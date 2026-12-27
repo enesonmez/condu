@@ -10,10 +10,10 @@ import ConduCore
 extension Draw {
     /// Pictures are being written for the README.
     static var shooting: Bool { !(ProcessInfo.processInfo.environment["CONDU_SHOTS"] ?? "").isEmpty }
-    /// The colours the README's pictures show: Forest, half see-through.
-    static let readme = Theme.builtins().first { $0.name == "forest" }!.theme.withOpacity(50)
+    /// The colours the README's pictures show: what "Wallpaper" takes from the landscape.
+    static let readme = sceneTheme()
     /// The landscape shows this far around the island.
-    static let around = (side: 34.0, below: 40.0)
+    static let around = (side: 70.0, below: 64.0)
 
     /// The landscape in `w` × `h` points, and the same seen through frosted glass.
     static func scene(w: Double, h: Double) -> (plain: CGImage, frosted: CGImage) {
@@ -21,7 +21,7 @@ extension Draw {
         if let s = scenes[key] { return s }
         let plain = landscape(w: w, h: h)
         let ci = CIImage(cgImage: plain)
-        let blurred = ci.clampedToExtent().applyingGaussianBlur(sigma: 36).cropped(to: ci.extent)
+        let blurred = ci.clampedToExtent().applyingGaussianBlur(sigma: 18 * Double(plain.width) / w).cropped(to: ci.extent)
         let frosted = CIContext().createCGImage(blurred, from: ci.extent) ?? plain
         scenes[key] = (plain, frosted)
         return (plain, frosted)
@@ -29,7 +29,7 @@ extension Draw {
     private static var scenes: [String: (plain: CGImage, frosted: CGImage)] = [:]
 
     /// The landscape, then `shape` in it as glass: the landscape blurred, macOS' material, the theme's tint.
-    /// `notch`, in the picture's points, is drawn black under the glass, as the screen has it.
+    /// `notch`, in the picture's points, is black over all of it: the screen has no pixels there.
     static func backdrop(_ p: Painter, w: Double, h: Double, shape: CGPath, theme: Theme, notch: Rect? = nil) {
         let s = scene(w: w, h: h), ctx = p.ctx
         func put(_ image: CGImage) {
@@ -40,13 +40,11 @@ extension Draw {
             ctx.restoreGState()
         }
         put(s.plain)
-        if let n = notch { p.fill(n, RGBA(0, 0, 0), radius: 8) }
         ctx.saveGState()
         ctx.addPath(shape)
         ctx.clip()
         if theme.backdrop == .glass {
             put(s.frosted)
-            if let n = notch { p.fill(n, RGBA(0, 0, 0), radius: 8) }
             // What NSVisualEffectView's .hudWindow and .popover lay over the blur.
             ctx.setFillColor((theme.isLight ? RGBA(0xF4, 0xF4, 0xF6, 0x70) : RGBA(0x18, 0x18, 0x1A, 0x48)).cg)
             ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
@@ -54,6 +52,7 @@ extension Draw {
         ctx.setFillColor((theme.backdrop == .glass ? theme.tint : theme.tint.alpha(1)).cg)
         ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
         ctx.restoreGState()
+        if let n = notch { p.fill(n, RGBA(0, 0, 0), radius: 8) }
     }
 
     /// The colours the "Wallpaper" theme takes from the landscape.
@@ -68,74 +67,59 @@ extension Draw {
         return WallColours.theme(of: out)
     }
 
-    /// Morning over wooded hills: a sky, a low sun, ridges that darken as they come near, and pines in front.
+    /// Folds of silk under an evening sky, the width of `w`, from the top. Painted once, pixel by pixel.
     private static func landscape(w: Double, h: Double) -> CGImage {
-        let scale = 2.0
-        let ctx = CGContext(data: nil, width: Int(w * scale), height: Int(h * scale), bitsPerComponent: 8, bytesPerRow: 0,
-                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        ctx.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
-        // Points from the bottom here (Core Graphics' own way); `y(t)` is a share of the height from the top.
-        func y(_ t: Double) -> Double { h * (1 - t) }
-        let space = CGColorSpace(name: CGColorSpace.sRGB)!
-        func gradient(_ stops: [(RGBA, CGFloat)]) -> CGGradient {
-            CGGradient(colorsSpace: space, colors: stops.map { $0.0.cg } as CFArray, locations: stops.map { $0.1 })!
-        }
-        ctx.drawLinearGradient(gradient([(RGBA(0x2E, 0x5C, 0x7A), 0), (RGBA(0x6F, 0x9F, 0xB4), 0.55), (RGBA(0xE9, 0xD8, 0xB4), 1)]),
-                               start: CGPoint(x: 0, y: h), end: CGPoint(x: 0, y: y(0.62)), options: [.drawsAfterEndLocation])
-        let sun = CGPoint(x: w * 0.74, y: y(0.5))
-        ctx.drawRadialGradient(gradient([(RGBA(0xFF, 0xEC, 0xC2, 0xE0), 0), (RGBA(0xFF, 0xD9, 0x9A, 0), 1)]),
-                               startCenter: sun, startRadius: 0, endCenter: sun, endRadius: CGFloat(h * 0.45), options: [])
-
-        // The same ridge every time: no randomness in a test picture.
-        func ridge(top: Double, swing: Double, waves: [(Double, Double)], colour: RGBA) {
-            let path = CGMutablePath()
-            path.move(to: CGPoint(x: 0, y: 0))
-            var x = 0.0
-            while x <= w + 4 {
-                let u = x / w
-                let lift = waves.reduce(0) { $0 + sin(u * $1.0 * .pi * 2 + $1.1) } / Double(waves.count)
-                path.addLine(to: CGPoint(x: x, y: y(top) + lift * swing * h))
-                x += 4
-            }
-            path.addLine(to: CGPoint(x: w, y: 0))
-            path.closeSubpath()
-            ctx.addPath(path)
-            ctx.setFillColor(colour.cg)
-            ctx.fillPath()
-        }
-        ridge(top: 0.6, swing: 0.06, waves: [(1.3, 0.4), (2.9, 1.7)], colour: RGBA(0x7F, 0xA4, 0x9C))
-        ridge(top: 0.68, swing: 0.07, waves: [(1.7, 2.2), (4.1, 0.3)], colour: RGBA(0x4C, 0x7A, 0x63))
-        ridge(top: 0.77, swing: 0.05, waves: [(2.3, 1.1), (5.3, 2.9)], colour: RGBA(0x2D, 0x56, 0x3F))
-
-        // Two rows of pines, the near one larger and darker.
-        func pines(base: Double, size: Double, step: Double, colour: RGBA, seed: Double) {
-            ctx.setFillColor(colour.cg)
-            var x = -step / 2
-            var i = seed
-            while x < w + step {
-                i += 1
-                let tall = size * (0.75 + 0.35 * abs(sin(i * 1.93)))
-                let foot = y(base) + sin(i * 0.71) * size * 0.08
-                let half = tall * 0.24
-                let tree = CGMutablePath()
-                for tier in 0..<3 {
-                    let t = Double(tier), bottom = foot + tall * (0.12 + 0.26 * t), width = half * (1 - 0.24 * t)
-                    tree.move(to: CGPoint(x: x - width, y: bottom))
-                    tree.addLine(to: CGPoint(x: x, y: bottom + tall * 0.42))
-                    tree.addLine(to: CGPoint(x: x + width, y: bottom))
-                    tree.closeSubpath()
-                }
-                tree.addRect(CGRect(x: x - half * 0.1, y: foot, width: half * 0.2, height: tall * 0.16))
-                ctx.addPath(tree)
-                ctx.fillPath()
-                x += step * (0.7 + 0.5 * abs(sin(i * 2.71)))
-            }
-        }
-        pines(base: 0.82, size: h * 0.14, step: h * 0.05, colour: RGBA(0x1F, 0x45, 0x30), seed: 3)
-        ridge(top: 0.88, swing: 0.025, waves: [(3.1, 0.6), (7.0, 1.9)], colour: RGBA(0x16, 0x36, 0x25))
-        pines(base: 0.97, size: h * 0.24, step: h * 0.08, colour: RGBA(0x0D, 0x24, 0x18), seed: 11)
-        return ctx.makeImage()!
+        let tall = min(evening.height, Int((Double(evening.width) * h / w).rounded()))
+        return evening.cropping(to: CGRect(x: 0, y: 0, width: evening.width, height: tall)) ?? evening
     }
+
+    private static let evening: CGImage = {
+        let wide = 1400, tall = 788
+        typealias RGB = (Double, Double, Double)
+        func c(_ hex: Int) -> RGB { (Double(hex >> 16 & 255) / 255, Double(hex >> 8 & 255) / 255, Double(hex & 255) / 255) }
+        func mix(_ a: RGB, _ b: RGB, _ t: Double) -> RGB {
+            let t = min(1, max(0, t))
+            return (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t, a.2 + (b.2 - a.2) * t)
+        }
+        func ease(_ t: Double) -> Double { let u = min(1, max(0, t)); return u * u * (3 - 2 * u) }
+        // Far to near: where it lies, how high it swings, how often, from where; its lit crest and its shade.
+        let folds: [(y: Double, swing: Double, waves: Double, from: Double, lit: RGB, shade: RGB)] = [
+            (0.50, 0.055, 1.1, 0.2, c(0xE77A86), c(0x9A4A86)), (0.58, 0.070, 1.4, 1.9, c(0xD9688A), c(0x5F3A86)),
+            (0.67, 0.075, 1.0, 3.4, c(0x8A5BB8), c(0x2C3A86)), (0.76, 0.070, 1.6, 0.9, c(0x3F86C9), c(0x123F78)),
+            (0.86, 0.060, 1.2, 2.6, c(0x2BB3B8), c(0x0A3A55)),
+        ]
+        let sky = [c(0x10164A), c(0x4B3F9E), c(0xC9689F), c(0xFFB48A)], crest = c(0xFFF1DC)
+        var pixels = [UInt8](repeating: 255, count: wide * tall * 4)
+        pixels.withUnsafeMutableBufferPointer { all in
+            let out = all.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: tall) { row in
+                let y = Double(row) / Double(tall)
+                let above = mix(mix(mix(sky[0], sky[1], ease(y / 0.30)), sky[2], ease((y - 0.16) / 0.30)), sky[3], ease((y - 0.36) / 0.24))
+                for col in 0..<wide {
+                    let x = Double(col) / Double(wide), dx = (x - 0.72) * Double(wide) / Double(tall), dy = y - 0.47
+                    let sun = exp(-(dx * dx + dy * dy) / 0.09) * 0.42
+                    var v = (above.0 + sun, above.1 + sun * 0.6, above.2 + sun * 0.36)
+                    for f in folds {
+                        let turn = 2 * Double.pi * f.waves * x
+                        let d = y - f.y - f.swing * (sin(turn + f.from) + 0.45 * sin(2.1 * turn + f.from * 1.7))
+                        if d < 0 { let dim = 1 - 0.28 * exp(d / 0.05); v = (v.0 * dim, v.1 * dim, v.2 * dim) }
+                        guard d > -0.002 else { continue }
+                        let deep = max(0, d), light = 0.75 + 0.25 * sin(turn + f.from + 1.2)
+                        let fold = mix(mix(f.lit, f.shade, (1 - exp(-deep / 0.085)) * (1.15 - 0.35 * light)), crest, exp(-deep / 0.006) * 0.35 * light)
+                        v = mix(v, fold, d * Double(tall) / 1.6 + 0.5)
+                    }
+                    let at = (row * wide + col) * 4
+                    out[at] = UInt8(min(1, max(0, v.0)) * 255)
+                    out[at + 1] = UInt8(min(1, max(0, v.1)) * 255)
+                    out[at + 2] = UInt8(min(1, max(0, v.2)) * 255)
+                }
+            }
+        }
+        return pixels.withUnsafeMutableBytes { raw in
+            CGContext(data: raw.baseAddress, width: wide, height: tall, bitsPerComponent: 8, bytesPerRow: wide * 4,
+                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!.makeImage()!
+        }
+    }()
 
     /// The closed island as its screen shows it. Shooting, on the landscape and over the notch; otherwise in its colour alone.
     @discardableResult

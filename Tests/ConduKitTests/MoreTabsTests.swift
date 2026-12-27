@@ -587,6 +587,14 @@ extension FakeHost {
         Draw.panel(panel, "shelf/empty")
         Draw.panel(panel, "shelf/empty-narrow", w: Draw.narrow.w)
 
+        // For the pictures in the documents: no overlong name.
+        let shown = FakeHost()
+        let tidy = ShelfPanel(host: shown)
+        tidy.opened()
+        tidy.dropped(files(shown, ["Budget 2026.xlsx", "holiday.jpg", "Contract.pdf", "notes.txt", "song.m4a",
+                                   "archive.zip", "talk.key", "plan.rtf", "logo.png", "clip.mov"]))
+        Draw.panel(tidy, "shelf/tidy")
+
         let urls = files(host, ["Budget 2026.xlsx", "holiday.jpg", "A contract with a very long name that goes on and on (final, signed).zip",
                                 "notes.txt", "song.m4a", "archive.zip", "talk.key", "plan.rtf", "logo.png", "clip.mov", "data.csv", "fonts.ttf"])
         #expect(panel.accepts(urls))

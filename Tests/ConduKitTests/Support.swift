@@ -113,7 +113,8 @@ enum Draw {
             // As in the island: the shape includes the shoulders, and the tab sits 14 points inside its body.
             let shape = IslandShape.path(Rect(x: mx, y: 0, w: width, h: height), radius: 22, shoulder: shoulder, hanging: true)
             if shooting {
-                backdrop(p, w: width + 2 * mx, h: height + mb, shape: shape, theme: theme)
+                backdrop(p, w: width + 2 * mx, h: height + mb, shape: shape, theme: theme,
+                         notch: Rect(x: mx + (width - 179) / 2, y: -8, w: 179, h: top + 8))
                 p.ctx.translateBy(x: CGFloat(mx), y: 0)
             } else {
                 p.ctx.addPath(shape)

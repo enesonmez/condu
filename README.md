@@ -17,7 +17,7 @@ Point at the top of the screen and they are there; move away and they are gone.
 
 **Free** and open source · **3 MB** · **macOS 11+** · **Apple silicon**
 
-<img src="docs/pictures/tour.gif" width="640" alt="The open island going through eight of its tabs: Calendar, Music, Search, Widgets, Clipboard, Wallpapers, Task Manager and Quick Controls">
+<img src="docs/pictures/tour.gif" width="640" alt="The island opens out of a Mac's notch when the pointer comes near, shows Calendar, Notes, File shelf, Task Manager, Clipboard and Music, and closes again">
 
 <sub><b>Made by <a href="https://github.com/enesonmez">@enesonmez</a> and <a href="https://github.com/mustgndgd">@mustgndgd</a></b></sub>
 

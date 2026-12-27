@@ -12,15 +12,15 @@ copy() {
     [ -f "$from/$1.png" ] || { echo "pictures: $from/$1.png is missing" >&2; exit 1; }
     cp "$from/$1.png" "$to/$2.png"
 }
-copy notes/some notes
-copy todo/some todo
+copy notes/tidy notes
+copy todo/tidy todo
 copy calendar/with-calendars calendar
 copy calendars/three calendars
 copy search/results search
 copy search/sum search-sum
 copy search/row search-apps
 copy ai/all ai
-copy shelf/files shelf
+copy shelf/tidy shelf
 copy clipboard/all clipboard
 copy weather/report widgets
 copy wallpapers/chosen wallpapers

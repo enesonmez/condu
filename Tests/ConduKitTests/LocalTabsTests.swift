@@ -11,6 +11,11 @@ import Testing
         Note(id: 4, text: "A very long first line that will not fit into the narrow list at the left side of the tab at all", atMs: 1_796_300_000_000),
     ]
 
+    /// The same without the overlong one: for the pictures in the documents.
+    static let tidy: [Note] = some.dropLast() + [
+        Note(id: 4, text: "Monday's meeting\n- send the slides before ten\n- ask about the budget\n- lunch with Jo at noon", atMs: 1_796_300_000_000),
+    ]
+
     @Test func drawsWithNothingAndWithNotes() {
         let empty = FakeHost()
         let blank = NotesPanel(host: empty)
@@ -21,6 +26,11 @@ import Testing
         host.keep("notes.json", Self.some)
         let panel = NotesPanel(host: host)
         panel.opened()
+        let shown = FakeHost()
+        shown.keep("notes.json", Self.tidy)
+        let tidy = NotesPanel(host: shown)
+        tidy.opened()
+        Draw.panel(tidy, "notes/tidy")
         let p = Draw.panel(panel, "notes/some")
         Draw.panel(panel, "notes/some-narrow", w: Draw.narrow.w)
         Draw.panel(panel, "notes/some-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
@@ -162,12 +172,12 @@ import Testing
     init() { TestClock.set() }
     deinit { TestClock.reset() }
 
-    func filled() -> (FakeHost, TodoPanel) {
+    func filled(tidy: Bool = false) -> (FakeHost, TodoPanel) {
         let host = FakeHost()
         let panel = TodoPanel(host: host)
         panel.opened()
         for line in ["pay rent friday", "buy milk", "report tomorrow 9:30", "water the plants", "book the train to Izmir in 3 days",
-                     "a task with a great many words that goes on and on until it can no longer fit into its row 6pm"] {
+                     tidy ? "send the slides 6pm" : "a task with a great many words that goes on and on until it can no longer fit into its row 6pm"] {
             panel.fieldCommitted("todo.new", line)
         }
         return (host, panel)
@@ -193,6 +203,10 @@ import Testing
         let empty = TodoPanel(host: host)
         empty.opened()
         Draw.panel(empty, "todo/empty")
+        // (Its host has to outlive the drawing.)
+        let (shown, tidy) = filled(tidy: true)
+        tidy.fieldChanged("todo.new", "call the bank at 4pm")
+        withExtendedLifetime(shown) { _ = Draw.panel(tidy, "todo/tidy") }
         let (full, panel) = filled()
         panel.fieldChanged("todo.new", "call the bank at 4pm")
         Draw.panel(panel, "todo/some")
