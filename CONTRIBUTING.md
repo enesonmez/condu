@@ -171,9 +171,9 @@ that is still to be tried is marked as a pre-release on GitHub instead.
 5. Download it with a browser, on a Mac that never had this build, and try it.
 6. `gh release edit v0.1.0 --prerelease=false --latest`. From now on installed
    Condus are offered it.
-7. Correct what the release made untrue. After the first one that is every "no
-   release yet": in the README (the top, Status, Install, Updates, Coming next),
-   at the top of `CHANGELOG.md` and in `docs/ROADMAP.md`.
+7. Correct what the release made untrue: the version and its date in the README
+   (Status), the version at the top of `PRIVACY.md`, and `docs/ROADMAP.md`. The
+   README's download link leads to the latest release by itself.
 
 Needed once, before the first:
 

@@ -49,10 +49,11 @@ done, which no test can do:
   [TEST-PLANI.md](TEST-PLANI.md), section 9 (in Turkish). Its open boxes are
   the work that is left.
 
-## Next: the first release
+## Next: the first update
 
-How a release is made is in
-[CONTRIBUTING.md](../CONTRIBUTING.md#releases). Before the first one:
+0.1.0, the first release, is out since 27 December 2026. How a release is made is
+in [CONTRIBUTING.md](../CONTRIBUTING.md#releases). What the first one needed, and
+what comes after it:
 
 - [x] The Apple Developer membership and its "Developer ID Application"
       certificate; Apple took a trial package (2026-12-27).
@@ -60,7 +61,8 @@ How a release is made is in
       in the program (2026-12-27).
 - [x] Condu started on macOS 27: a second person ran all its tests there and
       used it by hand (2026-12-24).
-- [ ] 0.1.0 as a pre-release, tried from a browser's download; then for everybody.
+- [x] 0.1.0 as a pre-release, tried from a browser's download; then for everybody
+      (2026-12-27).
 - [ ] 0.1.1, to see a real update.
 
 ## Out of scope

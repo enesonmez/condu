@@ -11,11 +11,14 @@
 ![Size: about 2.9 MB](https://img.shields.io/badge/size-2.9%20MB-brightgreen)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
+### [Download Condu for Mac](https://github.com/enesonmez/condu/releases/latest)
+
+[How to install](#install) · [All releases](https://github.com/enesonmez/condu/releases)
+
 Owners: [@enesonmez](https://github.com/enesonmez) · [@mustgndgd](https://github.com/mustgndgd)
 
-> **It is early.** The island and all fifteen of its tabs work, and there is
-> no release to download yet. Most of it was tried by hand, but on macOS 26
-> and 27 only.
+> **It is early.** The island and all fifteen of its tabs work. Most of it was
+> tried by hand, but on macOS 26 and 27 only.
 > [Status](#status) says exactly what works and what is proven.
 
 </div>
@@ -65,7 +68,7 @@ at it and it opens downwards into a row of tabs.
 
 ## Status
 
-Version 0.1.0, not released. All seven phases are written; the last one,
+Version 0.1.0, out since 27 December 2026. All seven phases are written; the last one,
 phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -91,8 +94,6 @@ and the [keys](#keys) that work in every app.
 
 **Not there yet**
 
-- **A release.** There is nothing to download: build it yourself, see
-  [Build it yourself](#build-it-yourself). See [Coming next](#coming-next).
 - What macOS has no public way for, or no reader for: making MP3, what plays in a
   browser, the graphics processor in the Task Manager, switching Bluetooth, Night
   Shift, Focus or the brightness, and spreadsheets without LibreOffice. The why of
@@ -141,38 +142,41 @@ and the [keys](#keys) that work in every app.
   updated.
 - "Start when I log in" works on macOS 26.3.1. macOS 11 and 12 need another way
   of doing it, which nobody has tried.
-- **Updates and the packaged app.** No real release was ever fetched: the updater
-  was tried with a made-up key, a made-up feed and a server on the same Mac, in
-  a test's folder and not in Applications. `make package` was run on this Mac
-  only, and a copy that was really downloaded has not been opened on any Mac.
+- **Updates and the downloaded app.** "Look now" was tried with the real address,
+  but 0.1.0 is the first release, so no real update was ever installed: that was
+  tried with a made-up key, a made-up feed and a server on the same Mac, in a
+  test's folder and not in Applications. Nor is it known yet whether macOS keeps
+  Condu's permissions over an update. The released `.dmg` was downloaded and
+  opened on the Mac it was made on, not on one that never had Condu.
 - Memory and processor use were measured on one Mac only
   ([Performance](#performance)). What Condu takes from the battery, and any of
   it on macOS 11 to 15, was not.
 
 ## Install
 
-There is no download yet. Until the first release, build it yourself: it takes
-one command and no Xcode. See [Build it yourself](#build-it-yourself).
+1. Download the `.dmg` from the
+   [latest release](https://github.com/enesonmez/condu/releases/latest).
+2. Open it and drag Condu to Applications.
+3. Start Condu from there. macOS asks once whether you want to open an app from
+   the internet.
 
 Condu needs a Mac with Apple silicon and macOS 11 (Big Sur) or later. It does
-not run on Intel Macs.
+not run on Intel Macs. You can also [build it yourself](#build-it-yourself): it
+takes one command and no Xcode.
 
 ### A copy you downloaded
 
-`make package` makes a `.dmg` (open it and drag Condu to Applications) and a
-`.zip`. The makers' are signed with an Apple Developer ID and checked by Apple:
-macOS' own check takes them, though no copy that was really downloaded has been
-opened yet. A package made without such a certificate is refused at the first
-start if it came from the internet. If you trust where it came from: try to open
-it once, then press **Open Anyway** under System Settings, Privacy & Security. On
-older versions of macOS, right-click the app and choose **Open**. An app you
-built yourself opens without that question.
+The releases here are signed with an Apple Developer ID and checked by Apple. A
+package that somebody made with `make package` and without such a certificate is
+refused at the first start if it came from the internet. If you trust where it
+came from: try to open it once, then press **Open Anyway** under System Settings,
+Privacy & Security. On older versions of macOS, right-click the app and choose
+**Open**. An app you built yourself opens without that question.
 
 ### Updates
 
-Condu can install a newer version of itself, from this project's releases on
-GitHub. **There is no release yet,** so today "Look now" says that the update
-address didn't answer. Once there is one:
+Condu can install a newer version of itself, from this project's
+[releases](https://github.com/enesonmez/condu/releases) on GitHub:
 
 - **Settings, General, Look for updates** (off at first) looks a minute after each
   start and once a day; **Look now** looks at once. Either only tells you.
@@ -711,13 +715,12 @@ target = "https://example.com/"          # or the path of an app: "/Applications
 
 ## Coming next
 
-Everything that was planned is written. What is left before a first release:
+Everything that was planned is written and released. What is left:
 
 - **Trying by hand what no test can show.** The list is under
   [Not proven yet](#status).
-- **A release.** The updater, its key and its address are in place
-  ([Updates](#updates)), and Apple has checked a trial package. What is left is to
-  publish one, and to try it from a real download.
+- **A second release,** which will show whether an installed Condu
+  [updates itself](#updates) as it should.
 
 ### Not coming
 

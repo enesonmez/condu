@@ -1,10 +1,18 @@
 # Changelog
 
 This file follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-layout; version numbers follow [Semantic Versioning](https://semver.org/). No
-version has been released yet.
+layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Tried by hand: the first release
+
+On 27 December 2026, by the user, on the Mac Condu is made on. The `.dmg` of 0.1.0
+was downloaded with a browser and dragged to Applications; macOS asked only
+whether to open an app from the internet. "Look now" worked with the real
+address. Every macOS permission had to be given once more: the copy before was
+signed with another certificate. Not tried: the `.zip`, a Mac that never had
+Condu, and an update.
 
 ## [0.1.0] - 2026-12-27
 

@@ -910,4 +910,5 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `GU-4` `make update-key` gerçek oturum Anahtar Zinciri'nde; `make package`
       sonra anahtarı sormadan okuyor.
 - [ ] `GU-5` Apple onaylı `.dmg` ve `.zip`, tarayıcıyla indirilince "Yine de Aç"
-      istemeden açılıyor; Condu'yu hiç görmemiş bir Mac'te de.
+      istemeden açılıyor; Condu'yu hiç görmemiş bir Mac'te de. (27 Aralık 2026:
+      `.dmg` yapıldığı Mac'te böyle açıldı. `.zip` ve başka bir Mac kaldı.)

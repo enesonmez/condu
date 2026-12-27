@@ -739,7 +739,7 @@ Turkish). The code is `Sources/ConduKit/System/Updater.swift`.
 It needs the public half of the makers' key in the program (`Updater.key`) and an
 address in the settings (`[update] feed`; at first this project's releases on
 GitHub). With either empty nothing is asked and nothing is installed. **No real
-update was ever fetched:** there is no release yet.
+update was ever installed:** 0.1.0 is the first release.
 
 **When something goes online.** Looking fetches one small file, the feed (at most
 16 KB): by itself only while "Look for updates" is on (off by default), otherwise
