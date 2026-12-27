@@ -8,8 +8,27 @@ version has been released yet.
 
 ## [0.1.0] - 2026-12-27
 
-The first version. All fifteen tabs work. Below is what was done on the way to
-it, the latest at the top.
+The first version of Condu: a Dynamic Island for the Mac's notch. Point at the top of the screen and it opens into a row of tabs.
+
+- **Fifteen tabs:** Music, Search, AI, Calendar, Todo, Notes, Widgets, Wallpapers, File shelf, Task Manager, Screen time, Clipboard, Notifications, Quick Controls and Tools.
+- **Popups** for the volume, the microphone, the charger, Caps Lock, Bluetooth, Wi-Fi and new notifications.
+- **Private and small:** no account, no tracking, about 3 MB, 12 languages. It goes online only [for what you ask for](https://github.com/enesonmez/condu#what-goes-online).
+
+**Install:** open `Condu-0.1.0.dmg` and drag Condu to Applications. It needs a Mac with Apple silicon and macOS 11 or later, and is signed and checked by Apple. Every macOS permission is optional. To hear of new versions, switch on "Look for updates" in Settings, General.
+
+**Good to know**
+
+- It was used by hand on macOS 26 and 27 only, not yet on macOS 11 to 15.
+- VoiceOver can't read the island yet.
+- Much of the wording in ten of the languages comes from a language model, and no native speaker has read it yet.
+- Spreadsheets and presentations are converted only if LibreOffice is installed.
+
+[What works and what is not proven yet](https://github.com/enesonmez/condu#status) · [Report a problem](https://github.com/enesonmez/condu/issues)
+
+## [Before 0.1.0]
+
+What was done on the way to the first version, the latest at the top. It has a
+heading of its own so that the release's page on GitHub shows only the above.
 
 ### Added: the updates' key and address, and a package Apple has checked
 
