@@ -739,7 +739,7 @@ Everything that was planned is written. What is left before a first release:
 | Esc, in the weather's place field | Leaves the field; the place stays as it was |
 | Esc, in the Wi-Fi or Bluetooth list | Goes back to the tiles |
 | Volume up, volume down and mute, in any app | Show the level in the island, with or without macOS' own popup: see [The volume keys](#the-island) |
-| ⇧⌥ with a volume key (with that permission) | A quarter of a step |
+| ⇧⌥ with a volume key (with the Accessibility permission) | A quarter of a step |
 | Esc | Closes the island |
 
 ⌥Space is registered with macOS' own hot key service, which needs no
@@ -839,7 +839,7 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Paste a calendar's link into "Your calendars" | that link's own host (Google, Outlook, Todoist, or wherever the link points): once to check it, then at every start, every 30 minutes while Condu runs (after the Mac slept, soon after it wakes), and when you open the Calendar tab after 5 minutes or more; also when the time zone changes or you press "Unlock…", and up to five times a minute apart when the first read failed | the link itself, which is the request; nothing else |
 | Type a place into the weather tile | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com` once in each run for where the place is, then `api.open-meteo.com`): when you open the Widgets tab, at most every 30 minutes, or 20 seconds after a failure | the place's name, then its position rounded to two decimals |
 | Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
-| Switch "a new wallpaper every day" on | the same service, for the chosen section: asked when Condu starts and when the day changes. Condu looks again every hour and when you change Spaces, and asks only if the last answer is more than two hours old or failed. The day's picture is fetched once, and once more when a larger screen is connected | the same |
+| Switch "a new wallpaper every day" on | the same service, for the chosen section: asked when Condu starts and when the day changes. The list is asked for once a day (Today's again after two hours, any after a failure), though Condu looks every hour and when you change Spaces. The day's picture is fetched once, and once more when a larger screen is connected | the same |
 | Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Play something in Spotify, once you have allowed Condu to ask it (the Music tab switched on) | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: when a song with another cover starts, also while the island is closed, because it shows the cover then too (not while it is a thin line, `music_line = true`) | a request for that picture; nothing else |
 | Switch "Look for updates" on (off at first) or press "Look now", once there is an update address and a key; today there is neither | that address: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
@@ -1025,7 +1025,8 @@ documents, the tile is left out.
 
 **Why can't it switch Bluetooth, Night Shift or Focus, or set the
 brightness?** For the same reason: there is no public way for an app to do
-it. Those tiles open the right page of System Settings. Wi-Fi, dark mode, the
+it. Bluetooth's tile opens a list of your devices, the others the right page of
+System Settings. Wi-Fi, dark mode, the
 volume, the sound output and the microphone do have one and are switched in
 place.
 

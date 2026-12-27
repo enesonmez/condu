@@ -27,12 +27,9 @@ section 17. Here is how to write the code.
   drives coming and going from `volumes.watch`. (Two tabs listen to
   `NSWorkspace`'s own notices directly: Calendar for the Mac waking up,
   Wallpapers for another Space coming to the front.)
-- A source that several things listen to (`audio`, `wifi`, `bluetooth`,
-  `power`: the Quick Controls tab and `SystemPopups`) gives a token back from
-  `watch` and takes it in `unwatch`. The Mac is listened to while there is at
-  least one listener (`Watchers`). The ones with a single listener (`music`,
-  `usage`, `notices`) have a plain `watch` and `unwatch`. `wireless` also works
-  with tokens; only `SystemPopups` listens to it.
+- A source that several things listen to gives a token back from `watch`: keep it
+  and hand it to `unwatch`, or the Mac is listened to for good. Which sources do is
+  in TEKNIK-TASARIM.md, "Watchers"; a new one uses that type.
 - `SystemPopups` listens to a source only while its popup is switched on.
 
 ## Slow work and requests

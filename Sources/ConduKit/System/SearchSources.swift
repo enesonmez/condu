@@ -1,6 +1,6 @@
 // Where Search looks: the apps on this Mac, and files by name from the Mac's
-// own index (Spotlight's). Nothing is read from inside any file, and nothing
-// leaves the Mac.
+// own index (Spotlight's); and the clipboard (`MacPasteboard`). Nothing is read
+// from inside any file, and nothing leaves the Mac.
 
 import AppKit
 import ConduCore

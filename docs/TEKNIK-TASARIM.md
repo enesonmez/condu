@@ -1045,12 +1045,11 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   (`WallDesk.ownIsBack`). Bu sırada yapılan birkaç tıklamadan sonuncusu geçerlidir
   (`WallChanges`). Masaüstündeki kartta halka ve onay işareti, konmakta olanda
   "Changing…" vardır.
-- **Kullanıcının kendi duvar kağıdı.** İlk değişiklikten önce her ekran için
-  dosyanın yolu ve ekrana nasıl oturtulduğu hatırlanır (`wallpapers/kept.json`);
-  bu yazılamazsa hiçbir şey değiştirilmez. Dosyanın kendisi kopyalanmaz,
-  taşınmaz, değiştirilmez. "Yours" aynı yolu macOS'e yeniden verir. Dosya
-  Masaüstü, Belgeler, İndirilenler, iCloud Drive ya da başka bir sürücüdeyse
-  kartı çizilmez (`WallDesk.readsWithoutAsking`): macOS bunun için izin sorardı.
+- **Kullanıcının kendi duvar kağıdı.** Neyin hatırlandığı (`wallpapers/kept.json`)
+  ve dosyaya dokunulmadığı
+  [SECURITY.md](../SECURITY.md#what-the-app-changes-outside-its-own-folder-today)
+  içindedir. Dosya macOS'in koruduğu bir klasördeyse kartı çizilmez
+  (`WallDesk.readsWithoutAsking`): macOS bunun için izin sorardı.
 - **Her gün yeni resim.** Çiplerin sağındaki yuvarlak ok görünen bölümü seçer
   (`[wallpapers] daily = true`, `section`). Bölümün o günkü ilk resmi günde bir
   kez konur, ada kapalıyken de: Condu başlarken, saatte bir ve gün değişince
@@ -1081,14 +1080,12 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   gösterdiğini söyleyemiyorsa hiçbir şey silinmez; hiçbir bölümün listelemediği
   kartlar silinir.
 - **Sekme açılmadan** hiçbir şey sorulmaz ("her gün" açık değilse).
-- **Sınırlar.** macOS yalnızca öndeki Space'in resmini değiştirir ve diğer
-  Space'lerin ne gösterdiğini söylemez. Hareketli duvar
-  kağıtlarının (macOS 14 ve sonrası) hepsi için aynı yer tutucu dosyayı bildirir
-  (`Desktop.standIn`, `DefaultDesktop.heic`'in gösterdiği yer; 20 Aralık 2026'da
-  macOS 26.3.1'de Sonoma Ufuk seçiliyken görüldü). Bu dosya kullanıcının resmi
-  sayılmaz: kartta çizilmez, masaüstüne konmaz, "Wallpaper" renkleri ondan alınmaz.
-  Böyle bir duvar kağıdını değiştirmek altı saniye içinde ikinci tıklamayı ister
-  (`WallpapersPanel.mayChange`); "Yours" Sistem Ayarları'nı açar.
+- **Hareketli duvar kağıtları** (macOS 14 ve sonrası; sınırları SECURITY.md'nin aynı
+  bölümünde). macOS hepsi için aynı yer tutucu dosyayı bildirir (`Desktop.standIn`,
+  `DefaultDesktop.heic`'in gösterdiği yer; 20 Aralık 2026'da macOS 26.3.1'de Sonoma
+  Ufuk seçiliyken görüldü). Bu dosya kullanıcının resmi sayılmaz: kartta çizilmez,
+  "Wallpaper" renkleri ondan alınmaz. İkinci tıklama altı saniye beklenir
+  (`WallpapersPanel.mayChange`).
 
 ### Masaüstünün resminden renk
 
@@ -1225,8 +1222,9 @@ Kurallar:
   `*.scdn.co`, `*.spotifycdn.com`) `Net` ile, en çok 3 MB olarak getirilir.
   Yalnızca gösterilen parçanın kapağı istenir, çalar parçanın adını söyledikten
   hemen sonra (parça değişirken eskisinin kapağını verebilir). Gösterilen çalar
-  değişince, kapağı yoksa, o çalara yeniden sorulur. Aynı adres art arda iki kez
-  getirilmez (`fetched`: bir albümün parçaları kapağı paylaşır). Kapalı ada ince
+  değişince, kapağı yoksa, o çalara yeniden sorulur. Son gösterilen
+  kapağın adresi yeniden gelirse resim yeniden getirilmez (`fetched`: bir albümün
+  parçaları kapağı paylaşır). Kapalı ada ince
   çizgiyken (`music_line`) kapak görünmez ve istenmez; sekme açılınca ya da ayar
   değişince istenir (`leftOut`). Kapak yalnızca bellekte, en çok 264 piksele
   küçültülmüş olarak durur.
@@ -1719,12 +1717,9 @@ yazamadığı (`ConvertPictures.canWrite`).
 3. İmza: kullanıcının anahtar zincirinde "Condu Local Signing" varsa onunla
    (`make signing` bir kez oluşturur), yoksa geçici (ad hoc); `CONDU_SIGN=-`
    geçici olanı ister. Hardened runtime, iki yetki: Apple Events ve Konum
-   (`Resources/Condu.entitlements`). macOS izinleri
-   imzanın gereğine (`designated requirement`) bağlar: geçici imzada bu,
-   derlemenin kendi özetidir (her derleme başka uygulamadır), sertifikayla paket
-   kimliği ve sertifikadır (izin derlemeden derlemeye kalır). Anahtar Zinciri
-   böyle değildir: Apple takımı olmayan uygulamada anahtarı yine derlemeye
-   bağlar; "Unlock…" her derlemeden sonra gerekir.
+   (`Resources/Condu.entitlements`). İmzanın
+   izinlere ve anahtara etkisi [SECURITY.md](../SECURITY.md#signature-and-entitlements)
+   içindedir.
 
 `scripts/package.sh` (`make package`) dağıtılanı yapar:
 

@@ -22,8 +22,8 @@ page describes that model as it is in the code today.
 - It starts a program in three cases only, each after a click or key of the
   user and all through one file, `Sources/ConduKit/System/Run.swift`, with a
   list that is written in that file: macOS' own `/usr/sbin/screencapture` for
-  a screenshot, LibreOffice's `soffice` to convert a spreadsheet or a
-  presentation if the user installed LibreOffice in `/Applications`, and
+  a screenshot, LibreOffice's `soffice` to convert a spreadsheet, a
+  presentation or a PDF into Word if the user installed LibreOffice in `/Applications`, and
   macOS' own `/usr/bin/ditto` to unpack an update (see "Updates"). There is
   no `osascript`, no shell and no other program; at launch and at rest it
   starts none. AppleScript is run inside the app. See "How Condu starts a
@@ -143,7 +143,9 @@ fails. The exact patterns are in the script; they are about:
 | SwiftUI; a dependency named in `Package.swift` | nowhere |
 | In the built binary: names of private frameworks or administrator calls, a path of the Mac it was built on; in its signature: entitlements that would weaken it | nowhere |
 
-A file is left out by its name alone: a line elsewhere that names it in a
+A line that ends in `// allowed: <reason>` is skipped; there are two, and both
+remove the tests' own socket, which the packaged app does not have. A file is left
+out by its name alone: a line elsewhere that names it in a
 comment is still found. The gates refuse to judge an app built before the
 source last changed (`scripts/check-size.sh`). `make package` puts the very app it
 packs through the same gates.
@@ -412,7 +414,8 @@ yet".
 Switching Bluetooth itself, Night Shift and Focus; reading or setting the
 brightness; what plays in a browser; how busy the graphics processor is; a
 Bluetooth device's battery; dismissing a notification in Notification Centre.
-The tiles for the first four open the page of System Settings. Joining a
+The tiles for Night Shift, Focus and the brightness open the page of System
+Settings; Bluetooth's opens the list of devices. Joining a
 Wi-Fi network is not offered either (it needs the network's password).
 Touching the Dock is among the things that are not allowed, and is not done.
 
@@ -637,7 +640,8 @@ picture's bytes.
 
 A Condu started with `--e2e` never reaches the internet by itself: its requests
 go to a small server the test starts on 127.0.0.1 (`CONDU_NET`, not read at all
-without `--e2e`), or nowhere. It also gets stand-ins for what reaches into
+without `--e2e`), or nowhere. Only a test run by hand asks the real services
+(`CONDU_NET=live`). It also gets stand-ins for what reaches into
 macOS: the players, the switches, the desktop picture, the Keychain, the screen,
 Notification Centre, what runs and every started program but one: `ditto`
 really runs, on an archive the test made itself. So a test changes

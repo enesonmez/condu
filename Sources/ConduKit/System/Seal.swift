@@ -1,5 +1,6 @@
 // Seals what must not be readable on the disk (AES-GCM): the links of followed
-// calendars and private clipboard text. The key is kept in the user's login
+// calendars and private clipboard text. Below it: the drives (`MacVolumes`) and
+// the sounds (`Chime`). The key is kept in the user's login
 // Keychain, where only this user's session gets at it: another account can't
 // read what was sealed, nor does the data folder alone open elsewhere. With
 // a data folder of its own (`--data-dir`, tests) the key is a file in that

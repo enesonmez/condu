@@ -294,8 +294,8 @@ devices; the volume, the battery and the other switches.
   device connected or disconnected, light or dark. Each is done with the
   public call macOS has for it; dark mode goes through System Events, for
   which macOS asks you once (Automation). Night Shift, Focus, the brightness
-  and Bluetooth itself are not changed by Condu at all: their tiles open
-  System Settings.
+  and Bluetooth itself are not changed by Condu at all: the first three tiles
+  open System Settings, Bluetooth's opens the list of your devices.
 
 ### The volume keys and Caps Lock
 
@@ -378,7 +378,7 @@ request today's Condu can make:
 | Paste a calendar's link | the link's own host (Google, Outlook, Todoist, or wherever it points) | once to check it; then at every start, every 30 minutes (after the Mac slept, soon after it wakes), when the Mac's time zone changes, after "Unlock…", and when the Calendar tab is opened after 5 minutes or more; one that has not answered since the start, a minute later, up to five times | a request for that link |
 | Type a place for the weather | [Open-Meteo](https://open-meteo.com): `geocoding-api.open-meteo.com`, `api.open-meteo.com` | the name once per run of Condu; the weather when the Widgets tab is opened, at most every 30 minutes (after a failure, again after 20 seconds) | the place's name; then its position, rounded to two decimals |
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
-| Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour, when the day changes and, if something is still missing then, when you change Spaces (after a failure, 20 seconds later at the earliest; never while an app is in full screen); the day's picture is fetched once, and once more when a larger screen is connected | the same |
+| Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour, when the day changes and, if something is still missing then (or, for Today, after two hours), when you change Spaces (after a failure, 20 seconds later at the earliest; never while an app is in full screen); the day's picture is fetched once, and once more when a larger screen is connected | the same |
 | Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Allow Condu to ask Spotify, with the Music tab switched on | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | when a song from Spotify with another cover than the last one shows, whether the tab is open or not: the closed island shows the cover too. Not while the closed island stays a thin line (`music_line = true`); then, and when one didn't come, when the tab is opened | a request for the cover's picture, at the address Spotify itself gave |
 | Switch "Look for updates" on (**Settings, General**; off by default), or press "Look now" there; both only once an update address is set (`[update] feed`) and the program has the makers' key, and today it has neither | the host of that address; after "Install and restart", the host the feed's file names for the package (that address is not part of what is signed; the package is tied to the feed by its size and hash) | with the switch on, a minute after each start and then once a day; with "Look now", at once; the package only when you press "Install and restart" | a plain request for the file: no number or name of your Mac, but, as in every request, the version of Condu that asks |
@@ -444,11 +444,9 @@ been tried, and Condu does not stop it.
   what it is missing.
 - Delete the data folder: `~/Library/Application Support/Condu/`. The app
   starts with empty settings the next time it opens.
-- To remove the app completely, switch off "Start when I log in" if it is on,
-  quit Condu, and delete `Condu.app` and the data folder. If you ever followed
-  a calendar or kept private copies, also delete "Condu key for calendar links and private copies"
-  (or "Condu clipboard key", its older name) in Keychain Access. If a wallpaper from Condu is on your desktop, put your own
-  back first: the picture is a file in the data folder.
+- To remove the app completely, follow the steps in the
+  [README](README.md#your-data): a key in your Keychain, a wallpaper and macOS'
+  permissions are outside the data folder.
 
 ## Questions
 

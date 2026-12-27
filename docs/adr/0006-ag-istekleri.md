@@ -2,6 +2,10 @@
 
 Durum: kabul edildi (Faz 3)
 
+**Not (27 Aralık 2026):** sorulan sunucuların listesi artık
+[PRIVACY.md](../../PRIVACY.md#what-goes-online) ile README'nin tablosundadır;
+SECURITY.md oraya bağlanır.
+
 ## Bağlam
 
 Faz 2'nin sonuna kadar uygulamada ağ kodu yoktu; belgeler bunu söz olarak

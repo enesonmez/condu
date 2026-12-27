@@ -283,7 +283,7 @@ final class NotificationsPanel: Panel {
     /// Nothing to list: all caught up, or why the Mac's own can't be shown.
     private func drawNothing(_ p: Painter, _ r: Rect) {
         if !system {
-            // Off until asked for: reading the centre is what makes macOS ask for access.
+            // Off until asked for: reading the centre touches a file macOS guards.
             p.ask("bell", tr("Show your Mac's notifications here?"),
                   tr("Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings."),
                   button: tr("Switch on"), Action("notice.enable"), in: r)

@@ -114,11 +114,8 @@ they switch it on in Settings.
   locked, is dropped.
   One that must be seen says `canWait: true` and is shown later. Only the
   answer to a volume key (`overFullscreen`) shows over an app in full screen.
-- A word popup (`Popup.Kind.word`) has room for one word and shows its
-  **title** only: the title is the state ("Muted", "64%"), the body names the
-  thing ("Microphone") and is not drawn.
-- `IslandController.said` is posted for Condu's own popups that must be seen (a
-  message with `canWait`); the Notifications tab keeps those under "Condu".
+- A word popup (`Popup.Kind.word`) draws its **title** only: put the state there
+  ("Muted"), and the thing it is about ("Microphone") in the body.
 - A tab that is live while the island is closed and is not Music (the timer)
   keeps the closed island at the "collapsed" size. Only Music gets the wider
   one with room for a title, and only with `[island] music_title = true` (off
@@ -147,10 +144,8 @@ they switch it on in Settings.
   have become readable (its list was opened, macOS' question was answered);
   `SystemPopups` then listens to it by name, until then through
   `services.wireless`.
-- **Tools** takes a drop only when it is the tab in front. The island decides
-  that (`dragEntered`): it asks the tab in front and then only the File shelf.
-  Do not make a tab check whether it is open: the island is usually closed by
-  the time a file arrives, because the pointer went to Finder to get it, and
-  every tab is closed then. Tools says yes only to a file whose
-  kind it knows (`Tools.kind(of:)`). It looks for LibreOffice when it opens and
+- **A dropped file:** the island decides which tab gets it (`dragEntered`; why is in
+  TEKNIK-TASARIM.md, section 6). Do not make `accepts(_:)` check whether the tab is
+  open: the island is usually closed when a file arrives.
+- **Tools** looks for LibreOffice when it opens and
   when files come in (`hasOffice`), not at every draw.

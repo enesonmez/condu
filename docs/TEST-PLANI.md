@@ -91,9 +91,9 @@ Bugün olanlar:
 
 ### Gerçek Mac'i okuyan testler (her `make test` koşusunda)
 
-Dört test betikli bağdaştırıcı yerine gerçeğini kullanır. Hepsi **yalnızca
+Bu testler betikli bağdaştırıcı yerine gerçeğini kullanır. Hepsi **yalnızca
 okur**, yalnızca sayılara ve aralıklara bakar, okuduğunu yazdırmaz ve
-saklamaz; hiçbiri izin istemez ve hiçbir şeyi değiştirmez.
+saklamaz; hiçbiri izin istemez ve kullanıcının hiçbir ayarını değiştirmez.
 
 | Test | Gerçekten çalışan | Baktığı |
 |---|---|---|
@@ -101,6 +101,9 @@ saklamaz; hiçbiri izin istemez ve hiçbir şeyi değiştirmez.
 | `theRealMacSaysWhatIsInFrontWithoutBeingAskedInALoop` | `MacUsage`'ın çağrıları | yalnızca yanıt verdikleri; ne yanıt verdikleri (öndeki uygulamanın adı) bakılmaz |
 | `theRealSwitchesCanBeReadWithoutTouchingThem` | `MacAudio` (düzey, sessiz, mikrofon, çıkışlar, dinleyici ekle/çıkar), `MacPower`, `MacWifi` (`on`, `joined`, `name`), `MacWireless` (bak, dinleyici ekle/çıkar), `MacAppearance().dark`, `MacKeys().trusted` | düzey 0–1 arası, en çok bir varsayılan çıkış, yüzde 0–100; Erişilebilirlik verilmemişse tuş dinlemesinin **başlamadığı**; Wi-Fi kapalıyken bağlı, adı varken bağlı değil denmediği. IOBluetooth'a hiç dokunulmaz |
 | `theCentresDatabaseIsReadWithoutBeingChanged` | `MacNotices`, ama **testin kendi oluşturduğu** bir veritabanına karşı | beklenen düzendeki kayıtlar okunur, sözcüksüz kayıtlar atılır, dosya okunduktan sonra bayt bayt aynıdır; olmayan dosya "erişim gerek", başka bir veritabanı "okunamıyor" der. Kullanıcının gerçek Bildirim Merkezi'ne bakılmaz |
+| `whereThePermissionsStandIsFoundOutWithoutAsking` | `MacMusic().permission`, `MacBluetooth().permission` | çalışmayan çaların izni "bilinmiyor"dur ve yanıt beklemeden gelir: soru çıkmamıştır |
+| `listeningToTheBatteryAgainAndAgainLeavesNothingBehind` | `MacPower` dinleyicisi, 50 kez ekle ve çıkar | macOS'te port birikmediği |
+| `listeningAgainAfterAnotherDeviceDoesNotPileUp` | `MacAudio` dinleyicisi | aygıt değişince dinleyici birikmediği; değişiklik için yalnızca testin sürecinin gördüğü bir ses aygıtı yapılır ve silinir |
 
 `LiveTests` içinde her koşuda çalışan üç test (Faz 3'ten): `URLNet` https dışında hiçbir
 şeyi sormaz ve ana iş parçacığında istek yapmaz (teste hiçbir istek ağa
@@ -117,8 +120,9 @@ hiçbir yere yazılmaz).
 Condu.app/Contents/MacOS/Condu --data-dir <geçici klasör> --e2e <unix soketi>
 ```
 
-İnternetin, masaüstünün ve macOS'in yerinde taklitler durur; yalnızca
-dönüştürücü gerçektir: testler kendi çizdikleri resimleri gerçekten dönüştürür.
+İnternetin, masaüstünün ve macOS'in yerinde taklitler durur; neyin gerçek kaldığı
+[SECURITY.md](../SECURITY.md#in-tests) içindedir. Testler kendi çizdikleri resimleri
+gerçekten dönüştürür.
 
 ### Bugünkü senaryolar
 

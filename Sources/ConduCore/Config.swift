@@ -113,7 +113,7 @@ public struct ClipboardConfig: Equatable {
 
 public struct NotificationsConfig: Equatable {
     /// Read what macOS' Notification Centre holds (needs Full Disk Access).
-    /// Off until the user switches it on: the first read is what makes macOS ask.
+    /// Off until the user switches it on: the first read touches a file macOS guards.
     public var system = false
     public var mute: [String] = []
 }
