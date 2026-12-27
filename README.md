@@ -4,9 +4,9 @@
 
 # Condu
 
-[![Tests](https://img.shields.io/github/actions/workflow/status/enesonmez/condu/test.yml?branch=main&label=tests)](https://github.com/enesonmez/condu/actions/workflows/test.yml)
+[![Tests](https://github.com/enesonmez/condu/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/enesonmez/condu/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/enesonmez/condu?label=release&color=157C88)](https://github.com/enesonmez/condu/releases/latest)
-[![Licence](https://img.shields.io/github/license/enesonmez/condu?label=licence&color=157C88)](LICENSE)
+[![Licence](docs/pictures/licence.svg)](LICENSE)
 
 **Your Mac's notch, opened into fifteen tabs.**
 
