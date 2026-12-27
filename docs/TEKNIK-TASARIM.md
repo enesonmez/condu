@@ -278,13 +278,11 @@ yapar (8 bit BGRA, sRGB, önce temizlenir) ve onu katmanının `contents`'ine ve
 **Ekrana giden yüzeye çizilmez:** bir çizim, katmana en son verilen yüzeyi ve
 pencere sunucusunun hâlâ elinde tuttuklarını (`isInUse`) almaz; boşta yoksa yenisi
 yapılır, çizim hiç beklemez (tıklanabilir bölgeler çizerken bulunur). Dörtten
-fazlası, boşalınca bırakılır. İlk hâli iki yüzeyi körlemesine sırayla kullanıyordu
-ve titriyordu: bir şey hareket ederken beş çizimden dördü ekrandaki yüzeye
-yapılıyordu. Pencere boyut değiştirince yüzeyler yeniden yapılır; ada kapanınca
-küçük olanlar kalır. Neden: `draw` yolunda macOS, sık
-çizilen bir görünüm için hızlandırılmış çiziminin tamponlarını tutar; Retina
-ekranda Görev Yöneticisi açıkken 30 MB ([footprint.md](footprint.md)). Yüzey
-yapılamazsa (`plain`) AppKit'in kendi yoluna dönülür.
+fazlası, boşalınca bırakılır. Pencere boyut değiştirince yüzeyler yeniden yapılır;
+ada kapanınca küçük olanlar kalır. Neden: `draw` yolunda macOS, sık çizilen bir
+görünüm için hızlandırılmış çiziminin tamponlarını tutar
+([footprint.md](footprint.md)). Yüzey yapılamazsa (`plain`) AppKit'in kendi yoluna
+dönülür.
 
 `Painter` (`UI/Painter.swift`) Core Graphics ve Core Text üzerinde küçük bir araç
 takımıdır. Koordinatlar nokta cinsindendir, başlangıç sol üsttedir; dikdörtgenler
@@ -396,9 +394,6 @@ Tablolar: üst düzey (`theme`, `panels`), `[general]`,
 `[screenshots]`, `[update]`, `[themes.<ad>]`. Anahtarların hepsi, varsayılanları ve
 aralıklarıyla `ConduCore/Config.swift` içindedir (`Config.read`).
 
-Faz 4'te bir varsayılan değişti: `[notifications] system` artık `false`
-(önce `true` idi ve onu okuyan bir şey yoktu). Nedeni bölüm 20'de.
-
 ## 11. Temalar
 
 `Theme`: zemin türü (`glass`/`solid`), ton rengi, metin, alt metin, vurgu.
@@ -412,12 +407,8 @@ sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
 - `general.system_accent` açıksa ve takımın kendi vurgusu yoksa Mac'in vurgu rengi
   kullanılır; renk değişince ada yeniden çizilir.
 - Açık renkli takımda cam ve pencere görünümü `aqua`, koyuda `darkAqua` olur.
-- `theme = "wallpaper"` renklerini masaüstünün resminden alır (Faz 3):
-  `AppServices.syncWallpaperTheme` resmi arka planda 64×64'e küçültür
-  (`PictureTools.pixels`), `WallColours.theme` en çok bulunan renk tonundan
-  koyu bir ton ve okunur bir vurgu üretir, `IslandController.setWallpaperTheme`
-  bunu uygular. Ayrıntısı bölüm 19'da. Resim okunamıyorsa (ya da henüz
-  bakılmadıysa) takım varsayılan görünümdedir.
+- `theme = "wallpaper"` renklerini masaüstünün resminden alır (bölüm 19). Resim
+  okunamıyorsa (ya da henüz bakılmadıysa) takım varsayılan görünümdedir.
 
 ## 12. `FileGate`, `Kept`, `Log`
 
@@ -509,11 +500,8 @@ solda sayfa listesi, sağda satırlar.
   satırları ayarlardan çıkar (`SettingsModel.pages(config)`): kapatılan satır gider.
 - Enlem ve boylam yazılan sayılardır (virgül de olur); boşaltılan alan `""` yazar,
   o da "verilmemiş" demektir.
-- "Start when I log in" yalnızca dosyaya yazılır. Anahtar dosyada değişince,
-  nereden değişmiş olursa olsun, `AppServices.syncLogin` bunu `LoginItem.set` ile
-  macOS'e bildirir; macOS reddederse dosyaya önceki değer yazılır ve anahtar geri
-  döner. Açılışta bir şey bildirilmez: kullanıcı Condu'yu bu arada Sistem
-  Ayarları'nda kapatmış olabilir. `--e2e` altında hiç bildirilmez.
+- "Start when I log in" yalnızca dosyaya yazılır; gerisi bölüm 22'de, "Oturum
+  açılışında başlatma" altındadır.
 
 Sayfalar: General, Look, Tabs, Popups, Music, AI, Calendar, Clipboard, Search,
 Tools (Faz 5; ekran görüntüsü kısayolu Search sayfasından buraya taşındı,
@@ -812,55 +800,34 @@ kalır.
   bakılır: kimi uygulamalar panoyu önce boşaltır, kopyalananı bir an sonra,
   sayacı yeniden değiştirmeden koyar (WhatsApp bir resimde yaklaşık 0,2 sn).
   `[clipboard] enabled = false` iken zamanlayıcı yoktur ve hiçbir şey alınmaz.
-- **Ne alınır.** Sırayla: dosya adresleri (yalnızca yolları), metin (en çok
-  100 000 karakter; tek bir bağlantıysa tür "link"), PNG ya da TIFF resim (PNG'ye
-  çevrilir, 24 MB'tan büyüğü alınmaz, `max_images_mb = 0` ise hiç alınmaz).
+- **Ne alınır.** Sırayla: dosya adresleri (yalnızca yolları), metin
+  (`longestText`'ten uzunu kesilir; tek bir bağlantıysa tür "link"), PNG ya da TIFF
+  resim (PNG'ye çevrilir, 24 MB'tan büyüğü alınmaz).
   TIFF'in baytları çevrilmeden önce iş klasöründeki bir dosyaya yazılıp elden
   bırakılır (`ClipboardPanel.pngFromTIFF`, `Bytes`), PNG o dosyadan yapılır ve
   iş klasörü silinir: baytlar çözülmüş resimle aynı anda bellekte durmaz
   ([footprint.md](footprint.md)).
-  "Geçici" ya da "kendiliğinden üretilmiş" diye işaretli kopyalar hiç alınmaz.
-- **Gizli kopyalar.** `org.nspasteboard.ConcealedType` (ve 1Password'ün kendi
-  türü) taşıyan kopya, `keep_private` kapalıyken hiç saklanmaz. Açıkken metin
-  diske yazılmadan önce mühürlenir (aşağıda), listede noktalarla gösterilir,
-  aramaya girmez, dışarı sürüklenemez; geri kopyalanırken yine "gizli" diye
-  işaretlenir ve ikinci kez alınmaz.
+- **İşaretli kopyalar.** `MacPasteboard` gizli ve geçici işaretlerini `concealed`
+  ve `transient` olarak bildirir. Hangisinin ne zaman alındığı
+  [PRIVACY.md](../PRIVACY.md#the-clipboard-history), mühürlenen gizli metne ne
+  olduğu [SECURITY.md](../SECURITY.md#secret-data) içindedir.
 - **Depo** (`ClipStore`, `clipboard.json`): en yeni önce. Aynı şey yeniden
   kopyalanırsa ikinci kez eklenmez, başa taşınır (iğnesi korunur). İğnelenmemiş
-  kayıtlar `max_items` (varsayılan 200) ile, resimler toplam `max_images_mb`
-  (varsayılan 200) ile sınırlanır; en eski iğnesizler önce gider. Resimler
-  `clipboard/<SHA-256'nın ilk 10 baytı>.png` olarak durur; listede kalmayan
-  resmin dosyası silinir. Listenin hiç tanımadığı bir resim (Condu, listeyi
-  yazamadan bitmiştir) bir sonraki başlangıçta silinir; okunamayan bir liste
-  kenarda (`.bad`) duruyorsa silinmez, resimler onun olabilir.
+  kayıtlar `max_items` ile, resimler toplam `max_images_mb` ile sınırlanır; en
+  eski iğnesizler önce gider. Resimler `clipboard/<SHA-256'nın ilk 10 baytı>.png`
+  olarak durur; listede kalmayan resmin dosyası silinir. Listenin hiç tanımadığı
+  bir resim (Condu, listeyi yazamadan bitmiştir) bir sonraki başlangıçta silinir;
+  okunamayan bir liste kenarda (`.bad`) duruyorsa silinmez, resimler onun
+  olabilir.
 - **Sekme.** Tür çipleri (All, Text, Links, Pictures, Files, Pinned), arama
   alanı, iğneleme, tek tek silme, iğnesizleri topluca temizleme. Satıra
   tıklamak onu panoya geri koyar, adayı kapatır ve "Copied" der.
-- **Mühür** (`System/Seal.swift`): CryptoKit AES-GCM, 256 bit anahtar. Olağan
-  veri klasöründe anahtar oturum Anahtar Zinciri'nde genel parola olarak durur
-  (hizmet `dev.condu.mac`, hesap `clipboard-key`) ve ilk mühürlemede
-  oluşturulur; neyin onu koruduğu [SECURITY.md](../SECURITY.md#secret-data)
-  içindedir.
-  `--data-dir` ile başka bir veri klasörü verildiğinde anahtar o klasörde
-  `0600` kipli `seal.key` dosyasıdır; böylece testler kullanıcının Anahtar
-  Zinciri'ne dokunmaz.
-- **Anahtarın sessiz okunması.** Uygulamanın Apple takımı olmadığı için macOS
-  anahtarı onu oluşturan derlemeye bağlar; yeniden derlenen ya da güncellenen
-  Condu başka bir uygulama sayılır ve macOS parola sorar. `seal` ve `open` buna
-  hiç yol açmaz: okuma süresince `SecKeychainSetUserInteractionAllowed(false)`
-  geçerlidir, sorulması gereken yerde nil döner ve `asks` doğru olur.
-  (`kSecUseAuthenticationUIFail` ve etkileşimsiz `LAContext` oturum Anahtar
-  Zinciri'nde pencereyi engellemiyor; macOS 26'da denendi.) Yalnızca `unlock()`
-  macOS'in sormasına izin verir: arka planda ve yalnızca kullanıcının
-  tıklamasından sonra (Takvim'de "Unlock…", bağlantı yapıştırma, gizli bir
-  kopyaya tıklama). Daha önce oluşturulmuş bir anahtarın "Condu clipboard
-  key" adı değiştirilmez: ad değiştirmek, sorular kapalıyken bile macOS'e parola
-  sordurur. Testler: `SealTests.swift`, kendi Anahtar Zinciri dosyasıyla; dosya
-  testin kurduğu bir `~/Library/Keychains` klasöründedir, çünkü macOS yalnızca
-  oradakileri bu kadar sıkı korur.
-
-Mühürlenmeyen her şey (olağan metin, bağlantılar, yollar, resimler) veri
-klasöründe düz dosyadır.
+- **Mühür** (`Sealer`, `System/Seal.swift`): gizli metni ve takvimlerin
+  bağlantılarını mühürler. Anahtarın nerede durduğu, neyin onu koruduğu ve
+  macOS'in ne zaman sorduğu [SECURITY.md](../SECURITY.md#secret-data) içindedir.
+  Kodda: `seal` ve `open` macOS'e hiç sordurmaz; anahtara sorusuz ulaşılamıyorsa
+  nil döner ve `asks` doğru olur. Yalnızca `unlock()` sordurur; yanıtı beklediği
+  için arka planda çağrılır.
 
 ### Widget'lar
 
@@ -957,11 +924,10 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
   hiçbir şey saklanmaz.
 - **Saklama.** `calendars.json` (`Kept<[KeptFeed]>`): ad, renk sırası ve
   **mühürlü** bağlantı. Mühür panodaki gizli kopyalarınkiyle aynıdır
-  (`services.sealer`, AES-GCM; anahtar Anahtar Zinciri'nde ya da `--data-dir`
-  ile `seal.key`). Mühürlenemeyen bağlantı takip edilmez ve sekme nedenini
-  söyler; açılamayan kayıt takip edilmez ama dosyada ve listede (kilitle)
-  kalır. Anahtar için macOS'in sorması gerekiyorsa (`CalendarFeeds.lock`)
-  sekmede rozet ve "Unlock…" düğmeli bir kart görünür. En çok 8 takvim, altı renkten biri.
+  (`services.sealer`, bölüm 18). Mühürlenemeyen bağlantı takip edilmez ve sekme
+  nedenini söyler; açılamayan kayıt takip edilmez ama dosyada ve listede (kilitle)
+  kalır. Anahtar için macOS'in sorması gerekiyorsa (`CalendarFeeds.lock`) sekmede
+  rozet ve "Unlock…" düğmeli bir kart görünür. En çok 8 takvim, altı renkten biri.
 - **Okuma.** Açılışta bir kez ve sonra her 30 dakikada (`Feeds.every`; tek
   atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur); sekme açılınca da,
   son okuma 5 dakikadan eskiyse (`Feeds.stale`). Mac uyanınca, son okuma yarım
@@ -1128,11 +1094,12 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 
 `theme = "wallpaper"` iken `AppServices.syncWallpaperTheme` resim gösteren ilk
 ekranın dosyasına bakar. Dosya ve yazılma zamanı son bakılanla aynıysa
-bir şey yapmaz; değilse arka planda resmi 64×64'e küçültür ve
-`WallColours.theme` çalışır: renk tonları 24 kutuya dağıtılır, doygunluk ve
-parlaklıkla ağırlıklı en dolu kutu (komşularıyla) kazanır; o tondan koyu, yarı
-saydam bir zemin ve koyu yazının okunacağı kadar açık bir vurgu üretilir. Gri
-bir resim nötr bir takım verir.
+bir şey yapmaz; değilse arka planda resmi 64×64'e küçültür
+(`PictureTools.pixels`) ve `WallColours.theme` çalışır: renk tonları 24 kutuya
+dağıtılır, doygunluk ve parlaklıkla ağırlıklı en dolu kutu (komşularıyla) kazanır;
+o tondan koyu, yarı saydam bir zemin ve koyu yazının okunacağı kadar açık bir
+vurgu üretilir. Gri bir resim nötr bir takım verir. Sonucu
+`IslandController.setWallpaperTheme` uygular.
 
 macOS, kullanıcı resmi değiştirdiğinde uygulamaya haber vermez. Bu yüzden
 resme şu anlarda bakılır: Condu başlarken, Condu resmi kendisi değiştirince
@@ -1163,14 +1130,11 @@ Hangi iznin ne için gerektiği, macOS'in sorusunu neyin doğurduğu ve izin yok
 ne olduğu [SECURITY.md](../SECURITY.md#macos-permissions) içindeki tablodadır.
 Koddaki karşılığı:
 
-- **İznin verildiği hatırlanmaz, her seferinde sorusuz bakılır** (`Permission`:
-  `allowed`, `unasked`, `refused`, `unknown`). macOS izni uygulamanın o
-  derlemesine bağlar; yeniden derleme ya da güncellemeden sonra hatırlanan bir
-  "evet" soruyu ortada neden yokken çıkarırdı. Çalarlar ve System Events için
+- Durum bir `Permission`'dır (`allowed`, `unasked`, `refused`, `unknown`) ve her
+  seferinde macOS'e sordurmadan bakılır: çalarlar ve System Events için
   `Automation.look(_:asking: false)` (`System/Automation.swift`:
   `AEDeterminePermissionToAutomateTarget`), Bluetooth için
-  `CBManager.authorization`. Saklanan tek işaret Bluetooth listesinin
-  kullanıldığıdır (`controls.json` içinde `{"bluetooth": true}`).
+  `CBManager.authorization`. Neden hatırlanmadığı aynı bölümdedir.
 - "İzin yok" yanıtı tahmin edilmez, okunur: çalarlarda `permission` ve
   AppleScript'te macOS'in -1743 hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
   `trusted`, bildirimlerde `NoticeProblem.needsAccess`.
@@ -1218,22 +1182,22 @@ Kurallar:
 - **Çalara ancak izin varken sorulur.** `refresh` her seferinde önce
   `permission(player)` ile bakar. Kimse yanıtlamamışsa (`unasked`) çalar
   `waiting` kümesine girer: sekme bildirimlerin söylediğini ve bir "Allow…"
-  düğmesini gösterir. macOS'in sorusu yalnızca bu düğmeden ya da çaların bir
-  düğmesinden doğar (`request`, arka planda, çünkü yanıtı bekler); "evet"ten
-  sonra basılan düğme yerine getirilir. İzin varken parça değişince çalara
-  kendiliğinden sorulur.
+  düğmesini gösterir. macOS'in sorusu yalnızca bu düğmeden, Ayarlar'daki eşinden
+  ya da çaların bir düğmesinden doğar (`request`, arka planda, çünkü yanıtı
+  bekler); "evet"ten sonra basılan düğme yerine getirilir. İzin varken parça
+  değişince çalara kendiliğinden sorulur.
 - **Açılış çaları beklemez.** Sekme açılınca çalara ada yerleştikten sonra
   sorulur: gösterilecek bir parça varsa 0,4 saniye sonra, yoksa ana kuyruğun bir
   sonraki turunda. O arada ada kapanırsa sorulmaz.
 - **Çalışmayan çalara hiçbir şey söylenmez.** `tell application` çalışmayan
   uygulamayı başlatırdı; her betikten önce `running(player)` bakılır.
 - **Yanıt arka planda beklenir.** `NSAppleScript` ana iş parçacığında çalışmak
-  zorundadır ve Spotify her değeri yaklaşık bir karede verir: on değer adayı
-  150 ms durduruyordu (24 Aralık 2026'da macOS'in günlüğünden ölçüldü), yanıt
-  vermeyen bir çalar iki saniye. Sorular bu yüzden elle kurulan Apple Event'lerdir,
-  bir kuyrukta sırayla gider; her biri en çok iki saniye bekler. Yanıt yoldayken
-  gelen bildirim ya da basılan düğme daha yenidir (`news`): eskiyen yanıt atılır
-  ve çalara yeniden sorulur, başka bir parça duyulduysa onun kendi sorusu vardır.
+  zorundadır, Spotify ise her değeri yaklaşık bir karede verir: sorular betikle
+  gitse ada o kadar dururdu, yanıt vermeyen bir çalarda iki saniye. Sorular bu
+  yüzden elle kurulan Apple Event'lerdir, bir kuyrukta sırayla gider; her biri en
+  çok iki saniye bekler. Yanıt yoldayken gelen bildirim ya da basılan düğme daha
+  yenidir (`news`): eskiyen yanıt atılır ve çalara yeniden sorulur, başka bir
+  parça duyulduysa onun kendi sorusu vardır.
 - Düğmelerin betikleri `MusicLogic.script` içindedir ve çaları paket kimliğiyle
   anar. İçlerine giren tek değişkenler ileri sarma saniyesi ve 0–100 arası
   sestir. Her betik `with timeout of 2 seconds` ile sarılıdır.
@@ -1362,35 +1326,20 @@ kapalı olsa da çalışır.
   sözcüklüktür (`word`); Wi-Fi ve Bluetooth iki satırlıktır (`message`) ve
   tıklanınca Hızlı Kontroller'i açar. Hiçbiri `canWait` değildir: ada
   açıkken gelen atılır.
-- **Ses tuşları.** `(volume ve take_volume_keys) ya da caps_lock` açıksa
-  `services.keys.start` denenir; `MacKeys` yalnızca `AXIsProcessTrusted()`
-  doğruysa bir olay dinleyicisi kurar, değilse hiçbir şey yapmaz ve hiçbir
-  soru çıkarmaz. İzne başlangıçta, Mac uyanınca ve ayar değişince bakılır;
-  ayrıca tuşlar isteniyor ama izin yoksa üç saniyede bir bakılır
-  (`SystemPopups.trustEvery`): izin hangi yoldan verilirse verilsin macOS bunu
-  kimseye haber vermez.
-- **Dinleyici izinden uzun yaşamaz** (`System/Keys.swift`). İzin kapatılınca
-  macOS olayları dinleyiciden geçirmeyi sürdürür ama çıkanı reddeder: hiçbir
-  tıklama hiçbir uygulamaya ulaşmaz. Bu yüzden dinleyici varken izne saniyede
-  bir, olay gerektirmeyen bir zamanlayıcıyla bakılır; izin yoksa dinleyicinin
-  portu geçersiz kılınır (`CFMachPortInvalidate`) ve `lost` ile
-  `SystemPopups`'a söylenir. macOS'in kapattığı dinleyici yalnızca izin varken
-  yeniden açılır. Yalnızca Caps Lock isteniyorsa dinleyici `.listenOnly`'dir.
-- **Dinleyicinin gördüğü.** Maske iki olay türüdür: üst sıradaki medya
-  tuşlarının gönderdiği sistem olayı ve değiştirici tuş bayraklarının
-  değişimi. Olağan tuş basışları maskede yoktur; yazılan hiçbir şey Condu'ya
-  gelmez. Medya tuşlarından yalnızca ses açma, kısma ve sessiz ele alınır,
-  diğerleri dokunulmadan geçer; bayrak değişimlerinden yalnızca Caps Lock'a
-  bakılır ve olay her zaman geçirilir.
+- **Ses tuşları ve Caps Lock** (`MacKeys`, `System/Keys.swift`). Dinleyicinin ne
+  zaman kurulduğu, izne ne zaman bakıldığı, neyi gördüğü ve izin gidince neden
+  hemen sökülmek zorunda olduğu [SECURITY.md](../SECURITY.md#the-event-tap)
+  içindedir. Kodda: `follow` tuşlar isteniyorsa `services.keys.start` der; `taking`
+  yalnızca ses tuşları alınacaksa doğrudur, değilse dinleyici `.listenOnly`'dir.
+  İzin yoksa bir zamanlayıcı onu bekler (`SystemPopups.trustEvery`), çünkü macOS
+  verildiğini kimseye haber vermez. Dinleyici varken izne `MacKeys.check` bakar;
+  izin gitmişse portu geçersiz kılar (`CFMachPortInvalidate`) ve bunu `lost` ile
+  `SystemPopups`'a söyler.
 - **Tuşa yanıt.** Basış bir adımdır: 1/16, ⇧⌥ ile 1/64
   (`ControlsLogic.stepped`; düzey tam adımlara oturur). Sessizken "yukarı"
   sesi açar. Condu düzeyi kendisi değiştirdiyse tuş macOS'ten alınır (macOS'in
   kendi göstergesi çıkmaz); kendi düzeyi olmayan çıkışta, ada duraklatılmışken
-  ya da ayar kapalıyken tuş macOS'e bırakılır. Tuşun bırakılışı basılışıyla
-  aynı kaderi paylaşır.
-- **İzin yokken** hiçbir şey macOS'ten alınmaz; düzey, Core Audio değiştiğini
-  söyleyince yine adada gösterilir (macOS'in göstergesiyle birlikte).
-- Parlaklık tuşları macOS'e bırakılır.
+  ya da ayar kapalıyken tuş macOS'e bırakılır.
 
 ### Görev Yöneticisi
 
@@ -1435,11 +1384,9 @@ kapalı olsa da çalışır.
   (`ri_phys_footprint`) toplamı. RAM kutusunda: (uygulamaların sayfaları + sabit
   sayfalar + sıkıştırılmış sayfalar − boşaltılabilir sayfalar) ÷ takılı bellek;
   macOS'in hazır tuttuğu dosya önbelleği sayılmaz.
-- **Etkinlik İzleyicisi ile fark bilerek.** O, her süreci ayrı satırda gösterir ve
-  %100'ü tek çekirdek sayar; süreç başına bellek aynı ölçüdür. 20 Aralık 2026'da
-  (8 çekirdek) aynı beş saniyede bir uygulama onun ölçeğiyle %3,7, Condu'da %0,46;
-  en büyük süreci 470 MB, 20 sürecinin toplamı 2,6 GB idi. Onun ölçeğine geçmek o
-  gün konuşuldu, kullanıcı uygulama toplamını ve Mac'in payını seçti.
+- **Etkinlik İzleyicisi başka sayar;** farkın ne olduğu README'nin
+  [Questions](../README.md#questions) bölümünde, ölçüsü
+  [footprint.md](footprint.md) içindedir.
 - **Sıra ve arama:** işlemciye ya da belleğe göre (`[taskmgr] sort`; sütun
   adına tıklama ayarı yazar); "Find an app" kutusu adın başını, bir sözcüğün
   başını, içinde geçmeyi ya da harflerin sırasını eşleştirir.
@@ -1454,77 +1401,60 @@ kapalı olsa da çalışır.
 | `closing`, `offerForce` | uygulama gitti (`allExited`) | `done`, sonra `idle` | |
 | herhangi | "Cancel" | `idle` | |
 
-  × yalnızca sonlandırılabilir satırda çizilir: kullanıcının kendi, Dock'ta
-  yeri olan uygulaması (`activationPolicy == .regular`); Condu'nun kendisi,
-  Finder, Dock, loginwindow ve SystemUIServer asla; çıplak program asla.
-  Hangilerinin olduğu her ölçümde tek geçişte bulunur (`SystemSample.endable`). Düğmeye basıldığı anda bir kez daha bakılır (`canEnd`). Sinyal gönderilmez,
-  `kill` kullanılmaz, yönetici yoktur. Akış sürerken ada açık kalır
+  × yalnızca sonlandırılabilir satırda çizilir; hangilerinin olduğu ve nelerin
+  yapılmadığı [SECURITY.md](../SECURITY.md#ending-an-app) içindedir. Bunlar her
+  ölçümde tek geçişte bulunur (`SystemSample.endable`); "End" ve "Force end"e
+  basıldığı anda bir kez daha bakılır (`canEnd`). Akış sürerken ada açık kalır
   (`holdsOpen`); adımlar her ölçümle ilerler.
 
 ### Ekran süresi
 
 `ScreenTimePanel` + `ScreenLog`, `ScreenCounter` (`ConduCore/ScreenTime.swift`)
-+ `UsageSource` (`MacUsage`, `System/Usage.swift`).
++ `UsageSource` (`MacUsage`, `System/Usage.swift`). Ne okunduğu, neyin sayılmadığı
+ve ne kadar saklandığı [PRIVACY.md](../PRIVACY.md#screen-time) içindedir.
 
 - **Olaya dayalı.** macOS başka bir uygulama öne geldiğinde, Mac uyuyup
   uyandığında, ekran kapanıp açıldığında ve oturum el değiştirdiğinde haber
-  verir (`NSWorkspace` bildirimleri). Bunların arasında, ekran açıkken, 15
-  saniyede bir bakılır (`ScreenTime.every`, tolerans 3 sn); ekran kapalıyken
-  zamanlayıcı yoktur.
+  verir (`NSWorkspace` bildirimleri). Bunların arasında, ekran açıkken, bir
+  zamanlayıcıyla bakılır (`ScreenTime.every`); ekran kapalıyken zamanlayıcı
+  yoktur.
 - **Bir bakış** (`ScreenCounter.look`): son bakıştan bu yana geçen süre, o
   sırada önde olan uygulamaya yazılır. 40 saniyeden uzun aralık uyku sayılır
-  ve kimseye yazılmaz. 2 dakikadır tuşa ve fareye dokunulmamışsa kimse "orada"
-  değildir; ekranı açık tutan bir şey (video, görüşme: I/O Kit güç
-  iddialarından `PreventUserIdleDisplaySleep`) varsa yine sayılır.
-- **Arkada geçen süre:** her dördüncü bakışta Dock'ta yeri olan çalışan
-  uygulamaların adları da sorulur; bilinen (daha önce önde olmuş) uygulamalar
-  öndeki değilken "arkada" süresi alır.
-- **Okunan:** öndeki uygulamanın adı ve paketinin yolu (simgesi için),
-  çalışan uygulamaların adları, boşta geçen saniye, bir sayı. Pencere, başlık,
-  belge ya da yazılan hiçbir şey okunmaz. Condu'nun kendisi, oturum penceresi
-  ve ekran koruyucu uygulama sayılmaz.
-- **Saklama** (`screentime.json`, `Kept<ScreenLog>`): gün ve uygulama başına
-  önde ve arkada milisaniye, uygulama başına yol. 14 gün; fazlası olunca
-  bugüne en uzak günler düşer (yanlış tarihle açılan bir Mac hepsini
-  yitirmesin diye "en eski" değil "en uzak"). Diske en çok dakikada bir, ekran
-  kapanınca ve Condu çıkarken yazılır.
-- **Ne zaman sayar:** sekme açık konumdayken (`start()`/`stop()`), ada açık
-  ya da kapalı. Sekme yeni bir ayar dosyasındaki listededir, yani varsayılanda
-  sayar; Ayarlar'da sekmeyi kapatmak sayımı durdurur.
+  ve kimseye yazılmaz. Birinin orada olup olmadığını `ScreenTime.present` söyler;
+  ekranı açık tutan bir şey olduğu I/O Kit güç iddialarından okunur
+  (`PreventUserIdleDisplaySleep`).
+- **Arkada geçen süre:** çalışan uygulamalar her bakışta değil, arada bir sorulur
+  (`ScreenTime.looks`); bilinen (daha önce önde olmuş) uygulamalar öndeki değilken
+  "arkada" süresi alır.
+- **Saklama** (`screentime.json`, `Kept<ScreenLog>`): gün sayısı aşılınca bugüne
+  en uzak günler düşer (yanlış tarihle açılan bir Mac hepsini yitirmesin diye "en
+  eski" değil "en uzak"). Diske en çok dakikada bir, ekran kapanınca ve Condu
+  çıkarken yazılır.
+- **Ne zaman sayar:** sekme açık konumdayken (`start()`/`stop()`), ada açık ya da
+  kapalı.
 - **Sekme:** bugün, seçilen gün ya da son 7 gün; yedi günün çubukları (tıklama
-  günü seçer); en çok 30 uygulama, her biri "+… background" ile. Çöp kutusu
-  3 saniye içindeki ikinci tıklamada her şeyi unutur.
+  günü seçer); en çok 30 uygulama, her biri "+… background" ile.
 
 ### Bildirimler
 
 `NotificationsPanel` + `NoticeStore`, `Notices` (`ConduCore/Notices.swift`) +
-`NoticeSource` (`MacNotices`, `System/NoticeSource.swift`).
+`NoticeSource` (`MacNotices`, `System/NoticeSource.swift`). Dosyanın yeri, nasıl
+açıldığı ve düzeni uymayınca ne olduğu
+[SECURITY.md](../SECURITY.md#reading-notification-centre), ne okunup ne saklandığı
+[PRIVACY.md](../PRIVACY.md#notifications), neden varsayılanda kapalı olduğu
+[ADR 0007](adr/0007-izinler-ve-sistem-erisimi.md) içindedir.
 
-- **Varsayılan kapalı** (`[notifications] system = false`). Sekme "Show your
-  Mac's notifications here?" diye sorar; "Switch on" ayarı yazar. Neden:
-  merkezi okumak macOS'in koruduğu bir dosyaya dokunmaktır ve Tam Disk
-  Erişimi ister; izin gerektiren hiçbir şey kendiliğinden başlamaz. Ayar
-  kapalıyken dosyaya hiç bakılmaz.
-- **Dosya:** yeni macOS'te
-  `~/Library/Group Containers/group.com.apple.usernoted/db2/db`, eskilerinde
-  kullanıcının kendi geçici klasöründe
-  `…/com.apple.notificationcenter/db2/db` (`confstr(_CS_DARWIN_USER_DIR)`).
-  Var olan ilki kullanılır.
-- **Salt-okunur.** `sqlite3_open_v2(…, SQLITE_OPEN_READONLY, …)`; tek bir
-  sabit `SELECT` en yeni 200 kaydı (`record` ile `app` birleşimi) getirir.
-  Hiçbir yazma ifadesi yoktur; merkezdeki hiçbir şey kapatılmaz ya da
-  işaretlenmez. Her kaydın verisi bir özellik listesidir; `Notices.read`
-  ondan başlığı, alt başlığı ve metni (`req` altında `titl`, `subt`, `body`)
-  alır; sözcüğü olmayan kayıt atılır.
-- **Düzen belgelenmemiştir.** Dosya okunamıyorsa `needsAccess`, sorgu
-  beklenen tabloları bulamıyorsa `unreadable` döner; sekme ikincisinde "This
-  macOS keeps its notifications in a way Condu can't read" der. Tahmin
-  yürütülmez. Okuyucu önceki macOS sürümlerinden bilinen düzeni izler.
-- **Yeniden okuma:** dosyanın yanındaki `-wal` dosyası bir dosya sistemi
-  izleyicisiyle (`DispatchSource`, veri taşımaz) izlenir; son değişiklikten
-  0,6 sn sonra yeniden okunur (`Notices.settle`). Sekme açılınca da okunur.
-  Okuma arka plandadır; bir okuma sürerken gelen istek sıraya girer. İzin
-  sonradan verilirse ilk başarılı okumada izleme yeniden kurulur.
+- **Açma:** sekmenin sorusundaki "Switch on" `[notifications] system` ayarını
+  yazar; `follow` ayarı izler.
+- **Okuma** (`MacNotices.read`, arka planda): `find` dosyanın iki yerinden var olan
+  ilkini alır (eskisi `confstr(_CS_DARWIN_USER_DIR)` altındadır). Sorgu `record` ile
+  `app`'i birleştirir. Her kaydın verisi bir özellik listesidir; `Notices.read`
+  ondan başlığı, alt başlığı ve metni (`req` altında `titl`, `subt`, `body`) alır;
+  sözcüğü olmayan kayıt atılır. Okuyucu önceki macOS sürümlerinden bilinen düzeni
+  izler. Dosya okunamıyorsa `needsAccess`, sorgu uymuyorsa `unreadable` döner.
+- **Yeniden okuma:** `-wal` dosyasının izleyicisi (`DispatchSource`) `Notices.settle`
+  kadar bekletilir. Bir okuma sürerken gelen istek sıraya girer. İzin sonradan
+  verilirse ilk başarılı okumada izleme yeniden kurulur.
 - **Liste** (`NoticeStore`): uygulamaya göre gruplu, en yeni önce. × bir
   bildirimi bu listeden çıkarır ve merkez onu tuttuğu sürece geri getirmez,
   Condu yeniden başlasa da; "Clear all" 3 saniye içinde ikinci kez basılınca
@@ -1546,14 +1476,10 @@ kapalı olsa da çalışır.
   çıkarır. Kapalı ada okunmamışları sayar (en çok 9); sekme açılınca sıfırlanır.
   Sayılan bir sayı değil, listedeki görülmemişlerin numaralarıdır
   (`NoticeStore.unseen`): uygulamasında ya da merkezde okunan bildirim
-  listeden düşünce sayıdan da düşer. Önce düz bir sayaçtı ve yalnızca sekme
-  açılınca azalıyordu (21 Aralık 2026'da elle bulundu).
+  listeden düşünce sayıdan da düşer.
 - **Condu'nun kendi bildirimleri:** `IslandController.said` ile gelen
   hatırlatıcı, yaklaşan etkinlik ve biten sayaç "Condu" başlığı altında aynı
   listede durur (eksi numaralarla), ayar kapalıyken de. Sessize alınamazlar.
-- **Saklanan:** liste yalnızca bellektedir. Diske yalnızca kapatılanların
-  numarası ve zamanı gider (yukarıda); bildirimin uygulaması, başlığı ve
-  metni diske ya da günlüğe yazılmaz, `debugState()` yalnızca sayıları verir.
 
 ### Testte
 
@@ -1561,7 +1487,7 @@ Her gerçek bağdaştırıcının aynı dosyada betikli bir ikizi vardır
 (`ScriptedMusic`, `ScriptedControls`…): yalnızca testin söylediğini yanıtlar ve
 kendisinden ne istendiğini hatırlar. `FakeHost` bunları her çizim testine,
 `AppServices.adapters` da `--e2e` ile başlayan uygulamaya kendiliğinden koyar;
-ayrıntısı [TEST-PLANI.md](TEST-PLANI.md), bölüm 3 ve 4.
+ayrıntısı [tests.md](../.claude/rules/tests.md) içindedir.
 
 ## 21. Faz 5: Araçlar
 
@@ -1595,17 +1521,16 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
 
 - **Görüntüyü macOS'in kendi aracı alır** (`ScreenSource` → `MacScreen`,
   `Capture.swift`): `-i` (alan ya da Boşluk ile pencere; Esc vazgeçmek), tam
-  ekran için `-D<ekran numarası>`, ses kapalıysa `-x`, hep `-t png`. Condu
-  ekranın pikselini veren hiçbir çağrı yapmaz. Çıktı: `ShotResult` (`taken`,
-  `cancelled`, `failed`). Ada hangi ekrandaysa onun numarası `PanelHost.display`
-  ile gelir (1 ana ekran).
+  ekran için `-D<ekran numarası>`, ses kapalıysa `-x`, hep `-t png`. Çıktı:
+  `ShotResult` (`taken`, `cancelled`, `failed`). Ada hangi ekrandaysa onun
+  numarası `PanelHost.display` ile gelir (1 ana ekran).
 - **Ekran Kaydı izni** bölüm 20'deki kurala uyar. `ScreenSource.permission`
-  sormadan bakar, macOS'in sorusunu yalnızca `request()` doğurur ve onu yalnızca
-  `ToolsPanel.take` çağırır (düğme ya da tuş). macOS sorunun sorulup
-  sorulmadığını söylemez: izin yoksa durum `unasked`'tir, bu çalıştırmada
-  `request()` çağrıldıysa `refused`. Kutucuk, izin zaten açık görünüyorsa
-  Condu'nun listeden "−" ile çıkarılması gerektiğini de söyler (kayıt eski bir
-  derlemeye aittir).
+  sormadan bakar, macOS'in sorusunu yalnızca `request()` doğurur; onu
+  `ToolsPanel.take` (düğme ya da tuş) ile Ayarlar'ın izin düğmesi
+  (`PermissionDesk`) çağırır. macOS sorunun sorulup sorulmadığını söylemez: izin
+  yoksa durum `unasked`'tir, bu çalıştırmada `request()` çağrıldıysa `refused`.
+  Kutucuk, izin zaten açık görünüyorsa Condu'nun listeden "−" ile çıkarılması
+  gerektiğini de söyler (kayıt eski bir derlemeye aittir).
 - **Akış:** düğme ya da tuş → izne bakılır → ada ekrandan kalkar
   (`host.hide(true)`: kapalı ada da resme girerdi; nasıl biterse bitsin
   `hide(false)` geri getirir, bu arada gelen pop-up'lar bekler) → 0,4 sn sonra araç çalışır → resim bir iş
@@ -1614,15 +1539,13 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
   edilir (`ToolsJobs.shoot`) → `copy = true` ise (en çok 24 MB) pano'ya da
   konur → pop-up ("Screenshot taken" + dosya adı ya da "No screenshot" +
   nedeni). Seçiciden vazgeçmek hiçbir şey söylemez.
-- **Klasör:** `[screenshots] folder` (tam yol ya da `~/` ile başlayan) ya da
-  `~/Pictures/Screenshots`. `--data-dir` ile başlatılan uygulamada varsayılan
-  `<veri klasörü>/screenshots`'tır; test kopyası kullanıcının Resimler
-  klasörüne asla yazmaz (`Tools.shotFolder`). Klasör ilk resim teslim
-  edilirken yapılır; yoksa "klasörü göster" düğmesi bir üstünü gösterir.
-- **Kısayol** (`[screenshots] hotkey`, ⌃⇧4): Arama kısayoluyla aynı genel
-  kısayol hizmetinden kaydedilir (izin gerektirmez, başka tuş görülmez) ve
-  yalnızca Araçlar sekmesi açıkken kaydedilir (`AppServices.syncHotkeys`).
-  `--e2e`'de kaydedilmez.
+- **Klasörü** `Tools.shotFolder` ayardan bulur; `--data-dir` ile başlatılan
+  uygulamada varsayılan `<veri klasörü>/screenshots`'tır, böylece test kopyası
+  kullanıcının Resimler klasörüne yazmaz. Klasör ilk resim teslim edilirken
+  yapılır; yoksa "klasörü göster" düğmesi bir üstünü gösterir.
+- **Kısayol** (`[screenshots] hotkey`) Arama'nınkiyle aynı hizmetten geçer
+  (`AppServices.syncHotkeys`, bölüm 18) ve yalnızca Araçlar sekmesi açık
+  konumdayken kaydedilir.
 - **Sekme küçük resimler gösterir:** klasördeki en yeni iki PNG sekme açılınca
   küçük okunur (`ToolsJobs.newest`), kapanınca bırakılır; tıklamak açar,
   sürüklemek dışarı verir (`draggable`). Hepsi yalnızca okuma.
@@ -1673,22 +1596,18 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
   bir GIF'ten ilk kare alınır. Bir film ya da ses dosyası, başka yerde adı geçen
   ortam getirilmeyecek biçimde açılır. HEIC yazamayan bir Mac'te HEIC
   "yazılamadı" der.
-- **Sonuç nereye:** her iş `workFolder()`'da yapılır, sonra `deliver` ile
-  **asıl dosyanın yanına** ya da kullanıcının "Choose a folder…" ile seçtiği
-  klasöre konur. Asıl dosya yalnızca okunur. Ad asıl dosyanın adından gelir
-  ("report.pdf", "report 2.pdf"). Bir dosyadan birkaç sonuç çıkıyorsa (PDF ya da
-  belgenin sayfaları, tablonun her sayfası) asıl dosyanın adını taşıyan bir
-  klasöre konur ("report/report 01.png", `Tools.partName`,
-  `Tools.sheetFileName`). Klasör yazılamıyorsa iş, yapılmadan önce
-  (uzun bir film boşuna işlenmesin diye) `needsFolder` ile durur ve sekme
-  klasör seçtirir. Durdurulan ya da başarısız iş kullanıcının klasöründe hiçbir
-  şey bırakmaz.
-- **LibreOffice** (`ConvertOffice`): asıl dosyanın bir **kopyası** iş
-  klasöründe `source` adıyla yapılır; `soffice` `--headless --norestore
-  --nolockcheck` ve iş klasörünün içindeki kendi ayar klasörüyle
-  (`-env:UserInstallation=`) çalışır, böylece kullanıcının açık LibreOffice'i
-  ne etkilenir ne beklenir. Çıkan dosya yine iş klasöründen `deliver` ile
-  teslim edilir.
+- **Sonuç nereye:** iş klasörü, teslim ve asıl dosyaya dokunulmaması
+  [SECURITY.md](../SECURITY.md#the-converter) içindedir. Ad asıl dosyanın adından
+  gelir. Bir dosyadan birkaç sonuç çıkıyorsa (PDF ya da belgenin sayfaları,
+  tablonun her sayfası) asıl dosyanın adını taşıyan bir klasöre konur
+  ("report/report 01.png", `Tools.partName`, `Tools.sheetFileName`). Klasör
+  yazılamıyorsa iş, yapılmadan önce (uzun bir film boşuna işlenmesin diye)
+  `needsFolder` ile durur ve sekme klasör seçtirir. Durdurulan ya da başarısız iş
+  kullanıcının klasöründe hiçbir şey bırakmaz.
+- **LibreOffice** (`ConvertOffice`): nasıl çalıştırıldığı aynı yerdedir. Kopyanın
+  adı hep `source`'tur, çıkan dosya ona göre tanınır. `--headless`'in yanında
+  `--norestore --nolockcheck` ve kendi ayar klasörü (`-env:UserInstallation=`)
+  verilir; böylece kullanıcının açık LibreOffice'i ne etkilenir ne beklenir.
 - **Nedenler** (`Tools.Why`, `ConvertRules.swift`): kullanıcının dilinde cümle;
   ayrıntı İngilizce olarak günlüğe gider ve **hiçbir dosya adı ya da yol
   içermez**.
@@ -1698,8 +1617,7 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
   converted"; kapalıyken `canWait`).
 
 Testte `runner`, `screen` ve `picker` betiklidir; dönüştürücü `--e2e`'de
-gerçektir, betikli bir `runner`'ın arkasında ([TEST-PLANI.md](TEST-PLANI.md),
-bölüm 3 ve 4).
+gerçektir, betikli bir `runner`'ın arkasında ([tests.md](../.claude/rules/tests.md)).
 
 ## 22. Faz 6: güncelleme
 
@@ -1737,13 +1655,18 @@ sırayla bakıldığı ve başarısızlığın ne bıraktığı:
 
 ### Oturum açılışında başlatma
 
-Oturum açılışında başlatma bağdaştırıcısı (`System/LoginItem.swift`) yazıldı:
-macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate` üzerinden yazılan
-kullanıcı LaunchAgent'ı. İlki macOS 26.3.1'de elle denendi, ikincisi denenmedi.
+`System/LoginItem.swift`: macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate`
+üzerinden yazılan kullanıcı LaunchAgent'ı.
+
+Anahtar dosyada değişince, nereden değişmiş olursa olsun, `AppServices.syncLogin`
+bunu `LoginItem.set` ile macOS'e bildirir; macOS reddederse dosyaya önceki değer
+yazılır ve anahtar geri döner. Açılışta dosyadaki değer bildirilmez: kullanıcı
+Condu'yu bu arada Sistem Ayarları'nda kapatmış olabilir. `--e2e` altında hiç
+bildirilmez.
+
 İkisi de açan kopyanın yerini tutar; o kopya silinir ya da taşınırsa macOS sessizce
 hiçbir şey başlatmaz. Bu yüzden Condu, ayar açıkken her başlangıçta yerini yeniden
-bildirir (`LoginItem.renew`), ama yalnızca macOS onu hâlâ başlatıyorsa: Sistem
-Ayarları'ndan kapatan kullanıcının kararı geri alınmaz.
+bildirir (`LoginItem.renew`), ama yalnızca macOS onu hâlâ başlatıyorsa.
 
 ## 23. Uyumluluk stratejisi
 

@@ -92,8 +92,8 @@ is `deliver(_:to:base:ext:create:)`, and it is the only way something Condu
 made reaches a folder outside its own: the folder of a file the user gave to
 convert, a folder the user chose with "Choose a folder…", or the screenshots
 folder of the settings (`~/Pictures/Screenshots` at first; with `--data-dir`
-a folder inside the data folder). The refusal list above applies here too:
-system places and `~/Library` are refused whoever picked them (`canDeliver`).
+a folder inside the data folder). The refusal list above applies here too
+(`canDeliver`).
 
 More rules:
 
@@ -114,8 +114,7 @@ More rules:
 - Writes are atomic: the file is first written somewhere else (macOS picks
   where), then moved into its place.
 - For a copy only the destination is checked; the source is only read.
-- `freeName` never gives a name that exists ("report.pdf", "report 2.pdf"…):
-  no file is ever overwritten.
+- `freeName` finds a name nothing has yet inside Condu's own folders.
 - `writePrivate` writes like `write` and then makes the file readable by the
   user only (mode `0600`). Its one use is the sealing key of a data folder
   given with `--data-dir` (see "Secret data").
@@ -339,8 +338,8 @@ yet".
   the Space or the screens change, to see where the menus are, and while a page
   of Settings shows where the permission stands.
 - Installed only while a popup needs it: `[popups] volume` together with
-  `take_volume_keys`, or `caps_lock`. Otherwise there is no tap, with or
-  without the permission. A Condu started with `--e2e` never installs one.
+  `take_volume_keys` ("Show it instead of the Mac's own volume popup"), or
+  `caps_lock`. Otherwise there is no tap, with or without the permission. A Condu started with `--e2e` never installs one.
 - **It never outlives the permission.** A tap that can take events is a gate in
   the way of everything the user does, and macOS goes on sending events through
   it after Accessibility was switched off, while it refuses what comes out: no
@@ -352,8 +351,9 @@ yet".
   never taken, the tap only listens.
 - The tap is given a mask of **two kinds of events and no others**: the
   system-defined events the top-row media keys send, and changes of the
-  modifier flags. Ordinary key-down and key-up events are not in the mask:
-  macOS never hands the tap a letter, a digit or anything typed.
+  modifier flags (Shift, Control, Option, Command, Caps Lock). Ordinary key-down
+  and key-up events are not in the mask: macOS never hands the tap a letter, a
+  digit or anything typed.
 - Of the media keys Condu acts on three (volume up, volume down, mute) and
   passes every other event on untouched. Of the modifier changes it looks at
   Caps Lock only, and always passes the event on.
@@ -381,17 +381,16 @@ yet".
 
 ### Reading Notification Centre
 
-- Off until the user switches it on (`[notifications] system`, false by
-  default).
+- What is read of a notification, what is kept and how it is switched on is in
+  [PRIVACY.md](PRIVACY.md#notifications). Here is how the file is read.
 - macOS keeps Notification Centre in an SQLite file
   (`~/Library/Group Containers/group.com.apple.usernoted/db2/db` on newer
   versions; under the user's own temporary folder on older ones). An app can
   read it only with Full Disk Access, which only the user can give.
 - The file is opened with `SQLITE_OPEN_READONLY` and queried with one fixed
-  `SELECT` for the newest 200 records. Condu sends it no statement that
+  `SELECT` for the newest records. Condu sends it no statement that
   writes: no record is deleted or marked, and the centre is not told
-  anything; "close" in the tab only shortens Condu's own list. A test checks
-  that a database it made itself is byte for byte the same after being read.
+  anything. A test checks that a database it made itself is byte for byte the same after being read.
   macOS keeps this database in write-ahead mode, and with such a database
   SQLite's own reader uses the shared-memory file beside it (`-shm`) for its
   locks: seen with a made-up database, where the other two files stayed byte
@@ -403,8 +402,6 @@ yet".
 - The file's layout is macOS' own and not documented. When a query does not
   fit, the adapter answers "unreadable" and the tab says so; it does not
   guess.
-- What is read is held in memory only. It is not written to disk, not
-  logged, and not part of what the tests can read.
 - This is the only use Condu makes of Full Disk Access. `FileGate` is not
   widened by it: the permission lets macOS allow reads, and every write
   still goes through the gate, which refuses all of `~/Library` but Condu's
@@ -450,9 +447,10 @@ picture, and if that file is in the Desktop, Documents or Downloads folder,
 in iCloud Drive or on another drive, macOS asks the user whether Condu may
 read that folder. If the answer is no, the theme has no colours to take and
 nothing else is affected. The Wallpapers tab does not read a picture of the
-user's that is in one of those places (`WallDesk.readsWithoutAsking`). The
-question about Condu's own Keychain item comes only after a click (see "Secret
-data").
+user's that is in one of those places (`WallDesk.readsWithoutAsking`). The same
+question may come, once, when a converted file is put next to an original in one
+of them; if the answer is no, the tab offers another folder. The question about
+Condu's own Keychain item comes only after a click (see "Secret data").
 
 Whether a permission is there is asked of macOS each time, by calls that never
 bring up a question, and not remembered: macOS ties it to the very build it was
@@ -521,8 +519,10 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
 - macOS' tool takes the picture; Condu never reads the screen: no call that
   returns the screen's pixels is made anywhere in the code. Condu gets a file
   and puts it where the user's folder setting says, through `deliver`.
-- Screen Recording is the permission macOS wants for it; when it is looked at
-  and when macOS asks is in the table under "macOS permissions".
+- Screen Recording is the permission macOS wants for it, and no other feature
+  uses it. Without it a picture would show only the desktop picture and Condu's
+  own windows, so none is taken. When it is looked at and when macOS asks is in
+  the table under "macOS permissions".
 - The island leaves the screen first and the tool starts 0.4 seconds later, so the
   island is not in the picture; it is back when the tool is done.
 - The screenshot key is registered with the same hot key service as ⌥Space (it
@@ -534,14 +534,12 @@ The decision and the alternatives: [docs/adr/0008-surec-baslatma-ve-sonuc-teslim
 
 ### The converter
 
-- Files come in by a drop on the island while the Tools tab is in front, or
-  from macOS' own file window. Condu reads them and **never writes to, moves or
-  deletes the original.**
+- Condu reads the files it is given and **never writes to, moves or deletes the
+  original.**
 - Every result is made in a work folder of the gate's (`workFolder()`, under
   the temporary folder) and then handed over with `deliver` (see "Layer 1"):
   beside the original, or in the folder the user chose when that one can't be
-  written to. Nothing is overwritten; system places and `~/Library` are
-  refused even if the user picked them.
+  written to.
 - Everything but spreadsheets and presentations is done by macOS' own
   frameworks inside the app, and nothing is asked of the internet. A film or a
   sound file is opened so that media it names elsewhere is never fetched, and
@@ -645,8 +643,8 @@ Notification Centre, what runs and every started program but one: `ditto`
 really runs, on an archive the test made itself. So a test changes
 nothing on the Mac it runs on. What stays real there: the list of apps and the
 search for files, the list of drives, the converter (on files the test made)
-and the clipboard, for which the tests name one of their own. How that works
-and what it leaves unproven is in
+and the clipboard, for which the tests name one of their own. How that works is
+in [the rules for tests](.claude/rules/tests.md), what it leaves unproven in
 [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish).
 
 ## The end-to-end control socket
@@ -674,12 +672,9 @@ The tests drive the app over a local Unix socket
 
 ## Secret data
 
-**The clipboard history is not secret data to Condu.** `clipboard.json` and
-the pictures in `clipboard/` are ordinary files in the data folder, with the
-user's usual file permissions and without encryption. Anything that can read
-the user's home folder can read them. That is why copies a password manager
-marks as private are not kept at all by default, and why the history has one
-switch that turns it off.
+**The clipboard history is not secret data to Condu.** It lies in ordinary
+files, without encryption. What it takes, what it leaves alone and how to switch
+it off is in [PRIVACY.md](PRIVACY.md#the-clipboard-history).
 
 **Private copies, only if the user asks.** With `[clipboard] keep_private =
 true`, text that a password manager marked as private is sealed before it
@@ -692,9 +687,10 @@ list of files is not kept at all. The text:
   login password like everything in that file. It is not tied to this Mac: the
   login Keychain moves with a migration or a restored backup. (macOS offers
   "this device only" for the other kind of Keychain, which an app signed
-  without an Apple team cannot use; in the login Keychain it is ignored.) It is
-  made the first time something is sealed; before that there is no Keychain
-  item.
+  without an Apple team cannot use; in the login Keychain it is ignored.) Another
+  account cannot read what was sealed, and Condu's files alone, copied to
+  another Mac, do not open: the key is not among them. It is made the first time
+  something is sealed; before that there is no Keychain item.
 - A sealed entry is shown as dots, is never searched and cannot be dragged
   out. Copying it back puts the text on the clipboard marked as concealed
   again, and Condu does not take it a second time.

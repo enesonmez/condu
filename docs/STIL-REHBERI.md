@@ -53,13 +53,9 @@ benzemelidir. Kesin kurallar (neye dokunulmaz, hangi API yasak)
 - Kapanışlar `self`'i zayıf tutar: `{ [weak self] _ in self?.check() }`.
 - `!` ile zorla açma, yalnızca değerin orada olduğu kesinse yapılır (hemen önce
   denetlenmiş bir değer, sistemin sabit renk uzayı gibi).
-- `async/await` yok, SwiftUI yok, dış paket yok (dil kipi Swift 5, dağıtım
-  hedefi macOS 11). Arka plan işi kuyrukta yapılır, sonuç ana iş parçacığına
-  döner.
-- macOS 12 ve sonrasına ait her API `#available` içinde durur ve eski sürüm için
-  bir yedek yol yazılır. `scripts/check-compat.sh` bunu sınar.
-- Dosya yazan her şey `FileGate` üzerinden geçer; saklanan veri `Kept<T>` ile
-  okunur ve yazılır. Sekmelerde zaman `Now` ve
+- Dilin, macOS sürümlerinin, dosya yazmanın ve arka plan işinin kuralları
+  [CLAUDE.md](../CLAUDE.md#rules-that-are-not-up-for-negotiation) içindedir.
+- Saklanan veri `Kept<T>` ile okunur ve yazılır. Sekmelerde zaman `Now` ve
   `WallClock`'tan okunur, `Date()`'ten değil.
 - Hata yutulmaz ama kullanıcıya teknik metin de gösterilmez: `Log` ile yazılır
   (yalnızca `CONDU_LOG` açıkken stderr'e), kullanıcı düz bir cümle görür.
@@ -68,14 +64,11 @@ benzemelidir. Kesin kurallar (neye dokunulmaz, hangi API yasak)
 
 ### Testler
 
-- Swift Testing kullanılır (`@Suite`, `@Test`, `#expect`, `#require`).
-- Test adı, sınanan davranışı anlatan bir cümledir:
-  `aBlankNoteIsNeverKeptAndOnlyOneExists`,
-  `aReminderIsSaidWhenItsTimeComesWhileTheIslandIsClosed`.
-- Test gerçek kullanıcı verisine, gerçek veri klasörüne ya da ağa dokunmaz.
-  Uydurma veri gerçekçi ama zararsızdır ("Paint for the fence", "pay rent
+- Testin nasıl yazıldığı, adı ve neye dokunamayacağı
+  [tests.md](../.claude/rules/tests.md) içindedir.
+- Uydurma veri gerçekçi ama zararsızdır ("Paint for the fence", "pay rent
   friday").
-- Üç test düzeyi ve testlerin yapamayacakları: [TEST-PLANI.md](TEST-PLANI.md).
+- Üç test düzeyi ve neyi kanıtladıkları: [TEST-PLANI.md](TEST-PLANI.md).
 
 ## 2. Arayüz
 
@@ -132,10 +125,8 @@ ve Ayarlar penceresinde kullanılır.
 - Marka simgeleri `Resources/brands/` içindedir (kaynakları ve lisansları
   oradaki `LICENSE.txt` dosyasında). Yeni marka simgesi eklenirken
   lisansı oraya ve `THIRD-PARTY-NOTICES.md` dosyasına da eklenir.
-  Bu SVG'ler kendi küçük okuyucumuzla çizilir (`SVGIcon`): yalnızca yol, daire,
-  dikdörtgen, düz renk ve geçiş okunur. Daha fazlasını kullanan bir dosya
-  eklenmeden önce yalınlaştırılır; `p.brand(ad, in:)` çizemezse `false` döner
-  ve sekme yerine bir SF Symbol çizer.
+  Bir SVG'de neyin okunduğu [tabs.md](../.claude/rules/tabs.md#drawing)
+  içindedir.
 - Dosya ve uygulama simgeleri sistemden alınır; pakete simge eklenmez.
 
 ### Davranış
@@ -152,8 +143,9 @@ ve Ayarlar penceresinde kullanılır.
 
 ## 3. Arayüz metinleri
 
-- Kaynak dil İngilizcedir; koddaki metin `tr("…")` ya da `trf("… {} …", x)` içine
-  yazılır ve çevirinin anahtarı olur.
+- Kaynak dil İngilizcedir; metnin koda nasıl yazıldığı
+  [settings-and-words.md](../.claude/rules/settings-and-words.md#words-and-translations)
+  içindedir.
 - Cümleler kısa, düz ve gündeliktir. Kullanıcıya ne yapacağını söyler, ne
   olduğunu açıklamaz: "Write a task above and press Return.", "That time is
   over.", "Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”."
@@ -184,13 +176,11 @@ commit'e girmeyeceği ve push kuralı [CLAUDE.md](../CLAUDE.md) içindedir.
 - Belgelerde kişi adı, e-posta, kullanıcı adı ya da kişisel klasör yolu olmaz;
   README'nin başındaki proje sahipleri ve lisansların telif satırları hariç.
   Sınama makinesi yalnızca "MacBook Air M2 (Mac14,2), macOS 26.3.1" diye anılır.
-- Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir. Test sayısı ve
-  uygulamanın boyutu yalnızca README'de (bugünkü), `CHANGELOG.md`'de ve
-  `docs/footprint.md`'de (tarihli) durur; `make gates` buna bakar.
+- Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir.
 - README'nin görselleri elle alınmaz: çizim testlerinin uydurma içerikle çizdiği
   görsellerden `make pictures` ile kopyalanır (`scripts/pictures.sh` hangisinin
   hangi ada gittiğini söyler). Görsellerde gerçek kişi, dosya ya da ağ adı
   olmaz.
 - Düz Türkçe: kısa cümleler, etken çatı, pazarlama dili yok.
-- Bir karar değişirse ilgili ADR (`docs/adr/`) silinmez; yenisi yazılır ve
-  eskisinin durumu "yerini … aldı" diye güncellenir.
+- Bir karar değişince ne yapıldığı [CLAUDE.md](../CLAUDE.md#every-fact-has-one-home)
+  içindedir; eskisinin durumu "yerini … aldı" diye güncellenir.

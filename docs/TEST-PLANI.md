@@ -3,26 +3,19 @@
 Bu belge Condu'nun nasıl sınandığını, hangi testlerin neyi sınadığını ve neyin
 testle **sınanamadığını** anlatır. Bugünkü test sayısı ve uygulamanın boyutu
 [README](../README.md#status) içinde, her fazın kapısında ölçülen sayılar
-[CHANGELOG](../CHANGELOG.md) içindedir.
+[CHANGELOG](../CHANGELOG.md) içindedir. Bir testin nasıl yazıldığı, sahte
+parçalar ve hiçbir testin yapamayacağı şeyler
+[.claude/rules/tests.md](../.claude/rules/tests.md) içindedir (İngilizce).
 
 ## 1. Düzeyler
 
 | Düzey | Hedef | Komut | Ne sınar |
 |---|---|---|---|
 | Birim | `Tests/ConduCoreTests` | `make test` | Saf mantık, ekran olmadan (dosyalar bölüm 2'de) |
-| Çizim | `Tests/ConduKitTests` | `make test`, `make shots` | Sekmeler ve ada, pencere açmadan görsele çizilir; boş çıktı ve taşma hatadır; davranış sahte ev sahibiyle sınanır. Faz 5 ile gerçek dönüştürücü de burada, testin kendi yaptığı uydurma dosyalarla ve sistemin zararsız programlarını bekleyen gerçek `MacRunner` ile sınanır (`ConvertTests`, `RunTests`) |
+| Çizim | `Tests/ConduKitTests` | `make test`, `make shots` | Sekmeler ve ada, pencere açmadan görsele çizilir; davranış sahte ev sahibiyle sınanır. Gerçek dönüştürücü ve gerçek `MacRunner` da buradadır (`ConvertTests`, `RunTests`) |
 | Uçtan uca | `Tests/E2ETests` | `make e2e` | Paketlenmiş gerçek `Condu.app`, geçici veri klasörüyle başlatılır ve denetim soketiyle sürülür |
 | Kapılar | `scripts/check-*` | `make gates` | Boyut, uyumluluk, yasaklı API, belgeler, dil dosyaları |
 | Gerçek girdi | elle | (aşağıda) | Faz sonlarında gerçek fare ve klavyeyle kullanım |
-
-Testler Swift Testing ile yazılır (`@Test`, `#expect`). Yalnızca Command Line
-Tools kurulu bir Mac'te çalışırlar; `scripts/test.sh` gerekli çerçeve yollarını
-kendisi ekler. Testler tek tek koşar (`--no-parallel`): çizim testleri AppKit
-kullanır, uçtan uca testlerde de uygulamalar ekranda aynı yere konar.
-
-`make all` sırasıyla `app`, `test`, `e2e`, `gates` çalıştırır. `make pictures`
-önce `make shots` koşar, sonra `scripts/pictures.sh` ile README'nin gösterdiği
-görselleri `docs/pictures/` altına kopyalar.
 
 ## 2. Birim testleri
 
@@ -53,52 +46,15 @@ Tekrar kuralları (RRULE) üç yoldan sınandı:
   Mac'in kendi takvimine (Foundation) her günü tek tek sorar. Kaynak proje
   aynı karşılaştırmayı bir dış kitaplıkla yapar; Condu'da dış kitaplık yoktur.
 
-Kurallar:
-
-- Yerleşim hiçbir zaman gerçek ekrandan sınanmaz; her Mac sınıfı için sabit
-  `ScreenInfo` verilir.
-- Saat testte kurulur (`Now.offset`); test gerçek saate bağlı olmaz.
-- Kaynak projeden taşınan mantığın testleri de taşınır (hatırlatıcı cümleleri
-  ve hesap Faz 2'de, takvim dosyası ve tekrar kuralları Faz 3'te taşındı).
-- Ağ gerektiren mantık ağsız sınanır: adresi kuran ve yanıtı okuyan işlevler
-  saftır, teste yanıtı test verir (`json: { … }`).
+Kaynak projeden taşınan mantığın testleri de taşındı: hatırlatıcı cümleleri ve
+hesap Faz 2'de, takvim dosyası ve tekrar kuralları Faz 3'te.
 
 ## 3. Çizim testleri
 
-`Draw.panel(panel, "ad")` bir sekmeyi pencere açmadan görsele çizer ve şunları
-denetler: çökme yok, görsel boş değil, hiçbir metin ya da şekil kutusundan
-taşmıyor (`Painter.overflow`). Her sekme şu durumlarda çizilir:
-
-- olağan genişlik (508) ve en dar genişlik (468),
-- boş durum, birkaç öğe, çok öğe (kaydırma),
-- uzun değerler (kesilmesi gereken başlıklar),
-- uygun olan yerde açık tema (Notlar'da ve Faz 3'ün takvim listesi, hava
-  durumu ve Duvar Kağıtları çizimlerinde),
-- sekmenin her durumu (örneğin Pano: kapalı, boş, dolu; sayaç: duruyor,
-  çalışıyor, duraklatılmış, bitmiş; kapalı adada çentikli ve çentiksiz).
-
-Davranış da bu düzeyde sınanır: `FakeHost` adanın yerine geçer (geçici veri
-klasörü, gösterilen pop-up'ların listesi), `Draw.click` çizilen bölgeye basar,
-`TestClock` saati istenen ana kurar ve ileri sarar. macOS'e açılan her şeyin
-yerine sahtesi konur (`services.slots`): `FakeSources` (uydurma uygulamalar ve
-dosya yolları), `FakeBoard` (testin kendi panosu), `FakeVolumes` (uydurma
-sürücüler; çıkarma başarısız da olabilir). Mühürleme geçici klasördeki anahtar
-dosyasıyla çalışır; kullanıcının Anahtar Zinciri'ne dokunulmaz. Kilitli
-anahtar `host.fakeSeal(locked:)` ile, uçtan uca `CONDU_SEAL=locked` ve `seal`
-servis komutuyla sınanır; gerçek `KeychainSeal` ise `SealTests.swift` içinde
-testin kendi oluşturup sildiği bir Anahtar Zinciri dosyasıyla.
-
-Faz 3'ten beri `FakeHost` her teste üç şeyi kendiliğinden verir, böylece hiçbir
-test yanlışlıkla internete ya da gerçek masaüstüne ulaşamaz:
-
-- `NoNet`: her isteğe "yanıt yok" der.
-- `MemoryDesktop`: masaüstü yalnızca hatırlanır; neyin konduğu `sets`
-  listesinden okunur, `refuses` ile "macOS kabul etmedi" durumu kurulur.
-- `Work.inline`: yavaş iş, istendiği yerde ve hemen yapılır; test beklemez.
-
-Yanıt gereken test `services.slots["net"]` içine `FakeNet` koyar
-(`NetTabsTests.swift`): adrese göre yanıt verir ve sorulan her adresi
-hatırlar; bu yüzden test neyin **sorulmadığını** da söyleyebilir.
+Her sekme bütün durumlarıyla çizilir (örneğin Pano: kapalı, boş, dolu; sayaç:
+duruyor, çalışıyor, duraklatılmış, bitmiş; kapalı adada çentikli ve çentiksiz).
+Sekmelerin çoğu açık temada da çizilir. Davranış da bu düzeyde sınanır,
+`FakeHost` ve betikli bağdaştırıcılarla.
 
 Faz 6'dan beri çizilen her durum ve gösterilen her pop-up, testin kendisinde
 bir satır gerekmeden, on bir dilin her birinde de çizilir (`Languages.fits`,
@@ -133,50 +89,6 @@ Bugün olanlar:
 | `ToolsTabTests.swift` | Faz 5: Araçlar sekmesi: görseller, ekran görüntüsü davranışı, dönüştürücü davranışı |
 | `LiveTests.swift` | Ağ bağdaştırıcısı (her zaman koşar); istenince gerçek hizmetler, gerçek masaüstü, gerçek ses düzeyi ve gerçek ekran görüntüsü aracı |
 
-### Faz 4: betikli bağdaştırıcılar
-
-Faz 4'ün sekmeleri macOS'e bir bağdaştırıcının arkasından ulaşır ve her
-bağdaştırıcının aynı dosyada duran **betikli** bir ikizi vardır: yalnızca
-testin söylediğini yanıtlar, kendisinden ne istendiğini hatırlar, gerçek
-Mac'e hiç dokunmaz.
-
-| Betikli bağdaştırıcı | Yerine geçtiği | Test ona ne söyler, ondan ne okur |
-|---|---|---|
-| `ScriptedMusic` | `MacMusic` | hangi çalar çalışıyor, sorulunca ne yanıt veriyor (parça, "bir şey çalmıyor", yanıt yok, "izin yok"), kapak; `say` ile çaların bildirimi; `slow` ile yanıtlar `late` içinde bekler. Okunan: `asked` (kime soruldu), `sent` (hangi düğme söylendi) |
-| `ScriptedControls` (+ `ScriptedBluetooth`, `ScriptedWireless`, `ScriptedPower`) | `MacAudio`, `MacWifi`, `MacBluetooth`, `MacWireless`, `MacPower`, `MacAppearance`, `MacKeys` | ses düzeyi, sessiz, çıkışlar, mikrofon, Wi-Fi açık mı ve adı, menzildeki ağlar, adlara izin var mı, eşleşmiş aygıtlar, pil, koyu mu, Erişilebilirlik verilmiş mi; "macOS izin vermedi" durumları (`refusesPower`, `refusesConnect`, `refusesDark`); `press` ile tuş. Okunan: `did` (Mac'ten sırayla ne istendi) |
-| `ScriptedProcesses` | `MacProcesses` | sırayla verilecek ölçümler, hangi uygulama sonlandırılabilir, hangisi inatçı. Okunan: `quits`, `forced` |
-| `ScriptedUsage` | `MacUsage` | önde hangi uygulama var, neler çalışıyor, kaç ms'dir dokunulmadı, ekranı açık tutan bir şey var mı; `say` ile "öne geldi / gitti / döndü" |
-| `ScriptedNotices` | `MacNotices` | merkezin "içeriği" ya da sorun (`needsAccess`, `unreadable`); `say` ile "dosya değişti". Okunan: `reads` (kaç kez okundu) |
-
-`FakeHost` bunların hepsini kendiliğinden koyar; ne yanıt vereceklerini söylemek
-isteyen test `host.fakeMusic()`, `host.fakeUsage()`, `host.fakeProcesses()`,
-`host.fakeNotices()` ya da `host.services.scriptControls()` ile kendisininkini
-alır. Böylece bunu unutan bir test de gerçek Mac'e ulaşmaz; aşağıda sayılan
-birkaç test gerçek Mac'i bilerek, `Mac…` sınıflarını adıyla kurarak okur.
-
-Faz 4'ün çizimleri de olağan ve en dar genişlikte, açık temada ve Türkçe
-çizilir.
-
-### Faz 5: betikli bağdaştırıcılar ve gerçek dönüştürücü
-
-Faz 5'in dört bağdaştırıcısının da betikli ikizi vardır ve `FakeHost` hepsini
-kendiliğinden koyar: hiçbir program başlamaz, ekran okunmaz, macOS'in
-penceresi açılmaz, hiçbir dosya dönüştürülmez.
-
-| Betikli bağdaştırıcı | Yerine geçtiği | Test ona ne söyler, ondan ne okur |
-|---|---|---|
-| `ScriptedRunner` | `MacRunner` | hangi programlar "var" (`tools`) ve bir çalıştırmaya ne yanıt verileceği (`answer`; yoksa her çalıştırma tutar ve hiçbir şey yazdırmaz); okunan: `ran` (ne istendi, hangi bağımsız değişkenlerle, hangi klasörde) |
-| `ScriptedScreen` | `MacScreen` | izin şimdi ne (`permissionNow`), macOS'in sorusuna ne yanıt verir (`answer`), resim nasıl sonuçlanır (`result`); ilk resmin yazılmadan önce çalışan bir kancası. Okunan: `questions` (macOS kaç kez sorulurdu), `captures` |
-| `ScriptedPicker` | `MacPicker` | macOS'in dosya penceresinin sıradaki seçimi (`files`, `folder`); okunan: `asked` |
-| `ScriptedConverter` | `MacConverter` | hiçbir şey yapmaz, ne istendiğini hatırlar |
-
-`ConvertTests` gerçek `MacConverter`'ı adıyla kurar ve testin kendi geçici
-klasöründe yaptığı **uydurma** dosyalarda çalıştırır; LibreOffice yerine
-`ScriptedRunner`, bir sonuç dosyası yazan bir taklit olarak verilir.
-`RunTests` gerçek `MacRunner`'ı sistemin zararsız programlarıyla sınar
-(`MacRunner(paths:)`); `screencapture` ya da `soffice` bu testlerde hiç
-başlamaz.
-
 ### Gerçek Mac'i okuyan testler (her `make test` koşusunda)
 
 Dört test betikli bağdaştırıcı yerine gerçeğini kullanır. Hepsi **yalnızca
@@ -190,19 +102,11 @@ saklamaz; hiçbiri izin istemez ve hiçbir şeyi değiştirmez.
 | `theRealSwitchesCanBeReadWithoutTouchingThem` | `MacAudio` (düzey, sessiz, mikrofon, çıkışlar, dinleyici ekle/çıkar), `MacPower`, `MacWifi` (`on`, `joined`, `name`), `MacWireless` (bak, dinleyici ekle/çıkar), `MacAppearance().dark`, `MacKeys().trusted` | düzey 0–1 arası, en çok bir varsayılan çıkış, yüzde 0–100; Erişilebilirlik verilmemişse tuş dinlemesinin **başlamadığı**; Wi-Fi kapalıyken bağlı, adı varken bağlı değil denmediği. IOBluetooth'a hiç dokunulmaz |
 | `theCentresDatabaseIsReadWithoutBeingChanged` | `MacNotices`, ama **testin kendi oluşturduğu** bir veritabanına karşı | beklenen düzendeki kayıtlar okunur, sözcüksüz kayıtlar atılır, dosya okunduktan sonra bayt bayt aynıdır; olmayan dosya "erişim gerek", başka bir veritabanı "okunamıyor" der. Kullanıcının gerçek Bildirim Merkezi'ne bakılmaz |
 
-Faz 3'ün çizimleri kendi testlerinin içinde Türkçe ve açık temayla da çizilir
-(takvim listesi, hava durumu, Duvar Kağıtları; olağan ve dar genişlik).
-
 `LiveTests` içinde her koşuda çalışan üç test (Faz 3'ten): `URLNet` https dışında hiçbir
 şeyi sormaz ve ana iş parçacığında istek yapmaz (teste hiçbir istek ağa
 çıkmaz); şarkı sözleri parça başına bir kez sorulur (sahte ağla); gerçek
 masaüstü ne gösterdiğini söyler (yalnızca okur, değiştirmez; okunan yol
 hiçbir yere yazılmaz).
-
-`make shots` aynı testleri `CONDU_SHOTS` ile koşturur ve görselleri
-`build/shots/` altına yazar; README'dekiler buradan seçilir (`make pictures`). Görsellere gözle de bakılır: hizalama, okunurluk
-ve tema renkleri testin göremeyeceği şeylerdir. Görseller uydurma içerikle
-çizilir; gerçek kullanıcı verisi kullanılmaz.
 
 ## 4. Uçtan uca testler
 
@@ -213,49 +117,8 @@ ve tema renkleri testin göremeyeceği şeylerdir. Görseller uydurma içerikle
 Condu.app/Contents/MacOS/Condu --data-dir <geçici klasör> --e2e <unix soketi>
 ```
 
-- `--data-dir` sayesinde test kullanıcının gerçek veri klasörüne dokunmaz.
-- `--e2e` verilmeden denetim soketi hiç açılmaz. Soket dosyası yalnızca
-  kullanıcının kendisine açıktır (kip 0600) ve satır başına bir JSON iletisi
-  taşır.
-- Testteki `Condu` sınıfı uygulamayı sürer: `open("notes")`, `click("todo.fold")`,
-  `type("cal.new", "tea in 10 minutes", commit: true)`, `send("close")`,
-  `send("clock", ["advance": 600.0])`, `state()`, `panel("calendar")`, `shot()`,
-  `restart()`.
-- Bağlantı açma istekleri yakalanır; test tarayıcı açmaz. Finder'da gösterme
-  ve ses çalma da yalnızca kaydedilir (`opened()`).
-- Uygulama testin kendi adlandırılmış panosunu izler (`CONDU_PASTEBOARD`);
-  kullanıcının panosu okunmaz ve değişmez.
-- `--e2e` ile başlayan uygulama genel kısayolları kaydetmez; kısayolun yaptığı iş
-  `send("service", ["hotkey": "search"])` (Faz 5 ile `"screenshot"`) ile çağrılır.
-- Mühür anahtarı test klasöründeki `seal.key` dosyasıdır; kullanıcının Anahtar
-  Zinciri'ne dokunulmaz.
-- Yeni sekmelerin senaryoları dosya aramasını kapatır (`[search] files =
-  false`): kullanıcının hiçbir dosya adı okunmaz. Arama senaryosu bu Mac'teki
-  uygulamaların adlarını okur (Hesap Makinesi'ni bulmak için); başka bir şey
-  okumaz.
-- **İnternet yerine sahte sunucu.** `--e2e` ile başlayan uygulama gerçek
-  internete kendiliğinden hiç ulaşmaz. `CONDU_NET=http://127.0.0.1:<port>`
-  verildiyse her isteği oraya, `/<gerçek sunucu adı>/<yol>?<sorgu>` biçiminde
-  gönderir; verilmediyse her istek "yanıt yok" olur (`NoNet`). Sunucu
-  `Tests/E2ETests/StubServer.swift` içindedir: bu Mac'te, yalnızca 127.0.0.1'i
-  dinleyen küçük bir web sunucusu. Test ne derse onu yanıtlar ve ne
-  sorulduğunu hatırlar; böylece test neyin **sorulmadığını** da söyler.
-  Yönlendirme yalnızca aynı porta izlenir. `CONDU_NET`, `--e2e` olmadan hiç
-  okunmaz.
-- **Masaüstü yalnızca hatırlanır.** `--e2e` ile başlayan uygulamanın masaüstü
-  her zaman `MemoryDesktop`'tır: "ekran şunu gösteriyor" bilgisi bellekte
-  tutulur, gerçek duvar kağıdına dokunulmaz. Test, `service` komutuyla
-  (`{"desktop": …}`) neyin gösterildiğini ve neyin konduğunu okur, masaüstünün
-  resmini değiştirmiş gibi yapar ya da "macOS kabul etmedi" durumunu kurar.
-- **macOS yerine betikli bağdaştırıcılar.** `--e2e` ile başlayan uygulamada
-  `AppServices.adapters` macOS'e açılan her bağdaştırıcının yerine betikli olanı
-  koyar (bölüm 3'teki tablolar). Test, `service` komutuyla onlara ne yanıt
-  vereceklerini söyler ve ne istendiğini geri okur; komutun anahtarları
-  [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md), bölüm 16'dadır.
-- **Yalnızca dönüştürücü gerçektir,** betikli bir `runner`'ın arkasında: testler
-  kendi çizdikleri uydurma resimleri gerçekten dönüştürür, ama hiçbir program
-  başlamaz. Ekran görüntüsü klasörü test uygulamasının veri klasörünün içindedir;
-  kullanıcının Resimler klasörüne hiç yazılmaz.
+İnternetin, masaüstünün ve macOS'in yerinde taklitler durur; yalnızca
+dönüştürücü gerçektir: testler kendi çizdikleri resimleri gerçekten dönüştürür.
 
 ### Bugünkü senaryolar
 
@@ -410,10 +273,6 @@ bir kopyasıdır.
    yeniden başlar; bakarken paket istenmez.
 2. Başkasının imzaladığı güncellemenin paketi istenmez bile; uygulama aynı kalır.
 
-Şarkı sözlerinin uçtan uca senaryosu **yoktur**: sözlerin istenmesi ve
-söylenen satırın gösterilmesi birim ve çizim düzeyinde sınandı (sahte ağla),
-derlenmiş uygulamada sahte sunucuyla sürülmedi.
-
 Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `KeptFilesE2E.swift`):
 
 1. Yazma çiti: uygulama `sandbox-exec` altında bütün sekmelerden ve Ayarlar
@@ -447,66 +306,7 @@ Yok: Faz 6'nın planladığı senaryoların hepsi yukarıdadır.
 `scripts/measure.sh` (`make measure`) kapı değildir: bellek ve işlemciyi ölçer,
 hiçbir sayıda düşmez; sonuçları [footprint.md](footprint.md) içindedir.
 
-## 6. Canlı testlerin kuralları
-
-Testler kullanıcının Mac'inde koşar, o yüzden:
-
-- Hiçbir test kullanıcının veri klasörüne, belgelerine, Resimler klasörüne ya da
-  ayarlarına yazmaz. Dönüştürme testleri yalnızca kendi geçici klasörlerindeki
-  uydurma dosyalarla çalışır; ekran görüntüsü testleri testin kendi klasörüne
-  yazar.
-- **Uygulamaya hiçbir test gerçek bir program başlattırmaz,** iki şey dışında:
-  güncelleme testlerinde uygulama macOS'in kendi `ditto`'sunu testin yaptığı
-  arşiv üzerinde çalıştırır; ve
-  `theRealToolWritesAPicture` (`CONDU_LIVE_SCREEN=1`) gerçek `screencapture`'ı
-  gerçek `MacRunner` ile, ekranın sol üst köşesindeki 8 × 8 noktalık bir kare
-  için başlatır ve resmi siler. `RunTests` gerçek `MacRunner`'ı yalnızca
-  sistemin zararsız programlarıyla sınar (`MacRunner(paths:)`); LibreOffice
-  hiçbir testte başlatılmaz, onu oynayan bir taklit vardır.
-- Testin kendisi Condu'dan ve `RunTests`'in programlarından başka yalnızca şunları
-  başlatır: `sandbox-exec` (yazma çiti), `hdiutil` (dolu disk), `security` (kendi
-  Anahtar Zinciri dosyası), güncelleme testlerinde `ditto`, `zip`, `codesign` ve
-  projenin imza betikleri, kısayol testinde de `python3` (aynı tuşu isteyen ikinci
-  program). Hepsi testin kendi yaptığı dosyalarla çalışır. Test, yaptığı diski
-  Finder'da göstermeden bağlar, sonunda ayırır ve siler.
-- Gerçek ses düzeyini değiştiren tek test (`theRealVolumeFollowsAndComesBack`)
-  yalnızca `CONDU_LIVE_AUDIO=1` ile koşar: düzeyi bir tuş adımının çeyreği
-  kadar (1/64) oynatır ve eski yerine koyar; sessiz durumuna ve kullanılan
-  çıkışa dokunmaz. Diğer bütün testlerde ses betikli bağdaştırıcıdadır.
-- Gerçek masaüstünü değiştiren tek test (`aPictureGoesUpAndTheUsersOwnComesBack`)
-  yalnızca `CONDU_LIVE_DESKTOP=1` ile koşar: bir resim koyar ve kullanıcının
-  kendi resmini geri koyar. Diğer bütün testlerde masaüstü yalnızca hatırlanır.
-- Ekran görüntüsü testleri macOS'e Ekran Kaydı sorusunu hiç sordurmaz:
-  `CGRequestScreenCaptureAccess` hiçbir testte çalışmaz (betikli ekran
-  sorulduğunu yalnızca sayar). Canlı test izne bakmaz ve istemez; aracı
-  çalıştıran test koşucusunun izni neyse onunla çalışır.
-- Wi-Fi, Bluetooth ve karanlık mod testlerde **hiç** değiştirilmez; anahtarlama
-  betikli bağdaştırıcıyla sınanır. Aynı biçimde hiçbir testte bir çalara
-  (Music, Spotify) soru sorulmaz ya da komut verilmez, hiçbir ses tuşu macOS'ten
-  alınmaz (olay dinleyicisi kurulmaz) ve kullanıcının Bildirim Merkezi
-  okunmaz.
-- Hiçbir test izin sorusu çıkarmaz: Konum, Bluetooth, Otomasyon sorularını
-  tetikleyen çağrılar (`requestWhenInUseAuthorization`, IOBluetooth,
-  `NSAppleScript`) hiçbir testte çalışmaz; çalara giden sorular testin kendi
-  sürecine sorulur. Erişilebilirlik yalnızca `AXIsProcessTrusted()` ile okunur.
-- Pano testleri kullanıcının panosuna hiç dokunmaz: kendi adlandırılmış
-  panolarını kullanırlar.
-- Testler kullanıcının Anahtar Zinciri'ne yazmaz ve ondan okumaz.
-- Testler kullanıcının dosya adlarını aramaz (dosya araması kapalı ya da sahte
-  kaynakla).
-- Testler kendiliğinden ağa çıkmaz; ağ gereken her şey sahte ağla (`FakeNet`)
-  ya da yerel sahte sunucuyla (`StubServer`) sınanır. Gerçek hizmetlere soran
-  beş test yalnızca `CONDU_LIVE_NET=1` ile koşar ve yalnızca uydurma bir
-  kullanıcı için gönderilecek şeyleri gönderir: "London" ve uydurma bir yer
-  adı, tek bir tanınmış şarkı, herkese açık bir tatil takvimi.
-- Hiçbir test gerçek bir uygulamayı sonlandırmaz. Sonlandırma akışı betikli
-  süreçlerle sınanır; gerçek `MacProcesses` ile yalnızca var olmayan bir
-  uygulamanın ve Finder'ın "sonlandırılamaz" çıktığı denetlenir. (Plan, testin
-  kendi başlattığı bir süreci sonlandırmayı öngörüyordu; Faz 4'te uygulama
-  süreç başlatmadığı ve test de başlatmadığı için bu yapılmadı. Faz 5 iki
-  program başlatır ama onları da hiçbir test gerçekten sonlandırmaz.)
-
-### Gerçek hizmetlere soran testler
+## 6. Canlı testler
 
 Sahte bir sunucu, gerçek hizmetin bugün nasıl yanıt verdiğini bilemez; bunu
 yalnızca gerçeğine sormak gösterir. Aşağıdaki testler kendiliğinden koşmaz,
@@ -515,11 +315,11 @@ güncellenir:
 
 | Nasıl açılır | Test | En son elle koşulduğu gün |
 |---|---|---|
-| `CONDU_LIVE_NET=1 make test` | `LiveNet` takımı, 4 test: gerçek hizmetler | 19 Aralık 2026, geçti |
-| `CONDU_LIVE_NET=1 make e2e` | `theRealServicesAnswerTheRealApp`: gerçek uygulama gerçek hizmetlere sorar | 19 Aralık 2026, geçti |
-| `CONDU_LIVE_DESKTOP=1 make test` | `aPictureGoesUpAndTheUsersOwnComesBack`: gerçek masaüstü | 17 Aralık 2026, geçti |
-| `CONDU_LIVE_AUDIO=1 make test` | `theRealVolumeFollowsAndComesBack`: gerçek ses düzeyi | 19 Aralık 2026, geçti |
-| `CONDU_LIVE_SCREEN=1 make test` | `theRealToolWritesAPicture`: gerçek ekran görüntüsü aracı | 19 Aralık 2026, geçti |
+| `CONDU_LIVE_NET=1 make test` | `LiveNet` takımı, 4 test: gerçek hizmetlere yalnızca "London" ve uydurma bir yer adı, tek bir tanınmış şarkı ve herkese açık bir tatil takvimi sorulur | 19 Aralık 2026, geçti |
+| `CONDU_LIVE_NET=1 make e2e` | `theRealServicesAnswerTheRealApp`: gerçek uygulama gerçek hizmetlere sorar, yer yine "London" | 19 Aralık 2026, geçti |
+| `CONDU_LIVE_DESKTOP=1 make test` | `aPictureGoesUpAndTheUsersOwnComesBack`: gerçek masaüstüne bir resim koyar ve kullanıcınınkini geri koyar | 17 Aralık 2026, geçti |
+| `CONDU_LIVE_AUDIO=1 make test` | `theRealVolumeFollowsAndComesBack`: gerçek ses düzeyini bir tuş adımının çeyreği kadar (1/64) oynatır ve geri koyar; sessize ve kullanılan çıkışa dokunmaz | 19 Aralık 2026, geçti |
+| `CONDU_LIVE_SCREEN=1 make test` | `theRealToolWritesAPicture`: gerçek `MacRunner` ile gerçek `screencapture`, ekranın sol üst köşesinde 8 × 8 nokta; resim silinir. İzne bakmaz ve istemez, test koşucusunun izniyle çalışır | 19 Aralık 2026, geçti |
 
 Olağan koşularda bir test daha atlanır: `theFeedJustMadeIsOneThisConduTakes`. Onu
 `scripts/package.sh`, imzalı bir besleme yazdığında yeni yaptığı paketle koşar.
@@ -527,11 +327,8 @@ Olağan koşularda bir test daha atlanır: `theFeedJustMadeIsOneThisConduTakes`.
 ## 7. İzin gerektiren testler
 
 Uygulamanın kullanabildiği izinler [SECURITY.md](../SECURITY.md#macos-permissions)
-içindedir. Testler için kurallar:
-
-- İzni test kendisi veremez ve vermeye çalışmaz.
-- İzin gerektiren bir test, izin yoksa **"izin bekliyor"** diye raporlanır. Bu
-  "geçti" değildir ve faz raporunda ayrı sayılır.
+içindedir. İzni test kendisi veremez ve vermeye çalışmaz; izni olmayan bir testin
+nasıl raporlandığı [.claude/rules/tests.md](../.claude/rules/tests.md) içindedir.
 
 **Bugün bu sınıfta test yok,** ve bunun ne anlama geldiği açık yazılmalı:
 izin isteyen yolların hiçbiri gerçek macOS'e karşı koşan bir testle
@@ -548,8 +345,7 @@ Neden böyle bırakıldı:
   için macOS soru bile sormaz.
 - Bu yolların bir kısmı kullanıcının Mac'ini değiştirir (karanlık mod, Wi-Fi,
   bir aygıtın bağlantısı, bir uygulamayı sonlandırmak) ya da kullanıcının
-  verisini okur (bildirimler, çalan parça, ağ adları); bölüm 6'daki kurallar
-  bunu testlerde yasaklar.
+  verisini okur (bildirimler, çalan parça, ağ adları); bunu hiçbir test yapamaz.
 
 Gerçeğine karşı denemenin yolu bölüm 9'daki elle denetim listesidir. İzin
 verilmiş bir Mac'te koşacak "izin bekliyor" raporlu canlı testler yazılmadı;
@@ -580,8 +376,8 @@ yalnızca testlerin kendi boşlukları durur:
 - Otomatik başlatma (`SMAppService`, eski sürümlerde LaunchAgent).
 - macOS'in emoji penceresi: testte açıkmış gibi sayılır.
 - macOS'in hiçbir izin sorusu testte çıkmaz; klasör izni soruları da.
-- Şarkı sözleri derlenmiş uygulamada uçtan uca sürülmez (birim ve çizim
-  düzeyinde sınanır).
+- Şarkı sözleri derlenmiş uygulamada uçtan uca sürülmez: istenmeleri ve söylenen
+  satırın gösterilmesi birim ve çizim düzeyinde, sahte ağla sınanır.
 - Gerçek Bildirim Merkezi veritabanı: test kendi kurduğu, eski sürümlerden
   bilinen düzendeki bir veritabanını okur.
 - LibreOffice: yalnızca Condu'nun tarafı, onu oynayan bir taklitle (bağımsız

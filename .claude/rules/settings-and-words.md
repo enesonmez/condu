@@ -46,10 +46,7 @@ How a language file is written is in
   seen by `scripts/check-lang.py`. Where a text has to be kept as data (the rows
   of Settings, the names of tabs), a drawing test must show it: then
   `Tests/ConduKitTests/Languages.swift` finds the language without its line.
-- New English text gets its line in all 11 files of `Resources/lang` in the same
-  commit.
 - A text a tab keeps and draws later (a note, a popup) is in the fit test too,
   as soon as one test brings it up through `Draw.panel` or `FakeHost.show`.
 - A date is written by `DateText`, which knows the order each language wants.
-- Texts that come from macOS, from apps and from files, and the product name,
-  are not translated.
+- Texts that come from macOS, from apps and from files are not translated.

@@ -105,7 +105,8 @@ they switch it on in Settings.
 - `SVGIcon` reads paths, circles and rectangles filled with a colour or a
   gradient, and nothing else. A new file in `Resources/brands` that uses more
   of SVG has to be simplified; `everyBrandPictureThatComesWithTheAppIsRead`
-  tells.
+  tells. `p.brand(name, in:)` answers false when it can't draw one; the tab then
+  draws an SF Symbol.
 
 ## The closed island and popups
 

@@ -647,6 +647,13 @@ açıkken görünen bölümün kartları; Faz 4 ile ekran süresi günlüğü (1
 çok 200), ve yalnızca kendi sekmeleri açıkken Görev Yöneticisi'nin ölçümleri
 ile uygulama simgeleri.
 
+### Etkinlik İzleyicisi'nin yanında (20 Aralık 2026)
+
+Aynı beş saniyede, 8 çekirdekte: bir uygulama Etkinlik İzleyicisi'nin ölçeğiyle
+%3,7, Condu'nun Görev Yöneticisi'nde %0,46 idi; en büyük süreci 470 MB, 20
+sürecinin toplamı 2,6 GB. Onun ölçeğine geçmek o gün konuşuldu; kullanıcı uygulama
+toplamını ve Mac'in payını seçti.
+
 ## Küçük kalmasını sağlayanlar
 
 Bunlar ölçüm değil, tasarım kararlarıdır:

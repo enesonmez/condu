@@ -54,31 +54,28 @@ section 17. Here is how to write the code.
 
 ## Permissions
 
-- **A feature that needs a permission never asks for it on its own.** It does
-  nothing that brings up macOS' question until the user has done the thing the
-  question belongs to. Without the permission it shows what it can and says how
-  to allow the rest, with a button that opens the page of System Settings.
+- **A feature that needs a permission never asks for it on its own.** Do nothing
+  that brings up macOS' question until the user has done the thing the question
+  belongs to. Without the permission show what can be shown and say how to allow
+  the rest, with a button that opens the page of System Settings.
 - **Opening a tab is not the user's yes:** the island opens on the tab used
   last, so resting the pointer on it would bring up the question.
-- **Never remember that a permission was given.** macOS ties it to the build,
-  and after a rebuild the remembered "yes" makes it ask at the start. Look it up
-  each time with a call that doesn't ask (`Permission`:
-  `MusicSource.permission`, `BluetoothSource.permission`,
-  `WifiSource.namesPermission`) and let macOS ask only
-  from a click (`MusicSource.request`, in `work.run`, because it waits). Only
-  `{"bluetooth": true}` (the list was used) is kept, in `controls.json`.
+- **Never remember that a permission was given**
+  ([why](../../SECURITY.md#macos-permissions)). Look it up each time with a call
+  that doesn't ask (`Permission`: `MusicSource.permission`,
+  `BluetoothSource.permission`, `WifiSource.namesPermission`) and let macOS ask
+  only from a click (`MusicSource.request`, in `work.run`, because it waits).
 - `ScriptedMusic.surprises` and `ScriptedControls.bluetoothQuestions` count in
   tests how often macOS would have asked; the first must stay 0.
-- Accessibility is only looked at (`AXIsProcessTrusted()`), never requested:
-  when `SystemPopups` starts, when the Mac wakes, when the settings change, and
-  every three seconds while the keys are wanted and not allowed
-  (`SystemPopups.trustEvery`): macOS tells nobody that it was given.
+- Accessibility is only looked at (`AXIsProcessTrusted()`), never requested.
+  macOS tells nobody that it was given, so `SystemPopups` looks again and again
+  while the keys are wanted (`SystemPopups.trustEvery`).
 - **An event tap that can take events freezes the Mac if it outlives the
-  permission.** `MacKeys` (`Keys.swift`) looks every second and tears it down
-  with `CFMachPortInvalidate`. Never switch a tap back on without
-  `AXIsProcessTrusted()`, never add a second one elsewhere, and use
-  `.listenOnly` for what is never taken. Trying by hand what happens when the
-  permission is switched off needs a way out that needs no input, started
+  permission** ([how](../../SECURITY.md#the-event-tap)). `MacKeys` (`Keys.swift`)
+  looks every second and tears it down with `CFMachPortInvalidate`. Never switch
+  a tap back on without `AXIsProcessTrusted()`, never add a second one elsewhere,
+  and use `.listenOnly` for what is never taken. Trying by hand what happens when
+  the permission is switched off needs a way out that needs no input, started
   before: `(sleep 60; killall Condu) &`.
 - **The hardened runtime refuses some questions in silence** (Location, Apple
   Events, microphone, camera, contacts, calendars, photos) unless
@@ -92,31 +89,32 @@ section 17. Here is how to write the code.
   stays connected for a second or two. Wait until the device says so.
 - **macOS asks once.** After a "no" a button that asks does nothing either:
   look the permission up and open System Settings when it is `.refused`.
-- **Signature.** Signed ad hoc, every build is another app to macOS: the old
-  entry stays in System Settings, switched on, and is refused ("Failed to match
-  existing code requirement" in `tccd`'s log), and switching it off and on
-  changes nothing. Only taking it out helps ("−", or `tccutil reset <service>
-  dev.condu.mac`). `make app` signs with "Condu Local Signing" if that
-  certificate is in the user's keychain (`scripts/signing.sh`), ad hoc
-  otherwise (`CONDU_SIGN=-` asks for it). After a build signed differently from
-  the last one the permissions have to be given once more.
+- **Signature.** After a build signed ad hoc, or differently from the last one,
+  the permissions have to be given once more
+  ([why](../../SECURITY.md#signature-and-entitlements)). The old entry stays in
+  System Settings, switched on, and is refused ("Failed to match existing code
+  requirement" in `tccd`'s log); switching it off and on changes nothing. Only
+  taking it out helps ("−", or `tccutil reset <service> dev.condu.mac`).
+  `make app` signs with "Condu Local Signing" if that certificate is in the
+  user's keychain (`scripts/signing.sh`), ad hoc otherwise (`CONDU_SIGN=-` asks
+  for it).
 
 ## The Keychain
 
-- macOS ties the key to the build that made it, with a certificate of one's own
-  too (the Keychain goes by an Apple team's id; tried on macOS 26), so after
-  every rebuild it would ask for the user's password. `seal` and `open` never
-  let it: they give nil, and `sealer.asks` says why. Only `sealer.unlock()` lets
-  macOS ask; call it in `work.run` (it waits for the answer) and only after the
-  user's click.
+How the key is kept, and why macOS asks about it after every rebuild, is in
+[SECURITY.md](../../SECURITY.md#secret-data).
+
+- `seal` and `open` never let macOS ask: they give nil, and `sealer.asks` says
+  why. Only `sealer.unlock()` lets it; call it in `work.run` (it waits for the
+  answer) and only after the user's click.
+- A certificate of one's own does not stop the question after a rebuild (tried
+  on macOS 26).
 - `kSecUseAuthenticationUIFail` and an `LAContext` without interaction do
   **not** stop that window for the login Keychain (tried on macOS 26);
   `SecKeychainSetUserInteractionAllowed` does, for reading only: changing
   anything about the item (even its name) asks all the same.
 - Try such things on a Keychain in a `~/Library/Keychains` folder
   (`SealTests.swift` makes a home for it); elsewhere macOS is less strict.
-- With `--data-dir` the key is a 0600 file `seal.key` in that folder; only the
-  app with its usual data folder uses the login Keychain.
 
 ## What macOS does that you would not expect
 

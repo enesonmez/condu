@@ -72,11 +72,9 @@ until what no test can do was tried by hand. The full plan is in
 
 Today there are 852 unit and drawing tests and 86 end-to-end tests, on the one
 Mac named below, and all of them pass.
-Eight run only when asked for by hand: five ask the real services on the
-internet, one changes the real desktop picture and puts it back, one moves
-the real volume by a quarter of a key's step and puts it back, and one takes
-a tiny screenshot with macOS' own tool and deletes it. When each was last run is
-in [docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 2,949 KB
+Eight run only when asked for by hand, because they use the real internet or the
+real Mac; which, and when each was last run, is in
+[docs/TEST-PLANI.md](docs/TEST-PLANI.md) (in Turkish). The app is 2,949 KB
 (3,020 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
@@ -87,37 +85,18 @@ keeps the tests honest about the tabs and harmless to run, and it also means
 that only trying by hand shows how Condu gets on with the real thing. What has
 **not been tried that way yet** is listed under "Not proven yet" below.
 
-**Works today**
-
-- **The island** itself: placed by measuring the screen, opening and closing,
-  colours, shapes, several screens, popups, settings, a live `config.toml`, a
-  menu bar icon, 12 languages. See [The island](#the-island).
-- **Fifteen tabs:** Music, Search, AI, Calendar (reminders, and your Google,
-  Outlook or Todoist calendars by their link), Todo, Notes, Widgets (weather,
-  drives and a timer), Wallpapers, File shelf, Task Manager, Screen time,
-  Clipboard, Notifications, Quick Controls and Tools (screenshots, and
-  converting files). See [The tabs](#the-tabs).
-- **Popups from your Mac:** the volume, the microphone, the charger, Caps
-  Lock, a Bluetooth device, a Wi-Fi network, a new notification.
-- **Colours from your desktop:** the "Wallpaper" colour set takes its tint and
-  accent from the desktop's picture.
-- **Keys that work in every app:** ⌥Space opens Search and ⌃⇧4 takes a
-  screenshot (while the Tools tab is switched on). The volume keys show their
-  level in the island; with macOS' Accessibility permission, without macOS'
-  own popup beside it.
+**Works today:** [the island](#the-island) itself, all fifteen of its
+[tabs](#the-tabs), the popups from your Mac, colours from your desktop's picture
+and the [keys](#keys) that work in every app.
 
 **Not there yet**
 
 - **A release.** There is nothing to download: build it yourself, see
   [Build it yourself](#build-it-yourself). See [Coming next](#coming-next).
-- **MP3 cannot be made.** macOS has no MP3 encoder, so the Tools tab shows MP3
-  dimmed. Spreadsheets and presentations are converted only if the free
-  LibreOffice is installed in Applications; otherwise the tab says so. See
-  [Questions](#questions).
-- What plays in a browser is not shown, there is no graphics processor in the
-  Task Manager, and Bluetooth, Night Shift, Focus and the brightness cannot be
-  switched from the island: macOS has no public way for any of them. The
-  tiles open System Settings instead. See [Questions](#questions).
+- What macOS has no public way for, or no reader for: making MP3, what plays in a
+  browser, the graphics processor in the Task Manager, switching Bluetooth, Night
+  Shift, Focus or the brightness, and spreadsheets without LibreOffice. The why of
+  each is under [Questions](#questions).
 - Joining a Wi-Fi network from the list is not offered; the list only shows
   what is in range.
 - **VoiceOver can't read the island yet:** it draws its tabs itself and doesn't tell
@@ -578,7 +557,7 @@ LibreOffice (free)" and one button, **Get LibreOffice**, which opens its downloa
 page in your browser; a PDF is then not offered as Word. Condu itself asks the
 internet nothing. What the converter cannot do:
 
-- **MP3 cannot be written.** macOS has no MP3 encoder; the chip is dimmed.
+- MP3 is shown dimmed: it can be read, not written ([why](#questions)).
 - A Word file is read by macOS' own reader: text, fonts, colours, lists and
   simple tables survive; pictures inside it, headers and footers, footnotes
   and the page layout do not. In a PDF a table's row that is taller than a page
@@ -759,7 +738,7 @@ Everything that was planned is written. What is left before a first release:
 | Return, in the weather's place field | Takes the place and asks for its weather |
 | Esc, in the weather's place field | Leaves the field; the place stays as it was |
 | Esc, in the Wi-Fi or Bluetooth list | Goes back to the tiles |
-| Volume up, volume down and mute, in any app | Show the level in the island. With macOS' Accessibility permission Condu answers the keys itself and macOS' own popup stays away; without it macOS answers them as always and the island shows the level beside macOS' popup |
+| Volume up, volume down and mute, in any app | Show the level in the island, with or without macOS' own popup: see [The volume keys](#the-island) |
 | ⇧⌥ with a volume key (with that permission) | A quarter of a step |
 | Esc | Closes the island |
 
@@ -773,15 +752,10 @@ set it to `""` for none. If macOS refuses the combination (another app has it
 for itself alone, or it is no combination at all), the island says so once; pick
 another one.
 The screenshot key is the same kind of key: change it with `hotkey` under
-`[screenshots]` (or in **Settings, Tools**), and it is registered only while
-the Tools tab is switched on. Pressing it asks macOS for the Screen Recording
-permission if that has not been given.
+`[screenshots]` or in **Settings, Tools**.
 
-The volume keys are different: to answer them Condu has to be handed them
-before macOS acts, and macOS allows that only to an app you added under
-Privacy & Security, Accessibility. Condu never asks for that; it only looks
-whether it was given, every few seconds while the keys are wanted. What it is
-handed then, and what it does not see, is under [Permissions](#permissions).
+The volume keys are different: macOS hands them only to an app you added under
+Accessibility. What Condu is handed then is under [Permissions](#permissions).
 
 ## Permissions
 
@@ -809,15 +783,12 @@ app.
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
 | **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says how to allow it and has a button that opens that page. macOS closes and reopens Condu before it counts the permission |
 
-What Accessibility hands to Condu, since that permission is a broad one: two
-kinds of events and no others, and where the menus of the app in front are
-(their place and size, not their names). The top-row media keys, of which Condu acts on
-volume up, volume down and mute and lets every other one pass. And the moment
-a modifier key changes (Shift, Control, Option, Command, Caps Lock), of which
-it looks at Caps Lock only. Letters, digits and whatever you type are never
-handed to Condu. This is on only while a popup that needs it is switched on
-(`volume` with `take_volume_keys`, or `caps_lock`, under `[popups]`); the menus'
-place is looked up for as long as the permission is there.
+Accessibility is a broad permission, and Condu uses little of it: the media keys,
+of which it acts on volume up, volume down and mute; the moment a modifier key
+changes, of which it looks at Caps Lock; and where the menus of the app in front
+are, not their names. Letters, digits and whatever you type are never handed to
+Condu. When it listens and when it stops is in
+[SECURITY.md](SECURITY.md#the-event-tap).
 
 One more question can come from macOS. With the **Wallpaper** colour set,
 Condu reads your desktop's picture to take its colours. If that picture is in your Desktop, Documents or
@@ -873,14 +844,10 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Play something in Spotify, once you have allowed Condu to ask it (the Music tab switched on) | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once for each new song, also while the island is closed, because it shows the cover then too | a request for that picture; nothing else |
 | Switch "Look for updates" on (off at first) or press "Look now", once there is an update address and a key; today there is neither | that address: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
 
-How every one of these requests is made: over https only, and a redirect is
-followed only to https; no cookies, no cache on disk, no stored sign-in, never
-a name or password; an answer that is larger than expected is refused (10 MB
-for a calendar, 40 MB for a picture, 4 MB for a card, 3 MB for a song's
-cover); 20 seconds of patience.
-A request names the app (`User-Agent: Condu/0.1.0`) and says
-`Accept-Language: en` rather than the list of languages your Mac prefers.
-As with any request, the service sees your internet address.
+Every request goes over https, without cookies or a sign-in, and names the app and
+its version. As with any request, the service sees your internet address. The
+rest of the rules, such as how large an answer may be, are in
+[SECURITY.md](SECURITY.md#network).
 
 The cover of a song in Apple's Music does not come from the internet: Music
 hands it over itself. Asking Music or Spotify what plays, Quick Controls, the
@@ -951,21 +918,13 @@ an app: no window, no title, nothing typed. A file with your own content that
 Condu can't read is put aside with `.bad` at the end of its name instead of being
 overwritten, and stays there until you delete it.
 
-**About the clipboard history.** These files are ordinary files in your
-Library: anything that can read your home folder can read what you copied, as
-with any clipboard manager. So:
-
-- It only takes what you copy while Condu runs and the history is on, by
-  looking at the clipboard's change counter every 0.7 seconds. What was on the
-  clipboard before Condu started is not taken.
-- What a password manager marks as private (the `org.nspasteboard` markers) is
-  not kept at all. If you switch on **Keep copies from password managers too**,
-  such text is sealed (AES-GCM, key in your login Keychain) before it is
-  written, shown as dots and never searched; a private picture or file is still
-  not kept.
-- **Settings, Clipboard** switches the history off (`enabled = false` under
-  `[clipboard]`), and `max_items` and `max_images_mb` set how much is kept. The
-  trash button in the tab clears everything that is not pinned.
+**About the clipboard history.** These files are ordinary files in your Library:
+anything that can read your home folder can read what you copied, as with any
+clipboard manager. What a password manager marks as private is not kept, unless
+you switch on **Keep copies from password managers too**; it is then sealed. What
+is taken, and when, is in [PRIVACY.md](PRIVACY.md#the-clipboard-history).
+**Settings, Clipboard** switches the history off, and the trash button in the tab
+clears everything that is not pinned.
 
 To remove Condu completely: switch off "Start when I log in" if you had it on,
 quit Condu, delete `Condu.app` and delete that folder. If you ever followed a
@@ -1071,38 +1030,26 @@ volume, the sound output and the microphone do have one and are switched in
 place.
 
 **Why can't it make an MP3?** macOS has no MP3 encoder and Condu bundles no
-library (the app stays under 10 MB, with no third-party code). MP3 is shown
-dimmed so you can see it was not forgotten. M4A, WAV and FLAC are offered
-instead. Reading an MP3 works.
+library (the app stays under 10 MB, with no third-party code). M4A, WAV and FLAC
+are offered instead.
 
 **Why does the converter want LibreOffice for spreadsheets and
-presentations?** macOS has no reader for them, and Condu bundles no
-library that has one. If the free LibreOffice is in `/Applications`, Condu
-starts it on a copy of your file in its own work folder and takes the
-result from there. Without it the tab says so and offers a link to the
-download page, which opens in your browser.
+presentations?** macOS has no reader for them. If the free LibreOffice is in
+`/Applications`, Condu starts it on a copy of your file in its own work folder
+and takes the result from there.
 
 **Why does it ask for Screen Recording to take a screenshot?** Condu does not
-read your screen: macOS' own screenshot tool takes the picture and Condu gets
-a file. But macOS gives that tool other apps' windows only if the app that
-started it has the Screen Recording permission; without it the picture would
-show the desktop picture and Condu's own windows only, so Condu takes none
-and says how to allow it. Condu asks macOS for it only when you press a
-screenshot button or the screenshot key.
+read your screen: macOS' own tool takes the picture. But macOS shows that tool
+other apps' windows only if the app that started it has the permission; without
+it Condu takes no picture and says how to allow it.
 
-**Can a conversion damage my file?** The original is only read. The result
-gets a name nothing has yet, so no file is replaced, and a result is moved
-into place in one step that fails if another program made a file by that name
-a moment earlier. System folders and your Library are refused, whoever picked
-them.
+**Can a conversion damage my file?** No. The original is only read, and the result
+gets a name nothing has yet, even if another program makes a file by that name a
+moment earlier.
 
-**Does Screen time watch what I do?** It is told by macOS which app came to
-the front, and counts the time until the next one. It keeps each app's name,
-where the app is (to show its icon) and milliseconds, for 14 days, in
-`screentime.json` on your Mac. It never looks at a window, a title, an address
-or anything you type, and nothing of it leaves your Mac. Switch the tab off
-under **Settings, Tabs** and it stops counting; the bin in the tab forgets
-what was counted.
+**Does Screen time watch what I do?** Only which app is in front, and for how
+long. It never looks at a window, a title, an address or anything you type, and
+nothing of it leaves your Mac.
 
 **Why are notifications off, and why Full Disk Access?** macOS gives apps no
 way to list another app's notifications. They are in a file of macOS' own,
@@ -1112,12 +1059,6 @@ on, Condu opens that file read-only and never writes to it, and nothing read
 from it is kept on disk or logged. The file has no documented layout: on a
 macOS that keeps it differently the tab says it can't read it. On macOS 26.3.1
 it can.
-
-**Can it end an app that hangs?** Only one of your own apps that sits in the
-Dock, and only after you say so twice: "End" first asks the app to quit as its
-own Quit would, and "Force end" is offered only when it is still there three
-seconds later. No administrator rights are used, so nothing that belongs to
-the system or to another user can be ended.
 
 **I allowed Accessibility and the volume keys still show macOS' popup.** Condu
 notices within a few seconds. **Settings, Permissions** shows whether it is
@@ -1131,14 +1072,10 @@ anew when macOS asks. If you build Condu yourself, run `make signing` once (see
 
 **What does the name mean?** Turkish "kondu" (it perched), and "conduct".
 
-**Does it replace the Dock?** No, on purpose; see [Not coming](#not-coming).
-
-**Does it work on my Mac?** It should on any Mac with Apple silicon and
-macOS 11 or later, with or without a notch. It has only been run on macOS
-26.3.1 (a MacBook Air M2) and macOS 27 so far. If it misbehaves on yours, that
-is exactly what we want to hear.
-
-**Does it work on an Intel Mac?** No. It is built for Apple silicon only.
+**Does it work on my Mac?** It should on any Mac with Apple silicon and macOS 11
+or later, with or without a notch; on an Intel Mac it does not. What it has been
+run on so far is under [Status](#status). If it misbehaves on yours, that is
+exactly what we want to hear.
 
 **macOS says the app is from an unidentified developer.** See
 [A copy you downloaded](#a-copy-you-downloaded).
@@ -1156,23 +1093,13 @@ You need a Mac with Apple silicon and Apple's Command Line Tools
 make app      # build/Condu.app: release build, signed
 make signing  # once, if you like: macOS then keeps Condu's permissions from build to build
 make test     # unit tests and drawing tests
-make shots    # draws the island's pictures into build/shots
-make pictures # shots, then copies the ones this README shows into docs/pictures
-make e2e      # builds the app, starts it and drives it end to end
-make gates    # size (10 MB at most), macOS 11, forbidden APIs, documents, language files
-make package  # a .zip and a .dmg in dist/, built without the tests' way in
 open build/Condu.app
 ```
 
-`make all` runs app, tests, end-to-end tests and gates in one go. The
-end-to-end tests start a copy of the app with a data folder of its own, so they
-never touch your settings, and with stand-ins for the internet, the desktop
-and everything of macOS that phases 4 and 5 talk to, so they ask no player,
-read no notification, switch nothing on your Mac and start no program but macOS'
-unpacker, on an update made up by the test. Their
-copy of the app does convert made-up pictures for real, and saves its
-screenshots in its own data folder instead of your Pictures. The island will flicker at
-the top of your screen while they run.
+The other commands are in [CLAUDE.md](CLAUDE.md#commands). `make e2e` drives a copy of
+the app with a data folder of its own and stand-ins for your Mac and the internet:
+it touches nothing of yours, but the island flickers at the top of your screen
+while it runs.
 
 How the code is put together is in [CLAUDE.md](CLAUDE.md), for people as well
 as for coding agents. The design notes in [docs/](docs) are in Turkish; the
