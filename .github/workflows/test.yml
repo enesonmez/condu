@@ -7,10 +7,14 @@
 # tried on such a machine; it runs before every release instead.
 name: Tests
 
+# A change of documents and their pictures alone starts nothing: `make docs`
+# checks those, before the commit.
 on:
   push:
     branches: [main, "release/**"]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
 
 permissions:
   contents: read

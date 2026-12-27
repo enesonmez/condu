@@ -138,7 +138,8 @@ an app, and tells the user so.
   fix is made in `main` first and picked over.
 
 GitHub runs the build, the gates and `make test` for every pull request and
-for what reaches `main` or a `release/…` branch (`.github/workflows/test.yml`);
+for what reaches `main` or a `release/…` branch (`.github/workflows/test.yml`),
+unless only documents and their pictures changed: run `make docs` for those.
 `make e2e` is run by hand.
 
 ## Releases
