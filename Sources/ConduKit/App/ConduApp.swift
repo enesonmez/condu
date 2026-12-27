@@ -169,13 +169,16 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     public func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        func add(_ title: String, _ action: Selector, key: String = "") {
+        func add(_ title: String, _ action: Selector, key: String = "", symbol: String? = nil) {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
             item.target = self
+            item.image = symbol.flatMap { Painter.symbolImage([$0], size: 13) }
+            item.image?.isTemplate = true
             menu.addItem(item)
         }
         add(tr("Settings…"), #selector(openSettings), key: ",")
-        add(island.paused ? tr("Show the island again") : tr("Pause the island"), #selector(togglePause))
+        add(island.paused ? tr("Show the island again") : tr("Pause the island"), #selector(togglePause),
+            symbol: island.paused ? "play.fill" : "pause.fill")
         menu.addItem(.separator())
         add(tr("Restart Condu"), #selector(restart))
         add(tr("Quit Condu"), #selector(quit), key: "q")

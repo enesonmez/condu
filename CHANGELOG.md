@@ -11,6 +11,11 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Added: a symbol beside "Pause the island"
+
+On 27 December 2026, asked for by the user: a pause symbol in the menu, and a play
+symbol beside "Show the island again" while it is paused.
+
 ### Fixed: a song that played already did not show after a restart
 
 Found by hand by the user on 27 December 2026: Condu restarted while a song

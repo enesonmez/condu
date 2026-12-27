@@ -184,8 +184,8 @@ Settings says so. Once there are both:
 ## The island
 
 Point at the island to open it; move away and it closes. Click the capsule icon
-in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
-**Quit Condu**.
+in the menu bar for **Settings…**, **Pause the island** (it stays away until you
+choose **Show the island again**), **Restart Condu** and **Quit Condu**.
 
 - **Placed by measuring the screen.** With a notch: the closed island is the
   notch made wider, what it shows sits in the two "ears" beside the notch, and

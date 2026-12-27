@@ -511,7 +511,7 @@ Permissions, Data & about.
 ## 15. Menü çubuğu simgesi
 
 `NSStatusItem`; menüsü her açılışta kurulur: Settings…, Pause the island / Show
-the island again, Restart Condu, Quit Condu. `general.show_menu_icon` kapalıysa
+the island again (duraklat ya da oynat simgesiyle), Restart Condu, Quit Condu. `general.show_menu_icon` kapalıysa
 simge kaldırılır; o zaman Ayarlar'a uygulamayı yeniden açarak ulaşılır
 (`applicationShouldHandleReopen` ve tek kopya bildirimi).
 
