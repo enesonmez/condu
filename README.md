@@ -54,8 +54,8 @@ at it and it opens downwards into a row of tabs.
 ## Contents
 
 [Status](#status) · [Install](#install) · [The island](#the-island) ·
-[The tabs](#the-tabs) · [Coming next](#coming-next) · [Keys](#keys) ·
-[Permissions](#permissions) ·
+[The tabs](#the-tabs) · [Settings](#settings) · [Coming next](#coming-next) ·
+[Keys](#keys) · [Permissions](#permissions) ·
 [What goes online](#what-goes-online) · [Your data](#your-data) ·
 [Questions](#questions) · [Build it yourself](#build-it-yourself) ·
 [Contributing](#contributing) · [Licence](#licence)
@@ -255,15 +255,6 @@ in the menu bar for **Settings…**, **Pause the island**, **Restart Condu** and
   shows as well. While the island is paused the keys are macOS' again.
   `take_volume_keys = false` under `[popups]` leaves them to macOS always.
 
-- **Settings.** A normal Mac window, opened from the menu bar icon. Every
-  change is written straight into `config.toml`, one key at a time, so your
-  comments and order in that file stay. Below a setting that needs a permission
-  from macOS it says whether that is there, with a button while it isn't; the
-  **Permissions** page lists them all.
-- **Live `config.toml`.** Edit the file in any editor and the island follows at
-  once. A typo never stops it: the problem is listed in Settings, Data & about,
-  and the default is used for that line. If the file can't be read as a whole, the
-  settings in force stay and nothing is written into it until it is mended.
 - **A menu bar icon.** It can be switched off; opening Condu again then brings
   up Settings.
 - **12 languages**, following the Mac or picked in Settings: English, Deutsch,
@@ -592,6 +583,143 @@ itself asks the internet nothing. What the converter cannot do:
 - Sound comes out with at most two channels. A picture's own data (camera,
   place, date) is not carried over; its orientation is applied to the pixels.
 
+## Settings
+
+**Settings…** in the menu of the capsule icon opens a normal Mac window. Every
+change is written straight into `config.toml`, one key at a time, so your
+comments and order in that file stay. Below a setting that needs a permission
+from macOS it says whether that is there, with a button while it isn't.
+
+| Page | What you set there | More |
+|---|---|---|
+| **General** | the language, starting at login, the menu bar icon, which screen the island is on, looking for updates | [The island](#the-island), [Updates](#updates) |
+| **Look** | the colours, the accent and the opacity; the shape; what the closed island shows when nothing is going on and while music plays; hiding in fullscreen; every size, and how fast it opens and closes | [The island](#the-island) |
+| **Tabs** | which tabs there are | [The tabs](#the-tabs) |
+| **Popups** | which popups show and for how long, and whether Condu answers the volume keys | [The island](#the-island) |
+| **Music** | which player, and the lyrics | [The tabs](#the-tabs) |
+| **AI** | which assistants the tab shows | [The tabs](#the-tabs) |
+| **Calendar** | when an event is announced, the sound, the first day of the week, the calendars you follow | [The tabs](#the-tabs), [Questions](#questions) |
+| **Clipboard** | whether a history is kept, how much of it, and copies from password managers | [Your data](#your-data) |
+| **Search** | its key, files, the row of your apps | [Keys](#keys) |
+| **Tools** | the screenshots' key, folder, copy and sound | [Keys](#keys), [The tabs](#the-tabs) |
+| **Widgets** | the weather's place and unit, a new wallpaper every day | [The tabs](#the-tabs) |
+| **Notifications** | whether the Mac's notifications are read, and the apps you muted | [Permissions](#permissions) |
+| **Permissions** | nothing: it lists what macOS lets Condu do | [Permissions](#permissions) |
+| **Data & about** | nothing: the version, the data folder, `config.toml` and what is wrong in it | [Your data](#your-data) |
+
+**The same in a file.** Edit `config.toml` (**Settings, Data & about** opens
+it) in any editor and the island follows at once. A typo never stops it: the
+problem is listed on that page, and the default is used for that line. If the
+file can't be read as a whole, the settings in force stay and nothing is
+written into it until it is mended. Only in the file: the order of the tabs,
+assistants of your own, colours of your own and the address of the updates.
+
+**Every line of the file**, with what holds when it is not there; each one is
+optional. A set of colours of your own (`[themes.…]`) is under
+[The island](#the-island).
+
+```toml
+theme = "auto"            # auto, wallpaper, glass, mono, black, graphite, light, ocean, forest, sunset, rose, violet
+# the tabs to show, in this order
+panels = ["music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools",
+          "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls"]
+
+[general]
+language = "system"       # or en, de, es, fr, hi, ja, ko, pt-BR, ru, tr, vi, zh-CN
+start_at_login = false
+show_menu_icon = true     # false: open Condu again from Applications to get to Settings
+follow = "follow"         # follow (the pointer), primary or fixed (the one below)
+fixed_screen = ""         # easiest picked in Settings, which writes it here
+system_accent = false     # true: the Mac's accent colour; not in a set that has its own
+updates = false           # true: look for a newer Condu once a day; needs [update] feed
+
+[update]
+feed = ""                 # https address of the updates' file; empty: never looks
+
+[island]
+idle = "clock"            # clock, line, pill or hidden
+shape = "auto"            # auto, hanging or floating
+hide_in_fullscreen = true
+music_title = false       # true: the song's title on the closed island
+music_line = false        # true: stay a thin line while music plays
+# opacity = 80            # 20 to 100; left out: as the colours have it
+expanded_w = 560          # open: width, 520 to 1200
+expanded_h = 260          # height, 200 to 600
+radius_expanded = 28      # corners, 0 to 60
+collapsed_w = 200         # closed: width, 110 to 600; on a notch as wide as that needs
+collapsed_h = 34          # height, 20 to 80; hanging, as tall as the menu bar
+radius_collapsed = 17     # corners, 0 to 60
+top_offset = 8            # floating only: the gap above it, 0 to 200
+slim_w = 120              # the thin line: width, 20 to 600; on a notch it is the notch
+slim_h = 6                # thickness, 2 to 12
+hover_delay_ms = 250      # how long the pointer rests before it opens, 0 to 5000
+collapse_delay_ms = 350   # and is away before it closes, 0 to 5000
+
+[popups]
+volume = true
+take_volume_keys = true   # answer the volume keys itself; only with Accessibility
+mic = true
+caps_lock = true          # only with Accessibility
+power = true              # the charger going in or out
+bluetooth = true          # a device connects; by name once you used the Bluetooth list
+bluetooth_gone = false
+wifi = false
+notifications = true      # only with [notifications] system = true
+duration_ms = 1500        # 300 to 10000
+
+[music]
+player = "auto"           # auto (the one that plays), music or spotify
+lyrics = false            # true: ask LRCLIB for the lines of the song that plays
+
+[notifications]
+system = false            # true: read Notification Centre (needs Full Disk Access)
+mute = []                 # apps whose notifications don't pop up, by name
+
+[taskmgr]
+sort = "cpu"              # cpu or memory
+
+[search]
+hotkey = "alt+space"      # "" for none
+files = true              # false: apps, settings and sums only
+apps = true               # false: no row of picked apps
+
+[screenshots]
+hotkey = "ctrl+shift+4"   # "" for none; registered only while the Tools tab is on
+folder = ""               # empty: ~/Pictures/Screenshots; or a full path, or one starting with ~/
+copy = true               # also put each screenshot on the clipboard (not above 24 MB)
+sound = true              # play macOS' camera sound
+
+[calendar]
+event_reminders = true    # say so ten minutes before an event of a followed calendar
+event_5_min = false       # five minutes before
+event_start = true        # and when it starts
+sound = true              # a sound with these and with your reminders
+first_weekday = 0         # 0: as the region says; 1 is Sunday, 2 Monday … 7 Saturday
+
+[widgets]
+place = ""                # town or city for the weather; empty asks nothing
+unit = "auto"             # auto, celsius or fahrenheit
+# latitude = 38.72        # give both: then no name is needed or looked up
+# longitude = -9.14
+
+[wallpapers]
+daily = false             # true: a new wallpaper every day
+section = "calm"          # calm, anime, ghibli, nature, space, city, minimal, today or photos
+
+[clipboard]
+enabled = true
+max_items = 200           # 10 to 2000
+max_images_mb = 200       # 0 keeps no pictures
+keep_private = false      # true: keep password managers' copies, sealed
+
+[ai]
+show = []                 # empty: all fourteen; or some, as ["chatgpt", "claude"]; ["none"] for none
+
+[[ai.apps]]               # an example: there is none at first
+name = "My assistant"
+target = "https://example.com/"          # or the path of an app: "/Applications/Some.app"
+```
+
 ## Coming next
 
 Everything that was planned is written. What is left before a first release:
@@ -770,7 +898,7 @@ Everything is in one folder: `~/Library/Application Support/Condu/`.
 
 | What | Where |
 |---|---|
-| Settings | `config.toml` |
+| [Settings](#settings) | `config.toml` |
 | Which tab was open last | `state.json` |
 | Notes (at most 100) | `notes.json` |
 | Tasks (at most 300) | `todos.json` |
@@ -826,90 +954,6 @@ with any clipboard manager. So:
 - **Settings, Clipboard** switches the history off (`enabled = false` under
   `[clipboard]`), and `max_items` and `max_images_mb` set how much is kept. The
   trash button in the tab clears everything that is not pinned.
-
-Every line of `config.toml` is optional; what is not there is the default.
-
-```toml
-theme = "auto"            # auto, wallpaper, glass, mono, black, graphite, light, ocean, forest, sunset, rose, violet
-panels = ["search", "notes", "todo", "calendar", "clipboard"]   # the tabs to show, in this order
-
-[general]
-language = "system"       # or en, de, es, fr, hi, ja, ko, pt-BR, ru, tr, vi, zh-CN
-follow = "follow"         # follow (the pointer), primary or fixed (the one picked in Settings)
-updates = false           # true: look for a newer Condu once a day; needs [update] feed
-
-[update]
-feed = ""                 # https address of the updates' file; empty: never looks
-
-[island]
-idle = "clock"            # clock, line, pill or hidden
-shape = "auto"            # auto, hanging or floating
-expanded_w = 560
-hover_delay_ms = 250
-
-[popups]
-volume = true
-take_volume_keys = true   # answer the volume keys itself; only with Accessibility
-mic = true
-caps_lock = true          # only with Accessibility
-power = true              # the charger going in or out
-bluetooth = true          # a device connects; by name once you used the Bluetooth list
-bluetooth_gone = false
-wifi = false
-notifications = true      # only with [notifications] system = true
-duration_ms = 1500        # 300 to 10000
-
-[music]
-player = "auto"           # auto (the one that plays), music or spotify
-lyrics = false            # true: ask LRCLIB for the lines of the song that plays
-
-[notifications]
-system = false            # true: read Notification Centre (needs Full Disk Access)
-mute = []                 # apps whose notifications don't pop up, by name
-
-[taskmgr]
-sort = "cpu"              # cpu or memory
-
-[search]
-hotkey = "alt+space"      # "" for none
-files = true              # false: apps, settings and sums only
-apps = true               # false: no row of picked apps
-
-[screenshots]
-hotkey = "ctrl+shift+4"   # "" for none; registered only while the Tools tab is on
-folder = ""               # empty: ~/Pictures/Screenshots; or a full path, or one starting with ~/
-copy = true               # also put each screenshot on the clipboard (not above 24 MB)
-sound = true              # play macOS' camera sound
-
-[calendar]
-event_reminders = true    # say so ten minutes before an event of a followed calendar
-event_5_min = false       # five minutes before
-event_start = true        # and when it starts
-sound = true              # a sound with these and with your reminders
-
-[widgets]
-place = ""                # town or city for the weather; empty asks nothing
-unit = "auto"             # auto, celsius or fahrenheit
-# latitude = 38.72        # give both: then no name is needed or looked up
-# longitude = -9.14
-
-[wallpapers]
-daily = false             # true: a new wallpaper every day
-section = "calm"          # calm, anime, ghibli, nature, space, city, minimal, today or photos
-
-[clipboard]
-enabled = true
-max_items = 200           # 10 to 2000
-max_images_mb = 200       # 0 keeps no pictures
-keep_private = false      # true: keep password managers' copies, sealed
-
-[ai]
-show = ["chatgpt", "claude", "gemini"]   # leave out to show all fourteen, ["none"] for none
-
-[[ai.apps]]
-name = "My assistant"
-target = "https://example.com/"          # or the path of an app: "/Applications/Some.app"
-```
 
 To remove Condu completely: switch off "Start when I log in" if you had it on,
 quit Condu, delete `Condu.app` and delete that folder. If you ever followed a
