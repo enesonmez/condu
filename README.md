@@ -4,6 +4,10 @@
 
 # Condu
 
+[![Tests](https://img.shields.io/github/actions/workflow/status/enesonmez/condu/test.yml?branch=main&label=tests)](https://github.com/enesonmez/condu/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/enesonmez/condu?label=release&color=157C88)](https://github.com/enesonmez/condu/releases/latest)
+[![Licence](https://img.shields.io/github/license/enesonmez/condu?label=licence&color=157C88)](LICENSE)
+
 **Your Mac's notch, opened into fifteen tabs.**
 
 Music, calendar, todos, notes, clipboard, search and more.<br>
@@ -11,11 +15,11 @@ Point at the top of the screen and they are there; move away and they are gone.
 
 <a href="https://github.com/enesonmez/condu/releases/latest/download/Condu.dmg"><img src="docs/pictures/download.svg" width="300" alt="Download Condu for Mac"></a>
 
-Free and open source · about 3 MB · macOS 11 or later · Apple silicon only
+**Free** and open source · **3 MB** · **macOS 11+** · **Apple silicon**
 
-<img src="docs/pictures/calendar.png" width="640" alt="The open island with the Calendar tab: the picked day with the events of two followed calendars at the left, the month at the right">
+<img src="docs/pictures/tour.gif" width="640" alt="The open island going through eight of its tabs: Calendar, Music, Search, Widgets, Clipboard, Wallpapers, Task Manager and Quick Controls">
 
-<sub>Made by <a href="https://github.com/enesonmez">@enesonmez</a> and <a href="https://github.com/mustgndgd">@mustgndgd</a></sub>
+<sub><b>Made by <a href="https://github.com/enesonmez">@enesonmez</a> and <a href="https://github.com/mustgndgd">@mustgndgd</a></b></sub>
 
 </div>
 
@@ -65,6 +69,7 @@ It is early. Good to know before you install it:
 
 - It was used by hand on macOS 26 and 27 only. It is built for macOS 11 and later,
   but nobody has started it on 11 to 15 yet.
+- It does not run on Intel Macs.
 - It can't see what plays in a browser: macOS has no public way to ask.
 - VoiceOver can't read the island yet.
 - Much of the wording in ten of its 12 languages comes from a language model.
