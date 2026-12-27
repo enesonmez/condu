@@ -17,7 +17,9 @@ On 27 December 2026. Every song of an album fetched the same cover again: three
 songs, three requests, now one. And with "Stay a thin line while music plays"
 the covers were fetched though the closed island shows none; now they come when
 the tab is opened. Two tests that failed on the
-old code show it, and a third drives the built app.
+old code show it, and a third drives the built app. Tried by hand with the real
+Spotify the same day: the covers were right, and macOS' log shows twelve
+questions to the player and six covers fetched.
 
 ### Measured: memory and processor of today's build
 
