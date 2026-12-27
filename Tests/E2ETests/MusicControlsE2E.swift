@@ -143,6 +143,27 @@ import Testing
         #expect(try app.send("service", ["music": [:] as [String: Any]]).strings("sent").isEmpty)
     }
 
+    @Test func spotifysCoverIsFetchedOnceForAnAlbumAndNotForAThinLine() throws {
+        let stub = try StubServer()
+        defer { stub.stop() }
+        stub.answer { $0.host == "i.scdn.co" ? .bytes(stubPicture(300, 300, red: 0.3, green: 0.6, blue: 0.4)) : .notFound }
+        let app = try Condu(config: "[island]\nmusic_line = true\n", env: ["CONDU_NET": stub.address])
+        func plays(_ title: String) throws {
+            let song = Self.song.merging(["title": title, "artAddress": "https://i.scdn.co/image/cover1"]) { _, b in b }
+            try app.send("service", ["music": ["running": ["spotify"], "spotify": song,
+                                               "say": ["player": "spotify", "Player State": "Playing", "Name": title, "Artist": "The Lanterns",
+                                                       "Album": "Low Tide", "Duration": 214_000]]])
+        }
+        try plays("Paper Boats")
+        usleep(500_000)
+        #expect(stub.requests.isEmpty, "the closed island is a thin line")
+        try app.writeConfig("")
+        #expect(try app.waitPanel("music") { $0.bool("cover") })
+        try plays("Low Tide")
+        #expect(try app.waitPanel("music") { $0.string("title") == "Low Tide" && $0.bool("cover") })
+        #expect(stub.requests.map(\.target) == ["/i.scdn.co/image/cover1"], "the second song has the same cover")
+    }
+
     static let mac: [String: Any] = [
         "volume": 0.5, "wifiName": "Harbour Guest", "outputs": ["Speakers", "Headphones"],
         "networks": [["name": "Harbour Guest", "signal": -50], ["name": "Cafe", "signal": -70, "secured": false]],

@@ -70,7 +70,7 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Today there are 852 unit and drawing tests and 86 end-to-end tests, on the one
+Today there are 854 unit and drawing tests and 87 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand, because they use the real internet or the
 real Mac; which, and when each was last run, is in
@@ -841,7 +841,7 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
 | Switch "a new wallpaper every day" on | the same service, for the chosen section: asked when Condu starts and when the day changes. Condu looks again every hour and when you change Spaces, and asks only if the last answer is more than two hours old or failed. The day's picture is fetched once, and once more when a larger screen is connected | the same |
 | Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
-| Play something in Spotify, once you have allowed Condu to ask it (the Music tab switched on) | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: once for each new song, also while the island is closed, because it shows the cover then too | a request for that picture; nothing else |
+| Play something in Spotify, once you have allowed Condu to ask it (the Music tab switched on) | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: when a song with another cover starts, also while the island is closed, because it shows the cover then too (not while it is a thin line, `music_line = true`) | a request for that picture; nothing else |
 | Switch "Look for updates" on (off at first) or press "Look now", once there is an update address and a key; today there is neither | that address: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
 
 Every request goes over https, without cookies or a sign-in, and names the app and

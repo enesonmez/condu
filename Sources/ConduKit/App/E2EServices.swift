@@ -139,6 +139,7 @@ extension AppServices {
                 track.positionMs = t["positionMs"] as? Int ?? 0
                 track.playing = t["playing"] as? Bool ?? true
                 track.volume = t["volume"] as? Int
+                track.artAddress = t["artAddress"] as? String ?? ""
                 source.answers[player] = .track(track)
             }
             if let say = told["say"] as? [String: Any], let player = (say["player"] as? String).flatMap(MusicPlayer.init(rawValue:)) {

@@ -240,6 +240,8 @@ Müzik ve Hızlı Kontroller (`MusicControlsE2E.swift`):
    varken alınır.
 8. Öndeki uygulama tam ekrana geçince açık ada kapanır ve sekmesi Mac'i
    dinlemeyi bırakır; ses tuşu yalnızca düzeyi gösterir.
+9. Spotify'ın kapağı bir albümün parçaları için bir kez istenir, kapalı ada ince
+   çizgiyken hiç istenmez.
 
 Araçlar (`ToolsE2E.swift`):
 

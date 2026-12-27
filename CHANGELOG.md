@@ -11,6 +11,14 @@ finished; Phase 6 (Completion) is written and has passed its gate, and stays
 open until what no test can do was tried by hand. All fifteen tabs work; none
 shows "Coming in a later version" any more.
 
+### Changed: a Spotify cover is asked for only when it is new and seen
+
+On 27 December 2026. Every song of an album fetched the same cover again: three
+songs, three requests, now one. And with "Stay a thin line while music plays"
+the covers were fetched though the closed island shows none; now they come when
+the tab is opened. Two tests that failed on the
+old code show it, and a third drives the built app.
+
 ### Measured: memory and processor of today's build
 
 On 27 December 2026, a MacBook Air M2: closed 15 MB and 0.1% of one core. The

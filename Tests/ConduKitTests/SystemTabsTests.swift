@@ -1486,6 +1486,51 @@ extension FakeHost {
          "Playback Position": 20.0]
     }
 
+    @Test func aCoverNobodySeesIsNotFetched() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[island]\nmusic_line = true\n")
+        let (panel, source, net) = both(host)
+        host.onConfig = { [weak panel] in panel?.configChanged() }
+        source.answers[.spotify] = .track(MusicTab.playing(.spotify, title: "July", artist: "Ada"))
+        source.say(.spotify, MusicTab.july("Playing"))
+        #expect(net.asked.isEmpty, "the closed island is a thin line")
+        panel.opened()
+        #expect(net.asked.count == 1 && panel.debugState()["cover"] as? Bool == true, "the tab shows it")
+        panel.closed()
+        // The next song starts with the tab closed; then the line is given up for the cover.
+        var august = MusicTab.playing(.spotify, title: "August", artist: "Ben")
+        august.artAddress = "https://i.scdn.co/image/cover2"
+        source.answers[.spotify] = .track(august)
+        var notice = MusicTab.july("Playing")
+        notice["Name"] = "August"
+        notice["Artist"] = "Ben"
+        source.say(.spotify, notice)
+        #expect(net.asked.count == 1)
+        host.setConfig(table: "island", key: "music_line", value: "false")
+        #expect(net.asked.last == "https://i.scdn.co/image/cover2" && net.asked.count == 2)
+        host.setConfig(table: "island", key: "opacity", value: "80")
+        #expect(net.asked.count == 2, "another setting asks for nothing")
+        panel.stop()
+    }
+
+    @Test func theSongsOfOneAlbumShareACoverThatIsFetchedOnce() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source, net) = both(host)
+        for title in ["July", "August", "September"] {
+            source.answers[.spotify] = .track(MusicTab.playing(.spotify, title: title, artist: "Ada"))
+            var notice = MusicTab.july("Playing")
+            notice["Name"] = title
+            source.say(.spotify, notice)
+            let state = panel.debugState()
+            #expect(state["title"] as? String == title && state["cover"] as? Bool == true)
+        }
+        #expect(net.asked == ["https://i.scdn.co/image/cover1"])
+        panel.stop()
+    }
+
     @Test func theCoverComesBackWithThePlayerThatGoesOn() {
         TestClock.set()
         defer { TestClock.reset() }
@@ -1521,7 +1566,7 @@ extension FakeHost {
         source.players = [.spotify]
         source.say(.music, ["Player State": "Stopped"])
         #expect(shows("July"))
-        #expect(net.asked.count == 3 && source.surprises == 0)
+        #expect(net.asked.count == 1 && source.surprises == 0, "the cover is still known, though Music's was shown meanwhile")
         panel.stop()
     }
 

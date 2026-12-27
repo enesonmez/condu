@@ -31,6 +31,10 @@ final class MusicPanel: Panel {
     private var expected: (player: MusicPlayer, key: String, timer: Timer)?
     /// The song whose cover was asked for last, and the picture once it is there.
     private(set) var cover: (key: String, image: NSImage?)?
+    /// The last cover that came from an address: the songs of one album share it.
+    private var fetched: (address: String, image: NSImage)?
+    /// A cover was left out because nothing showed it.
+    private var leftOut = false
     /// The song whose lyrics were asked for last, and its lines once the answer is there. (`LyricsSource` remembers more.)
     private var lyrics: (key: String, lines: [LyricLine]?)?
     /// What was shown when it was last looked at (`changed`).
@@ -205,8 +209,15 @@ final class MusicPanel: Panel {
     /// Only for a song its player has just named: a moment after a change it still hands out the old cover.
     private func fetchCover(_ t: Track) {
         guard t.key == shown?.key, art(t) == nil else { return }
-        cover = (t.key, nil)
+        // The thin line shows no cover; the tab asks when it opens.
+        leftOut = !open && host.config.island.musicLine
+        guard !leftOut else { return }
         let key = t.key, address = t.artAddress, handedOver = t.player == .music
+        if let f = fetched, f.address == address {
+            cover = (key, f.image)
+            return
+        }
+        cover = (key, nil)
         guard handedOver || MusicLogic.artAllowed(address) else { return }
         let source = self.source, net = host.services.net, work = host.services.work
         work.run { [weak self] in
@@ -216,7 +227,9 @@ final class MusicPanel: Panel {
             let image = given.flatMap { PictureTools.small($0, side: 264) }
             work.main {
                 guard let self = self, let image = image, self.shown?.key == key else { return }
-                self.cover = (key, NSImage(cgImage: image, size: .zero))
+                let picture = NSImage(cgImage: image, size: .zero)
+                self.cover = (key, picture)
+                if !handedOver { self.fetched = (address, picture) }
                 self.host.redraw()
             }
         }
@@ -236,6 +249,11 @@ final class MusicPanel: Panel {
     /// Another player may have been chosen, or the lyrics switched on.
     override func configChanged() {
         changed()
+        // The closed island shows the cover again.
+        if leftOut, !host.config.island.musicLine, let t = shown {
+            leftOut = false
+            refresh(t.player)
+        }
     }
 
     // MARK: The closed island

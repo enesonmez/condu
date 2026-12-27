@@ -1225,8 +1225,11 @@ Kurallar:
   `*.scdn.co`, `*.spotifycdn.com`) `Net` ile, en çok 3 MB olarak getirilir.
   Yalnızca gösterilen parçanın kapağı istenir, çalar parçanın adını söyledikten
   hemen sonra (parça değişirken eskisinin kapağını verebilir). Gösterilen çalar
-  değişince, kapağı yoksa, o çalara yeniden sorulur. Kapak yalnızca bellekte,
-  en çok 264 piksele küçültülmüş olarak durur.
+  değişince, kapağı yoksa, o çalara yeniden sorulur. Aynı adres art arda iki kez
+  getirilmez (`fetched`: bir albümün parçaları kapağı paylaşır). Kapalı ada ince
+  çizgiyken (`music_line`) kapak görünmez ve istenmez; sekme açılınca ya da ayar
+  değişince istenir (`leftOut`). Kapak yalnızca bellekte, en çok 264 piksele
+  küçültülmüş olarak durur.
 - **Sözler.** `[music] lyrics = true` iken, yalnızca sekme açıkken, gösterilen
   parça için `LyricsSource`'tan istenir; sekme yalnızca o parçanınkini tutar, öncekileri
   `LyricsSource` hatırlar. Söz gelmediyse sekme açılınca yeniden istenir (servis
