@@ -178,6 +178,9 @@ enum Screens {
         // Likewise an icon at the right.
         #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: idle.maxX - shoulder, y: 0, w: 38, h: 33)]) == .idle)
         #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: idle.maxX - shoulder - 1, y: 0, w: 38, h: 33)]) == .slim)
+        // macOS 27 says only from where on the bar is in use. Measured: the usual icons with macOS' indicator, then four more.
+        #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: 974.5, y: 0, w: 475.5, h: 33)]) == .idle)
+        #expect(Placement.roomy(.idle, s, cfg, taken: [Rect(x: 850.5, y: 0, w: 599.5, h: 33)]) == .slim)
         // Music gives up its title first, then its cover.
         #expect(Placement.roomy(.music, s, cfg, taken: [Rect(x: music.x, y: 0, w: pill.x - music.x, h: 33)]) == .collapsed)
         #expect(Placement.roomy(.music, s, cfg, taken: [Rect(x: pill.x + shoulder, y: 0, w: 10, h: 33)]) == .slim)

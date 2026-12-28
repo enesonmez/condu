@@ -167,7 +167,8 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
   bıraktığı paya değebilir (VS Code'un son menüsünde ölçüldü). Neyin dolu olduğunu `Screens.menuBarTaken` arka planda ölçer: simgeler
   `CGWindowListCopyWindowInfo`'daki menü çubuğu katmanındaki pencereler (izinsiz;
   macOS 26'da hepsi Denetim Merkezi'nin; macOS 27'de çubuğu `MenuBarAgent` tek
-  pencere olarak çizer, simgeler görülmez ve örtülebilir), menüler
+  pencere olarak çizer: orada onun Erişilebilirlik ağacındaki `AXMenuBar`'ın sol
+  ucu okunur, hap ve "«" düğmesi de içindedir), menüler
   `NSWorkspace.menuBarOwningApplication` uygulamasının Erişilebilirlik ağacındaki
   menü çubuğu öğeleri (yalnızca `Trust.full` evetse). Yalnızca yer ve
   boyut okunur. Öndeki uygulama, Space ya da ekran değişince bakılır; geç gelen

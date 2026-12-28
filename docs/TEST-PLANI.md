@@ -594,7 +594,9 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       uygulamaya geçince saat geri geliyor. Erişilebilirlik izniyle.
 - [x] `MC-2` Erişilebilirlik izni yokken uzun menüler örtülüyor, ama menü çubuğu
       simgeleri sağ kulağa kadar uzanınca ada yine çentiğe iniyor. (macOS 26;
-      macOS 27'de simgeler görülmez, ada inmez.)
+      macOS 27'de izin olmadan simgeler görülmez, ada inmez.)
+- [x] `MC-5` macOS 27, izinle: simgeler ya da mavi hap adaya uzanınca ada çentiğe
+      iniyor, yer açılınca saat geri geliyor.
 - [x] `MC-3` Müzik çalarken (`music_title = true`) önce başlık gidiyor, kapak ve
       çubuklar kalıyor; yer yine yetmezse çentiğe iniyor.
 - [x] `MC-4` Çentiksiz ekranda hap ince çizgiye iniyor.

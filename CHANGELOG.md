@@ -33,13 +33,21 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   says "allowed" too. Condu now asks whether it is for all apps before it puts
   anything in the way of the keys.
 
-### Found: macOS 27 hides where the menu bar's icons are
+### Fixed: on macOS 27 the closed island covered the menu bar's icons
 
-- Measured on 27.3.1 on 28 December 2026: macOS draws the whole menu bar as one
-  window, so the closed island can't see the icons and may cover them, macOS' own
-  indicators too. The clock stays as it is; the guide says so, and how to switch
-  it off. It also names the permission that macOS 27.3 renamed.
-- The unchanged code passed there: 855 unit and drawing tests, 88 end to end.
+- Seen on 27.3.1 on 28 December 2026, on two Macs: macOS 27 draws the whole menu bar
+  as one window, so Condu saw no icon in the list of windows and covered them, and
+  macOS' indicator for apps that control others first. With the Accessibility
+  permission Condu now asks who draws the bar from where on it is in use, and steps
+  back to the notch. Measured there: right to the point, 20 to 49 ms in the background, and
+  asking doesn't bring up that indicator. Tried with four and with fourteen icons more
+  (`MC-5`): the indicator and macOS' button for more icons stay free, and the clock
+  comes back when the icons go.
+- Condu looks when the app in front, the Space or the screen changes: an icon that
+  appears in between is covered until then.
+- **Without the permission it still covers them:** macOS offers no other way. The
+  guide says how to switch the clock off.
+- The unchanged code passed on 27.3.1: 855 unit and drawing tests, 88 end to end.
 
 ### Tried by hand: the first release
 

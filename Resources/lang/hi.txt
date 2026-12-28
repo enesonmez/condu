@@ -519,7 +519,7 @@ Screen Recording	स्क्रीन रिकॉर्डिंग
 Automation: Music	ऑटोमेशन: संगीत
 Automation: Spotify	ऑटोमेशन: Spotify
 Automation: System Events	ऑटोमेशन: सिस्टम इवेंट
-For the volume keys, Caps Lock, and to leave the menus of the app in front free.	वॉल्यूम कुंजियों और Caps Lock के लिए, और सामने वाले ऐप के मेन्यू न ढकने के लिए।
+For the volume keys, Caps Lock, and to leave the menu bar free.	वॉल्यूम कुंजियों और Caps Lock के लिए, और मेन्यू बार न ढकने के लिए।
 For the notifications of other apps. Condu only reads them.	दूसरे ऐप्स की सूचनाओं के लिए। Condu इन्हें केवल पढ़ता है।
 For screenshots that show other apps.	ऐसे स्क्रीनशॉट के लिए जिनमें दूसरे ऐप्स दिखते हैं।
 For the names of Wi-Fi networks. Condu never asks where you are.	Wi-Fi नेटवर्क के नामों के लिए। Condu कभी नहीं पूछता कि आप कहाँ हैं।

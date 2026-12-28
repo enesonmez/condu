@@ -56,7 +56,7 @@ public enum Screens {
 
     /// Where the menu bar of the screen with AppKit's `frame` (`bar` points tall) has the menus of the app `pid` and
     /// the icons, from the screen's top left. Only where they are is read, no names. The menus need Accessibility,
-    /// which is looked at, never asked for. Never on the main thread: an app that hangs holds its answer back.
+    /// and from macOS 27 on the icons too; it is looked at, never asked for. Never on the main thread: an app that hangs holds its answer back.
     /// shortcut: menus are seen where macOS puts them, the menu bar of the screen in use; with several menu bars,
     /// the island on another screen doesn't see them there.
     static func menuBarTaken(app pid: pid_t?, frame: NSRect, mainHeight: CGFloat, bar: Double) -> [Rect] {
@@ -68,25 +68,41 @@ public enum Screens {
             guard let b = w[kCGWindowBounds as String] as? [String: Double] else { continue }
             taken.append(Rect(x: (b["X"] ?? 0) - left, y: (b["Y"] ?? 0) - top, w: b["Width"] ?? 0, h: b["Height"] ?? 0))
         }
-        if let pid = pid, Trust.full {
-            var menuBar: CFTypeRef?, items: CFTypeRef?
-            if AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXMenuBarAttribute as CFString, &menuBar) == .success,
-               let menuBar = menuBar, CFGetTypeID(menuBar) == AXUIElementGetTypeID(),
-               AXUIElementCopyAttributeValue(menuBar as! AXUIElement, kAXChildrenAttribute as CFString, &items) == .success {
-                for item in items as? [AXUIElement] ?? [] {
-                    var at: CFTypeRef?, size: CFTypeRef?
-                    var p = CGPoint.zero, s = CGSize.zero
-                    guard AXUIElementCopyAttributeValue(item, kAXPositionAttribute as CFString, &at) == .success,
-                          AXUIElementCopyAttributeValue(item, kAXSizeAttribute as CFString, &size) == .success,
-                          let at = at, let size = size, CFGetTypeID(at) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID(),
-                          AXValueGetValue(at as! AXValue, .cgPoint, &p), AXValueGetValue(size as! AXValue, .cgSize, &s) else { continue }
-                    taken.append(Rect(x: Double(p.x) - left, y: Double(p.y) - top, w: Double(s.width), h: Double(s.height)))
-                }
+        if Trust.full {
+            var seen = pid.flatMap { menuBar(of: $0) }.map(children) ?? []
+            // macOS 27 draws the whole menu bar as one window, so the list above has no icon. Who draws it says from
+            // where on it is in use: the icons, the button for those that don't fit, and macOS' own indicators.
+            if #available(macOS 27.0, *),
+               let drawer = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent").first {
+                seen += children(AXUIElementCreateApplication(drawer.processIdentifier))
+                    .filter { attribute($0, kAXRoleAttribute) as? String == kAXMenuBarRole }
             }
+            taken += seen.compactMap(place).map { $0.offset(dx: -left, dy: -top) }
         }
         // Another app's panel at the icons' level is no icon: only what lies in this menu bar counts.
         let strip = Rect(x: 0, y: 0, w: Double(frame.width), h: bar)
         return taken.filter { $0.h <= bar + 1 && $0.intersects(strip) }
+    }
+
+    private static func attribute(_ e: AXUIElement, _ name: String) -> CFTypeRef? {
+        var value: CFTypeRef?
+        return AXUIElementCopyAttributeValue(e, name as CFString, &value) == .success ? value : nil
+    }
+
+    private static func menuBar(of pid: pid_t) -> AXUIElement? {
+        guard let bar = attribute(AXUIElementCreateApplication(pid), kAXMenuBarAttribute), CFGetTypeID(bar) == AXUIElementGetTypeID()
+        else { return nil }
+        return (bar as! AXUIElement)
+    }
+
+    private static func children(_ e: AXUIElement) -> [AXUIElement] { attribute(e, kAXChildrenAttribute) as? [AXUIElement] ?? [] }
+
+    private static func place(_ e: AXUIElement) -> Rect? {
+        var p = CGPoint.zero, s = CGSize.zero
+        guard let at = attribute(e, kAXPositionAttribute), let size = attribute(e, kAXSizeAttribute),
+              CFGetTypeID(at) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID(),
+              AXValueGetValue(at as! AXValue, .cgPoint, &p), AXValueGetValue(size as! AXValue, .cgSize, &s) else { return nil }
+        return Rect(x: Double(p.x), y: Double(p.y), w: Double(s.width), h: Double(s.height))
     }
 
     /// A rectangle laid out from the screen's top left, as AppKit wants it (from the bottom left of the main screen).

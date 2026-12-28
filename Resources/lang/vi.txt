@@ -519,7 +519,7 @@ Screen Recording	Ghi màn hình
 Automation: Music	Tự động hóa: Nhạc
 Automation: Spotify	Tự động hóa: Spotify
 Automation: System Events	Tự động hóa: Sự kiện Hệ thống
-For the volume keys, Caps Lock, and to leave the menus of the app in front free.	Để dùng phím âm lượng, Caps Lock và không che menu của ứng dụng phía trước.
+For the volume keys, Caps Lock, and to leave the menu bar free.	Để dùng phím âm lượng, Caps Lock và không che thanh menu.
 For the notifications of other apps. Condu only reads them.	Để đọc thông báo của các ứng dụng khác. Condu chỉ đọc chúng.
 For screenshots that show other apps.	Để chụp màn hình có các ứng dụng khác.
 For the names of Wi-Fi networks. Condu never asks where you are.	Để biết tên các mạng Wi-Fi. Condu không bao giờ hỏi bạn đang ở đâu.

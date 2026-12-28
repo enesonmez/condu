@@ -519,7 +519,7 @@ Screen Recording	Grabación de pantalla
 Automation: Music	Automatización: Música
 Automation: Spotify	Automatización: Spotify
 Automation: System Events	Automatización: System Events
-For the volume keys, Caps Lock, and to leave the menus of the app in front free.	Para las teclas de volumen, Bloq Mayús y para dejar libres los menús de la app en primer plano.
+For the volume keys, Caps Lock, and to leave the menu bar free.	Para las teclas de volumen, Bloq Mayús y para dejar libre la barra de menús.
 For the notifications of other apps. Condu only reads them.	Para las notificaciones de otras apps. Condu solo las lee.
 For screenshots that show other apps.	Para capturas de pantalla que muestran otras apps.
 For the names of Wi-Fi networks. Condu never asks where you are.	Para los nombres de las redes Wi-Fi. Condu nunca pregunta dónde estás.
