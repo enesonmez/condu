@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/enesonmez/condu?label=release&color=157C88)](https://github.com/enesonmez/condu/releases/latest)
 [![Licence](docs/pictures/licence.svg)](LICENSE)
 
-**Your Mac's notch, opened into fifteen tabs.**
+**Your everyday tools, in your Mac's notch.**
 
 Music, calendar, todos, notes, clipboard, search and more.<br>
 Point at the top of the screen and they are there; move away and they are gone.

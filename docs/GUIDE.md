@@ -144,7 +144,7 @@ accent = "#BEA6FF"
 
 ## The tabs
 
-These fifteen work today. The pictures are drawn by the app's own drawing
+These work today. The pictures are drawn by the app's own drawing
 tests with made-up content (`make pictures`): no song, network, app or
 notification in them is anybody's. They show the Wallpaper
 colours, taken from a landscape the tests draw themselves. For what each tab has and has not been

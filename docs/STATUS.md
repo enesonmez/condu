@@ -20,7 +20,7 @@ keeps the tests honest about the tabs and harmless to run, and it also means
 that only trying by hand shows how Condu gets on with the real thing. What has
 **not been tried that way yet** is listed under "Not proven yet" below.
 
-**Works today:** [the island](GUIDE.md#the-island) itself, all fifteen of its
+**Works today:** [the island](GUIDE.md#the-island) itself, all of its
 [tabs](GUIDE.md#the-tabs), the popups from your Mac, colours from your desktop's picture
 and the [keys](GUIDE.md#keys) that work in every app.
 
