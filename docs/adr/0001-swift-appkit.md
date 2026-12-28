@@ -1,6 +1,7 @@
 # ADR 0001: Swift ve AppKit, dış bağımlılık yok
 
-Durum: kabul edildi (Faz 0)
+Durum: kabul edildi (Faz 0). En düşük macOS sürümünün yerine
+[ADR 0011](0011-macos-12.md) geçti (28 Aralık 2026).
 
 ## Bağlam
 
