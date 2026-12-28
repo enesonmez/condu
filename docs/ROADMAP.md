@@ -63,7 +63,7 @@ what comes after it:
       used it by hand (2026-12-24).
 - [x] 0.1.0 as a pre-release, tried from a browser's download; then for everybody
       (2026-12-27).
-- [ ] 0.1.1, to see a real update.
+- [ ] 0.2.0, to see a real update.
 
 ## Out of scope
 

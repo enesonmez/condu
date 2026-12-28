@@ -584,7 +584,7 @@ HTTP library.
 - **No name or password is ever sent.** A server's request to sign in is
   cancelled; only the usual check of the server's certificate is done, by
   macOS.
-- **Three headers are Condu's own:** `User-Agent: Condu/0.1.0`,
+- **Three headers are Condu's own:** `User-Agent: Condu/0.2.0`,
   `Accept-Language: en` and `Accept: */*`. The second is there so that the
   list of languages the Mac prefers, which `URLSession` would otherwise put
   on every request, does not go out. The end-to-end tests

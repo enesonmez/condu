@@ -5,6 +5,34 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
+Condu gets along with macOS 27: the closed island makes room for the menu bar's icons there too.
+
+- **The menu bar stays free on macOS 27.** macOS no longer tells every app where the icons are, so 0.1.0 covered them when there were many. With the Accessibility permission Condu now makes room within a second.
+- **Without that permission** the island rests as a thin line on macOS 27, on a notch no wider than the notch. You can still choose the clock in Settings, Look. While music or a timer runs the island is wider and may cover icons.
+- **What the permission is for** is now said in Settings, Permissions. macOS 27.3 calls it "System & App Protection Override" and warns of everything it could allow. Condu uses it for the volume keys, Caps Lock and the menu bar, and nothing it sees with it is kept or sent.
+- **⌘, ⇧ and Caps Lock no longer pass through Condu** on their way to the app in front. It only listens for Caps Lock, and only while its popup is switched on.
+- **macOS 12 or later is needed now.** On macOS 11, 0.1.0 goes on working.
+
+**Update:** in Condu, Settings, General, press "Look now", then "Install and restart". It is the first update there is; should it fail, nothing is changed, and you can install the new version as below.
+
+**Install:** open `Condu.dmg` and drag Condu to Applications. It needs a Mac with Apple silicon and macOS 12 or later, and is signed and checked by Apple. Every macOS permission is optional.
+
+**Good to know**
+
+- On macOS 27.3 Condu is listed in macOS' own indicator in the menu bar while it takes the volume keys. [Why, and how to avoid it](https://github.com/enesonmez/condu/blob/main/docs/GUIDE.md#permissions).
+- The new parts were used by hand on macOS 27.3.1 with one screen only. Nobody has started Condu on macOS 12 to 15 yet.
+- With a long menu in front, as in Chrome, the island steps back to the notch, and what plays isn't shown meanwhile.
+- VoiceOver can't read the island yet.
+
+[What works and what is not proven yet](https://github.com/enesonmez/condu/blob/main/docs/STATUS.md) · [Report a problem](https://github.com/enesonmez/condu/issues)
+
+## [Before 0.2.0]
+
+What was done since 0.1.0, in full. It has a heading of its own so that the
+release's page on GitHub shows only the above.
+
 ### Changed
 
 - Condu needs macOS 12 (Monterey) or later, no longer macOS 11: Xcode 27 builds for

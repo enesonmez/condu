@@ -391,7 +391,7 @@ which songs you had the Music tab open for; that is why it is off until you ask
 for it.
 
 Every request goes over https only, carries no cookie, no sign-in and no
-referrer, and names the app (`User-Agent: Condu/0.1.0`) but not the languages
+referrer, and names the app (`User-Agent: Condu/0.2.0`) but not the languages
 your Mac prefers, which macOS would otherwise tell every service. As with every
 request on the internet, the service sees your internet address, and its own
 privacy rules apply to what it does with that. How this is made sure of, and how
