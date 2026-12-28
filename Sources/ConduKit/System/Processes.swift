@@ -120,7 +120,7 @@ public final class MacProcesses: ProcessSource {
 
     private func diskBytes() -> UInt64 {
         var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("IOBlockStorageDriver"), &iterator) == KERN_SUCCESS else { return 0 }
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOBlockStorageDriver"), &iterator) == KERN_SUCCESS else { return 0 }
         defer { IOObjectRelease(iterator) }
         var total: UInt64 = 0
         while case let drive = IOIteratorNext(iterator), drive != 0 {

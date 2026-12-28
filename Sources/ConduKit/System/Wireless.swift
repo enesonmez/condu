@@ -42,7 +42,7 @@ public final class MacWireless: WirelessSource {
 
     private func hardware() -> Set<String> {
         var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("IOHIDDevice"), &iterator) == KERN_SUCCESS else { return [] }
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOHIDDevice"), &iterator) == KERN_SUCCESS else { return [] }
         defer { IOObjectRelease(iterator) }
         var out: Set<String> = []
         while case let service = IOIteratorNext(iterator), service != 0 {
@@ -102,7 +102,7 @@ public final class MacWireless: WirelessSource {
 
     private func listen() {
         ear = AudioEar(AudioObjectID(kAudioObjectSystemObject), MacWireless.address(kAudioHardwarePropertyDevices)) { [weak self] in self?.settle() }
-        guard let p = IONotificationPortCreate(kIOMasterPortDefault) else { return }
+        guard let p = IONotificationPortCreate(kIOMainPortDefault) else { return }
         port = p
         CFRunLoopAddSource(CFRunLoopGetMain(), IONotificationPortGetRunLoopSource(p).takeUnretainedValue(), .commonModes)
         // (On the main thread, which is also where `deafen` ends it: never called for a listener that is gone.)
