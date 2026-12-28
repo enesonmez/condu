@@ -66,7 +66,7 @@ named below (a calendar's link, and private clipboard copies if you keep
 them). A `.json` file directly in that folder that Condu can't read is put aside
 with `.bad` at the end of its name, and stays until you delete it. Outside the
 folder Condu keeps only its key in your Keychain (see
-[SECURITY.md](../SECURITY.md#secret-data)) and, on macOS 11 and 12 while "Start
+[SECURITY.md](../SECURITY.md#secret-data)) and, on macOS 12 while "Start
 when I log in" is on,
 `~/Library/LaunchAgents/dev.condu.mac.plist`. Nothing else is kept. The app
 writes no log file.

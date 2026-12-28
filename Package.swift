@@ -5,7 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "Condu",
-    platforms: [.macOS(.v11)],
+    platforms: [.macOS(.v12)],
     products: [
         .executable(name: "Condu", targets: ["Condu"]),
         .library(name: "ConduCore", targets: ["ConduCore"]),

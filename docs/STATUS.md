@@ -46,9 +46,9 @@ and the [keys](GUIDE.md#keys) that work in every app.
   [how to](../CONTRIBUTING.md#translations).
 - Condu has been *run* on macOS 26.3.1 (on a MacBook Air M2, Mac14,2, where it
   is made) and, by a second person, on macOS 27: all its tests, and by hand. It
-  is built for macOS 11.0 and every newer API is guarded, and
+  is built for macOS 12.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
-  has started it on macOS 11 to 15 or on a Mac without a notch. (One external
+  has started it on macOS 12 to 15 or on a Mac without a notch. (One external
   display, which has none, was tried with the lid open and closed.)
 - **The notifications of an app you switched off** in System Settings are
   listed all the same: macOS keeps them in its file, and nothing in it that
@@ -72,7 +72,7 @@ and the [keys](GUIDE.md#keys) that work in every app.
 - The picture services are other people's. Their addresses, limits and
   answers can change, and a section may then stay empty until Condu is
   updated.
-- "Start when I log in" works on macOS 26.3.1. macOS 11 and 12 need another way
+- "Start when I log in" works on macOS 26.3.1. macOS 12 needs another way
   of doing it, which nobody has tried.
 - **Updates and the downloaded app.** "Look now" was tried with the real address,
   but 0.1.0 is the first release, so no real update was ever installed: that was
@@ -82,4 +82,4 @@ and the [keys](GUIDE.md#keys) that work in every app.
   opened on the Mac it was made on, not on one that never had Condu.
 - Memory and processor use were measured on one Mac only
   ([Performance](GUIDE.md#performance)). What Condu takes from the battery, and any of
-  it on macOS 11 to 15, was not.
+  it on macOS 12 to 15, was not.

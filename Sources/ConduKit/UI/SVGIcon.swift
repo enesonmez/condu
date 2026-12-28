@@ -1,5 +1,5 @@
 // Draws the small SVG pictures that come with Condu (the assistants' logos).
-// macOS 11 has no SVG reader of its own, and these files use little of SVG:
+// macOS 12 has no SVG reader of its own, and these files use little of SVG:
 // paths, circles and rectangles, filled with a colour or a gradient. That is
 // all this reads; anything else in a file is skipped.
 

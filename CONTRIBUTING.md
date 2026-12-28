@@ -20,7 +20,7 @@ A change that breaks one of the
 [rules that are not up for negotiation](CLAUDE.md#rules-that-are-not-up-for-negotiation)
 is not taken, however useful it is. They are about the app's size, public macOS
 APIs only, never touching the system's files or the Dock, and running on every
-Apple Silicon Mac since macOS 11. Read them before you start. The reasons are in
+Apple Silicon Mac, from macOS 12 on. Read them before you start. The reasons are in
 [docs/adr/](docs/adr) (in Turkish).
 
 ## Setup
@@ -56,7 +56,7 @@ Turkish).
       `make pictures` was run.
 - [ ] If it touches behaviour, it has an end-to-end scenario.
 - [ ] `make all` is green.
-- [ ] Every API newer than macOS 11 is guarded with `#available`, and older
+- [ ] Every API newer than macOS 12 is guarded with `#available`, and older
       versions have a behaviour of their own.
 - [ ] Every text the user sees is inside `tr("…")` and has its line in all
       eleven language files.

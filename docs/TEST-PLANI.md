@@ -305,7 +305,7 @@ Yok: Faz 6'nın planladığı senaryoların hepsi yukarıdadır.
 | Betik | Sınadığı |
 |---|---|
 | `scripts/check-size.sh` | Paket ≤ 10 240 KB; hem dosya boyutları toplamı hem diskte kapladığı yer |
-| `scripts/check-compat.sh` | `minos 11.0`, yalnızca arm64, private framework bağlantısı yok; `Info.plist`teki her izin cümlesinin imzada yetkisi var |
+| `scripts/check-compat.sh` | `minos 12.0`, yalnızca arm64, private framework bağlantısı yok; `Info.plist`teki her izin cümlesinin imzada yetkisi var |
 | `scripts/check-forbidden.sh` | Kaynakta ve ikilide yasaklı çağrı yok; neye baktığı [SECURITY.md](../SECURITY.md) içinde |
 | `scripts/check-docs.py` | Belgelerde kırık bağlantı yok, test sayısı ve boyut yalnızca kendi yerinde, `CLAUDE.md` kısa, `.claude/rules/` dosyaları var olan dosyalara bakıyor |
 | `scripts/check-lang.py` | On bir dil dosyasının satırları aynı, koddaki her metnin satırı var, kullanılmayan satır yok, her `{}` bir kez geçiyor, Latin harfli olmayan dillerde İngilizce kalmış satır yok |
@@ -365,7 +365,7 @@ Gerçeğine karşı neyin denenip neyin denenmediği tek yerde,
 [STATUS.md](STATUS.md) içindeki "Not proven yet" listesindedir. Burada
 yalnızca testlerin kendi boşlukları durur:
 
-- **macOS 11–15 ve başka Mac'ler.** Uyum dolaylı sağlanır: derleyici 11.0
+- **macOS 12–15 ve başka Mac'ler.** Uyum dolaylı sağlanır: derleyici 12.0
   hedefiyle `#available` olmadan yeni API kullanımını reddeder,
   `check-compat.sh` ikilinin `minos` değerini ve bağlantılarını denetler,
   yerleşim sabit verilerle sınanır. Bu, uygulamanın orada doğru *davrandığını*
@@ -458,9 +458,9 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
       Görev Yöneticisi'nin listesi kayarken titremiyor, kaydırma durunca liste
       yerinde kalıyor. (İlk denemede üçü de bozuktu; düzeltilince yeniden bakıldı.)
 
-### macOS 11–15 (sanal makine ya da eski Mac, Apple Silicon)
+### macOS 12–15 (sanal makine ya da eski Mac, Apple Silicon)
 
-Her sürüm için (11, 12, 13, 14, 15):
+Her sürüm için (12, 13, 14, 15):
 
 - [ ] `OS-1` `Condu.app` açılıyor, çökmüyor; menü çubuğu simgesi görünüyor.
 - [ ] `OS-2` Ada ekranın üst ortasında; üzerine gelince açılıyor, ayrılınca kapanıyor.
@@ -469,7 +469,7 @@ Her sürüm için (11, 12, 13, 14, 15):
 - [ ] `OS-4` 11 temanın hepsi okunur; bulanıklık görünüyor.
 - [ ] `OS-5` Not yazılıyor, yeniden başlatmada duruyor.
 - [ ] `OS-6` Hatırlatıcı zamanı gelince söyleniyor.
-- [ ] `OS-7` AI sekmesindeki 14 logo çiziliyor (macOS 11–12'de sistemin SVG desteği
+- [ ] `OS-7` AI sekmesindeki 14 logo çiziliyor (macOS 12'de sistemin SVG desteği
       yok; kendi okuyucumuz çalışmalı).
 - [ ] `OS-8` Arama: uygulamalar, dosyalar ve Sistem Ayarları sayfaları bulunuyor; bir
       ayar sayfası doğru yeri açıyor (12 ve öncesinde eski adresler, 13 ve

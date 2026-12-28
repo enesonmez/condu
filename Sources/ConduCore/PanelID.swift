@@ -28,7 +28,7 @@ public enum PanelID: String, CaseIterable, Codable {
         }
     }
 
-    /// SF Symbols for the tab, the first one this macOS has (some came after macOS 11).
+    /// SF Symbols for the tab, the first one this macOS has (some came after macOS 12).
     public var symbols: [String] {
         switch self {
         case .music: return ["music.note"]

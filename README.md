@@ -15,7 +15,7 @@ Point at the top of the screen and they are there; move away and they are gone.
 
 <a href="https://github.com/enesonmez/condu/releases/latest/download/Condu.dmg"><img src="docs/pictures/download.svg" width="300" alt="Download Condu for Mac"></a>
 
-**Free** and open source · **3 MB** · **macOS 11+** · **Apple silicon**
+**Free** and open source · **3 MB** · **macOS 12+** · **Apple silicon**
 
 <img src="docs/pictures/tour.gif" width="640" alt="The island opens out of a Mac's notch when the pointer comes near, shows Calendar, Notes, File shelf, Task Manager, Clipboard and Music, and closes again">
 
@@ -71,8 +71,8 @@ update. [Who is asked, and what they get](docs/GUIDE.md#what-goes-online).
 
 It is early. Good to know before you install it:
 
-- It was used by hand on macOS 26 and 27 only. It is built for macOS 11 and later,
-  but nobody has started it on 11 to 15 yet.
+- It was used by hand on macOS 26 and 27 only. It is built for macOS 12 and later,
+  but nobody has started it on 12 to 15 yet.
 - It does not run on Intel Macs.
 - It can't see what plays in a browser: macOS has no public way to ask.
 - VoiceOver can't read the island yet.

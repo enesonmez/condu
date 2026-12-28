@@ -69,7 +69,7 @@ data folder does not open the gate.
 |---|---|
 | The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data (notes, tasks, reminders, search history, shelf, clipboard history and its pictures, timer, the followed calendars, the wallpapers' lists, cards and pictures) |
 | The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files, and the work folders in which every converted file and screenshot is first made (`workFolder()`) |
-| Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 11–12 |
+| Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 12 |
 
 **Only while an update is put in place:** the app's own bundle and, next to it,
 `<bundle>.new`. The permission is given in one function,
@@ -186,7 +186,7 @@ tests are reported as **skipped**, not as passed.
 **What it does not prove.** Only what the test does is tried. Behind `--e2e` the
 adapters onto macOS are scripted, so what the real ones cause is not seen: the
 wallpaper, the Keychain, LibreOffice, the real `screencapture`, the launch agent
-of macOS 11 and 12. Nor is what macOS' own services write when the app asks them
+of macOS 12. Nor is what macOS' own services write when the app asks them
 to (its preferences, for one).
 
 ## Signature and entitlements
@@ -227,7 +227,7 @@ Two kinds of file are written outside the data folder, both through
 `FileGate.deliver` (see "How Condu starts a program and writes for the
 user"): a screenshot the user took, and a file the user had converted.
 Besides them there are only Condu's temporary files, its own app, which an
-update replaces, and on macOS 11 and 12 its launch agent, while it starts at
+update replaces, and on macOS 12 its launch agent, while it starts at
 login (see "Layer 1"). These are the things Condu does beyond the data folder,
 all with public APIs, all at user level, and each only when the user does what
 the last column says:
@@ -241,7 +241,7 @@ the last column says:
 | Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list, or a screenshot out of the Tools tab |
 | Registers one key combination for itself | Carbon `RegisterEventHotKey` | at start, if the Search tab is switched on and `[search] hotkey` is not empty (⌥Space by default); a second one for the screenshot key, see below. While Condu runs, other apps that registered the same combination don't hear it |
 | Plays the system sound "Glass" or "Ping" | `NSSound` | a timer ends ("Glass"); a reminder or the note before an event shows, with `[calendar] sound = true`, the default ("Ping") |
-| Has macOS start Condu at login | `SMAppService.mainApp`; on macOS 11 and 12 a launch agent, written through `FileGate` | "Start when I log in" is switched on or off (off by default); while it is on, again at every start, so that macOS starts the copy in use |
+| Has macOS start Condu at login | `SMAppService.mainApp`; on macOS 12 a launch agent, written through `FileGate` | "Start when I log in" is switched on or off (off by default); while it is on, again at every start, so that macOS starts the copy in use |
 | Adds one item to the login Keychain | `SecItemAdd` | the first time something is sealed: when a calendar is followed, or with `[clipboard] keep_private = true` when a private copy is kept (see "Secret data") |
 | Changes the desktop picture, on every screen | `NSWorkspace.setDesktopImageURL` | a click on a card in the Wallpapers tab; once a day if the user switched "a new wallpaper every day" on, and then also on a screen connected later that still shows an older picture of Condu's (`[wallpapers] daily`, off by default) |
 | Asks a service on the internet | `URLSession` (see "Network") | a calendar's link was pasted; a place was typed for the weather; the Wallpapers tab was opened, or "every day" is on; lyrics were switched on; a song with another cover shows while Spotify plays, once the user has allowed Condu to ask Spotify |

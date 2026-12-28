@@ -80,6 +80,6 @@ section 6, and [adr/](adr/) (both in Turkish):
 None of these is planned; they are only notes.
 
 - Reading reminder sentences in languages other than English.
-- Really running on macOS 11–15 in a virtual machine and on a screen without a
+- Really running on macOS 12–15 in a virtual machine and on a screen without a
   notch, and ticking off the lists in [TEST-PLANI.md](TEST-PLANI.md) (in
   Turkish).

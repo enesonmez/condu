@@ -7,6 +7,9 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Condu needs macOS 12 (Monterey) or later, no longer macOS 11: Xcode 27 builds for
+  nothing older, and every Mac with Apple silicon can run it
+  ([ADR 0011](docs/adr/0011-macos-12.md), in Turkish). On macOS 11, 0.1.0 stays and goes on working.
 - The README is a short front page with a button that downloads Condu at once. What
   it said in full is in [docs/GUIDE.md](docs/GUIDE.md) and
   [docs/STATUS.md](docs/STATUS.md).

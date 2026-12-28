@@ -35,7 +35,7 @@ public enum LoginItem {
         if FileManager.default.fileExists(atPath: gate.launchAgent.path) { _ = setAgent(true, gate: gate) }
     }
 
-    /// As macOS 11 and 12 need it. (Internal, for the tests.)
+    /// As macOS 12 needs it. (Internal, for the tests.)
     static func setAgent(_ on: Bool, gate: FileGate) -> Bool {
         // One that isn't there counts as removed.
         guard on else { return (try? gate.remove(gate.launchAgent)) != nil }

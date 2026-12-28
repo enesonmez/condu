@@ -24,7 +24,7 @@ etkinleştirme politikası `.accessory`); ekranın tepesinde bir pencere, menü
 Ayrımın amacı: karar veren her şey `ConduCore`'da, ekransız sınanabilir halde
 durur; `ConduKit` bu kararları AppKit'e taşıyan ince katmandır.
 
-`Package.swift`: araç sürümü 5.9, `platforms: [.macOS(.v11)]`, bağımlılık yok.
+`Package.swift`: araç sürümü 5.9, `platforms: [.macOS(.v12)]`, bağımlılık yok.
 Bağlanılan sistem çerçevelerinin hepsi macOS'in kendi parçasıdır; hangisinin ne
 için kullanıldığı bölüm 17'deki bağdaştırıcı tablosundadır.
 
@@ -48,8 +48,8 @@ için kullanıldığı bölüm 17'deki bağdaştırıcı tablosundadır.
 - Ağ isteği ana iş parçacığında yapılamaz: `URLNet` böyle bir isteği reddeder.
   Bağdaştırıcılar (`net`, `work`, `desktop`) ana iş parçacığında alınır ve arka
   plana taşınır; `Services` sözlüğü kilitli değildir.
-- `async/await` kullanılmaz: Swift eşzamanlılık kütüphanesi macOS 11'de yoktur ve
-  pakete gömülmesi gerekir. `check-compat.sh` ikilinin ona bağlanmadığını denetler.
+- `async/await` kullanılmaz: arka plan işi her yerde kuyruklarla yapılır.
+  `check-compat.sh` ikilinin ona bağlanmadığını denetler.
 - `FileGate` ve `I18n` kilitlidir (`NSLock`); arka iş parçacığından kullanılabilir.
 
 Plandaki `AppEvent` türü (kaynaktaki gibi tek bir olay kuyruğu) kodda yok; şimdiye
@@ -117,10 +117,9 @@ imleçle yakalamak zor olurdu.
 `Screens.info(_:)` (`System/Screens.swift`) bir `NSScreen`'i `ScreenInfo`'ya
 çevirir:
 
-- **Çentik:** macOS 12+'da `safeAreaInsets.top > 0` ise ve
+- **Çentik:** `safeAreaInsets.top > 0` ise ve
   `auxiliaryTopLeftArea` ile `auxiliaryTopRightArea` varsa, çentik bu iki alanın
-  arasında kalan yerdir; yüksekliği `safeAreaInsets.top`. macOS 11'de bu API'ler
-  yoktur; orada çentikli Mac de yoktur, ekran çentiksiz sayılır.
+  arasında kalan yerdir; yüksekliği `safeAreaInsets.top`.
 - **Menü çubuğu yüksekliği:** `frame.maxY − visibleFrame.maxY`.
 - Ölçek, yerleşik ekran mı, ana ekran mı.
 
@@ -1673,16 +1672,16 @@ bildirir (`LoginItem.renew`), ama yalnızca macOS onu hâlâ başlatıyorsa.
 
 ## 23. Uyumluluk stratejisi
 
-Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
+Hedef: macOS 12.0 ve sonrası; Apple Silicon'lu her Mac onu çalıştırabilir
+([ADR 0011](adr/0011-macos-12.md)).
 
-- **Derleyici zorlar.** Dağıtım hedefi 11.0 olduğu için daha yeni bir API
+- **Derleyici zorlar.** Dağıtım hedefi 12.0 olduğu için daha yeni bir API
   `#available` olmadan derlenmez. Korumaların hepsini
-  `git grep '#available' Sources` gösterir; çentik ölçümü (12.0),
-  `SMAppService` ve Sistem Ayarları sayfalarının yeni adresleri (13.0)
+  `git grep '#available' Sources` gösterir; `SMAppService` ve Sistem Ayarları sayfalarının yeni adresleri (13.0)
   bunlardandır.
   SVG okumak için sistemin 13.0'da gelen desteği yerine kendi okuyucumuz
   kullanılır, böylece logolar her sürümde aynı yoldan çizilir.
-- **`check-compat.sh` doğrular:** ikili yalnızca arm64; `minos` 11.0; private
+- **`check-compat.sh` doğrular:** ikili yalnızca arm64; `minos` 12.0; private
   framework bağlantısı yok; bağlanan her şey `/System/Library/Frameworks/` ya da
   `/usr/lib/` altında; `libswift_Concurrency` yok.
 - **SF Symbols yedekli.** Simge adları liste olarak verilir; bu macOS'te olan
@@ -1691,11 +1690,10 @@ Hedef: Apple Silicon'un çalıştırabildiği her macOS (11.0 ve sonrası).
   çentiksiz ekran tanımıyla her boyutu denetler. Bunlardan yalnızca MacBook Air
   M2 gerçek ölçümdür; diğerleri mantığı sınar, gerçeği kanıtlamaz.
 
-Faz 3, 4 ve 5'in özellikleri macOS 11'de de çalışacak API'lere dayanır. Orada
-korunan iki şey eksikliğinde bir özelliği götürmez: çubukların kare hızı (12.0)
-ve hareketli duvar kağıtlarının yer tutucu dosyası (14.0; öncesinde öyle duvar
-kağıdı yoktur). AVAsset'in iz sorularının `async/await` kullanan
-yenileri (macOS 12+) kullanılmaz: eşzamanlı olanlar iş kuyruğunda çağrılır. Koda
+Faz 3, 4 ve 5'in özellikleri macOS 12'de de çalışacak API'lere dayanır. Orada
+korunan bir şey eksikliğinde bir özelliği götürmez: hareketli duvar kağıtlarının
+yer tutucu dosyası (14.0; öncesinde öyle duvar kağıdı yoktur). AVAsset'in iz sorularının `async/await` kullanan
+yenileri kullanılmaz: eşzamanlı olanlar iş kuyruğunda çağrılır. Koda
 değil macOS'e ya da makineye bağlı olan üç şey vardır: Bildirim Merkezi
 veritabanının yeri ve düzeni (iki yer denenir, düzen uymazsa sekme söyler),
 Sistem Ayarları'nın gizlilik sayfalarının adresleri ve bir Mac'in HEIC yazıp

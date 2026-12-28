@@ -15,14 +15,12 @@ public enum Screens {
     public static func info(_ screen: NSScreen) -> ScreenInfo {
         let f = screen.frame
         var notchX = 0.0, notchW = 0.0, notchH = 0.0
-        if #available(macOS 12.0, *) {
-            // The areas beside the notch are what macOS gives; the notch is what is between them.
-            if screen.safeAreaInsets.top > 0, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
-                notchX = Double(left.maxX - f.minX)
-                notchW = Double(right.minX - left.maxX)
-                notchH = Double(screen.safeAreaInsets.top)
-                if notchW <= 0 { (notchX, notchW, notchH) = (0, 0, 0) }
-            }
+        // The areas beside the notch are what macOS gives; the notch is what is between them.
+        if screen.safeAreaInsets.top > 0, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
+            notchX = Double(left.maxX - f.minX)
+            notchW = Double(right.minX - left.maxX)
+            notchH = Double(screen.safeAreaInsets.top)
+            if notchW <= 0 { (notchX, notchW, notchH) = (0, 0, 0) }
         }
         return ScreenInfo(
             id: id(screen), width: Double(f.width), height: Double(f.height), notchX: notchX, notchWidth: notchW,

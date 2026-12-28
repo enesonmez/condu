@@ -38,10 +38,10 @@ them, do not build the feature; write down the situation.
    source's dock, Jump Lists, tray icons and Win+1–9 are out of scope. (The row
    of picked apps in Search, which the user asked for, is Search's own
    shortcut: it neither reads the Dock nor stands in for it.)
-7. **The deployment target is macOS 11.0, arm64 only.** Every newer API is
+7. **The deployment target is macOS 12.0, arm64 only.** Every newer API is
    guarded with `#available`, and a path is left for the older versions.
-8. **No `async/await`.** The language mode is Swift 5, and the concurrency
-   library does not exist on macOS 11. Background work uses `DispatchQueue`.
+8. **No `async/await`.** The language mode is Swift 5. Background work uses
+   `DispatchQueue`.
 9. **No SwiftUI, no third-party dependencies.** `Package.swift` has no
    `dependencies`.
 10. **Defaults are cautious.** Start at login and the update check come

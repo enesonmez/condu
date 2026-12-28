@@ -71,7 +71,7 @@ final class RhythmBars {
         a.repeatCount = .infinity
         a.isRemovedOnCompletion = false
         a.timeOffset = CACurrentMediaTime().truncatingRemainder(dividingBy: round)
-        if #available(macOS 12.0, *) { a.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 15, preferred: 15) }
+        a.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 15, preferred: 15)
         return a
     }
 

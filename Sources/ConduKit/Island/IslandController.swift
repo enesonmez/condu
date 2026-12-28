@@ -285,10 +285,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     private func refreshTheme() {
-        var accent: RGBA?
-        if #available(macOS 10.14, *) { accent = RGBA(NSColor.controlAccentColor) }
         theme = config.resolvedTheme(notch: screen.hasNotch && Placement.hangs(config.island), wallpaper: wallpaperTheme,
-                                     systemAccent: accent)
+                                     systemAccent: RGBA(NSColor.controlAccentColor))
         canvas.setColours(theme)
         blur.material = theme.isLight ? .popover : .hudWindow
         blur.appearance = NSAppearance(named: theme.isLight ? .aqua : .darkAqua)

@@ -18,7 +18,7 @@ What Condu does, tab by tab and setting by setting. How to get it is in the
 3. Start Condu from there. macOS asks once whether you want to open an app from
    the internet.
 
-Condu needs a Mac with Apple silicon and macOS 11 (Big Sur) or later. It does
+Condu needs a Mac with Apple silicon and macOS 12 (Monterey) or later. It does
 not run on Intel Macs. You can also [build it yourself](../README.md#build-it-yourself): it
 takes one command and no Xcode.
 
@@ -654,7 +654,7 @@ that folder. That question has not been seen yet. Say no and the tab offers
 **Choose a folder…**.
 
 Two things are stored outside Condu's folder, and only if you ask for them. On
-macOS 11 and 12 "Start when I log in" is a small file,
+macOS 12 "Start when I log in" is a small file,
 `~/Library/LaunchAgents/dev.condu.mac.plist`; from macOS 13 on macOS keeps that
 itself. The other is a sealing key in your login Keychain, named "Condu key for calendar links and private copies"
 ("Condu clipboard key" if an earlier version made it). It is made
@@ -720,7 +720,7 @@ The whole [privacy page](PRIVACY.md) is short, too.
 
 Everything Condu keeps for itself is in one folder:
 `~/Library/Application Support/Condu/`. (What lies elsewhere is under
-[Permissions](#permissions): a key in the Keychain and, on macOS 11 and 12, the
+[Permissions](#permissions): a key in the Keychain and, on macOS 12, the
 file that starts Condu at login.)
 **Settings, Data & about** shows it in Finder.
 
@@ -927,7 +927,7 @@ anew when macOS asks. If you build Condu yourself, run `make signing` once (see
 
 **What does the name mean?** Turkish "kondu" (it perched), and "conduct".
 
-**Does it work on my Mac?** It should on any Mac with Apple silicon and macOS 11
+**Does it work on my Mac?** It should on any Mac with Apple silicon and macOS 12
 or later, with or without a notch; on an Intel Mac it does not. What it has been
 run on so far is under [Status](STATUS.md). If it misbehaves on yours, that is
 exactly what we want to hear.
