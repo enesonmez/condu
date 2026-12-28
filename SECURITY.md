@@ -334,15 +334,17 @@ yet".
 
 - Installed only if macOS says the user gave Condu Accessibility for all apps
   (`Trust.full`). From macOS 27.3 on it can be given for some apps only; that is
-  not enough, because the events of every app go through the tap. Condu never requests that permission
-  and never brings up its question; it only looks: when it starts, when the Mac
+  not enough, because the events of every app go through the tap. Condu never
+  requests that permission and never brings up its question; it only looks: when it starts, when the Mac
   wakes, when the settings change, and every three seconds while a popup needs
   the tap and the permission isn't there. It also looks when the app in front,
-  the Space or the screens change, to see where the menus are, and while a page
+  the Space or the screens change and, on macOS 27, when something in the menu bar
+  moves, to see where menus and icons are, and while a page
   of Settings shows where the permission stands.
 - Installed only while a popup needs it: `[popups] volume` together with
   `take_volume_keys` ("Show it instead of the Mac's own volume popup"), or
-  `caps_lock`, and only the one of the two taps it needs. Otherwise there is no tap, with or without the permission. A Condu started with `--e2e` never installs one.
+  `caps_lock`, and only the one of the two taps it needs. Otherwise there is no tap,
+  with or without the permission. A Condu started with `--e2e` never installs one.
 - **It never outlives the permission.** A tap that can take events is a gate in
   the way of everything the user does, and macOS goes on sending events through
   it after Accessibility was switched off, while it refuses what comes out: no
@@ -352,14 +354,17 @@ yet".
   port is invalidated, which macOS can't refuse. A tap macOS switched off is
   switched on again only with the permission. Caps Lock, which is never taken,
   comes through a tap of its own that only listens.
-- The taps are given a mask of **two kinds of events and no others**: the one
-  that can take events the system-defined events the top-row media keys send, the
-  one that listens the changes of the modifier flags (Shift, Control, Option, Command, Caps Lock). Ordinary key-down
-  and key-up events are in neither mask: macOS never hands them a letter, a
-  digit or anything typed.
+- The taps are given a mask of **two kinds of events and no others**. The one that
+  can take events gets the system-defined ones, which the top-row media keys send;
+  the one that listens gets the changes of the modifier flags (Shift, Control,
+  Option, Command, Caps Lock). Ordinary key-down and key-up events are in neither
+  mask: macOS never hands them a letter, a digit or anything typed.
 - Of the media keys Condu acts on three (volume up, volume down, mute) and
   passes every other event on untouched. Of the modifier changes it looks at
-  Caps Lock only, and always passes the event on.
+  Caps Lock only.
+- macOS sends a system-defined event with every mouse click too, and a mask can't
+  leave those out. Condu passes them on; macOS 27.3 counts that as Condu sending
+  events to the app clicked in, and says so in its indicator in the menu bar.
 - A volume or mute key is taken away from macOS only if Condu itself then
   changes the level; an output without a level of its own is left to macOS.
   The key going up is treated like the key going down, so macOS never sees

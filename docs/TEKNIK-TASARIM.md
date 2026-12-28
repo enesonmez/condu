@@ -532,7 +532,7 @@ JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; 
 | `click`, `press` | adı verilen isabet bölgesine bas (press: sürükleyerek) |
 | `type`, `key`, `keyboard`, `scroll`, `drop` | alana yaz; adanın tuşu; uygulamaya gerçek bir tuş basışı gönder (kısayollar için); tekerlek; dosya bırak |
 | `shot` | adanın görselini PNG olarak yaz (yol `FileGate`'ten geçer) |
-| `popup`, `clock`, `fullscreen`, `menubar`, `lock`, `emoji`, `pause` | pop-up göster; saati ileri sar; tam ekran say; menü çubuğunda dolu yerleri söyle; Mac'i kilitli say; emoji penceresini açık say; duraklat |
+| `popup`, `clock`, `fullscreen`, `menubar`, `lock`, `emoji`, `pause` | pop-up göster; saati ileri sar; tam ekran say; menü çubuğunda dolu yerleri (`told`: çubuk kaydı diye; `sees`: simgeler görülüyor mu) söyle; Mac'i kilitli say; emoji penceresini açık say; duraklat |
 | `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), klasör seçtir (`folder`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
 | `panel`, `opened`, `service`, `quit` | sekmenin özeti (`debugState`); açılmak istenen bağlantılar; uygulama hizmetleri; çık |
 
@@ -1336,10 +1336,8 @@ kapalı olsa da çalışır.
 - **Ses tuşları ve Caps Lock** (`MacKeys`, `System/Keys.swift`). Dinleyicinin ne
   zaman kurulduğu, izne ne zaman bakıldığı, neyi gördüğü ve izin gidince neden
   hemen sökülmek zorunda olduğu [SECURITY.md](../SECURITY.md#the-event-tap)
-  içindedir. Kodda: `follow` tuşlar isteniyorsa `services.keys.start` der; `taking`
-  yalnızca ses tuşları alınacaksa doğrudur; o zaman onlar için alabilen bir
-  dinleyici kurulur. Caps Lock `.listenOnly` olandan gelir, o da yalnızca
-  göstergesi açıksa kurulur (`capsLock`).
+  içindedir. Kodda: `follow` tuşlar isteniyorsa `services.keys.start` der; `taking` ses
+  tuşlarının, `capsLock` Caps Lock'un dinleyicisini ister.
   İzin yoksa bir zamanlayıcı onu bekler (`SystemPopups.trustEvery`), çünkü macOS
   verildiğini kimseye haber vermez. Dinleyici varken izne `MacKeys.check` bakar;
   izin gitmişse portu geçersiz kılar (`CFMachPortInvalidate`) ve bunu `lost` ile

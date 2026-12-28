@@ -70,13 +70,11 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   (without a notch, to the thin line) and comes back when there is room. With
   music it first drops the title. The menus are seen only with macOS'
   Accessibility permission; without it only the icons are, up to macOS 26.
-- **On macOS 27 the icons need the permission too.** macOS no longer tells an app
-  without it where they are. So without it the closed island rests as the thin
-  line, on a notch no wider than the notch, and shows the clock once you [give the
-  permission](#permissions). You can have the clock all the same: choose **Clock**
-  for **When nothing is going on** in **Settings, Look**. It may then lie over the
-  leftmost icons, macOS' own indicators among them, as the island does while music
-  or a timer runs.
+- **On macOS 27 the icons need the permission too.** Without it the closed island
+  rests as the thin line and shows the clock once you [give it](#permissions). If
+  you choose **Clock** for **When nothing is going on** in **Settings, Look**, it
+  shows all the same, but may lie over the leftmost icons, macOS' own indicators
+  among them, as the island does while music or a timer runs.
 - **Shape.** Hanging from the edge or floating below the menu bar.
 - **Several screens.** On the screen the pointer is on, the main one, or a
   fixed one.
@@ -639,30 +637,26 @@ app.
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
 | **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says how to allow it and has a button that opens that page. macOS closes and reopens Condu before it counts the permission |
 
-On macOS 27.3 and later this permission is called **System & App Protection
-Override**, and the page named Accessibility lists only assistive apps, such as
-screen readers. Look for Condu under the new name, and allow it for
-all apps: for some of them only, it does nothing here. While apps use the permission,
-macOS shows an indicator at the left of the menu bar's icons; a click on it lists
-them, and Condu is in that list if you allowed it. It is there because it takes the
-volume keys: macOS sends an event of the same kind with every mouse click, Condu
-hands it on untouched, and macOS counts that as Condu using the mouse and
-keyboard, under the name of the app you clicked in. Condu does nothing in that
-app. If you would rather not have it there, switch off **Show it instead of the Mac's
-own volume popup** in **Settings, Popups**: macOS' own popup then shows beside
-the island's.
+On macOS 27.3 and later **Accessibility** is called **System & App Protection
+Override**; the page that kept the old name lists only assistive apps, such as
+screen readers. Allow Condu for all apps: for some of them only, it does nothing
+here. Before you can, macOS warns that your Mac can't protect your data from the
+app, and has you confirm everything the permission could allow, from messages to
+photos. It shows that to every app that isn't an assistive one; it says nothing of
+what the app does.
 
-Before you can allow it, macOS 27.3 warns that your Mac can't protect your data
-from the app, and has you confirm everything the permission could allow, from
-messages to photos. It shows that to every app that isn't an assistive one; it
-says nothing of what the app does. You can take the permission back at any time,
-and Condu goes on working without it.
+macOS 27.3 also shows an indicator at the left of the menu bar's icons, and a click
+on it lists the apps that use the permission. Condu is there because it takes the
+volume keys. Below its name stand the apps you clicked in; it does nothing in them
+([why](../SECURITY.md#the-event-tap)). If you would rather not have it there, switch
+off **Show it instead of the Mac's own volume popup** in **Settings, Popups**: macOS'
+own popup then shows beside the island's.
 
 Accessibility is a broad permission, and Condu uses little of it: the media keys,
 of which it acts on volume up, volume down and mute; the moment a modifier key
 changes, of which it looks at Caps Lock; and where the menus of the app in front
-and the icons are, not their names. Letters, digits and whatever you type are never handed to
-Condu. When it listens and when it stops is in
+and the icons are, not their names. Letters, digits and whatever you type are
+never handed to Condu. When it listens and when it stops is in
 [SECURITY.md](../SECURITY.md#the-event-tap).
 
 One more question can come from macOS. With the **Wallpaper** colour set,

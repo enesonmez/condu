@@ -593,8 +593,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       çentiğe iniyor, menülerin hepsi görünüyor ve tıklanıyor; kısa menülü bir
       uygulamaya geçince saat geri geliyor. Erişilebilirlik izniyle.
 - [x] `MC-2` Erişilebilirlik izni yokken uzun menüler örtülüyor, ama menü çubuğu
-      simgeleri sağ kulağa kadar uzanınca ada yine çentiğe iniyor. (macOS 26;
-      macOS 27'de izin olmadan simgeler görülmez, ada inmez.)
+      simgeleri sağ kulağa kadar uzanınca ada yine çentiğe iniyor. (macOS 26.)
 - [x] `MC-5` macOS 27, izinle: simgeler ya da mavi hap adaya uzanınca ada çentiğe
       iniyor, yer açılınca saat geri geliyor; uygulama değiştirmeden de.
 - [x] `MC-3` Müzik çalarken (`music_title = true`) önce başlık gidiyor, kapak ve

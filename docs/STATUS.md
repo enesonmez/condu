@@ -5,11 +5,11 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](ROADMAP.md).
 
-Today there are 855 unit and drawing tests and 88 end-to-end tests, on the one
+Today there are 858 unit and drawing tests and 89 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand, because they use the real internet or the
 real Mac; which, and when each was last run, is in
-[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 2,949 KB
+[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 2,944 KB
 (3,020 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
@@ -44,12 +44,17 @@ and the [keys](GUIDE.md#keys) that work in every app.
   languages besides Turkish by a language model, and no native speaker has read it
   yet. If a line in yours is wrong or odd, please correct it:
   [how to](../CONTRIBUTING.md#translations).
-- Condu has been *run* on macOS 26.3.1 (on a MacBook Air M2, Mac14,2, where it
-  is made) and, by a second person, on macOS 27: all its tests, and by hand. It
+- Condu has been *run* on macOS 26.3.1 and 27.3.1 (on a MacBook Air M2, Mac14,2,
+  where it is made) and, by a second person, on macOS 27: all its tests, and by hand. It
   is built for macOS 12.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
   has started it on macOS 12 to 15 or on a Mac without a notch. (One external
   display, which has none, was tried with the lid open and closed.)
+- **New in 0.2.0,** tried by hand on 27.3.1 with one screen. Not tried: the volume
+  keys and Caps Lock on an older macOS since they come through two event taps; the
+  Accessibility permission given for some apps only; making room for the menu bar's
+  icons with two screens and on 27.0 to 27.2; and, seen in tests only, the thin line
+  without the permission.
 - **The notifications of an app you switched off** in System Settings are
   listed all the same: macOS keeps them in its file, and nothing in it that
   Condu found tells them from the ones it shows. Close them once with ×.
