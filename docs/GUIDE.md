@@ -888,6 +888,11 @@ presentations?** macOS has no reader for them. If the free LibreOffice is in
 `/Applications`, Condu starts it on a copy of your file in its own work folder
 and takes the result from there.
 
+**Why isn't my ⌘⇧4 screenshot in the Clipboard tab?** macOS' own ⌘⇧3 and ⌘⇧4
+only save a file; nothing is copied, so there is nothing for the tab to keep. Hold
+⌃ as well (⌃⌘⇧4) and macOS copies the picture instead of saving it. Condu's own
+key, ⌃⇧4, does both: it saves a file and copies the picture.
+
 **Why does it ask for Screen Recording to take a screenshot?** Condu does not
 read your screen: macOS' own tool takes the picture. But macOS shows that tool
 other apps' windows only if the app that started it has the permission; without
