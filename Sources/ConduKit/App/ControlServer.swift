@@ -239,6 +239,11 @@ final class ControlServer {
         case "menubar":
             // As if the menu bar showed menus and icons there: [x, y, w, h] on the island's screen, from its top left.
             island.takenOverride = (a["taken"] as? [[Double]] ?? []).compactMap { $0.count == 4 ? Rect(x: $0[0], y: $0[1], w: $0[2], h: $0[3]) : nil }
+            if a["told"] as? Bool == true {
+                // Nothing but macOS saying that something in the menu bar moved.
+                NotificationCenter.default.post(name: Screens.menuBarMoved, object: nil)
+                return state()
+            }
             island.lookAround(animated: true)
             island.finishAnimation()
             return state()

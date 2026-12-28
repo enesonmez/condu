@@ -54,6 +54,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var taken: [Rect] = []
     var takenOverride: [Rect]?
     private var menuBarLooks = 0
+    private var looksSoon = false
+    /// macOS telling when the menu bar's icons move, and whose window they are in (macOS 27, with Accessibility).
+    private var menuBarWatch: (drawer: pid_t, observer: AXObserver)?
     /// An emoji was being picked for a field when it was last looked.
     private var pickingEmoji = false
     private var popups = PopupQueue()
@@ -111,6 +114,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(environmentChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        nc.addObserver(self, selector: #selector(menuBarMoved), name: Screens.menuBarMoved, object: nil)
         nc.addObserver(self, selector: #selector(resignedKey), name: NSWindow.didResignKeyNotification, object: window)
         let ws = NSWorkspace.shared.notificationCenter
         ws.addObserver(self, selector: #selector(environmentChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
@@ -154,6 +158,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         panels.removeAll()
         [ticker, popupTimer, openTimer, closeTimer, clockTimer, followTimer].forEach { $0?.invalidate() }
         outsideClicks.forEach(NSEvent.removeMonitor)
+        watchMenuBar(nil)
         window.orderOut(nil)
     }
 
@@ -217,10 +222,13 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     /// Looks off the main thread at what the menu bar shows; the island makes room once the answer is in.
-    /// shortcut: looked at when the app in front or the screen changes, so menus an app adds meanwhile are seen at the next change.
+    /// shortcut: looked at when the app in front or the screen changes, so what comes meanwhile is seen at the next change; only macOS 27 tells of the icons.
     private func lookAtMenuBar() {
         if let t = takenOverride {
-            taken = t
+            if t != taken {
+                taken = t
+                relayout(animated: true)
+            }
             return
         }
         guard let ns = nsScreen else { return }
@@ -228,17 +236,38 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         let pid = NSWorkspace.shared.menuBarOwningApplication?.processIdentifier
         let work = services.work
         menuBarLooks += 1
-        let look = menuBarLooks
+        let look = menuBarLooks, watched = menuBarWatch?.drawer
         work.run {
             let seen = Screens.menuBarTaken(app: pid, frame: frame, mainHeight: mainH, bar: bar)
+            let drawer = Trust.full ? Screens.menuBarDrawer : nil
+            let watch = drawer == watched ? nil : drawer.flatMap { d in Screens.menuBarWatch(d).map { (d, $0) } }
             work.main { [weak self] in
                 // An older look that came back late says nothing.
-                guard let self = self, look == self.menuBarLooks, seen != self.taken else { return }
+                guard let self = self, look == self.menuBarLooks else { return }
+                if drawer != watched { self.watchMenuBar(watch) }
+                guard seen != self.taken else { return }
                 let clock = Placement.layout(self.screen, self.config.island, .idle).rect
                 Log.debug("menu bar: \(seen.count) things, under the clock \(clock): \(seen.filter(clock.intersects))")
                 self.taken = seen
                 self.relayout(animated: true)
             }
+        }
+    }
+
+    private func watchMenuBar(_ new: (drawer: pid_t, observer: AXObserver)?) {
+        if let old = menuBarWatch { CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(old.observer), .commonModes) }
+        menuBarWatch = new
+        if let new = new { CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(new.observer), .commonModes) }
+    }
+
+    /// Icons slide when one comes or goes, and macOS tells of every step: one look for those of a moment.
+    @objc private func menuBarMoved() {
+        guard !looksSoon else { return }
+        looksSoon = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            guard let self = self else { return }
+            self.looksSoon = false
+            self.lookAtMenuBar()
         }
     }
 

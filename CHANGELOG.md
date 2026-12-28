@@ -43,8 +43,9 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   asking doesn't bring up that indicator. Tried with four and with fourteen icons more
   (`MC-5`): the indicator and macOS' button for more icons stay free, and the clock
   comes back when the icons go.
-- Condu looks when the app in front, the Space or the screen changes: an icon that
-  appears in between is covered until then.
+- It also has macOS tell when something in the bar moves, so an icon that comes while
+  you stay in the same app is made room for within a second. Condu's processor use at
+  rest stayed at 0.1%; with an icon that changed its width every second it was 0.7%.
 - **Without the permission it still covers them:** macOS offers no other way. The
   guide says how to switch the clock off.
 - The unchanged code passed on 27.3.1: 855 unit and drawing tests, 88 end to end.

@@ -75,8 +75,7 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   leftmost icons, macOS' own indicators among them. If that bothers you and you
   would rather not [give the permission](#permissions), set **When nothing is going
   on** to **Thin line** in **Settings, Look**: on a notch the island is then no
-  wider than the notch until music or a timer runs. An icon that appears while you stay in the same
-  app is made room for when you next change to another.
+  wider than the notch until music or a timer runs.
 - **Shape.** Hanging from the edge or floating below the menu bar.
 - **Several screens.** On the screen the pointer is on, the main one, or a
   fixed one.

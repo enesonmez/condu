@@ -171,7 +171,8 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
   ucu okunur, hap ve "«" düğmesi de içindedir), menüler
   `NSWorkspace.menuBarOwningApplication` uygulamasının Erişilebilirlik ağacındaki
   menü çubuğu öğeleri (yalnızca `Trust.full` evetse). Yalnızca yer ve
-  boyut okunur. Öndeki uygulama, Space ya da ekran değişince bakılır; geç gelen
+  boyut okunur. Öndeki uygulama, Space ya da ekran değişince bakılır; macOS 27'de
+  izinle, çubukta bir şey kayınca da (`Screens.menuBarWatch`, bir `AXObserver`). Geç gelen
   eski bir yanıt sayılmaz. Uçtan uca testte `menubar` komutu söyler.
 - `IslandLayout` ayrıca şunları verir: `leftEar` ve `rightEar` (çentiğin iki
   yanındaki ya da hapın iki yarısındaki yer), `topInset` (açık adada çentiğin

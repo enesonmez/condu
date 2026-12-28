@@ -308,6 +308,11 @@ import Testing
         #expect(made.string("size") == "slim")
         #expect(made.doubles("rect")[0] >= menu[0] + menu[2], "it no longer covers the menu")
         #expect(try app.send("menubar", ["taken": [apple]]).string("size") == "idle")
+        // An icon that comes while the same app stays in front: macOS says that the bar moved.
+        #expect(try app.send("menubar", ["taken": [apple, menu], "told": true]).string("size") == "idle", "not looked yet")
+        #expect(try app.wait { $0.string("size") == "slim" })
+        try app.send("menubar", ["taken": [apple], "told": true])
+        #expect(try app.wait { $0.string("size") == "idle" })
     }
 
     @Test func aReminderWaitsForWhatHidesTheIslandToEnd() throws {

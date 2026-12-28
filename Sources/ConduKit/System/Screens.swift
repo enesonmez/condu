@@ -72,9 +72,8 @@ public enum Screens {
             var seen = pid.flatMap { menuBar(of: $0) }.map(children) ?? []
             // macOS 27 draws the whole menu bar as one window, so the list above has no icon. Who draws it says from
             // where on it is in use: the icons, the button for those that don't fit, and macOS' own indicators.
-            if #available(macOS 27.0, *),
-               let drawer = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent").first {
-                seen += children(AXUIElementCreateApplication(drawer.processIdentifier))
+            if let drawer = menuBarDrawer {
+                seen += children(AXUIElementCreateApplication(drawer))
                     .filter { attribute($0, kAXRoleAttribute) as? String == kAXMenuBarRole }
             }
             taken += seen.compactMap(place).map { $0.offset(dx: -left, dy: -top) }
@@ -82,6 +81,25 @@ public enum Screens {
         // Another app's panel at the icons' level is no icon: only what lies in this menu bar counts.
         let strip = Rect(x: 0, y: 0, w: Double(frame.width), h: bar)
         return taken.filter { $0.h <= bar + 1 && $0.intersects(strip) }
+    }
+
+    /// Who draws the menu bar as one window: only from macOS 27 on.
+    static var menuBarDrawer: pid_t? {
+        guard #available(macOS 27.0, *) else { return nil }
+        return NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent").first?.processIdentifier
+    }
+
+    /// Posted, on the main thread, when something in the menu bar moved: while `menuBarWatch`'s observer is on its run loop.
+    static let menuBarMoved = NSNotification.Name("dev.condu.mac.menuBarMoved")
+
+    /// Has macOS tell when what `drawer` draws moves. Needs Accessibility; nil without. Not on the main thread: it asks `drawer`.
+    static func menuBarWatch(_ drawer: pid_t) -> AXObserver? {
+        var observer: AXObserver?
+        guard AXObserverCreate(drawer, { _, _, _, _ in NotificationCenter.default.post(name: Screens.menuBarMoved, object: nil) }, &observer) == .success,
+              let o = observer,
+              AXObserverAddNotification(o, AXUIElementCreateApplication(drawer), kAXMovedNotification as CFString, nil) == .success
+        else { return nil }
+        return o
     }
 
     private static func attribute(_ e: AXUIElement, _ name: String) -> CFTypeRef? {
