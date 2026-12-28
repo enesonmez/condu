@@ -519,7 +519,7 @@ Screen Recording	Запись экрана
 Automation: Music	Автоматизация: Музыка
 Automation: Spotify	Автоматизация: Spotify
 Automation: System Events	Автоматизация: Системные события
-For the volume keys, Caps Lock, and to leave the menu bar free.	Для клавиш громкости, Caps Lock и чтобы не закрывать строку меню.
+For the volume keys, Caps Lock, and to leave the menu bar free. macOS lists everything this permission could allow, but you can give it with an easy mind: Condu uses it for nothing else, keeps nothing it sees with it and sends none of it anywhere. You can take it back at any time.	Для клавиш громкости, Caps Lock и чтобы не закрывать строку меню. macOS перечисляет все, что это разрешение могло бы позволить, но его можно дать со спокойной душой: Condu не использует его ни для чего другого, не хранит и никуда не отправляет то, что с ним видит. Отозвать его можно в любой момент.
 For the notifications of other apps. Condu only reads them.	Для уведомлений других приложений. Condu их только читает.
 For screenshots that show other apps.	Для снимков экрана, на которых видны другие приложения.
 For the names of Wi-Fi networks. Condu never asks where you are.	Для имен сетей Wi-Fi. Condu никогда не запрашивает, где вы находитесь.

@@ -519,7 +519,7 @@ Screen Recording	Grabación de pantalla
 Automation: Music	Automatización: Música
 Automation: Spotify	Automatización: Spotify
 Automation: System Events	Automatización: System Events
-For the volume keys, Caps Lock, and to leave the menu bar free.	Para las teclas de volumen, Bloq Mayús y para dejar libre la barra de menús.
+For the volume keys, Caps Lock, and to leave the menu bar free. macOS lists everything this permission could allow, but you can give it with an easy mind: Condu uses it for nothing else, keeps nothing it sees with it and sends none of it anywhere. You can take it back at any time.	Para las teclas de volumen, Bloq Mayús y para dejar libre la barra de menús. macOS enumera todo lo que este permiso podría permitir, pero puedes darlo con tranquilidad: Condu no lo usa para nada más, no guarda nada de lo que ve con él ni lo envía a ninguna parte. Puedes retirarlo cuando quieras.
 For the notifications of other apps. Condu only reads them.	Para las notificaciones de otras apps. Condu solo las lee.
 For screenshots that show other apps.	Para capturas de pantalla que muestran otras apps.
 For the names of Wi-Fi networks. Condu never asks where you are.	Para los nombres de las redes Wi-Fi. Condu nunca pregunta dónde estás.

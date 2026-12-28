@@ -652,6 +652,12 @@ own volume popup** in **Settings, Popups**: macOS' own popup then shows beside
 the island's.
 
 Accessibility is a broad permission, and Condu uses little of it: the media keys,
+Before you can allow it, macOS 27.3 warns that your Mac can't protect your data
+from the app, and has you confirm everything the permission could allow, from
+messages to photos. It shows that to every app that isn't an assistive one; it
+says nothing of what the app does. You can take the permission back at any time,
+and Condu goes on working without it.
+
 of which it acts on volume up, volume down and mute; the moment a modifier key
 changes, of which it looks at Caps Lock; and where the menus of the app in front
 and the icons are, not their names. Letters, digits and whatever you type are never handed to

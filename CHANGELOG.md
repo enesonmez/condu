@@ -52,6 +52,8 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   rest stayed at 0.1%; with an icon that changed its width every second it was 0.7%.
 - **Without the permission it still covers them:** macOS offers no other way. The
   guide says how to switch the clock off.
+- Settings, Permissions says below Accessibility what Condu does with it and what
+  not: macOS 27.3 has the user confirm everything the permission could allow.
 - The unchanged code passed on 27.3.1: 855 unit and drawing tests, 88 end to end.
 
 ### Tried by hand: the first release

@@ -519,7 +519,7 @@ Screen Recording	Ghi màn hình
 Automation: Music	Tự động hóa: Nhạc
 Automation: Spotify	Tự động hóa: Spotify
 Automation: System Events	Tự động hóa: Sự kiện Hệ thống
-For the volume keys, Caps Lock, and to leave the menu bar free.	Để dùng phím âm lượng, Caps Lock và không che thanh menu.
+For the volume keys, Caps Lock, and to leave the menu bar free. macOS lists everything this permission could allow, but you can give it with an easy mind: Condu uses it for nothing else, keeps nothing it sees with it and sends none of it anywhere. You can take it back at any time.	Để dùng phím âm lượng, Caps Lock và không che thanh menu. macOS liệt kê mọi điều quyền này có thể cho phép, nhưng bạn có thể yên tâm cấp quyền: Condu không dùng nó cho việc gì khác, không lưu và không gửi đi đâu bất cứ điều gì nhìn thấy nhờ nó. Bạn có thể thu hồi quyền bất cứ lúc nào.
 For the notifications of other apps. Condu only reads them.	Để đọc thông báo của các ứng dụng khác. Condu chỉ đọc chúng.
 For screenshots that show other apps.	Để chụp màn hình có các ứng dụng khác.
 For the names of Wi-Fi networks. Condu never asks where you are.	Để biết tên các mạng Wi-Fi. Condu không bao giờ hỏi bạn đang ở đâu.
