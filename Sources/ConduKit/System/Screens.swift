@@ -68,7 +68,7 @@ public enum Screens {
             guard let b = w[kCGWindowBounds as String] as? [String: Double] else { continue }
             taken.append(Rect(x: (b["X"] ?? 0) - left, y: (b["Y"] ?? 0) - top, w: b["Width"] ?? 0, h: b["Height"] ?? 0))
         }
-        if let pid = pid, AXIsProcessTrusted() {
+        if let pid = pid, Trust.full {
             var menuBar: CFTypeRef?, items: CFTypeRef?
             if AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXMenuBarAttribute as CFString, &menuBar) == .success,
                let menuBar = menuBar, CFGetTypeID(menuBar) == AXUIElementGetTypeID(),

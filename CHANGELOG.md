@@ -15,6 +15,22 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   [docs/STATUS.md](docs/STATUS.md).
 - The `.dmg` is called `Condu.dmg` in every release.
 
+### Fixed: Condu stood in the way of more keys than it takes
+
+- Caps Lock and the other modifier keys came through the same event tap as the
+  volume keys, one that can take events. They now have one of their own that only
+  listens. Tried by hand on macOS 27.3.1: the volume keys and Caps Lock show their
+  popups as before.
+- **Not fixed by it:** macOS 27.3 shows in the menu bar which apps control others,
+  and lists Condu there while it takes the volume keys: at 88 changes of a
+  modifier key not once, but at mouse clicks, with which macOS sends an event of
+  the media keys' kind (28 December 2026). A tap placed earlier, where events
+  enter from the hardware, changed nothing. The guide says what the list means and how to
+  leave the volume keys to macOS.
+- With the permission given for some apps only, which macOS 27.3 allows, macOS
+  says "allowed" too. Condu now asks whether it is for all apps before it puts
+  anything in the way of the keys.
+
 ### Tried by hand: the first release
 
 On 27 December 2026, by the user, on the Mac Condu is made on. The `.dmg` of 0.1.0

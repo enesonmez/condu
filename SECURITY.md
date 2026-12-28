@@ -332,8 +332,9 @@ yet".
 
 ### The event tap
 
-- Installed only if `AXIsProcessTrusted()` says the user added Condu under
-  Privacy & Security, Accessibility. Condu never requests that permission
+- Installed only if macOS says the user gave Condu Accessibility for all apps
+  (`Trust.full`). From macOS 27.3 on it can be given for some apps only; that is
+  not enough, because the events of every app go through the tap. Condu never requests that permission
   and never brings up its question; it only looks: when it starts, when the Mac
   wakes, when the settings change, and every three seconds while a popup needs
   the tap and the permission isn't there. It also looks when the app in front,
@@ -349,12 +350,12 @@ yet".
   Mac had to be restarted.) So while there is a tap the permission is looked up
   every second by a timer, which needs no event to run; without it the tap's
   port is invalidated, which macOS can't refuse. A tap macOS switched off is
-  switched on again only with the permission. For Caps Lock alone, which is
-  never taken, the tap only listens.
-- The tap is given a mask of **two kinds of events and no others**: the
-  system-defined events the top-row media keys send, and changes of the
-  modifier flags (Shift, Control, Option, Command, Caps Lock). Ordinary key-down
-  and key-up events are not in the mask: macOS never hands the tap a letter, a
+  switched on again only with the permission. Caps Lock, which is never taken,
+  comes through a tap of its own that only listens.
+- The taps are given a mask of **two kinds of events and no others**: the one
+  that can take events the system-defined events the top-row media keys send, the
+  one that listens the changes of the modifier flags (Shift, Control, Option, Command, Caps Lock). Ordinary key-down
+  and key-up events are in neither mask: macOS never hands them a letter, a
   digit or anything typed.
 - Of the media keys Condu acts on three (volume up, volume down, mute) and
   passes every other event on untouched. Of the modifier changes it looks at

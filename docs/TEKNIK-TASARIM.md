@@ -168,7 +168,7 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
   `CGWindowListCopyWindowInfo`'daki menü çubuğu katmanındaki pencereler (izinsiz;
   macOS 26'da hepsi Denetim Merkezi'nin), menüler
   `NSWorkspace.menuBarOwningApplication` uygulamasının Erişilebilirlik ağacındaki
-  menü çubuğu öğeleri (yalnızca `AXIsProcessTrusted()` evetse). Yalnızca yer ve
+  menü çubuğu öğeleri (yalnızca `Trust.full` evetse). Yalnızca yer ve
   boyut okunur. Öndeki uygulama, Space ya da ekran değişince bakılır; geç gelen
   eski bir yanıt sayılmaz. Uçtan uca testte `menubar` komutu söyler.
 - `IslandLayout` ayrıca şunları verir: `leftEar` ve `rightEar` (çentiğin iki
@@ -617,7 +617,7 @@ bağdaştırıcılar:
 | `services.wireless` | `WirelessSource` → `MacWireless` | I/O Registry'nin giriş aygıtları (`IOHIDDevice`) ve Core Audio aygıtları: Bluetooth'la bağlı olanların gelişi ve gidişi, izinsiz ve adsız |
 | `services.power` | `PowerSource` → `MacPower` | I/O Kit güç kaynakları |
 | `services.appearance` | `AppearanceSource` → `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanını okur; System Events ile değiştirir |
-| `services.keys` | `KeySource` → `MacKeys` | `CGEventTap`; `AXIsProcessTrusted()` |
+| `services.keys` | `KeySource` → `MacKeys` | `CGEventTap`; `Trust.full` |
 | `services.processes` | `ProcessSource` → `MacProcesses` (testte `ScriptedProcesses`) | Mach host istatistikleri, libproc, I/O Kit disk sayaçları, `getifaddrs`; `NSRunningApplication` |
 | `services.usage` | `UsageSource` → `MacUsage` (testte `ScriptedUsage`) | `NSWorkspace` bildirimleri, öndeki uygulama, boşta süre, güç iddiaları |
 | `services.notices` | `NoticeSource` → `MacNotices` (testte `ScriptedNotices`) | SQLite3 ile salt-okunur veritabanı; dosya sistemi izleyicisi |
@@ -1268,7 +1268,7 @@ bağdaştırıcılar (`System/Controls.swift`; `MacKeys` `Keys.swift`'te,
 | `MacWireless` | I/O Registry (`IOServiceAddMatchingNotification`), Core Audio (`kAudioDevicePropertyTransportType`) | Bluetooth'la bağlı klavye, fare, kulaklık ve hoparlörler: her biri için yalnızca iki bakışı karşılaştırmaya yarayan bir işaret; değişiklikten 0,8 sn sonra bakılır | (hiçbir şey) |
 | `MacPower` | I/O Kit güç kaynakları (`IOPSCopyPowerSourcesInfo`) | yerleşik pilin yüzdesi, şarj oluyor mu, şarj aleti takılı mı | (hiçbir şey) |
 | `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanı (okuma); System Events'e AppleScript (3 sn zaman aşımı) | koyu mu | açık/koyu |
-| `MacKeys` | `AXIsProcessTrusted()`, `CGEvent.tapCreate` | izin var mı; üst sıradaki medya tuşları ve Caps Lock | ses/sessiz tuşunu macOS'ten alır |
+| `MacKeys` | `Trust.full`, `CGEvent.tapCreate` | izin var mı; üst sıradaki medya tuşları ve Caps Lock | ses/sessiz tuşunu macOS'ten alır |
 
 Sekme:
 
@@ -1332,7 +1332,8 @@ kapalı olsa da çalışır.
   zaman kurulduğu, izne ne zaman bakıldığı, neyi gördüğü ve izin gidince neden
   hemen sökülmek zorunda olduğu [SECURITY.md](../SECURITY.md#the-event-tap)
   içindedir. Kodda: `follow` tuşlar isteniyorsa `services.keys.start` der; `taking`
-  yalnızca ses tuşları alınacaksa doğrudur, değilse dinleyici `.listenOnly`'dir.
+  yalnızca ses tuşları alınacaksa doğrudur; o zaman onlar için alabilen bir
+  dinleyici kurulur. Değiştirici tuşlar her zaman `.listenOnly` olandan gelir.
   İzin yoksa bir zamanlayıcı onu bekler (`SystemPopups.trustEvery`), çünkü macOS
   verildiğini kimseye haber vermez. Dinleyici varken izne `MacKeys.check` bakar;
   izin gitmişse portu geçersiz kılar (`CFMachPortInvalidate`) ve bunu `lost` ile

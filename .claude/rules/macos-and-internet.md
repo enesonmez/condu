@@ -64,14 +64,17 @@ section 17. Here is how to write the code.
   only from a click (`MusicSource.request`, in `work.run`, because it waits).
 - `ScriptedMusic.surprises` and `ScriptedControls.bluetoothQuestions` count in
   tests how often macOS would have asked; the first must stay 0.
-- Accessibility is only looked at (`AXIsProcessTrusted()`), never requested.
+- Accessibility is only looked at (`Trust.full`, `Keys.swift`), never requested,
+  and never with `AXIsProcessTrusted()`: that also says yes when the user allowed
+  some apps only (macOS 27.3).
   macOS tells nobody that it was given, so `SystemPopups` looks again and again
   while the keys are wanted (`SystemPopups.trustEvery`).
 - **An event tap that can take events freezes the Mac if it outlives the
   permission** ([how](../../SECURITY.md#the-event-tap)). `MacKeys` (`Keys.swift`)
   looks every second and tears it down with `CFMachPortInvalidate`. Never switch
-  a tap back on without `AXIsProcessTrusted()`, never add a second one elsewhere,
-  and use `.listenOnly` for what is never taken. Trying by hand what happens when
+  a tap back on without `Trust.full`, never add one elsewhere, and use
+  `.listenOnly` for what is never taken: what the other kind hands on, macOS 27.3
+  shows in the menu bar as sent by Condu. Trying by hand what happens when
   the permission is switched off needs a way out that needs no input, started
   before: `(sleep 60; killall Condu) &`.
 - **The hardened runtime refuses some questions in silence** (Location, Apple

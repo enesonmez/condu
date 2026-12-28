@@ -118,7 +118,7 @@ test says (`say…`: something changed). What it is told, and what a test reads:
 - No test makes macOS ask for a permission: `CGRequestScreenCaptureAccess`,
   `requestWhenInUseAuthorization`, IOBluetooth and `NSAppleScript` never run
   (`MacMusic.ask` only against the test's own process); Accessibility is only
-  looked at (`AXIsProcessTrusted`).
+  looked at (`Trust.full`).
 - A test that needs a permission runs only if the user has given it; otherwise
   it is reported as "waiting for permission", not counted as passed.
 - The app starts no real program in a test but `ditto` (above) and, in its live

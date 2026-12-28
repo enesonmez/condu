@@ -18,8 +18,11 @@ import Testing
         var trusted = true
         var gates: [Gate] = []
         var taking: [Bool] = []
+        /// How many gates macOS still gives.
+        var gives = Int.max
         var lost = 0
         lazy var keys = MacKeys(trusted: { self.trusted }, tap: { taking, _ in
+            guard self.gates.count < self.gives else { return nil }
             self.taking.append(taking)
             self.gates.append(Gate())
             return self.gates.last
@@ -45,17 +48,32 @@ import Testing
 
     @Test func theGateGoesByItselfWithinASecondOfThePermission() {
         let mac = Mac()
-        #expect(mac.start() && mac.gates.count == 1 && mac.gates[0].on == 1 && mac.taking == [true])
+        #expect(mac.start() && mac.gates.count == 2 && mac.gates.allSatisfy { $0.on == 1 })
         mac.trusted = false
         // No event comes any more: only time passes.
         RunLoop.main.run(until: Date(timeIntervalSinceNow: MacKeys.looksEvery * 1.5))
-        #expect(mac.gates[0].down == 1 && mac.lost == 1)
+        #expect(mac.gates.allSatisfy { $0.down == 1 } && mac.lost == 1)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: MacKeys.looksEvery * 1.5))
         #expect(mac.gates[0].down == 1 && mac.lost == 1, "once, and the looking has ended too")
         mac.trusted = true
-        #expect(mac.start() && mac.gates.count == 2)
+        #expect(mac.start() && mac.gates.count == 4)
         mac.keys.stop()
-        #expect(mac.gates[1].down == 1 && mac.lost == 1)
+        #expect(mac.gates.allSatisfy { $0.down == 1 } && mac.lost == 1)
+    }
+
+    /// macOS 27.3 says "Condu sends events" of all that a taking gate hands on: only what may be taken goes through one.
+    @Test func onlyTheVolumeKeysGoThroughAGateThatCanTake() {
+        let both = Mac(), listening = Mac()
+        #expect(both.start() && both.taking == [true, false])
+        #expect(listening.start(taking: false) && listening.taking == [false])
+        both.keys.stop()
+        listening.keys.stop()
+    }
+
+    @Test func halfOfTheGatesIsNone() {
+        let mac = Mac()
+        mac.gives = 1
+        #expect(!mac.start() && mac.gates.count == 1 && mac.gates[0].down == 1 && mac.lost == 0)
     }
 
     @Test func aGateMacOSSwitchedOffIsSwitchedOnOnlyWhileItIsAllowed() throws {

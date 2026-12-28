@@ -11,11 +11,31 @@
 // - without it the gate is torn down, not only switched off: macOS may refuse
 //   to switch it, but can't keep one whose port is gone;
 // - a gate macOS switched off is switched on again only with the permission;
-// - Caps Lock alone, which is never taken, uses a tap that only listens and
-//   can hold nothing up.
+// - Caps Lock, which is never taken, comes through a tap of its own that only
+//   listens and can hold nothing up.
+//
+// macOS 27.3 counts whatever a tap that can take events hands on as sent by
+// Condu, and says so in the menu bar. That happens at mouse clicks too: macOS
+// sends an event of the media keys' kind with them, and a tap can't ask for one
+// without the other.
 
 import AppKit
 import ConduCore
+
+public enum Trust {
+    /// Whether the user gave Condu Accessibility, for all apps. Looks, never asks.
+    /// From macOS 27.3 on it can be given for some apps only, and `AXIsProcessTrusted` says yes to that too: not
+    /// enough for a gate every app's events go through.
+    static var full: Bool {
+        // The SDK that knows the question comes with this compiler (Xcode 27.3); GitHub's Macs have older ones.
+        #if compiler(>=6.4.4)
+        if #available(macOS 27.3, *) {
+            return AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionTargetBundleIdentifier: kAXTrustedCheckTargetAllApplications] as CFDictionary)
+        }
+        #endif
+        return AXIsProcessTrusted()
+    }
+}
 
 public enum KeyEvent: Equatable {
     case volumeUp(fine: Bool)
@@ -49,7 +69,8 @@ public final class MacKeys: KeySource {
     typealias Seen = (CGEventType, CGEvent) -> Bool
     private let look: () -> Bool
     private let make: (_ taking: Bool, _ seen: @escaping Seen) -> KeyTap?
-    private var tap: KeyTap?
+    /// The gate that can take the volume keys, if they are to be taken, and the one that only listens.
+    private var taps: [KeyTap] = []
     private var guarding: Timer?
     private var handler: ((KeyEvent) -> Bool)?
     private var lost: (() -> Void)?
@@ -59,7 +80,7 @@ public final class MacKeys: KeySource {
     fileprivate static let systemDefined: UInt32 = 14
 
     public convenience init() {
-        self.init(trusted: { AXIsProcessTrusted() }, tap: { EventTap(taking: $0, $1) })
+        self.init(trusted: { Trust.full }, tap: { EventTap(taking: $0, $1) })
     }
 
     init(trusted: @escaping () -> Bool, tap: @escaping (_ taking: Bool, _ seen: @escaping Seen) -> KeyTap?) {
@@ -73,22 +94,28 @@ public final class MacKeys: KeySource {
 
     public func start(taking: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool {
         stop()
-        guard trusted, let made = make(taking, { [weak self] in self?.seen($0, $1) ?? false }) else { return false }
-        tap = made
+        guard trusted else { return false }
+        for takes in taking ? [true, false] : [false] {
+            guard let made = make(takes, { [weak self] in self?.seen($0, $1) ?? false }) else {
+                stop()
+                return false
+            }
+            taps.append(made)
+        }
         handler = on
         self.lost = lost
         guarding = Timer.main(MacKeys.looksEvery, repeats: true, tolerance: MacKeys.looksEvery / 5) { [weak self] _ in
             self?.check()
         }
-        made.switchOn()
+        taps.forEach { $0.switchOn() }
         return true
     }
 
     public func stop() {
         guarding?.invalidate()
         guarding = nil
-        tap?.tearDown()
-        tap = nil
+        taps.forEach { $0.tearDown() }
+        taps = []
         handler = nil
         lost = nil
         taken = []
@@ -97,7 +124,7 @@ public final class MacKeys: KeySource {
     /// Is the permission still there? If not, the gate goes at once. (Internal, for the tests.)
     @discardableResult
     func check() -> Bool {
-        guard tap != nil else { return false }
+        guard !taps.isEmpty else { return false }
         guard !trusted else { return true }
         let tell = lost
         stop()
@@ -110,7 +137,7 @@ public final class MacKeys: KeySource {
     func seen(_ type: CGEventType, _ event: CGEvent) -> Bool {
         // macOS switches a tap off when it was slow once: on again, but only while it is allowed.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if check() { tap?.switchOn() }
+            if check() { taps.forEach { $0.switchOn() } }
             return false
         }
         guard let handler = handler else { return false }
@@ -150,7 +177,7 @@ private final class EventTap: KeyTap {
 
     init?(taking: Bool, _ seen: @escaping MacKeys.Seen) {
         self.seen = seen
-        let mask = CGEventMask(1 << MacKeys.systemDefined) | CGEventMask(1 << CGEventType.flagsChanged.rawValue)
+        let mask = CGEventMask(1) << (taking ? MacKeys.systemDefined : CGEventType.flagsChanged.rawValue)
         let me = Unmanaged.passUnretained(self).toOpaque()
         port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: taking ? .defaultTap : .listenOnly, eventsOfInterest: mask,
                                  callback: { _, type, event, context in
