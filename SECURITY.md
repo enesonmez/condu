@@ -363,8 +363,10 @@ yet".
   passes every other event on untouched. Of the modifier changes it looks at
   Caps Lock only.
 - macOS sends a system-defined event with every mouse click too, and a mask can't
-  leave those out. Condu passes them on; macOS 27.3 counts that as Condu sending
-  events to the app clicked in, and says so in its indicator in the menu bar.
+  leave those out. Condu passes them on.
+- **macOS 27.3 lists all of this** in its indicator in the menu bar: an event passed
+  on as control of the app it went to, the tap that listens as use of the keyboard
+  and mouse, and a look at where an app's menus are as access to that app.
 - A volume or mute key is taken away from macOS only if Condu itself then
   changes the level; an output without a level of its own is left to macOS.
   The key going up is treated like the key going down, so macOS never sees

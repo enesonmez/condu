@@ -646,11 +646,10 @@ photos. It shows that to every app that isn't an assistive one; it says nothing 
 what the app does.
 
 macOS 27.3 also shows an indicator at the left of the menu bar's icons, and a click
-on it lists the apps that use the permission. Condu is there because it takes the
-volume keys. Below its name stand the apps you clicked in; it does nothing in them
-([why](../SECURITY.md#the-event-tap)). If you would rather not have it there, switch
-off **Show it instead of the Mac's own volume popup** in **Settings, Popups**: macOS'
-own popup then shows beside the island's.
+on it lists the apps that use the permission. Condu is there for as long as it has
+it. Below its name stand the keyboard and mouse, the apps whose menus it looked for
+and those you clicked in; it changes nothing in them
+([why they are listed](../SECURITY.md#the-event-tap)).
 
 Accessibility is a broad permission, and Condu uses little of it: the media keys,
 of which it acts on volume up, volume down and mute; the moment a modifier key

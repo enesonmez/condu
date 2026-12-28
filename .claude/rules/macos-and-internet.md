@@ -73,8 +73,9 @@ section 17. Here is how to write the code.
   permission** ([how](../../SECURITY.md#the-event-tap)). `MacKeys` (`Keys.swift`)
   looks every second and tears it down with `CFMachPortInvalidate`. Never switch
   a tap back on without `Trust.full`, never add one elsewhere, and use
-  `.listenOnly` for what is never taken: what the other kind hands on, macOS 27.3
-  shows in the menu bar as sent by Condu. Trying by hand what happens when
+  `.listenOnly` for what is never taken. What macOS 27.3 counts as use of the
+  permission shows only in its indicator: its log leaves out listening and reading.
+  Trying by hand what happens when
   the permission is switched off needs a way out that needs no input, started
   before: `(sleep 60; killall Condu) &`.
 - **The hardened runtime refuses some questions in silence** (Location, Apple

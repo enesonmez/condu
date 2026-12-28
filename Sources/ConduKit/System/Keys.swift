@@ -14,10 +14,8 @@
 // - Caps Lock, which is never taken, comes through a tap of its own that only
 //   listens and can hold nothing up.
 //
-// macOS 27.3 counts whatever a tap that can take events hands on as sent by
-// Condu, and says so in the menu bar. That happens at mouse clicks too: macOS
-// sends an event of the media keys' kind with them, and a tap can't ask for one
-// without the other.
+// macOS sends an event of the media keys' kind with every mouse click, and a tap
+// can't ask for one without the other: they are handed on.
 
 import AppKit
 import ConduCore

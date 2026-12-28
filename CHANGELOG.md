@@ -21,7 +21,7 @@ Condu gets along with macOS 27: the closed island makes room for the menu bar's 
 
 **Good to know**
 
-- On macOS 27.3 Condu is listed in macOS' own indicator in the menu bar while it takes the volume keys. [Why, and how to avoid it](https://github.com/enesonmez/condu/blob/main/docs/GUIDE.md#permissions).
+- On macOS 27.3 Condu is listed in macOS' own indicator in the menu bar for as long as it has the Accessibility permission. [What that means](https://github.com/enesonmez/condu/blob/main/docs/GUIDE.md#permissions).
 - The new parts were used by hand on macOS 27.3.1 with one screen only. Nobody has started Condu on macOS 12 to 15 yet.
 - With a long menu in front, as in Chrome, the island steps back to the notch, and what plays isn't shown meanwhile.
 - VoiceOver can't read the island yet.
@@ -51,12 +51,11 @@ release's page on GitHub shows only the above.
   volume keys, one that can take events. They now have one of their own that only
   listens, and is there only while the Caps Lock popup is switched on. Tried by hand on macOS 27.3.1: the volume keys and Caps Lock show their
   popups as before.
-- **Not fixed by it:** macOS 27.3 shows in the menu bar which apps control others,
-  and lists Condu there while it takes the volume keys: at 88 changes of a
-  modifier key not once, but at mouse clicks, with which macOS sends an event of
-  the media keys' kind (28 December 2026). A tap placed earlier, where events
-  enter from the hardware, changed nothing. The guide says what the list means and how to
-  leave the volume keys to macOS.
+- **Not fixed by it:** macOS 27.3 shows in the menu bar which apps use the
+  Accessibility permission, and Condu stays in that list for as long as it has it:
+  for the events it passes on (macOS sends one of the media keys' kind with every
+  mouse click), for listening, and for looking where menus are. Seen on 29 December
+  2026 with the volume keys left to macOS. macOS' log tells only of the first.
 - With the permission given for some apps only, which macOS 27.3 allows, macOS
   says "allowed" too. Condu now asks whether it is for all apps before it puts
   anything in the way of the keys.
@@ -71,8 +70,8 @@ release's page on GitHub shows only the above.
   as one window, so Condu saw no icon in the list of windows and covered them, and
   macOS' indicator for apps that control others first. With the Accessibility
   permission Condu now asks who draws the bar from where on it is in use, and steps
-  back to the notch. Measured there: right to the point, 20 to 49 ms in the background, and
-  asking doesn't bring up that indicator. Tried with four and with fourteen icons more
+  back to the notch. Measured there: right to the point, 20 to 49 ms in the
+  background. Tried with four and with fourteen icons more
   (`MC-5`): the indicator and macOS' button for more icons stay free, and the clock
   comes back when the icons go.
 - It also has macOS tell when something in the bar moves, so an icon that comes while
