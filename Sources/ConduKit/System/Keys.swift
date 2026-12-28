@@ -27,13 +27,15 @@ public enum Trust {
     /// From macOS 27.3 on it can be given for some apps only, and `AXIsProcessTrusted` says yes to that too: not
     /// enough for a gate every app's events go through.
     static var full: Bool {
-        // The SDK that knows the question comes with this compiler (Xcode 27.3); GitHub's Macs have older ones.
+        // First the old question: its "no" is known to come at once when the permission is taken back.
+        guard AXIsProcessTrusted() else { return false }
+        // The SDK that knows the new one comes with this compiler (Xcode 27.3); GitHub's Macs have older ones.
         #if compiler(>=6.4.4)
         if #available(macOS 27.3, *) {
             return AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionTargetBundleIdentifier: kAXTrustedCheckTargetAllApplications] as CFDictionary)
         }
         #endif
-        return AXIsProcessTrusted()
+        return true
     }
 }
 
@@ -48,10 +50,10 @@ public protocol KeySource: AnyObject {
     /// Whether macOS lets Condu see these keys (Accessibility). Never asks.
     var trusted: Bool { get }
     /// Starts listening; `on` says whether the key was taken (then macOS
-    /// doesn't act on it, and doesn't show its own popup). Without `taking`
-    /// nothing can be taken. False when not trusted. `lost` is called when the
+    /// doesn't act on it, and doesn't show its own popup). `taking`: the volume
+    /// keys, which can be taken; `capsLock`: it, which can't. False when not trusted. `lost` is called when the
     /// permission went away meanwhile; listening has then ended by itself.
-    func start(taking: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool
+    func start(taking: Bool, capsLock: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool
     func stop()
 }
 
@@ -69,7 +71,7 @@ public final class MacKeys: KeySource {
     typealias Seen = (CGEventType, CGEvent) -> Bool
     private let look: () -> Bool
     private let make: (_ taking: Bool, _ seen: @escaping Seen) -> KeyTap?
-    /// The gate that can take the volume keys, if they are to be taken, and the one that only listens.
+    /// The gate that can take the volume keys and the one that only listens for Caps Lock, each only if wanted.
     private var taps: [KeyTap] = []
     private var guarding: Timer?
     private var handler: ((KeyEvent) -> Bool)?
@@ -92,10 +94,10 @@ public final class MacKeys: KeySource {
 
     public var trusted: Bool { look() }
 
-    public func start(taking: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool {
+    public func start(taking: Bool, capsLock: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool {
         stop()
         guard trusted else { return false }
-        for takes in taking ? [true, false] : [false] {
+        for takes in (taking ? [true] : []) + (capsLock ? [false] : []) {
             guard let made = make(takes, { [weak self] in self?.seen($0, $1) ?? false }) else {
                 stop()
                 return false

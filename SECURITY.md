@@ -342,7 +342,7 @@ yet".
   of Settings shows where the permission stands.
 - Installed only while a popup needs it: `[popups] volume` together with
   `take_volume_keys` ("Show it instead of the Mac's own volume popup"), or
-  `caps_lock`. Otherwise there is no tap, with or without the permission. A Condu started with `--e2e` never installs one.
+  `caps_lock`, and only the one of the two taps it needs. Otherwise there is no tap, with or without the permission. A Condu started with `--e2e` never installs one.
 - **It never outlives the permission.** A tap that can take events is a gate in
   the way of everything the user does, and macOS goes on sending events through
   it after Accessibility was switched off, while it refuses what comes out: no

@@ -36,8 +36,8 @@ final class SystemPopups {
     private var lastDevices: [BluetoothDevice] = []
     private var lastWireless: Set<String> = []
     private var keys = false
-    /// Whether they are listened to in the way that can take them from macOS.
-    private var taken = false
+    /// Which of them: the volume keys, which can be taken from macOS, and Caps Lock.
+    private var heard = (taking: false, capsLock: false)
     private var observer: NSObjectProtocol?
 
     init(services: Services, gate: FileGate, paused: @escaping () -> Bool = { false }, show: @escaping (Popup) -> Void) {
@@ -91,12 +91,13 @@ final class SystemPopups {
         } stop: { self.services.bluetooth.unwatch($0) }
         // The keys: only with the permission, which is never asked for from here.
         let taking = c.volume && c.takeVolumeKeys
+        let which = (taking: taking, capsLock: c.capsLock)
         if taking || c.capsLock {
-            // (Anew when the permission went away, and when only listening is enough or no longer is: `Keys.swift`.)
-            if keys, taking != taken || !services.keys.trusted { stopKeys() }
+            // (Anew when the permission went away, and when others are wanted.)
+            if keys, which != heard || !services.keys.trusted { stopKeys() }
             if !keys {
-                keys = services.keys.start(taking: taking, { [weak self] key in self?.key(key) ?? false }, lost: { [weak self] in self?.lostKeys() })
-                taken = taking
+                keys = services.keys.start(taking: taking, capsLock: c.capsLock, { [weak self] key in self?.key(key) ?? false }, lost: { [weak self] in self?.lostKeys() })
+                heard = which
             }
         } else if keys {
             stopKeys()

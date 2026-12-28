@@ -21,7 +21,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 - Caps Lock and the other modifier keys came through the same event tap as the
   volume keys, one that can take events. They now have one of their own that only
-  listens. Tried by hand on macOS 27.3.1: the volume keys and Caps Lock show their
+  listens, and is there only while the Caps Lock popup is switched on. Tried by hand on macOS 27.3.1: the volume keys and Caps Lock show their
   popups as before.
 - **Not fixed by it:** macOS 27.3 shows in the menu bar which apps control others,
   and lists Condu there while it takes the volume keys: at 88 changes of a
@@ -32,6 +32,10 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 - With the permission given for some apps only, which macOS 27.3 allows, macOS
   says "allowed" too. Condu now asks whether it is for all apps before it puts
   anything in the way of the keys.
+- Tried by hand on 27.3.1 with Condu running: the permission taken away, both taps
+  were gone in under two seconds and no click or key hung; given back, they and the
+  room for the icons were there again in under three, without a restart. Not tried: the permission for some
+  apps only.
 
 ### Fixed: on macOS 27 the closed island covered the menu bar's icons
 

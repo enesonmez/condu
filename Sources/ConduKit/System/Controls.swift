@@ -624,6 +624,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     private var keysLost: (() -> Void)?
     /// Whether the keys are listened to in a way that can take them from macOS.
     public private(set) var takesKeys = false
+    public private(set) var hearsCapsLock = false
 
     public init() {}
 
@@ -741,17 +742,19 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
 
     // Keys
     public var trusted: Bool { isTrusted }
-    public func start(taking: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool {
+    public func start(taking: Bool, capsLock: Bool, _ on: @escaping (KeyEvent) -> Bool, lost: @escaping () -> Void) -> Bool {
         guard isTrusted else { return false }
         keyHandler = on
         keysLost = lost
         takesKeys = taking
+        hearsCapsLock = capsLock
         return true
     }
     public func stop() {
         keyHandler = nil
         keysLost = nil
         takesKeys = false
+        hearsCapsLock = false
     }
     /// As if the user had switched Accessibility off while the keys are listened to.
     public func loseTrust() {

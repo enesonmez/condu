@@ -2259,7 +2259,7 @@ extension FakeHost {
         #expect(MacWireless.mark("AA:0B:1C") == MacWireless.mark("aa-0b-1c"), "one device, whichever list it is in")
         _ = MacAppearance().dark
         let keys = MacKeys()
-        if !keys.trusted { #expect(!keys.start(taking: true, { _ in false }, lost: {}), "without the permission no key is listened to") }
+        if !keys.trusted { #expect(!keys.start(taking: true, capsLock: true, { _ in false }, lost: {}), "without the permission no key is listened to") }
         keys.stop()
     }
 }
@@ -2358,6 +2358,11 @@ extension FakeHost {
         mac.level = nil
         #expect(mac.press(.volumeUp(fine: false)) == false)
         mac.level = 0.5
+        // Without the Caps Lock popup it isn't listened to, and with it again it is.
+        popups.follow(Config.parse("[popups]\ncaps_lock = false\n").0.popups)
+        #expect(mac.takesKeys && !mac.hearsCapsLock)
+        popups.follow(Config().popups)
+        #expect(mac.takesKeys && mac.hearsCapsLock)
         // Switched off: the keys are macOS' again, though the level still shows when it changes.
         popups.follow(Config.parse("[popups]\ntake_volume_keys = false\ncaps_lock = false\n").0.popups)
         #expect(!mac.listensToKeys)

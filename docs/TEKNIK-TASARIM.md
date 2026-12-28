@@ -1336,7 +1336,8 @@ kapalı olsa da çalışır.
   hemen sökülmek zorunda olduğu [SECURITY.md](../SECURITY.md#the-event-tap)
   içindedir. Kodda: `follow` tuşlar isteniyorsa `services.keys.start` der; `taking`
   yalnızca ses tuşları alınacaksa doğrudur; o zaman onlar için alabilen bir
-  dinleyici kurulur. Değiştirici tuşlar her zaman `.listenOnly` olandan gelir.
+  dinleyici kurulur. Caps Lock `.listenOnly` olandan gelir, o da yalnızca
+  göstergesi açıksa kurulur (`capsLock`).
   İzin yoksa bir zamanlayıcı onu bekler (`SystemPopups.trustEvery`), çünkü macOS
   verildiğini kimseye haber vermez. Dinleyici varken izne `MacKeys.check` bakar;
   izin gitmişse portu geçersiz kılar (`CFMachPortInvalidate`) ve bunu `lost` ile

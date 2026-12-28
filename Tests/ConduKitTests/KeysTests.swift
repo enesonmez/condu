@@ -27,7 +27,7 @@ import Testing
             self.gates.append(Gate())
             return self.gates.last
         })
-        func start(taking: Bool = true) -> Bool { keys.start(taking: taking, { _ in true }, lost: { self.lost += 1 }) }
+        func start(taking: Bool = true, capsLock: Bool = true) -> Bool { keys.start(taking: taking, capsLock: capsLock, { _ in true }, lost: { self.lost += 1 }) }
     }
 
     /// A key of the top row, as macOS sends it: its number, then 0A going down or 0B going up.
@@ -66,6 +66,7 @@ import Testing
         let both = Mac(), listening = Mac()
         #expect(both.start() && both.taking == [true, false])
         #expect(listening.start(taking: false) && listening.taking == [false])
+        #expect(both.start(capsLock: false) && both.taking == [true, false, true], "without Caps Lock no modifier key is listened to")
         both.keys.stop()
         listening.keys.stop()
     }
@@ -90,7 +91,7 @@ import Testing
     @Test func aVolumeKeyIsTakenAndOthersPass() throws {
         let mac = Mac()
         var told: [KeyEvent] = []
-        #expect(mac.keys.start(taking: true, { told.append($0); return true }, lost: {}))
+        #expect(mac.keys.start(taking: true, capsLock: true, { told.append($0); return true }, lost: {}))
         let event = try Self.louder()
         #expect(mac.keys.seen(event.type, event) && told == [.volumeUp(fine: false)])
         let letter = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true))
@@ -101,7 +102,7 @@ import Testing
     @Test func theOtherKeysAndTheFineStepAreReadAsSuch() throws {
         let mac = Mac()
         var told: [KeyEvent] = []
-        #expect(mac.keys.start(taking: true, { told.append($0); return true }, lost: {}))
+        #expect(mac.keys.start(taking: true, capsLock: true, { told.append($0); return true }, lost: {}))
         for event in [try Self.key(0x070A00), try Self.key(0x010A00), try Self.key(0x0A00, held: [.shift, .option]), try Self.key(0x0A00, held: .shift)] {
             #expect(mac.keys.seen(event.type, event))
         }
@@ -113,7 +114,7 @@ import Testing
     @Test func aKeyGoingUpGoesWhereItsPressWent() throws {
         let mac = Mac()
         var take = true
-        #expect(mac.keys.start(taking: true, { _ in take }, lost: {}))
+        #expect(mac.keys.start(taking: true, capsLock: true, { _ in take }, lost: {}))
         let down = try Self.louder(), up = try Self.key(0x0B00)
         #expect(mac.keys.seen(down.type, down) && mac.keys.seen(up.type, up))
         take = false
