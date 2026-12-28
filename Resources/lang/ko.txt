@@ -156,6 +156,7 @@ Reminder	미리 알림
 Rose	로즈
 Saved as {}	{}(으)로 저장됨
 Screen	화면
+System & App Protection Override	시스템 및 앱 보호 기능 오버라이드
 Which screen	표시할 화면
 Screen time	화면 사용 시간
 Screenshot	스크린샷

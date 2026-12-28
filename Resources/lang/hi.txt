@@ -156,6 +156,7 @@ Reminder	रिमाइंडर
 Rose	गुलाबी
 Saved as {}	{} के रूप में सहेजा गया
 Screen	स्क्रीन
+System & App Protection Override	सिस्टम और ऐप सुरक्षा ओवरराइड
 Which screen	कौन सी स्क्रीन
 Screen time	स्क्रीन टाइम
 Screenshot	स्क्रीनशॉट

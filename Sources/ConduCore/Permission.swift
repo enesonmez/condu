@@ -28,7 +28,10 @@ public enum Need: String, CaseIterable {
     /// As macOS calls it, in English; shown through `tr`.
     public var title: String {
         switch self {
-        case .accessibility: return "Accessibility"
+        case .accessibility:
+            // Under its old name macOS 27.3 lists only apps for people who need them, such as screen readers.
+            if #available(macOS 27.3, *) { return "System & App Protection Override" }
+            return "Accessibility"
         case .fullDisk: return "Full Disk Access"
         case .screenRecording: return "Screen Recording"
         case .location: return "Location"

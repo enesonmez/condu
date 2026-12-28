@@ -259,7 +259,7 @@ import Testing
         // Given meanwhile: the line changes and the keys work at once.
         try app.send("service", ["controls": ["trusted": true]])
         popups = try needs("popups")
-        #expect(popups.dict("popups.caps_lock").string("text") == "Accessibility is allowed")
+        #expect(popups.dict("popups.caps_lock").string("text") == "\(Need.accessibility.title) is allowed")
         var said = try app.send("service", ["controls": [:] as [String: Any]])
         #expect(said.bool("keys") && said["bluetoothQuestions"] as? Int == 0)
         // Taken back while the keys are listened to: they are let go at once, and the line says what is missing.

@@ -156,6 +156,7 @@ Reminder	提醒
 Rose	玫瑰
 Saved as {}	已另存为 {}
 Screen	屏幕
+System & App Protection Override	系统与App保护覆盖
 Which screen	显示在哪个屏幕
 Screen time	屏幕使用时间
 Screenshot	屏幕截图

@@ -156,6 +156,7 @@ Reminder	Erinnerung
 Rose	Rosé
 Saved as {}	Gespeichert als {}
 Screen	Display
+System & App Protection Override	Umgehen von Schutzfunktionen für System und Apps
 Which screen	Welcher Bildschirm
 Screen time	Bildschirmzeit
 Screenshot	Screenshot

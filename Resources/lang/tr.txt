@@ -159,6 +159,7 @@ Reminder	Anımsatıcı
 Rose	Gül
 Saved as {}	{} olarak kaydedildi
 Screen	Ekran
+System & App Protection Override	Sistem ve Uygulama Korumasını Geçersiz Kılma
 Which screen	Hangi ekran
 Screen time	Ekran süresi
 Screenshot	Ekran görüntüsü

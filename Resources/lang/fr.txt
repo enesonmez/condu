@@ -156,6 +156,7 @@ Reminder	Rappel
 Rose	Rose
 Saved as {}	Enregistré sous {}
 Screen	Écran
+System & App Protection Override	Ignorer les protections du système et des apps
 Which screen	Quel écran
 Screen time	Temps d'écran
 Screenshot	Capture d'écran

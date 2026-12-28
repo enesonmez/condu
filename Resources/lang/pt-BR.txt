@@ -156,6 +156,7 @@ Reminder	Lembrete
 Rose	Rosa
 Saved as {}	Salvo como {}
 Screen	Tela
+System & App Protection Override	Ignorar Proteção do Sistema e dos Apps
 Which screen	Qual tela
 Screen time	Tempo de tela
 Screenshot	Captura de tela

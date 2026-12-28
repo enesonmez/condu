@@ -156,6 +156,7 @@ Reminder	Напоминание
 Rose	Роза
 Saved as {}	Сохранено как {}
 Screen	Экран
+System & App Protection Override	Обход защиты системы и приложений
 Which screen	На каком экране
 Screen time	Экранное время
 Screenshot	Снимок экрана

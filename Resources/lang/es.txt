@@ -156,6 +156,7 @@ Reminder	Recordatorio
 Rose	Rosa
 Saved as {}	Guardado como {}
 Screen	Pantalla
+System & App Protection Override	Anulación de las protecciones del sistema y las apps
 Which screen	Qué pantalla
 Screen time	Tiempo de pantalla
 Screenshot	Captura

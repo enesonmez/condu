@@ -158,6 +158,7 @@ Reminder	Lời nhắc
 Rose	Hồng
 Saved as {}	Đã lưu thành {}
 Screen	Toàn bộ
+System & App Protection Override	Ghi đè biện pháp bảo vệ hệ thống & ứng dụng
 Which screen	Màn hình nào
 Screen time	Thời gian sử dụng
 Screenshot	Ảnh chụp màn hình

@@ -196,8 +196,8 @@ import Testing
         }
         // Nothing happens without it: said, with the way to it.
         let caps = try #require(try line("popups.caps_lock", true, .refused))
-        #expect(caps == NeedLine(mark: .missing, text: "Needs a permission from macOS: Accessibility", button: "Open System Settings…"))
-        #expect(try line("popups.caps_lock", true, .allowed) == NeedLine(mark: .good, text: "Accessibility is allowed", button: nil))
+        #expect(caps == NeedLine(mark: .missing, text: "Needs a permission from macOS: \(Need.accessibility.title)", button: "Open System Settings…"))
+        #expect(try line("popups.caps_lock", true, .allowed) == NeedLine(mark: .good, text: "\(Need.accessibility.title) is allowed", button: nil))
         // Switched off, nothing is missing.
         let off = try #require(try line("popups.caps_lock", false, .refused))
         #expect(off.mark == .plain && off.button == nil && off.text == caps.text)
