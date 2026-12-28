@@ -70,6 +70,13 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   (without a notch, to the thin line) and comes back when there is room. With
   music it first drops the title. The menus are seen only with macOS'
   Accessibility permission; without it only the icons are.
+- **On macOS 27 it can cover menu bar icons.** macOS no longer tells apps where
+  the icons are (seen on 27.3.1), so the closed island can't make room for them.
+  With many icons it may lie over the leftmost ones, macOS' own indicators
+  among them, such as the one for apps that use [System & App Protection
+  Override](#permissions). If that bothers you, set **When nothing is going on**
+  to **Thin line** in **Settings, Look**: on a notch the island is then no wider than the
+  notch until music or a timer runs.
 - **Shape.** Hanging from the edge or floating below the menu bar.
 - **Several screens.** On the screen the pointer is on, the main one, or a
   fixed one.
@@ -625,12 +632,25 @@ app.
 |---|---|---|---|
 | **Automation**, for Music and for Spotify | the exact place in the song, the cover, the player's volume, and the buttons (play, next, seek) | macOS asks, once for each player, when you press "Allow…" in the Music tab or one of that player's buttons; opening the tab asks nothing | the tab shows title, artist and album from the player's own notices and says how to allow the rest; the buttons change nothing |
 | **Automation**, for System Events | switching dark mode | macOS asks the first time you press the Dark mode tile | the tile says macOS did not let it; nothing is shown as switched |
-| **Accessibility** | answering the volume and mute keys in place of macOS, the Caps Lock popup, and seeing where the menus of the app in front end, so the closed island leaves them free | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Popups** and **Settings, Permissions** have a button that opens the page), Condu notices within a few seconds | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup. The closed island makes room for the menu bar's icons only |
+| **Accessibility** | answering the volume and mute keys in place of macOS, the Caps Lock popup, and seeing where the menus of the app in front end, so the closed island leaves them free | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Popups** and **Settings, Permissions** have a button that opens the page), Condu notices within a few seconds | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup. The closed island makes room for the menu bar's icons only, and on macOS 27 for nothing |
 | **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works, and the popup says "Wi-Fi" in place of the name |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, their names in the popup | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings; the popup says "Bluetooth" in place of the name, for keyboards, mice, headphones and speakers |
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
 | **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says how to allow it and has a button that opens that page. macOS closes and reopens Condu before it counts the permission |
+
+On macOS 27.3 and later this permission is called **System & App Protection
+Override**, and the page named Accessibility lists only assistive apps, such as
+screen readers. Look for Condu under the new name, and allow it for
+all apps: for some of them only, it does nothing here. While apps use the permission,
+macOS shows an indicator at the left of the menu bar's icons; a click on it lists
+them, and Condu is in that list if you allowed it. It is there because it takes the
+volume keys: macOS sends an event of the same kind with every mouse click, Condu
+hands it on untouched, and macOS counts that as Condu using the mouse and
+keyboard, under the name of the app you clicked in. Condu does nothing in that
+app. If you would rather not have it, switch off **Show it instead of the Mac's
+own volume popup** in **Settings, Popups**: macOS' own popup then shows beside
+the island's.
 
 Accessibility is a broad permission, and Condu uses little of it: the media keys,
 of which it acts on volume up, volume down and mute; the moment a modifier key

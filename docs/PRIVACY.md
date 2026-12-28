@@ -317,6 +317,7 @@ devices; the volume, the battery and the other switches.
   Space changes: the closed island leaves them free. Only their place and
   size is read, never a name or what a menu holds, and nothing is kept. The
   menus of the app in front are read only with the Accessibility permission.
+  macOS 27 doesn't tell where the icons are, so there they are not read.
 - The size of the windows on screen, and which app they belong to: the island
   hides while an app is full screen, and stays open while you pick an emoji in
   macOS' own window. Window names and contents are not read. (A

@@ -33,6 +33,14 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   says "allowed" too. Condu now asks whether it is for all apps before it puts
   anything in the way of the keys.
 
+### Found: macOS 27 hides where the menu bar's icons are
+
+- Measured on 27.3.1 on 28 December 2026: macOS draws the whole menu bar as one
+  window, so the closed island can't see the icons and may cover them, macOS' own
+  indicators too. The clock stays as it is; the guide says so, and how to switch
+  it off. It also names the permission that macOS 27.3 renamed.
+- The unchanged code passed there: 855 unit and drawing tests, 88 end to end.
+
 ### Tried by hand: the first release
 
 On 27 December 2026, by the user, on the Mac Condu is made on. The `.dmg` of 0.1.0
