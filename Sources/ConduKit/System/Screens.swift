@@ -89,6 +89,12 @@ public enum Screens {
         return NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent").first?.processIdentifier
     }
 
+    /// Whether `menuBarTaken` has the icons in it: from macOS 27 on only with Accessibility.
+    static var seesIcons: Bool {
+        guard #available(macOS 27.0, *) else { return true }
+        return Trust.full
+    }
+
     /// Posted, on the main thread, when something in the menu bar moved: while `menuBarWatch`'s observer is on its run loop.
     static let menuBarMoved = NSNotification.Name("dev.condu.mac.menuBarMoved")
 

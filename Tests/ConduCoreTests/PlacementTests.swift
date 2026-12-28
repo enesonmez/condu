@@ -253,6 +253,11 @@ enum Screens {
         #expect(PresenceRules.restSize(live: true, idle: .clock, musicLine: true, musicTitle: true) == .slim)
     }
 
+    @Test func onlyTheAutomaticClockGivesWayWhereTheIconsCantBeSeen() {
+        #expect(Idle.auto.resolved(seesIcons: true) == .clock && Idle.auto.resolved(seesIcons: false) == .line)
+        for chosen in [Idle.clock, .line, .pill, .hidden] { #expect(chosen.resolved(seesIcons: false) == chosen) }
+    }
+
     @Test func onlyAHiddenIdleIslandIsUnseen() {
         #expect(PresenceRules.unseen(.slim, live: false, idle: .hidden))
         #expect(!PresenceRules.unseen(.slim, live: false, idle: .line))

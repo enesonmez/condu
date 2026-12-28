@@ -450,6 +450,7 @@ Use the Mac's accent colour	使用 Mac 的强调色
 How much of what is behind shows through.	后方内容的透出程度。
 Hanging from the edge	贴住边缘
 When nothing is going on	空闲时
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	“自动”为时钟；macOS 不让 Condu 看到菜单栏图标时为细线。
 Hide for fullscreen apps	在全屏应用中隐藏
 Show the song's title on the closed island	收起的灵动岛上显示歌名
 Stay a thin line while music plays	播放音乐时保持细线

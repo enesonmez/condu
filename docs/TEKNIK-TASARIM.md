@@ -194,6 +194,8 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
   Canlı olan sekme müzik değilse (bugün: çalışan sayaç) başlığa yer gerekmez;
   kapalı ada `collapsed` boyutunda kalır ve sekmenin `drawClosed` çizimini
   gösterir.
+- `idle = "auto"` (varsayılan) saattir; macOS 27'de izin yokken, ada kenardan sarkıyorsa
+  ince çizgidir (`Idle.resolved`, `Screens.seesIcons`).
 - `unseen`: `idle = "hidden"` iken hiçbir şey çizilmez, ama pencere ince çizginin
   yerinde durur; oraya gelen imleç adayı açar.
 

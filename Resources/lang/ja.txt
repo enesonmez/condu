@@ -450,6 +450,7 @@ Use the Mac's accent colour	Mac のアクセントカラーを使う
 How much of what is behind shows through.	後ろにあるものがどのくらい透けて見えるか。
 Hanging from the edge	端から吊り下げ
 When nothing is going on	何もないときの表示
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	「自動」では時計、macOS が Condu にメニューバーのアイコンを見せない間は細い線になります。
 Hide for fullscreen apps	全画面アプリで隠す
 Show the song's title on the closed island	閉じたアイランドに曲名を表示
 Stay a thin line while music plays	音楽の再生中は細い線のままにする

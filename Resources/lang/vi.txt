@@ -450,6 +450,7 @@ Use the Mac's accent colour	Dùng màu nhấn của máy Mac
 How much of what is behind shows through.	Mức độ nhìn thấy những gì ở phía sau.
 Hanging from the edge	Treo từ cạnh
 When nothing is going on	Khi không có gì diễn ra
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	Tự động là đồng hồ, hoặc đường mỏng khi macOS không cho Condu thấy các biểu tượng trên thanh menu.
 Hide for fullscreen apps	Ẩn khi có ứng dụng toàn màn hình
 Show the song's title on the closed island	Hiện tên bài hát trên island khi đóng
 Stay a thin line while music plays	Giữ đường mỏng khi đang phát nhạc

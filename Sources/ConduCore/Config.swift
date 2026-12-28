@@ -14,7 +14,14 @@ public enum FollowMode: String { case follow, primary, fixed }
 public enum Shape: String { case auto, hanging, floating }
 
 /// What the closed island shows while nothing is going on.
-public enum Idle: String { case clock, line, pill, hidden }
+public enum Idle: String {
+    /// The clock, but the thin line where it could cover the menu bar's icons without Condu knowing.
+    case auto
+    case clock, line, pill, hidden
+
+    /// `seesIcons`: whether Condu can make room for the menu bar's icons, or has no need to.
+    public func resolved(seesIcons: Bool) -> Idle { self == .auto ? (seesIcons ? .clock : .line) : self }
+}
 
 public enum TempUnit: String { case auto, celsius, fahrenheit }
 
@@ -42,7 +49,7 @@ public struct IslandConfig: Equatable {
     public var collapseDelayMs = 350
     public var hoverDelayMs = 250
     public var hideInFullscreen = true
-    public var idle = Idle.clock
+    public var idle = Idle.auto
     public var slimW = 120.0
     public var slimH = 6.0
     public var opacity: Double?

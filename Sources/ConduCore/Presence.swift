@@ -48,7 +48,7 @@ public enum PresenceRules {
         if !live {
             switch idle {
             case .line, .hidden: return .slim
-            case .clock: return .idle
+            case .auto, .clock: return .idle
             case .pill: return .collapsed
             }
         }

@@ -115,8 +115,9 @@ public enum SettingsModel {
                     SettingChoice("auto", "Automatic"), SettingChoice("hanging", "Hanging from the edge"),
                     SettingChoice("floating", "Floating"),
                 ])),
-                SettingRow("island", "idle", "When nothing is going on", "", .choice([
-                    SettingChoice("clock", "Clock"), SettingChoice("line", "Thin line"), SettingChoice("pill", "Empty pill"),
+                SettingRow("island", "idle", "When nothing is going on",
+                           "Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.", .choice([
+                    SettingChoice("auto", "Automatic"), SettingChoice("clock", "Clock"), SettingChoice("line", "Thin line"), SettingChoice("pill", "Empty pill"),
                     SettingChoice("hidden", "Hidden"),
                 ])),
                 SettingRow("island", "hide_in_fullscreen", "Hide for fullscreen apps", "", .toggle),

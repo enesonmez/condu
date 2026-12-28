@@ -71,11 +71,12 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   music it first drops the title. The menus are seen only with macOS'
   Accessibility permission; without it only the icons are, up to macOS 26.
 - **On macOS 27 the icons need the permission too.** macOS no longer tells an app
-  without it where they are. So without it the closed island may lie over the
-  leftmost icons, macOS' own indicators among them. If that bothers you and you
-  would rather not [give the permission](#permissions), set **When nothing is going
-  on** to **Thin line** in **Settings, Look**: on a notch the island is then no
-  wider than the notch until music or a timer runs.
+  without it where they are. So without it the closed island rests as the thin
+  line, on a notch no wider than the notch, and shows the clock once you [give the
+  permission](#permissions). You can have the clock all the same: choose **Clock**
+  for **When nothing is going on** in **Settings, Look**. It may then lie over the
+  leftmost icons, macOS' own indicators among them, as the island does while music
+  or a timer runs.
 - **Shape.** Hanging from the edge or floating below the menu bar.
 - **Several screens.** On the screen the pointer is on, the main one, or a
   fixed one.
@@ -494,7 +495,7 @@ updates = false           # true: look for a newer Condu once a day
 feed = "https://github.com/enesonmez/condu/releases/latest/download/update.json"
 
 [island]
-idle = "clock"            # clock, line, pill or hidden
+idle = "auto"             # auto (the clock, or the line where the icons can't be seen), clock, line, pill or hidden
 shape = "auto"            # auto, hanging or floating
 hide_in_fullscreen = true
 music_title = false       # true: the song's title on the closed island
@@ -647,17 +648,17 @@ them, and Condu is in that list if you allowed it. It is there because it takes 
 volume keys: macOS sends an event of the same kind with every mouse click, Condu
 hands it on untouched, and macOS counts that as Condu using the mouse and
 keyboard, under the name of the app you clicked in. Condu does nothing in that
-app. If you would rather not have it, switch off **Show it instead of the Mac's
+app. If you would rather not have it there, switch off **Show it instead of the Mac's
 own volume popup** in **Settings, Popups**: macOS' own popup then shows beside
 the island's.
 
-Accessibility is a broad permission, and Condu uses little of it: the media keys,
 Before you can allow it, macOS 27.3 warns that your Mac can't protect your data
 from the app, and has you confirm everything the permission could allow, from
 messages to photos. It shows that to every app that isn't an assistive one; it
 says nothing of what the app does. You can take the permission back at any time,
 and Condu goes on working without it.
 
+Accessibility is a broad permission, and Condu uses little of it: the media keys,
 of which it acts on volume up, volume down and mute; the moment a modifier key
 changes, of which it looks at Caps Lock; and where the menus of the app in front
 and the icons are, not their names. Letters, digits and whatever you type are never handed to

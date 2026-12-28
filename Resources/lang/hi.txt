@@ -450,6 +450,7 @@ Use the Mac's accent colour	Mac का एक्सेंट रंग इस्
 How much of what is behind shows through.	पीछे का कितना हिस्सा झलके।
 Hanging from the edge	किनारे से लटका हुआ
 When nothing is going on	जब कुछ न हो रहा हो
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	अपने-आप: घड़ी, या पतली लाइन जब तक macOS Condu को मेन्यू बार के आइकन नहीं देखने देता।
 Hide for fullscreen apps	फ़ुल स्क्रीन ऐप्स में छिपाएँ
 Show the song's title on the closed island	बंद आइलैंड पर गाने का नाम दिखाएँ
 Stay a thin line while music plays	संगीत चलते समय पतली लाइन बना रहे

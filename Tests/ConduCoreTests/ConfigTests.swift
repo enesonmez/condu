@@ -101,7 +101,7 @@ import Testing
         expanded_w = 90
         hover_delay_ms = "soon"
         """)
-        #expect(c.island.idle == .clock)
+        #expect(c.island.idle == .auto)
         #expect(c.island.expandedW == 520, "kept inside its limits")
         #expect(c.island.hoverDelayMs == 250)
         #expect(problems.count == 3)

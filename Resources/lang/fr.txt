@@ -450,6 +450,7 @@ Use the Mac's accent colour	Utiliser la couleur d'accentuation du Mac
 How much of what is behind shows through.	À quel point l'arrière-plan transparaît.
 Hanging from the edge	Suspendu au bord
 When nothing is going on	Quand il ne se passe rien
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	Automatique est l'horloge, ou la ligne fine tant que macOS ne laisse pas Condu voir les icônes de la barre des menus.
 Hide for fullscreen apps	Masquer pour les apps en plein écran
 Show the song's title on the closed island	Afficher le titre du morceau sur l'îlot fermé
 Stay a thin line while music plays	Rester une ligne fine pendant la musique

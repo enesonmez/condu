@@ -450,6 +450,7 @@ Use the Mac's accent colour	Mac'in vurgu rengini kullan
 How much of what is behind shows through.	Arkadakilerin ne kadar görüneceği.
 Hanging from the edge	Kenardan sarkan
 When nothing is going on	Bir şey olmuyorken
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	Otomatik, saattir; macOS Condu'ya menü çubuğu simgelerini göstermiyorsa ince çizgidir.
 Hide for fullscreen apps	Tam ekran uygulamalarda gizle
 Show the song's title on the closed island	Şarkının adını kapalı adada göster
 Stay a thin line while music plays	Müzik çalarken ince çizgi olarak kal

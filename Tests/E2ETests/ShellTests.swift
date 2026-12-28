@@ -315,6 +315,17 @@ import Testing
         #expect(try app.wait { $0.string("size") == "idle" })
     }
 
+    @Test func whereTheIconsCantBeSeenTheIslandRestsAsTheThinLineUnlessTheClockWasChosen() throws {
+        let app = try Condu()
+        #expect(try app.send("menubar", ["taken": [], "sees": false]).string("size") == "slim")
+        #expect(try app.send("menubar", ["taken": [], "sees": true]).string("size") == "idle", "the permission was given")
+        try app.send("menubar", ["taken": [], "sees": false])
+        try app.writeConfig("[island]\nidle = \"clock\"\n")
+        #expect(try app.wait { $0.string("size") == "idle" })
+        try app.writeConfig("[island]\nshape = \"floating\"\n")
+        #expect(try app.wait { $0.string("size") == "idle" && $0.doubles("rect")[1] > 0 }, "below the menu bar nothing is covered")
+    }
+
     @Test func aReminderWaitsForWhatHidesTheIslandToEnd() throws {
         let app = try Condu()
         func ring(_ title: String) throws { try app.send("popup", ["title": title, "wait": true]) }

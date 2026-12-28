@@ -40,7 +40,7 @@ public final class ConfigStore {
     # theme = "auto"          # auto, wallpaper, glass, mono, black, graphite, light, ocean, forest, sunset, rose, violet
     #
     # [island]
-    # idle = "clock"          # clock, line, pill or hidden
+    # idle = "auto"           # auto, clock, line, pill or hidden
     # expanded_w = 560
 
     """

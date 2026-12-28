@@ -450,6 +450,7 @@ Use the Mac's accent colour	Использовать цветовой акцен
 How much of what is behind shows through.	Насколько видно то, что находится позади.
 Hanging from the edge	Свисает с края
 When nothing is going on	Когда ничего не происходит
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	«Автоматически»: часы или тонкая линия, пока macOS не дает Condu видеть значки в строке меню.
 Hide for fullscreen apps	Скрывать в полноэкранных приложениях
 Show the song's title on the closed island	Показывать название песни на закрытом острове
 Stay a thin line while music plays	Оставаться тонкой линией во время музыки

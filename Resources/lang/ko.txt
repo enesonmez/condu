@@ -450,6 +450,7 @@ Use the Mac's accent colour	Mac의 강조 색 사용
 How much of what is behind shows through.	뒤에 있는 내용이 비치는 정도입니다.
 Hanging from the edge	가장자리에 매달기
 When nothing is going on	표시할 내용이 없을 때
+Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	자동은 시계이며, macOS가 Condu에 메뉴 막대 아이콘을 보여 주지 않는 동안에는 얇은 선입니다.
 Hide for fullscreen apps	전체 화면 앱에서 숨기기
 Show the song's title on the closed island	닫힌 아일랜드에 곡 제목 표시
 Stay a thin line while music plays	음악 재생 중에도 얇은 선 유지

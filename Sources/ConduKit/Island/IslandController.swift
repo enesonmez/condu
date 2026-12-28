@@ -53,6 +53,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// What the menu bar shows (the front app's menus, the icons), which the closed island leaves free; tests say it.
     private var taken: [Rect] = []
     var takenOverride: [Rect]?
+    var seesIcons = true
     private var menuBarLooks = 0
     private var looksSoon = false
     /// macOS telling when the menu bar's icons move, and whose window they are in (macOS 27, with Accessibility).
@@ -231,6 +232,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             }
             return
         }
+        seesIcons = Screens.seesIcons
         guard let ns = nsScreen else { return }
         let frame = ns.frame, mainH = NSScreen.screens.first?.frame.height ?? frame.height, bar = screen.menuBarHeight
         let pid = NSWorkspace.shared.menuBarOwningApplication?.processIdentifier
@@ -350,7 +352,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         if let first = config.panelOrder.compactMap({ panels[$0] }).first(where: { $0.isLive }), first.id != .music {
             rest = .collapsed
         } else {
-            rest = PresenceRules.restSize(live: live, idle: config.island.idle, musicLine: config.island.musicLine,
+            // (Floating, it lies below the menu bar.)
+            let idle = config.island.idle.resolved(seesIcons: seesIcons || !Placement.hangs(config.island))
+            rest = PresenceRules.restSize(live: live, idle: idle, musicLine: config.island.musicLine,
                                           musicTitle: config.island.musicTitle)
         }
         return Placement.roomy(rest, screen, config.island, taken: taken)

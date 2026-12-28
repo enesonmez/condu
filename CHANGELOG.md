@@ -50,8 +50,9 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 - It also has macOS tell when something in the bar moves, so an icon that comes while
   you stay in the same app is made room for within a second. Condu's processor use at
   rest stayed at 0.1%; with an icon that changed its width every second it was 0.7%.
-- **Without the permission it still covers them:** macOS offers no other way. The
-  guide says how to switch the clock off.
+- **Without the permission** Condu can't know, so on macOS 27 the island then rests as
+  the thin line: `[island] idle` has a new default, `auto`. A clock you chose yourself
+  stays, and then it may cover the icons, as music and a timer still do.
 - Settings, Permissions says below Accessibility what Condu does with it and what
   not: macOS 27.3 has the user confirm everything the permission could allow.
 - The unchanged code passed on 27.3.1: 855 unit and drawing tests, 88 end to end.
