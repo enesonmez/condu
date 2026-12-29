@@ -99,6 +99,9 @@ keys nowhere.
       that comes by itself.
 - [ ] Dates and reminder sentences in the user's language, Turkish first: the copied
       text needs it.
+- [ ] **Reminders that repeat:** every day, week or month, by the words ("water every
+      day 9am") or a button beside the reminder. Said once after days with the Mac off,
+      not once for each day; removing it ends them all.
 - [ ] AirDrop from the shelf.
 - [ ] At the first start, a choice of tabs in place of all fifteen at once.
 - [ ] The three bars beside a song cost macOS' window server
