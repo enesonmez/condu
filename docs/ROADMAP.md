@@ -83,6 +83,9 @@ keys nowhere.
       memory only, and without what was searched for or a calendar's link.
 - [ ] **One ear:** where a long menu leaves room on one side of the notch only, the
       closed island widens there, so the music doesn't vanish with Chrome in front.
+- [ ] The first press of a player's button after a start, or of the Dark mode tile,
+      makes the island wait about 0.1 s while macOS loads AppleScript: send the events
+      by hand in the background, as the questions to the players already are.
 
 ### 0.4.0: the tabs work together
 
