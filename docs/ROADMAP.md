@@ -51,7 +51,8 @@ done, which no test can do:
 
 ## Next
 
-What is meant to come, in this order; it may change with what users say. A version
+What is meant to come, in this order; it may change with what users say. New ideas
+are added here, and what a version has no room for moves to the next. A version
 is started only when the user says so and passes the gate above. How one is made is
 in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
 [CHANGELOG](../CHANGELOG.md).
@@ -97,6 +98,13 @@ keys nowhere.
 - [ ] The three bars beside a song cost macOS' window server
       [about 7%](GUIDE.md#performance) of one core: less.
 
+### 0.5.0
+
+- [ ] **YouTube Music** in the Music tab, by the title of its tab in the browser, which
+      names the song only while it plays (tried with Chrome). Switched off at first,
+      and the browser is asked only while it plays sound. No artist, cover or buttons:
+      the title doesn't have them.
+
 ## Later
 
 Notes, not plans.
@@ -108,8 +116,6 @@ Notes, not plans.
 - The updates' file says which macOS a version needs, so an older Mac is told that
   and not only that installing failed. It has to be out before the next time the
   oldest macOS is raised.
-- YouTube Music in the Music tab, by the title of its browser tab only, switched off
-  at first.
 - Another program writes one line on the island, by a `condu://` address: off at
   first, plain text only, nothing is ever run. Only if somebody asks for it.
 - Really running on macOS 12–15 in a virtual machine and on a screen without a
