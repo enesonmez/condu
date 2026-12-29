@@ -72,6 +72,15 @@ in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
 From somebody who tried it: what a tab or button does shows only by trying, and the
 keys nowhere.
 
+- [ ] **Settings that read at a glance,** before the two new pages below; `config.toml`
+      stays as it is:
+  - rows in titled boxes, as in System Settings: Look alone has 19 in one list;
+  - sizes and corners in a "Fine tuning" part that is closed at first, with a button
+    back to the defaults;
+  - a row that has no effect just now is hidden, a misplaced one moves (the song's
+    title to Music, the daily wallpaper), times are in seconds, an example in an
+    empty field doesn't pass for a value;
+  - a key is set by pressing it, not by writing "ctrl+shift+4".
 - [ ] **Names under the pointer:** resting on a tab or on a button that is only a
       symbol shows its name, and its key if it has one.
 - [ ] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
