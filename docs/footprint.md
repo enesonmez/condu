@@ -492,6 +492,23 @@ sıralanır. Ayrı ayrı (geçici kopyada, üçer koşu): yalnızca binen çizim
 ikisi birlikte %16–18 azalttı. Kaydırırken değişmeyen parçaları (kutucuklar,
 sekme satırı) hiç çizmemek denenmedi.
 
+### Kaydırırken zemin (29 Aralık 2026)
+
+macOS 27.3.1, 0.2.0'ın dalı, geçici kopyada gerçek süreçler, "Wallpaper" renkleri;
+saniyede 60 kaydırma, 6 saniyelik koşular, komut sayısı `ri_instructions`'tan. Zemin
+artık karıştırılmadan yazılır (`IslandController.draw`).
+
+| Kaydırma | Önce (iki koşu) | Sonra (iki koşu) |
+|---|---|---|
+| Yürütülen komut, saniyede | 3,43 ve 3,46 milyar | 2,05 ve 2,09 milyar |
+| Bir çekirdeğin yüzdesi | %29 | %23–24 |
+
+- Önceki çizimin %38'i adanın şeklini doldurmaktı. Opak renklerde ("Automatic",
+  "Black") aynı kaydırma zaten 2,1 milyardı.
+- Dokunulmayan sekme bir çekirdeğin %3'üdür; 0.1.0'ın kodu aynı değerleri verir.
+- Kalanın içinde: yazılar %27, bunun üçte birinden azı her yazı için yeniden kurulan
+  yazı tipi; değişmediği hâlde her karede çizilen dört kutucuk %25. İkisi de denenmedi.
+
 ### İlk ölçüm ada açıldıktan sonra (26 Aralık 2026)
 
 Kullanıcı, ada Görev Yöneticisi'nde açılınca Condu'nun kendi satırında sırayla

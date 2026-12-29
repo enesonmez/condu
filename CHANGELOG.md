@@ -13,6 +13,7 @@ Condu gets along with macOS 27: the closed island makes room for the menu bar's 
 - **Without that permission** the island rests as a thin line on macOS 27, on a notch no wider than the notch. You can still choose the clock in Settings, Look. While music or a timer runs the island is wider and may cover icons.
 - **What the permission is for** is now said in Settings, Permissions. macOS 27.3 calls it "System & App Protection Override" and warns of everything it could allow. Condu uses it for the volume keys, Caps Lock and the menu bar, and nothing it sees with it is kept or sent.
 - **⌘, ⇧ and Caps Lock no longer pass through Condu** on their way to the app in front. It only listens for Caps Lock, and only while its popup is switched on.
+- **Scrolling costs less** in the see-through colours, "Wallpaper" and "Glass" among them.
 - **macOS 12 or later is needed now.** On macOS 11, 0.1.0 goes on working.
 
 **Update:** in Condu, Settings, General, press "Look now", then "Install and restart". It is the first update there is; should it fail, nothing is changed, and you can install the new version as below.
@@ -83,6 +84,13 @@ release's page on GitHub shows only the above.
 - Settings, Permissions says below Accessibility what Condu does with it and what
   not: macOS 27.3 has the user confirm everything the permission could allow.
 - The unchanged code passed on 27.3.1: 855 unit and drawing tests, 88 end to end.
+
+### Fixed: the ground of a see-through island was blended at every draw
+
+- Seen on 29 December 2026 as Condu's own line in the Task Manager going up while the list was
+  scrolled: two fifths of a draw went into filling the island's shape over nothing.
+  It is written now, not blended: the picture is the same to one step in 255 at its
+  edges, for 40% fewer instructions ([footprint.md](docs/footprint.md), in Turkish).
 
 ### Tried by hand: the first release
 
