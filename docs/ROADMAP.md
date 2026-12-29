@@ -49,37 +49,73 @@ done, which no test can do:
   [TEST-PLANI.md](TEST-PLANI.md), section 9 (in Turkish). Its open boxes are
   the work that is left.
 
-## Next: the first update
+## Next
 
-0.1.0, the first release, is out since 27 December 2026. How a release is made is
-in [CONTRIBUTING.md](../CONTRIBUTING.md#releases). What the first one needed, and
-what comes after it:
+What is meant to come, in this order; it may change with what users say. A version
+is started only when the user says so and passes the gate above. How one is made is
+in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
+[CHANGELOG](../CHANGELOG.md).
 
-- [x] The Apple Developer membership and its "Developer ID Application"
-      certificate; Apple took a trial package (2026-12-27).
-- [x] The key that updates are signed with, its public half and the feed's address
-      in the program (2026-12-27).
-- [x] Condu started on macOS 27: a second person ran all its tests there and
-      used it by hand (2026-12-24).
-- [x] 0.1.0 as a pre-release, tried from a browser's download; then for everybody
-      (2026-12-27).
-- [ ] 0.2.0, to see a real update.
+### First
+
+- [ ] 0.2.0, and with it the first real update of an installed Condu.
+- [ ] The MacBook Pro with a Dynamic Island in place of the notch: nobody has tried
+      Condu there. Its camera doesn't touch the edge, and macOS' own island may lie
+      over Condu's. Find somebody who has one, or say in the README that it is untried.
+- [ ] By hand: two screens on macOS 27, and a long sleep.
+- [ ] A question in the guide: why the music isn't on the island (it plays in a
+      browser, or the app in front has a long menu).
+
+### 0.3.0: Condu shows what it does
+
+- [ ] **What Condu did today:** one page in Settings with every request, every file
+      written, every program started and every permission used, and what for. Kept in
+      memory only, and without what was searched for or a calendar's link.
+- [ ] **A button to join a call,** in the calendar and in the popup that tells of the
+      event ten minutes before.
+- [ ] **One ear:** where a long menu leaves room on one side of the notch only, the
+      closed island widens there, so the music doesn't vanish with Chrome in front.
+- [ ] The three bars beside a song cost macOS' window server
+      [about 7%](GUIDE.md#performance) of one core: less.
+
+### 0.4.0: the tabs work together
+
+- [ ] **From one tab to the next:** a copied text becomes a reminder or a note, a file
+      on the shelf goes to the converter. A button beside the thing, never a suggestion
+      that comes by itself.
+- [ ] Dates and reminder sentences in the user's language, Turkish first: the copied
+      text needs it.
+- [ ] AirDrop from the shelf.
+- [ ] At the first start, a choice of tabs in place of all fifteen at once.
+
+## Later
+
+Notes, not plans.
+
+- **VoiceOver** reads the island and presses its buttons.
+- **While you were away:** back at the Mac, one line on the closed island says how
+  long, how many notifications, what comes next.
+- The updates' file says which macOS a version needs, so an older Mac is told that
+  and not only that installing failed. It has to be out before the next time the
+  oldest macOS is raised.
+- YouTube Music in the Music tab, by the title of its browser tab only, switched off
+  at first.
+- Another program writes one line on the island, by a `condu://` address: off at
+  first, plain text only, nothing is ever run. Only if somebody asks for it.
+- Really running on macOS 12–15 in a virtual machine and on a screen without a
+  notch, and ticking off the lists in [TEST-PLANI.md](TEST-PLANI.md) (in
+  Turkish).
 
 ## Out of scope
 
 The following will not be done; the reasons are in [ANALIZ.md](ANALIZ.md),
-section 6, and [adr/](adr/) (both in Turkish):
+section 6, and [adr/](adr/) (both in Turkish), or stand here:
 
 - Changing or hiding the Dock ([ADR 0003](adr/0003-dock-yok.md)).
 - Private frameworks, administrator rights, a privileged helper,
   `defaults write` ([ADR 0002](adr/0002-yalnizca-public-api.md)).
 - Support for Intel Macs (arm64 only).
-
-## Ideas for after 1.0
-
-None of these is planned; they are only notes.
-
-- Reading reminder sentences in languages other than English.
-- Really running on macOS 12–15 in a virtual machine and on a screen without a
-  notch, and ticking off the lists in [TEST-PLANI.md](TEST-PLANI.md) (in
-  Turkish).
+- Live Activities of macOS: they are written in SwiftUI, which Condu doesn't use.
+- Plug-ins: other people's code inside Condu would make what it says about itself
+  untrue.
+- A panel for coding agents: there are apps for just that.
