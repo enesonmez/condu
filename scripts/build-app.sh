@@ -26,6 +26,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Condu"
 strip -x "$APP/Contents/MacOS/Condu"
+# With Xcode 27 SwiftPM writes the oldest macOS where the SDK's number belongs, and macOS treats an app by that number.
+MINOS="$(vtool -show-build "$APP/Contents/MacOS/Condu" | awk '/minos/ {print $2; exit}')"
+vtool -set-build-version macos "$MINOS" "$(xcrun --sdk macosx --show-sdk-version)" -replace \
+  -output "$APP/Contents/MacOS/Condu" "$APP/Contents/MacOS/Condu" 2>/dev/null
 sed "s/__VERSION__/$VERSION/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 cp -R Resources/lang "$APP/Contents/Resources/lang"
 [ -d Resources/brands ] && cp -R Resources/brands "$APP/Contents/Resources/brands"

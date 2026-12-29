@@ -12,6 +12,8 @@ ARCHS=$(lipo -archs "$BIN")
 
 MINOS=$(vtool -show-build "$BIN" | awk '/minos/ {print $2; exit}')
 [ "$MINOS" = "12.0" ] || { echo "FAIL: built for macOS $MINOS, expected 12.0" >&2; FAIL=1; }
+SDK=$(vtool -show-build "$BIN" | awk '/sdk/ {print $2; exit}') WANT=$(xcrun --sdk macosx --show-sdk-version)
+[ "$SDK" = "$WANT" ] || { echo "FAIL: says it was built with the SDK of macOS $SDK, expected $WANT" >&2; FAIL=1; }
 
 LIBS=$(otool -L "$BIN" | tail -n +2 | awk '{print $1}')
 if echo "$LIBS" | grep -q 'PrivateFrameworks'; then

@@ -92,6 +92,12 @@ release's page on GitHub shows only the above.
   It is written now, not blended: the picture is the same to one step in 255 at its
   edges, for 40% fewer instructions ([footprint.md](docs/footprint.md), in Turkish).
 
+### Fixed: a build with Xcode 27 passed for one made for macOS 12
+
+- SwiftPM wrote the oldest macOS where the SDK's number belongs, and macOS gave the
+  Settings window the look of old apps. `scripts/build-app.sh` writes the right number,
+  and `make compat` looks at it. 0.1.0 was built with Xcode 26 and is not affected.
+
 ### Tried by hand: the first release
 
 On 27 December 2026, by the user, on the Mac Condu is made on. The `.dmg` of 0.1.0
