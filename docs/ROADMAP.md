@@ -66,20 +66,27 @@ in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
 - [ ] A question in the guide: why the music isn't on the island (it plays in a
       browser, or the app in front has a long menu).
 
-### 0.3.0: Condu shows what it does
+### 0.3.0: Condu explains itself
 
+From somebody who tried it: what a tab or button does shows only by trying, and the
+keys nowhere.
+
+- [ ] **Names under the pointer:** resting on a tab or on a button that is only a
+      symbol shows its name, and its key if it has one.
+- [ ] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
+      key as it is set now, in readable form, and a button that opens the guide.
+- [ ] **One message at the first start:** point here to open, this key to search. No
+      tour in many steps.
 - [ ] **What Condu did today:** one page in Settings with every request, every file
       written, every program started and every permission used, and what for. Kept in
       memory only, and without what was searched for or a calendar's link.
-- [ ] **A button to join a call,** in the calendar and in the popup that tells of the
-      event ten minutes before.
 - [ ] **One ear:** where a long menu leaves room on one side of the notch only, the
       closed island widens there, so the music doesn't vanish with Chrome in front.
-- [ ] The three bars beside a song cost macOS' window server
-      [about 7%](GUIDE.md#performance) of one core: less.
 
 ### 0.4.0: the tabs work together
 
+- [ ] **A button to join a call,** in the calendar and in the popup that tells of the
+      event ten minutes before.
 - [ ] **From one tab to the next:** a copied text becomes a reminder or a note, a file
       on the shelf goes to the converter. A button beside the thing, never a suggestion
       that comes by itself.
@@ -87,12 +94,15 @@ in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
       text needs it.
 - [ ] AirDrop from the shelf.
 - [ ] At the first start, a choice of tabs in place of all fifteen at once.
+- [ ] The three bars beside a song cost macOS' window server
+      [about 7%](GUIDE.md#performance) of one core: less.
 
 ## Later
 
 Notes, not plans.
 
-- **VoiceOver** reads the island and presses its buttons.
+- **VoiceOver** reads the island and presses its buttons; the names of 0.3.0 are what
+  it would say.
 - **While you were away:** back at the Mac, one line on the closed island says how
   long, how many notifications, what comes next.
 - The updates' file says which macOS a version needs, so an older Mac is told that
