@@ -86,6 +86,9 @@ keys nowhere.
 - [ ] The first press of a player's button after a start, or of the Dark mode tile,
       makes the island wait about 0.1 s while macOS loads AppleScript: send the events
       by hand in the background, as the questions to the players already are.
+- [ ] Scrolling the Task Manager takes about 6% of the Mac: draw its four tiles once a
+      look and not at every frame, and keep the fonts of the texts instead of making
+      them anew ([footprint.md](footprint.md), in Turkish).
 
 ### 0.4.0: the tabs work together
 

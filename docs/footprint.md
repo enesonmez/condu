@@ -508,6 +508,8 @@ artık karıştırılmadan yazılır (`IslandController.draw`).
 - Dokunulmayan sekme bir çekirdeğin %3'üdür; 0.1.0'ın kodu aynı değerleri verir.
 - Kalanın içinde: yazılar %27, bunun üçte birinden azı her yazı için yeniden kurulan
   yazı tipi; değişmediği hâlde her karede çizilen dört kutucuk %25. İkisi de denenmedi.
+- Kullanıcının kendi kaydırmasında, düzeltmeden sonra: saniyede 1,9–2,2 milyar komut, bir
+  çekirdeğin %43–51'i (Mac'in yaklaşık %6'sı); dokunulmazken %4, ada kapalıyken %0,1.
 
 ### İlk ölçüm ada açıldıktan sonra (26 Aralık 2026)
 
