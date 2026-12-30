@@ -45,6 +45,30 @@ import Testing
         }
     }
 
+    @Test func aTabSaysItsNameWhileThePointerIsOnItAndADotWhereSomethingIsNew() {
+        let l = Placement.layout(Draw.notch, IslandConfig(), .expanded), order = PanelID.standard
+        func look(_ hovered: PanelID?, _ theme: Theme = Theme()) -> CGImage? {
+            Draw.picture("shell/name-\(hovered?.rawValue ?? "none")", w: l.rect.w, h: 70, theme: theme) { p in
+                p.fill(Rect(x: 0, y: 0, w: l.rect.w, h: 70), theme.tint.alpha(1))
+                p.hovered = hovered.map { Action("tab", $0.rawValue) }
+                Tabs.draw(p, l.tabRooms, order, active: .calendar, badges: [.notifications: 2])
+                p.bounds = l.body
+                Tabs.name(p, l.tabRooms, order, active: .calendar, within: l.body)
+                #expect(p.overflow.isEmpty, "\(hovered?.rawValue ?? "")")
+            }
+        }
+        func data(_ i: CGImage?) -> Data? { i?.dataProvider?.data as Data? }
+        let none = data(look(nil))
+        for id in order { #expect((data(look(id)) == none) == false) }
+        // In every language, also at the island's two ends.
+        for id in [PanelID.music, .widgets, .wallpapers, .controls] {
+            Languages.fits("shell/name-\(id.rawValue)", w: l.rect.w, h: 70, theme: Theme()) { p, _ in
+                p.hovered = Action("tab", id.rawValue)
+                Tabs.name(p, l.tabRooms, order, active: .calendar, within: l.body)
+            }
+        }
+    }
+
     @Test func everyThemeDrawsReadableText() {
         // Each as it comes, on the Notes tab; "Wallpaper" with the colours of the README's landscape.
         for (name, theme) in Theme.builtins(wallpaper: Draw.shooting ? Draw.sceneTheme() : nil) {
@@ -56,6 +80,8 @@ import Testing
             // Text has to stand out from what is behind it.
             let contrast = abs(theme.text.luminance - theme.tint.luminance)
             #expect(contrast > 0.35, "\(name): text \(theme.text.hex) on \(theme.tint.hex)")
+            let accent = abs(theme.accent.luminance - theme.tint.luminance)
+            #expect(accent > 0.35, "\(name): accent \(theme.accent.hex) on \(theme.tint.hex)")
         }
     }
 

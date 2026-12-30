@@ -130,6 +130,7 @@ Nothing on this day	이날 일정 없음
 Nothing playing	재생 중인 항목 없음
 Notifications	알림
 Ocean	바다
+Petrol	페트롤
 Off	끔
 On	켬
 On the left, under “Settings for my calendars”, pick a calendar.	왼쪽의 “내 캘린더의 설정”에서 캘린더를 선택하세요.

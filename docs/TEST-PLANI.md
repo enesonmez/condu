@@ -911,6 +911,18 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `DN-12` Araçlar sekmesi kapalıyken Etkinlik İzleyici'de Condu'nun çocuk süreci
       yok; açıkken de bir şey çalıştırmadıkça yok.
 
+### Yeni görünüm (0.3.0)
+
+- [ ] `YG-1` Açık adada 15 sekmenin hepsi çentiğin iki yanında, tek tıkla açılıyor;
+      üzerinde durunca adı çıkıyor, hiçbiri yer değiştirmiyor.
+- [ ] `YG-2` Müzik çalarken kapalı adanın kenar çizgisi çentiğin hemen altında kesintisiz
+      görünüyor ve ilerliyor; zamanlayıcıda da.
+- [ ] `YG-3` Müzik sekmesinde gerçek kapak net, sağa doğru yumuşak bitiyor; kenar çizgisi
+      sürüklenince şarkı bırakılan yere gidiyor, imleç adanın altına taşsa da.
+- [ ] `YG-4` Bir şey çalmıyorken "Open Music" oynatıcıyı açıyor.
+- [ ] `YG-5` Çentiksiz bir ekranda sekmeler üstte tek sıra, çizgi hapın altında.
+- [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
+
 ### Güncelleme ve paket (ilk yayınla)
 
 - [ ] `GU-1` Apple sertifikası olmadan yapılmış, tarayıcıyla indirilen `.dmg`:

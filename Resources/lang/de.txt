@@ -130,6 +130,7 @@ Nothing on this day	Nichts an diesem Tag
 Nothing playing	Keine Wiedergabe
 Notifications	Mitteilungen
 Ocean	Ozean
+Petrol	Petrol
 Off	Aus
 On	Ein
 On the left, under “Settings for my calendars”, pick a calendar.	Wählen Sie links unter „Einstellungen für meine Kalender“ einen Kalender aus.

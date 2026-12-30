@@ -79,9 +79,11 @@ ve Ayarlar penceresinde kullanılır.
 
 | Öğe | Değer |
 |---|---|
-| Açık adanın sekme gövdesi | olağan 508 pt, en dar 468 pt genişlik; ikisi de sınanır |
+| Açık adanın sekme gövdesi | olağan 608 pt, en dar 468 pt genişlik, 204 pt yükseklik; ikisi de sınanır |
+| Sekme (`Tabs`) | 24 pt yüksek kapsül, simge 13 pt; açık olan vurgu renginde |
+| Kenar çizgisi (`p.edge`) | 2,5 pt, sürüklenebiliyorsa 4 pt; yalnızca kendiliğinden ilerleyen bir şey için |
 | Kart (`p.card`) | köşe yarıçapı 12; yazma satırı kartında 10 |
-| Düğme (`p.button`) | yarıçap yüksekliğin yarısı, en çok 10 |
+| Düğme (`p.button`) | kapsül: yarıçap yüksekliğin yarısı |
 | Tıklanabilir bölge (`p.hit`) | üzerine gelince yarıçapı 8 olan vurgu |
 | Simge düğmesi | 22–24 pt kare, simge 8,5–12 pt |
 | Çip (`p.chip`) | yükseklik 24 |
@@ -93,6 +95,7 @@ ve Ayarlar penceresinde kullanılır.
 
 | Kullanım | Boyut | Kalınlık |
 |---|---|---|
+| Sekmenin tek büyük bilgisi (`round: true`) | 30; sığmazsa 19, iki satır | heavy |
 | Gövde metni (varsayılan) | 13 | regular |
 | Liste satırı | 12–12,5 | regular; seçili ya da başlıksa medium |
 | İkincil satır, etiket | 10,5–11,5 | regular ya da medium, `p.subtext` |

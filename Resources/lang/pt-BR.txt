@@ -130,6 +130,7 @@ Nothing on this day	Nada neste dia
 Nothing playing	Nada tocando
 Notifications	Notificações
 Ocean	Oceano
+Petrol	Petróleo
 Off	Desativado
 On	Ativado
 On the left, under “Settings for my calendars”, pick a calendar.	À esquerda, em “Configurações das minhas agendas”, escolha uma agenda.

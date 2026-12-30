@@ -53,15 +53,20 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
 
 - **Placed by measuring the screen.** With a notch: the closed island is the
   notch made wider, what it shows sits in the two "ears" beside the notch, and
-  it opens downwards. Without one: a pill in the middle of the top edge, as
+  it opens downwards, with the tabs on both sides of the notch. Without one: a pill in the middle of the top edge, as
   tall as the menu bar. No table of Mac models is involved, so a new model
   needs no update.
 - **Opening and closing.** Rest the pointer on it (250 ms by default) or click
   it; it closes shortly after the pointer leaves, or at once when you click
   somewhere else. It stays open while you type in one of its fields.
-- **Tabs.** **Settings, Tabs** switches each one on or off. To reorder them,
+- **Tabs.** All of them stand in one row, one click each; rest the pointer on one
+  and its name shows. An orange dot means there is something new.
+  **Settings, Tabs** switches each one on or off. To reorder them,
   change the `panels` list in `config.toml`. Scrolling over the tab row moves
   from one tab to the next. The tab you had open is remembered over a restart.
+- **The edge.** The island's lower edge shows how far something is that goes on by
+  itself: the song, open and closed, and on the closed island the timer. In the
+  Music tab drag along it to move in the song.
 - **When nothing is going on**, the closed island can show a clock, a thin
   line, an empty pill, or nothing at all until you point at it (**Hidden**). On
   a notch the thin line is the notch itself.
@@ -114,10 +119,10 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   Español, Français, हिन्दी, 日本語, 한국어, Português (Brasil), Русский, Türkçe,
   Tiếng Việt and 简体中文.
 
-**Colours**: **Settings, Look** has the sets (Automatic, Wallpaper, Glass,
+**Colours**: **Settings, Look** has the sets (Petrol, Wallpaper, Glass,
 Mono, Black, Graphite, Light, Ocean, Forest, Sunset, Rose, Violet), **Opacity**
-(20 to 100 %) and **Use the Mac's accent colour**. Automatic is black while the
-island hangs from a notch and glass elsewhere. **Wallpaper** looks at your desktop's picture: the
+(20 to 100 %) and **Use the Mac's accent colour**. Petrol, with lime, is Condu's own and what you get
+until you pick another. **Wallpaper** looks at your desktop's picture: the
 hue there is most of becomes a dark tint and an accent light enough to read.
 macOS does not tell an app when you change the picture, so Condu looks when it
 starts, when it changes the picture itself, when you switch Spaces and when
@@ -159,8 +164,8 @@ tried against, see [Status](STATUS.md).
 <tr><td width="56%"><img src="pictures/music.png" width="628" alt="The Music tab: a song's cover, title and artist, the buttons, the player's volume, a seek line and two lines of lyrics"></td><td>
 
 **Music.** What plays in Apple's Music or in Spotify: the cover, title and
-artist, which player, a seek line with the time passed and the time left,
-previous, play or pause and next, and the player's own volume. With `lyrics =
+artist, which player, the time passed and the time left, previous, play or pause
+and next, and the player's own volume. The island's edge is the seek line. With `lyrics =
 true` under `[music]` (off at first) the line being sung shows with the next
 one under it, from [LRCLIB](https://lrclib.net). The title and artist come
 from the notice each player sends to every app, which needs no permission; the
@@ -168,7 +173,8 @@ cover, the exact place in the song and the buttons are asked of the player
 itself, and for that macOS asks you once per player (Automation), when you
 press **Allow…** or one of the buttons. Say no and the tab still shows the
 song (one that plays already when Condu starts, only once it changes) and says how
-to allow the rest. A player is never started from here.
+to allow the rest. A player is started from here only when nothing plays and you
+press **Open Music** or **Open Spotify**.
 `player` under `[music]` picks Music or Spotify when both have something; at
 first the one that plays is shown.
 
@@ -182,7 +188,8 @@ if you switched on macOS' "Reduce motion". At first the closed island keeps
 its usual small size. `music_title = true` under `[island]` ("Show the song's
 title on the closed island" in Settings) makes it wider while music plays and
 adds the title and the artist, which is what this picture shows; `music_line =
-true` keeps it a thin line instead.
+true` keeps it a thin line instead. The line along its lower edge is how far the
+song is; on a notch it lies just below it.
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/notes.png" width="628" alt="The Notes tab"></td><td>
@@ -474,7 +481,7 @@ optional. A set of colours of your own (`[themes.…]`) is under
 [The island](#the-island).
 
 ```toml
-theme = "auto"            # auto, wallpaper, glass, mono, black, graphite, light, ocean, forest, sunset, rose, violet
+theme = "petrol"          # petrol, wallpaper, glass, mono, black, graphite, light, ocean, forest, sunset, rose, violet
 # the tabs to show, in this order
 panels = ["music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools",
           "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls"]
@@ -499,8 +506,8 @@ hide_in_fullscreen = true
 music_title = false       # true: the song's title on the closed island
 music_line = false        # true: stay a thin line while music plays
 # opacity = 80            # 20 to 100; left out: as the colours have it
-expanded_w = 560          # open: width, 520 to 1200
-expanded_h = 260          # height, 200 to 600
+expanded_w = 660          # open: width, 520 to 1200
+expanded_h = 260          # height, 200 to 600; on a notch 34 less, as the tabs stand beside it
 radius_expanded = 28      # corners, 0 to 60
 collapsed_w = 200         # closed: width, 110 to 600; the clock takes 172 at most; on a notch as wide as that needs
 collapsed_h = 34          # height, 20 to 80; hanging, as tall as the menu bar

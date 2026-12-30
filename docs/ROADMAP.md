@@ -64,21 +64,22 @@ Condu's first look followed the source project closely. The new one was drawn be
 code, every tab in every state ([design/](../design), 30 December 2026). It is built tab by tab, and a tab is
 finished only when its own states are drawn and tested as before.
 
-- [ ] **The island:** wider and lower (660 × 252 in place of 560 × 292), so that all tabs
+- [x] **The island:** wider and lower (660 × 258 in place of 560 × 292), so that all tabs
       stand beside the notch, one click each, and never move; an orange dot says there is
       something new. Whoever has set a size of their own keeps it.
 - [ ] **Names under the pointer:** resting on a tab, or on a button that is only a
-      symbol, shows its name, and its key if it has one.
+      symbol, shows its name, and its key if it has one. (Done for the tabs, without
+      the keys.)
 - [ ] **The edge:** the island's own lower edge shows how far something is, open and
       closed: a song (drag it to move in it), a timer, the last hour before an event, a
       conversion, a picture on its way. Nothing else uses it.
 - [ ] **One big fact** at the left of a tab and the work at its right, in round digits;
       no grey cards. What can be pressed is a capsule. The themes stay.
-- [ ] **Its own colour:** lime (#D3F24B) on petrol (#0E262B) as the accent of whoever has
+- [x] **Its own colour:** lime (#D3F24B) on petrol (#0E262B) as the accent of whoever has
       picked none, in place of the source project's cyan. The light theme gets a dark one
       of its own (#55730A): neither cyan nor lime can be read on white. The app's icon in
       the same look, with the edge and without the card.
-- [ ] The tabs, in this order: Music, Calendar, Todo; Widgets, Quick Controls,
+- [ ] The tabs, in this order: Music (done), Calendar, Todo; Widgets, Quick Controls,
       Notifications; Clipboard (cards side by side), File shelf, Tools; Search, Notes, AI;
       Task Manager, Screen time, Wallpapers.
 - [ ] The closed island, what opens by itself, and a screen without a notch, in the same

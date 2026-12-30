@@ -57,7 +57,10 @@ public struct Theme: Equatable {
     /// The user chose how solid it is: used as it is, even without a blur.
     public var chosen = false
 
-    public static let defaultAccent = RGBA(0x2B, 0xE4, 0xEA)
+    /// Lime, Condu's own colour.
+    public static let defaultAccent = RGBA(0xD3, 0xF2, 0x4B)
+    /// The same for a light ground, where the bright one can't be read.
+    public static let lightAccent = RGBA(0x55, 0x73, 0x0A)
     static let ink = RGBA(0x1C, 0x1C, 0x1E)
 
     public init(backdrop: Backdrop = .glass, tint: RGBA = RGBA(0x1C, 0x1C, 0x1E, 0x80), text: RGBA = .white,
@@ -90,8 +93,8 @@ public struct Theme: Equatable {
 
     /// The theme whose colours come from the desktop's picture.
     public static let wallpaperName = "wallpaper"
-    /// Picks black on a screen with a notch (so the island and the notch are one) and glass elsewhere.
-    public static let autoName = "auto"
+    /// Condu's own colours, for whoever has picked none.
+    public static let defaultName = "petrol"
 
     /// The built-in sets, in the order Settings shows them.
     public static func builtins(wallpaper: Theme? = nil) -> [(name: String, theme: Theme)] {
@@ -101,11 +104,12 @@ public struct Theme: Equatable {
         }
         return [
             (wallpaperName, wallpaper ?? Theme()),
+            ("petrol", Theme(backdrop: .solid, tint: RGBA(0x0E, 0x26, 0x2B), text: RGBA(0xF2, 0xFB, 0xFC), subtext: RGBA(0xA9, 0xCA, 0xD1))),
             ("glass", Theme()),
             ("mono", Theme(tint: RGBA(0x1C, 0x1C, 0x1E, 0xB8), accent: RGBA(0xE5, 0xE5, 0xEA))),
             ("black", solid(RGBA(0, 0, 0))),
             ("graphite", solid(RGBA(0x2B, 0x2B, 0x2E))),
-            ("light", Theme(tint: RGBA(0xF2, 0xF2, 0xF7, 0xB3), text: ink, subtext: RGBA(0x1C, 0x1C, 0x1E, 0x99))),
+            ("light", Theme(tint: RGBA(0xF2, 0xF2, 0xF7, 0xB3), text: ink, subtext: RGBA(0x1C, 0x1C, 0x1E, 0x99), accent: lightAccent)),
             ("ocean", glass(0x0B, 0x25, 0x3B, RGBA(0x66, 0xCC, 0xFF))),
             ("forest", glass(0x0F, 0x29, 0x1C, RGBA(0x83, 0xE3, 0xA2))),
             ("sunset", glass(0x35, 0x18, 0x14, RGBA(0xFF, 0xA5, 0x6E))),

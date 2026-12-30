@@ -5,6 +5,21 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed: a look of Condu's own, first step
+
+- **The open island** is wider and lower, and all tabs stand beside the notch, one click
+  each. The pointer on one shows its name; an orange dot says something is new. A size
+  set in `config.toml` stays.
+- **The island's lower edge** shows how far the song or the timer is, open and closed. In
+  the Music tab it is the seek line.
+- **Lime on petrol** for whoever has picked no colours, in place of cyan on black or
+  glass. `theme = "auto"` in an older file means the same. The Light colours have an
+  accent that can be read on white.
+- **Music:** the cover fills the island's left side, the title is large, the album shows
+  while it is paused, and with nothing playing a button opens the player.
+- **A new icon.**
+- The other tabs keep their insides for now; they follow one by one.
+
 ### Tried by hand
 
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found

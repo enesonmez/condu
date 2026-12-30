@@ -37,7 +37,9 @@ enum Screens {
             for size in [SizeClass.idle, .collapsed, .music, .level] {
                 let l = Placement.layout(screen, cfg, size)
                 #expect(l.rect.y == 0, "\(screen.id) \(size): flush with the top edge")
-                #expect(l.rect.h == screen.notchHeight, "\(screen.id) \(size): as tall as the notch")
+                let edge = size == .collapsed || size == .music ? Placement.edgeH : 0
+                #expect(l.rect.h == screen.notchHeight + edge, "\(screen.id) \(size): as tall as the notch, and its edge below that")
+                #expect(l.leftEar.h == screen.notchHeight && l.rightEar.h == screen.notchHeight)
                 #expect(abs(l.rect.midX - screen.centreX) <= 0.5, "\(screen.id) \(size): centred on the notch")
                 #expect(l.rect.w > screen.notchWidth)
                 #expect(l.topInset == 0)
@@ -65,12 +67,12 @@ enum Screens {
     @Test func theMeasuredMacBookAirM2IsPlacedExactly() {
         let l = Placement.layout(Screens.airM2, cfg, .collapsed)
         // 179 (notch) + 2 × 40 (ears) + 2 × 12 (shoulders), centred on x = 735.
-        #expect(l.rect == Rect(x: 594, y: 0, w: 283, h: 32))
+        #expect(l.rect == Rect(x: 594, y: 0, w: 283, h: 35))
         #expect(l.leftEar == Rect(x: 12, y: 0, w: 39.5, h: 32))
         #expect(l.rightEar == Rect(x: 230.5, y: 0, w: 40.5, h: 32))
         let open = Placement.layout(Screens.airM2, cfg, .expanded)
-        #expect(open.rect == Rect(x: 455, y: 0, w: 560, h: 292))
-        #expect(open.content == Rect(x: 12, y: 32, w: 536, h: 260))
+        #expect(open.rect == Rect(x: 405, y: 0, w: 660, h: 258))
+        #expect(open.content == Rect(x: 12, y: 32, w: 636, h: 226))
     }
 
     @Test func withoutANotchItIsAPillInTheMiddleAsTallAsTheMenuBar() {

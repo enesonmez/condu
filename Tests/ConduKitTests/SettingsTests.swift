@@ -371,7 +371,7 @@ import Testing
                 let before = SettingsModel.values(mac.settings.store.config)[row.id]
                 let slider = try control(NSSlider.self, row.id, w)
                 #expect(w.makeFirstResponder(slider))
-                slider.moveRight(nil)
+                if slider.doubleValue < slider.maxValue { slider.moveRight(nil) } else { slider.moveLeft(nil) }
                 #expect(SettingsModel.values(mac.settings.store.config)[row.id] != before, "\(row.id)")
             }
         }
@@ -612,7 +612,7 @@ import Testing
 
         try write(Data("[island]\nexpanded_w = \"wide\"\n[music]\nlyrics = true\n".utf8))
         store.reload()
-        #expect(!store.stuck && store.problems.count == 1 && store.config.island.expandedW == 560 && store.config.music.lyrics)
+        #expect(!store.stuck && store.problems.count == 1 && store.config.island.expandedW == 660 && store.config.music.lyrics)
         #expect(store.set(table: "music", key: "player", value: "\"music\""))
     }
 

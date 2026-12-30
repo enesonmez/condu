@@ -37,7 +37,7 @@ import Testing
         said = try app.send("service", ["music": [:] as [String: Any]])
         #expect(said.strings("asked") == ["music"] && said.strings("requested") == ["music"] && said["surprises"] as? Int == 0)
         m = try app.panel("music")
-        #expect(m["volume"] as? Int == 70 && m.bool("ticking"))
+        #expect(m["volume"] as? Int == 70 && m["every"] as? Double == 0.5)
         #expect(pictureHasContent(try app.shot()))
         // The buttons are said to the player, and show at once.
         try app.click("music.play")
@@ -57,7 +57,7 @@ import Testing
         try app.send("clock", ["advance": 20.0])
         #expect(abs(((try app.panel("music")["positionMs"] as? NSNumber)?.intValue ?? 0) - 127_000) < 2500)
         try app.send("close")
-        #expect(try app.panel("music").bool("ticking") == false)
+        #expect(try app.panel("music")["every"] as? Double == 3)
         // With room for the title, which is there, and another one looks different.
         try app.writeConfig("[island]\nmusic_title = true\n")
         #expect(try app.wait { $0.string("size") == "music" })

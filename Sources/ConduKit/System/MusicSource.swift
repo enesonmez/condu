@@ -30,6 +30,8 @@ public enum MusicAnswer: Equatable {
 
 public protocol MusicSource: AnyObject {
     func running(_ player: MusicPlayer) -> Bool
+    /// Where the player is on this Mac; nil when it isn't.
+    func app(_ player: MusicPlayer) -> URL?
     /// Calls `heard` on the main thread with what a player's notice says, until `unwatch`.
     func watch(_ heard: @escaping (MusicPlayer, [String: Any]) -> Void)
     func unwatch()
@@ -65,6 +67,8 @@ public final class MacMusic: NSObject, MusicSource {
     public func running(_ player: MusicPlayer) -> Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: player.bundleID).isEmpty
     }
+
+    public func app(_ player: MusicPlayer) -> URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: player.bundleID) }
 
     public func watch(_ heard: @escaping (MusicPlayer, [String: Any]) -> Void) {
         unwatch()
@@ -215,6 +219,9 @@ public final class ScriptedMusic: MusicSource {
     public init() {}
 
     public func running(_ player: MusicPlayer) -> Bool { players.contains(player) }
+    /// The players that are on this made-up Mac.
+    public var apps: [MusicPlayer: URL] = [:]
+    public func app(_ player: MusicPlayer) -> URL? { apps[player] }
     public func watch(_ heard: @escaping (MusicPlayer, [String: Any]) -> Void) { self.heard = heard }
     public func unwatch() { heard = nil }
     public var watched: Bool { heard != nil }

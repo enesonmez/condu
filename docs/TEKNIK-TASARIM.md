@@ -146,11 +146,11 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 |---|---|---|
 | `slim` (ince çizgi) | çentiğin kendisi | `slim_w` × `slim_h` (2–12 arası) |
 | `idle` (saat) | çentik + 2×62 + omuzlar; çentik yüksekliği | en fazla 148 + omuzlar; en fazla 30 yüksek |
-| `collapsed` (boş hap) | çentik + 2×40 + omuzlar | `collapsed_w` × kapalı yükseklik |
-| `music` | çentik + 2×(40+75) + omuzlar | `collapsed_w` + 150 |
+| `collapsed` (boş hap) | çentik + 2×40 + omuzlar; çentikten 3 yüksek | `collapsed_w` × kapalı yükseklik |
+| `music` | çentik + 2×(40+75) + omuzlar; çentikten 3 yüksek | `collapsed_w` + 150 |
 | `level` (seviye pop-up'ı) | çentik + 2×92 + omuzlar | 230 + omuzlar × en az 38 |
 | `popup` (ileti) | en az 380 + omuzlar; çentik + 60 yüksek | 380 + omuzlar × 60 |
-| `expanded` (açık) | en az 520 genişlik; çentik + `expanded_h` | en az 520 × `expanded_h` |
+| `expanded` (açık) | en az 520 genişlik; çentik + `expanded_h` − 34 | en az 520 × `expanded_h` |
 
 - Kapalı yükseklik: çentikte çentiğin yüksekliği; çentiksizde menü çubuğununki
   (en fazla 40); menü çubuğu gizliyse `collapsed_h` (en fazla 30); yüzen adada
@@ -176,9 +176,17 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
   eski bir yanıt sayılmaz. Uçtan uca testte `menubar` komutu söyler.
 - `IslandLayout` ayrıca şunları verir: `leftEar` ve `rightEar` (çentiğin iki
   yanındaki ya da hapın iki yarısındaki yer), `topInset` (açık adada çentiğin
-  kapladığı, çizilmeyen yükseklik), `content` (sekmenin çizebileceği alan).
+  kapladığı yükseklik), `tabRooms` (sekmelerin durduğu yer: çentiğin iki yanı ya da
+  üstte 34 noktalık tek sıra), `tabGround` (sekmelerin altında kalan bütün ada) ve
+  `tabBody` (sekmenin çizdiği alan; çentikli ve çentiksiz ekranda aynı boyda).
+- **Sekmeler** (`TabRow`): yarısı çentiğin solunda, yarısı sağında; yer yalnızca
+  sayılarına bağlıdır, biri açılınca hiçbiri kaymaz.
+- **Kenar çizgisi** (`IslandEdge`): sekme `p.edge(value, action)` ile ister, ada
+  kendi alt kenarına çizer; eylem verilmişse alt 14 nokta sürüklenir. Çentiğin
+  arkasında piksel olmadığı için kapalı ada bir şarkı ya da sayaç varken çentiğin 3
+  nokta altına iner (`Placement.edgeH`).
 - Ölçülen örnek, MacBook Air M2 (ekran 1470×956, çentik 179×32): kapalı hap
-  `(594, 0, 283, 32)`, açık ada `(455, 0, 560, 292)`, içerik alanı 536×260.
+  `(594, 0, 283, 35)`, açık ada `(405, 0, 660, 258)`, içerik alanı 636×226.
   `PlacementTests.theMeasuredMacBookAirM2IsPlacedExactly` bunu sabitler.
 
 ## 6. Görünürlük ve imleç
@@ -401,9 +409,10 @@ aralıklarıyla `ConduCore/Config.swift` içindedir (`Config.read`).
 ## 11. Temalar
 
 `Theme`: zemin türü (`glass`/`solid`), ton rengi, metin, alt metin, vurgu.
-Yerleşik takımlar: wallpaper, glass, mono, black, graphite, light, ocean, forest,
-sunset, rose, violet. `theme = "auto"` çentikli asılı adada `black` (ada ile
-çentik tek parça görünür), diğer durumlarda `glass` seçer.
+Yerleşik takımlar: wallpaper, petrol, glass, mono, black, graphite, light, ocean,
+forest, sunset, rose, violet. Varsayılan `petrol`dür (limon vurgulu); 0.3.0'dan
+önceki varsayılanın adı `auto` da onu verir. Açık takımın vurgusu koyu limondur,
+çünkü parlağı beyazda okunmaz.
 
 - `[themes.<ad>]` ile kullanıcı kendi takımını tanımlar.
 - `island.opacity` (20–100) herhangi bir takımı o kadar opak yapar; 100 düz
@@ -1232,7 +1241,7 @@ Kurallar:
   kapağın adresi yeniden gelirse resim yeniden getirilmez (`fetched`: bir albümün
   parçaları kapağı paylaşır). Kapalı ada ince
   çizgiyken (`music_line`) kapak görünmez ve istenmez; sekme açılınca ya da ayar
-  değişince istenir (`leftOut`). Kapak yalnızca bellekte, en çok 264 piksele
+  değişince istenir (`leftOut`). Kapak yalnızca bellekte, en çok 524 piksele
   küçültülmüş olarak durur.
 - **Sözler.** `[music] lyrics = true` iken, yalnızca sekme açıkken, gösterilen
   parça için `LyricsSource`'tan istenir; sekme yalnızca o parçanınkini tutar, öncekileri
@@ -1244,7 +1253,8 @@ Kurallar:
   bunlar hapın iki yarısındadır. `[island] music_title` açıksa, çentikli ekranda
   da çentiksizde de, parçanın adı ve sanatçı da yazılır. Kapalı adanın boyutu `restSize`
   kuralıdır (bölüm 6): varsayılanda `collapsed`, `[island] music_title` ile
-  geniş `music`, `music_line` ile ince çizgi.
+  geniş `music`, `music_line` ile ince çizgi. Kenar çizgisi parçadaki yeri gösterir;
+  bunun için kapalıyken üç saniyede bir çizilir (çizgi o sürede bir iki nokta ilerler).
 - **Çubukların hareketi** (`Island/RhythmBars.swift`): sekme çubukları
   `p.rhythm(in:)` ile ister. Ada hareket ederken çubuklar her karede çizilir;
   ada durunca (`barsMoveAlone`) çizilmez, yerleri adanın üstündeki üç

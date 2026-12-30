@@ -69,6 +69,14 @@ public struct RhythmRequest: Equatable {
     }
 }
 
+/// How far along something is, shown on the island's own lower edge.
+public struct EdgeRequest: Equatable {
+    /// 0 to 1.
+    public var value: Double
+    /// What dragging along the edge does; nil when it only shows.
+    public var action: Action?
+}
+
 /// A press on something a tab drew: where, and how far along a drag is.
 public struct Press {
     public enum Phase { case down, drag, up }
@@ -102,6 +110,8 @@ public final class Painter {
     /// themselves: `rhythm` then says where they go instead of drawing them.
     public var barsMoveAlone = false
     public private(set) var rhythm: RhythmRequest?
+    /// What the island's edge shows, as the tab wants it: whoever draws the island draws it (`IslandEdge`).
+    public private(set) var edge: EdgeRequest?
     /// What every overflow check compares against, when one is set.
     public var bounds: Rect?
     /// Drawn things that went outside `bounds`: the drawing tests fail on these.
@@ -115,6 +125,11 @@ public final class Painter {
 
     public func requestFrame() {
         wantsFrame = true
+    }
+
+    /// Shows on the island's lower edge how far something is that goes on by itself, and only that.
+    public func edge(_ value: Double, _ action: Action? = nil) {
+        edge = EdgeRequest(value: clamp(value, 0, 1), action: action)
     }
 
     /// The three bars that move while a song plays, in the middle of `r`.
@@ -141,7 +156,7 @@ public final class Painter {
     public var onAccent: RGBA { theme.accent.luminance > 0.55 ? RGBA(0x10, 0x10, 0x12) : .white }
     public static let red = RGBA(0xFF, 0x5A, 0x52)
     public static let green = RGBA(0x4C, 0xD9, 0x64)
-    public static let orange = RGBA(0xFF, 0x9F, 0x0A)
+    public static let orange = RGBA(0xFF, 0xA4, 0x5E)
 
     // MARK: Shapes
 
@@ -234,7 +249,11 @@ public final class Painter {
 
     // MARK: Text
 
-    public static func font(_ size: Double, _ weight: NSFont.Weight = .regular, digits: Bool = false) -> NSFont {
+    /// `round`: the system's rounded letters, for the one large thing a tab says.
+    public static func font(_ size: Double, _ weight: NSFont.Weight = .regular, digits: Bool = false, round: Bool = false) -> NSFont {
+        if round, let d = NSFont.systemFont(ofSize: size, weight: weight).fontDescriptor.withDesign(.rounded), let f = NSFont(descriptor: d, size: size) {
+            return f
+        }
         if digits { return NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight) }
         return NSFont.systemFont(ofSize: size, weight: weight)
     }
@@ -249,7 +268,7 @@ public final class Painter {
     static let longestLine = 1000
 
     private func attributed(_ s: String, _ size: Double, _ weight: NSFont.Weight, _ color: RGBA, _ align: TextAlign,
-                            _ lines: Int, _ digits: Bool) -> NSAttributedString {
+                            _ lines: Int, _ digits: Bool, _ round: Bool) -> NSAttributedString {
         let para = NSMutableParagraphStyle()
         para.alignment = align == .left ? .left : align == .centre ? .center : .right
         para.lineBreakMode = lines == 1 ? .byTruncatingTail : .byWordWrapping
@@ -259,7 +278,7 @@ public final class Painter {
         // (Counted in scalars: one letter can carry any number of accents. The cut is past all that shows.)
         a.mutableString.append(String(s.unicodeScalars.prefix(Painter.longestLine * lines)))
         a.addAttributes([
-            .font: Painter.font(size, weight, digits: digits),
+            .font: Painter.font(size, weight, digits: digits, round: round),
             .foregroundColor: color.ns,
             .paragraphStyle: para,
         ], range: NSRange(location: 0, length: a.length))
@@ -268,8 +287,8 @@ public final class Painter {
 
     /// How much room `s` takes when it may be `width` wide.
     public func measure(_ s: String, size: Double = 13, weight: NSFont.Weight = .regular, width: Double = 10_000,
-                        lines: Int = 1, digits: Bool = false) -> (w: Double, h: Double) {
-        let a = attributed(s, size, weight, theme.text, .left, lines, digits)
+                        lines: Int = 1, digits: Bool = false, round: Bool = false) -> (w: Double, h: Double) {
+        let a = attributed(s, size, weight, theme.text, .left, lines, digits, round)
         let lh = Painter.lineHeight(size, weight)
         let b = a.boundingRect(with: CGSize(width: width, height: lh * Double(lines) + 1),
                                options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
@@ -279,10 +298,10 @@ public final class Painter {
     /// Draws `s` inside `r`, centred vertically; too long a text ends in "…".
     public func text(_ s: String, in r: Rect, size: Double = 13, weight: NSFont.Weight = .regular, color: RGBA? = nil,
                      align: TextAlign = .left, lines: Int = 1, digits: Bool = false,
-                     top: Bool = false) {
+                     top: Bool = false, round: Bool = false) {
         guard !s.isEmpty, r.w > 1, r.h > 1 else { return }
         note(r, "text \"\(s.prefix(24))\"")
-        let a = attributed(s, size, weight, color ?? theme.text, align, lines, digits)
+        let a = attributed(s, size, weight, color ?? theme.text, align, lines, digits, round)
         let lh = Painter.lineHeight(size, weight)
         var h = lh
         // One line is always as high as a line: measuring it would be for nothing.
@@ -383,6 +402,22 @@ public final class Painter {
         ctx.restoreGState()
     }
 
+    /// A picture filling `r` that fades away towards its right end, from `from` of the way on; `strength`: how much of it shows.
+    public func fading(_ img: NSImage, in r: Rect, from: Double, strength: Double = 1) {
+        guard !r.isEmpty, let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [
+            CGColor(gray: 0, alpha: 1), CGColor(gray: 0, alpha: 0)] as CFArray, locations: [0, 1]) else { return }
+        ctx.saveGState()
+        ctx.clip(to: r.cg)
+        ctx.setAlpha(CGFloat(strength))
+        ctx.beginTransparencyLayer(in: r.cg, auxiliaryInfo: nil)
+        image(img, in: r)
+        ctx.setBlendMode(.destinationIn)
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: r.x + r.w * from, y: 0), end: CGPoint(x: r.maxX, y: 0),
+                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        ctx.endTransparencyLayer()
+        ctx.restoreGState()
+    }
+
     // MARK: Clicks
 
     /// Says that a click in `r` means `action`, and lights `r` up while the
@@ -401,7 +436,7 @@ public final class Painter {
 
     public func button(_ title: String, in r: Rect, _ action: Action, style: ButtonStyle = .soft, symbol name: String? = nil,
                        size: Double = 12, enabled: Bool = true) {
-        let radius = min(r.h / 2, 10)
+        let radius = r.h / 2
         switch style {
         case .plain: break
         case .soft: fill(r, veil(enabled ? 0.10 : 0.05), radius: radius)
@@ -470,6 +505,23 @@ public final class Painter {
         let bar = Rect(x: r.x, y: r.midY - 3, w: r.w, h: 6)
         progress(in: bar, value: v, color: color)
         if knob { circle(r.x + max(4, min(r.w - 4, r.w * v)), r.midY, 7, .white) }
+    }
+
+    /// What a tab says when it has nothing to show: one large line, a smaller one, and what can be done about it.
+    public func quiet(_ title: String, _ words: String, _ buttons: [(title: String, action: Action)] = [], in r: Rect) {
+        let sub = measure(words, size: 13.5, width: min(400, r.w), lines: 2).h
+        let block = 38 + 4 + sub + (buttons.isEmpty ? 0 : 14 + 28)
+        var y = r.y + max(0, (r.h - block) / 2)
+        text(title, in: Rect(x: r.x, y: y, w: r.w, h: 38), size: 30, weight: .heavy, align: .centre, round: true)
+        y += 42
+        text(words, in: Rect(x: r.midX - min(400, r.w) / 2, y: y, w: min(400, r.w), h: sub), size: 13.5, color: subtext, align: .centre, lines: 2)
+        y += sub + 14
+        let widths = buttons.map { measure($0.title, size: 12.5, weight: .medium).w + 28 }
+        var x = r.midX - (widths.reduce(0, +) + 8 * Double(buttons.count - 1)) / 2
+        for (b, w) in zip(buttons, widths) {
+            button(b.title, in: Rect(x: x, y: y, w: w, h: 28), b.action, size: 12.5)
+            x += w + 8
+        }
     }
 
     /// What a tab shows when it has nothing: a picture, a line, and a smaller one.

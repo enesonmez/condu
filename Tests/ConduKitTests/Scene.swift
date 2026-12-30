@@ -10,8 +10,8 @@ import ConduCore
 extension Draw {
     /// Pictures are being written for the README.
     static var shooting: Bool { !(ProcessInfo.processInfo.environment["CONDU_SHOTS"] ?? "").isEmpty }
-    /// The colours the README's pictures show: what "Wallpaper" takes from the landscape.
-    static let readme = sceneTheme()
+    /// The colours the README's pictures show: Condu's own.
+    static let readme = Config().resolvedTheme()
     /// The landscape shows this far around the island.
     static let around = (side: 70.0, below: 64.0)
 
@@ -130,6 +130,7 @@ extension Draw {
             return picture(name, w: r.w, h: r.h, theme: theme) { p in
                 p.fill(Rect(x: 0, y: 0, w: r.w, h: r.h), fill ?? theme.tint.alpha(1), radius: layout.hanging ? 0 : layout.radius)
                 body(p)
+                edge(p, layout)
             }
         }
         let theme = readme, m = around.side * 0.7
@@ -141,6 +142,9 @@ extension Draw {
             backdrop(p, w: w, h: h, shape: shape, theme: theme, notch: notch)
             p.ctx.translateBy(x: CGFloat(m), y: 0)
             body(p)
+            edge(p, layout)
+            // Over everything: what is drawn behind the notch nobody sees.
+            if let n = notch { p.fill(n.offset(dx: -m, dy: 0), RGBA(0, 0, 0), radius: 8) }
         }
     }
 }

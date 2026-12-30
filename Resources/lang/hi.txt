@@ -130,6 +130,7 @@ Nothing on this day	इस दिन कुछ नहीं
 Nothing playing	कुछ नहीं चल रहा
 Notifications	सूचनाएँ
 Ocean	समुद्र
+Petrol	पेट्रोल
 Off	बंद
 On	चालू
 On the left, under “Settings for my calendars”, pick a calendar.	बाईं ओर, “Settings for my calendars” के नीचे एक कैलेंडर चुनें।

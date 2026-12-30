@@ -92,8 +92,22 @@ final class FakeHost: PanelHost {
 enum Draw {
     /// The room a tab has in the open island on this Mac's notch (the least
     /// there is), at the usual width and at the narrowest.
-    static let usual = (w: 508.0, h: 210.0)
-    static let narrow = (w: 468.0, h: 210.0)
+    static let usual = (w: 608.0, h: 204.0)
+    static let narrow = (w: 468.0, h: 204.0)
+
+    /// A screen with this Mac's notch.
+    static let notch = ScreenInfo(id: "notch", width: 1470, height: 956, notchX: 645.5, notchWidth: 179, notchHeight: 32, menuBarHeight: 32)
+
+    /// The island's edge, as the island draws it on what a tab asked for.
+    static func edge(_ p: Painter, _ l: IslandLayout) {
+        guard let edge = p.edge else { return }
+        let r = Rect(x: 0, y: 0, w: l.rect.w, h: l.rect.h)
+        p.ctx.saveGState()
+        p.ctx.addPath(IslandShape.path(r, radius: l.radius, shoulder: l.shoulder, hanging: l.hanging))
+        p.ctx.clip()
+        IslandEdge.draw(p.ctx, edge, theme: p.theme, r, radius: l.radius, shoulder: l.shoulder, hanging: l.hanging)
+        p.ctx.restoreGState()
+    }
 
     /// Draws `panel` as the open island shows it and checks the picture:
     /// something was drawn, and nothing left the tab's room. In every other
@@ -101,17 +115,19 @@ enum Draw {
     /// CONDU_SHOTS set the picture is also written there as `name`.png.
     @discardableResult
     static func panel(_ panel: Panel, _ name: String, w: Double = usual.w, h: Double = usual.h, theme: Theme? = nil,
-                      order: [PanelID] = PanelID.standard, sourceLocation: SourceLocation = #_sourceLocation) -> Painter? {
+                      order: [PanelID] = PanelID.standard, badges: [PanelID: Int] = [:], sourceLocation: SourceLocation = #_sourceLocation) -> Painter? {
         // Pictures for the README stand on a landscape (`Scene.swift`).
         let theme = theme ?? (shooting ? readme : panel.host.theme)
-        let shoulder = 12.0, top = 32.0, tabRow = IslandController.tabRowH
-        let width = w + 28 + 2 * shoulder, height = top + tabRow + 4 + h + 12
+        var island = IslandConfig()
+        (island.expandedW, island.expandedH) = (w + 52, h + 56)
+        let layout = Placement.layout(notch, island, .expanded)
+        let shoulder = layout.shoulder, top = layout.topInset, width = layout.rect.w, height = layout.rect.h
         // First, so that what the tab keeps of a draw (where a row stands) is of the one that is given back.
         Languages.fits(name, w: narrow.w, h: h, theme: theme, sourceLocation: sourceLocation) { p, room in panel.draw(p, room) }
         let mx = shooting ? around.side : 0, mb = shooting ? around.below : 0
         let (image, painter) = Painter.picture(width: width + 2 * mx, height: height + mb, theme: theme) { p in
             // As in the island: the shape includes the shoulders, and the tab sits 14 points inside its body.
-            let shape = IslandShape.path(Rect(x: mx, y: 0, w: width, h: height), radius: 22, shoulder: shoulder, hanging: true)
+            let shape = IslandShape.path(Rect(x: mx, y: 0, w: width, h: height), radius: layout.radius, shoulder: shoulder, hanging: true)
             if shooting {
                 backdrop(p, w: width + 2 * mx, h: height + mb, shape: shape, theme: theme,
                          notch: Rect(x: mx + (width - 179) / 2, y: -8, w: 179, h: top + 8))
@@ -121,11 +137,13 @@ enum Draw {
                 p.ctx.setFillColor(theme.tint.alpha(1).cg)
                 p.ctx.fillPath()
             }
-            let c = Rect(x: shoulder, y: top, w: width - 2 * shoulder, h: height - top)
-            Tabs.draw(p, Rect(x: c.x + 10, y: c.y + 4, w: c.w - 20, h: tabRow - 4), order, active: panel.id, badges: [:])
-            let body = Rect(x: c.x + 14, y: c.y + tabRow + 4, w: w, h: h)
-            p.bounds = body
-            p.clip(body) { panel.draw(p, body) }
+            // Cut to the island's shape, as on the screen.
+            p.ctx.saveGState()
+            p.ctx.addPath(IslandShape.path(Rect(x: 0, y: 0, w: width, h: height), radius: layout.radius, shoulder: shoulder, hanging: true))
+            p.ctx.clip()
+            OpenIsland.draw(p, layout, panel, order, badges: badges)
+            p.ctx.restoreGState()
+            edge(p, layout)
         }
         guard let image = image, let painter = painter else {
             Issue.record("\(name): no picture", sourceLocation: sourceLocation)

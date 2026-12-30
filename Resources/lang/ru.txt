@@ -130,6 +130,7 @@ Nothing on this day	В этот день ничего нет
 Nothing playing	Ничего не воспроизводится
 Notifications	Уведомления
 Ocean	Океан
+Petrol	Петроль
 Off	Откл.
 On	Вкл.
 On the left, under “Settings for my calendars”, pick a calendar.	Слева в разделе «Настройки моих календарей» выберите календарь.

@@ -86,7 +86,7 @@ public enum SettingsModel {
     public static func pages(_ config: Config = Config()) -> [SettingsPage] {
         let muted = config.notifications.mute.reduce([]) { Notices.muted($0, with: $1) }
         let languages = [SettingChoice("system", "Same as the Mac")] + Lang.allCases.map { SettingChoice($0.rawValue, $0.nativeName) }
-        let themes = [SettingChoice(Theme.autoName, "Automatic")] + Theme.builtins().map {
+        let themes = Theme.builtins().map {
             SettingChoice($0.name, $0.name.prefix(1).uppercased() + $0.name.dropFirst())
         }
         return [
@@ -253,7 +253,7 @@ public enum SettingsModel {
             "general.follow": .string(c.general.follow.rawValue),
             "general.fixed_screen": .string(c.general.fixedScreen ?? ""),
             "general.system_accent": .bool(c.general.systemAccent),
-            "island.opacity": .number(c.island.opacity ?? c.resolvedTheme(notch: false).opacity),
+            "island.opacity": .number(c.island.opacity ?? c.resolvedTheme().opacity),
             "island.shape": .string(c.island.shape.rawValue),
             "island.idle": .string(c.island.idle.rawValue),
             "island.hide_in_fullscreen": .bool(c.island.hideInFullscreen),

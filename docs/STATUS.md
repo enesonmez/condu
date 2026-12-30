@@ -51,6 +51,9 @@ and the [keys](GUIDE.md#keys) that work in every app.
   has started it on macOS 12 to 15, on a Mac without a notch or on a MacBook
   Pro with a Dynamic Island in place of the notch. (One external
   display, which has none, was tried with the lid open and closed.)
+- **The new look** (not out yet): the island, its edge and the Music tab were seen in
+  the drawing tests only, not yet by hand with a real player, on two screens or without a
+  notch.
 - **New in 0.2.0,** tried by hand on 27.3.1 with one screen. Not tried: the volume
   keys and Caps Lock on an older macOS since they come through two event taps; the
   Accessibility permission given for some apps only; making room for the menu bar's

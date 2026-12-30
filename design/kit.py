@@ -37,7 +37,7 @@ def field(ph,val='',right='',x='',icon=None):
 def chip(s,c=S,bg=RA,icon=None): return row(f'height: 20px; border-radius: 10px; background: {bg}; padding: 0 9px; gap: 4px; flex: none',ic(icon,11,c) if icon else '',t(s,11,600,c,'white-space: nowrap'))
 def bar(v,c=A,h=4,x=''): return d(f'height: {h}px; border-radius: {h/2}px; background: {HA}; overflow: hidden; {x}',d(f'width: {v}%; height: 100%; border-radius: {h/2}px; background: {c}'))
 TABS=[('music','Müzik'),('search','Ara'),('ai','Yapay zekâ'),('calendar','Takvim'),('todo','Yapılacaklar'),('notes','Notlar'),('widgets','Pencere öğeleri'),('wall','Duvar kâğıtları'),('tools','Araçlar'),('shelf','Dosya rafı'),('task','Görev Yöneticisi'),('time','Ekran süresi'),('clip','Pano'),('bell','Bildirimler'),('ctl','Hızlı Denetimler')]
-IW,IH,NW,NH=660,252,180,32
+IW,IH,NW,NH=660,258,180,32
 def strip(active,live=False,hover=None,badge=(),w=IW,notch=True):
     out=''
     def cell(i,x,cw):

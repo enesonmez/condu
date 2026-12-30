@@ -943,10 +943,10 @@ extension FakeHost {
         #expect(source.requested == [.music])
         #expect(source.asked == [.music], "and only the one that runs: nothing is said to a player that isn't open")
         #expect(state["waiting"] as? Int == 0 && state["cover"] as? Bool == true && state["volume"] as? Int == 70)
-        #expect(state["ticking"] as? Bool == true)
+        #expect(state["every"] as? Double == 0.5)
         #expect(!FileManager.default.fileExists(atPath: host.gate.dataDir.appendingPathComponent("music.json").path), "nothing is remembered: macOS knows")
         panel.closed()
-        #expect(panel.debugState()["ticking"] as? Bool == false, "closed, nothing ticks")
+        #expect(panel.debugState()["every"] as? Double == 3, "closed, only the island's edge moves on, now and then")
         // From now on a new song is asked about by itself, for its cover.
         source.answers[.music] = .track(MusicTab.playing(title: "Low Tide", pos: 0))
         source.say(.music, ["Player State": "Playing", "Name": "Low Tide", "Artist": "The Lanterns", "Album": "Low Tide", "Total Time": 214_000])
@@ -977,12 +977,19 @@ extension FakeHost {
         panel.opened()
         Draw.panel(panel, "music/nothing")
         Draw.panel(panel, "music/nothing-narrow", w: Draw.narrow.w)
+        // A player that is on this Mac can be opened from here, and only one that is.
+        source.apps = [.music: URL(fileURLWithPath: "/Applications/Player.app")]
+        let quiet = Draw.panel(panel, "music/nothing-open")
+        #expect(quiet?.edge == nil && !Draw.click(panel, quiet, "music.open:spotify"))
+        #expect(Draw.click(panel, quiet, "music.open:music") && host.opened.map(\.path) == ["/Applications/Player.app"])
         source.players = [.music]
         source.answers[.music] = .track(MusicTab.playing())
         panel.opened()
         var p = Draw.panel(panel, "music/playing")
         Draw.panel(panel, "music/playing-narrow", w: Draw.narrow.w)
         Draw.panel(panel, "music/playing-light", theme: light)
+        // The island's edge says how far the song is: a minute and a second of 3:34.
+        #expect(abs((p?.edge?.value ?? 0) - 61.0 / 214) < 0.01 && p?.edge?.action == Action("music.seek"))
         // The time moves on by itself.
         TestClock.advance(minutes: 0.5)
         #expect(abs((panel.debugState()["positionMs"] as? Int ?? 0) - 91_000) < 300)
@@ -1650,7 +1657,7 @@ extension FakeHost {
             source.answers[t.player] = .track(t)
             panel.opened()
             let side = panel.cover?.image.map { max($0.size.width, $0.size.height) }
-            #expect(side == 264, "\(t.player): three pixels for each of the tab's 88 points")
+            #expect(side == 524, "\(t.player): two pixels for each of the 262 points it fills")
         }
         panel.stop()
     }

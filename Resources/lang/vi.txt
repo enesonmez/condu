@@ -131,6 +131,7 @@ Nothing on this day	Không có gì trong ngày này
 Nothing playing	Không có gì đang phát
 Notifications	Thông báo
 Ocean	Đại dương
+Petrol	Xanh cổ vịt
 Off	Tắt
 On	Bật
 On the left, under “Settings for my calendars”, pick a calendar.	Ở bên trái, dưới “Cài đặt cho lịch của tôi” (“Settings for my calendars”), hãy chọn một lịch.

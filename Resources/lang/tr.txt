@@ -132,6 +132,7 @@ Nothing on this day	Bu günde bir şey yok
 Nothing playing	Çalan bir şey yok
 Notifications	Bildirimler
 Ocean	Okyanus
+Petrol	Petrol
 Off	Kapalı
 On	Açık
 On the left, under “Settings for my calendars”, pick a calendar.	Solda, “Takvimlerimin ayarları” altında bir takvim seçin.

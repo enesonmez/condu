@@ -37,11 +37,11 @@ public final class ConfigStore {
     # Settings (in the menu bar icon's menu) writes this file for you, and edits
     # made here take effect at once.
     #
-    # theme = "auto"          # auto, wallpaper, glass, mono, black, graphite, light, ocean, forest, sunset, rose, violet
+    # theme = "petrol"        # petrol, wallpaper, glass, mono, black, graphite, light, ocean, forest, sunset, rose, violet
     #
     # [island]
     # idle = "auto"           # auto, clock, line, pill or hidden
-    # expanded_w = 560
+    # expanded_w = 660
 
     """
 

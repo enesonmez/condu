@@ -72,7 +72,7 @@ public struct IslandLayout: Equatable {
     /// The width of each curved piece where a hanging island meets the top edge.
     public var shoulder: Double
     public var radius: Double
-    /// Height at the top that the notch covers: nothing is drawn there.
+    /// Height at the top that the notch covers. Beside it stand the tabs of the open island, and nothing else.
     public var topInset: Double
     /// Room beside the notch (or the two halves of a pill), in the island's own coordinates.
     public var leftEar: Rect
@@ -85,10 +85,30 @@ public struct IslandLayout: Equatable {
 
     /// Where a tab draws: the body below the notch.
     public var content: Rect { Rect(x: shoulder, y: topInset, w: rect.w - 2 * shoulder, h: rect.h - topInset) }
+
+    /// Where the open island's tabs stand: on both sides of the notch, else in a row at the top.
+    public var tabRooms: [Rect] {
+        guard topInset > 0 else { return [Rect(x: shoulder + 10, y: 1, w: rect.w - 2 * shoulder - 20, h: Placement.tabRowH - 2)] }
+        return [Rect(x: leftEar.x + 10, y: 0, w: leftEar.w - 16, h: leftEar.h), Rect(x: rightEar.x + 6, y: 0, w: rightEar.w - 16, h: rightEar.h)]
+    }
+
+    /// All of the open island below its tabs, from side to side: what a tab may put behind what it draws.
+    public var tabGround: Rect {
+        let top = topInset > 0 ? topInset : Placement.tabRowH
+        return Rect(x: shoulder, y: top, w: rect.w - 2 * shoulder, h: rect.h - top)
+    }
+
+    /// Where the open tab draws: the same with some air around it.
+    public var tabBody: Rect {
+        let g = tabGround
+        return Rect(x: g.x + 14, y: g.y + 8, w: g.w - 28, h: g.h - 22)
+    }
 }
 
 public enum Placement {
     public static let shoulder = 12.0
+    /// The height of the open island's row of tabs where no notch gives them room beside it.
+    public static let tabRowH = 34.0
     public static let openWidthMin = 520.0
     public static let slimHMin = 2.0
     public static let slimHMax = 12.0
@@ -102,6 +122,9 @@ public enum Placement {
     /// Room for a cover or an equaliser beside a notch.
     public static let notchEar = 40.0
     static let notchLevelEar = 92.0
+    /// How far the closed island reaches below a notch while its edge shows a song or a timer: behind the notch
+    /// itself the screen has no pixels, and most of the line would be there.
+    static let edgeH = 3.0
     /// Edge of the screen the open island keeps free on each side.
     static let screenMargin = 8.0
 
@@ -133,16 +156,17 @@ public enum Placement {
         case .idle:
             if notch { (w, h) = (screen.notchWidth + 2 * notchIdleEar + 2 * s, closedH) } else { (w, h) = (min(idleWidth + 2 * s, cfg.collapsedW), min(idleHeight, closedH)) }
         case .collapsed:
-            if notch { (w, h) = (screen.notchWidth + 2 * notchEar + 2 * s, closedH) } else { (w, h) = (cfg.collapsedW, closedH) }
+            if notch { (w, h) = (screen.notchWidth + 2 * notchEar + 2 * s, closedH + edgeH) } else { (w, h) = (cfg.collapsedW, closedH) }
         case .music:
-            if notch { (w, h) = (screen.notchWidth + 2 * (notchEar + musicTitleW / 2) + 2 * s, closedH) } else { (w, h) = (min(cfg.collapsedW + musicTitleW, openW), closedH) }
+            if notch { (w, h) = (screen.notchWidth + 2 * (notchEar + musicTitleW / 2) + 2 * s, closedH + edgeH) } else { (w, h) = (min(cfg.collapsedW + musicTitleW, openW), closedH) }
         case .level:
             if notch { (w, h) = (screen.notchWidth + 2 * notchLevelEar + 2 * s, closedH) } else { (w, h) = (min(levelSize.w + 2 * s, openW), max(levelSize.h, closedH)) }
         case .popup:
             let top = notch ? screen.notchHeight : 0
             (w, h) = (min(max(popupSize.w + 2 * s, notch ? screen.notchWidth + 2 * notchEar + 2 * s : 0), openW), top + popupSize.h)
         case .expanded:
-            (w, h) = (openW, (notch ? screen.notchHeight : 0) + cfg.expandedH)
+            // (On a notch the tabs stand beside it: their row is not needed below.)
+            (w, h) = (openW, notch ? screen.notchHeight + cfg.expandedH - tabRowH : cfg.expandedH)
         }
         return (min(w, most), min(h, max(40, screen.height - max(screenMargin, top(screen, cfg, size)) - screenMargin)))
     }

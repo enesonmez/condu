@@ -5,22 +5,39 @@ import AppKit
 import ConduCore
 
 enum Tabs {
-    /// The row of tabs at the top of the open island: a picture for each, the
-    /// open one filled in. They share the width when there are many.
-    static func draw(_ p: Painter, _ row: Rect, _ order: [PanelID], active: PanelID, badges: [PanelID: Int]) {
-        guard !order.isEmpty else { return }
-        let cell = min(34.0, row.w / Double(order.count))
-        let total = cell * Double(order.count)
-        var x = row.x + (row.w - total) / 2
-        for id in order {
-            let r = Rect(x: x, y: row.y, w: cell, h: row.h).inset(dx: 2, dy: 1)
-            let on = id == active
-            if on { p.fill(r, p.veil(0.14), radius: 9) }
-            p.hit(r, Action("tab", id.rawValue), radius: 9)
-            p.symbol(id.symbols, in: r, size: 14, color: on ? p.accent : p.subtext, weight: on ? .semibold : .regular)
-            if let n = badges[id], n > 0 { p.circle(r.maxX - 6, r.y + 6, 3, Painter.red) }
-            x += cell
+    /// The tabs at the top of the open island: a picture for each, the open one in a capsule, a dot where something is new.
+    static func draw(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID, badges: [PanelID: Int]) {
+        for (id, place) in zip(order, TabRow.places(order.count, rooms)) {
+            let r = place.centred(w: place.w - 1, h: 24), on = id == active
+            if on { p.fill(r, p.accent, radius: 12) }
+            p.hit(r, Action("tab", id.rawValue), radius: 12)
+            p.symbol(id.symbols, in: r, size: 13, color: on ? p.onAccent : p.subtext, weight: on ? .semibold : .regular)
+            if let n = badges[id], n > 0 { p.circle(r.midX + 9, r.y + 4, 3.5, Painter.orange) }
         }
+    }
+
+    /// The name of the tab the pointer is on, under it. Drawn last: it lies over the open tab.
+    static func name(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID, within: Rect) {
+        guard let i = order.firstIndex(where: { p.hovered == Action("tab", $0.rawValue) }), order[i] != active else { return }
+        let place = TabRow.places(order.count, rooms)[i], title = tr(order[i].title)
+        let w = p.measure(title, size: 11.5, weight: .semibold).w + 20
+        let x = clamp(place.midX - w / 2, within.x + 6, max(within.x + 6, within.maxX - w - 6))
+        let r = Rect(x: x, y: place.maxY + 1, w: w, h: 22)
+        p.fill(r, p.text, radius: 11)
+        p.text(title, in: r, size: 11.5, weight: .semibold, color: p.theme.isLight ? .white : RGBA(0x10, 0x10, 0x12), align: .centre)
+    }
+}
+
+enum OpenIsland {
+    /// All that is in the open island: the tabs, the open one, and what its edge can do.
+    static func draw(_ p: Painter, _ layout: IslandLayout, _ panel: Panel, _ order: [PanelID], badges: [PanelID: Int]) {
+        panel.ground(p, layout.tabGround, body: layout.tabBody)
+        Tabs.draw(p, layout.tabRooms, order, active: panel.id, badges: badges)
+        p.bounds = layout.tabBody
+        panel.draw(p, layout.tabBody)
+        p.bounds = nil
+        IslandEdge.hit(p, layout)
+        Tabs.name(p, layout.tabRooms, order, active: panel.id, within: layout.body)
     }
 }
 

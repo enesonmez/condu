@@ -22,7 +22,7 @@ import Testing
             #expect(abs(centre - notchCentre) <= 1)
             #expect(rect[3] == screen.number("notchHeight"))
             #expect(rect[2] > screen.number("notchWidth"))
-            #expect(s.dict("theme").string("tint") == "#000000", "black, to melt into the notch")
+            #expect(s.dict("theme").string("tint") == "#0E262B", "nobody has picked a theme: petrol")
         } else {
             #expect(abs(centre - screen.number("width") / 2) <= 1)
             #expect(rect[3] <= screen.number("menuBarHeight") + 1)

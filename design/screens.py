@@ -17,11 +17,11 @@ def music(play=True,right=None,cover=True,times=True):
         under=abs_(f'left: 12px; top: 32px; width: 262px; height: {IH-32}px; overflow: hidden; border-radius: 0 0 0 24px',art(284,220,'margin-left: -26px'),
           d('position: absolute; inset: 0; background: rgba(20,48,54,0.62)') if not play else '',
           d('position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,48,54,0) 62%, rgba(20,48,54,1) 95%)'))
-    ctl=row('gap: 6px; margin-left: -9px',ib('prev','Önceki',36,18,T,solid=True),ib('pause' if play else 'play','Duraklat' if play else 'Çal',44,26,A,solid=True),ib('next','Sonraki',36,18,T,solid=True),SP,ic('vol',14,S),d('width: 92px; margin-left: 8px',bar(62,S,5)))
+    ctl=row('gap: 6px; margin-left: -9px',ib('prev','Önceki',36,18,T,solid=True),ib('pause' if play else 'play','Duraklat' if play else 'Çal',44,26,A,solid=True),ib('next','Sonraki',36,18,T,solid=True),*((SP,ic('vol',14,S),d('width: 92px; margin-left: 8px',bar(62,S,5))) if times else ()))
     r=right or [t('Kağıttan gemiler akşam sularında',15,600),t('Söyleyemediğimi taşıyın',13,400,S,'margin-top: 3px')]
     body=abs_('left: 262px; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column',big('Paper Boats',30,x='margin-top: 2px'),t('The Lanterns',15,500,A,'margin-top: 2px'),d('height: 14px'),*r,SP,ctl,
        row('margin-top: 4px; justify-content: space-between',t('1:01' if play else '1:31',11.5,600,S),t('Müzik' if play else 'Duraklatıldı',11.5,500,S),t('−2:33' if play else '−2:03',11.5,600,S)) if times else '')
-    return island('music',body,28 if play else 42,'#143036',under)
+    return island('music',body,(28 if play else 42) if times else None,'#143036',under)
 note=lambda s,b: [t(s,12.5,400,S,'text-wrap: pretty'),d('margin-top: 10px; display: flex',btn(b,'on'))]
 def empty(tab,head,sub,*b,icon=None,e=None):
     return island(tab,col('height: 100%; align-items: center; justify-content: center; gap: 6px; padding-bottom: 6px; box-sizing: border-box',big(head,30),t(sub,13.5,400,S,'text-align: center; max-width: 400px; text-wrap: pretty'),row('gap: 8px; margin-top: 10px',*b) if b else ''),e)
@@ -191,5 +191,5 @@ POP=[(closed(ic('vol',17,T),d('width: 64px',bar(62,A,5)),None,92),'Ses tuşu'),(
  (pop('video','Ürün planı','10 dakika sonra · Meet',83),'Etkinlik yaklaşıyor'),(pop('bell','Su iç','2 saatte bir · sıradaki 18:00'),'Yinelenen hatırlatıcı'),(pop('timer','Süre doldu','25 dakika bitti',100,W),'Zamanlayıcı bitti'),(pop('repeat','Dönüştürüldü','2 resim, asıllarının yanında'),'İş bitti')]
 EX=[('kapali','Kapalı ada, sekiz hali',board(KAP,2,1000,400),1000,400),('acilir','Kendiliğinden açılanlar',board(POP,2,1000,440),1000,440)]
 hov=island('music',col('height: 100%; align-items: center; justify-content: center; gap: 4px',big('Hepsi tek tıkla',30),t('Simgeler yer değiştirmez. Üzerinde durunca adı çıkar.',13.5,400,S),t('Turuncu nokta: orada yeni bir şey var.',13.5,400,S)),hover='clip',badge=('bell','calendar'))
-nn=island('calendar',CAL[0][2].split('top: 42px; width: 600px; height: 194px">',1)[1].rsplit('<svg',1)[0].rsplit('</div>',1)[0],70,notch=False)
+nn=island('calendar',CAL[0][2].split(f'top: 42px; width: 600px; height: {IH-58}px">',1)[1].rsplit('<svg',1)[0].rsplit('</div>',1)[0],70,notch=False)
 EX2=[('sekmeler','Sekme sırası',frame(hov),FW,FH),('centiksiz','Çentiksiz ekranda',frame(nn),FW,FH)]

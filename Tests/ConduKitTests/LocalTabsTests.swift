@@ -190,7 +190,7 @@ import Testing
         panel.opened()
         panel.act(Action("todo.fold"))
         func drawn() -> [String] {
-            TextWork.count { _ = Painter.picture(width: 508, height: 210, theme: host.theme) { panel.draw($0, Rect(x: 0, y: 0, w: 508, h: 210)) } }
+            TextWork.count { _ = Painter.picture(width: 608, height: 204, theme: host.theme) { panel.draw($0, Rect(x: 0, y: 0, w: 608, h: 204)) } }
                 .drawn.filter { $0.hasPrefix("task") }
         }
         #expect((5...8).contains(drawn().count), "of 300: \(drawn())")

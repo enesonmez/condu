@@ -41,7 +41,7 @@ public struct IslandConfig: Equatable {
     public var shape = Shape.auto
     public var collapsedW = 200.0
     public var collapsedH = 34.0
-    public var expandedW = 560.0
+    public var expandedW = 660.0
     public var expandedH = 260.0
     public var radiusCollapsed = 17.0
     public var radiusExpanded = 28.0
@@ -173,7 +173,7 @@ public struct ConfigProblem: Equatable, CustomStringConvertible {
 }
 
 public struct Config: Equatable {
-    public var theme = Theme.autoName
+    public var theme = Theme.defaultName
     public var panels: [String] = PanelID.standard.map(\.rawValue)
     public var general = GeneralConfig()
     public var island = IslandConfig()
@@ -197,16 +197,14 @@ public struct Config: Equatable {
     /// The tabs to show, in order.
     public var panelOrder: [PanelID] { PanelID.order(panels) }
 
-    /// The colours to draw with. `notch` picks what "auto" means; `wallpaper`
+    /// The colours to draw with. `wallpaper`
     /// and `systemAccent` are what the Mac says, when it has been asked.
-    public func resolvedTheme(notch: Bool, wallpaper: Theme? = nil, systemAccent: RGBA? = nil) -> Theme {
+    public func resolvedTheme(wallpaper: Theme? = nil, systemAccent: RGBA? = nil) -> Theme {
         let built = Theme.builtins(wallpaper: wallpaper)
-        var name = theme
-        if name == Theme.autoName { name = notch ? "black" : "glass" }
-        let own = themes[name]
-        var t = own ?? built.first(where: { $0.name == name })?.theme ?? Theme()
+        let own = themes[theme]
+        var t = own ?? built.first(where: { $0.name == theme })?.theme ?? Theme()
         // A theme that says its own accent keeps it.
-        let hasOwnAccent = own != nil || (t.accent != Theme.defaultAccent)
+        let hasOwnAccent = own != nil || (t.accent != Theme.defaultAccent && t.accent != Theme.lightAccent)
         if general.systemAccent, !hasOwnAccent, let a = systemAccent { t.accent = a }
         if let o = island.opacity { t = t.withOpacity(o) }
         return t
@@ -235,6 +233,8 @@ public struct Config: Equatable {
 
         let top = Reader(root, "", problems)
         c.theme = top.string("theme", c.theme)
+        // What the default was called before 0.3.0.
+        if c.theme == "auto" { c.theme = Theme.defaultName }
         // Settings adds and takes out names as they are written here: "Music" is the tab "music".
         c.panels = top.strings("panels", c.panels).map { $0.lowercased() }
 
@@ -350,9 +350,9 @@ public struct Config: Equatable {
         }
         top.finish()
 
-        if c.theme != Theme.autoName, !Theme.builtins().contains(where: { $0.name == c.theme }), c.themes[c.theme] == nil {
+        if !Theme.builtins().contains(where: { $0.name == c.theme }), c.themes[c.theme] == nil {
             problems.items.append(ConfigProblem(key: "theme", message: "there is no theme called \"\(c.theme)\""))
-            c.theme = Theme.autoName
+            c.theme = Theme.defaultName
         }
         return c
     }

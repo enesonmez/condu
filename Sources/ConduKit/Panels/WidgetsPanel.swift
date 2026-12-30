@@ -76,6 +76,7 @@ final class WidgetsPanel: Panel {
     override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
         guard countdown.state == .running else { return false }
         let left = Countdown.text(ms: countdown.left(now: DateText.nowMs))
+        p.edge(1 - Double(countdown.left(now: DateText.nowMs)) / Double(max(1, countdown.totalMs)))
         /// Smaller where it would be cut: above an hour it is longer than the room beside a notch.
         func time(_ room: Rect, _ most: Double) {
             var size = most

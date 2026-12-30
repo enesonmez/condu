@@ -130,6 +130,7 @@ Nothing on this day	这一天没有日程
 Nothing playing	未在播放
 Notifications	通知
 Ocean	海洋
+Petrol	石油蓝
 Off	关
 On	开
 On the left, under “Settings for my calendars”, pick a calendar.	在左侧“我的日历的设置”下，选择一个日历。

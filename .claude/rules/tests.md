@@ -30,7 +30,7 @@ answer. Logic taken over from the source project brings its tests along.
 
 - `Draw.panel(panel, "name")` draws the tab without opening a window; a crash,
   empty output and overflow (`Painter.overflow`) fail the test. Every tab is
-  drawn at the usual width (`Draw.usual`, 508) and the narrowest (`Draw.narrow`,
+  drawn at the usual width (`Draw.usual`, 608) and the narrowest (`Draw.narrow`,
   468), empty, with a few things and with many (scrolling), with long values, in
   each of its states, and in the light theme where that matters; always with
   made-up content. Look at the pictures of `make shots` yourself too: a test sees

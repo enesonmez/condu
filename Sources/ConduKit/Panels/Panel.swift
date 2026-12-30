@@ -62,6 +62,8 @@ open class Panel {
     open func opened() {}
     open func closed() {}
     open func draw(_ p: Painter, _ r: Rect) {}
+    /// Behind what `draw` draws, over all of the island below its tabs (`ground`); `body` is what `draw` will be given.
+    open func ground(_ p: Painter, _ ground: Rect, body: Rect) {}
 
     /// A press on something this tab drew. By default a click (down and up on
     /// the same thing) is passed to `act`.

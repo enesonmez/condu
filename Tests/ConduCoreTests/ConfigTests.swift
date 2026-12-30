@@ -68,9 +68,9 @@ import Testing
         let (c, problems) = Config.parse("")
         #expect(problems.isEmpty)
         #expect(c == Config())
-        #expect(c.theme == "auto")
+        #expect(c.theme == "petrol")
         #expect(c.panelOrder == PanelID.allCases)
-        #expect(c.island.expandedW == 560)
+        #expect(c.island.expandedW == 660)
         #expect(c.general.startAtLogin == false)
     }
 
@@ -130,15 +130,26 @@ import Testing
 
     @Test func aThemeThatIsNotThereIsReported() {
         let (c, problems) = Config.parse(#"theme = "neon""#)
-        #expect(c.theme == "auto")
+        #expect(c.theme == "petrol")
         #expect(problems.first?.key == "theme")
     }
 
-    @Test func autoThemeIsBlackOnANotchAndGlassElsewhere() {
-        let c = Config()
-        #expect(c.resolvedTheme(notch: true).tint == RGBA(0, 0, 0))
-        #expect(c.resolvedTheme(notch: true).backdrop == .solid)
-        #expect(c.resolvedTheme(notch: false) == Theme())
+    @Test func whoeverHasPickedNoThemeGetsLimeOnPetrol() {
+        let theme = Config().resolvedTheme()
+        #expect(theme.tint == RGBA(0x0E, 0x26, 0x2B) && theme.accent == RGBA(0xD3, 0xF2, 0x4B) && theme.backdrop == .solid)
+        // The default's name before 0.3.0 still stands in some files.
+        let (old, problems) = Config.parse(#"theme = "auto""#)
+        #expect(old.resolvedTheme() == theme && problems.isEmpty)
+    }
+
+    @Test func theLightThemeHasAnAccentThatCanBeReadAndStillFollowsTheMacs() {
+        var c = Config()
+        c.theme = "light"
+        #expect(c.resolvedTheme().accent == Theme.lightAccent)
+        c.general.systemAccent = true
+        #expect(c.resolvedTheme(systemAccent: RGBA(1, 2, 3)).accent == RGBA(1, 2, 3))
+        c.theme = "ocean"
+        #expect(c.resolvedTheme(systemAccent: RGBA(1, 2, 3)).accent != RGBA(1, 2, 3), "one with a colour of its own keeps it")
     }
 
     @Test func theUsersOwnThemesAreRead() {
@@ -150,7 +161,7 @@ import Testing
         accent = "#FF8800"
         """)
         #expect(problems.isEmpty)
-        let t = c.resolvedTheme(notch: false)
+        let t = c.resolvedTheme()
         #expect(t.tint == RGBA(0x10, 0x18, 0x20))
         #expect(t.accent == RGBA(0xFF, 0x88, 0))
     }
@@ -159,13 +170,13 @@ import Testing
         var c = Config()
         c.theme = "black"
         c.island.opacity = 50
-        let t = c.resolvedTheme(notch: false)
+        let t = c.resolvedTheme()
         #expect(t.backdrop == .glass)
         #expect(t.opacity == 50)
         c.island.opacity = 100
-        #expect(c.resolvedTheme(notch: false).backdrop == .solid)
+        #expect(c.resolvedTheme().backdrop == .solid)
         c.island.opacity = 5
-        #expect(c.resolvedTheme(notch: false).opacity == 20, "never less than readable")
+        #expect(c.resolvedTheme().opacity == 20, "never less than readable")
     }
 
     @Test func theSystemAccentOnlyReplacesTheStandardOne() {
@@ -173,9 +184,9 @@ import Testing
         c.general.systemAccent = true
         let pink = RGBA(0xFF, 0x2D, 0x55)
         c.theme = "glass"
-        #expect(c.resolvedTheme(notch: false, systemAccent: pink).accent == pink)
+        #expect(c.resolvedTheme(systemAccent: pink).accent == pink)
         c.theme = "ocean"
-        #expect(c.resolvedTheme(notch: false, systemAccent: pink).accent == RGBA(0x66, 0xCC, 0xFF))
+        #expect(c.resolvedTheme(systemAccent: pink).accent == RGBA(0x66, 0xCC, 0xFF))
     }
 
     @Test func coloursAreReadWithAndWithoutAlpha() {

@@ -100,8 +100,14 @@ they switch it on in Settings.
 - The content of the hanging island is narrower than `expanded_w`: the
   shoulders take 12 points on each side, and the tab's body is inset by another
   14 on each side.
-- On a screen with a notch, the `topInset` at the top of the open island is
-  under the notch; nothing is drawn there. `layout.content` leaves it out.
+- On a screen with a notch, the tabs stand on both sides of it, in the `topInset` at
+  the top of the open island; nothing else is drawn there. `layout.tabBody` is what a
+  tab gets. What a tab puts behind that, out to the island's edges (a cover), it
+  draws in `ground`.
+- `p.edge(value, action)` shows on the island's lower edge how far something is that
+  goes on by itself, open or closed. Only that; with an action the edge can be dragged.
+- A tab's one large line is written with `round: true`; what it says when it has
+  nothing to show, with `p.quiet`.
 - Text fields are placed after drawing, not during it
   (`IslandCanvas.setFields`). Do not add or remove views while drawing.
 - `SVGIcon` reads paths, circles and rectangles filled with a colour or a
@@ -127,7 +133,8 @@ they switch it on in Settings.
 - **Something drawn in the closed island moves only while the island does.**
   What must go on moving is a layer with a repeating animation, not a timer:
   `p.rhythm(in:)` and `RhythmBars`. It is taken away when the island opens,
-  hides or the song stops, and "Reduce motion" keeps it still. Its layer is
+  hides or the song stops, and "Reduce motion" keeps it still. (The edge is too slow
+  to be seen moving: a draw every three seconds is enough for it.) Its layer is
   above the canvas by `zPosition`, which `CALayer.render(in:)` ignores: a
   picture made that way lacks the bars though the screen has them.
 

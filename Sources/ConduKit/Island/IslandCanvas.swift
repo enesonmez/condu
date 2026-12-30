@@ -65,6 +65,55 @@ public enum IslandShape {
     }
 }
 
+/// The line along the island's lower edge that says how far a song, a timer or
+/// the time before an event has come. It fills from left to right, so a press on
+/// it means the place under the pointer.
+public enum IslandEdge {
+    /// How tall the strip is that can be dragged: the room every tab leaves free below itself.
+    static let strip = 14.0
+
+    static func path(_ r: Rect, radius: Double, shoulder: Double, hanging: Bool) -> CGPath {
+        let left = r.x + (hanging ? shoulder : 0), right = r.maxX - (hanging ? shoulder : 0)
+        let rad = max(0, min(radius, (right - left) / 2, r.h / 2))
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: left, y: r.maxY - rad))
+        // As `IslandShape` rounds them.
+        if hanging {
+            p.addQuadCurve(to: CGPoint(x: left + rad, y: r.maxY), control: CGPoint(x: left, y: r.maxY))
+            p.addLine(to: CGPoint(x: right - rad, y: r.maxY))
+            p.addQuadCurve(to: CGPoint(x: right, y: r.maxY - rad), control: CGPoint(x: right, y: r.maxY))
+        } else {
+            p.addArc(tangent1End: CGPoint(x: left, y: r.maxY), tangent2End: CGPoint(x: left + rad, y: r.maxY), radius: rad)
+            p.addArc(tangent1End: CGPoint(x: right, y: r.maxY), tangent2End: CGPoint(x: right, y: r.maxY - rad), radius: rad)
+        }
+        return p
+    }
+
+    /// Into a context already cut to the island's shape, which leaves the inner half of the stroke.
+    static func draw(_ ctx: CGContext, _ edge: EdgeRequest, theme: Theme, _ r: Rect, radius: Double, shoulder: Double, hanging: Bool) {
+        let line = path(r, radius: radius, shoulder: shoulder, hanging: hanging)
+        let s = hanging ? shoulder : 0
+        ctx.saveGState()
+        ctx.setLineWidth(edge.action == nil ? 5 : 8)
+        ctx.setLineCap(.round)
+        ctx.addPath(line)
+        ctx.setStrokeColor(theme.text.alpha(0.16).cg)
+        ctx.strokePath()
+        ctx.clip(to: CGRect(x: r.x + s, y: r.y, width: (r.w - 2 * s) * edge.value, height: r.h))
+        ctx.addPath(line)
+        ctx.setStrokeColor(theme.accent.cg)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    /// Lets the strip be dragged, when the tab gave the edge something to do.
+    static func hit(_ p: Painter, _ layout: IslandLayout) {
+        guard let action = p.edge?.action else { return }
+        let b = layout.body
+        p.hit(Rect(x: b.x, y: b.maxY - strip, w: b.w, h: strip), action, hover: false)
+    }
+}
+
 /// What the canvas needs from whoever owns it.
 protocol CanvasOwner: AnyObject {
     func draw(_ ctx: CGContext, canvas: IslandCanvas)

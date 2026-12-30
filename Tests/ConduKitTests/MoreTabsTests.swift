@@ -1361,7 +1361,7 @@ extension FakeHost {
         let (panel, volumes, _) = made(host)
         func drives() -> Int? { panel.debugState()["drives"] as? Int }
         func picture() -> Data? {
-            let room = Rect(x: 0, y: 0, w: 508, h: 210)
+            let room = Rect(x: 0, y: 0, w: 608, h: 204)
             let drawn = Painter.picture(width: room.w, height: room.h, theme: host.theme) { panel.draw($0, room) }
             return drawn.image?.dataProvider?.data as Data?
         }

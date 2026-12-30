@@ -316,7 +316,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     private func refreshTheme() {
-        theme = config.resolvedTheme(notch: screen.hasNotch && Placement.hangs(config.island), wallpaper: wallpaperTheme,
+        theme = config.resolvedTheme(wallpaper: wallpaperTheme,
                                      systemAccent: RGBA(NSColor.controlAccentColor))
         canvas.setColours(theme)
         blur.material = theme.isLight ? .popover : .hudWindow
@@ -554,6 +554,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         }
         placePicture(pictured?.image, cut: shape, alpha: alpha)
         ctx.restoreGState()
+        // On the edge of the shape as it is now, also while that moves.
+        if let edge = p.edge {
+            ctx.saveGState()
+            ctx.addPath(shape)
+            ctx.clip()
+            ctx.setAlpha(CGFloat(alpha))
+            IslandEdge.draw(ctx, edge, theme: theme, local, radius: cur.radius, shoulder: cur.shoulder, hanging: layout.hanging)
+            ctx.restoreGState()
+        }
         // (An island that was put away may still be asked to draw; nothing moves in it.)
         placeBars(window.isVisible ? p.rhythm : nil)
 
@@ -606,18 +615,11 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     private var hasNotchLayout: Bool { screen.hasNotch && layout.hanging }
 
-    static let tabRowH = 34.0
-
     private func drawOpen(_ p: Painter) {
-        let c = layout.content
-        let order = config.panelOrder
-        let row = Rect(x: c.x + 10, y: c.y + 4, w: c.w - 20, h: IslandController.tabRowH - 4)
-        Tabs.draw(p, row, order, active: active, badges: Dictionary(uniqueKeysWithValues: order.map { ($0, panels[$0]?.badge ?? 0) }))
-        let body = Rect(x: c.x + 14, y: c.y + IslandController.tabRowH + 4, w: c.w - 28,
-                        h: c.h - IslandController.tabRowH - 4 - 12)
-        p.bounds = body
-        panels[active]?.draw(p, body)
-        p.bounds = nil
+        if let panel = panels[active] {
+            OpenIsland.draw(p, layout, panel, config.panelOrder,
+                            badges: Dictionary(uniqueKeysWithValues: config.panelOrder.map { ($0, panels[$0]?.badge ?? 0) }))
+        }
     }
 
     private func drawClosed(_ p: Painter) {
@@ -718,7 +720,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         // It is picked: the field goes on.
         if pickingEmoji, !picking, canvas.hasField { window.makeKey() }
         pickingEmoji = picking
-        return picking || canvas.hasKeyboard || draggingIn || (panels[active]?.holdsOpen ?? false)
+        // (Something is held while the pointer slips off the island: its edge is easily left.)
+        return picking || canvas.pressedAction != nil || canvas.hasKeyboard || draggingIn || (panels[active]?.holdsOpen ?? false)
     }
 
     private func scheduleClose(atLeast least: Double = 0) {
@@ -824,8 +827,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     func scrolled(dy: Double, x: Double, y: Double) {
         guard isOpen else { return }
-        let c = layout.content
-        if y < c.y + IslandController.tabRowH {
+        if y < layout.tabGround.y {
             // Over the tab row the wheel goes through the tabs.
             let order = config.panelOrder
             guard abs(dy) > 2, let i = order.firstIndex(of: active) else { return }
@@ -1039,6 +1041,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             p.ctx.addPath(shape)
             p.ctx.clip()
             self.drawContent(p)
+            if let edge = p.edge {
+                IslandEdge.draw(p.ctx, edge, theme: self.theme, Rect(x: 0, y: 0, w: self.layout.rect.w, h: self.layout.rect.h),
+                                radius: self.layout.radius, shoulder: self.layout.shoulder, hanging: self.layout.hanging)
+            }
         }.image
     }
 
