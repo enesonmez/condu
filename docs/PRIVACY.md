@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed: 27 December 2026. Applies to Condu 0.1.0.
+Last changed: 30 December 2026. Applies to Condu 0.2.0.
 
 **In short:** Condu has no accounts, no ads and no tracking (telemetry).
 Nothing about you reaches the people who make the app. Everything the app

@@ -59,7 +59,7 @@ in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
 
 ### First
 
-- [ ] 0.2.0, and with it the first real update of an installed Condu.
+- [x] 0.2.0, and with it the first real update of an installed Condu.
 - [ ] The MacBook Pro with a Dynamic Island in place of the notch: nobody has tried
       Condu there. Its camera doesn't touch the edge, and macOS' own island may lie
       over Condu's. Find somebody who has one, or say in the README that it is untried.

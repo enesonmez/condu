@@ -692,10 +692,10 @@ Condu does not see it. "Always Allow" lasts until the next update. "Deny"
 loses nothing: the calendars stay locked until you try again.
 
 You can take any permission back under System Settings, Privacy & Security.
-macOS ties a permission to the very copy of the app it was given to, so after
-an update, or when you build Condu yourself, it may have to be given again;
-Condu then waits for your click as it did the first time. Condu never asks for
-an administrator password, for any feature.
+macOS ties a permission to the app's signature. An update should therefore keep
+it, but when you build Condu yourself it may have to be given again; Condu then
+waits for your click as it did the first time. Condu never asks for an
+administrator password, for any feature.
 
 ## What goes online
 

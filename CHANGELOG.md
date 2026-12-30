@@ -5,6 +5,12 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Tried by hand
+
+- The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found
+  by "Look now", put in place and started again in some ten seconds; the data and the
+  Accessibility permission stayed.
+
 ## [0.2.0] - 2026-12-30
 
 Condu gets along with macOS 27: the closed island makes room for the menu bar's icons there too.

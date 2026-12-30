@@ -1,6 +1,6 @@
 # Status
 
-Version 0.1.0, out since 27 December 2026. All seven phases are written; the last one,
+Version 0.2.0, out since 30 December 2026. All seven phases are written; the last one,
 phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](ROADMAP.md).
@@ -79,11 +79,10 @@ and the [keys](GUIDE.md#keys) that work in every app.
   updated.
 - "Start when I log in" works on macOS 26.3.1. macOS 12 needs another way
   of doing it, which nobody has tried.
-- **Updates and the downloaded app.** "Look now" was tried with the real address,
-  but 0.1.0 is the first release, so no real update was ever installed: that was
-  tried with a made-up key, a made-up feed and a server on the same Mac, in a
-  test's folder and not in Applications. Nor is it known yet whether macOS keeps
-  Condu's permissions over an update. The released `.dmg` was downloaded and
+- **Updates and the downloaded app.** One real update was installed, from 0.1.0 to
+  0.2.0 in Applications on macOS 27.3.1: the settings and the notes stayed, and so did
+  the Accessibility permission. The other permissions were not looked at, nor an
+  update on an older macOS. The released `.dmg` was downloaded and
   opened on the Mac it was made on, not on one that never had Condu.
 - Memory and processor use were measured on one Mac only
   ([Performance](GUIDE.md#performance)). What Condu takes from the battery, and any of
