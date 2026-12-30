@@ -277,14 +277,15 @@ sites with `[[ai.apps]]`; there is room for 21 tiles.
 
 **File shelf.** Drag files onto the island and they wait here until you drag
 them out again, into a folder or another app, as a copy or a move. A click
-shows the file in Finder. Only where the files are is kept; the files stay
+shows the file in Finder; rest the pointer on one for its folder and the × that takes it off. Only where the files are is kept; the files stay
 where they were. At most 60.
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/clipboard.png" width="628" alt="The Clipboard tab"></td><td>
 
-**Clipboard.** The text, links, pictures and files you copied while Condu ran:
-click one to copy it again, pin it, search, or drag it out. What a password
+**Clipboard.** The text, links, pictures and files you copied while Condu ran, as cards
+side by side, the newest first; the wheel or two fingers go through them. Click one to copy it
+again, or drag it out; its pin and its × show under the pointer. The search marks what it found. What a password
 manager marks as private is not kept at all. On by default; **Settings,
 Clipboard** switches it off. More under [Your data](#your-data).
 
@@ -391,9 +392,9 @@ ask for Bluetooth the first time you open that list, and Condu does not touch
 Bluetooth before. Bluetooth itself cannot be switched on or off from here.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/tools.png" width="628" alt="The Tools tab: two screenshot buttons and the last two screenshots at the left, two pictures ready to convert and the formats to choose from at the right"></td><td>
+<tr><td width="56%"><img src="pictures/tools.png" width="628" alt="The Tools tab: two screenshot buttons and the last screenshots at the left, two pictures ready to convert and the formats to choose from at the right"></td><td>
 
-**Tools.** Two tiles. **Screenshot:** **Area** opens macOS' own picker (drag
+**Tools.** **Screenshot:** **Area** opens macOS' own picker (drag
 an area, press Space for a window, Esc to leave), **Screen** takes the whole
 display the island is on, and ⌃⇧4 does the first from any app (`hotkey` under
 `[screenshots]`; it is registered only while the Tools tab is switched on).
@@ -403,13 +404,13 @@ reads the screen itself. They are saved as "Screenshot 2026-12-18 at
 03.45.12.png" in `Pictures/Screenshots` (**Settings, Tools** has a menu to
 choose another folder) and, with `copy = true` (the default), also put on the
 clipboard; `sound = true` (also the default) plays macOS' camera sound. A
-button opens the folder and the last two show as small pictures that open on a
+button opens the folder and the last three show as small pictures that open on a
 click and can be dragged out. A popup says "Screenshot taken" or "No
 screenshot" and why. Taking one needs the Screen Recording permission, see
 [Permissions](#permissions). **Convert files:** drop files onto the island
 while this tab is in front (on any other tab a drop still goes to the File
 shelf), or press **Choose files**. Files of one kind are converted together; a
-chip offers each format, a bar shows the progress, **Cancel** stops it, and
+button offers each format, the island's edge shows the progress, **Cancel** stops it, and
 the tab then says "Saved as …" with **Show it** (in Finder) and **More
 files**. The original is only read, and the new file goes **next to it** under
 a name nothing has yet ("report.pdf", then "report 2.pdf"): nothing is ever

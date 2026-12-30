@@ -37,7 +37,7 @@ enum ShotOutcome {
 
 enum ToolsJobs {
     /// The tile shows this many of the newest.
-    static let shown = 2
+    static let shown = 3
     /// The longest side of a small picture, in pixels: about twice what the tile shows.
     static let thumbSide = 240
     /// A larger picture isn't put on the clipboard: the clipboard history wouldn't keep it anyway.

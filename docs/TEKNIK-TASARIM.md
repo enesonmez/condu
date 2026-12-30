@@ -795,7 +795,7 @@ dosyaların **yolları** tutulur (`shelf.json`, en çok 60, en yeni önce, aynı
 iki kez girmez); dosyaların kendisine dokunulmaz. Sekme açılırken dosyalara
 arka planda bakılır (yanıt vermeyen bir ağ diski adayı bekletmez) ve artık
 yerinde olmayanlar düşer; çıkarılmış bir diskteki kalır. Simgesi yalnızca
-yerinde bulunan dosyanın sorulur. Tıklama dosyayı Finder'da gösterir. Dışarı sürükleme "Copy"
+yerinde bulunan dosyanın sorulur. Üzerine dosya tutulurken (`Panel.filesHeld`) sekme yalnızca nereye bırakılacağını söyler. Tıklama dosyayı Finder'da gösterir. Dışarı sürükleme "Copy"
 ya da "Move" kipindedir (kip de dosyada saklanır): Condu yalnızca dosya adresini
 verir ve hangi işleme izin verdiğini söyler; kopyalamayı ya da taşımayı
 bırakılan uygulama yapar. Taşıma gerçekleştiyse dosya raftan düşer, kopyada
@@ -813,6 +813,9 @@ kalır.
   bakılır: kimi uygulamalar panoyu önce boşaltır, kopyalananı bir an sonra,
   sayacı yeniden değiştirmeden koyar (WhatsApp bir resimde yaklaşık 0,2 sn).
   `[clipboard] enabled = false` iken zamanlayıcı yoktur ve hiçbir şey alınmaz.
+- **Kartlar.** Geçmiş yana kayar (`Painter.scroll(across:)`), yalnızca görünen kartlar çizilir.
+  Küçük resimler kartı dolduracak boyda yapılır (`thumbSide`); en çok `mostThumbs` tanesi
+  tutulur, görünenlerden uzak olanlar önce bırakılır.
 - **Ne alınır.** Sırayla: dosya adresleri (yalnızca yolları), metin
   (`longestText`'ten uzunu kesilir; tek bir bağlantıysa tür "link"), PNG ya da TIFF
   resim (PNG'ye çevrilir, 24 MB'tan büyüğü alınmaz).
@@ -1562,7 +1565,7 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
 - **Kısayol** (`[screenshots] hotkey`) Arama'nınkiyle aynı hizmetten geçer
   (`AppServices.syncHotkeys`, bölüm 18) ve yalnızca Araçlar sekmesi açık
   konumdayken kaydedilir.
-- **Sekme küçük resimler gösterir:** klasördeki en yeni iki PNG sekme açılınca
+- **Sekme küçük resimler gösterir:** klasördeki en yeni üç PNG sekme açılınca
   küçük okunur (`ToolsJobs.newest`), kapanınca bırakılır; tıklamak açar,
   sürüklemek dışarı verir (`draggable`). Hepsi yalnızca okuma.
 

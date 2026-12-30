@@ -60,46 +60,69 @@ final class ShelfPanel: Panel {
 
     override func draw(_ p: Painter, _ r: Rect) {
         load()
-        let (head, body) = r.cutTop(26)
-        p.heading(shelf.paths.isEmpty ? tr("File shelf") : "\(tr("File shelf")) · \(shelf.paths.count)", in: head.inset(dx: 4, dy: 0).cutRight(200).1)
-        // What dragging out does.
-        var x = head.maxX
-        if !shelf.paths.isEmpty {
-            let clear = tr("Clear")
-            let cw = p.measure(clear, size: 11.5, weight: .medium).w + 22
-            p.button(clear, in: Rect(x: x - cw, y: head.y + 1, w: cw, h: 24), Action("shelf.clear"), size: 11.5)
-            x -= cw + 10
-        }
-        let moveW = p.measure(tr("Move"), size: 11.5, weight: .medium).w + 20
-        let copyW = p.measure(tr("Copy"), size: 11.5, weight: .medium).w + 20
-        p.chip(tr("Move"), x: x - moveW, y: head.y + 1, h: 24, Action("shelf.mode", "move"), selected: shelf.move)
-        p.chip(tr("Copy"), x: x - moveW - 4 - copyW, y: head.y + 1, h: 24, Action("shelf.mode", "copy"), selected: !shelf.move)
-
-        let area = body.cutTop(6).1
-        guard !shelf.paths.isEmpty else {
-            p.empty("tray", tr("Nothing on the shelf"), tr("Drag files onto the island. They wait here until you drag them out again."), in: area)
+        if filesHeld {
+            p.edge(1)
+            p.quiet(tr("Drop here"), tr("They wait here until you drag them out again."), in: r)
             return
         }
+        guard !shelf.paths.isEmpty else {
+            p.quiet(tr("Nothing on the shelf"), tr("Drag files onto the island. They wait here until you drag them out again."), in: r)
+            return
+        }
+        let wide = r.w >= 560
+        let (side, rest) = r.cutLeft(wide ? 156 : 150)
+        drawStanding(p, side)
+        let area = rest.cutLeft(wide ? 24 : 12).1
         let columns = max(3, Int(area.w / 92))
-        let cellW = (area.w - 5) / Double(columns), cellH = 78.0
+        let cellW = (area.w - 5) / Double(columns), cellH = 90.0
         let rows = (shelf.paths.count + columns - 1) / columns
         p.scroll(in: area, contentHeight: Double(rows) * cellH, &scroll) { offset in
             for (i, path) in shelf.paths.enumerated() {
                 let cell = Rect(x: area.x + cellW * Double(i % columns), y: area.y - offset + cellH * Double(i / columns), w: cellW, h: cellH)
-                    .inset(dx: 3, dy: 3)
+                    .inset(dx: 3, dy: 2)
                 guard cell.maxY > area.y, cell.y < area.maxY else { continue }
                 // By its path, not its place: the list can get shorter under a press (see `look`).
-                p.hit(cell, Action("shelf.item", path), radius: 10, draggable: true)
-                let icon = Rect(x: cell.midX - 18, y: cell.y + 6, w: 36, h: 36)
+                p.hit(cell, Action("shelf.item", path), radius: 16, draggable: true)
+                let icon = Rect(x: cell.midX - 22, y: cell.y + 7, w: 44, h: 44)
                 if there.contains(path), let img = host.services.files.icon(path) { p.image(img, in: icon, fit: true) } else {
-                    p.symbol("doc", in: icon, size: 22, color: p.subtext)
+                    p.symbol("doc", in: icon, size: 26, color: p.subtext)
                 }
-                p.text((path as NSString).lastPathComponent, in: Rect(x: cell.x + 4, y: icon.maxY + 4, w: cell.w - 8, h: 26), size: 10.5,
-                       align: .centre, lines: 2)
-                p.iconButton("xmark", in: Rect(x: cell.maxX - 20, y: cell.y + 2, w: 18, h: 18), Action("shelf.remove", path), size: 7.5,
-                             color: p.subtext.alpha(0.8))
+                p.text((path as NSString).lastPathComponent, in: Rect(x: cell.x + 4, y: icon.maxY + 3, w: cell.w - 8, h: 29), size: 11,
+                       align: .centre, lines: 2, top: true)
+                // What takes it off shows under the pointer.
+                let off = Rect(x: cell.maxX - 23, y: cell.y + 3, w: 20, h: 20)
+                p.hit(off, Action("shelf.remove", path), radius: 10)
+                if pointedAt(p) == path { p.symbol("xmark", in: off, size: 9, color: p.subtext, weight: .medium) }
             }
         }
+    }
+
+    private func pointedAt(_ p: Painter) -> String? {
+        p.hovered.flatMap { ["shelf.item", "shelf.remove"].contains($0.id) ? $0.arg : nil }
+    }
+
+    /// How many there are, or the one under the pointer; what dragging out does, and what clears the shelf.
+    private func drawStanding(_ p: Painter, _ r: Rect) {
+        let h = p.figure(String(shelf.paths.count), in: Rect(x: r.x, y: r.y + 4, w: r.w, h: 46), size: 64) + 12
+        let (foot, top) = r.cutBottom(64)
+        let words = top.cutTop(h).1
+        if let path = pointedAt(p) {
+            let name = (path as NSString).lastPathComponent, nameH = p.measure(name, size: 13, weight: .semibold, width: r.w, lines: 2).h
+            p.text(name, in: words.cutTop(nameH).0, size: 13, weight: .semibold, lines: 2, top: true)
+            p.text(SearchRank.shortFolder((path as NSString).deletingLastPathComponent, home: NSHomeDirectory()), in: words.cutTop(nameH + 2).1.cutTop(30).0,
+                   size: 11, color: p.subtext, lines: 2, top: true)
+        } else {
+            let shelf = tr("File shelf")
+            p.text(shelf, in: words.cutTop(18).0, size: p.size(of: shelf, upTo: 14, in: r.w, weight: .semibold), weight: .semibold)
+        }
+        let (both, below) = foot.cutTop(28)
+        p.fill(both, p.veil(0.10), radius: 14)
+        for (half, word, mode) in zip(both.columns(2, gap: 0), [("Copy", "copy"), ("Move", "move")]).map({ ($0, tr($1.0), $1.1) }) {
+            p.button(word, in: half, Action("shelf.mode", mode), style: shelf.move == (mode == "move") ? .accent : .plain,
+                     size: p.size(of: word, upTo: 12, in: half.w - 17))
+        }
+        let clear = tr("Clear"), w = min(r.w, p.measure(clear, size: 12, weight: .medium).w + 42)
+        p.button(clear, in: below.cutBottom(28).0.cutLeft(w).0, Action("shelf.clear"), symbol: "trash")
     }
 
     override func act(_ action: Action) {

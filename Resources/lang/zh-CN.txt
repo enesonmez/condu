@@ -206,7 +206,6 @@ This file can't be made into that format	此文件无法转换为该格式
 This file couldn't be converted	无法转换此文件
 This is the newest	已是最新版本
 Thunderstorm	雷暴
-To {}  ·  {}%	转换为 {}  ·  {}%
 Today	今天
 Today {} to {}	今天 {} 至 {}
 Today's	今日
@@ -289,7 +288,6 @@ Nothing you copy is kept.	不会保留你复制的内容。
 Opened lately	最近打开
 Pause	暂停
 Pause the island	暂停灵动岛
-Picture	图片
 Pictures	图片
 Press + to write one.	按 + 新建一条。
 Private	私密
@@ -564,3 +562,7 @@ All done	全部完成
 OK	好
 left of {} min	剩余，共 {} 分钟
 Where are you?	你在哪里？
+Latest	最近
+Drop here	拖放到这里
+They wait here until you drag them out again.	它们会在这里等你再拖出去。
+To {}	转换为 {}

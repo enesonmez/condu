@@ -270,7 +270,7 @@ public final class Painter {
     static let longestLine = 1000
 
     private func attributed(_ s: String, _ size: Double, _ weight: NSFont.Weight, _ color: RGBA, _ align: TextAlign,
-                            _ lines: Int, _ digits: Bool, _ round: Bool) -> NSAttributedString {
+                            _ lines: Int, _ digits: Bool, _ round: Bool) -> NSMutableAttributedString {
         let para = NSMutableParagraphStyle()
         para.alignment = align == .left ? .left : align == .centre ? .center : .right
         para.lineBreakMode = lines == 1 ? .byTruncatingTail : .byWordWrapping
@@ -306,10 +306,15 @@ public final class Painter {
     /// Draws `s` inside `r`, centred vertically; too long a text ends in "…".
     public func text(_ s: String, in r: Rect, size: Double = 13, weight: NSFont.Weight = .regular, color: RGBA? = nil,
                      align: TextAlign = .left, lines: Int = 1, digits: Bool = false,
-                     top: Bool = false, round: Bool = false) {
+                     top: Bool = false, round: Bool = false, mark: String = "") {
         guard !s.isEmpty, r.w > 1, r.h > 1 else { return }
         note(r, "text \"\(s.prefix(24))\"")
         let a = attributed(s, size, weight, color ?? theme.text, align, lines, digits, round)
+        // What was searched for, in the accent colour.
+        if !mark.isEmpty {
+            let found = a.mutableString.range(of: mark, options: [.caseInsensitive, .diacriticInsensitive])
+            if found.location != NSNotFound { a.addAttribute(.foregroundColor, value: accent.ns, range: found) }
+        }
         let lh = Painter.lineHeight(size, weight, round: round)
         var h = lh
         // One line is always as high as a line: measuring it would be for nothing.
@@ -575,9 +580,11 @@ public final class Painter {
     }
 
     /// A list that scrolls. `body` draws all of it, moved up by the offset it
-    /// is given; what is outside `r` is cut off, clicks too.
-    public func scroll(in r: Rect, contentHeight: Double, _ scroll: inout Scroll, _ body: (Double) -> Void) {
-        scroll.fit(content: contentHeight, view: r.h)
+    /// is given (to the left when it goes `across`; `contentHeight` is then how wide it is);
+    /// what is outside `r` is cut off, clicks too.
+    public func scroll(in r: Rect, contentHeight: Double, across: Bool = false, _ scroll: inout Scroll, _ body: (Double) -> Void) {
+        let view = across ? r.w : r.h
+        scroll.fit(content: contentHeight, view: view)
         if !live { scroll.settle() }
         if dt > 0 { scroll.step(dt) }
         if scroll.moving { requestFrame() }
@@ -588,10 +595,9 @@ public final class Painter {
         clip(r) { body(offset) }
         bounds = checks
         guard scroll.limit > 0 else { return }
-        // A thin bar at the right says where in the list this is.
-        let barH = max(18, r.h * r.h / contentHeight)
-        let barY = r.y + (r.h - barH) * (offset / scroll.limit)
-        fill(Rect(x: r.maxX - 3, y: barY, w: 3, h: barH), veil(0.22), radius: 1.5)
+        // A thin bar at the right (below) says where in the list this is.
+        let bar = max(18, view * view / contentHeight), at = (view - bar) * (offset / scroll.limit)
+        fill(across ? Rect(x: r.x + at, y: r.maxY - 3, w: bar, h: 3) : Rect(x: r.maxX - 3, y: r.y + at, w: 3, h: bar), veil(0.22), radius: 1.5)
     }
 
     /// A place to type. Live, the view puts a real text field there (with the
@@ -607,6 +613,17 @@ public final class Painter {
         } else {
             text(value, in: r, size: size, lines: multiline ? 20 : 1, top: multiline)
         }
+    }
+
+    /// The outline of a place to drop files on.
+    public func dashed(_ r: Rect, radius: Double, _ color: RGBA) {
+        ctx.saveGState()
+        ctx.addPath(path(r.inset(1), radius))
+        ctx.setStrokeColor(color.cg)
+        ctx.setLineWidth(1.5)
+        ctx.setLineDash(phase: 0, lengths: [6, 5])
+        ctx.strokePath()
+        ctx.restoreGState()
     }
 
     // MARK: Checks for the drawing tests

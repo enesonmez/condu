@@ -603,6 +603,15 @@ extension FakeHost {
         let p = Draw.panel(panel, "shelf/files")
         Draw.panel(panel, "shelf/files-narrow", w: Draw.narrow.w)
         Draw.panel(panel, "shelf/files-light", theme: Theme.builtins().first { $0.name == "light" }!.theme)
+        // The one under the pointer is named at the left. While files are held over the island it says where they go.
+        Painter.picture(width: Draw.usual.w, height: Draw.usual.h, theme: host.theme) { q in
+            q.hovered = Action("shelf.item", urls[2].path)
+            let drawn = TextWork.count { panel.draw(q, Rect(x: 0, y: 0, w: Draw.usual.w, h: Draw.usual.h)) }.drawn
+            #expect(drawn.filter { $0 == urls[2].lastPathComponent }.count == 2)
+        }
+        panel.filesHeld = true
+        #expect(Draw.panel(panel, "shelf/held-over")?.edge?.value == 1)
+        panel.filesHeld = false
         #expect(panel.debugState()["count"] as? Int == 12)
         #expect(p?.hits.region(for: Action("shelf.item", urls[0].path))?.draggable == true)
         let kept: Shelf = host.kept("shelf.json", Shelf())
@@ -873,7 +882,7 @@ extension FakeHost {
         panel.stop()
     }
 
-    @Test func aRowReadsNoMoreOfALongTextThanItCanShow() {
+    @Test func aCardReadsNoMoreOfALongTextThanItCanShow() {
         let host = FakeHost()
         let (panel, board) = made(host)
         board.copy(PasteboardContent(text: "\n  first\n\n second" + String(repeating: "\n", count: 50_000) + "far below"))
@@ -881,7 +890,7 @@ extension FakeHost {
         board.copy(PasteboardContent(text: String(repeating: "{\"minified\":true},", count: 5000)))
         panel.look()
         let drawn = TextWork.count { Draw.panel(panel, "clipboard/long") }.drawn
-        #expect(drawn.contains("first ⏎ second"), "the lines after the first letters are not looked for")
+        #expect(drawn.contains("first\nsecond"), "the lines after the first letters are not looked for")
         panel.stop()
     }
 
@@ -1182,9 +1191,48 @@ extension FakeHost {
         #expect(pictureFiles(host).isEmpty)
     }
 
-    @Test func aStripIsMadeLargeEnoughToFillItsSquare() {
-        #expect(ClipboardPanel.thumbSide(1600, 1000) == 102 && ClipboardPanel.thumbSide(64, 64) == 64)
-        #expect(ClipboardPanel.thumbSide(1600, 100) == 1024 && ClipboardPanel.thumbSide(0, 0) == 64)
+    @Test func aPictureIsMadeLargeEnoughToFillItsCard() {
+        #expect(ClipboardPanel.thumbSide(1600, 1000) == 384 && ClipboardPanel.thumbSide(64, 64) == 264 && ClipboardPanel.thumbSide(1000, 1600) == 423)
+        #expect(ClipboardPanel.thumbSide(1600, 100) == 1024 && ClipboardPanel.thumbSide(0, 0) == 264)
+    }
+
+    @Test func onlyTheSmallPicturesNearTheViewAreHeld() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        for i in 0..<(ClipboardPanel.mostThumbs + 12) {
+            board.copy(PasteboardContent(png: Self.png(20 + i, 20, .red)))
+            panel.look()
+        }
+        panel.opened()
+        for _ in 0..<40 {
+            Draw.panel(panel, "clipboard/many-pictures")
+            panel.scrolled(dy: -150, x: 10, y: 60)
+        }
+        let p = Draw.panel(panel, "clipboard/many-pictures-end")
+        #expect(p?.hits.region(for: Action("clip.copy", "1")) != nil, "the wheel goes through the cards to the oldest")
+        #expect((panel.debugState()["thumbs"] as? Int ?? 99) <= ClipboardPanel.mostThumbs + 6)
+        panel.stop()
+    }
+
+    @Test func whatPinsACardOrTakesItAwayShowsUnderThePointer() {
+        let host = FakeHost()
+        let (panel, board) = made(host)
+        for text in ["one", "two"] {
+            board.copy(PasteboardContent(text: text))
+            panel.look()
+        }
+        panel.opened()
+        func picture(_ on: String?) -> Data? {
+            Painter.picture(width: Draw.usual.w, height: Draw.usual.h, theme: host.theme) { p in
+                p.hovered = on.map(Action.init(parsing:))
+                panel.draw(p, Rect(x: 0, y: 0, w: Draw.usual.w, h: Draw.usual.h))
+            }.image?.dataProvider?.data as Data?
+        }
+        let off = picture(nil), on = picture("clip.copy:1"), over = picture("clip.delete:1")
+        #expect(off != on && on != over)
+        panel.act(Action("clip.pin", "1"))
+        #expect(picture(nil) != off, "a pinned one always says so")
+        panel.stop()
     }
 
     @Test func aPictureIsNotKeptWhenTheHistoryWasStoppedMeanwhile() {

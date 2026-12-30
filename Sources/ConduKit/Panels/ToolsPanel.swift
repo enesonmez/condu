@@ -288,63 +288,44 @@ final class ToolsPanel: Panel {
     // MARK: Drawing
 
     private static let gap = 8.0
-    private static let pad = 12.0
-    private static let headH = 20.0
+    private static let headH = 28.0
     private static let buttonH = 30.0
-    private static let chipH = 26.0
+    private static let chipH = 28.0
 
     override func draw(_ p: Painter, _ r: Rect) {
-        let gap = ToolsPanel.gap
-        let (left, rest) = r.cutLeft(((r.w - gap) * 0.45).rounded())
+        let wide = r.w >= 560
+        let (left, rest) = r.cutLeft(wide ? 262 : 204)
         drawShots(p, left)
-        drawConvert(p, rest.cutLeft(gap).1)
-    }
-
-    /// The tile's card and its title; gives back what is under the title.
-    private func tile(_ p: Painter, _ r: Rect, _ title: String, corner: (symbol: String, action: Action, size: Double)?,
-                      aside: String = "") -> Rect {
-        p.card(r, radius: 14)
-        let inner = r.inset(ToolsPanel.pad)
-        var head = Rect(x: inner.x, y: inner.y, w: inner.w, h: ToolsPanel.headH)
-        if let c = corner {
-            let (button, left) = head.cutRight(24)
-            p.iconButton(c.symbol, in: button.centred(w: 24, h: 24), c.action, size: c.size, color: p.subtext)
-            head = left.cutRight(4).1
-        }
-        if !aside.isEmpty {
-            let w = min(head.w * 0.4, p.measure(aside, size: 11).w + 2)
-            let (side, left) = head.cutRight(w)
-            p.text(aside, in: side, size: 11, color: p.subtext, align: .right)
-            head = left.cutRight(6).1
-        }
-        p.text(title, in: head, size: 12.5, weight: .semibold)
-        return inner.cutTop(ToolsPanel.headH + 8).1
+        drawConvert(p, rest.cutLeft(wide ? 30 : 18).1)
     }
 
     private func drawShots(_ p: Painter, _ r: Rect) {
-        let body = tile(p, r, tr("Screenshot"), corner: ("folder", Action("tools.folder"), 11),
-                        aside: Hotkeys.shown(host.config.screenshots.hotkey))
+        let (head, body) = r.cutTop(ToolsPanel.headH)
+        let (folder, afterFolder) = head.cutRight(26)
+        p.iconButton("folder", in: folder.centred(w: 26, h: 26), Action("tools.folder"), size: 13, color: p.subtext)
+        let key = Hotkeys.shown(host.config.screenshots.hotkey), keyW = key.isEmpty ? 0 : p.measure(key, size: 12, weight: .semibold).w + 4
+        let (keyR, title) = afterFolder.cutRight(4).1.cutRight(keyW)
+        p.text(key, in: keyR, size: 12, weight: .semibold, color: p.subtext, align: .right)
+        p.headline(tr("Screenshot"), in: title.cutRight(6).1, size: 21)
+
         let gap = ToolsPanel.gap
-        let (buttons, under) = body.cutTop(ToolsPanel.buttonH)
-        let (area, screen) = buttons.cutLeft(((buttons.w - gap) / 2).rounded())
-        p.button(tr("Area"), in: area, Action("tools.area"), symbol: "rectangle.dashed", size: 12, enabled: !shooting)
-        p.button(tr("Screen"), in: screen.cutLeft(gap).1, Action("tools.screen"), symbol: "display", size: 12, enabled: !shooting)
-        let row = under.cutTop(10).1
+        let (buttons, under) = body.cutTop(8).1.cutTop(40)
+        for (cell, word, id, sign) in zip(buttons.columns(2, gap: gap), [("Area", "tools.area", "rectangle.dashed"), ("Screen", "tools.screen", "display")]).map({ ($0, tr($1.0), $1.1, $1.2) }) {
+            p.button(word, in: cell, Action(id), symbol: sign, size: 13, enabled: !shooting)
+        }
         if permissionNote {
-            drawPermission(p, row)
+            drawPermission(p, under.cutTop(10).1)
             return
         }
         guard !thumbs.isEmpty else {
-            p.text(tr("The last ones show here"), in: row.inset(dx: 6, dy: 0), size: 11.5, color: p.subtext, align: .centre, lines: 2)
+            p.text(tr("The last ones show here"), in: under.cutTop(12).1.cutTop(32).0, size: 12, color: p.subtext, lines: 2, top: true)
             return
         }
-        let shown = ToolsJobs.shown
-        let w = ((row.w - gap * Double(shown - 1)) / Double(shown)).rounded(.down)
-        for (i, thumb) in thumbs.prefix(shown).enumerated() {
-            let cell = Rect(x: row.x + Double(i) * (w + gap), y: row.y, w: w, h: row.h)
-            p.fill(cell, p.veil(0.05), radius: 8)
-            p.hit(cell, Action("tools.shot", String(i)), radius: 8, draggable: true)
-            p.image(thumb.image, in: Tools.fitted(w: thumb.w, h: thumb.h, in: cell.inset(4)), radius: 4)
+        let (row, above) = under.cutBottom(60)
+        p.text(tr("Latest"), in: above.cutBottom(24).0.cutTop(16).0, size: 12, weight: .medium, color: p.subtext)
+        for (i, (thumb, cell)) in zip(thumbs, row.columns(ToolsJobs.shown, gap: gap)).enumerated() {
+            p.image(thumb.image, in: cell, radius: 12)
+            p.hit(cell, Action("tools.shot", String(i)), radius: 12, draggable: true)
         }
     }
 
@@ -359,43 +340,47 @@ final class ToolsPanel: Panel {
     }
 
     private func drawConvert(_ p: Painter, _ r: Rect) {
-        let canClear: Bool
         switch convert.state {
-        case .ready, .done: canClear = true
-        case .empty, .running: canClear = false
+        case .empty: drawEmpty(p, r)
+        case .ready(let kind, let files): drawReady(p, r, kind, files)
+        case .running(_, let to, let part, let kind, let files): drawRunning(p, r, to, part, kind, files)
+        case .done(let outcome): drawDone(p, r, outcome)
         }
-        let body = tile(p, r, tr("Convert files"), corner: canClear ? ("xmark", Action("tools.clear"), 9) : nil)
-        switch convert.state {
-        case .empty: drawEmpty(p, body)
-        case .ready(let kind, let files): drawReady(p, body, kind, files)
-        case .running(_, let to, let part, let kind, let files): drawRunning(p, body, to, part, kind, files)
-        case .done(let outcome): drawDone(p, body, outcome)
-        }
+    }
+
+    /// What it is about, large, with what puts it away. Gives back where it ends.
+    private func headed(_ p: Painter, _ r: Rect, _ title: String) -> Double {
+        let (corner, words) = r.cutRight(30)
+        p.iconButton("xmark", in: Rect(x: corner.maxX - 24, y: r.y + 2, w: 24, h: 24), Action("tools.clear"), size: 10, color: p.subtext)
+        return r.y + p.headline(title, in: words, size: 26)
     }
 
     /// The line under the name: two lines at most; gives back where it ends.
     @discardableResult
     private func hint(_ p: Painter, _ s: String, x: Double, y: Double, w: Double, bad: Bool) -> Double {
-        let h = p.measure(s, size: 11.5, width: w, lines: 2).h
-        p.text(s, in: Rect(x: x, y: y, w: w, h: h), size: 11.5, color: bad ? Painter.orange : p.subtext, lines: 2, top: true)
+        let h = p.measure(s, size: 12.5, width: w, lines: 2).h
+        p.text(s, in: Rect(x: x, y: y, w: w, h: h), size: 12.5, color: bad ? Painter.orange : p.subtext, lines: 2, top: true)
         return y + h
     }
 
     private func drawEmpty(_ p: Painter, _ r: Rect) {
-        let (foot, top) = r.cutBottom(ToolsPanel.buttonH)
-        let (icon, words) = top.cutTop(30)
-        p.symbol(["arrow.down.doc", "doc"], in: icon, size: 22, color: p.subtext)
-        let said = convert.trouble ?? tr("Drop pictures, videos or documents here")
-        let h = p.measure(said, size: 11.5, width: words.w - 8, lines: 2).h
-        p.text(said, in: Rect(x: words.x + 4, y: words.y + 4, w: words.w - 8, h: h), size: 11.5,
-               color: convert.trouble == nil ? p.subtext : Painter.orange, align: .centre, lines: 2, top: true)
-        let label = tr("Choose files")
-        let w = min(foot.w, max(120, p.measure(label, size: 12, weight: .medium).w + 32))
-        p.button(label, in: Rect(x: foot.midX - w / 2, y: foot.y, w: w, h: foot.h), Action("tools.choose"))
+        let (head, below) = r.cutTop(ToolsPanel.headH)
+        p.headline(tr("Convert files"), in: head, size: 21)
+        let box = below.cutTop(8).1
+        p.dashed(box, radius: 22, filesHeld ? p.accent : p.subtext.alpha(0.55))
+        let said = convert.trouble ?? tr("Drop pictures, videos or documents here"), room = box.inset(dx: 16, dy: 0)
+        let h = p.measure(said, size: 12.5, width: room.w, lines: 3).h
+        var y = box.midY - (28 + h + 12 + ToolsPanel.buttonH) / 2
+        p.symbol(["arrow.down.doc", "doc"], in: Rect(x: room.x, y: y, w: room.w, h: 24), size: 21, color: filesHeld ? p.accent : p.subtext)
+        y += 28
+        p.text(said, in: Rect(x: room.x, y: y, w: room.w, h: h), size: 12.5, color: convert.trouble == nil ? p.subtext : Painter.orange,
+               align: .centre, lines: 3, top: true)
+        let label = tr("Choose files"), w = min(room.w, p.measure(label, size: 12, weight: .medium).w + 32)
+        p.button(label, in: Rect(x: box.midX - w / 2, y: y + h + 12, w: w, h: ToolsPanel.buttonH), Action("tools.choose"))
     }
 
     private func drawReady(_ p: Painter, _ r: Rect, _ kind: FileKind, _ files: [String]) {
-        p.text(Tools.called(kind, files), in: Rect(x: r.x, y: r.y, w: r.w, h: 18), size: 13, weight: .semibold)
+        let top = headed(p, r, Tools.called(kind, files))
         let missing = kind.needsOffice && !office
         let said: String
         if let trouble = convert.trouble, chosen == nil {
@@ -409,7 +394,7 @@ final class ToolsPanel: Panel {
         } else {
             said = tr("Make it…")
         }
-        let end = hint(p, said, x: r.x, y: r.y + 20, w: r.w, bad: convert.trouble != nil && chosen == nil)
+        let end = hint(p, said, x: r.x, y: top + 2, w: r.w, bad: convert.trouble != nil && chosen == nil)
 
         // The chips, wrapping onto the next row when they don't fit.
         var chips: [(label: String, action: Action, enabled: Bool, strong: Bool)] = Tools.offers(kind, files, office: office).map {
@@ -418,7 +403,7 @@ final class ToolsPanel: Panel {
         if missing { chips.append((tr("Get LibreOffice"), Action("tools.office"), true, false)) }
         if convert.needsFolder { chips.append((tr("Choose a folder…"), Action("tools.where"), true, true)) }
         let h = ToolsPanel.chipH, gap = 6.0
-        var x = r.x, y = end + 8
+        var x = r.x, y = end + 10
         for chip in chips {
             let w = min(r.w, p.measure(chip.label, size: 11.5, weight: .medium).w + 22)
             if x + w > r.maxX + 0.5 {
@@ -443,24 +428,25 @@ final class ToolsPanel: Panel {
     }
 
     private func drawRunning(_ p: Painter, _ r: Rect, _ to: ConvertTo, _ part: Double, _ kind: FileKind, _ files: [String]) {
-        p.text(Tools.called(kind, files), in: Rect(x: r.x, y: r.y, w: r.w, h: 18), size: 13, weight: .semibold)
-        let percent = Int((part * 100).rounded(.down))
-        let end = hint(p, convert.trouble ?? trf("To {}  ·  {}%", Tools.label(to), percent), x: r.x, y: r.y + 20, w: r.w,
-                       bad: convert.trouble != nil)
-        p.progress(in: Rect(x: r.x, y: end + 10, w: r.w, h: 6), value: part)
-        let foot = r.cutBottom(ToolsPanel.buttonH).0
-        let label = tr("Cancel")
-        let w = min(foot.w, max(90, p.measure(label, size: 12, weight: .medium).w + 32))
-        p.button(label, in: Rect(x: foot.x, y: foot.y, w: w, h: foot.h), Action("tools.cancel"), enabled: stopFlag?.isSet != true)
+        p.edge(part)
+        let (foot, top) = r.cutBottom(ToolsPanel.buttonH)
+        let h = p.figure("\(Int((part * 100).rounded(.down)))%", in: Rect(x: r.x, y: r.y + 4, w: r.w, h: 46), size: 64, color: p.accent, digits: true) + 14
+        let name = Tools.called(kind, files), nameH = p.measure(name, size: 13.5, weight: .semibold, width: r.w, lines: 2).h
+        p.text(name, in: top.cutTop(h).1.cutTop(nameH).0, size: 13.5, weight: .semibold, lines: 2, top: true)
+        hint(p, convert.trouble ?? trf("To {}", Tools.label(to)), x: r.x, y: r.y + h + nameH + 2, w: r.w, bad: convert.trouble != nil)
+        let label = tr("Cancel"), w = min(foot.w, p.measure(label, size: 12, weight: .medium).w + 32)
+        p.button(label, in: foot.cutLeft(w).0, Action("tools.cancel"), enabled: stopFlag?.isSet != true)
     }
 
     private func drawDone(_ p: Painter, _ r: Rect, _ outcome: ConvertOutcome) {
-        p.text(Tools.madeText(outcome.made), in: Rect(x: r.x, y: r.y, w: r.w, h: 18), size: 13, weight: .semibold)
-        hint(p, convert.trouble ?? Tools.restText(outcome), x: r.x, y: r.y + 20, w: r.w, bad: convert.trouble != nil || !outcome.failed.isEmpty)
+        let top = headed(p, r, Tools.madeText(outcome.made))
+        hint(p, convert.trouble ?? Tools.restText(outcome), x: r.x, y: top + 2, w: r.w, bad: convert.trouble != nil || !outcome.failed.isEmpty)
         let foot = r.cutBottom(ToolsPanel.buttonH).0
-        let (show, more) = foot.cutLeft(((foot.w - ToolsPanel.gap) / 2).rounded())
-        p.button(tr("Show it"), in: show, Action("tools.show"), symbol: "folder", size: 12)
-        p.button(tr("More files"), in: more.cutLeft(ToolsPanel.gap).1, Action("tools.choose"), size: 12)
+        let words = [tr("Show it"), tr("More files")]
+        let size = p.size(of: words.joined(), upTo: 12, in: foot.w - 42 - 26 - 6)
+        let (show, more) = foot.cutLeft(p.measure(words[0], size: size, weight: .medium).w + 42)
+        p.button(words[0], in: show, Action("tools.show"), style: .accent, symbol: "folder", size: size)
+        p.button(words[1], in: more.cutLeft(6).1.cutLeft(p.measure(words[1], size: size, weight: .medium).w + 26).0, Action("tools.choose"), size: size)
     }
 
     // MARK: For the tests

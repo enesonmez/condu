@@ -72,7 +72,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var followTimer: Timer?
     private var outsideClicks: [Any] = []
     private(set) var focusNext: String?
-    private var draggingIn = false
+    private var draggingIn = false {
+        didSet { if !draggingIn { panels.values.forEach { $0.filesHeld = false } } }
+    }
     private var wallpaperTheme: Theme?
     private var needsRelayout = false
 
@@ -871,12 +873,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         let taker = [active, .shelf].first { panels[$0]?.accepts(urls) == true }
         guard let tab = taker else { return false }
         draggingIn = true
+        panels[tab]?.filesHeld = true
         expand(tab)
+        canvas.needsDisplay = true
         return true
     }
 
     func dragExited() {
         draggingIn = false
+        canvas.needsDisplay = true
         // While something is dragged nobody says that the pointer left. (After Esc it is still here.)
         pointer(inside: e2ePointer ?? NSMouseInRect(pointerSpot, place, false))
     }

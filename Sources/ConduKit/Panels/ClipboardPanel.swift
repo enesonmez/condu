@@ -37,8 +37,14 @@ final class ClipboardPanel: Panel {
 
     /// The longest text kept; more is cut off.
     static let longestText = 100_000
-    /// How large a small picture is made, by its longest side: the shorter one fills the list's 32 points, also of a strip.
-    static func thumbSide(_ w: Int, _ h: Int) -> Int { min(1024, 64 * max(w, h, 1) / max(1, min(w, h))) }
+    /// How large a small picture is made, by its longest side: it fills its part of a card (`cardW` by 120 points), also a strip.
+    static func thumbSide(_ w: Int, _ h: Int) -> Int {
+        let (w, h) = (Double(max(1, w)), Double(max(1, h)))
+        return min(1024, Int((max(w, h) * max(2 * cardW / w, 240 / h)).rounded(.up)))
+    }
+    static let cardW = 132.0
+    /// No more small pictures than this are held; those off the view go first.
+    static let mostThumbs = 24
 
     init(host: PanelHost) {
         super.init(id: .clipboard, host: host)
@@ -271,11 +277,10 @@ final class ClipboardPanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         load()
         guard host.config.clipboard.enabled else {
-            p.ask("doc.on.clipboard", tr("Clipboard history is off"), tr("Nothing you copy is kept."),
-                  button: tr("Turn it on"), Action("clip.enable"), in: r)
+            p.quiet(tr("Clipboard history is off"), tr("Nothing you copy is kept."), [(tr("Turn it on"), Action("clip.enable"))], style: .accent, in: r)
             return
         }
-        let (head, body) = r.cutTop(26)
+        let (head, body) = r.cutTop(28)
         // The chips keep their words in every language: the search field and
         // their padding give way first. "Pinned" is a pin, which needs no word.
         let tabs = ClipStore.Tab.allCases
@@ -288,12 +293,12 @@ final class ClipboardPanel: Panel {
         let pad = clamp((room - text - (n - 1) * gap) / n, 6, 20)
         var x = tabsArea.x
         for (i, t) in tabs.enumerated() {
-            let chip = Rect(x: x, y: head.y + 1, w: words[i] + pad, h: 24)
+            let chip = Rect(x: x, y: head.y, w: words[i] + pad, h: 28)
             x += chip.w + gap
             guard chip.maxX <= tabsArea.maxX else { break }
             let on = t == tab
-            p.fill(chip, on ? p.accent : p.veil(0.08), radius: 12)
-            p.hit(chip, Action("clip.tab", t.rawValue), radius: 12)
+            p.fill(chip, on ? p.accent : p.veil(0.10), radius: 14)
+            p.hit(chip, Action("clip.tab", t.rawValue), radius: 14)
             if t == .pinned {
                 p.symbol(["pin.fill", "pin"], in: chip, size: 10, color: on ? p.onAccent : p.text)
             } else {
@@ -301,19 +306,19 @@ final class ClipboardPanel: Panel {
             }
         }
         let (clearArea, searchArea) = tools.cutRight(26)
-        p.card(searchArea.inset(dx: 0, dy: 1), radius: 9)
-        p.field("clip.q", in: searchArea.inset(dx: 9, dy: 5), text: query, placeholder: tr("Search"), size: 11.5)
+        p.card(searchArea, radius: 14)
+        p.field("clip.q", in: searchArea.inset(dx: 12, dy: 6), text: query, placeholder: tr("Search"), size: 11.5)
         p.iconButton("trash", in: clearArea.centred(w: 22, h: 22), Action("clip.clear"), size: 10.5, color: p.subtext,
                      enabled: store.items.contains { !$0.pinned })
 
-        var list = body.cutTop(6).1
+        var list = body.cutTop(12).1
         if locked {
             let (strip, below) = list.cutTop(34)
             list = below.cutTop(6).1
-            p.card(strip, radius: 10)
+            p.card(strip, radius: 17)
             let label = tr("Unlock…")
             let w = p.measure(label, size: 11, weight: .medium).w + 20
-            let (right, left) = strip.inset(dx: 8, dy: 0).cutRight(w)
+            let (right, left) = strip.inset(dx: 7, dy: 0).cutRight(w)
             p.button(label, in: right.centred(w: w, h: 22), Action("clip.unlock"), style: .accent, size: 11, enabled: !unlocking)
             let (sign, words) = left.cutRight(8).1.cutLeft(18)
             p.symbol("lock.fill", in: sign.centred(w: 12, h: 12), size: 10, color: Painter.orange)
@@ -322,20 +327,26 @@ final class ClipboardPanel: Panel {
         let shown = self.shown()
         guard !shown.isEmpty else {
             if store.items.isEmpty {
-                p.empty("doc.on.clipboard", tr("Nothing copied yet"), tr("What you copy shows up here."), in: list)
+                p.quiet(tr("Nothing copied yet"), tr("What you copy shows up here."), in: list)
             } else {
-                p.empty("magnifyingglass", tr("Nothing found"), "", in: list)
+                p.quiet(tr("Nothing found"), "", in: list)
             }
             return
         }
-        let rowH = 44.0
-        p.scroll(in: list, contentHeight: Double(shown.count) * rowH, &scroll) { offset in
-            var y = list.y - offset
-            for item in shown {
-                let row = Rect(x: list.x, y: y, w: list.w - 5, h: rowH - 3)
-                y += rowH
-                guard row.maxY > list.y, row.y < list.maxY else { continue }
-                drawRow(p, item, row)
+        let between = 10.0, step = ClipboardPanel.cardW + between
+        var near = Set<String>()
+        p.scroll(in: list, contentHeight: Double(shown.count) * step - between, across: true, &scroll) { offset in
+            for (i, item) in shown.enumerated() {
+                let card = Rect(x: list.x + Double(i) * step - offset, y: list.y, w: ClipboardPanel.cardW, h: list.h - 8)
+                guard card.maxX > list.x, card.x < list.maxX else { continue }
+                near.insert(item.file)
+                drawCard(p, item, card)
+            }
+        }
+        if thumbs.count > ClipboardPanel.mostThumbs {
+            for file in thumbs.keys where !near.contains(file) {
+                thumbs[file] = nil
+                asked.remove(file)
             }
         }
     }
@@ -355,54 +366,55 @@ final class ClipboardPanel: Panel {
         }
     }
 
-    private func drawRow(_ p: Painter, _ item: ClipItem, _ row: Rect) {
-        let id = String(item.id)
-        p.card(row, radius: 10)
-        p.hit(row, Action("clip.copy", id), radius: 10, draggable: true)
-        let (thumb, afterThumb) = row.inset(dx: 6, dy: 4).cutLeft(34)
-        let box = thumb.centred(w: 32, h: 32)
-        var main = "", sub = ""
+    private func drawCard(_ p: Painter, _ item: ClipItem, _ card: Rect) {
+        let id = String(item.id), copy = Action("clip.copy", id), pin = Action("clip.pin", id), delete = Action("clip.delete", id)
+        p.card(card, radius: 18)
+        p.hit(card, copy, radius: 18, draggable: true)
+        let (foot, top) = card.cutBottom(30)
+        let inner = Rect(x: card.x + 12, y: card.y + 11, w: card.w - 24, h: top.h - 13)
+        var said = DateText.ago(item.atMs)
+        /// A sign, and what it is about under it.
+        func sign(_ names: [String], _ color: RGBA, _ words: String, _ more: String) {
+            let (icon, below) = inner.cutTop(24)
+            p.symbol(names, in: icon.cutLeft(20).0, size: 15, color: color, weight: .medium)
+            let h = p.measure(words, size: 12.5, weight: .semibold, width: below.w, lines: 3).h
+            p.text(words, in: below.cutTop(h).0, size: 12.5, weight: .semibold, lines: 3, top: true, mark: mark)
+            p.text(more, in: below.cutTop(h + 2).1.cutTop(15).0, size: 11, color: p.subtext)
+        }
+        let mark = query.trimmingCharacters(in: .whitespaces)
         switch item.kind {
         case .image:
             lookForThumb(item)
-            if let img = thumbs[item.file] { p.image(img, in: box, radius: 6) } else { p.symbol("photo", in: box, size: 16, color: p.subtext) }
-            main = tr("Picture")
-            sub = "\(item.width) × \(item.height)"
+            p.clip(card, radius: 18) {
+                if let img = thumbs[item.file] { p.image(img, in: top) } else { p.symbol("photo", in: top, size: 22, color: p.subtext) }
+            }
+            said = "\(item.width) × \(item.height) · \(said)"
         case .link:
-            p.fill(box, p.veil(0.08), radius: 8)
-            p.symbol("link", in: box, size: 13, color: p.accent)
-            main = item.text
-            sub = URL(string: item.text)?.host ?? ""
+            // The place first; the address in full would only be its beginning.
+            let place = URL(string: item.text)?.host ?? ""
+            sign(["link"], p.accent, place.isEmpty ? item.text : place, place.isEmpty ? "" : String(item.text.components(separatedBy: place).dropFirst().joined(separator: place).prefix(200)))
         case .files:
-            p.fill(box, p.veil(0.08), radius: 8)
-            p.symbol(item.paths.count > 1 ? "doc.on.doc" : "doc", in: box, size: 13, color: p.subtext)
             let names = item.paths.map { ($0 as NSString).lastPathComponent }
-            main = names.first ?? ""
-            sub = names.count > 1 ? trf("and {} more", names.count - 1) : SearchRank.shortFolder((item.paths.first.map { ($0 as NSString).deletingLastPathComponent }) ?? "", home: NSHomeDirectory())
+            sign([names.count > 1 ? "doc.on.doc" : "doc"], p.subtext, names.first ?? "",
+                 names.count > 1 ? trf("and {} more", names.count - 1) : SearchRank.shortFolder((item.paths.first.map { ($0 as NSString).deletingLastPathComponent }) ?? "", home: NSHomeDirectory()))
+        case .text where item.secret:
+            sign(["lock.fill"], Painter.orange, "••••••••••", tr("Private"))
         case .text:
-            p.fill(box, p.veil(0.08), radius: 8)
-            p.symbol(item.secret ? "lock.fill" : "text.alignleft", in: box, size: 13, color: item.secret ? Painter.orange : p.subtext)
-            // As much of it as a row can show: a long text isn't read through at every draw.
-            main = item.secret ? "••••••••••" : item.text.drop { $0.isWhitespace }.prefix(1000).split(whereSeparator: \.isNewline)
-                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.prefix(3).joined(separator: " ⏎ ")
-            sub = item.secret ? tr("Private") : ""
+            // As much of it as a card can show: a long text isn't read through at every draw.
+            let lines = item.text.drop { $0.isWhitespace }.prefix(1000).split(whereSeparator: \.isNewline)
+                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.prefix(8).joined(separator: "\n")
+            p.text(lines, in: inner, size: 12.5, weight: .semibold, lines: max(1, Int(inner.h / 16)), top: true, mark: mark)
         }
-        let (buttons, words) = afterThumb.cutRight(50)
-        p.iconButton(item.pinned ? "pin.fill" : "pin", in: Rect(x: buttons.x + 2, y: buttons.midY - 11, w: 22, h: 22), Action("clip.pin", id),
-                     size: 10, color: item.pinned ? p.accent : p.subtext.alpha(0.8))
-        p.iconButton("xmark", in: Rect(x: buttons.x + 26, y: buttons.midY - 11, w: 22, h: 22), Action("clip.delete", id), size: 8.5,
-                     color: p.subtext.alpha(0.8))
-        let textArea = words.inset(dx: 8, dy: 1)
-        let when = DateText.ago(item.atMs)
-        if sub.isEmpty {
-            let (a, b) = textArea.cutTop(textArea.h * 0.58)
-            p.text(main, in: a, size: 12)
-            p.text(when, in: b, size: 10, color: p.subtext)
-        } else {
-            let (a, b) = textArea.cutTop(textArea.h * 0.55)
-            p.text(main, in: a, size: 12)
-            p.text("\(sub) · \(when)", in: b, size: 10, color: p.subtext)
-        }
+        // What pins it and what takes it away show under the pointer; a pinned one always says so.
+        let row = foot.inset(dx: 6, dy: 0), here = [copy, pin, delete].contains(p.hovered)
+        let deleteR = row.cutRight(22).0.centred(w: 22, h: 22), pinR = row.cutRight(24).1.cutRight(22).0.centred(w: 22, h: 22)
+        let signs = here ? 46.0 : item.pinned ? 24 : 0
+        let saidR = Rect(x: card.x + 12, y: foot.y, w: card.w - 20 - signs, h: foot.h)
+        p.text(said, in: saidR, size: here ? 11 : p.size(of: said, upTo: 11, in: saidR.w, weight: .regular), color: p.subtext, digits: true)
+        p.hit(pinR, pin, radius: 11)
+        p.hit(deleteR, delete, radius: 11)
+        if here { p.symbol("xmark", in: deleteR, size: 9, color: p.subtext, weight: .medium) }
+        if here || item.pinned { p.symbol(item.pinned ? "pin.fill" : "pin", in: here ? pinR : deleteR, size: 11, color: item.pinned ? p.accent : p.subtext, weight: .medium) }
     }
 
     // MARK: What happens

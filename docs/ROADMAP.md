@@ -80,7 +80,7 @@ finished only when its own states are drawn and tested as before.
       of its own (#55730A): neither cyan nor lime can be read on white. The app's icon in
       the same look, with the edge and without the card.
 - [ ] The tabs, in this order: Music, Calendar, Todo, Widgets, Quick Controls,
-      Notifications (done); Clipboard (cards side by side), File shelf, Tools; Search, Notes, AI;
+      Notifications, Clipboard, File shelf, Tools (done); Search, Notes, AI;
       Task Manager, Screen time, Wallpapers.
 - [ ] The closed island, what opens by itself, and a screen without a notch, in the same
       look.

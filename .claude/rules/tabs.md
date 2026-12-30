@@ -48,7 +48,8 @@ A change to how it looks is drawn and agreed on first: [design.md](design.md).
    a picture the text is drawn. A change comes through `fieldChanged`, Enter
    through `fieldCommitted`. To give it the keyboard, `host.focus("title")`;
    `keyboardField` names the field that takes it when the tab is opened.
-6. A scrolling list: `p.scroll(in:contentHeight:&scroll) { offset in … }`.
+6. A scrolling list: `p.scroll(in:contentHeight:&scroll) { offset in … }`; with
+   `across: true` it goes sideways.
 7. Everything that opens onto macOS or the internet is taken from
    `host.services`; slow work goes through `Work`. See
    `.claude/rules/macos-and-internet.md`. Files and links are opened and shown

@@ -209,7 +209,6 @@ This file can't be made into that format	Bu dosya o biçime dönüştürülemez
 This file couldn't be converted	Bu dosya dönüştürülemedi
 This is the newest	En yeni sürümü kullanıyorsunuz
 Thunderstorm	Gök gürültülü
-To {}  ·  {}%	{} biçimine  ·  %{}
 Today	Bugün
 Today {} to {}	Bugün {} / {}
 Today's	Bugünün
@@ -289,7 +288,6 @@ Nothing you copy is kept.	Kopyaladıkların saklanmıyor.
 Opened lately	Son açılanlar
 Pause	Duraklat
 Pause the island	Adayı duraklat
-Picture	Resim
 Pictures	Resimler
 Press + to write one.	Yazmak için + düğmesine bas.
 Private	Gizli
@@ -564,3 +562,7 @@ All done	Hepsi tamam
 OK	Tamam
 left of {} min	{} dakikadan kalan
 Where are you?	Neredesiniz?
+Latest	Son çekilenler
+Drop here	Buraya bırakın
+They wait here until you drag them out again.	Yeniden dışarı sürükleyene kadar burada beklerler.
+To {}	{} biçimine

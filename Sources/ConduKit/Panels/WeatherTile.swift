@@ -120,9 +120,12 @@ final class WeatherTile {
         SkyPicture.draw(p, Rect(x: r.x + beside, y: number.y + high / 2 - 25, w: 50, h: 50), w.sky, day: w.isDay)
 
         let (placeR, below) = r.cutTop(4 + max(high, 40) + 8).1.cutTop(20)
-        let nameW = min(placeR.w - 24, p.measure(w.place, size: 15, weight: .semibold).w + 1)
+        let nameW = min(placeR.w - 28, p.measure(w.place, size: 15, weight: .semibold).w + 1)
         p.text(w.place, in: placeR.cutLeft(nameW).0, size: 15, weight: .semibold)
-        p.iconButton("pencil", in: Rect(x: placeR.x + nameW + 2, y: placeR.y, w: 20, h: 20), Action("weather.edit"), size: 10, color: p.subtext)
+        let edit = Rect(x: placeR.x + nameW + 6, y: placeR.y - 1, w: 22, h: 22)
+        p.hit(placeR.cutLeft(nameW).0, Action("weather.edit"), hover: false)
+        p.fill(edit, p.veil(0.12), radius: 11)
+        p.iconButton("pencil", in: edit, Action("weather.edit"), size: 12)
 
         let words = trf("{}, feels like {}", tr(w.words), Weather.degrees(w.feels, fahrenheit: f)), size = wide ? 12 : 11.0
         let (wordsR, afterWords) = below.cutTop(p.measure(words, size: size, width: r.w, lines: 2).h)

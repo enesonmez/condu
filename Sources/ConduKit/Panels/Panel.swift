@@ -111,6 +111,8 @@ open class Panel {
     /// Files dragged over the island: whether this tab takes them.
     open func accepts(_ urls: [URL]) -> Bool { false }
     open func dropped(_ urls: [URL]) {}
+    /// Files are held over the island, which this tab would take.
+    public final var filesHeld = false
     /// What is dragged out of the island when `action`'s region is dragged.
     open func dragItems(_ action: Action) -> [NSPasteboardWriting] { [] }
     open func dragEnded(_ action: Action, operation: NSDragOperation) {}

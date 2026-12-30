@@ -206,7 +206,6 @@ This file can't be made into that format	Ce fichier ne peut pas être converti d
 This file couldn't be converted	Impossible de convertir ce fichier
 This is the newest	C'est la version la plus récente
 Thunderstorm	Orage
-To {}  ·  {}%	Vers {}  ·  {} %
 Today	Aujourd'hui
 Today {} to {}	Aujourd'hui de {} à {}
 Today's	Du jour
@@ -289,7 +288,6 @@ Nothing you copy is kept.	Rien de ce que vous copiez n'est conservé.
 Opened lately	Ouverts récemment
 Pause	Pause
 Pause the island	Suspendre l'îlot
-Picture	Image
 Pictures	Images
 Press + to write one.	Cliquez sur + pour en écrire une.
 Private	Privé
@@ -564,3 +562,7 @@ All done	Tout est fait
 OK	OK
 left of {} min	restant sur {} min
 Where are you?	Où es-tu ?
+Latest	Récentes
+Drop here	Déposer ici
+They wait here until you drag them out again.	Ils attendent ici que tu les fasses glisser ailleurs.
+To {}	Vers {}

@@ -206,7 +206,6 @@ This file can't be made into that format	यह फ़ाइल उस फ़ॉ
 This file couldn't be converted	यह फ़ाइल कन्वर्ट नहीं हो सकी
 This is the newest	यह नवीनतम है
 Thunderstorm	आँधी-तूफ़ान
-To {}  ·  {}%	{} में  ·  {}%
 Today	आज
 Today {} to {}	आज {} से {}
 Today's	आज का
@@ -289,7 +288,6 @@ Nothing you copy is kept.	आप जो कॉपी करते हैं, व
 Opened lately	हाल में खोले गए
 Pause	रोकें
 Pause the island	आइलैंड रोकें
-Picture	चित्र
 Pictures	चित्र
 Press + to write one.	नोट लिखने के लिए + दबाएँ।
 Private	गोपनीय
@@ -564,3 +562,7 @@ All done	सब हो गया
 OK	ठीक है
 left of {} min	{} मिनट में से बाकी
 Where are you?	आप कहाँ हैं?
+Latest	नवीनतम
+Drop here	यहाँ छोड़ें
+They wait here until you drag them out again.	जब तक आप इन्हें बाहर नहीं खींचते, ये यहीं रहती हैं।
+To {}	{} में

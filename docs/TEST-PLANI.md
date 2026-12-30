@@ -931,6 +931,10 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YG-11` Pencere öğeleri: zamanlayıcı bitince yazı ve kenar turuncu; "5 more min" yeniden başlatıyor.
 - [ ] `YG-12` Hızlı Denetimler: ses çubuğu sürüklenince gerçek ses değişiyor, hoparlör simgesi susturuyor.
 - [ ] `YG-13` Bildirimler: gerçek bildirimler iki satırda okunuyor; zil ve × üzerine gelince.
+- [ ] `YG-14` Hava: şehrin yanındaki kalem düğme gibi görünüyor, şehrin adına basmak da açıyor.
+- [ ] `YG-15` Pano: kartlar iki parmakla ve fare tekerleğiyle yana kayıyor; kart dışarı sürükleniyor.
+- [ ] `YG-16` Dosya rafı: Finder'dan dosya tutulurken "Drop here" ve kenar çizgisi, bırakınca dosyalar.
+- [ ] `YG-17` Araçlar: dönüştürürken yüzde ve kenar ilerliyor; son üç ekran görüntüsü.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 
 ### Güncelleme ve paket (ilk yayınla)

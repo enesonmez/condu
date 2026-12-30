@@ -885,6 +885,24 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(panel.debugState()["watching"] as? [String] == [] && !mac.bluetoothWatched)
     }
 
+    @Test func theTabThatTakesThemKnowsWhileFilesAreHeldOverTheIsland() throws {
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.shelf: { ShelfPanel(host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.configChanged()
+        let shelf = try #require(island.panel(.shelf)), file = URL(fileURLWithPath: "/files/a.txt")
+        #expect(island.dragEntered([file]) && island.isOpen && shelf.filesHeld)
+        island.dragExited()
+        #expect(!shelf.filesHeld, "taken away again")
+        #expect(island.dragEntered([file]) && shelf.filesHeld)
+        island.dropped([file])
+        #expect(!shelf.filesHeld && shelf.debugState()["count"] as? Int == 1, "let go")
+    }
+
     @Test func aFieldAskedForBeforeItClosedTakesNoKeyboardWhenItOpensAgain() {
         let island = island()
         defer { island.shutdown() }

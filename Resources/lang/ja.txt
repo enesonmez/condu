@@ -206,7 +206,6 @@ This file can't be made into that format	このファイルはその形式に変
 This file couldn't be converted	このファイルを変換できませんでした
 This is the newest	最新バージョンです
 Thunderstorm	雷雨
-To {}  ·  {}%	{} に変換  ·  {}%
 Today	今日
 Today {} to {}	今日 {}～{}
 Today's	今日の
@@ -289,7 +288,6 @@ Nothing you copy is kept.	コピーした内容は保存されません。
 Opened lately	最近開いた項目
 Pause	一時停止
 Pause the island	アイランドを一時停止
-Picture	画像
 Pictures	画像
 Press + to write one.	+ を押して作成します。
 Private	プライベート
@@ -564,3 +562,7 @@ All done	すべて完了
 OK	了解
 left of {} min	{}分のうち残り
 Where are you?	どこにいますか？
+Latest	最新
+Drop here	ここにドロップ
+They wait here until you drag them out again.	外へドラッグするまで、ここで待っています。
+To {}	{} に変換

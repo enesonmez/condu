@@ -208,7 +208,6 @@ This file can't be made into that format	Không thể chuyển tệp này sang �
 This file couldn't be converted	Không thể chuyển đổi tệp này
 This is the newest	Bạn đang dùng phiên bản mới nhất
 Thunderstorm	Dông
-To {}  ·  {}%	Đến {}  ·  {}%
 Today	Hôm nay
 Today {} to {}	Hôm nay {} đến {}
 Today's	Của hôm nay
@@ -289,7 +288,6 @@ Nothing you copy is kept.	Những gì bạn sao chép không được lưu.
 Opened lately	Đã mở gần đây
 Pause	Tạm dừng
 Pause the island	Tạm dừng island
-Picture	Ảnh
 Pictures	Ảnh
 Press + to write one.	Nhấn + để viết ghi chú.
 Private	Riêng tư
@@ -564,3 +562,7 @@ All done	Xong hết rồi
 OK	OK
 left of {} min	còn lại của {} phút
 Where are you?	Bạn ở đâu?
+Latest	Mới nhất
+Drop here	Thả vào đây
+They wait here until you drag them out again.	Chúng chờ ở đây cho đến khi bạn kéo ra lại.
+To {}	Đến {}

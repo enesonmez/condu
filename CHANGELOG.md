@@ -27,6 +27,12 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   volume bar as thick as a finger.
 - **Notifications:** their number at the left, one row for each. The bell and the × show under
   the pointer.
+- **Clipboard:** cards side by side, with pictures large enough to know them by; what was
+  searched for is marked.
+- **File shelf:** larger files, their number at the left, and "Drop here" while something is held
+  over it.
+- **Tools:** a place to drop files on, the percent large and on the island's edge, and the last
+  three screenshots.
 - **A new icon.**
 - The other tabs keep their insides for now; they follow one by one.
 

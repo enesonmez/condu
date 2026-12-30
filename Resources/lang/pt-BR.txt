@@ -206,7 +206,6 @@ This file can't be made into that format	Este arquivo não pode ser convertido n
 This file couldn't be converted	Não foi possível converter este arquivo
 This is the newest	Esta é a versão mais recente
 Thunderstorm	Tempestade
-To {}  ·  {}%	Para {}  ·  {}%
 Today	Hoje
 Today {} to {}	Hoje de {} a {}
 Today's	De hoje
@@ -289,7 +288,6 @@ Nothing you copy is kept.	Nada do que você copia é guardado.
 Opened lately	Abertos recentemente
 Pause	Pausar
 Pause the island	Pausar a ilha
-Picture	Imagem
 Pictures	Imagens
 Press + to write one.	Pressione + para escrever uma.
 Private	Privado
@@ -564,3 +562,7 @@ All done	Tudo feito
 OK	OK
 left of {} min	restantes de {} min
 Where are you?	Onde você está?
+Latest	Últimas
+Drop here	Solte aqui
+They wait here until you drag them out again.	Eles esperam aqui até você arrastá-los para fora.
+To {}	Para {}

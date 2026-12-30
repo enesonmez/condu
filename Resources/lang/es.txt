@@ -206,7 +206,6 @@ This file can't be made into that format	Este archivo no se puede convertir a es
 This file couldn't be converted	No se pudo convertir este archivo
 This is the newest	Es la versión más reciente
 Thunderstorm	Tormenta
-To {}  ·  {}%	A {}  ·  {}%
 Today	Hoy
 Today {} to {}	Hoy de {} a {}
 Today's	De hoy
@@ -289,7 +288,6 @@ Nothing you copy is kept.	No se guarda nada de lo que copias.
 Opened lately	Abierto hace poco
 Pause	Pausar
 Pause the island	Pausar la isla
-Picture	Imagen
 Pictures	Imágenes
 Press + to write one.	Pulsa + para escribir una.
 Private	Privado
@@ -564,3 +562,7 @@ All done	Todo hecho
 OK	Vale
 left of {} min	restante de {} min
 Where are you?	¿Dónde estás?
+Latest	Últimas
+Drop here	Suelta aquí
+They wait here until you drag them out again.	Esperan aquí hasta que los arrastres fuera.
+To {}	A {}
