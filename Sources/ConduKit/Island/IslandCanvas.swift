@@ -257,15 +257,24 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     }
 
     override func mouseExited(with event: NSEvent) {
+        NSCursor.arrow.set()
         setHovered(nil)
         owner?.pointer(inside: false)
     }
 
     override func mouseMoved(with event: NSEvent) {
         owner?.pointerMoved()
+        shapePointer(event.locationInWindow)
         let p = local(event)
         let region = hits.at(Double(p.x), Double(p.y))
         setHovered(region?.hover == true ? region?.action : nil)
+    }
+
+    /// A text field turns the pointer into a text pointer. Beside it nobody turns it back: macOS does so by itself only in
+    /// the window of an active app, which this never is, and not when the field goes from under the pointer.
+    private func shapePointer(_ inWindow: NSPoint) {
+        let over = hitTest(superview?.convert(inWindow, from: nil) ?? inWindow)
+        (over is NSTextField || over is NSTextView ? NSCursor.iBeam : .arrow).set()
     }
 
     private func setHovered(_ action: Action?) {
@@ -384,6 +393,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
             view.removeFromSuperview()
             fieldViews[id] = nil
             reported[id] = nil
+            if let w = window { shapePointer(w.mouseLocationOutsideOfEventStream) }
         }
         for request in requests {
             let frame = NSRect(x: origin.x + CGFloat(request.rect.x), y: origin.y + CGFloat(request.rect.y),

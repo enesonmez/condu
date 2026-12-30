@@ -950,6 +950,34 @@ private final class Dragged: NSObject, NSDraggingInfo {
         DispatchQueue.main.sync { #expect(!keyboard()) }
     }
 
+    /// The text field turns the pointer into a text pointer, and nobody else turns it back.
+    @Test func thePointerIsAnArrowAgainBesideAFieldAndWhenTheFieldGoes() throws {
+        let canvas: IslandCanvas = DispatchQueue.main.sync {
+            _ = NSApplication.shared
+            let canvas = IslandCanvas(frame: .zero)
+            canvas.setFields([FieldRequest(id: "a.field", rect: Rect(x: 0, y: 0, w: 100, h: 20), text: "", placeholder: "", multiline: false, size: 13, focus: false)])
+            return canvas
+        }
+        try DispatchQueue.main.sync {
+            let window = Window(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: .borderless, backing: .buffered, defer: true)
+            window.isReleasedWhenClosed = false
+            window.contentView = canvas
+            #expect(canvas.subviews.count == 1)
+            func move(_ x: Double, _ y: Double) throws {
+                canvas.mouseMoved(with: try #require(NSEvent.mouseEvent(with: .mouseMoved, location: NSPoint(x: x, y: 100 - y), modifierFlags: [], timestamp: 0,
+                                                                        windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0)))
+            }
+            // (As the text field does it.)
+            NSCursor.iBeam.set()
+            try move(150, 60)
+            #expect(NSCursor.current == .arrow, "beside it")
+            try move(50, 10)
+            #expect(NSCursor.current == .iBeam, "on it")
+            canvas.removeFields()
+            #expect(NSCursor.current == .arrow, "gone from under the pointer")
+        }
+    }
+
     /// A program that types ("buy milk" and Return at once) leaves no moment for a draw in between.
     @Test func whatIsTypedAndEnteredInOneGoDoesNotStayInTheField() throws {
         let window: Window = DispatchQueue.main.sync {
