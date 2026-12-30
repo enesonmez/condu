@@ -1051,6 +1051,58 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(told.last == "New" && told.contains("Friday\nbread\nShop\nping\nmilk 🥛\neggs"), "the text is only what was typed")
     }
 
+    /// ⌘Z after another note was opened went to the text view of the one before, which is no more: Condu crashed.
+    @Test func whatWasTypedCanBeTakenBackUntilTheFieldGoesAndNotAfter() throws {
+        let window: Window = DispatchQueue.main.sync {
+            _ = NSApplication.shared
+            let window = Window(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: .borderless, backing: .buffered, defer: true)
+            window.isReleasedWhenClosed = false
+            window.contentView = IslandCanvas(frame: .zero)
+            return window
+        }
+        func show(_ id: String, _ text: String) {
+            DispatchQueue.main.sync {
+                (window.contentView as? IslandCanvas)?.setFields([FieldRequest(id: id, rect: Rect(x: 0, y: 0, w: 300, h: 160), text: text, placeholder: "",
+                                                                               multiline: true, size: 14, focus: true, style: .titled)])
+            }
+        }
+        /// The text view on the screen, and nothing that would keep it alive.
+        func look(_ body: (NSTextView) throws -> Void) throws {
+            try DispatchQueue.main.sync {
+                try autoreleasepool { try body(try #require((window.contentView?.subviews.first as? NSScrollView)?.documentView as? NSTextView)) }
+            }
+        }
+        show("note.1", "Shopping\nmilk")
+        try look { tv in
+            tv.insertText(" and\neggs", replacementRange: NSRange(location: 13, length: 0))
+            #expect(tv.string == "Shopping\nmilk and\neggs")
+            tv.undoManager?.undo()
+            #expect(tv.string == "Shopping\nmilk", "taken back")
+            #expect((tv.textStorage?.attribute(.font, at: 10, effectiveRange: nil) as? NSFont)?.pointSize == 14)
+            tv.undoManager?.redo()
+            #expect(tv.string == "Shopping\nmilk and\neggs")
+        }
+        show("note.2", "Garden")
+        try look { tv in
+            #expect(tv.string == "Garden" && tv.undoManager?.canUndo == false, "the note before is not this one's to take back")
+            #expect(window.undoManager?.canUndo != true, "nor does the window remember a text view that is gone")
+            tv.insertText("!", replacementRange: NSRange(location: 6, length: 0))
+        }
+        // The tab puts another text into the same field: what was typed before it has no place in it.
+        show("note.2", "x")
+        try look { tv in #expect(tv.string == "x" && tv.undoManager?.canUndo == false) }
+        // A field of one line is written in by the window's own editor: it too remembers nothing once the field is gone.
+        func line(_ fields: [FieldRequest]) { DispatchQueue.main.sync { (window.contentView as? IslandCanvas)?.setFields(fields) } }
+        line([FieldRequest(id: "a.field", rect: Rect(x: 0, y: 0, w: 100, h: 20), text: "", placeholder: "", multiline: false, size: 13, focus: true)])
+        try DispatchQueue.main.sync {
+            let editor = try #require(window.firstResponder as? NSTextView)
+            editor.insertText("buy milk", replacementRange: NSRange(location: 0, length: 0))
+            #expect(editor.string == "buy milk")
+        }
+        line([])
+        DispatchQueue.main.sync { #expect(window.contentView?.subviews.isEmpty == true && window.undoManager?.canUndo != true) }
+    }
+
     /// A program that types ("buy milk" and Return at once) leaves no moment for a draw in between.
     @Test func whatIsTypedAndEnteredInOneGoDoesNotStayInTheField() throws {
         let window: Window = DispatchQueue.main.sync {

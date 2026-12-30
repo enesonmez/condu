@@ -937,7 +937,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YG-17` Araçlar: dönüştürürken yüzde ve kenar ilerliyor; son üç ekran görüntüsü.
 - [ ] `YG-18` Ara: yazılan büyük ve tam görünüyor; oklar "Opened lately" düğmelerinde ve hesapta da geziyor.
 - [ ] `YG-19` Notlar: ilk satır yazarken büyük, Return'den sonrası küçük; Türkçe harf, emoji, yapıştırma
-      ve geri alma (⌘Z) düzgün; notun altındaki boşluğa tıklayınca da yazılıyor.
+      ve geri alma (⌘Z) düzgün, başka bir nota ya da sekmeye geçtikten sonra da; notun altındaki boşluğa tıklayınca da yazılıyor.
 - [ ] `YG-20` Yapay zekâ: üzerine gelinen aydınlanıyor, tıklayınca site açılıyor.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 

@@ -45,6 +45,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 - The pointer stayed a text pointer after leaving a text field, or when the field went away
   under it.
 - Small text on two lines could lose its second one.
+- ⌘Z after another note was opened, one was deleted or another tab was shown could end Condu.
 
 ### Tried by hand
 

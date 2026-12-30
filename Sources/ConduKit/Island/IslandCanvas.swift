@@ -152,6 +152,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     private var fieldViews: [String: NSView] = [:]
     /// The text each field last told its tab, to see when the tab itself changed it.
     private var reported: [String: String] = [:]
+    /// What ⌘Z takes back in each text view. The window's own list outlives the views, and ⌘Z then went to one that was gone: a crash.
+    private var undos: [String: UndoManager] = [:]
     private var textColor = NSColor.white
     private var subColor = NSColor.gray
     private var accentColor = NSColor.systemTeal
@@ -393,6 +395,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
             view.removeFromSuperview()
             fieldViews[id] = nil
             reported[id] = nil
+            undos[id] = nil
             if let w = window { shapePointer(w.mouseLocationOutsideOfEventStream) }
         }
         for request in requests {
@@ -500,6 +503,8 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     private func setText(_ view: NSView, _ text: String) {
         if let tf = view as? NSTextField { tf.stringValue = text } else if let tv = (view as? NSScrollView)?.documentView as? NSTextView {
             tv.string = text
+            // What was typed before has no place in another text.
+            tv.undoManager?.removeAllActions()
             dress(tv)
         }
     }
@@ -544,6 +549,13 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         case #selector(NSResponder.insertTab(_:)): return owner?.key(.tab) ?? false
         default: return false
         }
+    }
+
+    func undoManager(for view: NSTextView) -> UndoManager? {
+        guard let id = view.identifier?.rawValue else { return nil }
+        let own = undos[id] ?? UndoManager()
+        undos[id] = own
+        return own
     }
 
     func textDidChange(_ note: Notification) {
