@@ -58,7 +58,41 @@ is started only when the user says so and passes the gate above. How one is made
 in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
 [CHANGELOG](../CHANGELOG.md).
 
-### 0.3.0: Condu explains itself
+### 0.3.0: a look of its own
+
+Condu's first look followed the source project closely. The new one was drawn before any
+code, every tab in every state ([design/](../design), 30 December 2026). It is built tab by tab, and a tab is
+finished only when its own states are drawn and tested as before.
+
+- [ ] **The island:** wider and lower (660 × 252 in place of 560 × 292), so that all tabs
+      stand beside the notch, one click each, and never move; an orange dot says there is
+      something new. Whoever has set a size of their own keeps it.
+- [ ] **Names under the pointer:** resting on a tab, or on a button that is only a
+      symbol, shows its name, and its key if it has one.
+- [ ] **The edge:** the island's own lower edge shows how far something is, open and
+      closed: a song (drag it to move in it), a timer, the last hour before an event, a
+      conversion, a picture on its way. Nothing else uses it.
+- [ ] **One big fact** at the left of a tab and the work at its right, in round digits;
+      no grey cards. What can be pressed is a capsule. The themes stay.
+- [ ] **Its own colour:** lime (#D3F24B) on petrol (#0E262B) as the accent of whoever has
+      picked none, in place of the source project's cyan. The light theme gets a dark one
+      of its own (#55730A): neither cyan nor lime can be read on white. The app's icon in
+      the same look, with the edge and without the card.
+- [ ] The tabs, in this order: Music, Calendar, Todo; Widgets, Quick Controls,
+      Notifications; Clipboard (cards side by side), File shelf, Tools; Search, Notes, AI;
+      Task Manager, Screen time, Wallpapers.
+- [ ] The closed island, what opens by itself, and a screen without a notch, in the same
+      look.
+- [ ] With it, as the same code is drawn anew: scrolling the Task Manager takes about 6%
+      of the Mac, and the three bars beside a song about 7% of one core in macOS' window
+      server: both less. The four tiles are drawn once a look and not at every frame, the
+      fonts of the texts are kept ([footprint.md](footprint.md), in Turkish).
+- [ ] The first press of a player's button after a start, or of the Dark mode switch,
+      makes the island wait about 0.1 s while macOS loads AppleScript: send the events
+      by hand in the background, as the questions to the players already are.
+- [ ] The README's pictures, the tour and the guide show it.
+
+### 0.4.0: Condu explains itself
 
 From somebody who tried it: what a tab or button does shows only by trying, and the
 keys nowhere.
@@ -72,42 +106,35 @@ keys nowhere.
     title to Music, the daily wallpaper), times are in seconds, an example in an
     empty field doesn't pass for a value;
   - a key is set by pressing it, not by writing "ctrl+shift+4".
-- [ ] **Names under the pointer:** resting on a tab or on a button that is only a
-      symbol shows its name, and its key if it has one.
 - [ ] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
       key as it is set now, in readable form, and a button that opens the guide.
 - [ ] **One message at the first start:** point here to open, this key to search. No
-      tour in many steps.
+      tour in many steps. With it, a choice of tabs in place of all fifteen at once.
 - [ ] **What Condu did today:** one page in Settings with every request, every file
       written, every program started and every permission used, and what for. Kept in
       memory only, and without what was searched for or a calendar's link.
 - [ ] **One ear:** where a long menu leaves room on one side of the notch only, the
       closed island widens there, so the music doesn't vanish with Chrome in front.
-- [ ] The first press of a player's button after a start, or of the Dark mode tile,
-      makes the island wait about 0.1 s while macOS loads AppleScript: send the events
-      by hand in the background, as the questions to the players already are.
-- [ ] Scrolling the Task Manager takes about 6% of the Mac: draw its four tiles once a
-      look and not at every frame, and keep the fonts of the texts instead of making
-      them anew ([footprint.md](footprint.md), in Turkish).
 
-### 0.4.0: the tabs work together
+### 0.5.0: the tabs work together
+
+The new look keeps a place for each of these; until then it stays empty.
 
 - [ ] **A button to join a call,** in the calendar and in the popup that tells of the
       event ten minutes before.
 - [ ] **From one tab to the next:** a copied text becomes a reminder or a note, a file
-      on the shelf goes to the converter. A button beside the thing, never a suggestion
-      that comes by itself.
+      on the shelf goes to the converter, a converted one to the shelf. A button beside
+      the thing, never a suggestion that comes by itself.
 - [ ] Dates and reminder sentences in the user's language, Turkish first: the copied
       text needs it.
-- [ ] **Reminders that repeat:** every day, week or month, by the words ("water every
-      day 9am") or a button beside the reminder. Said once after days with the Mac off,
-      not once for each day; removing it ends them all.
-- [ ] AirDrop from the shelf.
-- [ ] At the first start, a choice of tabs in place of all fifteen at once.
-- [ ] The three bars beside a song cost macOS' window server
-      [about 7%](GUIDE.md#performance) of one core: less.
+- [ ] **Reminders that repeat,** by the words ("water every day 9am") or a button beside
+      the reminder: every 20 minutes, every hour, every 2 hours, every day at 18:00,
+      every Wednesday, every month. The number is free, not picked from a list. What was
+      missed while the Mac was off or asleep is said once, not once for each time;
+      removing it ends them all.
+- [ ] AirDrop from the shelf and of what was converted.
 
-### 0.5.0
+### 0.6.0
 
 - [ ] **YouTube Music** in the Music tab, by the title of its tab in the browser, which
       names the song only while it plays (tried with Chrome). Switched off at first,

@@ -10,6 +10,8 @@ paths:
 
 # Tabs, the island and drawing
 
+A change to how it looks is drawn and agreed on first: [design.md](design.md).
+
 ## How to write a tab (panel)
 
 1. Write a `Panel` subclass under `Sources/ConduKit/Panels/`. Put the logic

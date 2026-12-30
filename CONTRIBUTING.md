@@ -50,6 +50,7 @@ Turkish).
 
 - [ ] It holds one fix or one feature.
 - [ ] The logic is in pure functions in `ConduCore`, with a unit test.
+- [ ] If it changes how Condu looks, it was drawn in `design/` and agreed on first.
 - [ ] If it touches the interface, it has a drawing test: at the usual and the
       narrow width, with long values; nothing overflows. The `make shots`
       pictures were looked at. If a picture the README or the guide shows changed,

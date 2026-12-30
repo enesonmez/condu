@@ -68,6 +68,7 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
 |---|---|---|
 | The rules, the commands, this table | `CLAUDE.md` | English |
 | How to work in one area (a tab, an adapter, a test…) and its pitfalls | `.claude/rules/` | English |
+| How Condu is to look: every tab in every state, the colours, the icon | `design/` | Turkish |
 | What a source file is for and why it is the way it is | the comment at its top | English |
 | What Condu is and how to get it: the front page, kept short | `README.md` | English |
 | How it is used: every tab, setting and key, common questions | `docs/GUIDE.md` | English |
@@ -106,6 +107,7 @@ lists the others; what you need most:
 make app       # build/Condu.app: release build, arm64, signed
 make test      # unit tests + drawing tests (ConduCoreTests, ConduKitTests)
 make shots     # the drawing tests, with their pictures in build/shots
+make design    # how every tab is to look, drawn before it is coded, in build/design
 make pictures  # shots, then the README's pictures into docs/pictures
 make e2e       # builds the app, starts it and drives it end to end (E2ETests)
 make gates     # size, compatibility, forbidden APIs, documents, language files
@@ -157,6 +159,7 @@ tool, or when you plan before opening files, read the one you need.
 
 | File | When |
 |---|---|
+| [.claude/rules/design.md](.claude/rules/design.md) | anything that changes what the user sees |
 | [.claude/rules/tabs.md](.claude/rules/tabs.md) | a tab, the island, drawing, popups |
 | [.claude/rules/settings-and-words.md](.claude/rules/settings-and-words.md) | a setting, a text the user sees, a translation |
 | [.claude/rules/macos-and-internet.md](.claude/rules/macos-and-internet.md) | an adapter onto macOS, a permission, the Keychain, a request |
@@ -165,6 +168,8 @@ tool, or when you plan before opening files, read the one you need.
 
 ## When a change or a phase is done
 
+- What changes the look is drawn in `design/` first and coded only after the user's yes
+  ([.claude/rules/design.md](.claude/rules/design.md)).
 - Every feature is tested at three levels: unit, drawing, end to end. If one
   is missing, the feature does not count as finished.
 - The checklist for a change is in [CONTRIBUTING.md](CONTRIBUTING.md), the gate
