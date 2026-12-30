@@ -552,3 +552,13 @@ config.toml can't be written to	config.tomlに書き込めません
 That couldn't be saved	保存できませんでした
 Is the disk full? Condu tries again.	ディスクがいっぱいですか？Conduは再試行します。
 If yours is one that moves, Condu can't bring it back.	動く壁紙を使っている場合、Conduは元に戻せません。
+In {} min	{} 分後
+Free today	今日は予定なし
+A Google, Outlook or Todoist calendar can show here too.	Google、Outlook、Todoist のカレンダーもここに表示できます。
+Follow a calendar	カレンダーを追加
+due today	今日が期限
+to do	件のタスク
+{} tasks in all	全部で {} 件
+{} overdue	{} 件が期限切れ
+All done	すべて完了
+{} done today	今日 {} 件完了

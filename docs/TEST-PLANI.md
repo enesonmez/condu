@@ -921,6 +921,11 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       sürüklenince şarkı bırakılan yere gidiyor, imleç adanın altına taşsa da.
 - [ ] `YG-4` Bir şey çalmıyorken "Open Music" oynatıcıyı açıyor.
 - [ ] `YG-5` Çentiksiz bir ekranda sekmeler üstte tek sıra, çizgi hapın altında.
+- [ ] `YG-7` Takvim: "tea in 20 minutes" yazınca solda kalan dakika ve kenarda çizgi; dakika
+      kendiliğinden ilerliyor. Hatırlatıcının üzerine gelince × çıkıyor.
+- [ ] `YG-8` Takvim: bağlı gerçek takvimlerin günü ortadaki sütunda okunuyor; başka bir güne
+      gidip "Today" ile dönülüyor.
+- [ ] `YG-9` Yapılacaklar: sayı görev bitince ve saati geçince değişiyor; × üzerine gelince.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 
 ### Güncelleme ve paket (ilk yayınla)

@@ -258,8 +258,8 @@ public final class Painter {
         return NSFont.systemFont(ofSize: size, weight: weight)
     }
 
-    public static func lineHeight(_ size: Double, _ weight: NSFont.Weight = .regular) -> Double {
-        let f = font(size, weight)
+    public static func lineHeight(_ size: Double, _ weight: NSFont.Weight = .regular, round: Bool = false) -> Double {
+        let f = font(size, weight, round: round)
         return Double(ceil(f.ascender - f.descender + f.leading))
     }
 
@@ -289,7 +289,7 @@ public final class Painter {
     public func measure(_ s: String, size: Double = 13, weight: NSFont.Weight = .regular, width: Double = 10_000,
                         lines: Int = 1, digits: Bool = false, round: Bool = false) -> (w: Double, h: Double) {
         let a = attributed(s, size, weight, theme.text, .left, lines, digits, round)
-        let lh = Painter.lineHeight(size, weight)
+        let lh = Painter.lineHeight(size, weight, round: round)
         let b = a.boundingRect(with: CGSize(width: width, height: lh * Double(lines) + 1),
                                options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
         return (min(width, Double(ceil(b.width))), min(lh * Double(lines), max(lh, Double(ceil(b.height)))))
@@ -302,7 +302,7 @@ public final class Painter {
         guard !s.isEmpty, r.w > 1, r.h > 1 else { return }
         note(r, "text \"\(s.prefix(24))\"")
         let a = attributed(s, size, weight, color ?? theme.text, align, lines, digits, round)
-        let lh = Painter.lineHeight(size, weight)
+        let lh = Painter.lineHeight(size, weight, round: round)
         var h = lh
         // One line is always as high as a line: measuring it would be for nothing.
         if lines > 1 {
@@ -505,6 +505,29 @@ public final class Painter {
         let bar = Rect(x: r.x, y: r.midY - 3, w: r.w, h: 6)
         progress(in: bar, value: v, color: color)
         if knob { circle(r.x + max(4, min(r.w - 4, r.w * v)), r.midY, 7, .white) }
+    }
+
+    /// The one large thing a tab says, at the top of `r`: as large as it fits up to `size`, in the end on two lines. Gives back how high it is.
+    @discardableResult
+    public func headline(_ s: String, in r: Rect, size: Double = 30, color: RGBA? = nil) -> Double {
+        let fit = [size, size * 0.85, size * 0.72].first { measure(s, size: $0, weight: .heavy, round: true).w <= r.w }
+        let z = fit ?? min(19, size * 0.72), h = Painter.lineHeight(z, .heavy, round: true) * (fit == nil ? 2 : 1) + 1
+        text(s, in: Rect(x: r.x, y: r.y, w: r.w, h: h), size: z, weight: .heavy, color: color, lines: fit == nil ? 2 : 1, top: true, round: true)
+        return h
+    }
+
+    /// A number to be read from afar, its top at the top of `r`. Gives back how high its digits are.
+    public func figure(_ s: String, in r: Rect, size: Double) -> Double {
+        let z = [size, size * 0.76, size * 0.6].first { measure(s, size: $0, weight: .heavy, round: true).w <= r.w } ?? size * 0.45
+        let f = Painter.font(z, .heavy, round: true), tall = Double(f.capHeight)
+        note(Rect(x: r.x, y: r.y, w: r.w, h: tall), "number")
+        // (The font keeps room above and below its digits: here they stand alone.)
+        let a = attributed(s, z, .heavy, theme.text, .left, 1, false, true)
+        withGraphics {
+            a.draw(with: CGRect(x: r.x, y: r.y - (Double(f.ascender) - tall), width: r.w, height: Painter.lineHeight(z, .heavy, round: true)),
+                   options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+        }
+        return tall
     }
 
     /// What a tab says when it has nothing to show: one large line, a smaller one, and what can be done about it.

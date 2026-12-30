@@ -270,7 +270,7 @@ Hidden	Скрыт
 
 # Condu: texts that are new in the Mac version.
 A Dynamic Island for the Mac. Free and open source.	Dynamic Island для Mac. Бесплатно, с открытым кодом.
-Add a task, such as “pay rent friday”	Добавьте задачу, например «оплатить аренду 18:00»
+Add a task, such as “pay rent friday”	Новая задача, например «аренда 18:00»
 Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Добавьте время, например “6pm”, “tomorrow 9:30” или “in 10 min”.
 Apps, settings, files, or a sum	Приложения, настройки, файлы или пример
 Choose which ones in Settings.	Выберите, какие показывать, в Параметрах.
@@ -552,3 +552,13 @@ config.toml can't be written to	В config.toml нельзя записывать
 That couldn't be saved	Не удалось сохранить
 Is the disk full? Condu tries again.	Диск заполнен? Condu попробует еще раз.
 If yours is one that moves, Condu can't bring it back.	Если ваши обои движущиеся, Condu не сможет их вернуть.
+In {} min	Через {} мин
+Free today	Сегодня свободно
+A Google, Outlook or Todoist calendar can show here too.	Здесь может быть и календарь Google, Outlook или Todoist.
+Follow a calendar	Добавить календарь
+due today	на сегодня
+to do	к выполнению
+{} tasks in all	Всего задач: {}
+{} overdue	Просрочено: {}
+All done	Всё сделано
+{} done today	Сделано сегодня: {}

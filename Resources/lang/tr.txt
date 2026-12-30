@@ -552,3 +552,13 @@ config.toml can't be written to	config.toml dosyasına yazılamıyor
 That couldn't be saved	Kaydedilemedi
 Is the disk full? Condu tries again.	Disk dolu mu? Condu yeniden deneyecek.
 If yours is one that moves, Condu can't bring it back.	Sizinki hareketliyse Condu onu geri getiremez.
+In {} min	{} dk sonra
+Free today	Bugün boş
+A Google, Outlook or Todoist calendar can show here too.	Google, Outlook ya da Todoist takviminiz de burada görünebilir.
+Follow a calendar	Takvim bağla
+due today	bugün bitecek
+to do	yapılacak iş
+{} tasks in all	Toplam {} görev
+{} overdue	{} gecikmiş
+All done	Hepsi tamam
+{} done today	Bugün {} iş bitti

@@ -552,3 +552,13 @@ config.toml can't be written to	config.toml에 쓸 수 없습니다
 That couldn't be saved	저장하지 못했습니다
 Is the disk full? Condu tries again.	디스크가 가득 찼나요? Condu가 다시 시도합니다.
 If yours is one that moves, Condu can't bring it back.	움직이는 배경 화면이면 Condu가 되돌릴 수 없습니다.
+In {} min	{}분 후
+Free today	오늘은 비어 있음
+A Google, Outlook or Todoist calendar can show here too.	Google, Outlook, Todoist 캘린더도 여기에 표시할 수 있습니다.
+Follow a calendar	캘린더 추가
+due today	오늘까지
+to do	할 일
+{} tasks in all	모두 {}개
+{} overdue	{}개 지남
+All done	모두 완료
+{} done today	오늘 {}개 완료

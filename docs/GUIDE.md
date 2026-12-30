@@ -201,14 +201,17 @@ notes.
 </td></tr>
 <tr><td width="56%"><img src="pictures/todo.png" width="628" alt="The Todo tab"></td><td>
 
-**Todo.** Write a task and press Return. A day or time in the words ("pay rent
-friday") becomes its date; overdue ones turn red, done ones fold away under "3
-done".
+**Todo.** At the left how many tasks are still due today (with none due, how many
+there are), and how many are late. Write a task and press Return. A day or time in the
+words ("pay rent friday") becomes its date; overdue ones turn orange, done ones fold away
+under "3 done". Rest the pointer on a task for the × that takes it away.
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/calendar.png" width="628" alt="The Calendar tab"></td><td>
 
-**Calendar.** The month and the picked day. Write "call mum 6pm", "dentist
+**Calendar.** At the left what comes next: when it is, and in the last hour how many
+minutes are left, which the island's edge counts down too. Beside it the picked day, then
+the month; **Today** leads back from another day. Write "call mum 6pm", "dentist
 tomorrow 9:30" or "tea in 5 min" and the island says so with a short sound
 when the time comes; while it is open it waits until you close it. One that
 was due while Condu was off is said at the next start. The events of the
@@ -222,7 +225,8 @@ calendar. The arrow keys walk through the days ([Keys](#keys)).
 </td></tr>
 <tr><td width="56%"><img src="pictures/calendars.png" width="628" alt="The list “Your calendars” in the Calendar tab"></td><td>
 
-**Your calendars.** The small calendar button beside the day's title (or
+**Your calendars.** The small calendar button over the month, **Follow a calendar** on
+a free day while none is followed (or
 **Settings, Calendar, Your calendars, Manage…**) opens this list. Pick Google,
 Outlook or Todoist for three steps to its secret link and a button that opens
 its settings page in your browser; copy the link and press **Paste link**.

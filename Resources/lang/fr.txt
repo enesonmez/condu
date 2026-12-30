@@ -552,3 +552,13 @@ config.toml can't be written to	Impossible d'écrire dans config.toml
 That couldn't be saved	Enregistrement impossible
 Is the disk full? Condu tries again.	Le disque est-il plein ? Condu réessaiera.
 If yours is one that moves, Condu can't bring it back.	Si le vôtre est animé, Condu ne pourra pas le rétablir.
+In {} min	Dans {} min
+Free today	Libre aujourd'hui
+A Google, Outlook or Todoist calendar can show here too.	Un calendrier Google, Outlook ou Todoist peut aussi s'afficher ici.
+Follow a calendar	Suivre un calendrier
+due today	pour aujourd'hui
+to do	à faire
+{} tasks in all	{} tâches en tout
+{} overdue	{} en retard
+All done	Tout est fait
+{} done today	{} faites aujourd'hui

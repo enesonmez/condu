@@ -552,3 +552,13 @@ config.toml can't be written to	Không thể ghi vào config.toml
 That couldn't be saved	Không thể lưu
 Is the disk full? Condu tries again.	Ổ đĩa đã đầy? Condu sẽ thử lại.
 If yours is one that moves, Condu can't bring it back.	Nếu hình nền của bạn là loại động, Condu không thể khôi phục.
+In {} min	Sau {} phút
+Free today	Hôm nay rảnh
+A Google, Outlook or Todoist calendar can show here too.	Lịch Google, Outlook hoặc Todoist cũng có thể hiện ở đây.
+Follow a calendar	Thêm lịch
+due today	hạn hôm nay
+to do	việc cần làm
+{} tasks in all	Tổng cộng {} việc
+{} overdue	{} quá hạn
+All done	Xong hết rồi
+{} done today	Hôm nay xong {} việc

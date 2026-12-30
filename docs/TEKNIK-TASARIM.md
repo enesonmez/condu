@@ -675,7 +675,7 @@ sekme kapanırken ve uygulama çıkarken yeniden denenir (`Panel.keep`, `keepAga
 
 ### Todo
 
-`TodoPanel` + `Todos`. Üstte yazma satırı, altında kayan liste. Satırdaki gün ya
+`TodoPanel` + `Todos`. Solda bugün kalanların sayısı ve gecikenler (`Todos.standing`), sağda üstte yazma satırı, altında kayan liste. Silme düğmesi yalnızca imleç satırdayken çizilir, bölgesi hep durur. Satırdaki gün ya
 da saat `ReminderWords` ile okunur ve görevin tarihi olur; yazarken anlaşılan
 tarih satırın sağında etiket olarak görünür. Okunamayan ya da geçmiş bir zaman
 sözcükleri olduğu gibi bırakır, tarihsiz. Yarım kalan satır (Takvim'de de) ada

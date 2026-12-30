@@ -1,5 +1,6 @@
-// The Calendar tab: the picked day and its reminders at the left, its month
-// at the right. "call mum 6pm" written into the line becomes a reminder, and
+// The Calendar tab: what comes next at the left, the picked day's reminders
+// and events in the middle (below it where the island is narrow), its month at
+// the right. "call mum 6pm" written into the line becomes a reminder, and
 // the island says it when its time comes, open or closed. Kept in
 // reminders.json. Events of the calendars the user follows by their link
 // show on their days too (see `CalendarFeeds`); the small calendar button
@@ -17,6 +18,8 @@ final class CalendarPanel: Panel {
     /// Why the last line written made no reminder.
     private var problem = ""
     private(set) var timer: Timer?
+    /// Counts down to what comes next, while the tab is open.
+    private(set) var ahead: Timer?
     private var observers: [NSObjectProtocol] = []
     private var kept: Kept<[Reminder]> { Kept("reminders.json", gate: host.gate) }
     /// The calendars followed by their link, and their events.
@@ -62,10 +65,14 @@ final class CalendarPanel: Panel {
         feeds.start()
     }
 
-    override func closed() { keepAgain() }
+    override func closed() {
+        keepAgain()
+        ahead?.invalidate()
+        ahead = nil
+    }
 
     override func stop() {
-        keepAgain()
+        closed()
         feeds.stop()
         timer?.invalidate()
         timer = nil
@@ -129,6 +136,8 @@ final class CalendarPanel: Panel {
         // (The list of calendars stays up until "Done": the user goes to the
         // browser for the link in between, and the island closes meanwhile.)
         scroll.jump(to: 0)
+        ahead?.invalidate()
+        ahead = Timer.main(10, repeats: true, tolerance: 2) { [weak self] _ in self?.host.redraw() }
     }
 
     /// Shows the list of followed calendars (Settings' "Manage…" button).
@@ -146,103 +155,131 @@ final class CalendarPanel: Panel {
             drawCalendars(p, r)
             return
         }
-        let today = WallClock.day(of: WallClock.minutes())
-        let monthW = min(270.0, r.w * 0.54)
-        let (rest, left) = r.cutRight(monthW)
-        drawDay(p, left.cutRight(12).1, today: today)
-        drawMonth(p, rest, today: today)
+        let now = WallClock.minutes(), today = WallClock.day(of: now)
+        let (month, left) = r.cutRight(214)
+        drawMonth(p, month, today: today)
+        let rows = dayRows(), next = picked == today ? rows.first { $0.order > now } : nil
+        // Three columns, or two where the island is narrow: then the day's list lies under what comes next.
+        let wide = r.w >= 560
+        let side = wide ? left.cutLeft(184).0 : left.cutRight(18).1
+        var (line, above) = side.cutBottom(32)
+        above = above.cutBottom(6).1
+        drawLine(p, line)
+        if !problem.isEmpty {
+            let (note, rest) = above.cutBottom(28)
+            p.text(problem, in: note.inset(dx: 4, dy: 0), size: 10.5, color: Painter.orange, lines: 2)
+            above = rest
+        }
+        let h = feeds.lock == .open ? drawFact(p, above, next, rows, now: now, today: today) : drawLock(p, above)
+        drawList(p, wide ? left.cutLeft(206).1.cutRight(20).1 : above.cutTop(h + 6).1, rows, next, today: today)
     }
 
-    private func drawDay(_ p: Painter, _ r: Rect, today: Day) {
-        let (manage, head) = r.cutTop(34).0.cutRight(26)
-        let afterHead = r.cutTop(34).1
-        p.iconButton(["calendar.badge.plus", "calendar"], in: manage.centred(w: 24, h: 24), Action("cal.manage"), size: 11.5,
-                     color: p.subtext)
-        let (title, sub) = head.cutTop(19)
-        // (The month in short where both are long: "segunda-feira, 7 de dezembro".)
-        let whole = DateText.weekdayDate(picked), room = title.inset(dx: 2, dy: 0)
-        let long = p.measure(whole, size: 13.5, weight: .semibold).w > room.w
-        p.text(long ? DateText.weekdayDate(picked, short: true) : whole, in: room, size: 13.5, weight: .semibold)
-        let away = picked.number - today.number
-        let subText: String
-        switch away {
-        case 0: subText = tr("Today")
-        case 1: subText = tr("Tomorrow")
-        case -1: subText = tr("Yesterday")
-        default: subText = away > 0 ? trf("In {} days", away) : trf("{} days ago", -away)
-        }
-        p.text(subText, in: sub.inset(dx: 2, dy: 0), size: 11, color: away == 0 ? p.accent : p.subtext)
-
-        let (line, afterLine) = afterHead.cutTop(4).1.cutTop(30)
-        p.card(line, radius: 10)
-        let (addArea, fieldArea) = line.inset(dx: 6, dy: 4).cutRight(22)
+    /// The line a reminder is written in.
+    private func drawLine(_ p: Painter, _ line: Rect) {
+        p.card(line, radius: 16)
+        let (addArea, fieldArea) = line.inset(dx: 5, dy: 5).cutRight(22)
         p.iconButton("plus", in: addArea, Action("cal.add"), active: !draft.trimmingCharacters(in: .whitespaces).isEmpty, size: 10)
-        p.field("cal.new", in: fieldArea.inset(dx: 6, dy: 3), text: draft, placeholder: tr("call mum 6pm"))
+        p.field("cal.new", in: fieldArea.inset(dx: 9, dy: 2), text: draft, placeholder: tr("call mum 6pm"))
+    }
 
-        var list = afterLine.cutTop(6).1
-        if feeds.lock != .open {
-            let (strip, above) = list.cutBottom(lockH(p, list.w))
-            drawLock(p, strip)
-            list = above.cutBottom(6).1
+    /// What matters most, large: how long until the next thing or when it is, else which day this is. Gives back its height.
+    private func drawFact(_ p: Painter, _ r: Rect, _ next: DayRow?, _ rows: [DayRow], now: Int, today: Day) -> Double {
+        func line(_ s: String, _ y: Double, _ size: Double, _ weight: NSFont.Weight, _ color: RGBA? = nil) {
+            p.text(s, in: Rect(x: r.x, y: y, w: r.w, h: 18), size: size, weight: weight, color: color)
         }
-        if !problem.isEmpty {
-            let (note, below) = list.cutTop(28)
-            p.text(problem, in: note.inset(dx: 4, dy: 0), size: 10.5, color: Painter.orange, lines: 2)
-            list = below
+        let whole = DateText.weekdayDate(picked), long = p.measure(whole, size: 12.5, weight: .medium).w > r.w
+        let date = long ? DateText.weekdayDate(picked, short: true) : whole
+        /// The way back, when another day or month is looked at.
+        func back(_ h: Double) -> Double {
+            guard picked != today || shown != Month(of: today) else { return h }
+            let label = tr("Today"), w = p.measure(label, size: 11.5, weight: .medium).w + 26
+            p.button(label, in: Rect(x: r.x, y: r.y + h + 6, w: w, h: 24), Action("cal.today"), size: 11.5)
+            return h + 30
         }
-        let rows = dayRows()
+        if let n = next {
+            let left = n.order - now
+            if left <= 60 { p.edge(1 - Double(left) / 60) }
+            let h = p.headline(left <= 60 ? trf("In {} min", left) : DateText.time(n.order), in: r)
+            line(n.title, r.y + h + 3, 14, .semibold)
+            line(n.end.map { "\(DateText.time(n.order)) – \(DateText.time($0))" } ?? date, r.y + h + 21, 12, .regular, p.subtext)
+            return back(h + 39)
+        }
+        let away = picked.number - today.number
+        let day: String
+        switch away {
+        case 0: day = rows.isEmpty ? tr("Free today") : tr("Today")
+        case 1: day = tr("Tomorrow")
+        case -1: day = tr("Yesterday")
+        default: day = away > 0 ? trf("In {} days", away) : trf("{} days ago", -away)
+        }
+        let h = p.headline(day, in: r)
+        line(date, r.y + h + 3, 12.5, .medium, p.subtext)
+        return back(h + 21)
+    }
+
+    /// The picked day's reminders and events.
+    private func drawList(_ p: Painter, _ list: Rect, _ rows: [DayRow], _ next: DayRow?, today: Day) {
         if rows.isEmpty {
-            p.text(tr("Nothing on this day"), in: list.cutTop(24).0.inset(dx: 4, dy: 0), size: 11.5, color: p.subtext)
+            guard picked == today, feeds.state.feeds.isEmpty, feeds.unopened.isEmpty else {
+                p.text(tr("Nothing on this day"), in: list.cutTop(24).0, size: 12.5, color: p.subtext)
+                return
+            }
+            let words = tr("A Google, Outlook or Todoist calendar can show here too.")
+            let h = p.measure(words, size: 12, width: list.w, lines: 4).h
+            p.text(words, in: list.cutTop(h).0, size: 12, color: p.subtext, lines: 4, top: true)
+            let label = tr("Follow a calendar")
+            let size = [12, 11, 10].first { p.measure(label, size: $0, weight: .medium).w + 26 <= list.w } ?? 9
+            p.button(label, in: Rect(x: list.x, y: list.y + h + 8, w: min(list.w, p.measure(label, size: size, weight: .medium).w + 26), h: 26),
+                     Action("cal.manage"), size: size)
             return
         }
-        let rowH = 26.0
-        let midnight = picked.number * WallClock.dayMin
+        let rowH = 30.0, midnight = picked.number * WallClock.dayMin
         p.scroll(in: list, contentHeight: Double(rows.count) * rowH, &scroll) { offset in
             var y = list.y - offset
             for item in rows {
                 let row = Rect(x: list.x, y: y, w: list.w - 5, h: rowH)
                 y += rowH
-                let (timeR, restR) = row.inset(dx: 4, dy: 0).cutLeft(DateText.twelveHour ? 58 : 40)
+                var (timeR, words) = row.cutLeft(DateText.twelveHour ? 58 : 46)
+                let soon = next.map { item.order == $0.order } == true
+                let bar = Rect(x: words.x, y: row.midY - 9, w: 4, h: 18)
+                words = words.cutLeft(12).1
                 switch item {
                 case .mine(let i, let rem):
-                    p.text(DateText.time(rem.at), in: timeR, size: 11, weight: .medium, color: rem.said ? p.subtext : p.accent, digits: true)
-                    let (del, words) = restR.cutRight(22)
-                    if rem.said { p.struck(rem.what, in: words.cutRight(4).1, size: 12, color: p.subtext) } else {
-                        p.text(rem.what, in: words.cutRight(4).1, size: 12)
+                    // What takes it away shows while the pointer is on its row.
+                    let over = Action("cal.row", String(i)), delete = Action("cal.delete", String(i))
+                    p.hit(row.inset(dx: -4, dy: 1), over, radius: 14)
+                    let (del, rest) = words.cutRight(22)
+                    p.text(DateText.time(rem.at), in: timeR, size: 12, weight: .semibold, color: soon ? p.accent : p.subtext, digits: true)
+                    p.fill(bar, p.accent, radius: 2)
+                    if rem.said { p.struck(rem.what, in: rest.cutRight(4).1, size: 13, color: p.subtext) } else {
+                        p.text(rem.what, in: rest.cutRight(4).1, size: 13, weight: soon ? .semibold : .regular)
                     }
-                    p.iconButton("xmark", in: del.centred(w: 20, h: 20), Action("cal.delete", String(i)), size: 8, color: p.subtext.alpha(0.8))
+                    p.hit(del.centred(w: 20, h: 20), delete, radius: 10)
+                    if p.hovered == over || p.hovered == delete { p.symbol("xmark", in: del.centred(w: 20, h: 20), size: 9, color: p.subtext, weight: .medium) }
                 case .event(let colour, let e):
                     // One that began on an earlier day is all day here, or goes on until its end.
                     let whole = e.allDay || (e.start < midnight && e.end >= midnight + WallClock.dayMin)
                     let when = whole ? tr("All day") : (e.start < midnight ? "→ " + DateText.time(e.end) : DateText.time(e.start))
-                    p.text(when, in: timeR, size: whole || e.start < midnight ? 9.5 : 11, weight: .medium, color: p.subtext,
+                    timeR = timeR.cutRight(4).1
+                    p.text(when, in: timeR, size: whole || e.start < midnight ? 9.5 : 12, weight: .semibold, color: soon ? p.accent : p.subtext,
                            lines: whole ? 2 : 1, digits: true)
-                    p.fill(Rect(x: restR.x, y: row.midY - 6, w: 2.5, h: 12), colour, radius: 1.2)
-                    p.text(e.title, in: restR.cutLeft(8).1, size: 12)
+                    p.fill(bar, colour, radius: 2)
+                    p.text(e.title, in: words, size: 13, weight: soon ? .semibold : .regular)
                 }
             }
         }
     }
 
-    /// How tall the card about the locked calendars is.
-    private func lockH(_ p: Painter, _ w: Double) -> Double {
-        let words = feeds.lockWords ?? ""
-        return 6 + 16 + min(54, p.measure(words, size: 10, width: w - 16, lines: 4).h + 2) + 5 + 22 + 7
-    }
-
-    /// The followed calendars wait for their key: why, and the button that lets macOS ask.
-    private func drawLock(_ p: Painter, _ r: Rect) {
-        p.card(r)
-        let inner = Rect(x: r.x + 8, y: r.y + 6, w: r.w - 16, h: r.h - 13)
-        let (button, upper) = inner.cutBottom(22)
-        let (title, words) = upper.cutBottom(5).1.cutTop(16)
-        let (sign, titleR) = title.cutLeft(16)
-        p.symbol("lock.fill", in: sign.centred(w: 12, h: 12), size: 10, color: Painter.orange)
-        p.text(tr("Your calendars are locked"), in: titleR, size: 11.5, weight: .semibold)
-        p.text(feeds.lockWords ?? "", in: words, size: 10, color: p.subtext, lines: 4, top: true)
-        let label = tr("Unlock…")
-        let w = min(button.w, p.measure(label, size: 11.5, weight: .medium).w + 24)
-        p.button(label, in: button.cutLeft(w).0, Action("cal.unlock"), style: .accent, size: 11.5, enabled: feeds.lock != .asking)
+    /// The followed calendars wait for their key: why, and the button that lets macOS ask. Gives back its height.
+    private func drawLock(_ p: Painter, _ r: Rect, size: Double = 22) -> Double {
+        var h = p.headline(tr("Your calendars are locked"), in: r, size: size) + 4
+        let words = feeds.lockWords ?? "", most = max(1, Int((r.h - h - 34) / Painter.lineHeight(11)))
+        let wh = p.measure(words, size: 11, width: r.w, lines: most).h
+        p.text(words, in: Rect(x: r.x, y: r.y + h, w: r.w, h: wh), size: 11, color: p.subtext, lines: most, top: true)
+        h += wh + 7
+        let label = tr("Unlock…"), w = min(r.w, p.measure(label, size: 12, weight: .medium).w + 28)
+        p.button(label, in: Rect(x: r.x, y: r.y + h, w: w, h: 26), Action("cal.unlock"), style: .accent, size: 12, enabled: feeds.lock != .asking)
+        return h + 26
     }
 
     private enum DayRow {
@@ -256,6 +293,19 @@ final class CalendarPanel: Panel {
             case .event(_, let e): return e.allDay ? Int.min : e.start
             }
         }
+
+        var title: String {
+            switch self {
+            case .mine(_, let r): return r.what
+            case .event(_, let e): return e.title
+            }
+        }
+
+        /// When an event is over.
+        var end: Int? {
+            if case .event(_, let e) = self, e.end > e.start { return e.end }
+            return nil
+        }
     }
 
     /// The picked day's events and reminders, in the order they are shown.
@@ -268,11 +318,11 @@ final class CalendarPanel: Panel {
     // MARK: The calendars followed
 
     private func drawCalendars(_ p: Painter, _ r: Rect) {
-        let (head, body) = r.cutTop(26)
+        let (head, body) = r.cutTop(28)
         let done = tr("Done")
-        let doneW = p.measure(done, size: 11.5, weight: .medium).w + 22
-        p.text(tr("Your calendars"), in: head.inset(dx: 2, dy: 0).cutRight(doneW + 6).1, size: 13.5, weight: .semibold)
-        p.button(done, in: Rect(x: head.maxX - doneW, y: head.y + 2, w: doneW, h: 22), Action("cal.manage"), size: 11.5)
+        let doneW = p.measure(done, size: 12, weight: .medium).w + 28
+        p.headline(tr("Your calendars"), in: head.cutRight(doneW + 6).1, size: 22)
+        p.button(done, in: Rect(x: head.maxX - doneW, y: head.y + 1, w: doneW, h: 26), Action("cal.manage"), size: 12)
 
         let (listR, leftAll) = body.cutTop(6).1.cutRight(min(190.0, r.w * 0.40))
         let left = leftAll.cutRight(10).1
@@ -312,15 +362,12 @@ final class CalendarPanel: Panel {
                  style: .accent, symbol: sign, size: size, enabled: feeds.state.check != .checking)
 
         // The calendars, and what the last link came to.
-        p.card(listR)
-        let inner = listR.inset(dx: 8, dy: 6)
+        let inner = listR.cutLeft(8).1
         // What the last link came to is said first; after that, that the key is wanted.
         let locked = feeds.lock != .open && feeds.state.check == .idle
-        if locked {
-            let h = lockH(p, listR.w)
-            drawLock(p, listR.cutBottom(h).0)
-        }
-        let (note, rowsR) = inner.cutBottom(locked ? lockH(p, listR.w) : 54)
+        let lockH = min(136, inner.h - 30)
+        if locked { _ = drawLock(p, inner.cutBottom(lockH).0, size: 15) }
+        let (note, rowsR) = inner.cutBottom(locked ? lockH : 54)
         let (said, good) = locked ? ("", nil) : feeds.words
         p.text(said, in: note.cutTop(4).1, size: 10, weight: good == nil ? .regular : .medium,
                color: good == true ? Painter.green : (good == false ? Painter.orange : p.subtext), lines: 4, top: true)
@@ -358,24 +405,18 @@ final class CalendarPanel: Panel {
     }
 
     private func drawMonth(_ p: Painter, _ r: Rect, today: Day) {
-        p.card(r)
-        let inner = r.inset(dx: 8, dy: 6)
-        let (head, afterHead) = inner.cutTop(24)
-        let next = Rect(x: head.maxX - 22, y: head.y + 1, w: 22, h: 22)
-        let prev = next.offset(dx: -24, dy: 0)
-        p.iconButton("chevron.right", in: next, Action("cal.next"), size: 9.5)
-        p.iconButton("chevron.left", in: prev, Action("cal.prev"), size: 9.5)
-        var room = prev.x - head.x - 4
-        if shown != Month(of: today) || picked != today {
-            let label = tr("Today")
-            let w = p.measure(label, size: 10.5, weight: .medium).w + 16
-            room -= w + 8
-            p.button(label, in: Rect(x: prev.x - w - 4, y: head.y + 2, w: w, h: 20), Action("cal.today"), size: 10.5)
-        }
-        // (In short where it would run under the button: "tháng 10 năm 2027".)
-        let whole = DateText.monthYear(shown.month, shown.year), long = p.measure(whole, size: 12.5, weight: .semibold).w > room
+        let (head, afterHead) = r.cutTop(26)
+        let next = Rect(x: head.maxX - 22, y: head.y + 2, w: 22, h: 22), prev = next.offset(dx: -24, dy: 0)
+        p.iconButton("chevron.right", in: next, Action("cal.next"), size: 10)
+        p.iconButton("chevron.left", in: prev, Action("cal.prev"), size: 10)
+        let follow = Rect(x: prev.x - 30, y: head.y + 1, w: 24, h: 24)
+        p.fill(follow, p.veil(0.08), radius: 12)
+        p.iconButton(["calendar.badge.plus", "calendar"], in: follow, Action("cal.manage"), size: 11.5)
+        // (In short where it would run under the buttons: "tháng 10 năm 2027".)
+        let room = follow.x - head.x - 6
+        let whole = DateText.monthYear(shown.month, shown.year), long = p.measure(whole, size: 13.5, weight: .semibold).w > room
         p.text(long ? DateText.monthYear(shown.month, shown.year, short: true) : whole, in: Rect(x: head.x + 4, y: head.y, w: room, h: head.h),
-               size: 12.5, weight: .semibold)
+               size: 13.5, weight: .semibold)
         let first = DateText.firstWeekday(host.config.calendar.firstWeekday)
         let (names, grid) = afterHead.cutTop(16)
         for (i, cell) in names.columns(7).enumerated() {
@@ -389,11 +430,16 @@ final class CalendarPanel: Panel {
         // The sixth week is often all next month's: without it the rows are taller.
         let weeks = days[35].month == shown.month ? 6 : 5
         for (w, rowR) in grid.rows(weeks).enumerated() {
+            // This week is one long capsule, and today a full one in it.
+            if days[(w * 7)..<(w * 7 + 7)].contains(today) {
+                let h = min(rowR.h - 1, 28)
+                p.fill(rowR.centred(w: rowR.w, h: h), p.veil(0.08), radius: h / 2)
+            }
             for (d, cell) in rowR.columns(7).enumerated() {
                 let day = days[w * 7 + d]
                 let inMonth = day.month == shown.month
-                let size = min(cell.w, cell.h) - 2
-                let spot = cell.centred(w: size, h: size)
+                let size = min(cell.w, cell.h - 1, 28)
+                let spot = cell.centred(w: day == today ? cell.w : size, h: size)
                 if day == today { p.fill(spot, p.accent, radius: size / 2) } else if day == picked {
                     p.fill(spot, p.veil(0.16), radius: size / 2)
                 }

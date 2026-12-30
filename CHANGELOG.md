@@ -17,6 +17,10 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   accent that can be read on white.
 - **Music:** the cover fills the island's left side, the title is large, the album shows
   while it is paused, and with nothing playing a button opens the player.
+- **Calendar:** what comes next stands large at the left, and in the last hour before it the
+  minutes are counted down, on the island's edge too. The day has a column of its own, and a
+  free day leads to the calendars that can be followed.
+- **Todo:** the number of tasks due today can be read from afar; late ones are orange.
 - **A new icon.**
 - The other tabs keep their insides for now; they follow one by one.
 

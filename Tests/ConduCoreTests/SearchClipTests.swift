@@ -400,3 +400,23 @@ import Testing
         #expect(AppRow.choices(apps, query: "1+1").isEmpty)
     }
 }
+
+@Suite struct TodoStanding {
+    @Test func countsWhatIsLeftForTodayWhatIsLateAndWhatWasTicked() {
+        let zone = TimeZone(identifier: "Europe/Istanbul")!
+        // 7 December 2026, 15:00.
+        let day = Day(year: 2026, month: 12, day: 7).number * WallClock.dayMin, now = day + 15 * 60
+        let ms = Int(WallClock.date(minutes: now, zone: zone).timeIntervalSince1970) * 1000
+        func todo(_ id: Int, _ due: Int?, done: Bool = false, at: Int = 0) -> Todo {
+            var t = Todo(id: id, text: "t", due: due, addedMs: at)
+            t.done = done
+            return t
+        }
+        let list = [todo(1, now + 60), todo(2, now), todo(3, now - 1), todo(4, day + WallClock.dayMin), todo(5, nil),
+                    todo(6, now + 60, done: true, at: ms), todo(7, nil, done: true, at: ms - 24 * 3_600_000)]
+        let s = Todos.standing(list, now: now, zone: zone)
+        #expect((s.open, s.today, s.late, s.doneToday) == (5, 2, 1, 1))
+        let none = Todos.standing([], now: now, zone: zone)
+        #expect((none.open, none.today, none.late, none.doneToday) == (0, 0, 0, 0))
+    }
+}

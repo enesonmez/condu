@@ -552,3 +552,13 @@ config.toml can't be written to	config.toml ist schreibgeschützt
 That couldn't be saved	Das wurde nicht gesichert
 Is the disk full? Condu tries again.	Ist die Festplatte voll? Condu versucht es erneut.
 If yours is one that moves, Condu can't bring it back.	Einen bewegten Hintergrund kann Condu nicht zurückholen.
+In {} min	In {} Min.
+Free today	Heute frei
+A Google, Outlook or Todoist calendar can show here too.	Auch ein Kalender von Google, Outlook oder Todoist kann hier stehen.
+Follow a calendar	Kalender folgen
+due today	heute fällig
+to do	zu erledigen
+{} tasks in all	{} Aufgaben insgesamt
+{} overdue	{} überfällig
+All done	Alles erledigt
+{} done today	{} heute erledigt

@@ -108,6 +108,14 @@ public enum Todos {
         return !t.done && due < now
     }
 
+    /// How the tasks stand: how many are open, how many of them are still to be done today and how many are late, and
+    /// how many were ticked today.
+    public static func standing(_ list: [Todo], now: Int, zone: TimeZone = .current) -> (open: Int, today: Int, late: Int, doneToday: Int) {
+        let day = WallClock.day(of: now), open = list.filter { !$0.done }, late = open.filter { overdue($0, now: now) }.count
+        return (open.count, open.filter { t in t.due.map { $0 >= now && WallClock.day(of: $0) == day } ?? false }.count, late,
+                list.filter { $0.done && WallClock.today(Date(timeIntervalSince1970: Double($0.addedMs) / 1000), zone: zone) == day }.count)
+    }
+
     public static func nextID(_ list: [Todo]) -> Int {
         (list.map(\.id).max() ?? 0) + 1
     }

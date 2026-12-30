@@ -474,4 +474,57 @@ import Testing
         Draw.panel(panel, "calendar/with-events")
         #expect(panel.debugState()["eventsOnPicked"] as? Int == 2)
     }
+
+    @Test func theLastHourBeforeTheNextThingIsCountedDown() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.opened()
+        #expect(panel.ahead != nil)
+        panel.fieldCommitted("cal.new", "tea in 90 minutes")
+        #expect(Draw.panel(panel, "calendar/later")?.edge == nil, "an hour and a half away it says when, and nothing goes on yet")
+        TestClock.advance(minutes: 75)
+        let p = Draw.panel(panel, "calendar/soon")
+        #expect(p?.edge?.value == 0.75 && p?.edge?.action == nil, "it is no slider")
+        Draw.panel(panel, "calendar/soon-narrow", w: Draw.narrow.w)
+        // Another day has no next thing, and leads back.
+        #expect(Draw.click(panel, p, "cal.next"))
+        let away = Draw.panel(panel, "calendar/away")
+        #expect(away?.hits.region(for: Action("cal.today")) != nil)
+        panel.closed()
+        #expect(panel.ahead == nil, "closed, nothing counts")
+        panel.stop()
+    }
+
+    @Test func anEmptyDayLeadsToTheCalendarsUntilOneIsFollowed() {
+        let host = FakeHost()
+        let panel = CalendarPanel(host: host)
+        panel.opened()
+        func ways(_ name: String) -> Int {
+            Draw.panel(panel, "calendar/\(name)")?.hits.regions.filter { $0.action == Action("cal.manage") }.count ?? 0
+        }
+        #expect(ways("free") == 2, "the sign over the month, and in words")
+        panel.feeds.pretend(["Work"], [])
+        #expect(ways("free-followed") == 1)
+        panel.stop()
+    }
+
+    @Test func whatTakesAReminderOrATaskAwayShowsUnderThePointer() {
+        let host = FakeHost()
+        let calendar = CalendarPanel(host: host), todo = TodoPanel(host: host)
+        for panel in [calendar, todo] as [Panel] { panel.opened() }
+        calendar.fieldCommitted("cal.new", "tea in 10 minutes")
+        todo.fieldCommitted("todo.new", "buy milk")
+        for (panel, row, delete) in [(calendar, "cal.row:0", "cal.delete:0"), (todo, "todo.toggle:1", "todo.delete:1")] as [(Panel, String, String)] {
+            func data(_ hovered: String?) -> Data? {
+                Painter.picture(width: 608, height: 204, theme: host.theme) { p in
+                    p.hovered = hovered.map(Action.init(parsing:))
+                    panel.draw(p, Rect(x: 0, y: 0, w: 608, h: 204))
+                    #expect(p.hits.region(for: Action(parsing: delete)) != nil, "it can be pressed without being looked for")
+                }.image?.dataProvider?.data as Data?
+            }
+            let off = data(nil), on = data(row), over = data(delete)
+            #expect(off != on && on != over && off != over, "\(row)")
+        }
+        calendar.stop()
+    }
 }
