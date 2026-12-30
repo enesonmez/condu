@@ -634,7 +634,7 @@ app.
 | **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works, and the popup says "Wi-Fi" in place of the name |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, their names in the popup | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings; the popup says "Bluetooth" in place of the name, for keyboards, mice, headphones and speakers |
-| **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | after an update, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
+| **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | in a copy with another signature, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
 | **Screen Recording** | screenshots. macOS' own screenshot tool, started by Condu, shows other apps' windows only if Condu has this permission; without it a picture would show the desktop picture and Condu's own windows only | macOS asks when you press **Area** or **Screen**, or use the screenshot key, and never when you only open the tab. Condu looks where the permission stands before every picture, and remembers nothing about it | no picture is taken; the tab says how to allow it and has a button that opens that page. macOS closes and reopens Condu before it counts the permission |
 
 On macOS 27.3 and later **Accessibility** is called **System & App Protection
@@ -682,14 +682,15 @@ the first time something has to be sealed, which is when you follow a calendar
 (`keep_private`, off at first) and such a copy is made. Until then there is
 no Keychain item.
 
-macOS lets the copy of Condu that made the key use it, and takes an updated or
-newly built one for another app. Your calendars are then **locked**: the
-Calendar tab has a badge and a card with an **Unlock…** button, and only when
+macOS lets the Condu that made the key use it, and after an update from the
+releases too (0.1.0 to 0.2.0 asked nothing). A copy with another signature, such as
+one you build yourself, is another app to it. Your calendars are then
+**locked**: the Calendar tab has a badge and a card with an **Unlock…** button, and only when
 you press that (or paste another link, or click a private copy in the
 Clipboard tab) does macOS ask whether Condu may use the key. Its window wants
 the password of your login Keychain, usually your Mac's; you give it to macOS,
-Condu does not see it. "Always Allow" lasts until the next update. "Deny"
-loses nothing: the calendars stay locked until you try again.
+Condu does not see it. "Always Allow" may last only until you build again.
+"Deny" loses nothing: the calendars stay locked until you try again.
 
 You can take any permission back under System Settings, Privacy & Security.
 macOS ties a permission to the app's signature. An update should therefore keep

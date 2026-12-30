@@ -8,8 +8,9 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 ### Tried by hand
 
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found
-  by "Look now", put in place and started again in some ten seconds; the data and the
-  Accessibility permission stayed.
+  by "Look now", put in place and started again in some ten seconds. macOS
+  asked nothing, the data and the Accessibility permission stayed, and the calendars
+  opened without "Unlock…" (`GN-8`, `GU-2`, `GU-3`). The documents had said otherwise.
 
 ## [0.2.0] - 2026-12-30
 

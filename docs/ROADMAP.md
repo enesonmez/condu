@@ -4,7 +4,7 @@ Condu is being written in seven phases. A phase does not count as finished,
 and the next one does not start, until it has passed the gate below and the
 user says to go on. This page says where the plan stands and what comes next.
 What each finished phase brought, with the numbers measured at its gate, is in
-the [CHANGELOG](../CHANGELOG.md).
+the [CHANGELOG](../CHANGELOG.md). Since 0.2.0 the plan goes by versions.
 
 ## The phase gate
 
@@ -28,7 +28,7 @@ A phase closes when all of these hold:
 
 ## Status
 
-| Phase | Name | What it is | Status |
+| Phase or version | Name | What it is | Status |
 |---|---|---|---|
 | 0 | Foundation | the project, settings, the write gate, translations, themes, the gate scripts | finished, 16 December 2026 |
 | 1 | Island shell | the island itself, its tabs row, popups, the menu bar icon, the Settings window, the end-to-end tests | finished, 16 December 2026 |
@@ -37,6 +37,7 @@ A phase closes when all of these hold:
 | 4 | System tabs | Music, Quick Controls, Task Manager, Screen time, Notifications, the popups from the Mac | finished, 17 December 2026 |
 | 5 | Tools | screenshots and the file converter | finished, 18 December 2026 |
 | 6 | Completion | every settings page, the other ten languages, updates, packaging, the measurements, the write fence | written, at its gate on 23 December 2026; open until it was tried by hand (below) |
+| 0.2.0 | macOS 27 | the closed island makes room for the menu bar's icons there too, a thin line without the permission, less work while scrolling, macOS 12 as the oldest, the first real update of an installed Condu | out, 30 December 2026 |
 
 ## Phase 6: Completion
 
@@ -56,16 +57,6 @@ are added here, and what a version has no room for moves to the next. A version
 is started only when the user says so and passes the gate above. How one is made is
 in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
 [CHANGELOG](../CHANGELOG.md).
-
-### First
-
-- [x] 0.2.0, and with it the first real update of an installed Condu.
-- [ ] The MacBook Pro with a Dynamic Island in place of the notch: nobody has tried
-      Condu there. Its camera doesn't touch the edge, and macOS' own island may lie
-      over Condu's. Find somebody who has one, or say in the README that it is untried.
-- [ ] By hand: two screens on macOS 27, and a long sleep.
-- [ ] A question in the guide: why the music isn't on the island (it plays in a
-      browser, or the app in front has a long menu).
 
 ### 0.3.0: Condu explains itself
 

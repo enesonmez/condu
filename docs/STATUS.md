@@ -48,7 +48,8 @@ and the [keys](GUIDE.md#keys) that work in every app.
   where it is made) and, by a second person, on macOS 27: all its tests, and by hand. It
   is built for macOS 12.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
-  has started it on macOS 12 to 15 or on a Mac without a notch. (One external
+  has started it on macOS 12 to 15, on a Mac without a notch or on a MacBook
+  Pro with a Dynamic Island in place of the notch. (One external
   display, which has none, was tried with the lid open and closed.)
 - **New in 0.2.0,** tried by hand on 27.3.1 with one screen. Not tried: the volume
   keys and Caps Lock on an older macOS since they come through two event taps; the
@@ -80,9 +81,9 @@ and the [keys](GUIDE.md#keys) that work in every app.
 - "Start when I log in" works on macOS 26.3.1. macOS 12 needs another way
   of doing it, which nobody has tried.
 - **Updates and the downloaded app.** One real update was installed, from 0.1.0 to
-  0.2.0 in Applications on macOS 27.3.1: the settings and the notes stayed, and so did
-  the Accessibility permission. The other permissions were not looked at, nor an
-  update on an older macOS. The released `.dmg` was downloaded and
+  0.2.0 in Applications on macOS 27.3.1: macOS asked nothing, the settings, the notes and
+  the Accessibility permission stayed, and the calendars opened. The other permissions
+  were not looked at, nor an update on an older macOS. The released `.dmg` was downloaded and
   opened on the Mac it was made on, not on one that never had Condu.
 - Memory and processor use were measured on one Mac only
   ([Performance](GUIDE.md#performance)). What Condu takes from the battery, and any of

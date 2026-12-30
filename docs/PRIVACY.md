@@ -95,8 +95,8 @@ devices; the volume, the battery and the other switches.
 - **The link is a secret.** Whoever has it can read that calendar. Condu takes
   it from the clipboard when you press **Paste link** and writes it to disk only
   sealed, with a key in your login Keychain. It is not shown after it was pasted
-  and never written to the debug output. After an update macOS asks you before
-  Condu may use the key again, and only after a click of yours. The key and the
+  and never written to the debug output. If macOS has to ask you whether Condu may
+  use the key, it does so only after a click of yours. The key and the
   sealing are described in [SECURITY.md](../SECURITY.md#secret-data).
 - **Read only.** Condu asks for the calendar file and reads it. It never
   writes to a calendar and has no way to.

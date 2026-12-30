@@ -425,9 +425,10 @@ numarasını başkasına bırakmaz, yeni madde sona eklenir.
 - [x] `GN-7` İnternetten inmiş gibi açma (karantina işaretli `.zip` ve `.dmg`): macOS
       ne diyor, kullanıcı nasıl açıyor. Paketleri `make package` yapar (`dist/`).
       **Denenmeyen:** `.zip`.
-- [ ] `GN-8` Yükseltme: önceki sürümün üzerine yenisi konunca notlar, görevler,
+- [x] `GN-8` Yükseltme: önceki sürümün üzerine yenisi konunca notlar, görevler,
       hatırlatıcılar, pano, raf, ayarlar ve ekran süresi yerinde; takvimler
-      "Unlock…" ile geliyor. İkinci sürüm çıkınca.
+      "Unlock…" istemeden geliyor. (0.1.0'dan 0.2.0'a, macOS 27.3.1.)
+      **Denenmeyen:** pano, raf ve ekran süresi tek tek karşılaştırılmadı.
 - [ ] `GN-9` Kaldırma: PRIVACY'deki adımlardan sonra Giriş Öğeleri'nde, Anahtar
       Zinciri'nde ve `~/Library` altında Condu'dan bir şey kalmıyor.
 - [x] `GN-10` Ayarlar'daki izin satırları: izin kapatılıp açılınca satır birkaç saniye
@@ -494,6 +495,17 @@ ekranında denenmedi.
 
 - [x] `CZ-1` Ada menü çubuğunun hemen altında, ortada; menü çubuğu öğelerini örtmüyor.
 - [x] `CZ-2` İnce, boşta ve açık durumların geçişleri düzgün.
+
+### Dynamic Island'lı MacBook Pro
+
+Çentik yerine Dynamic Island olan bir MacBook Pro'da Condu'yu kimse denemedi.
+Kamerası ekranın kenarına değmiyor.
+
+- [ ] `DI-1` Kapalı ada doğru yerde ve genişlikte; kamerayı ve macOS'in kendi adasını
+      örtmüyor, onların altında kalmıyor.
+- [ ] `DI-2` macOS'in kendi adası bir şey gösterirken Condu'nun adası açılıp kapanıyor;
+      ikisi de okunuyor ve tıklanıyor.
+- [ ] `DI-3` Uzun menülerde ve menü çubuğu simgeleri çoğalınca kapalı ada yer açıyor.
 
 ### Harici ekran
 
@@ -904,11 +916,12 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `GU-1` Apple sertifikası olmadan yapılmış, tarayıcıyla indirilen `.dmg`:
       Applications'a sürükleniyor, ilk açılışta macOS durduruyor, "Open Anyway" ile
       açılıyor. `.zip` ile de.
-- [ ] `GU-2` İndirilen Apple onaylı kopya `/Applications` içindeyken gerçek adresten kendini
+- [x] `GU-2` İndirilen Apple onaylı kopya `/Applications` içindeyken gerçek adresten kendini
       güncelliyor; macOS "App Management" için bir şey sorarsa ya da engellerse ne
-      olduğu yazılıyor.
-- [ ] `GU-3` Güncellemeden sonra Gatekeeper sormuyor ve aynı sertifikayla
-      imzalanmış sürümde izinler duruyor.
+      olduğu yazılıyor. (0.1.0'dan 0.2.0'a, macOS 27.3.1: hiçbir şey sormadı.)
+- [x] `GU-3` Güncellemeden sonra Gatekeeper sormuyor ve aynı sertifikayla
+      imzalanmış sürümde izinler duruyor. (macOS 27.3.1; Erişilebilirlik ve Anahtar
+      Zinciri.) **Denenmeyen:** öteki izinler.
 - [ ] `GU-4` `make update-key` gerçek oturum Anahtar Zinciri'nde; `make package`
       sonra anahtarı sormadan okuyor.
 - [ ] `GU-5` Apple onaylı `.dmg` ve `.zip`, tarayıcıyla indirilince "Yine de Aç"

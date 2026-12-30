@@ -708,8 +708,10 @@ list of files is not kept at all. The text:
   again, and Condu does not take it a second time.
 - If the key cannot be read, the entry cannot be opened; it is not shown in
   the clear and nothing else is affected.
-- macOS ties the key to the very build that made it, because the app isn't
-  signed by an Apple developer team (a certificate of one's own doesn't help here). An updated or rebuilt Condu is asked about like any other app. Condu
+- macOS ties the key to the app's signature. The releases are all signed by one
+  Apple developer team, and the update from 0.1.0 to 0.2.0 asked nothing. A build
+  without such a team (a certificate of one's own doesn't help here) is asked about
+  after every change, like any other app. Condu
   reads the key quietly: while it does, macOS' questions are switched off for
   the app (`SecKeychainSetUserInteractionAllowed`), and where macOS would have
   to ask, the answer is simply no. Only `Sealer.unlock` lets it ask, and that
