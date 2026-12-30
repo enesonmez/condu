@@ -262,7 +262,7 @@ with the macOS Dock, which is neither read nor changed.
 <tr><td width="56%"><img src="pictures/search-sum.png" width="628" alt="The Search tab answering a sum"></td><td>
 
 **Sums in Search.** Type `12*7+3` or `200*15%` and the answer stands there
-large; Return copies it.
+large; Return copies it, and the island closes and says "Copied".
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/ai.png" width="628" alt="The AI tab"></td><td>

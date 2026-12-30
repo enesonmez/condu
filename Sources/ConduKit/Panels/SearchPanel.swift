@@ -302,6 +302,8 @@ final class SearchPanel: Panel {
             if let url = SearchRank.webURL(item.target) { host.open(url) }
         case .answer:
             host.services.pasteboard.write(PasteboardContent(text: item.target))
+            closeCopied()
+            return
         }
         recents = SearchRecents.adding(item, to: recents)
         kept.save(recents)

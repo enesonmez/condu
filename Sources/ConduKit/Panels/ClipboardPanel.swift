@@ -473,8 +473,7 @@ final class ClipboardPanel: Panel {
             board.write(c)
             // A private one is not taken a second time; the others move to the top by being seen again.
             if item.secret { lastCount = board.changeCount } else { look() }
-            host.collapse()
-            host.show(Popup(kind: .word, symbols: ["checkmark.circle.fill", "checkmark"], title: tr("Copied"), key: "copied"))
+            closeCopied()
             return
         default: return
         }

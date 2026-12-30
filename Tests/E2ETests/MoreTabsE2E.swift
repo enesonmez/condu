@@ -103,6 +103,7 @@ extension Condu {
         #expect(try app.panel("search").strings("results") == ["answer:87", "web:12*7+3"])
         try app.send("key", ["key": "enter"])
         #expect(app.board.string(forType: .string) == "87", "Return copies the answer")
+        #expect(try app.wait { !$0.bool("open") && $0.dict("popup").string("title") == "Copied" }, "the island closes and says so")
         #expect(try app.opened().isEmpty)
 
         try app.open("search")

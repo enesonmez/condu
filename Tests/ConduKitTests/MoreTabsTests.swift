@@ -222,6 +222,7 @@ extension FakeHost {
         type(panel, "12*12")
         panel.fieldCommitted("search.q", "12*12")
         #expect(board.content?.text == "144")
+        #expect(host.collapses == 4 && host.popups.map(\.title) == ["Copied"], "the island closes and says why")
         let kept: [SearchResult] = host.kept("search.json", [])
         #expect(kept.map(\.kind) == [.page], "answers and web searches are not listed as opened")
     }

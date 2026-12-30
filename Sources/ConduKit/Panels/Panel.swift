@@ -91,6 +91,12 @@ open class Panel {
         }
     }
 
+    /// Something was copied from the island: it closes, and says so.
+    final func closeCopied() {
+        host.collapse()
+        host.show(Popup(kind: .word, symbols: ["checkmark.circle.fill", "checkmark"], title: tr("Copied"), key: "copied"))
+    }
+
     private var unkept: (() -> Bool)?
 
     /// Writes what the user wrote. When that fails (a full disk) it is said, once, and `write` waits for `keepAgain`.
