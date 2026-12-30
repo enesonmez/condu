@@ -17,7 +17,7 @@ final class AIPanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         let tiles = self.tiles
         guard !tiles.isEmpty else {
-            p.empty("sparkles", tr("No assistants shown"), tr("Choose which ones in Settings."), in: r)
+            p.quiet(tr("No assistants shown"), tr("Choose which ones in Settings."), in: r)
             return
         }
         let columns = tiles.count <= 10 ? 5 : 7
@@ -27,10 +27,11 @@ final class AIPanel: Panel {
         for (i, tile) in tiles.enumerated() {
             let cell = Rect(x: r.x + r.w / Double(columns) * Double(i % columns), y: top + cellH * Double(i / columns),
                             w: r.w / Double(columns), h: cellH).inset(dx: 3, dy: 3)
-            p.hit(cell, Action("ai.open", String(i)), radius: 12)
+            let open = Action("ai.open", String(i)), here = p.hovered == open
+            p.hit(cell, open, radius: 20)
             let nameH = 16.0
-            let side = min(cell.h - nameH - 14, rows <= 2 ? 34 : 26)
-            let icon = Rect(x: cell.midX - side / 2, y: cell.y + (cell.h - side - nameH - 4) / 2, w: side, h: side)
+            let side = min(cell.h - nameH - 14, rows <= 2 ? 36 : 26)
+            let icon = Rect(x: cell.midX - side / 2, y: cell.y + (cell.h - side - nameH - 6) / 2, w: side, h: side)
             switch tile.face {
             case .brand(let name):
                 if !p.brand(name, in: icon) { p.symbol("sparkles", in: icon, size: side * 0.7, color: p.accent) }
@@ -41,8 +42,9 @@ final class AIPanel: Panel {
             case .site:
                 p.symbol("globe", in: icon, size: side * 0.75, color: p.subtext)
             }
-            p.text(tile.name, in: Rect(x: cell.x + 2, y: icon.maxY + 4, w: cell.w - 4, h: nameH), size: 10.5, weight: .medium,
-                   color: p.subtext, align: .centre)
+            p.text(tile.name, in: Rect(x: cell.x + 2, y: icon.maxY + 6, w: cell.w - 4, h: nameH),
+                   size: max(9, p.size(of: tile.name, upTo: 11.5, in: cell.w - 4, weight: .semibold)), weight: here ? .semibold : .medium,
+                   color: here ? p.text : p.subtext, align: .centre)
         }
     }
 

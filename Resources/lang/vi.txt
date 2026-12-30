@@ -566,3 +566,7 @@ Latest	Mới nhất
 Drop here	Thả vào đây
 They wait here until you drag them out again.	Chúng chờ ở đây cho đến khi bạn kéo ra lại.
 To {}	Đến {}
+Not on this Mac	Không có trên máy Mac này
+No app, file or setting goes by that name.	Không có ứng dụng, tệp hay cài đặt nào tên như vậy.
+Return opens	Return để mở
+Saved by itself	Đã tự lưu

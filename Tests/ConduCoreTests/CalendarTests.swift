@@ -340,15 +340,12 @@ import Testing
 
     @Test func aNoteIsCalledByItsFirstWords() {
         #expect(Note(id: 1, text: "\n  Shopping \nmilk", atMs: 0).title == "Shopping")
-        #expect(Note(id: 1, text: "\n  Shopping \n\n milk ", atMs: 0).preview == "milk")
         #expect(Note(id: 1, text: " \n", atMs: 0).title == "New note")
-        #expect(Note(id: 1, text: "one line", atMs: 0).preview == "")
     }
 
     @Test func theListReadsOnlyTheStartOfALongNote() {
         let note = Note(id: 1, text: "\n\n " + String(repeating: "word ", count: 50_000) + "\nlast", atMs: 0)
         #expect(note.title.hasPrefix("word word") && note.title.count <= 1000)
-        #expect(note.preview == "")
     }
 
     @Test func theLastWrittenComesFirstAndBlankOnesGo() {

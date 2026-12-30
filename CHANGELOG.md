@@ -33,6 +33,10 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   over it.
 - **Tools:** a place to drop files on, the percent large and on the island's edge, and the last
   three screenshots.
+- **Search:** what is typed stands large, a sum's answer larger, and it says so when nothing on
+  this Mac goes by a name.
+- **Notes:** a note's first line is its title and looks like one; "Saved by itself" shows once it is.
+- **AI:** larger pictures; the one under the pointer lights up.
 - **A new icon.**
 - The other tabs keep their insides for now; they follow one by one.
 

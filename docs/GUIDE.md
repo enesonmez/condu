@@ -194,8 +194,8 @@ song is; on a notch it lies just below it.
 </td></tr>
 <tr><td width="56%"><img src="pictures/notes.png" width="628" alt="The Notes tab"></td><td>
 
-**Notes.** The notes at the left, the open one at the right. Whatever you
-write is saved by itself; a note is called by its first line. At most 100
+**Notes.** The notes at the left (from the second one on), the open one at the right. Whatever you
+write is saved by itself; the first line is the note's title and stands larger. At most 100
 notes.
 
 </td></tr>
@@ -246,13 +246,13 @@ row of up to seven apps of your choice and the last 10 things you opened from
 here. Files come from the Mac's own index (Spotlight's), by name only, from
 your home folder without its Library; `files = false` under `[search]`
 switches that off. "Search the web for …" is always the last row and opens
-your browser.
+your browser; when nothing on this Mac goes by that name, it is the one button there is.
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/search-apps.png" width="628" alt="The Search tab with nothing typed: a row of seven apps, dots under those that run, and the things opened lately"></td><td>
 
 **Your apps in Search.** Press **Add** (later **Edit**), tick the apps you use
-most, then **Done**. They wait above the list while nothing is typed: a click
+most, then **Done**. They wait there while nothing is typed: a click
 opens an app or brings it to the front, a dot says it was running when the tab
 opened, and dragging one along the row moves it. ⌥Space and a click, and you
 are there. `apps = false` under `[search]` hides the row. It has nothing to do
@@ -261,8 +261,8 @@ with the macOS Dock, which is neither read nor changed.
 </td></tr>
 <tr><td width="56%"><img src="pictures/search-sum.png" width="628" alt="The Search tab answering a sum"></td><td>
 
-**Sums in Search.** Type `12*7+3` or `200*15%` and the answer is the first
-row; Return copies it.
+**Sums in Search.** Type `12*7+3` or `200*15%` and the answer stands there
+large; Return copies it.
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/ai.png" width="628" alt="The AI tab"></td><td>

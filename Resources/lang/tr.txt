@@ -566,3 +566,7 @@ Latest	Son çekilenler
 Drop here	Buraya bırakın
 They wait here until you drag them out again.	Yeniden dışarı sürükleyene kadar burada beklerler.
 To {}	{} biçimine
+Not on this Mac	Bu Mac'te yok
+No app, file or setting goes by that name.	Bu adla uygulama, dosya ya da ayar bulunamadı.
+Return opens	Return açar
+Saved by itself	Kendiliğinden kaydedildi

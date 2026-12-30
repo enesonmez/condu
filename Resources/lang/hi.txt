@@ -566,3 +566,7 @@ Latest	नवीनतम
 Drop here	यहाँ छोड़ें
 They wait here until you drag them out again.	जब तक आप इन्हें बाहर नहीं खींचते, ये यहीं रहती हैं।
 To {}	{} में
+Not on this Mac	इस Mac पर नहीं है
+No app, file or setting goes by that name.	इस नाम का कोई ऐप, फ़ाइल या सेटिंग नहीं है।
+Return opens	Return खोलता है
+Saved by itself	अपने आप सहेजा गया

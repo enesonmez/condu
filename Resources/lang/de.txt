@@ -269,7 +269,7 @@ Hidden	Ausgeblendet
 A Dynamic Island for the Mac. Free and open source.	Eine Dynamic Island für den Mac. Kostenlos und Open Source.
 Add a task, such as “pay rent friday”	Aufgabe hinzufügen, z. B. „Miete zahlen 18:00“
 Add a time, such as “6pm”, “tomorrow 9:30” or “in 10 min”.	Geben Sie eine Zeit an, z. B. „18:00“, „tomorrow 9:30“ oder „in 10 min“.
-Apps, settings, files, or a sum	Apps, Einstellungen, Dateien oder eine Rechnung
+Apps, settings, files, or a sum	Apps, Einstellungen, Dateien, Rechnungen
 Choose which ones in Settings.	Wählen Sie sie in den Einstellungen aus.
 Clipboard history is off	Zwischenablageverlauf ist aus
 Close what is open on it and try again.	Alles darauf schließen und erneut versuchen.
@@ -566,3 +566,7 @@ Latest	Neueste
 Drop here	Hier ablegen
 They wait here until you drag them out again.	Sie warten hier, bis du sie wieder herausziehst.
 To {}	In {}
+Not on this Mac	Nicht auf diesem Mac
+No app, file or setting goes by that name.	Keine App, Datei oder Einstellung heißt so.
+Return opens	Return öffnet
+Saved by itself	Von selbst gesichert

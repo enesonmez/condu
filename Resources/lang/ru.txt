@@ -566,3 +566,7 @@ Latest	Последние
 Drop here	Отпустите здесь
 They wait here until you drag them out again.	Они ждут здесь, пока вы не вытащите их обратно.
 To {}	В {}
+Not on this Mac	Нет на этом Mac
+No app, file or setting goes by that name.	Нет программы, файла или настройки с таким именем.
+Return opens	Return откроет
+Saved by itself	Сохранено само

@@ -28,18 +28,6 @@ public struct Note: Codable, Equatable {
         }
         return tr("New note")
     }
-
-    /// The line after the title, for the list.
-    public var preview: String {
-        var seenTitle = false
-        for line in start.split(whereSeparator: \.isNewline) {
-            let t = line.trimmingCharacters(in: .whitespaces)
-            if t.isEmpty { continue }
-            if seenTitle { return t }
-            seenTitle = true
-        }
-        return ""
-    }
 }
 
 public enum Notes {

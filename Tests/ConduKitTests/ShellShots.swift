@@ -996,6 +996,61 @@ private final class Dragged: NSObject, NSDraggingInfo {
         }
     }
 
+    /// A note's first line is its title: larger letters, and nothing more in the text.
+    @Test func theFirstLineOfATitledFieldIsLargeWhateverIsTypedIntoIt() throws {
+        var told: [String] = []
+        final class Owner: CanvasOwner {
+            var changed: (String) -> Void = { _ in }
+            func draw(_ ctx: CGContext, canvas: IslandCanvas) {}
+            func pointer(inside: Bool) {}
+            func pointerMoved() {}
+            func pressed(_ press: Press) {}
+            func clickedNothing() {}
+            func scrolled(dy: Double, x: Double, y: Double) {}
+            func key(_ key: Key) -> Bool { false }
+            func fieldChanged(_ id: String, _ text: String) { changed(text) }
+            func fieldCommitted(_ id: String, _ text: String) {}
+            func dragEntered(_ urls: [URL]) -> Bool { false }
+            func dragExited() {}
+            func dropped(_ urls: [URL]) {}
+            func dragItems(_ action: Action) -> [NSPasteboardWriting] { [] }
+            func dragOperations(_ action: Action) -> NSDragOperation { .copy }
+            func dragEnded(_ action: Action, operation: NSDragOperation) {}
+        }
+        let owner = Owner()
+        owner.changed = { told.append($0) }
+        let canvas: IslandCanvas = DispatchQueue.main.sync {
+            _ = NSApplication.shared
+            let canvas = IslandCanvas(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+            canvas.owner = owner
+            canvas.setFields([FieldRequest(id: "note.1", rect: Rect(x: 0, y: 0, w: 300, h: 160), text: "\nShopping\nmilk 🥛\neggs", placeholder: "", multiline: true,
+                                           size: 14, focus: false, style: .titled)])
+            return canvas
+        }
+        try DispatchQueue.main.sync {
+            let tv = try #require((canvas.subviews.first as? NSScrollView)?.documentView as? NSTextView)
+            func sizes() -> [Double] {
+                var at = 0
+                return tv.string.components(separatedBy: "\n").map { line in
+                    defer { at += (line as NSString).length + 1 }
+                    guard !line.isEmpty else { return 0 }
+                    return Double((tv.textStorage?.attribute(.font, at: at, effectiveRange: nil) as? NSFont)?.pointSize ?? -1)
+                }
+            }
+            #expect(sizes() == [0, 20, 14, 14])
+            #expect(tv.frame.height >= 160, "a click below a short note goes into it")
+            // The title is broken in two, then something of several lines comes in at the top.
+            tv.insertText("\n", replacementRange: NSRange(location: 5, length: 0))
+            #expect(sizes() == [0, 20, 14, 14, 14])
+            tv.insertText("Friday\nbread\n", replacementRange: NSRange(location: 0, length: 1))
+            #expect(sizes() == [20, 14, 14, 14, 14, 14])
+            tv.insertText("", replacementRange: NSRange(location: 0, length: (tv.string as NSString).length))
+            tv.insertText("New", replacementRange: NSRange(location: 0, length: 0))
+            #expect(sizes() == [20])
+        }
+        #expect(told.last == "New" && told.contains("Friday\nbread\nShop\nping\nmilk 🥛\neggs"), "the text is only what was typed")
+    }
+
     /// A program that types ("buy milk" and Return at once) leaves no moment for a draw in between.
     @Test func whatIsTypedAndEnteredInOneGoDoesNotStayInTheField() throws {
         let window: Window = DispatchQueue.main.sync {

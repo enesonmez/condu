@@ -566,3 +566,7 @@ Latest	Últimas
 Drop here	Solte aqui
 They wait here until you drag them out again.	Eles esperam aqui até você arrastá-los para fora.
 To {}	Para {}
+Not on this Mac	Não está neste Mac
+No app, file or setting goes by that name.	Nenhum app, arquivo ou ajuste tem esse nome.
+Return opens	Return abre
+Saved by itself	Salvo automaticamente

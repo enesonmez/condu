@@ -566,3 +566,7 @@ Latest	最新
 Drop here	ここにドロップ
 They wait here until you drag them out again.	外へドラッグするまで、ここで待っています。
 To {}	{} に変換
+Not on this Mac	このMacにはありません
+No app, file or setting goes by that name.	その名前のアプリ、ファイル、設定はありません。
+Return opens	Returnで開く
+Saved by itself	自動で保存済み

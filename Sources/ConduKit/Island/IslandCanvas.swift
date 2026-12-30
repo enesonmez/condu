@@ -399,7 +399,12 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
             let frame = NSRect(x: origin.x + CGFloat(request.rect.x), y: origin.y + CGFloat(request.rect.y),
                                width: CGFloat(request.rect.w), height: CGFloat(request.rect.h))
             let view = fieldViews[request.id] ?? makeField(request)
-            if view.frame != frame { view.frame = frame }
+            if view.frame != frame {
+                view.frame = frame
+                // A short text can be clicked beside and below as well.
+                ((view as? NSScrollView)?.documentView as? NSTextView)?.minSize = frame.size
+            }
+            if let tf = view as? NSTextField, tf.placeholderAttributedString?.string != request.placeholder { tf.placeholderAttributedString = placeholder(request) }
             if reported[request.id] != request.text {
                 setText(view, request.text)
                 reported[request.id] = request.text
@@ -418,7 +423,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     }
 
     private func makeField(_ request: FieldRequest) -> NSView {
-        let font = Painter.font(request.size)
+        let font = request.style == .large ? Painter.font(request.size, .heavy, round: true) : Painter.font(request.size)
         let view: NSView
         if request.multiline {
             let scroll = NSScrollView()
@@ -456,8 +461,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
             tf.cell?.usesSingleLineMode = true
             tf.cell?.isScrollable = true
             tf.cell?.wraps = false
-            tf.placeholderAttributedString = NSAttributedString(
-                string: request.placeholder, attributes: [.foregroundColor: subColor, .font: font])
+            tf.placeholderAttributedString = placeholder(request)
             tf.delegate = self
             tf.identifier = NSUserInterfaceItemIdentifier(request.id)
             view = tf
@@ -468,9 +472,35 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         return view
     }
 
+    private func placeholder(_ request: FieldRequest) -> NSAttributedString {
+        NSAttributedString(string: request.placeholder, attributes: [.foregroundColor: subColor, .font: Painter.font(request.size, request.style == .large ? .medium : .regular)])
+    }
+
+    /// The first line with something in it as the title, the rest as the text: the letters only, nothing is written into it.
+    /// Called at every key, so only what has the other size is touched: a long note isn't laid out anew.
+    private func dress(_ tv: NSTextView) {
+        guard let request = requests.first(where: { $0.id == tv.identifier?.rawValue }), request.style == .titled,
+              let storage = tv.textStorage, !tv.hasMarkedText() else { return }
+        let words = storage.string as NSString
+        let first = words.rangeOfCharacter(from: CharacterSet.whitespacesAndNewlines.inverted).location
+        let title = words.paragraphRange(for: NSRange(location: first == NSNotFound ? 0 : first, length: 0))
+        let large = Painter.font(FieldStyle.titleSize, .heavy, round: true), plain = Painter.font(request.size)
+        storage.beginEditing()
+        for (range, font) in [(title, large), (NSRange(location: title.upperBound, length: words.length - title.upperBound), plain)] {
+            storage.enumerateAttribute(.font, in: range) { had, part, _ in
+                if (had as? NSFont)?.pointSize != font.pointSize { storage.addAttribute(.font, value: font, range: part) }
+            }
+        }
+        storage.endEditing()
+        let at = tv.selectedRange().location
+        let ended = title.length > 0 && at == title.upperBound && words.character(at: title.upperBound - 1) == 10
+        tv.typingAttributes[.font] = at > title.upperBound || ended ? plain : large
+    }
+
     private func setText(_ view: NSView, _ text: String) {
         if let tf = view as? NSTextField { tf.stringValue = text } else if let tv = (view as? NSScrollView)?.documentView as? NSTextView {
             tv.string = text
+            dress(tv)
         }
     }
 
@@ -518,6 +548,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
 
     func textDidChange(_ note: Notification) {
         guard let tv = note.object as? NSTextView, let id = tv.identifier?.rawValue else { return }
+        dress(tv)
         reported[id] = tv.string
         owner?.fieldChanged(id, tv.string)
     }

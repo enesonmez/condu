@@ -664,7 +664,9 @@ dile göre Foundation'dan alınır; 12/24 saat biçimi Mac'in bölge ayarından.
 ### Notlar
 
 `NotesPanel` + `Notes` (`ConduCore/NotesTodos.swift`). Solda liste (başlık notun
-ilk dolu satırıdır), sağda çok satırlı metin alanı. Yazılan, son tuştan 0,5 sn
+ilk dolu satırıdır), sağda çok satırlı metin alanı. Tek not varken liste çizilmez. İlk dolu satır alanda büyük
+görünür (`FieldStyle.titled`, `IslandCanvas.dress`); bu yalnızca harflerin boyudur, metne bir şey
+eklenmez. Yazılan, son tuştan 0,5 sn
 sonra kaydedilir (`Debounce`); sekme kapanırken ve uygulama çıkarken bekleyen
 hemen yazılır. Boş not dosyaya girmez ve aynı anda yalnızca bir boş not olur.
 Üzerinde yazılan not listenin başına geçer. En çok 100 not olur; bir notun

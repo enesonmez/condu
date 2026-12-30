@@ -566,3 +566,7 @@ Latest	Récentes
 Drop here	Déposer ici
 They wait here until you drag them out again.	Ils attendent ici que tu les fasses glisser ailleurs.
 To {}	Vers {}
+Not on this Mac	Pas sur ce Mac
+No app, file or setting goes by that name.	Aucune app, aucun fichier ni réglage ne porte ce nom.
+Return opens	Retour ouvre
+Saved by itself	Enregistré tout seul

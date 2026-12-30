@@ -935,6 +935,10 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YG-15` Pano: kartlar iki parmakla ve fare tekerleğiyle yana kayıyor; kart dışarı sürükleniyor.
 - [ ] `YG-16` Dosya rafı: Finder'dan dosya tutulurken "Drop here" ve kenar çizgisi, bırakınca dosyalar.
 - [ ] `YG-17` Araçlar: dönüştürürken yüzde ve kenar ilerliyor; son üç ekran görüntüsü.
+- [ ] `YG-18` Ara: yazılan büyük ve tam görünüyor; oklar "Opened lately" düğmelerinde ve hesapta da geziyor.
+- [ ] `YG-19` Notlar: ilk satır yazarken büyük, Return'den sonrası küçük; Türkçe harf, emoji, yapıştırma
+      ve geri alma (⌘Z) düzgün; notun altındaki boşluğa tıklayınca da yazılıyor.
+- [ ] `YG-20` Yapay zekâ: üzerine gelinen aydınlanıyor, tıklayınca site açılıyor.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 
 ### Güncelleme ve paket (ilk yayınla)

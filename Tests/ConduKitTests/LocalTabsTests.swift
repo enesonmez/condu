@@ -43,10 +43,15 @@ import Testing
         let panel = NotesPanel(host: host)
         panel.opened()
         let p = Draw.panel(panel, "notes/new")
+        Draw.panel(panel, "notes/new-narrow", w: Draw.narrow.w)
         let field = p?.fields.first?.id ?? ""
         #expect(field.hasPrefix("note."))
         panel.fieldChanged(field, "Call the plumber\nbefore Friday")
+        func drawn() -> [String] { TextWork.count { Draw.panel(panel, "notes/one") }.drawn }
+        #expect(!drawn().contains("Saved by itself"), "not said before it is so")
         panel.closed()
+        #expect(drawn().contains("Saved by itself"))
+        #expect(Draw.panel(panel, "notes/one")?.hits.region(id: "note.open") == nil, "one note needs no list")
         let kept: [Note] = host.kept("notes.json", [])
         #expect(kept.map(\.text) == ["Call the plumber\nbefore Friday"])
 

@@ -566,3 +566,7 @@ Latest	最近
 Drop here	拖放到这里
 They wait here until you drag them out again.	它们会在这里等你再拖出去。
 To {}	转换为 {}
+Not on this Mac	这台 Mac 上没有
+No app, file or setting goes by that name.	没有叫这个名字的应用、文件或设置。
+Return opens	按 Return 打开
+Saved by itself	已自动保存

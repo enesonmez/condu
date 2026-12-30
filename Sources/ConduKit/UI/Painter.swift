@@ -47,6 +47,16 @@ public enum ButtonStyle {
 }
 
 /// Where a tab wants text to be typed. The view puts a real text field there.
+public enum FieldStyle {
+    case plain
+    /// One large line, in the letters of a headline.
+    case large
+    /// Several lines, the first with something in it as their title.
+    case titled
+
+    static let titleSize = 20.0
+}
+
 public struct FieldRequest: Equatable {
     public var id: String
     public var rect: Rect
@@ -55,6 +65,7 @@ public struct FieldRequest: Equatable {
     public var multiline: Bool
     public var size: Double
     public var focus: Bool
+    public var style = FieldStyle.plain
 }
 
 /// Where the three bars of a song that plays stand on the closed island.
@@ -603,15 +614,20 @@ public final class Painter {
     /// A place to type. Live, the view puts a real text field there (with the
     /// keyboard, selection and undo macOS gives it); in a picture, the text.
     public func field(_ id: String, in r: Rect, text value: String, placeholder: String = "", multiline: Bool = false,
-                      size: Double = 13) {
+                      size: Double = 13, style: FieldStyle = .plain) {
         note(r, "field \(id)")
         fields.append(FieldRequest(id: id, rect: r, text: value, placeholder: placeholder, multiline: multiline,
-                                   size: size, focus: false))
+                                   size: size, focus: false, style: style))
         guard !live else { return }
         if value.isEmpty {
-            text(placeholder, in: r, size: size, color: subtext, lines: multiline ? 20 : 1, top: multiline)
+            text(placeholder, in: r, size: size, weight: style == .large ? .medium : .regular, color: subtext, lines: multiline ? 20 : 1, top: multiline)
+        } else if style == .titled {
+            let parts = value.drop { $0.isWhitespace }.split(maxSplits: 1, omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+            let title = parts.first ?? "", h = min(r.h, measure(title, size: FieldStyle.titleSize, weight: .heavy, width: r.w, lines: 3, round: true).h)
+            text(title, in: r.cutTop(h).0, size: FieldStyle.titleSize, weight: .heavy, lines: 3, top: true, round: true)
+            if parts.count > 1 { text(parts[1], in: r.cutTop(h).1, size: size, lines: 20, top: true) }
         } else {
-            text(value, in: r, size: size, lines: multiline ? 20 : 1, top: multiline)
+            text(value, in: r, size: size, weight: style == .large ? .heavy : .regular, lines: multiline ? 20 : 1, top: multiline, round: style == .large)
         }
     }
 

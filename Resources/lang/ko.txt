@@ -566,3 +566,7 @@ Latest	최근
 Drop here	여기에 놓기
 They wait here until you drag them out again.	다시 밖으로 드래그할 때까지 여기에 있습니다.
 To {}	{}(으)로
+Not on this Mac	이 Mac에 없음
+No app, file or setting goes by that name.	그런 이름의 앱, 파일, 설정이 없습니다.
+Return opens	Return으로 열기
+Saved by itself	자동으로 저장됨

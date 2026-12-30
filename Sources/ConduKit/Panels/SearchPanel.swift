@@ -31,8 +31,9 @@ final class SearchPanel: Panel {
     /// The app of the row that is being dragged, once it has moved.
     private var moved: String?
     private var rowCells: [Rect] = []
-    /// How high the list was when it was drawn last.
+    /// How high the list was when it was drawn last, and where in it each of the results stands (they are not always one a row).
     private var listH = 0.0
+    private var tops: [Double] = []
     private var pickedFile: Kept<[SearchResult]> { Kept("apps.json", gate: host.gate) }
     let later = Debounce(0.12)
     private var kept: Kept<[SearchResult]> { Kept("search.json", gate: host.gate) }
@@ -130,85 +131,135 @@ final class SearchPanel: Panel {
 
     // MARK: Drawing
 
-    static let rowH = 32.0
+    static let rowH = 30.0
 
     override func draw(_ p: Painter, _ r: Rect) {
-        let (top, rest) = r.cutTop(32)
-        p.card(top, radius: 10)
-        let (glass, fieldArea) = top.inset(dx: 6, dy: 4).cutLeft(24)
-        p.symbol("magnifyingglass", in: glass, size: 12, color: p.subtext, weight: .medium)
-        p.field("search.q", in: fieldArea.inset(dx: 2, dy: 3), text: query, placeholder: picking ? tr("Find an app") : tr("Apps, settings, files, or a sum"))
+        let typed = query.trimmingCharacters(in: .whitespaces)
+        let (top, rest) = r.cutTop(40)
+        let (glass, field) = top.cutLeft(30)
+        p.symbol("magnifyingglass", in: glass.cutLeft(20).0, size: 17, color: typed.isEmpty ? p.subtext : p.accent, weight: .medium)
+        p.field("search.q", in: Rect(x: field.x, y: field.midY - 14, w: field.w, h: 28), text: query,
+                placeholder: picking ? tr("Find an app") : tr("Apps, settings, files, or a sum"), size: 20, style: .large)
+        p.fill(Rect(x: r.x, y: top.maxY - 1, w: r.w, h: 1), p.veil(0.14))
 
-        var list = rest.cutTop(6).1
+        var list = rest.cutTop(8).1
+        tops = results.indices.map { Double($0) * SearchPanel.rowH }
         if picking {
             list = drawPicking(p, list)
-        } else if query.trimmingCharacters(in: .whitespaces).isEmpty {
-            if host.config.search.apps {
-                let (apps, below) = list.cutTop(SearchPanel.appsH)
-                drawApps(p, apps)
-                list = below.cutTop(4).1
-            }
-            guard !results.isEmpty else {
-                p.empty("magnifyingglass", tr("Search this Mac"), tr("What you open from here is listed next time."), in: list)
-                return
-            }
-            let (head, below) = list.cutTop(18)
-            p.heading(tr("Opened lately"), in: head.inset(dx: 6, dy: 0))
-            list = below
+        } else if typed.isEmpty {
+            drawNothingTyped(p, list)
+            return
+        } else if results.first?.kind == .answer, results.count == 2 {
+            drawAnswer(p, list)
+            return
+        } else if results.count == 1, results[0].kind == .web, !host.config.search.files || typed.count < 2 || filesFor == typed {
+            // (Not before the files have been looked for too.)
+            let h = p.headline(tr("Not on this Mac"), in: list.cutTop(18).1, size: 26) + 20
+            p.text(tr("No app, file or setting goes by that name."), in: list.cutTop(h).1.cutTop(34).0, size: 13, color: p.subtext, lines: 2, top: true)
+            button(p, 0, tr("Search the web"), "globe", x: list.x, y: list.y + h + 40)
+            return
         }
         let rowH = SearchPanel.rowH
         listH = list.h
         p.scroll(in: list, contentHeight: Double(results.count) * rowH, &scroll) { offset in
-            var y = list.y - offset
             for (i, item) in results.enumerated() {
-                let row = Rect(x: list.x, y: y, w: list.w - 5, h: rowH - 2)
-                y += rowH
+                let row = Rect(x: list.x, y: list.y + tops[i] - offset, w: list.w - 5, h: rowH - 1)
                 guard row.maxY > list.y, row.y < list.maxY else { continue }
-                if i == selected { p.fill(row, p.veil(0.12), radius: 8) }
-                p.hit(row, Action("search.open", item.target))
-                let (iconArea, words) = row.inset(dx: 6, dy: 0).cutLeft(28)
-                drawIcon(p, item, iconArea.centred(w: 22, h: 22))
+                if i == selected { p.fill(row, p.veil(0.10), radius: 14) }
+                p.hit(row, Action("search.open", item.target), radius: 14)
+                let (iconArea, words) = row.inset(dx: 8, dy: 0).cutLeft(22)
+                drawIcon(p, item, iconArea.centred(w: 20, h: 20))
                 if picking {
                     let on = picked.contains { $0.target == item.target }
-                    let (mark, name) = words.inset(dx: 4, dy: 0).cutRight(22)
-                    p.text(item.shownName, in: name.cutRight(8).1, size: 12.5, weight: .medium)
+                    let (mark, name) = words.inset(dx: 8, dy: 0).cutRight(22)
+                    p.text(item.shownName, in: name.cutRight(8).1, size: 13.5, weight: .medium)
                     p.symbol(on ? ["checkmark.circle.fill"] : ["circle"], in: mark, size: 14, color: on ? p.accent : p.subtext)
                     continue
                 }
-                let detail = item.shownDetail
-                let dw = min(words.w * 0.45, p.measure(detail, size: 10.5).w + 2)
-                let (detailArea, nameArea) = words.inset(dx: 4, dy: 0).cutRight(dw)
-                p.text(item.shownName, in: nameArea.cutRight(8).1, size: 12.5, weight: item.kind == .answer ? .semibold : .medium,
-                       digits: item.kind == .answer)
-                p.text(detail, in: detailArea, size: 10.5, color: p.subtext, align: .right)
+                let detail = i == selected && item.kind == .app ? tr("Return opens") : item.shownDetail
+                let dw = min(words.w * 0.45, p.measure(detail, size: 11.5).w + 2)
+                let (detailArea, nameArea) = words.inset(dx: 8, dy: 0).cutRight(dw)
+                p.text(item.shownName, in: nameArea.cutRight(8).1, size: 13.5, weight: i == selected ? .semibold : .medium, digits: item.kind == .answer)
+                p.text(detail, in: detailArea, size: 11.5, color: p.subtext, align: .right)
             }
         }
     }
 
-    static let appsH = 62.0
+    /// One of the results as a button; gives back where it ends.
+    @discardableResult
+    private func button(_ p: Painter, _ i: Int, _ title: String, _ symbol: String, x: Double, y: Double) -> Double {
+        let r = Rect(x: x, y: y, w: p.measure(title, size: 12.5, weight: .medium).w + 44, h: 28)
+        p.button(title, in: r, Action("search.open", results[i].target), style: i == selected ? .accent : .soft, symbol: symbol, size: 12.5)
+        return r.maxX
+    }
+
+    /// A sum, large: what comes out, to copy or to look for.
+    private func drawAnswer(_ p: Painter, _ r: Rect) {
+        let y = r.y + 24
+        let h = p.figure(results[0].shownName, in: Rect(x: r.x, y: y, w: r.w, h: 46), size: 64, color: p.accent)
+        let end = button(p, 1, tr("Search the web"), "globe", x: button(p, 0, tr("Copy"), "doc.on.doc", x: r.x, y: y + h + 18) + 8, y: y + h + 18)
+        if selected == 0 {
+            p.text(results[0].shownDetail, in: Rect(x: end + 10, y: y + h + 18, w: r.maxX - end - 10, h: 28), size: 12, color: p.subtext, align: .right)
+        }
+    }
+
+    /// The picked apps, and what was opened from here lately.
+    private func drawNothingTyped(_ p: Painter, _ r: Rect) {
+        var list = r
+        if host.config.search.apps {
+            let (apps, below) = r.cutTop(SearchPanel.appsH)
+            drawApps(p, apps)
+            list = below.cutTop(6).1
+        }
+        guard !results.isEmpty else {
+            p.quiet(host.config.search.apps ? "" : tr("Search this Mac"), tr("What you open from here is listed next time."), in: list)
+            return
+        }
+        let head = tr("Opened lately"), chipH = 26.0
+        var x = p.measure(head, size: 12, weight: .medium).w + 10, y = 0.0
+        let chips = results.map { item -> Rect in
+            let w = min(200, p.measure(item.shownName, size: 12, weight: .medium).w + 24)
+            if x + w > list.w - 5 { (x, y) = (0, y + SearchPanel.rowH) }
+            defer { x += w + 6 }
+            return Rect(x: x, y: y, w: w, h: chipH)
+        }
+        tops = chips.map(\.y)
+        listH = list.h
+        p.scroll(in: list, contentHeight: y + SearchPanel.rowH, &scroll) { offset in
+            p.text(head, in: Rect(x: list.x, y: list.y - offset, w: list.w, h: chipH), size: 12, weight: .medium, color: p.subtext)
+            for (i, (item, at)) in zip(results, chips).enumerated() {
+                let chip = Rect(x: list.x + at.x, y: list.y + at.y - offset, w: at.w, h: chipH)
+                p.fill(chip, p.veil(i == selected ? 0.22 : 0.10), radius: chipH / 2)
+                p.hit(chip, Action("search.open", item.target), radius: chipH / 2)
+                p.text(item.shownName, in: chip.inset(dx: 11, dy: 0), size: 12, weight: .medium, align: .centre)
+            }
+        }
+    }
+
+    static let appsH = 66.0
 
     /// The picked apps, and the button to pick them.
     private func drawApps(_ p: Painter, _ r: Rect) {
         let w = (r.w / Double(AppRow.most + 1)).rounded(.down)
         rowCells = row.indices.map { Rect(x: r.x + Double($0) * w, y: r.y, w: w, h: r.h) }
         func label(_ s: String, _ cell: Rect, _ color: RGBA) {
-            p.text(s, in: Rect(x: cell.x + 2, y: cell.y + 40, w: cell.w - 4, h: 14), size: 10.5, color: color, align: .centre)
+            p.text(s, in: Rect(x: cell.x + 2, y: cell.y + 45, w: cell.w - 4, h: 14), size: 11, color: color, align: .centre)
         }
         for (cell, app) in zip(rowCells, row) {
-            p.hit(cell, Action("search.app", app.target), radius: 10)
-            drawIcon(p, app, Rect(x: cell.midX - 17, y: cell.y + 4, w: 34, h: 34))
+            p.hit(cell, Action("search.app", app.target), radius: 14)
+            drawIcon(p, app, Rect(x: cell.midX - 19, y: cell.y + 5, w: 38, h: 38))
             label(app.name, cell, p.text)
-            if running.contains(app.target) { p.circle(cell.midX, cell.y + 57, 1.75, p.accent) }
+            if running.contains(app.target) { p.circle(cell.midX, cell.y + 62, 1.75, p.accent) }
         }
         let cell = Rect(x: r.x + Double(row.count) * w, y: r.y, w: w, h: r.h)
-        p.hit(cell, Action("search.pick"), radius: 10)
-        let box = Rect(x: cell.midX - 15, y: cell.y + 6, w: 30, h: 30)
-        p.fill(box, p.veil(0.08), radius: 8)
-        p.symbol(row.isEmpty ? "plus" : "pencil", in: box, size: 12, color: p.subtext, weight: .medium)
+        p.hit(cell, Action("search.pick"), radius: 14)
+        let box = Rect(x: cell.midX - 17, y: cell.y + 7, w: 34, h: 34)
+        p.dashed(box, radius: 10, p.subtext.alpha(0.7))
+        p.symbol(row.isEmpty ? "plus" : "pencil", in: box, size: 14, color: p.subtext, weight: .medium)
         label(row.isEmpty ? tr("Add") : tr("Edit"), cell, p.subtext)
         if row.isEmpty {
             p.text(tr("Pick the apps you use most. They wait here, one click away."),
-                   in: Rect(x: cell.maxX + 6, y: r.y, w: r.maxX - cell.maxX - 12, h: 44), size: 11.5, color: p.subtext, lines: 2)
+                   in: Rect(x: cell.maxX + 6, y: r.y, w: r.maxX - cell.maxX - 12, h: 48), size: 12.5, color: p.subtext, lines: 2)
         }
     }
 
@@ -219,7 +270,7 @@ final class SearchPanel: Panel {
         let w = p.measure(done, size: 11.5, weight: .medium).w + 24
         let (button, words) = head.cutRight(w)
         p.button(done, in: button.centred(w: w, h: 22), Action("search.picked"), style: .accent, size: 11.5)
-        p.heading(trf("Your apps: {} of {}", row.count, AppRow.most), in: words.inset(dx: 6, dy: 0))
+        p.text(trf("Your apps: {} of {}", row.count, AppRow.most), in: words, size: 12, weight: .medium, color: p.subtext)
         return below.cutTop(4).1
     }
 
@@ -345,9 +396,12 @@ final class SearchPanel: Panel {
         default:
             return false
         }
-        scroll.reveal(top: Double(selected) * SearchPanel.rowH, height: SearchPanel.rowH, view: listH)
+        if tops.indices.contains(selected) { scroll.reveal(top: tops[selected], height: SearchPanel.rowH, view: listH) }
         return true
     }
+
+    /// (Internal, for the tests.)
+    func target(_ i: Int) -> String? { results.indices.contains(i) ? results[i].target : nil }
 
     override func debugState() -> [String: Any] {
         // A file's name is the user's own: only that it is a file is told.

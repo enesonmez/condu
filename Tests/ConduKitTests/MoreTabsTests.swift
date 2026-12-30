@@ -139,6 +139,11 @@ extension FakeHost {
         type(panel, "(1200+350)*18%")
         Draw.panel(panel, "search/sum")
         #expect((panel.debugState()["results"] as? [String])?.first == "answer:279")
+        // Its buttons are the results: the arrows go through them, and a click copies.
+        let sum = Draw.panel(panel, "search/sum-narrow", w: Draw.narrow.w)
+        #expect(panel.key(.down))
+        Draw.panel(panel, "search/sum-web")
+        #expect(Draw.click(panel, sum, "search.open:279") && host.services.pasteboard.read(pictures: false)?.text == "279")
     }
 
     @Test func arrowsMoveAndReturnOpens() {
@@ -175,9 +180,10 @@ extension FakeHost {
                 #expect(panel.key(.down))
                 let p = Draw.panel(panel, "search/\(what)", h: h)
                 let at = panel.debugState()["selected"] as? Int ?? -1
-                let list = try #require(p?.hits.region(id: "scroll")?.rect)
-                let top = list.y + Double(at) * SearchPanel.rowH - panel.scroll.offset
-                #expect(top >= list.y - 0.5 && top + SearchPanel.rowH <= list.maxY + 0.5, "\(what) \(step): row \(at) is at \(top), the list goes from \(list.y) to \(list.maxY)")
+                // (What is pressed is cut to the list: a whole one is in sight.)
+                let all = p?.hits.regions.filter { $0.action.id == "search.open" }.map(\.rect) ?? []
+                let row = try #require(p?.hits.region(for: Action("search.open", panel.target(at) ?? ""))?.rect, "\(what) \(step): row \(at) is not drawn")
+                #expect(row.h >= (all.map(\.h).max() ?? 99) - 0.5, "\(what) \(step): row \(at) is cut")
             }
         }
         try check("down-recents")
@@ -208,6 +214,9 @@ extension FakeHost {
         type(panel, "how tall is a giraffe")
         panel.fieldCommitted("search.q", "how tall is a giraffe")
         #expect(host.opened.last?.absoluteString == "https://www.google.com/search?q=how%20tall%20is%20a%20giraffe")
+        let none = Draw.panel(panel, "search/none")
+        Draw.panel(panel, "search/none-narrow", w: Draw.narrow.w)
+        #expect(Draw.click(panel, none, "search.open:how tall is a giraffe"))
 
         panel.opened()
         type(panel, "12*12")
@@ -253,6 +262,12 @@ extension FakeHost {
         #expect(panel.key(.down))
         let before = panel.debugState()["results"] as? [String]
         #expect(before?[1] == "app:Notesnook")
+        // While the files are still being looked for, nothing says that there are none.
+        func drawn() -> [String] { TextWork.count { Draw.panel(panel, "search/still-looking") }.drawn }
+        type(panel, "zebra")
+        #expect(!drawn().contains("Not on this Mac"))
+        type(panel, "notes")
+        #expect(panel.key(.down))
         sources.arrive()
         let after = panel.debugState()["results"] as? [String]
         #expect(after?.firstIndex(of: "file") == 1, "the file lands above the app that was selected")
