@@ -56,7 +56,6 @@ DISK	DISQUE
 Data & about	Données et infos
 Disconnect	Se déconnecter
 Display	Écran
-Drives	Lecteurs
 Drizzle	Bruine
 Drop pictures, videos or documents here	Déposez des images, vidéos ou documents ici
 Empty pill	Pilule vide
@@ -97,8 +96,8 @@ Measuring…	Mesure…
 Memory	Mémoire
 Microphone	Microphone
 Minimal	Minimaliste
-More Bluetooth settings	Plus de paramètres Bluetooth
-More Wi-Fi settings	Plus de paramètres Wi-Fi
+Bluetooth settings	Réglages Bluetooth
+Wi-Fi settings	Réglages Wi-Fi
 More files	Plus de fichiers
 Mostly clear	Plutôt dégagé
 Mouse	Souris
@@ -207,7 +206,6 @@ This file can't be made into that format	Ce fichier ne peut pas être converti d
 This file couldn't be converted	Impossible de convertir ce fichier
 This is the newest	C'est la version la plus récente
 Thunderstorm	Orage
-Timer	Minuteur
 To {}  ·  {}%	Vers {}  ·  {} %
 Today	Aujourd'hui
 Today {} to {}	Aujourd'hui de {} à {}
@@ -562,3 +560,7 @@ to do	à faire
 {} overdue	{} en retard
 All done	Tout est fait
 {} done today	{} faites aujourd'hui
+5 more min	Encore 5 min
+OK	OK
+left of {} min	restant sur {} min
+Where are you?	Où es-tu ?

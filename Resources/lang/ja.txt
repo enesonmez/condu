@@ -44,7 +44,7 @@ Closing…	閉じています…
 Cloudy	くもり
 Connect	接続
 Connected	接続済み
-Connected, secured	接続済み、セキュリティ保護あり
+Connected, secured	接続済み、保護あり
 Convert files	ファイルを変換
 Converted	変換しました
 Copy	コピー
@@ -56,7 +56,6 @@ DISK	ディスク
 Data & about	データと情報
 Disconnect	切断
 Display	ディスプレイ
-Drives	ドライブ
 Drizzle	霧雨
 Drop pictures, videos or documents here	ここに画像、動画、ドキュメントをドロップ
 Empty pill	空のピル
@@ -97,8 +96,8 @@ Measuring…	測定中…
 Memory	メモリ
 Microphone	マイク
 Minimal	ミニマル
-More Bluetooth settings	その他の Bluetooth 設定
-More Wi-Fi settings	その他の Wi-Fi 設定
+Bluetooth settings	Bluetooth設定
+Wi-Fi settings	Wi-Fi設定
 More files	他のファイル
 Mostly clear	おおむね晴れ
 Mouse	マウス
@@ -207,7 +206,6 @@ This file can't be made into that format	このファイルはその形式に変
 This file couldn't be converted	このファイルを変換できませんでした
 This is the newest	最新バージョンです
 Thunderstorm	雷雨
-Timer	タイマー
 To {}  ·  {}%	{} に変換  ·  {}%
 Today	今日
 Today {} to {}	今日 {}～{}
@@ -562,3 +560,7 @@ to do	件のタスク
 {} overdue	{} 件が期限切れ
 All done	すべて完了
 {} done today	今日 {} 件完了
+5 more min	あと5分
+OK	了解
+left of {} min	{}分のうち残り
+Where are you?	どこにいますか？

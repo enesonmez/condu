@@ -57,7 +57,6 @@ DISK	DİSK
 Data & about	Veriler ve hakkında
 Disconnect	Bağlantıyı kes
 Display	Ekran
-Drives	Sürücüler
 Drizzle	Çisenti
 Drop pictures, videos or documents here	Resim, video veya belgeleri buraya bırakın
 Empty pill	Boş kapsül
@@ -99,8 +98,8 @@ Memory	Bellek
 Microphone	Mikrofon
 Minimal	Minimal
 Mono	Tek renk
-More Bluetooth settings	Diğer Bluetooth ayarları
-More Wi-Fi settings	Diğer Wi-Fi ayarları
+Bluetooth settings	Bluetooth ayarları
+Wi-Fi settings	Wi-Fi ayarları
 More files	Diğer dosyalar
 Mostly clear	Çoğunlukla açık
 Mouse	Fare
@@ -210,7 +209,6 @@ This file can't be made into that format	Bu dosya o biçime dönüştürülemez
 This file couldn't be converted	Bu dosya dönüştürülemedi
 This is the newest	En yeni sürümü kullanıyorsunuz
 Thunderstorm	Gök gürültülü
-Timer	Zamanlayıcı
 To {}  ·  {}%	{} biçimine  ·  %{}
 Today	Bugün
 Today {} to {}	Bugün {} / {}
@@ -562,3 +560,7 @@ to do	yapılacak iş
 {} overdue	{} gecikmiş
 All done	Hepsi tamam
 {} done today	Bugün {} iş bitti
+5 more min	5 dk daha
+OK	Tamam
+left of {} min	{} dakikadan kalan
+Where are you?	Neredesiniz?

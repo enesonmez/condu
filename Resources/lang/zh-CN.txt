@@ -56,7 +56,6 @@ DISK	磁盘
 Data & about	数据和关于
 Disconnect	断开连接
 Display	屏幕
-Drives	驱动器
 Drizzle	毛毛雨
 Drop pictures, videos or documents here	将图片、视频或文档拖放到此处
 Empty pill	空胶囊
@@ -97,8 +96,8 @@ Measuring…	正在测量…
 Memory	内存
 Microphone	麦克风
 Minimal	极简
-More Bluetooth settings	更多蓝牙设置
-More Wi-Fi settings	更多 Wi-Fi 设置
+Bluetooth settings	蓝牙设置
+Wi-Fi settings	Wi-Fi 设置
 More files	更多文件
 Mostly clear	大部晴朗
 Mouse	鼠标
@@ -207,7 +206,6 @@ This file can't be made into that format	此文件无法转换为该格式
 This file couldn't be converted	无法转换此文件
 This is the newest	已是最新版本
 Thunderstorm	雷暴
-Timer	计时器
 To {}  ·  {}%	转换为 {}  ·  {}%
 Today	今天
 Today {} to {}	今天 {} 至 {}
@@ -562,3 +560,7 @@ to do	待办
 {} overdue	{} 项逾期
 All done	全部完成
 {} done today	今天完成 {} 项
+5 more min	再加 5 分钟
+OK	好
+left of {} min	剩余，共 {} 分钟
+Where are you?	你在哪里？

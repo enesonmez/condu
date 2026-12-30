@@ -56,7 +56,6 @@ DISK	DISK
 Data & about	Daten & Info
 Disconnect	Trennen
 Display	Bildschirm
-Drives	Laufwerke
 Drizzle	Nieselregen
 Drop pictures, videos or documents here	Bilder, Videos oder Dokumente hier ablegen
 Empty pill	Leere Pille
@@ -97,8 +96,8 @@ Measuring…	Wird gemessen…
 Memory	Speicher
 Microphone	Mikrofon
 Minimal	Minimal
-More Bluetooth settings	Weitere Bluetooth-Einstellungen
-More Wi-Fi settings	Weitere WLAN-Einstellungen
+Bluetooth settings	Bluetooth-Einstellungen
+Wi-Fi settings	WLAN-Einstellungen
 More files	Weitere Dateien
 Mostly clear	Überwiegend klar
 Mouse	Maus
@@ -207,7 +206,6 @@ This file can't be made into that format	Diese Datei kann nicht in dieses Format
 This file couldn't be converted	Diese Datei konnte nicht konvertiert werden
 This is the newest	Das ist die neueste Version
 Thunderstorm	Gewitter
-Timer	Timer
 To {}  ·  {}%	In {}  ·  {} %
 Today	Heute
 Today {} to {}	Heute {} bis {}
@@ -562,3 +560,7 @@ to do	zu erledigen
 {} overdue	{} überfällig
 All done	Alles erledigt
 {} done today	{} heute erledigt
+5 more min	Noch 5 Min.
+OK	OK
+left of {} min	übrig von {} Min.
+Where are you?	Wo bist du?

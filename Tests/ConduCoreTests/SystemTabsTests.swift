@@ -522,8 +522,8 @@ private func app(_ name: String) -> FrontApp {
         s.battery = Battery(percent: 64, charging: true, pluggedIn: true)
         tiles = ControlsLogic.tiles(s)
         let wifi = tiles.first { $0.id == .wifi }
-        #expect(wifi?.label == "Harbour Guest" && wifi?.plain == true && wifi?.on == true && wifi?.kind == .list)
-        #expect(tiles.first { $0.id == .bluetooth }?.label == "Headphones")
+        #expect(wifi?.detail == "Harbour Guest" && wifi?.plain == true && wifi?.on == true && wifi?.kind == .list)
+        #expect(tiles.first { $0.id == .bluetooth }?.detail == "Headphones")
         #expect(tiles.first { $0.id == .dark }?.on == true)
         #expect(tiles.first { $0.id == .mic }?.on == true)
         #expect(tiles.first { $0.id == .battery }?.detail == "64% · charging")
@@ -533,8 +533,7 @@ private func app(_ name: String) -> FrontApp {
         s.bluetoothConnected = ["Headphones", "Keyboard"]
         s.micMuted = true
         tiles = ControlsLogic.tiles(s)
-        #expect(tiles.first { $0.id == .wifi }?.label == "Wi-Fi", "off: no network's name")
-        #expect(tiles.first { $0.id == .wifi }?.detail == "Off")
+        #expect(tiles.first { $0.id == .wifi }?.detail == "Off", "off: no network's name")
         #expect(tiles.first { $0.id == .bluetooth }?.label == "Bluetooth" && tiles.first { $0.id == .bluetooth }?.detail == "2")
         #expect(tiles.first { $0.id == .mic }?.on == false)
     }

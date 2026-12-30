@@ -75,6 +75,8 @@ public struct EdgeRequest: Equatable {
     public var value: Double
     /// What dragging along the edge does; nil when it only shows.
     public var action: Action?
+    /// The accent colour, unless something is over and waits for an answer.
+    public var color: RGBA?
 }
 
 /// A press on something a tab drew: where, and how far along a drag is.
@@ -128,8 +130,8 @@ public final class Painter {
     }
 
     /// Shows on the island's lower edge how far something is that goes on by itself, and only that.
-    public func edge(_ value: Double, _ action: Action? = nil) {
-        edge = EdgeRequest(value: clamp(value, 0, 1), action: action)
+    public func edge(_ value: Double, _ action: Action? = nil, color: RGBA? = nil) {
+        edge = EdgeRequest(value: clamp(value, 0, 1), action: action, color: color)
     }
 
     /// The three bars that move while a song plays, in the middle of `r`.
@@ -251,11 +253,11 @@ public final class Painter {
 
     /// `round`: the system's rounded letters, for the one large thing a tab says.
     public static func font(_ size: Double, _ weight: NSFont.Weight = .regular, digits: Bool = false, round: Bool = false) -> NSFont {
-        if round, let d = NSFont.systemFont(ofSize: size, weight: weight).fontDescriptor.withDesign(.rounded), let f = NSFont(descriptor: d, size: size) {
+        let base = digits ? NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight) : NSFont.systemFont(ofSize: size, weight: weight)
+        if round, let d = base.fontDescriptor.withDesign(.rounded), let f = NSFont(descriptor: d, size: size) {
             return f
         }
-        if digits { return NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight) }
-        return NSFont.systemFont(ofSize: size, weight: weight)
+        return base
     }
 
     public static func lineHeight(_ size: Double, _ weight: NSFont.Weight = .regular, round: Bool = false) -> Double {
@@ -290,9 +292,15 @@ public final class Painter {
                         lines: Int = 1, digits: Bool = false, round: Bool = false) -> (w: Double, h: Double) {
         let a = attributed(s, size, weight, theme.text, .left, lines, digits, round)
         let lh = Painter.lineHeight(size, weight, round: round)
-        let b = a.boundingRect(with: CGSize(width: width, height: lh * Double(lines) + 1),
-                               options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
-        return (min(width, Double(ceil(b.width))), min(lh * Double(lines), max(lh, Double(ceil(b.height)))))
+        // (Laid out, a line can be a point higher than its font says.)
+        let most = (lh + 1) * Double(lines)
+        let b = a.boundingRect(with: CGSize(width: width, height: most), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+        return (min(width, Double(ceil(b.width))), lines == 1 ? lh : min(most, max(lh, Double(ceil(b.height)))))
+    }
+
+    /// The largest size up to `most` at which `s` is no wider than `w`.
+    public func size(of s: String, upTo most: Double, in w: Double, weight: NSFont.Weight = .medium) -> Double {
+        stride(from: most, to: 8, by: -0.5).first { measure(s, size: $0, weight: weight, digits: true).w <= w } ?? 8
     }
 
     /// Draws `s` inside `r`, centred vertically; too long a text ends in "…".
@@ -306,7 +314,7 @@ public final class Painter {
         var h = lh
         // One line is always as high as a line: measuring it would be for nothing.
         if lines > 1 {
-            let most = min(max(lh, r.h), lh * Double(lines))
+            let most = min(max(lh, r.h), (lh + 1) * Double(lines))
             let b = a.boundingRect(with: CGSize(width: r.w, height: most + 1),
                                    options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
             h = min(most, max(lh, Double(ceil(b.height))))
@@ -509,20 +517,25 @@ public final class Painter {
 
     /// The one large thing a tab says, at the top of `r`: as large as it fits up to `size`, in the end on two lines. Gives back how high it is.
     @discardableResult
-    public func headline(_ s: String, in r: Rect, size: Double = 30, color: RGBA? = nil) -> Double {
-        let fit = [size, size * 0.85, size * 0.72].first { measure(s, size: $0, weight: .heavy, round: true).w <= r.w }
-        let z = fit ?? min(19, size * 0.72), h = Painter.lineHeight(z, .heavy, round: true) * (fit == nil ? 2 : 1) + 1
-        text(s, in: Rect(x: r.x, y: r.y, w: r.w, h: h), size: z, weight: .heavy, color: color, lines: fit == nil ? 2 : 1, top: true, round: true)
+    public func headline(_ s: String, in r: Rect, size: Double = 30, color: RGBA? = nil, align: TextAlign = .left) -> Double {
+        let (z, lines, h) = headlineFit(s, r.w, size)
+        text(s, in: Rect(x: r.x, y: r.y, w: r.w, h: h), size: z, weight: .heavy, color: color, align: align, lines: lines, top: true, round: true)
         return h
     }
 
+    private func headlineFit(_ s: String, _ w: Double, _ size: Double) -> (size: Double, lines: Int, h: Double) {
+        let fit = [size, size * 0.85, size * 0.72].first { measure(s, size: $0, weight: .heavy, round: true).w <= w }
+        let z = fit ?? min(19, size * 0.72), lines = measure(s, size: z, weight: .heavy, round: true).w <= w ? 1 : 2
+        return (z, lines, Painter.lineHeight(z, .heavy, round: true) * Double(lines) + 1)
+    }
+
     /// A number to be read from afar, its top at the top of `r`. Gives back how high its digits are.
-    public func figure(_ s: String, in r: Rect, size: Double) -> Double {
-        let z = [size, size * 0.76, size * 0.6].first { measure(s, size: $0, weight: .heavy, round: true).w <= r.w } ?? size * 0.45
-        let f = Painter.font(z, .heavy, round: true), tall = Double(f.capHeight)
+    public func figure(_ s: String, in r: Rect, size: Double, color: RGBA? = nil, digits: Bool = false) -> Double {
+        let z = [size, size * 0.76, size * 0.6].first { measure(s, size: $0, weight: .heavy, digits: digits, round: true).w <= r.w } ?? size * 0.45
+        let f = Painter.font(z, .heavy, digits: digits, round: true), tall = Double(f.capHeight)
         note(Rect(x: r.x, y: r.y, w: r.w, h: tall), "number")
         // (The font keeps room above and below its digits: here they stand alone.)
-        let a = attributed(s, z, .heavy, theme.text, .left, 1, false, true)
+        let a = attributed(s, z, .heavy, color ?? theme.text, .left, 1, digits, true)
         withGraphics {
             a.draw(with: CGRect(x: r.x, y: r.y - (Double(f.ascender) - tall), width: r.w, height: Painter.lineHeight(z, .heavy, round: true)),
                    options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
@@ -531,18 +544,18 @@ public final class Painter {
     }
 
     /// What a tab says when it has nothing to show: one large line, a smaller one, and what can be done about it.
-    public func quiet(_ title: String, _ words: String, _ buttons: [(title: String, action: Action)] = [], in r: Rect) {
-        let sub = measure(words, size: 13.5, width: min(400, r.w), lines: 2).h
-        let block = 38 + 4 + sub + (buttons.isEmpty ? 0 : 14 + 28)
+    public func quiet(_ title: String, _ words: String, _ buttons: [(title: String, action: Action)] = [], style: ButtonStyle = .soft, in r: Rect) {
+        let sub = measure(words, size: 13.5, width: min(400, r.w), lines: 3).h
+        let head = title.isEmpty ? 0 : headlineFit(title, r.w, 30).h, block = head + 4 + sub + (buttons.isEmpty ? 0 : 14 + 28)
         var y = r.y + max(0, (r.h - block) / 2)
-        text(title, in: Rect(x: r.x, y: y, w: r.w, h: 38), size: 30, weight: .heavy, align: .centre, round: true)
-        y += 42
-        text(words, in: Rect(x: r.midX - min(400, r.w) / 2, y: y, w: min(400, r.w), h: sub), size: 13.5, color: subtext, align: .centre, lines: 2)
+        if !title.isEmpty { headline(title, in: Rect(x: r.x, y: y, w: r.w, h: head), align: .centre) }
+        y += head + 4
+        text(words, in: Rect(x: r.midX - min(400, r.w) / 2, y: y, w: min(400, r.w), h: sub), size: 13.5, color: subtext, align: .centre, lines: 3, top: true)
         y += sub + 14
         let widths = buttons.map { measure($0.title, size: 12.5, weight: .medium).w + 28 }
         var x = r.midX - (widths.reduce(0, +) + 8 * Double(buttons.count - 1)) / 2
         for (b, w) in zip(buttons, widths) {
-            button(b.title, in: Rect(x: x, y: y, w: w, h: 28), b.action, size: 12.5)
+            button(b.title, in: Rect(x: x, y: y, w: w, h: 28), b.action, style: style, size: 12.5)
             x += w + 8
         }
     }

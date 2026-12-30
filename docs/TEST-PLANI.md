@@ -734,7 +734,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `HK-3` Wi-Fi (Konum): izin yokken liste "macOS adları söylemiyor" diyor,
       "Allow…" macOS'in Konum sorusunu çıkarıyor; izinden sonra menzildeki ağlar
       geliyor, bağlı olan başta; 8 saniyede bir yenileniyor; üstteki anahtar
-      Wi-Fi'yi gerçekten kapatıp açıyor; "More Wi-Fi settings" doğru sayfayı açıyor.
+      Wi-Fi'yi gerçekten kapatıp açıyor; "Wi-Fi settings" doğru sayfayı açıyor.
       Soruya "hayır" denmişse düğme Sistem Ayarları'nın Konum sayfasını açıyor.
       **Denenmeyen** (yalnızca testlerde): "hayır".
 - [x] `HK-4` Bluetooth: kutucuğa basana kadar (yeniden derlemeden sonraki ilk açılışta
@@ -926,6 +926,11 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YG-8` Takvim: bağlı gerçek takvimlerin günü ortadaki sütunda okunuyor; başka bir güne
       gidip "Today" ile dönülüyor.
 - [ ] `YG-9` Yapılacaklar: sayı görev bitince ve saati geçince değişiyor; × üzerine gelince.
+- [ ] `YG-10` İmleç: metin kutusundan düğmeye geçince, Return'e basınca ve sekme değişince ok oluyor;
+      başka bir uygulama öndeyken de.
+- [ ] `YG-11` Pencere öğeleri: zamanlayıcı bitince yazı ve kenar turuncu; "5 more min" yeniden başlatıyor.
+- [ ] `YG-12` Hızlı Denetimler: ses çubuğu sürüklenince gerçek ses değişiyor, hoparlör simgesi susturuyor.
+- [ ] `YG-13` Bildirimler: gerçek bildirimler iki satırda okunuyor; zil ve × üzerine gelince.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 
 ### Güncelleme ve paket (ilk yayınla)

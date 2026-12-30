@@ -100,13 +100,13 @@ public struct ControlTile: Equatable {
 
     public var id: ControlTileID
     public var symbols: [String]
-    /// In English: `tr` where shown, unless `plain` (a network's or device's own name).
+    /// In English: `tr` where shown.
     public var label: String
-    public var plain = false
     public var on: Bool
     public var kind: Kind
-    /// A second, smaller line (the battery's percent, "Connected").
+    /// A second, smaller line (the battery's percent, "Connected"), in English too unless `plain`: a network's or device's own name.
     public var detail = ""
+    public var plain = false
 }
 
 public enum ControlsLogic {
@@ -122,13 +122,15 @@ public enum ControlsLogic {
     public static func tiles(_ s: ControlsState) -> [ControlTile] {
         let wifiName = s.wifiOn == true ? s.wifiName : nil
         let bt = s.bluetoothConnected
+        func word(_ on: Bool?) -> String { on.map { $0 ? "On" : "Off" } ?? "" }
         var out: [ControlTile] = [
-            ControlTile(id: .wifi, symbols: [s.wifiOn == false ? "wifi.slash" : "wifi"], label: wifiName ?? "Wi-Fi", plain: wifiName != nil, on: s.wifiOn == true,
-                        kind: .list, detail: s.wifiOn == false ? "Off" : (wifiName != nil || (s.wifiOn == true && s.wifiJoined) ? "Connected" : "")),
+            ControlTile(id: .wifi, symbols: [s.wifiOn == false ? "wifi.slash" : "wifi"], label: "Wi-Fi", on: s.wifiOn == true, kind: .list,
+                        detail: wifiName ?? (s.wifiOn == true && s.wifiJoined ? "Connected" : word(s.wifiOn)), plain: wifiName != nil),
             ControlTile(id: .bluetooth, symbols: ["dot.radiowaves.left.and.right", "antenna.radiowaves.left.and.right"],
-                        label: bt.count == 1 ? bt[0] : "Bluetooth", plain: bt.count == 1, on: s.bluetoothOn == true, kind: .list,
-                        detail: s.bluetoothOn == false ? "Off" : (bt.count > 1 ? "\(bt.count)" : (bt.count == 1 ? "Connected" : ""))),
-            ControlTile(id: .dark, symbols: [s.dark ? "moon.fill" : "moon"], label: "Dark mode", on: s.dark, kind: .toggle),
+                        label: "Bluetooth", on: s.bluetoothOn == true, kind: .list,
+                        detail: s.bluetoothOn == true && !bt.isEmpty ? (bt.count == 1 ? bt[0] : "\(bt.count)") : word(s.bluetoothOn),
+                        plain: s.bluetoothOn == true && bt.count == 1),
+            ControlTile(id: .dark, symbols: [s.dark ? "moon.fill" : "moon"], label: "Dark mode", on: s.dark, kind: .toggle, detail: word(s.dark)),
         ]
         if let muted = s.micMuted {
             out.append(ControlTile(id: .mic, symbols: [muted ? "mic.slash.fill" : "mic.fill"], label: "Microphone", on: !muted, kind: .toggle,

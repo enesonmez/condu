@@ -56,7 +56,6 @@ DISK	DISCO
 Data & about	Dados e sobre
 Disconnect	Desconectar
 Display	Tela
-Drives	Unidades
 Drizzle	Garoa
 Drop pictures, videos or documents here	Solte imagens, vídeos ou documentos aqui
 Empty pill	Pílula vazia
@@ -97,8 +96,8 @@ Measuring…	Medindo…
 Memory	Memória
 Microphone	Microfone
 Minimal	Minimalista
-More Bluetooth settings	Mais configurações de Bluetooth
-More Wi-Fi settings	Mais configurações de Wi-Fi
+Bluetooth settings	Ajustes de Bluetooth
+Wi-Fi settings	Ajustes de Wi-Fi
 More files	Mais arquivos
 Mostly clear	Quase limpo
 Mouse	Mouse
@@ -207,7 +206,6 @@ This file can't be made into that format	Este arquivo não pode ser convertido n
 This file couldn't be converted	Não foi possível converter este arquivo
 This is the newest	Esta é a versão mais recente
 Thunderstorm	Tempestade
-Timer	Temporizador
 To {}  ·  {}%	Para {}  ·  {}%
 Today	Hoje
 Today {} to {}	Hoje de {} a {}
@@ -562,3 +560,7 @@ to do	a fazer
 {} overdue	{} em atraso
 All done	Tudo feito
 {} done today	{} feitas hoje
+5 more min	Mais 5 min
+OK	OK
+left of {} min	restantes de {} min
+Where are you?	Onde você está?

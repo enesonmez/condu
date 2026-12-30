@@ -1282,6 +1282,13 @@ extension FakeHost {
         #expect(host.popups.first?.canWait == true)
         #expect(sounds == ["Glass"])
         #expect(!panel.isLive)
+        // What is over says so on the edge as well, until it is answered: five more minutes, or done.
+        p = Draw.panel(panel, "widgets/ended-narrow", w: Draw.narrow.w)
+        #expect(p?.edge?.value == 1 && p?.edge?.color == Painter.orange)
+        #expect(Draw.click(panel, p, "timer.again"))
+        #expect(panel.isLive && abs((panel.debugState()["leftMs"] as? Int ?? 0) - 5 * 60_000) < 2000)
+        panel.act(Action("timer.reset"))
+        #expect(Draw.panel(panel, "widgets/answered")?.edge == nil)
         panel.stop()
     }
 

@@ -56,7 +56,6 @@ DISK	DISCO
 Data & about	Datos e información
 Disconnect	Desconectar
 Display	Pantalla
-Drives	Unidades
 Drizzle	Llovizna
 Drop pictures, videos or documents here	Suelta imágenes, vídeos o documentos aquí
 Empty pill	Píldora vacía
@@ -97,8 +96,8 @@ Measuring…	Midiendo…
 Memory	Memoria
 Microphone	Micrófono
 Minimal	Minimalista
-More Bluetooth settings	Más configuración de Bluetooth
-More Wi-Fi settings	Más configuración de Wi-Fi
+Bluetooth settings	Ajustes de Bluetooth
+Wi-Fi settings	Ajustes de Wi-Fi
 More files	Más archivos
 Mostly clear	Casi despejado
 Mouse	Ratón
@@ -207,7 +206,6 @@ This file can't be made into that format	Este archivo no se puede convertir a es
 This file couldn't be converted	No se pudo convertir este archivo
 This is the newest	Es la versión más reciente
 Thunderstorm	Tormenta
-Timer	Temporizador
 To {}  ·  {}%	A {}  ·  {}%
 Today	Hoy
 Today {} to {}	Hoy de {} a {}
@@ -562,3 +560,7 @@ to do	por hacer
 {} overdue	{} con retraso
 All done	Todo hecho
 {} done today	{} hechas hoy
+5 more min	5 min más
+OK	Vale
+left of {} min	restante de {} min
+Where are you?	¿Dónde estás?

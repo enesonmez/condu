@@ -21,8 +21,20 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   minutes are counted down, on the island's edge too. The day has a column of its own, and a
   free day leads to the calendars that can be followed.
 - **Todo:** the number of tasks due today can be read from afar; late ones are orange.
+- **Widgets:** the temperature, the drives and the timer's time without boxes around them. A timer
+  that has ended turns orange, and "5 more min" starts it again.
+- **Quick Controls:** round buttons, with an arrow on those that open System Settings, and a
+  volume bar as thick as a finger.
+- **Notifications:** their number at the left, one row for each. The bell and the × show under
+  the pointer.
 - **A new icon.**
 - The other tabs keep their insides for now; they follow one by one.
+
+### Fixed
+
+- The pointer stayed a text pointer after leaving a text field, or when the field went away
+  under it.
+- Small text on two lines could lose its second one.
 
 ### Tried by hand
 

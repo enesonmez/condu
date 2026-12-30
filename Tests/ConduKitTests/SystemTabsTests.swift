@@ -720,6 +720,15 @@ extension FakeHost {
             Draw.panel(panel, "tr/notifications")
             Draw.panel(panel, "tr/notifications-narrow", w: Draw.narrow.w)
         }
+        // What closes one and what mutes its app show under the pointer alone.
+        func picture(_ on: String?) -> Data? {
+            Painter.picture(width: Draw.usual.w, height: Draw.usual.h, theme: host.theme) { p in
+                p.hovered = on.map(Action.init(parsing:))
+                panel.draw(p, Rect(x: 0, y: 0, w: Draw.usual.w, h: Draw.usual.h))
+            }.image?.dataProvider?.data as Data?
+        }
+        let row = picture("notice.row:14"), cross = picture("notice.close:14"), bell = picture("notice.mute:Calendar")
+        #expect(row != picture(nil) && cross != row && bell != row)
         // Closing one takes it off the list; the centre is never told.
         #expect(Draw.click(panel, p, "notice.close:14"))
         #expect(panel.debugState()["count"] as? Int == 3)

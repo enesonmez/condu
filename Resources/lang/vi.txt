@@ -57,7 +57,6 @@ DISK	ĐĨA
 Data & about	Dữ liệu và giới thiệu
 Disconnect	Ngắt kết nối
 Display	Hiển thị
-Drives	Ổ đĩa
 Drizzle	Mưa phùn
 Drop pictures, videos or documents here	Thả ảnh, video hoặc tài liệu vào đây
 Empty pill	Dạng con nhộng trống
@@ -98,8 +97,8 @@ Measuring…	Đang đo…
 Memory	Bộ nhớ
 Microphone	Micrô
 Minimal	Tối giản
-More Bluetooth settings	Thêm cài đặt Bluetooth
-More Wi-Fi settings	Thêm cài đặt Wi-Fi
+Bluetooth settings	Cài đặt Bluetooth
+Wi-Fi settings	Cài đặt Wi-Fi
 More files	Thêm tệp
 Mostly clear	Trời khá quang
 Mouse	Chuột
@@ -209,14 +208,13 @@ This file can't be made into that format	Không thể chuyển tệp này sang �
 This file couldn't be converted	Không thể chuyển đổi tệp này
 This is the newest	Bạn đang dùng phiên bản mới nhất
 Thunderstorm	Dông
-Timer	Hẹn giờ
 To {}  ·  {}%	Đến {}  ·  {}%
 Today	Hôm nay
 Today {} to {}	Hôm nay {} đến {}
 Today's	Của hôm nay
 Tomorrow	Ngày mai
 Tools	Công cụ
-Town or city	Thị trấn hoặc thành phố
+Town or city	Tên thành phố
 Try again	Thử lại
 Type your town to see it here	Nhập tên thành phố để xem thời tiết
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	Dưới “Xuất bản lịch” (“Publish a calendar”), chọn một lịch và “Có thể xem tất cả chi tiết” (“Can view all details”), rồi nhấn Xuất bản (Publish).
@@ -562,3 +560,7 @@ to do	việc cần làm
 {} overdue	{} quá hạn
 All done	Xong hết rồi
 {} done today	Hôm nay xong {} việc
+5 more min	Thêm 5 phút
+OK	OK
+left of {} min	còn lại của {} phút
+Where are you?	Bạn ở đâu?

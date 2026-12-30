@@ -56,7 +56,6 @@ DISK	ДИСК
 Data & about	Данные и сведения
 Disconnect	Отключиться
 Display	Дисплей
-Drives	Диски
 Drizzle	Морось
 Drop pictures, videos or documents here	Перетащите сюда изображения, видео или документы
 Empty pill	Пустая капсула
@@ -97,8 +96,8 @@ Measuring…	Измерение…
 Memory	Память
 Microphone	Микрофон
 Minimal	Минимализм
-More Bluetooth settings	Другие параметры Bluetooth
-More Wi-Fi settings	Другие параметры Wi-Fi
+Bluetooth settings	Настройки Bluetooth
+Wi-Fi settings	Настройки Wi-Fi
 More files	Другие файлы
 Mostly clear	Почти ясно
 Mouse	Мышь
@@ -207,7 +206,6 @@ This file can't be made into that format	Этот файл нельзя прео
 This file couldn't be converted	Не удалось преобразовать этот файл
 This is the newest	Это последняя версия
 Thunderstorm	Гроза
-Timer	Таймер
 To {}  ·  {}%	В {}  ·  {}%
 Today	Сегодня
 Today {} to {}	Сегодня от {} до {}
@@ -562,3 +560,7 @@ to do	к выполнению
 {} overdue	Просрочено: {}
 All done	Всё сделано
 {} done today	Сделано сегодня: {}
+5 more min	Ещё 5 мин
+OK	Хорошо
+left of {} min	осталось из {} мин
+Where are you?	Где вы?

@@ -291,14 +291,15 @@ Clipboard** switches it off. More under [Your data](#your-data).
 </td></tr>
 <tr><td width="56%"><img src="pictures/widgets.png" width="628" alt="The Widgets tab"></td><td>
 
-**Widgets.** Three tiles. **Weather:** click "Town or city", type a place and
+**Widgets.** Three things side by side. **Weather:** click "Town or city", type a place and
 press Return; until then nothing is asked. It shows the temperature now, the
 sky in words and what it feels like, today's low and high and the next three
 days. A click on the temperature switches °C and °F. From
 [Open-Meteo](https://open-meteo.com), when you open the tab, at most every 30
-minutes (after a failure, sooner). **Drives:** how full they are (a click opens one in Finder, the eject
+minutes (after a failure, sooner). **Drives:** how full they are, orange above 90 % (a click opens one in Finder, the eject
 button ejects it). **Timer:** from 1 minute to 24 hours, with 5, 15, 25 and 45
-a click away.
+a click away; while it runs, the island's edge shows how far it is. When it is over, **5 more min**
+starts it once more.
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/timer-closed.png" width="330" alt="The closed island showing a running timer"></td><td>
@@ -350,11 +351,12 @@ everything, on the second click. **Settings, Tabs** switches the counting off
 with the tab.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/notifications.png" width="628" alt="The Notifications tab: notifications grouped by app, each with a bell and a close button"></td><td>
+<tr><td width="56%"><img src="pictures/notifications.png" width="628" alt="The Notifications tab: their number at the left, the notifications at the right"></td><td>
 
-**Notifications.** What Notification Centre holds, grouped by app, newest
-first. The bell beside an app mutes its popups in the island, × takes one off
-this list, also after Condu starts again, "Clear all" asks once more. Nothing
+**Notifications.** What Notification Centre holds, one app's together, newest
+first, and at the left how many there are. Rest the pointer on one for its two buttons:
+the bell mutes its app's popups in the island (an orange bell stays on those), × takes it off
+this list, also after Condu starts again. "Clear all" asks once more. Nothing
 here changes Notification Centre itself: it is only read. **Off until you
 switch it on** in the tab, because reading it needs Full Disk Access, which
 only you can give in System Settings; the tab has a button that opens that
@@ -364,26 +366,26 @@ no longer counted. Condu's own reminders, event notes, ended timers and
 messages are listed here too, under "Condu", with or without that permission.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/controls.png" width="628" alt="The Quick Controls tab: eight tiles at the left, the volume and the sound outputs at the right"></td><td>
+<tr><td width="56%"><img src="pictures/controls.png" width="628" alt="The Quick Controls tab: eight round buttons at the left, the volume and the sound outputs at the right"></td><td>
 
-**Quick Controls.** Eight tiles and the sound. **Wi-Fi** and **Bluetooth**
+**Quick Controls.** Eight round buttons and the sound. **Wi-Fi** and **Bluetooth**
 open their lists; **Dark mode** and **Microphone** (mute) are switches;
 **Night Shift**, **Focus**, **Display** and **Battery** (which shows the
 percent and "charging") open their page of System Settings, because macOS has
-no public way to switch them. At the right the volume with a mute button, and
+no public way to switch them. At the right the volume (drag the bar; its speaker mutes), and
 the sound outputs: a click makes one the output in use. Dark mode is switched
 through System Events, for which macOS asks you once (Automation); if it says
 no, the tab says so and shows nothing as done. Your Mac is read while this tab
 is open and not otherwise.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/controls-wifi.png" width="628" alt="The Wi-Fi list in Quick Controls: the joined network first, then the others in range, a switch at the top right"></td><td>
+<tr><td width="56%"><img src="pictures/controls-wifi.png" width="628" alt="The Wi-Fi list in Quick Controls: the joined network first, then the others in range, a switch at the left"></td><td>
 
 **The Wi-Fi and Bluetooth lists.** Wi-Fi: the switch, and the networks in
 range, the joined one first, each name once, looked for again every 8 seconds
 while the list is open. macOS tells an app the names of networks only with the
 Location permission: without it the list says so, and "Allow…" makes macOS
-ask. Joining a network is not offered; "More Wi-Fi settings" opens macOS' own
+ask. Joining a network is not offered; "Wi-Fi settings" opens macOS' own
 page. Bluetooth: your paired devices with Connect and Disconnect. macOS may
 ask for Bluetooth the first time you open that list, and Condu does not touch
 Bluetooth before. Bluetooth itself cannot be switched on or off from here.

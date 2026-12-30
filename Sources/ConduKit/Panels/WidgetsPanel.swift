@@ -132,49 +132,41 @@ final class WidgetsPanel: Panel {
 
     override func draw(_ p: Painter, _ r: Rect) {
         load()
-        let gap = 8.0
-        // The weather has the most to say; the timer needs room for its ring.
-        let room = r.w - 2 * gap
-        let (first, rest) = r.cutLeft((room * 0.40).rounded())
-        let (second, third) = rest.cutLeft(gap).1.cutLeft((room * 0.26).rounded())
-        p.card(first)
-        weather.draw(p, first.inset(dx: 10, dy: 8))
+        let wide = r.w >= 560, gap = wide ? 30.0 : 16, room = r.w - 2 * gap
+        let (first, rest) = r.cutLeft((room * 0.36).rounded())
+        let (second, third) = rest.cutLeft(gap).1.cutLeft((room * 0.28).rounded())
+        weather.draw(p, first)
         drawDrives(p, second)
         drawTimer(p, third.cutLeft(gap).1)
     }
 
     private func drawDrives(_ p: Painter, _ r: Rect) {
-        p.card(r)
-        let inner = r.inset(dx: 10, dy: 8)
-        let (head, list) = inner.cutTop(18)
-        p.heading(tr("Drives"), in: head)
         guard let drives = drives else { return }
         guard !drives.isEmpty else {
-            p.text(tr("No drives found"), in: list.cutTop(24).0, size: 11.5, color: p.subtext)
+            p.text(tr("No drives found"), in: r.cutTop(34).0, size: 12, color: p.subtext, lines: 2, top: true)
             return
         }
-        let rowH = 44.0
+        let rowH = 52.0
+        // (The highlight reaches a little past the words.)
+        let list = Rect(x: r.x - 6, y: r.y, w: r.w + 12, h: r.h)
         p.scroll(in: list, contentHeight: Double(drives.count) * rowH, &scroll) { offset in
-            var y = list.y - offset + 2
             for (i, d) in drives.enumerated() {
-                let row = Rect(x: list.x, y: y, w: list.w - 4, h: rowH - 4)
-                y += rowH
-                p.hit(row, Action("drive.open", String(i)), radius: 8)
-                var words = row.inset(dx: 4, dy: 3)
+                let row = Rect(x: list.x, y: list.y + Double(i) * rowH - offset, w: list.w, h: rowH - 4)
+                p.hit(row, Action("drive.open", String(i)), radius: 12)
+                let words = Rect(x: r.x, y: row.y + 2, w: r.w, h: row.h - 4)
+                var (nameR, below) = words.cutTop(18)
                 if d.ejectable {
-                    let (eject, rest) = words.cutRight(22)
+                    let (eject, rest) = nameR.cutRight(22)
                     p.iconButton("eject.fill", in: eject.centred(w: 20, h: 20), Action("drive.eject", String(i)), size: 9, color: p.subtext)
-                    words = rest
+                    nameR = rest
                 }
-                let (nameR, below) = words.cutTop(16)
-                p.text(d.name, in: nameR, size: 12, weight: .medium)
-                let (barR, sizeR) = below.cutTop(9)
-                p.progress(in: Rect(x: barR.x, y: barR.midY - 2, w: barR.w, h: 4), value: d.used,
-                           color: d.used > 0.9 ? Painter.red : (d.used > 0.75 ? Painter.orange : nil))
-                // In a narrow tile only what is left.
+                p.text(d.name, in: nameR, size: 13, weight: .semibold)
+                let (barR, sizeR) = below.cutTop(11)
+                p.progress(in: Rect(x: barR.x, y: barR.midY - 2.5, w: barR.w, h: 5), value: d.used, color: d.used > 0.9 ? Painter.orange : nil)
+                // In a narrow island only what is left.
                 let whole = trf("{} free of {}", DateText.bytes(d.free), DateText.bytes(d.total))
-                let fits = p.measure(whole, size: 10, digits: true).w <= sizeR.w
-                p.text(fits ? whole : trf("{} free", DateText.bytes(d.free)), in: sizeR, size: 10, color: p.subtext, digits: true)
+                let fits = p.measure(whole, size: 11, digits: true).w <= sizeR.w
+                p.text(fits ? whole : trf("{} free", DateText.bytes(d.free)), in: sizeR, size: 11, color: p.subtext, digits: true)
             }
         }
     }
@@ -182,55 +174,45 @@ final class WidgetsPanel: Panel {
     static let presets = [5, 15, 25, 45]
 
     private func drawTimer(_ p: Painter, _ r: Rect) {
-        p.card(r)
-        let inner = r.inset(dx: 10, dy: 8)
-        let (head, afterHead) = inner.cutTop(18)
-        p.heading(tr("Timer"), in: head)
-        let now = DateText.nowMs
-        let (buttons, upper) = afterHead.cutBottom(28)
-        let still = countdown.state == .idle || countdown.state == .ended
-        let (chips, ringArea) = still ? upper.cutBottom(28) : (Rect.zero, upper)
-
-        // The ring and the time in it.
-        // Beside the ring there is room for the less and more buttons.
-        let radius = max(20, min((ringArea.w - 56) / 2, ringArea.h / 2 - 6))
-        p.ring(ringArea.midX, ringArea.midY, radius, value: 1, p.veil(0.12), width: 5)
-        if countdown.state != .idle {
-            p.ring(ringArea.midX, ringArea.midY, radius, value: countdown.progress(now: now),
-                   countdown.state == .ended ? Painter.green : p.accent, width: 5)
+        let now = DateText.nowMs, state = countdown.state
+        let (foot, top) = r.cutBottom(30)
+        let number = Rect(x: r.x, y: r.y + 4, w: r.w, h: 44)
+        if state == .ended {
+            p.edge(1, color: Painter.orange)
+            let h = p.headline(tr("Time is up"), in: top, size: 34, color: Painter.orange) + 4
+            p.text(trf("Your {} timer has ended.", Countdown.text(ms: countdown.totalMs)), in: top.cutTop(h).1.cutTop(50).0, size: 12.5, lines: 3, top: true)
+            let cells = foot.columns(2, gap: 6)
+            let more = tr("5 more min")
+            p.button(more, in: cells[0], Action("timer.again"), size: p.size(of: more, upTo: 12, in: cells[0].w - 17))
+            p.button(tr("OK"), in: cells[1], Action("timer.reset"), style: .accent)
+            return
         }
-        let text = countdown.state == .ended ? tr("Done") : Countdown.text(ms: countdown.left(now: now))
-        p.text(text, in: ringArea.centred(w: radius * 2 - 14, h: 24), size: radius > 34 ? 19 : 15, weight: .semibold, align: .centre, digits: true)
-        if still {
-            p.iconButton("minus", in: Rect(x: ringArea.x, y: ringArea.midY - 12, w: 24, h: 24), Action("timer.less"), size: 10)
-            p.iconButton("plus", in: Rect(x: ringArea.maxX - 24, y: ringArea.midY - 12, w: 24, h: 24), Action("timer.more"), size: 10)
-            let cells = chips.inset(dx: 0, dy: 2).columns(WidgetsPanel.presets.count, gap: 4)
+        let h = p.figure(Countdown.text(ms: countdown.left(now: now)), in: number, size: 60, color: state == .running ? p.accent : nil, digits: true)
+        if state == .idle {
+            let cells = top.cutBottom(8).1.cutBottom(28).0.columns(WidgetsPanel.presets.count, gap: 6)
             for (i, m) in WidgetsPanel.presets.enumerated() {
-                let on = countdown.totalMs == m * 60_000
-                p.fill(cells[i], on ? p.accent : p.veil(0.08), radius: cells[i].h / 2)
-                p.hit(cells[i], Action("timer.set", String(m)), radius: cells[i].h / 2)
-                p.text("\(m)", in: cells[i], size: 11, weight: .medium, color: on ? p.onAccent : p.text, align: .centre, digits: true)
+                p.button("\(m)", in: cells[i], Action("timer.set", String(m)), style: countdown.totalMs == m * 60_000 ? .accent : .soft)
             }
+            for (sign, id, x) in [("minus", "timer.less", foot.x), ("plus", "timer.more", foot.maxX - 30)] {
+                let round = Rect(x: x, y: foot.y, w: 30, h: 30)
+                p.fill(round, p.veil(0.10), radius: 15)
+                p.iconButton(sign, in: round, Action(id), size: 11)
+            }
+            p.button(tr("Start"), in: foot.inset(dx: 36, dy: 0), Action("timer.start"), style: .accent)
+            return
         }
-        switch countdown.state {
-        case .idle, .ended:
-            p.button(tr("Start"), in: buttons.inset(dx: 0, dy: 1), Action("timer.start"), style: .accent, symbol: "play.fill")
-        case .running, .paused:
-            let row = buttons.inset(dx: 0, dy: 1)
-            func wide(_ word: String) -> Double { p.measure(word, size: 11.5, weight: .medium).w + 17 }
-            // The words where both fit, in whatever language; else the signs alone. (The first button has a sign as well.)
-            let reset = wide(tr("Reset")), wordy = max(wide(tr("Pause")), wide(tr("Go on"))) + 20 + 6 + reset <= row.w
-            let (first, rest) = row.cutLeft(wordy ? row.w - 6 - reset : (row.w - 6) / 2)
-            let second = rest.cutLeft(6).1
-            if countdown.state == .running {
-                p.button(wordy ? tr("Pause") : "", in: first, Action("timer.pause"), symbol: "pause.fill", size: 11.5)
-            } else {
-                p.button(wordy ? tr("Go on") : "", in: first, Action("timer.start"), style: .accent, symbol: "play.fill", size: 11.5)
-            }
-            if wordy { p.button(tr("Reset"), in: second, Action("timer.reset"), size: 11.5) } else {
-                p.button("", in: second, Action("timer.reset"), symbol: "arrow.counterclockwise", size: 11.5)
-            }
+        p.edge(countdown.progress(now: now))
+        p.text(state == .paused ? tr("Paused") : trf("left of {} min", countdown.totalMs / 60_000), in: Rect(x: r.x, y: number.y + h + 8, w: r.w, h: 18), size: 13, color: p.subtext)
+        // The words where both fit, in whatever language; else the signs alone.
+        let cells = foot.columns(2, gap: 6)
+        let wordy = ["Pause", "Go on", "Reset"].allSatisfy { p.measure(tr($0), size: 12, weight: .medium).w + 17 <= cells[0].w }
+        let sign: (Bool, String) -> String? = { $0 ? nil : $1 }
+        if state == .running {
+            p.button(wordy ? tr("Pause") : "", in: cells[0], Action("timer.pause"), symbol: sign(wordy, "pause.fill"))
+        } else {
+            p.button(wordy ? tr("Go on") : "", in: cells[0], Action("timer.start"), style: .accent, symbol: sign(wordy, "play.fill"))
         }
+        p.button(wordy ? tr("Reset") : "", in: cells[1], Action("timer.reset"), symbol: sign(wordy, "arrow.counterclockwise"))
     }
 
     // MARK: What happens
@@ -252,6 +234,9 @@ final class WidgetsPanel: Panel {
         case "timer.start": countdown.start(now: now)
         case "timer.pause": countdown.pause(now: now)
         case "timer.reset": countdown.reset()
+        case "timer.again":
+            countdown.set(ms: 5 * 60_000)
+            countdown.start(now: now)
         case "timer.less": countdown.set(ms: countdown.totalMs - 60_000)
         case "timer.more": countdown.set(ms: countdown.totalMs + 60_000)
         case "timer.set": countdown.set(ms: (Int(action.arg) ?? 5) * 60_000)

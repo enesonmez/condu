@@ -852,8 +852,7 @@ kalır.
   tutabilir); birim takılıp çıkarılınca liste yenilenir
   (`NSWorkspace` bildirimleri, yalnızca sekme açıkken). Tıklama birimi Finder'da
   açar. Çıkarılabilir birimde çıkarma düğmesi vardır; macOS reddederse ada
-  "… is in use" der. Doluluk %75'i geçince turuncu, %90'ı geçince kırmızı
-  çizilir.
+  "… is in use" der. Doluluk %90'ı geçince turuncu çizilir.
 - **Sayaç.** `Countdown`: `idle`, `running`, `paused`, `ended`; 1 dakikadan 24
   saate; hazır süreler 5, 15, 25, 45 dakika; artı ve eksi birer dakika. Zamanlar
   duvar saatinin milisaniyeleridir, bu yüzden Mac uyurken de ilerler ve
@@ -1301,7 +1300,7 @@ Sekme:
   (`ControlsLogic.listEvery`); her ad bir kez (en güçlüsü), bağlı olan başta,
   "Secured" ya da "Open network". macOS ağ adlarını yalnızca Konum izniyle
   verir: izin yokken liste bunu söyler ve "Allow…" macOS'e sordurur. Ağa
-  katılma yoktur (parola gerekir); "More Wi-Fi settings" macOS'in sayfasını
+  katılma yoktur (parola gerekir); "Wi-Fi settings" macOS'in sayfasını
   açar. macOS anahtarı çevirtmezse sekme bunu söyler.
 - **Bluetooth listesi:** eşleşmiş aygıtlar, bağlılar başta, "Connect" /
   "Disconnect" (arka planda; olmazsa sekme, o arada kapandıysa bir pop-up

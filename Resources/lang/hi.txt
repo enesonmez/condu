@@ -56,7 +56,6 @@ DISK	डिस्क
 Data & about	डेटा और परिचय
 Disconnect	डिस्कनेक्ट करें
 Display	डिस्प्ले
-Drives	ड्राइव
 Drizzle	बूँदाबाँदी
 Drop pictures, videos or documents here	चित्र, वीडियो या दस्तावेज़ यहाँ छोड़ें
 Empty pill	खाली कैप्सूल
@@ -97,8 +96,8 @@ Measuring…	मापा जा रहा है…
 Memory	मेमोरी
 Microphone	माइक्रोफ़ोन
 Minimal	न्यूनतम
-More Bluetooth settings	अधिक Bluetooth सेटिंग्स
-More Wi-Fi settings	अधिक Wi-Fi सेटिंग्स
+Bluetooth settings	Bluetooth सेटिंग्स
+Wi-Fi settings	Wi-Fi सेटिंग्स
 More files	अधिक फ़ाइलें
 Mostly clear	अधिकतर साफ़
 Mouse	माउस
@@ -207,7 +206,6 @@ This file can't be made into that format	यह फ़ाइल उस फ़ॉ
 This file couldn't be converted	यह फ़ाइल कन्वर्ट नहीं हो सकी
 This is the newest	यह नवीनतम है
 Thunderstorm	आँधी-तूफ़ान
-Timer	टाइमर
 To {}  ·  {}%	{} में  ·  {}%
 Today	आज
 Today {} to {}	आज {} से {}
@@ -562,3 +560,7 @@ to do	करने हैं
 {} overdue	{} समय से पीछे
 All done	सब हो गया
 {} done today	आज {} पूरे हुए
+5 more min	5 मिनट और
+OK	ठीक है
+left of {} min	{} मिनट में से बाकी
+Where are you?	आप कहाँ हैं?

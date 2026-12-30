@@ -195,78 +195,67 @@ final class NotificationsPanel: Panel {
 
     override func draw(_ p: Painter, _ r: Rect) {
         if !clearAsked { clearArmed = nil }
-        let (head, body) = r.cutTop(24)
-        let groups = store.grouped()
-        drawHead(p, head, count: store.items.count)
-        let list = body.cutTop(6).1
-        if groups.isEmpty {
-            drawNothing(p, list)
+        // One app's stand together, the app with the newest first.
+        let notices = store.grouped().flatMap(\.items)
+        guard !notices.isEmpty else {
+            drawNothing(p, r)
             return
         }
-        // Why the Mac's own are missing, above Condu's.
-        var rows = list
-        if let words = problemWords {
-            let (note, rest) = list.cutTop(22)
-            p.text(words.title, in: note.inset(dx: 4, dy: 0), size: 10.5, color: Painter.orange)
-            rows = rest
-        }
-        let groupH = 22.0, itemH = 54.0, gap = 6.0
-        let height = groups.reduce(0.0) { $0 + groupH + Double($1.items.count) * (itemH + gap) }
-        p.scroll(in: rows, contentHeight: height, &scroll) { offset in
-            var y = rows.y - offset
-            for g in groups {
-                let headR = Rect(x: rows.x, y: y, w: rows.w - 6, h: groupH)
-                y += groupH
-                if headR.maxY > rows.y, headR.y < rows.maxY { drawGroup(p, headR, g.app, g.items.count) }
-                for n in g.items {
-                    let card = Rect(x: rows.x, y: y, w: rows.w - 6, h: itemH)
-                    y += itemH + gap
-                    if card.maxY > rows.y, card.y < rows.maxY { drawItem(p, card, n) }
-                }
+        let wide = r.w >= 560
+        let (side, rest) = r.cutLeft(wide ? 160 : 118)
+        drawStanding(p, side, count: notices.count)
+        let list = rest.cutLeft(wide ? 24 : 10).1, rowH = 51.0
+        p.scroll(in: list, contentHeight: Double(notices.count) * rowH, &scroll) { offset in
+            for (i, n) in notices.enumerated() {
+                let row = Rect(x: list.x, y: list.y + Double(i) * rowH - offset, w: list.w - 5, h: rowH - 1)
+                if row.maxY > list.y, row.y < list.maxY { drawItem(p, row, n) }
             }
         }
     }
 
-    private func drawHead(_ p: Painter, _ r: Rect, count: Int) {
-        p.text(tr("Notifications"), in: r.inset(dx: 2, dy: 0), size: 13.5, weight: .semibold)
-        guard count > 0 else { return }
-        let asked = clearAsked
-        let label = asked ? tr("Clear all?") : tr("Clear all")
-        let w = max(asked ? 84 : 72, p.measure(label, size: 11, weight: .semibold).w + 20)
-        let pill = Rect(x: r.maxX - w, y: r.y + 1, w: w, h: r.h - 2)
-        p.fill(pill, asked ? Painter.red.alpha(0.2) : p.veil(0.08), radius: pill.h / 2)
-        p.hit(pill, Action("notice.clear"), radius: pill.h / 2)
-        p.text(label, in: pill, size: 11, weight: .semibold, color: asked ? Painter.red : p.subtext, align: .centre)
-    }
-
-    private func drawGroup(_ p: Painter, _ r: Rect, _ app: String, _ count: Int) {
-        let muted = Notices.isMuted(app, host.config.notifications.mute)
-        let (bell, name) = r.cutRight(24)
-        p.text(count > 1 ? "\(app.uppercased())  ·  \(count)" : app.uppercased(), in: name.inset(dx: 4, dy: 0), size: 10, weight: .semibold, color: p.subtext)
-        // Condu's own are not from an app to mute.
-        if app != "Condu" {
-            p.iconButton(muted ? ["bell.slash.fill", "bell.slash"] : ["bell"], in: bell.centred(w: 20, h: 20), Action("notice.mute", app), size: 9.5,
-                         color: muted ? Painter.orange : p.subtext.alpha(0.8))
+    /// How many there are, why the Mac's own are missing, and the button that clears them.
+    private func drawStanding(_ p: Painter, _ r: Rect, count: Int) {
+        let h = p.figure(String(count), in: Rect(x: r.x, y: r.y + 4, w: r.w, h: 64), size: 84) + 12
+        let (foot, top) = r.cutBottom(28)
+        p.text(tr("Notifications"), in: top.cutTop(h).1.cutTop(20).0, size: 14, weight: .semibold)
+        if let words = problemWords {
+            p.text(words.title, in: top.cutTop(h + 22).1.cutBottom(4).1, size: 11, color: Painter.orange, lines: 5, top: true)
         }
+        let asked = clearAsked, label = asked ? tr("Clear all?") : tr("Clear all")
+        // (The question is the longer one: without the sign it has room.)
+        let extra = asked ? 24.0 : 42, size = p.size(of: label, upTo: 12, in: r.w - extra)
+        let pill = foot.cutLeft(min(r.w, p.measure(label, size: size, weight: .medium).w + extra)).0
+        p.button(label, in: pill, Action("notice.clear"), style: asked ? .accent : .soft, symbol: asked ? nil : "checkmark", size: size)
     }
 
     private func drawItem(_ p: Painter, _ r: Rect, _ n: Notice) {
-        p.card(r, radius: 10)
-        let inner = r.inset(dx: 9, dy: 7)
-        let (iconR, rest) = inner.cutLeft(28)
-        let spot = iconR.cutTop(28).0
+        let over = Action("notice.row", String(n.id)), close = Action("notice.close", String(n.id)), mute = Action("notice.mute", n.app)
+        p.hit(r, over, radius: 16)
+        let (iconR, rest) = r.inset(dx: 9, dy: 0).cutLeft(30)
+        let spot = iconR.centred(w: 30, h: 30)
         if let image = icon(n) { p.image(image, in: spot, fit: true) } else {
-            p.symbol(n.id < 0 ? ["bell.badge.fill", "bell.fill"] : ["app.badge.fill", "app.fill", "app"], in: spot, size: 16, color: n.id < 0 ? p.accent : p.subtext)
+            p.symbol(n.id < 0 ? ["bell.badge.fill", "bell.fill"] : ["app.badge.fill", "app.fill", "app"], in: spot, size: 18, color: n.id < 0 ? p.accent : p.subtext)
         }
-        let words = rest.cutLeft(9).1
-        let (close, text) = words.cutRight(20)
-        p.iconButton("xmark", in: close.cutTop(20).0, Action("notice.close", String(n.id)), size: 8, color: p.subtext.alpha(0.8))
-        let (top, below) = text.cutTop(16)
-        let ago = DateText.ago(Int(n.at * 1000))
-        let agoW = p.measure(ago, size: 10, digits: true).w + 4
-        p.text(ago, in: top.cutRight(agoW).0, size: 10, color: p.subtext, align: .right, digits: true)
-        p.text(n.title.isEmpty ? n.app : n.title, in: top.cutRight(agoW + 4).1, size: 12, weight: .semibold)
-        p.text(n.body.replacingOccurrences(of: "\n", with: " "), in: below.cutRight(2).1, size: 11, color: p.text.alpha(0.8), lines: 2, top: true)
+        // What closes it and what mutes its app show while the pointer is on it; a muted one always says so.
+        let (buttons, words) = rest.cutLeft(11).1.cutRight(46)
+        let muted = Notices.isMuted(n.app, host.config.notifications.mute)
+        let (closeR, muteR) = (buttons.cutRight(22).0.centred(w: 22, h: 22), buttons.cutLeft(22).0.centred(w: 22, h: 22))
+        p.hit(closeR, close, radius: 11)
+        // Condu's own are not from an app to mute.
+        if n.id >= 0 { p.hit(muteR, mute, radius: 11) }
+        let here = p.hovered == over || p.hovered == close || (p.hovered == mute && n.id >= 0)
+        if here { p.symbol("xmark", in: closeR, size: 9, color: p.subtext, weight: .medium) }
+        if n.id >= 0, here || muted {
+            p.symbol(muted ? ["bell.slash.fill", "bell.slash"] : ["bell"], in: muteR, size: 11, color: muted ? Painter.orange : p.subtext, weight: .medium)
+        }
+
+        let body = n.body.replacingOccurrences(of: "\n", with: " ")
+        let bodyH = body.isEmpty ? 0 : p.measure(body, size: 11.5, width: words.w, lines: 2).h
+        let (top, below) = Rect(x: words.x, y: r.midY - (17 + bodyH) / 2, w: words.w, h: 17 + bodyH).cutTop(17)
+        let ago = DateText.ago(Int(n.at * 1000)), agoW = p.measure(ago, size: 11, digits: true).w + 4
+        p.text(ago, in: top.cutRight(agoW).0, size: 11, color: p.subtext, align: .right, digits: true)
+        p.text(n.title.isEmpty ? n.app : n.title, in: top.cutRight(agoW + 4).1, size: 13, weight: .semibold)
+        p.text(body, in: below, size: 11.5, color: p.subtext, lines: 2, top: true)
     }
 
     private var problemWords: (title: String, body: String)? {
@@ -284,20 +273,16 @@ final class NotificationsPanel: Panel {
     private func drawNothing(_ p: Painter, _ r: Rect) {
         if !system {
             // Off until asked for: reading the centre touches a file macOS guards.
-            p.ask("bell", tr("Show your Mac's notifications here?"),
-                  tr("Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings."),
-                  button: tr("Switch on"), Action("notice.enable"), in: r)
+            p.quiet(tr("Show your Mac's notifications here?"),
+                    tr("Condu reads Notification Centre and changes nothing in it. It needs Full Disk Access, which you give in System Settings."),
+                    [(tr("Switch on"), Action("notice.enable"))], style: .accent, in: r)
             return
         }
         guard let words = problemWords else {
-            p.empty("bell", tr("You're all caught up"), tr("New notifications from your apps show up here"), in: r)
+            p.quiet(tr("You're all caught up"), tr("New notifications from your apps show up here"), in: r)
             return
         }
-        if problem == .needsAccess {
-            p.ask("lock", words.title, words.body, button: tr("Open System Settings…"), Action("notice.settings"), in: r)
-        } else {
-            p.empty("questionmark.circle", words.title, words.body, in: r)
-        }
+        p.quiet(words.title, words.body, problem == .needsAccess ? [(tr("Open System Settings…"), Action("notice.settings"))] : [], style: .accent, in: r)
     }
 
     private func icon(_ n: Notice) -> NSImage? {

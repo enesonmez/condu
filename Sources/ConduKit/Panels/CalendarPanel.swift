@@ -228,7 +228,7 @@ final class CalendarPanel: Panel {
             let h = p.measure(words, size: 12, width: list.w, lines: 4).h
             p.text(words, in: list.cutTop(h).0, size: 12, color: p.subtext, lines: 4, top: true)
             let label = tr("Follow a calendar")
-            let size = [12, 11, 10].first { p.measure(label, size: $0, weight: .medium).w + 26 <= list.w } ?? 9
+            let size = p.size(of: label, upTo: 12, in: list.w - 26)
             p.button(label, in: Rect(x: list.x, y: list.y + h + 8, w: min(list.w, p.measure(label, size: size, weight: .medium).w + 26), h: 26),
                      Action("cal.manage"), size: size)
             return

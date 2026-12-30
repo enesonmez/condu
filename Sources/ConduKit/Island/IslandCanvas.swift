@@ -101,7 +101,7 @@ public enum IslandEdge {
         ctx.strokePath()
         ctx.clip(to: CGRect(x: r.x + s, y: r.y, width: (r.w - 2 * s) * edge.value, height: r.h))
         ctx.addPath(line)
-        ctx.setStrokeColor(theme.accent.cg)
+        ctx.setStrokeColor((edge.color ?? theme.accent).cg)
         ctx.strokePath()
         ctx.restoreGState()
     }

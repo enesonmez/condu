@@ -111,44 +111,39 @@ final class WeatherTile {
 
     private func drawReport(_ p: Painter, _ r: Rect, _ w: WeatherReport) {
         let f = Weather.fahrenheit(host.config.widgets.unit, country: w.country)
-        let (head, afterHead) = r.cutTop(18)
-        let (edit, name) = head.cutRight(20)
-        p.text(w.place, in: name, size: 12.5, weight: .semibold)
-        p.iconButton("pencil", in: edit.centred(w: 20, h: 20), Action("weather.edit"), size: 9.5, color: p.subtext)
-
-        let (big, afterBig) = afterHead.cutTop(44)
-        let (sky, temp) = big.cutRight(46)
+        let wide = r.w >= 180
         // A click on the temperature switches between °C and °F.
-        p.hit(temp, Action("weather.unit"), hover: false)
-        p.text(Weather.degreesUnit(w.now, fahrenheit: f), in: temp, size: 31, weight: .semibold, digits: true)
-        SkyPicture.draw(p, sky.centred(w: 44, h: 44), w.sky, day: w.isDay)
+        let temp = Weather.degrees(w.now, fahrenheit: f), number = Rect(x: r.x, y: r.y + 4, w: r.w - 60, h: 48)
+        p.hit(number, Action("weather.unit"), hover: false)
+        let high = p.figure(temp, in: number, size: 68)
+        let beside = min(r.w - 50, p.measure(temp, size: 68, weight: .heavy, round: true).w + 12)
+        SkyPicture.draw(p, Rect(x: r.x + beside, y: number.y + high / 2 - 25, w: 50, h: 50), w.sky, day: w.isDay)
 
-        let (words, afterWords) = afterBig.cutTop(15)
-        p.text(trf("{}, feels like {}", tr(w.words), Weather.degrees(w.feels, fahrenheit: f)), in: words, size: 10.5)
-        let (today, afterToday) = afterWords.cutTop(15)
+        let (placeR, below) = r.cutTop(4 + max(high, 40) + 8).1.cutTop(20)
+        let nameW = min(placeR.w - 24, p.measure(w.place, size: 15, weight: .semibold).w + 1)
+        p.text(w.place, in: placeR.cutLeft(nameW).0, size: 15, weight: .semibold)
+        p.iconButton("pencil", in: Rect(x: placeR.x + nameW + 2, y: placeR.y, w: 20, h: 20), Action("weather.edit"), size: 10, color: p.subtext)
+
+        let words = trf("{}, feels like {}", tr(w.words), Weather.degrees(w.feels, fahrenheit: f)), size = wide ? 12 : 11.0
+        let (wordsR, afterWords) = below.cutTop(p.measure(words, size: size, width: r.w, lines: 2).h)
+        p.text(words, in: wordsR, size: size, color: p.subtext, lines: 2, top: true)
         if let t = w.days.first {
-            p.text(trf("Today {} to {}", Weather.degrees(t.low, fahrenheit: f), Weather.degrees(t.high, fahrenheit: f)), in: today, size: 10.5,
-                   color: p.subtext, digits: true)
+            p.text(trf("Today {} to {}", Weather.degrees(t.low, fahrenheit: f), Weather.degrees(t.high, fahrenheit: f)), in: afterWords.cutTop(16).0,
+                   size: size, color: p.subtext, digits: true)
         }
-        let ahead = Array(w.days.dropFirst().prefix(Weather.days))
-        guard !ahead.isEmpty, afterToday.h >= 56 else { return }
-        let cells = afterToday.cutTop(min(10, afterToday.h - 56)).1.cutTop(58).0.columns(Weather.days, gap: 2)
-        for (i, d) in ahead.enumerated() {
-            let (dayName, rest) = cells[i].cutTop(14)
-            p.text(DateText.weekdayShort(d.day.weekday), in: dayName, size: 10, weight: .semibold, color: p.subtext, align: .centre)
+        let cells = r.cutBottom(58).0.columns(Weather.days, gap: 2)
+        for (d, cell) in zip(w.days.dropFirst().prefix(Weather.days), cells) {
+            let (dayName, rest) = cell.cutTop(15)
+            p.text(DateText.weekdayShort(d.day.weekday), in: dayName, size: 11, weight: .semibold, color: p.subtext, align: .centre)
             let (picture, span) = rest.cutTop(28)
             SkyPicture.draw(p, picture.centred(w: 24, h: 24), d.sky, day: true)
-            p.text("\(Weather.degrees(d.low, fahrenheit: f)) – \(Weather.degrees(d.high, fahrenheit: f))", in: span.cutTop(14).0, size: 10,
-                   weight: .medium, align: .centre, digits: true)
+            p.text("\(Weather.degrees(d.low, fahrenheit: f)) – \(Weather.degrees(d.high, fahrenheit: f))", in: span, size: wide ? 11 : 10,
+                   weight: .semibold, align: .centre, digits: true)
         }
     }
 
     /// No weather yet: ask for a place, or say what is going on.
     private func drawAsk(_ p: Painter, _ r: Rect) {
-        let (picture, afterPicture) = r.cutTop(6).1.cutTop(48)
-        SkyPicture.draw(p, picture.centred(w: 46, h: 46), .partly, day: true)
-        let (title, afterTitle) = afterPicture.cutTop(4).1.cutTop(18)
-        p.text(tr("Weather"), in: title, size: 13, weight: .semibold, align: .centre)
         let loading = waiting && !editing
         let note: String
         if loading { note = tr("Looking outside…") } else if editing { note = tr("Press Enter to save") } else {
@@ -158,17 +153,18 @@ final class WeatherTile {
             case nil: note = tr("Type your town to see it here")
             }
         }
-        let (noteR, afterNote) = afterTitle.cutTop(30)
-        p.text(note, in: noteR, size: 10.5, color: trouble != nil && !loading && !editing ? Painter.orange : p.subtext, align: .centre, lines: 2,
-               top: true)
+        let known = !place.isEmpty && !editing && trouble != .noSuchPlace
+        let below = r.cutTop(p.headline(known ? tr("Weather") : tr("Where are you?"), in: r, size: 26) + 3).1
+        let (noteR, afterNote) = below.cutTop(p.measure(note, size: 12, width: r.w, lines: 3).h)
+        p.text(note, in: noteR, size: 12, color: trouble != nil && !loading && !editing ? Painter.orange : p.subtext, lines: 3, top: true)
         if loading { return }
-        let pill = afterNote.cutTop(6).1.cutTop(28).0
-        p.fill(pill, p.veil(editing ? 0.16 : 0.09), radius: 14)
+        let pill = afterNote.cutTop(12).1.cutTop(32).0
+        p.fill(pill, p.veil(editing ? 0.16 : 0.09), radius: 16)
         if editing {
-            p.field("weather.place", in: pill.inset(dx: 12, dy: 5), text: draft, placeholder: place.isEmpty ? tr("Town or city") : place, size: 12)
+            p.field("weather.place", in: pill.inset(dx: 13, dy: 7), text: draft, placeholder: place.isEmpty ? tr("Town or city") : place, size: 13)
         } else {
-            p.hit(pill, Action("weather.edit"), radius: 14)
-            p.text(place.isEmpty ? tr("Town or city") : place, in: pill.inset(dx: 12, dy: 0), size: 12, color: p.subtext, align: .centre)
+            p.hit(pill, Action("weather.edit"), radius: 16)
+            p.text(place.isEmpty ? tr("Town or city") : place, in: pill.inset(dx: 13, dy: 0), size: 13, color: p.subtext)
         }
     }
 

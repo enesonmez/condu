@@ -206,8 +206,9 @@ final class ControlsPanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         switch detail {
         case .none:
-            let (right, left) = r.cutRight(min(190, r.w * 0.37))
-            drawTiles(p, left.cutRight(8).1)
+            let wide = r.w >= 560
+            let (right, left) = r.cutRight(wide ? 234 : 172)
+            drawTiles(p, left.cutRight(wide ? 30 : 14).1)
             drawSound(p, right)
         case .wifi: drawWifi(p, r)
         case .bluetooth: drawBluetooth(p, r)
@@ -228,167 +229,168 @@ final class ControlsPanel: Panel {
 
     private func drawTiles(_ p: Painter, _ r: Rect) {
         let tiles = ControlsLogic.tiles(state)
-        let rows = r.rows(2, gap: 6)
+        let rows = r.rows(2, gap: 4)
         for (i, tile) in tiles.enumerated() where i < 8 {
             let cell = rows[i / 4].columns(4, gap: 6)[i % 4]
-            p.fill(cell, tile.on ? p.accent.alpha(0.16) : p.veil(0.06), radius: 12)
-            p.hit(cell, Action("ctl.tile", tile.id.rawValue), radius: 12)
-            let inner = cell.inset(dx: 6, dy: 7)
-            let spot = Rect(x: inner.x, y: inner.y, w: 28, h: 28)
-            p.fill(spot, tile.on ? p.accent : p.veil(0.10), radius: 14)
-            p.symbol(tile.symbols, in: spot, size: 13, color: tile.on ? p.onAccent : p.text, weight: .medium)
-            // A small arrow on those that lead elsewhere.
-            if tile.kind != .toggle {
-                p.symbol(tile.kind == .list ? "chevron.right" : "arrow.up.forward", in: Rect(x: inner.maxX - 12, y: inner.y + 2, w: 12, h: 12), size: 7.5,
-                         color: p.subtext.alpha(0.7), weight: .semibold)
+            p.hit(cell, Action("ctl.tile", tile.id.rawValue), radius: 16)
+            let spot = Rect(x: cell.midX - 24, y: cell.y + 3, w: 48, h: 48), words = cell.inset(dx: 2, dy: 0)
+            p.fill(spot, tile.on ? p.accent : p.veil(0.10), radius: 24)
+            p.symbol(tile.symbols, in: spot, size: 19, color: tile.on ? p.onAccent : p.text, weight: .medium)
+            // A small arrow on those that lead to System Settings.
+            if tile.kind == .settings {
+                let badge = Rect(x: spot.maxX - 15, y: spot.y - 2, w: 18, h: 18)
+                p.fill(badge, p.theme.tint.alpha(1), radius: 9)
+                p.fill(badge, p.veil(0.22), radius: 9)
+                p.symbol("arrow.up.forward", in: badge, size: 8, weight: .bold)
             }
-            // The name may take two lines; what it says of itself sits under it.
-            let label = tile.plain ? tile.label : tr(tile.label)
-            let detailWords = tile.detail.isEmpty ? "" : (tile.detail.first?.isNumber == true ? tile.detail.replacingOccurrences(of: "charging", with: tr("charging")) : tr(tile.detail))
-            let detailH = detailWords.isEmpty ? 0.0 : 13.0
-            // Smaller rather than a word broken in two: its longest word sets the size.
-            let widest = label.split(separator: " ").map { p.measure(String($0), size: 10.5, weight: .semibold).w }.max() ?? 1
-            let size = clamp(10.5 * (inner.w - 1) / max(1, widest), 8, 10.5)
-            let labelH = min(inner.h - 32 - detailH, p.measure(label, size: size, weight: .semibold, width: inner.w, lines: 2).h + 1)
-            p.text(label, in: Rect(x: inner.x, y: inner.maxY - detailH - labelH, w: inner.w, h: labelH), size: size, weight: .semibold, lines: 2, top: true)
-            p.text(detailWords, in: Rect(x: inner.x, y: inner.maxY - detailH, w: inner.w, h: max(1.5, detailH)), size: 9.5, color: p.subtext, digits: true)
+            // The name may take two lines; what it says of itself sits under it. Smaller rather than a word broken in two.
+            let label = tr(tile.label)
+            let size = label.split(separator: " ").map { p.size(of: String($0), upTo: 12, in: words.w - 1, weight: .semibold) }.min() ?? 12
+            let labelH = min(30, p.measure(label, size: size, weight: .semibold, width: words.w, lines: 2).h + 1)
+            let (labelR, below) = words.cutTop(spot.maxY + 4 - cell.y).1.cutTop(labelH)
+            p.text(label, in: labelR, size: size, weight: .semibold, align: .centre, lines: 2, top: true)
+            guard !tile.detail.isEmpty else { continue }
+            let detail = tile.plain ? tile.detail : (tile.detail.first?.isNumber == true ? tile.detail.replacingOccurrences(of: "charging", with: tr("charging")) : tr(tile.detail))
+            let small = tile.plain ? 11 : p.size(of: detail, upTo: 11, in: words.w - 1, weight: .regular)
+            p.text(detail, in: below.cutTop(14).0, size: small, color: p.subtext, align: .centre, digits: true)
         }
     }
 
     private func drawSound(_ p: Painter, _ r: Rect) {
-        p.card(r)
-        let inner = r.inset(dx: 10, dy: 8)
-        let (head, afterHead) = inner.cutTop(18)
-        p.heading(tr("Volume"), in: head)
-        let (row, afterRow) = afterHead.cutTop(4).1.cutTop(26)
+        let (bar, afterBar) = r.cutTop(40)
+        p.fill(bar, p.veil(0.10), radius: 20)
         if let level = dragging ?? state.volume {
-            p.text(state.muted ? tr("Muted") : ControlsLogic.percent(level), in: head, size: 10.5, weight: .medium, color: p.subtext, align: .right, digits: true)
-            let (icon, bar) = row.cutLeft(28)
-            p.iconButton(ControlsLogic.speaker(level, muted: state.muted), in: icon.centred(w: 26, h: 26), Action("ctl.mute"), active: state.muted, size: 11.5)
-            p.slider(in: bar.cutLeft(6).1.cutRight(6).1, value: state.muted ? 0 : level, Action("ctl.volume"))
+            let shown = state.muted ? 0 : clamp(level, 0, 1)
+            func words(_ ink: RGBA) {
+                p.symbol(ControlsLogic.speaker(level, muted: state.muted), in: Rect(x: bar.x + 10, y: bar.y, w: 24, h: 40), size: 15, color: ink, weight: .medium)
+                p.text(state.muted ? tr("Muted") : ControlsLogic.percent(level), in: bar.cutLeft(44).1.cutRight(14).1, size: 13, weight: .bold, color: ink,
+                       align: .right, digits: true)
+            }
+            words(p.text)
+            // What the bar covers is written again on its colour.
+            let full = bar.cutLeft(bar.w * shown).0
+            if shown > 0 {
+                p.clip(bar, radius: 20) {
+                    p.clip(full) {
+                        p.fill(full, p.accent)
+                        words(p.onAccent)
+                    }
+                }
+            }
+            p.hit(bar, Action("ctl.volume"), hover: false)
+            p.hit(bar.cutLeft(40).0, Action("ctl.mute"), radius: 20)
         } else {
-            p.text(tr("Not adjustable on this output"), in: row, size: 10.5, color: p.subtext)
+            p.text(tr("Not adjustable on this output"), in: bar.inset(dx: 14, dy: 0), size: 11, color: p.subtext, align: .centre, lines: 2)
         }
-        let (title, list) = afterRow.cutTop(8).1.cutTop(18)
-        p.heading(tr("Sound output"), in: title)
+        let (title, list) = afterBar.cutTop(12).1.cutTop(22)
+        p.text(tr("Sound output"), in: title, size: 12, weight: .medium, color: p.subtext)
         guard !state.outputs.isEmpty else {
-            p.text(tr("No output device"), in: list.cutTop(22).0, size: 11, color: p.subtext)
+            p.text(tr("No output device"), in: list.cutTop(22).0, size: 12, color: p.subtext)
             return
         }
-        let rowH = 24.0
+        let rowH = 30.0
         p.scroll(in: list, contentHeight: Double(state.outputs.count) * rowH, &scroll) { offset in
             for (i, d) in state.outputs.enumerated() {
                 let line = Rect(x: list.x, y: list.y + Double(i) * rowH - offset, w: list.w - 5, h: rowH - 2)
                 guard line.maxY > list.y, line.y < list.maxY else { continue }
-                if d.isDefault { p.fill(line, p.veil(0.08), radius: 7) }
-                p.hit(line, Action("ctl.output", String(d.id)), radius: 7)
-                let (check, name) = line.inset(dx: 6, dy: 0).cutRight(16)
-                p.text(d.name, in: name, size: 11.5, weight: d.isDefault ? .semibold : .regular)
-                if d.isDefault { p.symbol("checkmark", in: check, size: 8.5, color: p.accent, weight: .bold) }
+                if d.isDefault { p.fill(line, p.veil(0.10), radius: 14) }
+                p.hit(line, Action("ctl.output", String(d.id)), radius: 14)
+                let (check, name) = line.inset(dx: 11, dy: 0).cutRight(18)
+                p.text(d.name, in: name, size: 12.5, weight: d.isDefault ? .semibold : .regular)
+                if d.isDefault { p.symbol("checkmark", in: check, size: 10, color: p.accent, weight: .bold) }
             }
         }
     }
 
-    /// The head of a list: back, its name, and what goes at the right.
-    private func drawListHead(_ p: Painter, _ r: Rect, _ title: String) -> Rect {
-        let (back, rest) = r.cutLeft(28)
-        p.iconButton("chevron.left", in: back.centred(w: 24, h: 24), Action("ctl.back"), size: 10.5)
-        p.text(title, in: rest.cutLeft(4).1, size: 13.5, weight: .semibold)
-        return rest
-    }
-
-    private func moreButton(_ p: Painter, _ r: Rect, _ label: String) {
-        let w = min(r.w, p.measure(label, size: 11, weight: .medium).w + 24)
-        p.button(label, in: Rect(x: r.x, y: r.y + 2, w: w, h: r.h - 4), Action("ctl.more"), size: 11)
+    /// The left side of a list: back, its name, a switch where there is one, and the way to System Settings. Gives back the room for the list.
+    private func drawSide(_ p: Painter, _ r: Rect, _ title: String, on: Bool?, more: String) -> Rect {
+        let wide = r.w >= 560
+        let (side, list) = r.cutLeft(wide ? 176 : 150)
+        let (head, _) = side.cutTop(32)
+        p.iconButton("chevron.left", in: Rect(x: head.x - 7, y: head.midY - 13, w: 26, h: 26), Action("ctl.back"), size: 13)
+        let name = head.cutLeft(22).1
+        p.headline(title, in: on == nil ? name : name.cutRight(42).1, size: 26)
+        if let on = on { p.toggle(in: head.cutRight(40).0, on: on, Action("ctl.wifiPower")) }
+        let size = p.size(of: more, upTo: 12, in: side.w - 24)
+        let w = min(side.w, p.measure(more, size: size, weight: .medium).w + 24)
+        p.button(more, in: Rect(x: side.x, y: side.maxY - 28, w: w, h: 28), Action("ctl.more"), size: size)
+        return list.cutLeft(wide ? 26 : 14).1
     }
 
     private func drawWifi(_ p: Painter, _ r: Rect) {
-        let (head, afterHead) = r.cutTop(26)
-        let rest = drawListHead(p, head, tr("Wi-Fi"))
-        if let on = state.wifiOn { p.toggle(in: rest.cutRight(44).0, on: on, Action("ctl.wifiPower")) }
-        let (foot, list) = afterHead.cutTop(6).1.cutBottom(28)
-        moreButton(p, foot, tr("More Wi-Fi settings"))
-        let body = list.cutBottom(4).1
+        let body = drawSide(p, r, tr("Wi-Fi"), on: state.wifiOn, more: tr("Wi-Fi settings"))
         if state.wifiOn != true {
-            p.empty("wifi.slash", state.wifiOn == nil ? tr("No Wi-Fi on this Mac") : tr("Wi-Fi is off"), in: body)
+            p.quiet(state.wifiOn == nil ? tr("No Wi-Fi on this Mac") : tr("Wi-Fi is off"), "", in: body)
             return
         }
-        if names == .unknown {
-            p.text(tr("Looking…"), in: body.centred(w: body.w, h: 20), size: 12, color: p.subtext, align: .centre)
-            return
-        }
-        if names != .allowed {
-            // Without the names there is nothing to list.
-            p.ask("location.slash", tr("macOS doesn't tell the names of networks"),
-                  tr("It counts them as your location. Allow Location for Condu to list them."),
-                  button: names == .refused ? tr("Open System Settings…") : tr("Allow…"), Action("ctl.names"), in: body)
+        // Without the names there is nothing to list.
+        guard names == .allowed else {
+            if names == .unknown { p.quiet("", tr("Looking…"), in: body) } else {
+                p.quiet(tr("macOS doesn't tell the names of networks"), tr("It counts them as your location. Allow Location for Condu to list them."),
+                        [(names == .refused ? tr("Open System Settings…") : tr("Allow…"), Action("ctl.names"))], style: .accent, in: body)
+            }
             return
         }
         if networks.isEmpty {
-            p.text(looking ? tr("Looking…") : tr("No networks found"), in: body.centred(w: body.w, h: 20), size: 12, color: p.subtext, align: .centre)
+            p.quiet("", looking ? tr("Looking…") : tr("No networks found"), in: body)
             return
         }
-        let rowH = 30.0
+        let rowH = 34.0
         p.scroll(in: body, contentHeight: Double(networks.count) * rowH, &scroll) { offset in
             for (i, n) in networks.enumerated() {
-                let line = Rect(x: body.x, y: body.y + Double(i) * rowH - offset, w: body.w - 6, h: rowH - 3)
+                let line = Rect(x: body.x, y: body.y + Double(i) * rowH - offset, w: body.w - 6, h: rowH - 2)
                 guard line.maxY > body.y, line.y < body.maxY else { continue }
-                p.fill(line, n.connected ? p.accent.alpha(0.14) : p.veil(0.05), radius: 9)
-                let (icon, rest) = line.inset(dx: 8, dy: 0).cutLeft(22)
-                p.symbol("wifi", in: icon, size: 11.5, color: ControlsLogic.bars(n.signal) == 3 ? p.text : p.subtext.alpha(ControlsLogic.bars(n.signal) == 2 ? 1 : 0.6))
+                if n.connected { p.fill(line, p.veil(0.10), radius: 16) }
+                let (icon, rest) = line.inset(dx: 11, dy: 0).cutLeft(22)
+                let bars = ControlsLogic.bars(n.signal)
+                p.symbol("wifi", in: icon, size: 13, color: n.connected ? p.accent : bars == 3 ? p.text : p.subtext.alpha(bars == 2 ? 1 : 0.6), weight: .medium)
                 let words = n.connected ? (n.secured ? tr("Connected, secured") : tr("Connected")) : (n.secured ? tr("Secured") : tr("Open network"))
-                let ww = min(rest.w * 0.5, p.measure(words, size: 10.5).w + 4)
+                let ww = min(rest.w * 0.62, p.measure(words, size: 11.5).w + 4)
                 let (state, name) = rest.cutRight(ww)
-                p.text(n.name, in: name.cutLeft(6).1.cutRight(6).1, size: 12, weight: n.connected ? .semibold : .regular)
-                p.text(words, in: state, size: 10.5, color: n.connected ? p.accent : p.subtext, align: .right)
+                p.text(n.name, in: name.cutLeft(6).1.cutRight(6).1, size: 13, weight: n.connected ? .semibold : .regular)
+                p.text(words, in: state, size: 11.5, color: p.subtext, align: .right)
             }
         }
     }
 
     private func drawBluetooth(_ p: Painter, _ r: Rect) {
-        let (head, afterHead) = r.cutTop(26)
-        _ = drawListHead(p, head, tr("Bluetooth"))
-        let (foot, list) = afterHead.cutTop(6).1.cutBottom(28)
-        moreButton(p, foot, tr("More Bluetooth settings"))
-        let body = list.cutBottom(4).1
+        let body = drawSide(p, r, tr("Bluetooth"), on: nil, more: tr("Bluetooth settings"))
         switch s.bluetooth.permission {
         case .refused:
-            p.ask("lock", tr("Condu may not see your Bluetooth devices"), tr("Allow it in System Settings, Privacy & Security, Bluetooth."),
-                  button: tr("Open System Settings…"), Action("ctl.allowBluetooth"), in: body)
+            p.quiet(tr("Condu may not see your Bluetooth devices"), tr("Allow it in System Settings, Privacy & Security, Bluetooth."),
+                    [(tr("Open System Settings…"), Action("ctl.allowBluetooth"))], style: .accent, in: body)
             return
         case .unasked:
-            p.empty("dot.radiowaves.left.and.right", tr("Answer macOS' question…"), tr("Your devices show here when Condu may use Bluetooth."), in: body)
+            p.quiet(tr("Answer macOS' question…"), tr("Your devices show here when Condu may use Bluetooth."), in: body)
             return
         case .allowed, .unknown: break
         }
         if state.bluetoothOn != true {
-            p.empty("dot.radiowaves.left.and.right", state.bluetoothOn == nil ? tr("Bluetooth can't be asked on this Mac") : tr("Bluetooth is off"),
+            p.quiet(state.bluetoothOn == nil ? tr("Bluetooth can't be asked on this Mac") : tr("Bluetooth is off"),
                     tr("It is switched on and off in System Settings."), in: body)
             return
         }
         if devices.isEmpty {
-            p.text(tr("No paired devices"), in: body.centred(w: body.w, h: 20), size: 12, color: p.subtext, align: .centre)
+            p.quiet("", tr("No paired devices"), in: body)
             return
         }
-        let rowH = 32.0
+        let rowH = 34.0
         p.scroll(in: body, contentHeight: Double(devices.count) * rowH, &scroll) { offset in
             for (i, d) in devices.enumerated() {
-                let line = Rect(x: body.x, y: body.y + Double(i) * rowH - offset, w: body.w - 6, h: rowH - 3)
+                let line = Rect(x: body.x, y: body.y + Double(i) * rowH - offset, w: body.w - 6, h: rowH - 2)
                 guard line.maxY > body.y, line.y < body.maxY else { continue }
-                p.fill(line, d.connected ? p.accent.alpha(0.14) : p.veil(0.05), radius: 9)
-                let inner = line.inset(dx: 8, dy: 0)
+                if d.connected { p.fill(line, p.veil(0.10), radius: 16) }
                 let working = busy.contains(d.id)
                 let label = working ? tr("Working on it…") : (d.connected ? tr("Disconnect") : tr("Connect"))
-                let bw = p.measure(label, size: 10.5, weight: .medium).w + 20
-                let (button, rest) = inner.cutRight(bw)
-                if working { p.text(label, in: button, size: 10.5, color: p.subtext, align: .centre) } else {
-                    p.button(label, in: button.inset(dx: 0, dy: 4), Action("ctl.bt", d.id), size: 10.5)
+                let (button, rest) = line.cutLeft(11).1.cutRight(4).1.cutRight(p.measure(label, size: 11, weight: .medium).w + 22)
+                if working { p.text(label, in: button, size: 11, color: p.subtext, align: .centre) } else {
+                    p.button(label, in: button.inset(dx: 0, dy: 4), Action("ctl.bt", d.id), size: 11)
                 }
                 let words = d.connected ? (d.battery.map { "\(tr("Connected")) · \($0)%" } ?? tr("Connected")) : tr("Paired")
-                let ww = min(rest.w * 0.45, p.measure(words, size: 10.5, digits: true).w + 10)
+                let ww = min(rest.w * 0.55, p.measure(words, size: 11.5, digits: true).w + 10)
                 let (state, name) = rest.cutRight(ww)
-                p.text(d.name, in: name.cutRight(6).1, size: 12, weight: d.connected ? .semibold : .regular)
-                p.text(words, in: state.cutRight(8).1, size: 10.5, color: d.connected ? p.accent : p.subtext, align: .right, digits: true)
+                p.text(d.name, in: name.cutRight(6).1, size: 13, weight: d.connected ? .semibold : .regular)
+                p.text(words, in: state.cutRight(8).1, size: 11.5, color: p.subtext, align: .right, digits: true)
             }
         }
     }
