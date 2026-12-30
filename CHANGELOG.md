@@ -53,6 +53,9 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ### Tried by hand
 
+- The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
+  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-23`). What came up was put right on the way: the text
+  pointer, ⌘Z in Notes, the large picture in Wallpapers.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found
   by "Look now", put in place and started again in some ten seconds. macOS
   asked nothing, the data and the Accessibility permission stayed, and the calendars

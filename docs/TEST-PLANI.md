@@ -913,37 +913,38 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 
 ### Yeni görünüm (0.3.0)
 
-- [ ] `YG-1` Açık adada 15 sekmenin hepsi çentiğin iki yanında, tek tıkla açılıyor;
+- [x] `YG-1` Açık adada 15 sekmenin hepsi çentiğin iki yanında, tek tıkla açılıyor;
       üzerinde durunca adı çıkıyor, hiçbiri yer değiştirmiyor.
-- [ ] `YG-2` Müzik çalarken kapalı adanın kenar çizgisi çentiğin hemen altında kesintisiz
+- [x] `YG-2` Müzik çalarken kapalı adanın kenar çizgisi çentiğin hemen altında kesintisiz
       görünüyor ve ilerliyor; zamanlayıcıda da.
-- [ ] `YG-3` Müzik sekmesinde gerçek kapak net, sağa doğru yumuşak bitiyor; kenar çizgisi
+- [x] `YG-3` Müzik sekmesinde gerçek kapak net, sağa doğru yumuşak bitiyor; kenar çizgisi
       sürüklenince şarkı bırakılan yere gidiyor, imleç adanın altına taşsa da.
-- [ ] `YG-4` Bir şey çalmıyorken "Open Music" oynatıcıyı açıyor.
+- [x] `YG-4` Bir şey çalmıyorken "Open Music" oynatıcıyı açıyor.
 - [ ] `YG-5` Çentiksiz bir ekranda sekmeler üstte tek sıra, çizgi hapın altında.
-- [ ] `YG-7` Takvim: "tea in 20 minutes" yazınca solda kalan dakika ve kenarda çizgi; dakika
+- [x] `YG-7` Takvim: "tea in 20 minutes" yazınca solda kalan dakika ve kenarda çizgi; dakika
       kendiliğinden ilerliyor. Hatırlatıcının üzerine gelince × çıkıyor.
 - [ ] `YG-8` Takvim: bağlı gerçek takvimlerin günü ortadaki sütunda okunuyor; başka bir güne
-      gidip "Today" ile dönülüyor.
-- [ ] `YG-9` Yapılacaklar: sayı görev bitince ve saati geçince değişiyor; × üzerine gelince.
-- [ ] `YG-10` İmleç: metin kutusundan düğmeye geçince, Return'e basınca ve sekme değişince ok oluyor;
+      gidip "Today" ile dönülüyor. (Gün değiştirip dönmek denendi; gerçek takvimler kaldı.)
+- [x] `YG-9` Yapılacaklar: sayı görev bitince ve saati geçince değişiyor; × üzerine gelince.
+- [x] `YG-10` İmleç: metin kutusundan düğmeye geçince, Return'e basınca ve sekme değişince ok oluyor;
       başka bir uygulama öndeyken de.
-- [ ] `YG-11` Pencere öğeleri: zamanlayıcı bitince yazı ve kenar turuncu; "5 more min" yeniden başlatıyor.
-- [ ] `YG-12` Hızlı Denetimler: ses çubuğu sürüklenince gerçek ses değişiyor, hoparlör simgesi susturuyor.
-- [ ] `YG-13` Bildirimler: gerçek bildirimler iki satırda okunuyor; zil ve × üzerine gelince.
-- [ ] `YG-14` Hava: şehrin yanındaki kalem düğme gibi görünüyor, şehrin adına basmak da açıyor.
-- [ ] `YG-15` Pano: kartlar iki parmakla ve fare tekerleğiyle yana kayıyor; kart dışarı sürükleniyor.
-- [ ] `YG-16` Dosya rafı: Finder'dan dosya tutulurken "Drop here" ve kenar çizgisi, bırakınca dosyalar.
-- [ ] `YG-17` Araçlar: dönüştürürken yüzde ve kenar ilerliyor; son üç ekran görüntüsü.
-- [ ] `YG-18` Ara: yazılan büyük ve tam görünüyor; oklar "Opened lately" düğmelerinde ve hesapta da geziyor.
-- [ ] `YG-19` Notlar: ilk satır yazarken büyük, Return'den sonrası küçük; Türkçe harf, emoji, yapıştırma
+- [x] `YG-11` Pencere öğeleri: zamanlayıcı bitince yazı ve kenar turuncu; "5 more min" yeniden başlatıyor.
+- [x] `YG-12` Hızlı Denetimler: ses çubuğu sürüklenince gerçek ses değişiyor, hoparlör simgesi susturuyor.
+- [x] `YG-13` Bildirimler: gerçek bildirimler iki satırda okunuyor; zil ve × üzerine gelince.
+- [x] `YG-14` Hava: şehrin yanındaki kalem düğme gibi görünüyor, şehrin adına basmak da açıyor.
+- [x] `YG-15` Pano: kartlar iki parmakla ve fare tekerleğiyle yana kayıyor; kart dışarı sürükleniyor.
+- [x] `YG-16` Dosya rafı: Finder'dan dosya tutulurken "Drop here" ve kenar çizgisi, bırakınca dosyalar.
+- [x] `YG-17` Araçlar: dönüştürürken yüzde ve kenar ilerliyor; son üç ekran görüntüsü.
+- [x] `YG-18` Ara: yazılan büyük ve tam görünüyor; oklar "Opened lately" düğmelerinde ve hesapta da geziyor.
+- [x] `YG-19` Notlar: ilk satır yazarken büyük, Return'den sonrası küçük; Türkçe harf, emoji, yapıştırma
       ve geri alma (⌘Z) düzgün, başka bir nota ya da sekmeye geçtikten sonra da; notun altındaki boşluğa tıklayınca da yazılıyor.
-- [ ] `YG-20` Yapay zekâ: üzerine gelinen aydınlanıyor, tıklayınca site açılıyor.
-- [ ] `YG-21` Görev Yöneticisi: sayılar saniyede bir yenileniyor; CPU/Memory sırası ve çubuklar; bir
+- [x] `YG-20` Yapay zekâ: üzerine gelinen aydınlanıyor, tıklayınca site açılıyor.
+- [x] `YG-21` Görev Yöneticisi: sayılar saniyede bir yenileniyor; CPU/Memory sırası ve çubuklar; bir
       uygulama soru sorularak kapanıyor.
-- [ ] `YG-22` Ekran süresi: dünle karşılaştırma; bir güne, sonra "7 days"e tıklama.
-- [ ] `YG-23` Duvar kâğıtları: üzerine gelinen büyük görünüyor, tek tıkla değişiyor, "Yours" geri getiriyor.
-- [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
+- [x] `YG-22` Ekran süresi: dünle karşılaştırma; bir güne, sonra "7 days"e tıklama.
+- [x] `YG-23` Duvar kâğıtları: üzerine gelinen büyük görünüyor, tek tıkla değişiyor, "Yours" geri getiriyor.
+- [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek
+      kullanıldı.)
 
 ### Güncelleme ve paket (ilk yayınla)
 
