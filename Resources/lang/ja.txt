@@ -52,7 +52,6 @@ Copy the ICS link, then press Paste link.	ICS リンクをコピーして、[リ
 Copy the link, then press Paste link.	リンクをコピーして、[リンクを貼り付け] を押します。
 Copy “Secret address in iCal format”, then press Paste link.	「iCal 形式の非公開 URL」をコピーして、[リンクを貼り付け] を押します。
 Couldn't save the picture	画像を保存できませんでした
-DISK	ディスク
 Data & about	データと情報
 Disconnect	切断
 Display	ディスプレイ
@@ -105,7 +104,6 @@ Move	移動
 Music	ミュージック
 Muted	ミュート
 Muted apps	ミュートしたアプリ
-NET	ネット
 Nature	自然
 New note	新しいメモ
 New notifications from your apps show up here	アプリからの新しい通知がここに表示されます
@@ -150,7 +148,6 @@ Photos	写真
 Popups	ポップアップ
 Press Enter to save	Enter で保存
 Quick Controls	クイック コントロール
-RAM	RAM
 Rain	雨
 Reminder	リマインダー
 Rose	ローズ
@@ -570,3 +567,7 @@ Not on this Mac	このMacにはありません
 No app, file or setting goes by that name.	その名前のアプリ、ファイル、設定はありません。
 Return opens	Returnで開く
 Saved by itself	自動で保存済み
+Disk	ディスク
+{} more than yesterday	昨日より{}多い
+{} less than yesterday	昨日より{}少ない
+Use it	使う

@@ -134,101 +134,98 @@ final class ScreenTimePanel: Panel {
         load()
         let today = self.today
         if !clearAsked { clearArmed = nil }
-        let (left, rest) = r.cutLeft(min(206, r.w * 0.44))
-        let (head, afterHead) = left.cutTop(26)
-        drawHead(p, head, today)
-        let (total, bars) = afterHead.cutTop(8).1.cutTop(54)
-        drawTotal(p, total.inset(dx: 2, dy: 0), today)
-        drawDays(p, bars.cutTop(4).1, today)
-        drawApps(p, rest.cutLeft(18).1, today)
+        let wide = r.w >= 560
+        let (left, rest) = r.cutLeft(wide ? 214 : 170)
+        drawTotal(p, left, today)
+        drawDays(p, left.cutBottom(118).0, today)
+        let (head, apps) = rest.cutLeft(wide ? 28 : 16).1.cutTop(28)
+        drawHead(p, head)
+        drawApps(p, apps.cutTop(6).1, today, wide: wide)
     }
 
-    private func drawHead(_ p: Painter, _ r: Rect, _ today: Int) {
+    private func drawHead(_ p: Painter, _ r: Rect) {
         if clearAsked {
             // Alone in the line: in some languages it is as long as the two beside it.
-            let label = tr("Clear?")
-            let w = max(66, p.measure(label, size: 12, weight: .semibold).w + 20)
-            let pill = Rect(x: r.maxX - w, y: r.y, w: w, h: r.h)
-            p.fill(pill, Painter.red.alpha(0.2), radius: r.h / 2)
-            p.hit(pill, Action("time.clear"), radius: r.h / 2)
-            p.text(label, in: pill, size: 12, weight: .semibold, color: Painter.red, align: .centre)
+            let label = tr("Clear?"), w = p.measure(label, size: 12, weight: .medium).w + 28
+            p.button(label, in: r.cutRight(w).0, Action("time.clear"), style: .accent)
             return
         }
         var x = r.x
-        let pills: [(String, String, Bool)] = [(tr("Today"), "time.today", shown == .today || shown == .day(today)), (tr("7 days"), "time.week", shown == .week)]
-        for (label, action, on) in pills {
-            let w = p.measure(label, size: 12, weight: .semibold).w + 24
-            let pill = Rect(x: x, y: r.y, w: w, h: r.h)
-            if on { p.fill(pill, p.veil(0.12), radius: r.h / 2) }
-            p.hit(pill, Action(action), radius: r.h / 2)
-            p.text(label, in: pill, size: 12, weight: .semibold, color: on ? p.text : p.subtext, align: .centre)
-            x += w + 4
+        for (label, action, on) in [(tr("Today"), "time.today", shown == .today), (tr("7 days"), "time.week", shown == .week)] {
+            let w = p.measure(label, size: 12, weight: .medium).w + 28
+            p.button(label, in: Rect(x: x, y: r.y, w: w, h: r.h), Action(action), style: on ? .accent : .soft)
+            x += w + 6
         }
-        p.iconButton("trash", in: Rect(x: r.maxX - 26, y: r.y, w: 26, h: r.h), Action("time.clear"), size: 11, color: p.subtext)
+        p.iconButton("trash", in: Rect(x: r.maxX - 26, y: r.y + 1, w: 26, h: 26), Action("time.clear"), size: 13, color: p.subtext)
     }
 
     private func drawTotal(_ p: Painter, _ r: Rect, _ today: Int) {
         let total = counter.log.total(range(today))
-        let (big, small) = r.cutTop(34)
-        p.text(ScreenTime.timeText(total), in: big, size: 25, weight: .semibold, digits: true)
-        let about: String
+        let h = p.headline(ScreenTime.timeText(total), in: r, size: 32) + 2
+        var about: String
         switch shown {
         case .week: about = trf("{} a day", ScreenTime.timeText(total / max(1, counter.log.usedDays(ScreenTime.week(today)))))
-        case .today: about = DateText.weekdayDate(Day(number: today))
+        case .today:
+            about = DateText.weekdayDate(Day(number: today))
+            let before = counter.log.total((today - 1)...(today - 1)), more = total - before
+            if before >= ScreenTime.minute, abs(more) >= ScreenTime.minute {
+                let time = ScreenTime.timeText(abs(more))
+                about = more > 0 ? trf("{} more than yesterday", time) : trf("{} less than yesterday", time)
+            }
         case .day(let n):
             let d = Day(number: n)
             about = n == today - 1 ? "\(DateText.weekdayLong(d.weekday)), \(tr("Yesterday").lowercased())" : DateText.weekdayDate(d)
         }
-        p.text(about, in: small.cutTop(18).0, size: 12, color: p.subtext)
+        p.text(about, in: r.cutTop(h).1.cutTop(32).0, size: 12.5, color: p.subtext, lines: 2, top: true)
     }
 
     /// The last days as bars; a click shows one's apps.
     private func drawDays(_ p: Painter, _ r: Rect, _ today: Int) {
         let days = ScreenTime.week(today).map { ($0, counter.log.total($0...$0)) }
         let most = Double(max(1, days.map { $0.1 }.max() ?? 1))
-        let labelH = 16.0, barW = 18.0
-        let room = r.h - labelH - 4
-        let on = range(today)
-        for (i, cell) in r.columns(ScreenTime.days).enumerated() {
+        let labelH = 16.0, room = r.h - labelH - 5
+        let on = range(today), names = days.map { DateText.weekdayHead(Day(number: $0.0).weekday) }
+        let size = names.map { p.size(of: $0, upTo: 11, in: r.w / Double(ScreenTime.days) - 1, weight: .semibold) }.min() ?? 11
+        for (i, cell) in r.columns(ScreenTime.days, gap: 0).enumerated() {
             let (day, ms) = days[i]
             let lit = on.contains(day)
-            let h = max(3, Double(ms) / most * room)
-            p.hit(cell, Action("time.day", String(day)), radius: 6)
-            p.fill(Rect(x: cell.midX - barW / 2, y: r.y + room - h, w: barW, h: h), ms == 0 ? p.veil(0.11) : (lit ? p.accent : p.veil(0.25)),
-                   radius: min(barW / 3, h / 2))
-            p.text(DateText.weekdayHead(Day(number: day).weekday), in: Rect(x: cell.x, y: r.maxY - labelH, w: cell.w, h: labelH),
-                   size: 10.5, weight: lit ? .semibold : .regular, color: lit ? p.text : p.subtext, align: .centre)
+            let h = max(3, Double(ms) / most * room), bar = cell.inset(dx: 4, dy: 0)
+            p.hit(cell, Action("time.day", String(day)), radius: 10)
+            p.fill(Rect(x: bar.x, y: r.y + room - h, w: bar.w, h: h), ms == 0 ? p.veil(0.11) : (lit ? p.accent : p.veil(0.22)), radius: min(7, h / 2))
+            p.text(names[i], in: Rect(x: cell.x, y: r.maxY - labelH, w: cell.w, h: labelH),
+                   size: size, weight: .semibold, color: lit ? p.text : p.subtext, align: .centre)
         }
     }
 
-    private func drawApps(_ p: Painter, _ r: Rect, _ today: Int) {
+    private func drawApps(_ p: Painter, _ r: Rect, _ today: Int, wide: Bool) {
         let apps = Array(counter.log.apps(range(today)).prefix(ScreenTime.most))
         guard let most = apps.first.map({ Double(max(1, $0.front)) }) else {
-            p.empty("hourglass", tr("Nothing counted here yet"), tr("It stays on your Mac. Off in Settings, Tabs."), in: r)
+            p.quiet(tr("Nothing counted here yet"), tr("It stays on your Mac. Off in Settings, Tabs."), in: r)
             return
         }
-        let rowH = 36.0, icon = 20.0
-        let anyBehind = apps.contains { $0.behind >= ScreenTime.minute }
+        let rowH = 35.0, icon = 22.0
         p.scroll(in: r, contentHeight: Double(apps.count) * rowH, &scroll) { offset in
             for (i, use) in apps.enumerated() {
                 let row = Rect(x: r.x, y: r.y + Double(i) * rowH - offset, w: r.w - 6, h: rowH)
                 guard row.maxY > r.y, row.y < r.maxY else { continue }
-                let spot = Rect(x: row.x, y: row.midY - icon / 2 - 1, w: icon, h: icon)
+                let spot = Rect(x: row.x, y: row.midY - icon / 2, w: icon, h: icon)
                 if let image = icons[use.name] { p.image(image, in: spot, fit: true) } else {
-                    p.symbol(["app.fill", "app"], in: spot, size: 14, color: p.subtext)
+                    p.symbol(["app.fill", "app"], in: spot, size: 15, color: p.subtext)
                 }
-                let x = row.x + icon + 10
-                let words = ScreenTime.timeText(use.front)
-                let tw = p.measure(words, size: 12, digits: true).w + 2
-                let line = Rect(x: x, y: row.y + 3, w: row.maxX - x, h: 18)
-                p.text(use.name, in: Rect(x: line.x, y: line.y, w: line.w - tw - 8, h: line.h), size: 12.5)
-                p.text(words, in: Rect(x: line.maxX - tw, y: line.y, w: tw, h: line.h), size: 12, color: p.subtext, align: .right, digits: true)
-                let behindW = min(138.0, line.w * 0.55)
+                let (line, below) = row.cutLeft(icon + 10).1.inset(dx: 0, dy: 3).cutTop(18)
+                let words = ScreenTime.timeText(use.front), tw = p.measure(words, size: 12.5, weight: .semibold, digits: true).w + 2
+                p.text(words, in: line.cutRight(tw).0, size: 12.5, weight: .semibold, align: .right, digits: true)
+                var name = line.cutRight(tw + 10).1, bar = Rect(x: line.x, y: below.y + 4, w: line.w, h: 4)
                 if use.behind >= ScreenTime.minute {
-                    p.text(trf("+{} background", ScreenTime.timeText(use.behind)), in: Rect(x: line.maxX - behindW, y: row.y + 19, w: behindW, h: 14),
-                           size: 10.5, color: p.subtext, align: .right, digits: true)
+                    // Beside the time, or beside the bar where the island is narrow.
+                    let behind = trf("+{} background", ScreenTime.timeText(use.behind))
+                    let size = p.size(of: behind, upTo: 11, in: line.w * 0.6 - 2, weight: .regular), bw = p.measure(behind, size: size, digits: true).w + 2
+                    let (spot, rest) = (wide ? name : below).cutRight(bw)
+                    p.text(behind, in: spot, size: size, color: p.subtext, align: .right, digits: true)
+                    if wide { name = rest.cutRight(8).1 } else { bar.w = rest.w - 8 }
                 }
-                p.progress(in: Rect(x: x, y: row.y + 25, w: anyBehind ? line.w - behindW - 8 : line.w, h: 3), value: Double(use.front) / most)
+                p.text(use.name, in: name, size: 13, weight: .medium)
+                p.progress(in: bar, value: Double(use.front) / most)
             }
         }
     }

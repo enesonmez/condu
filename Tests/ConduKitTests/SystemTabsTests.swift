@@ -91,12 +91,29 @@ private func app(_ name: String) -> FrontApp {
         Draw.panel(panel, "screentime/today-narrow", w: Draw.narrow.w)
         Draw.panel(panel, "screentime/today-light", theme: light)
         #expect(panel.debugState()["apps"] as? Int == 7)
+        // Today beside yesterday; with nothing counted yesterday, the date.
+        func drawn() -> [String] { TextWork.count { Draw.panel(panel, "screentime/scratch") }.drawn }
+        #expect(drawn().contains("1 h 20 min less than yesterday"), "\(drawn().prefix(4))")
+        var first = ScreenLog()
+        first.add(day: today, app("Browser"), ms: 3_600_000)
+        panel.pretend(first)
+        #expect(drawn().contains("Monday, 7 December") && !drawn().contains { $0.contains("yesterday") })
+        first.add(day: today - 1, app("Browser"), ms: 1_800_000)
+        panel.pretend(first)
+        #expect(drawn().contains("30 min more than yesterday"))
+        panel.pretend(ScreenTimeTab.week(today))
         #expect(Draw.click(panel, p, "time.week"))
         #expect(panel.debugState()["shown"] as? String == "week")
         p = Draw.panel(panel, "screentime/week")
         Draw.panel(panel, "screentime/week-narrow", w: Draw.narrow.w)
         #expect(Draw.click(panel, p, "time.day:\(today - 3)"))
         #expect(panel.debugState()["shown"] as? String == "day 3")
+        // Another day is neither of the two buttons.
+        func lit() -> Data? { Painter.picture(width: Draw.usual.w, height: 34, theme: host.theme) { q in panel.draw(q, Rect(x: 0, y: 0, w: Draw.usual.w, h: Draw.usual.h)) }.image?.dataProvider?.data as Data? }
+        let friday = lit()
+        panel.act(Action("time.today"))
+        #expect(lit() != friday)
+        panel.act(Action("time.day", String(today - 3)))
         Draw.panel(panel, "screentime/a-day-narrow", w: Draw.narrow.w)
         // The weekday once: the date beside it has none of its own.
         let words = TextWork.count { Draw.panel(panel, "screentime/a-day") }.drawn

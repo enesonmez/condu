@@ -53,7 +53,6 @@ Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayıp “Ba
 Copy the link, then press Paste link.	Bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres”i kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Couldn't save the picture	Resim kaydedilemedi
-DISK	DİSK
 Data & about	Veriler ve hakkında
 Disconnect	Bağlantıyı kes
 Display	Ekran
@@ -107,7 +106,6 @@ Move	Taşı
 Music	Müzik
 Muted	Sessiz
 Muted apps	Sessize alınan uygulamalar
-NET	AĞ
 Nature	Doğa
 New note	Yeni not
 New notifications from your apps show up here	Uygulamalarınızdan gelen yeni bildirimler burada görünür
@@ -153,7 +151,6 @@ Photos	Fotoğraflar
 Popups	Açılır pencereler
 Press Enter to save	Kaydetmek için Enter'a basın
 Quick Controls	Hızlı Denetimler
-RAM	RAM
 Rain	Yağmur
 Reminder	Anımsatıcı
 Rose	Gül
@@ -570,3 +567,7 @@ Not on this Mac	Bu Mac'te yok
 No app, file or setting goes by that name.	Bu adla uygulama, dosya ya da ayar bulunamadı.
 Return opens	Return açar
 Saved by itself	Kendiliğinden kaydedildi
+Disk	Disk
+{} more than yesterday	Düne göre {} fazla
+{} less than yesterday	Düne göre {} az
+Use it	Koy

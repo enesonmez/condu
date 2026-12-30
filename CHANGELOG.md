@@ -37,8 +37,12 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   this Mac goes by a name. Copying an answer says "Copied", as the clipboard does.
 - **Notes:** a note's first line is its title and looks like one; "Saved by itself" shows once it is.
 - **AI:** larger pictures; the one under the pointer lights up.
+- **Task Manager:** the processors' share large, with one graph in place of four small ones;
+  memory, disks and network as numbers. A bar for each app.
+- **Screen time:** today beside yesterday, and wider bars for the days.
+- **Wallpapers:** the picture under the pointer, or on the desktop, stands large at the left. One
+  click still changes the wallpaper.
 - **A new icon.**
-- The other tabs keep their insides for now; they follow one by one.
 
 ### Fixed
 

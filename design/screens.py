@@ -106,9 +106,9 @@ def wallp(sel,label,e=None,btns=''):
     small=[]
     for i in range(6): small.append(d(f'position: relative; height: 72px; border-radius: 14px; overflow: hidden; {"box-shadow: 0 0 0 2.5px "+A if i==sel else ""}',art('100%',72,c=PAL[i])))
     return island('wall',col('height: 100%; gap: 10px',CAT,row('gap: 14px; flex: 1; align-items: stretch',d('position: relative; width: 256px; height: 154px; flex: none; border-radius: 20px; overflow: hidden',art(256,154,c=PAL[sel]),d('position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: rgba(6,20,26,0.72); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; box-sizing: border-box',t(label,12.5,600),SP,btns)),d('flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start',*small))),e)
-WAL=[('secim','Büyük önizleme, yanında ötekiler',wallp(4,'Göl kıyısı',None,btn('Koy','on'))),
- ('iniyor','İndirilirken',wallp(1,'Alınıyor…',44,t('%44',12.5,700,A,'padding-right: 8px'))),
- ('cevrimdisi','İnternet yokken',island('wall',col('height: 100%; gap: 10px',CAT,col('flex: 1; align-items: center; justify-content: center; gap: 6px',big('Bağlantı yok',28),t('Daha önce indirdikleriniz Fotoğraflar’ın yanında duruyor.',13.5,400,S),row('gap: 8px; margin-top: 10px',btn('Yeniden dene','on'),btn('İndirilenler'))))))]
+WAL=[('secim','Üzerine gelinen büyük, tek tık koyar',wallp(4,'Göl kıyısı',None,btn('Koy','on'))),
+ ('iniyor','İndirilirken',wallp(1,'Değiştiriliyor…')),
+ ('cevrimdisi','İnternet yokken',island('wall',col('height: 100%; gap: 10px',CAT,col('flex: 1; align-items: center; justify-content: center; gap: 6px',big('Resim hizmeti yanıt vermedi',28),row('gap: 8px; margin-top: 10px',btn('Yeniden dene','on'))))))]
 
 # ---- Araçlar
 def shot(c): return d(f'width: 82px; height: 56px; border-radius: 12px; background: {c}; box-sizing: border-box; padding: 8px; display: flex; flex-direction: column; gap: 5px; flex: none',d('height: 6px; width: 60%; border-radius: 3px; background: rgba(6,20,26,0.55)'),d('height: 6px; width: 85%; border-radius: 3px; background: rgba(6,20,26,0.35)'),d('height: 6px; width: 45%; border-radius: 3px; background: rgba(6,20,26,0.35)'))

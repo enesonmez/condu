@@ -561,7 +561,7 @@ public final class Painter {
 
     /// What a tab says when it has nothing to show: one large line, a smaller one, and what can be done about it.
     public func quiet(_ title: String, _ words: String, _ buttons: [(title: String, action: Action)] = [], style: ButtonStyle = .soft, in r: Rect) {
-        let sub = measure(words, size: 13.5, width: min(400, r.w), lines: 3).h
+        let sub = words.isEmpty ? 0 : measure(words, size: 13.5, width: min(400, r.w), lines: 3).h
         let head = title.isEmpty ? 0 : headlineFit(title, r.w, 30).h, block = head + 4 + sub + (buttons.isEmpty ? 0 : 14 + 28)
         var y = r.y + max(0, (r.h - block) / 2)
         if !title.isEmpty { headline(title, in: Rect(x: r.x, y: y, w: r.w, h: head), align: .centre) }

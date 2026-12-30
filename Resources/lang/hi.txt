@@ -52,7 +52,6 @@ Copy the ICS link, then press Paste link.	ICS लिंक कॉपी कर�
 Copy the link, then press Paste link.	लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy “Secret address in iCal format”, then press Paste link.	“Secret address in iCal format” कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Couldn't save the picture	चित्र सहेजा नहीं जा सका
-DISK	डिस्क
 Data & about	डेटा और परिचय
 Disconnect	डिस्कनेक्ट करें
 Display	डिस्प्ले
@@ -105,7 +104,6 @@ Move	ले जाएँ
 Music	संगीत
 Muted	म्यूट
 Muted apps	म्यूट किए गए ऐप्स
-NET	नेटवर्क
 Nature	प्रकृति
 New note	नया नोट
 New notifications from your apps show up here	आपके ऐप्स की नई सूचनाएँ यहाँ दिखती हैं
@@ -150,7 +148,6 @@ Photos	फ़ोटो
 Popups	पॉपअप
 Press Enter to save	सहेजने के लिए Enter दबाएँ
 Quick Controls	त्वरित नियंत्रण
-RAM	RAM
 Rain	बारिश
 Reminder	रिमाइंडर
 Rose	गुलाबी
@@ -570,3 +567,7 @@ Not on this Mac	इस Mac पर नहीं है
 No app, file or setting goes by that name.	इस नाम का कोई ऐप, फ़ाइल या सेटिंग नहीं है।
 Return opens	Return खोलता है
 Saved by itself	अपने आप सहेजा गया
+Disk	डिस्क
+{} more than yesterday	कल से {} ज़्यादा
+{} less than yesterday	कल से {} कम
+Use it	लगाएँ

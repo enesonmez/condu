@@ -1,5 +1,5 @@
-// The Task Manager tab: four small graphs (processors, memory, disks,
-// network) and the apps that use the most, by memory or processor, with a
+// The Task Manager tab: how busy the processors are, large and as a graph, with
+// memory, disks and network under it, and the apps that use the most, by memory or processor, with a
 // box to find one. An app of your own can be ended from here: it is asked to
 // quit first, as its own Quit would, and forced only if you say so again.
 // The Mac is measured once a second while the tab is open, never otherwise.
@@ -11,7 +11,7 @@ final class TaskPanel: Panel {
     private var rows: [TaskRow] = []
     private var before: [ProcID: UInt64] = [:]
     private var last: SystemSample?
-    private var cpu = History(), memory = History(), disk = History(), net = History()
+    private var cpu = History()
     private var cpuNow = 0.0, memoryShare = 0.0, diskRate: UInt64 = 0, netRate: UInt64 = 0
     private var measured = false
     private var measuring = false
@@ -23,12 +23,6 @@ final class TaskPanel: Panel {
     private var endable: Set<String> = []
     private var icons: [String: NSImage] = [:]
     private var source: ProcessSource { host.services.processes }
-
-    private static let memoryColour = RGBA(0xB3, 0x8C, 0xFF)
-    private static let diskColour = RGBA(0xFF, 0xB8, 0x4D)
-    private static let netColour = RGBA(0x4D, 0xA6, 0xFF)
-    /// Rates below this scale as if they were this (keeps idle graphs flat).
-    private static let rateFloor = 256.0 * 1024
 
     init(host: PanelHost) {
         super.init(id: .taskmgr, host: host)
@@ -58,7 +52,7 @@ final class TaskPanel: Panel {
     override func closed() {
         timer?.invalidate()
         timer = nil
-        // The graphs start anew next time; nothing of the Mac is held meanwhile.
+        // The graph starts anew next time; nothing of the Mac is held meanwhile.
         rows = []
         sorted = nil
         before = [:]
@@ -66,9 +60,6 @@ final class TaskPanel: Panel {
         icons = [:]
         measured = false
         cpu = History()
-        memory = History()
-        disk = History()
-        net = History()
         end = .idle
         looks += 1
         measuring = false
@@ -109,9 +100,6 @@ final class TaskPanel: Panel {
             diskRate = UInt64(Double(TaskLogic.delta(l.diskBytes, s.diskBytes)) * 1e9 / Double(elapsed))
             netRate = UInt64(Double(TaskLogic.delta(l.netBytes, s.netBytes)) * 1e9 / Double(elapsed))
             cpu.push(cpuNow)
-            memory.push(memoryShare)
-            disk.push(Double(diskRate))
-            net.push(Double(netRate))
             rows = TaskLogic.group(before: before, now: s.procs, elapsedNs: elapsed, cpus: s.cpus, names: s.names)
             measured = true
         }
@@ -138,103 +126,119 @@ final class TaskPanel: Panel {
     // MARK: Drawing
 
     override func draw(_ p: Painter, _ r: Rect) {
-        let (tiles, afterTiles) = r.cutTop(54)
-        let cells = tiles.columns(4, gap: 6)
-        drawTile(p, cells[0], tr("CPU"), measured ? "\(Int(cpuNow.rounded()))%" : "–", cpu.points(floor: 100), p.accent)
-        drawTile(p, cells[1], tr("RAM"), measured ? "\(Int(memoryShare.rounded()))%" : "–", memory.points(floor: 100), TaskPanel.memoryColour)
-        drawTile(p, cells[2], tr("DISK"), measured ? TaskLogic.rateText(diskRate) : "–", disk.points(floor: TaskPanel.rateFloor), TaskPanel.diskColour)
-        drawTile(p, cells[3], tr("NET"), measured ? TaskLogic.rateText(netRate) : "–", net.points(floor: TaskPanel.rateFloor), TaskPanel.netColour)
-        let (head, list) = afterTiles.cutTop(6).1.cutTop(22)
+        let wide = r.w >= 560
+        let (side, rest) = r.cutLeft(wide ? 196 : 140)
+        drawMac(p, side)
+        let (head, list) = rest.cutLeft(wide ? 28 : 14).1.cutTop(28)
         drawHead(p, head)
         drawList(p, list.cutTop(4).1)
     }
 
-    private func drawTile(_ p: Painter, _ r: Rect, _ label: String, _ value: String, _ points: [Double], _ colour: RGBA) {
-        p.card(r, radius: 10)
-        let inner = r.inset(dx: 8, dy: 5)
-        let (top, graph) = inner.cutTop(15)
-        let vw = min(top.w * 0.7, p.measure(value, size: 11.5, weight: .semibold, digits: true).w + 2)
-        p.text(label, in: top.cutRight(vw + 4).1, size: 9.5, weight: .semibold, color: p.subtext)
-        p.text(value, in: top.cutRight(vw).0, size: 11.5, weight: .semibold, align: .right, digits: true)
-        guard points.count > 1 else { return }
-        let g = graph.cutTop(4).1
-        let step = g.w / Double(points.count - 1)
-        let line = points.enumerated().map { (x: g.x + Double($0.offset) * step, y: g.maxY - 1 - clamp($0.element, 0, 1) * (g.h - 2)) }
-        p.clip(g) { p.polyline(line, colour, width: 1.4, fillBelow: g.maxY) }
+    /// The Mac as a whole.
+    private func drawMac(_ p: Painter, _ r: Rect) {
+        let h = p.figure(measured ? "\(Int(cpuNow.rounded()))%" : "–", in: Rect(x: r.x, y: r.y + 4, w: r.w, h: 40), size: 54, digits: true) + 10
+        let (label, below) = r.cutTop(h).1.cutTop(18)
+        p.text(tr("CPU"), in: label, size: 13, weight: .medium, color: p.subtext)
+        let (foot, middle) = below.cutBottom(62)
+        let points = cpu.points(floor: 100), g = middle.cutTop(6).1.cutBottom(8).1
+        if points.count > 1 {
+            let step = g.w / Double(points.count - 1)
+            let line = points.enumerated().map { (x: g.x + Double($0.offset) * step, y: g.maxY - 1 - clamp($0.element, 0, 1) * (g.h - 2)) }
+            p.clip(g) { p.polyline(line, p.accent, width: 1.8, fillBelow: g.maxY) }
+        }
+        for (row, (name, value, share)) in zip(foot.rows(3, gap: 0), [
+            (tr("Memory"), "\(Int(memoryShare.rounded()))%", memoryShare / 100), (tr("Disk"), TaskLogic.rateText(diskRate), nil), (tr("Network"), TaskLogic.rateText(netRate), nil),
+        ] as [(String, String, Double?)]) {
+            let value = measured ? value : "–"
+            let nameW = p.measure(name, size: 12, weight: .medium).w, valueW = p.measure(value, size: 12, weight: .semibold, digits: true).w + 1
+            p.text(name, in: row.cutLeft(min(row.w - valueW - 4, nameW + 1)).0, size: 12, weight: .medium, color: p.subtext)
+            p.text(value, in: row.cutRight(valueW).0, size: 12, weight: .semibold, align: .right, digits: true)
+            let room = row.w - nameW - 38 - 16
+            if let share = share, room > 12 { p.progress(in: Rect(x: row.x + nameW + 8, y: row.midY - 2, w: room, h: 4), value: share) }
+        }
     }
 
     private func drawHead(_ p: Painter, _ r: Rect) {
-        let (box, rest) = r.cutLeft(min(170, r.w * 0.42))
-        p.fill(box, p.veil(0.08), radius: box.h / 2)
-        p.symbol("magnifyingglass", in: Rect(x: box.x + 5, y: box.y, w: 16, h: box.h), size: 10, color: p.subtext)
-        p.field("task.find", in: Rect(x: box.x + 22, y: box.y + 3, w: box.w - 28, h: box.h - 6), text: find, placeholder: tr("Find an app"), size: 11)
         // The columns' names sort by them.
-        var x = rest.maxX
-        for (label, by, w) in [(tr("CPU"), SortBy.cpu, 44.0), (tr("Memory"), SortBy.memory, 64.0)] {
+        let names = [(tr("CPU"), SortBy.cpu), (tr("Memory"), SortBy.memory)]
+        let size = p.size(of: names.map(\.0).joined(), upTo: 12, in: r.w * 0.5 - 28, weight: .semibold)
+        var x = r.maxX
+        for (label, by) in names.reversed() {
             let on = host.config.taskmgr.sort == by
-            let cell = Rect(x: x - w, y: r.y, w: w, h: r.h)
-            p.hit(cell, Action("task.sort", by.rawValue), radius: 6)
-            p.text(label, in: cell.inset(dx: 4, dy: 0), size: 10.5, weight: on ? .semibold : .regular, color: on ? p.accent : p.subtext, align: .right)
+            let w = p.measure(label, size: size, weight: .semibold).w + 14
+            let cell = Rect(x: x - w, y: r.y + 2, w: w, h: r.h - 4)
+            p.hit(cell, Action("task.sort", by.rawValue), radius: 12)
+            p.text(label, in: cell, size: size, weight: on ? .semibold : .medium, color: on ? p.accent : p.subtext, align: .centre)
             x -= w
         }
+        p.symbol("magnifyingglass", in: Rect(x: r.x + 1, y: r.y, w: 18, h: r.h), size: 13, color: find.isEmpty ? p.subtext : p.accent, weight: .medium)
+        p.field("task.find", in: Rect(x: r.x + 28, y: r.midY - 9, w: x - r.x - 34, h: 18), text: find, placeholder: tr("Find an app"), size: 13)
     }
 
     private func drawList(_ p: Painter, _ r: Rect) {
         guard measured else {
-            p.text(tr("Measuring…"), in: r.centred(w: r.w, h: 20), size: 12, color: p.subtext, align: .centre)
+            p.quiet("", tr("Measuring…"), in: r)
             return
         }
         let list = shown
         guard !list.isEmpty else {
-            p.text(tr("No app matches"), in: r.centred(w: r.w, h: 20), size: 12, color: p.subtext, align: .centre)
+            p.quiet("", tr("No app matches"), in: r)
             return
         }
-        let rowH = 22.0
+        let rowH = 29.0
+        // The bar says what the list is sorted by: the processor, or the memory beside the one that has the most.
+        let most = host.config.taskmgr.sort == .memory ? Double(list.map(\.memory).max() ?? 0) : 0
         p.scroll(in: r, contentHeight: Double(list.count) * rowH, &scroll) { offset in
             for (i, row) in list.enumerated() {
                 let line = Rect(x: r.x, y: r.y + Double(i) * rowH - offset, w: r.w - 6, h: rowH)
                 guard line.maxY > r.y, line.y < r.maxY else { continue }
-                drawRow(p, line, row)
+                drawRow(p, line, row, most: most)
             }
         }
     }
 
-    private func drawRow(_ p: Painter, _ r: Rect, _ row: TaskRow) {
-        let spot = Rect(x: r.x + 2, y: r.midY - 8, w: 16, h: 16)
+    private func drawRow(_ p: Painter, _ r: Rect, _ row: TaskRow, most: Double) {
+        let spot = Rect(x: r.x, y: r.midY - 10, w: 20, h: 20)
         if let image = icon(row) { p.image(image, in: spot, fit: true) } else {
-            p.symbol(row.isApp ? ["app.fill", "app"] : ["gearshape", "gear"], in: spot, size: 11, color: p.subtext)
+            p.symbol(row.isApp ? ["app.fill", "app"] : ["gearshape", "gear"], in: spot, size: 13, color: p.subtext)
         }
-        let words = Rect(x: r.x + 26, y: r.y, w: r.w - 26, h: r.h)
+        let words = r.cutLeft(30).1
         if end.target == row.key {
             drawEnding(p, words, row)
             return
         }
-        let (cpuR, rest) = words.cutRight(44)
-        let (memR, rest2) = rest.cutRight(64)
+        let (endR, rest) = words.cutRight(24)
+        let (memR, rest2) = rest.cutRight(62)
+        let (cpuR, rest3) = rest2.cutRight(46)
         let hot = row.cpu >= 50
-        p.text(row.cpu < 0.05 ? "0%" : String(format: row.cpu < 10 ? "%.1f%%" : "%.0f%%", row.cpu), in: cpuR.inset(dx: 4, dy: 0), size: 11,
-               color: hot ? TaskPanel.diskColour : p.subtext, align: .right, digits: true)
-        p.text(TaskLogic.memoryText(row.memory), in: memR.inset(dx: 4, dy: 0), size: 11, color: p.subtext, align: .right, digits: true)
-        var name = rest2
+        p.text(row.cpu < 0.05 ? "0%" : String(format: row.cpu < 10 ? "%.1f%%" : "%.0f%%", row.cpu), in: cpuR, size: 12.5, weight: .semibold,
+               color: hot ? Painter.orange : p.text, align: .right, digits: true)
+        p.text(TaskLogic.memoryText(row.memory), in: memR, size: 12, color: p.subtext, align: .right, digits: true)
         if endable.contains(row.key) {
-            let (x, left) = rest2.cutRight(22)
-            p.iconButton("xmark", in: x.centred(w: 18, h: 18), Action("task.end", row.key), size: 7.5, color: p.subtext.alpha(0.8))
+            p.iconButton("xmark", in: Rect(x: endR.maxX - 20, y: r.midY - 10, w: 20, h: 20), Action("task.end", row.key), size: 9, color: p.subtext)
+        }
+        var name = rest3
+        // (In a narrow island the names need the room.)
+        if r.w >= 340 {
+            let (bar, left) = rest3.cutRight(64)
+            p.progress(in: Rect(x: bar.x, y: bar.midY - 2, w: bar.w, h: 4), value: most > 0 ? Double(row.memory) / most : row.cpu / 100,
+                       color: most == 0 && hot ? Painter.orange : nil)
             name = left
         }
-        p.text(row.name, in: name.cutRight(6).1, size: 12)
+        p.text(row.name, in: name.cutRight(8).1, size: 13, weight: .medium)
     }
 
     /// The row of the app being ended: what is asked, and the buttons.
     private func drawEnding(_ p: Painter, _ r: Rect, _ row: TaskRow) {
         func pill(_ label: String, _ action: String?, _ x: inout Double, danger: Bool) {
-            let w = p.measure(label, size: 11, weight: .semibold).w + 18
-            let b = Rect(x: x - w, y: r.y + 2, w: w, h: r.h - 4)
+            let w = p.measure(label, size: 12, weight: .semibold).w + 24
+            let b = Rect(x: x - w, y: r.midY - 12, w: w, h: 24)
             if let action = action {
                 p.fill(b, danger ? Painter.red : p.veil(0.10), radius: b.h / 2)
                 p.hit(b, Action(action), radius: b.h / 2)
-                p.text(label, in: b, size: 11, weight: .semibold, color: danger ? .white : p.text, align: .centre)
+                p.text(label, in: b, size: 12, weight: .semibold, color: danger ? .white : p.text, align: .centre)
             } else {
-                p.text(label, in: b, size: 11, weight: .semibold, color: p.subtext, align: .centre)
+                p.text(label, in: b, size: 12, weight: .semibold, color: p.subtext, align: .centre)
             }
             x -= w + 5
         }
@@ -250,7 +254,7 @@ final class TaskPanel: Panel {
             pill(tr("Cancel"), "task.cancel", &x, danger: false)
         case .idle, .done: break
         }
-        p.text(row.name, in: Rect(x: r.x, y: r.y, w: max(0, x - r.x - 4), h: r.h), size: 12, weight: .medium)
+        p.text(row.name, in: Rect(x: r.x, y: r.y, w: max(0, x - r.x - 4), h: r.h), size: 13, weight: .medium)
     }
 
     private func icon(_ row: TaskRow) -> NSImage? {

@@ -52,7 +52,6 @@ Copy the ICS link, then press Paste link.	Kopieren Sie den ICS-Link und klicken 
 Copy the link, then press Paste link.	Kopieren Sie den Link und klicken Sie dann auf „Link einfügen“.
 Copy “Secret address in iCal format”, then press Paste link.	Kopieren Sie „Privatadresse im iCal-Format“ und klicken Sie dann auf „Link einfügen“.
 Couldn't save the picture	Bild konnte nicht gespeichert werden
-DISK	DISK
 Data & about	Daten & Info
 Disconnect	Trennen
 Display	Bildschirm
@@ -105,7 +104,6 @@ Move	Verschieben
 Music	Musik
 Muted	Stumm
 Muted apps	Stummgeschaltete Apps
-NET	NETZ
 Nature	Natur
 New note	Neue Notiz
 New notifications from your apps show up here	Neue Mitteilungen Ihrer Apps erscheinen hier
@@ -150,7 +148,6 @@ Photos	Fotos
 Popups	Popups
 Press Enter to save	Zum Speichern Eingabe drücken
 Quick Controls	Schnellsteuerung
-RAM	RAM
 Rain	Regen
 Reminder	Erinnerung
 Rose	Rosé
@@ -570,3 +567,7 @@ Not on this Mac	Nicht auf diesem Mac
 No app, file or setting goes by that name.	Keine App, Datei oder Einstellung heißt so.
 Return opens	Return öffnet
 Saved by itself	Von selbst gesichert
+Disk	Festplatte
+{} more than yesterday	{} mehr als gestern
+{} less than yesterday	{} weniger als gestern
+Use it	Verwenden

@@ -1,5 +1,5 @@
-// The Wallpapers tab: the sections' chips, and under them the section's
-// pictures for today. A click puts one on the desktop; the user's own
+// The Wallpapers tab: the sections, and under them the section's pictures for
+// today, the one under the pointer (or on the desktop) large at the left. A click puts one on the desktop; the user's own
 // wallpaper stays one click away as the card "Yours". The round arrow at the
 // right makes the section on view give a new picture every day.
 //
@@ -25,6 +25,8 @@ final class WallpapersPanel: Panel {
     private var sectionPicked = false
     private var cards: [WallPick: NSImage] = [:]
     private var current: WallPick?
+    /// The one the pointer was on last: it stays large while the pointer crosses the gap to the next.
+    private var pointed: WallPick?
     private var changes = WallChanges()
     private var trouble: String?
     /// The user's own wallpaper is one Condu can't put back, and until when a second click changes it all the same (ms).
@@ -135,6 +137,7 @@ final class WallpapersPanel: Panel {
         // The cards are read again when next opened.
         open = false
         cards = [:]
+        pointed = nil
     }
 
     private func look() {
@@ -196,14 +199,15 @@ final class WallpapersPanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         let (head, afterHead) = r.cutTop(26)
         drawHead(p, head)
-        let strip = afterHead.cutTop(6).1
+        let strip = afterHead.cutTop(10).1
         let shelf = shelves[section] ?? Shelf()
         if shelf.pictures.isEmpty {
             drawEmpty(p, strip, looking: shelves[section] == nil || shelf.looking)
         } else {
             drawCards(p, strip, WallDesk.cards(shelf.pictures))
         }
-        var said = trouble.map { tr($0) }
+        // (With no pictures it stands in their place.)
+        var said = shelf.pictures.isEmpty ? nil : trouble.map { tr($0) }
         if said == nil, let n = note {
             if n.until > nowMs {
                 said = n.words
@@ -216,56 +220,82 @@ final class WallpapersPanel: Panel {
 
     /// The chips on the left, the section's "every day" switch on the right.
     private func drawHead(_ p: Painter, _ r: Rect) {
-        let (toggle, chips) = r.cutRight(30)
+        let (toggle, names) = r.cutRight(38)
         let on = daily == section
-        let spot = toggle.centred(w: 24, h: 24)
-        if on { p.fill(spot, p.accent, radius: 12) }
-        p.hit(spot, Action("wall.daily"), radius: 12)
-        p.symbol(["clock.arrow.circlepath", "arrow.clockwise"], in: spot, size: 11.5, color: on ? p.onAccent : p.subtext, weight: .medium)
+        let spot = Rect(x: toggle.maxX - 26, y: r.midY - 13, w: 26, h: 26)
+        p.fill(spot, on ? p.accent : p.veil(0.10), radius: 13)
+        p.hit(spot, Action("wall.daily"), radius: 13)
+        p.symbol(["clock.arrow.circlepath", "arrow.clockwise"], in: spot, size: 12.5, color: on ? p.onAccent : p.text, weight: .medium)
 
-        // The names get less room beside them, then smaller, until all fit.
-        let all = WallSection.allCases
-        let gap = 2.0, n = Double(all.count)
-        let names = all.map { tr($0.title) }
-        let full = names.reduce(0.0) { $0 + p.measure($1, size: 11.5, weight: .medium).w + 1 }
-        let free = chips.w - 4 - n * gap
-        let pad = clamp((free - full) / (2 * n), 2.5, 9)
-        let size = 11.5 * clamp((free - 2 * n * pad) / full, 0.7, 1)
-        var x = chips.x
+        // Spread over the line; smaller where they would touch.
+        let all = WallSection.allCases, titles = all.map { tr($0.title) }, n = Double(all.count)
+        func widths(_ size: Double) -> [Double] { titles.map { p.measure($0, size: size, weight: .semibold).w } }
+        let size = stride(from: 13, to: 8, by: -0.5).first { widths($0).reduce(0, +) + (n - 1) * 8 <= names.w } ?? 8
+        let wide = widths(size), gap = min(22, (names.w - wide.reduce(0, +)) / (n - 1))
+        var x = names.x
         for (i, s) in all.enumerated() {
-            let w = (p.measure(names[i], size: size, weight: .medium).w + 2 * pad).rounded(.up)
-            let chip = Rect(x: x, y: r.midY - 11, w: w, h: 22)
-            let here = s == section
-            if here { p.fill(chip, p.veil(0.16), radius: 11) }
-            p.hit(chip, Action("wall.section", s.rawValue), radius: 11)
-            p.text(names[i], in: chip, size: size, weight: .medium, color: here ? p.text : p.subtext, align: .centre)
+            let name = Rect(x: x, y: r.y, w: wide[i], h: r.h), here = s == section
+            p.hit(name.inset(dx: -min(8, gap / 2), dy: 1), Action("wall.section", s.rawValue), radius: 12)
+            p.text(titles[i], in: name.inset(dx: -1, dy: 0), size: size, weight: here ? .semibold : .medium, color: here ? p.accent : p.subtext, align: .centre)
             // A dot on the section a new picture comes from every day.
-            if daily == s { p.circle(chip.maxX - 4, chip.y + 5, 2, p.accent) }
-            x += w + gap
+            if daily == s { p.circle(name.maxX + 3, r.y + 6, 2, p.accent) }
+            x += wide[i] + gap
         }
     }
 
-    private static let columns = 3
-    private static let gap = 8.0
-
     private func drawCards(_ p: Painter, _ r: Rect, _ picks: [WallPick]) {
-        let cols = WallpapersPanel.columns, gap = WallpapersPanel.gap
-        let w = ((r.w - 6 - gap * Double(cols - 1)) / Double(cols)).rounded(.down)
-        let h = (w * 9 / 16).rounded()
+        let wide = r.w >= 560
+        let (large, rest) = r.cutLeft(wide ? 262 : 200)
+        let grid = rest.cutLeft(12).1
+        // The one the pointer is or was on, else the one on its way or on the desktop, else today's.
+        if let here = picks.first(where: { p.hovered == Action("wall.pick", $0.name) }) { pointed = here }
+        drawLarge(p, large, picks.first { pointed == $0 } ?? picks.first { changes.marked == $0 } ?? picks.first { current == $0 } ?? picks[0])
+        let cols = wide ? 3 : 2, gap = 8.0
+        let w = ((grid.w - 6 - gap * Double(cols - 1)) / Double(cols)).rounded(.down), h = ((r.h - gap) / 2).rounded(.down)
         let rows = (picks.count + cols - 1) / cols
-        p.scroll(in: r, contentHeight: Double(rows) * (h + gap) - gap, &scroll) { offset in
+        p.scroll(in: grid, contentHeight: Double(rows) * (h + gap) - gap, &scroll) { offset in
             for (i, pick) in picks.enumerated() {
-                let card = Rect(x: r.x + Double(i % cols) * (w + gap), y: r.y - offset + Double(i / cols) * (h + gap), w: w, h: h)
-                guard card.maxY > r.y, card.y < r.maxY else { continue }
+                let card = Rect(x: grid.x + Double(i % cols) * (w + gap), y: grid.y - offset + Double(i / cols) * (h + gap), w: w, h: h)
+                guard card.maxY > grid.y, card.y < grid.maxY else { continue }
                 drawCard(p, card, pick, todays: i == 0)
             }
         }
     }
 
+    /// One picture large, with its name and what a click does.
+    private func drawLarge(_ p: Painter, _ r: Rect, _ pick: WallPick) {
+        let action = Action("wall.pick", pick.name), foot = r.cutBottom(42).0
+        p.hit(r, action, radius: 20)
+        p.clip(r, radius: 20) {
+            p.fill(r, p.veil(0.09))
+            if let image = cards[pick] { p.image(image, in: r) } else {
+                p.symbol(pick == .yours ? ["person.crop.rectangle", "photo"] : ["photo"], in: r.cutBottom(42).1, size: 26, color: p.subtext)
+            }
+            p.fill(foot, RGBA(0x06, 0x14, 0x1A, 0xB8))
+        }
+        let inner = foot.cutLeft(14).1.cutRight(8).1
+        guard changes.marked != pick else {
+            p.text(tr("Changing…"), in: inner, size: 12.5, weight: .semibold, color: .white)
+            return
+        }
+        let title = shelves[section]?.pictures.first { .picture($0.id) == pick }?.title ?? ""
+        var words = inner
+        if current == pick {
+            let (mark, left) = inner.cutRight(28)
+            p.symbol("checkmark", in: mark, size: 13, color: .white, weight: .bold)
+            words = left
+        } else {
+            let label = tr("Use it"), (button, left) = inner.cutRight(p.measure(label, size: 12, weight: .medium).w + 28)
+            p.button(label, in: button.inset(dx: 0, dy: 8), action, style: .accent)
+            words = left.cutRight(8).1
+        }
+        p.text(pick == .yours ? tr("Yours") : title.isEmpty ? tr(section.title) : title, in: words, size: 12.5, weight: .semibold, color: .white)
+    }
+
     private func drawCard(_ p: Painter, _ r: Rect, _ pick: WallPick, todays: Bool) {
-        let radius = 10.0, ring = 2.5
+        let radius = 14.0, ring = 2.5
         let on = current == pick
-        p.hit(r, Action("wall.pick", pick.name), hover: false, radius: radius)
+        p.hit(r, Action("wall.pick", pick.name), radius: radius)
         if on { p.fill(r, p.accent, radius: radius) }
         let inner = on ? r.inset(ring) : r
         let innerRadius = on ? radius - ring : radius
@@ -301,12 +331,10 @@ final class WallpapersPanel: Panel {
     /// Nothing to show yet.
     private func drawEmpty(_ p: Painter, _ r: Rect, looking: Bool) {
         if looking {
-            p.text(tr("Getting today's pictures…"), in: r.centred(w: r.w - 20, h: 20), size: 12.5, color: p.subtext, align: .centre)
+            p.quiet("", tr("Getting today's pictures…"), in: r)
             return
         }
-        let label = tr("Try again")
-        let w = max(100, p.measure(label, size: 12.5, weight: .medium).w + 28)
-        p.button(label, in: r.centred(w: w, h: 30), Action("wall.retry"), size: 12.5)
+        p.quiet(trouble.map { tr($0) } ?? "", "", [(tr("Try again"), Action("wall.retry"))], style: .accent, in: r)
     }
 
     /// What went wrong, or what a click did, over the cards' lower edge.
@@ -339,6 +367,7 @@ final class WallpapersPanel: Panel {
             guard let s = WallSection(rawValue: action.arg), s != section else { return }
             section = s
             sectionPicked = true
+            pointed = nil
             trouble = nil
             note = nil
             scroll.jump(to: 0)

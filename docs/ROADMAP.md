@@ -73,20 +73,18 @@ finished only when its own states are drawn and tested as before.
 - [ ] **The edge:** the island's own lower edge shows how far something is, open and
       closed: a song (drag it to move in it), a timer, the last hour before an event, a
       conversion, a picture on its way. Nothing else uses it.
-- [ ] **One big fact** at the left of a tab and the work at its right, in round digits;
+- [x] **One big fact** at the left of a tab and the work at its right, in round digits;
       no grey cards. What can be pressed is a capsule. The themes stay.
 - [x] **Its own colour:** lime (#D3F24B) on petrol (#0E262B) as the accent of whoever has
       picked none, in place of the source project's cyan. The light theme gets a dark one
       of its own (#55730A): neither cyan nor lime can be read on white. The app's icon in
       the same look, with the edge and without the card.
-- [ ] The tabs, in this order: Music, Calendar, Todo, Widgets, Quick Controls,
-      Notifications, Clipboard, File shelf, Tools, Search, Notes, AI (done);
-      Task Manager, Screen time, Wallpapers.
+- [x] The tabs: all fifteen, one after the other.
 - [ ] The closed island, what opens by itself, and a screen without a notch, in the same
       look.
 - [ ] With it, as the same code is drawn anew: scrolling the Task Manager takes about 6%
       of the Mac, and the three bars beside a song about 7% of one core in macOS' window
-      server: both less. The four tiles are drawn once a look and not at every frame, the
+      server: both less. The graph is drawn once a look and not at every frame, the
       fonts of the texts are kept ([footprint.md](footprint.md), in Turkish).
 - [ ] The first press of a player's button after a start, or of the Dark mode switch,
       makes the island wait about 0.1 s while macOS loads AppleScript: send the events

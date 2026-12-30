@@ -1040,6 +1040,32 @@ private func pixelSize(_ url: URL) -> [Int] {
         #expect(net.asked.count == 10)
         #expect(panel.debugState()["cards"] as? Int == 10)
         // Another section is another list.
+        // The one under the pointer is shown large; pointing at it changes nothing.
+        func picture(_ on: String?) -> Data? {
+            Painter.picture(width: Draw.usual.w, height: Draw.usual.h, theme: host.theme) { q in
+                q.hovered = on.map(Action.init(parsing:))
+                panel.draw(q, Rect(x: 0, y: 0, w: Draw.usual.w, h: Draw.usual.h))
+            }.image?.dataProvider?.data as Data?
+        }
+        let before = panel.debugState()["current"] as? String
+        // (As the pointer does it on the island, over a small one and over the large one.)
+        let seen: [String] = try DispatchQueue.main.sync {
+            _ = NSApplication.shared
+            let canvas = IslandCanvas(frame: NSRect(x: 0, y: 0, width: Draw.usual.w, height: Draw.usual.h))
+            canvas.hits = try #require(p?.hits)
+            return try canvas.hits.regions.filter { $0.action.id == "wall.pick" }.map { region in
+                canvas.mouseMoved(with: try #require(NSEvent.mouseEvent(with: .mouseMoved, location: NSPoint(x: region.rect.midX, y: Draw.usual.h - region.rect.midY), modifierFlags: [],
+                                                                        timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 0, pressure: 0)))
+                return canvas.hovered == region.action ? "" : region.action.arg
+            }
+        }
+        #expect(seen.count > 2 && seen.allSatisfy(\.isEmpty), "not noticed: \(seen)")
+        let untouched = picture(nil), on = picture("wall.pick:\(panel.debugState()["first"] ?? "")"), beside = picture(nil)
+        #expect(on != untouched && beside != untouched, "it stays large in the gap to the next")
+        panel.closed()
+        panel.opened()
+        #expect(picture(nil) == untouched, "opened again, the one on the desktop")
+        #expect(panel.debugState()["current"] as? String == before && panel.debugState()["changing"] as? Bool == false)
         #expect(Draw.click(panel, p, "wall.section:today"))
         state = panel.debugState()
         #expect(state["section"] as? String == "today")

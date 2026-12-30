@@ -1030,7 +1030,7 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 `WallChanges` (`ConduCore/Wallpapers.swift`) + `Desktop`, `PictureTools`
 (`System/Desktop.swift`).
 
-- **Bölümler.** Dokuz çip. Calm, Anime, Ghibli, Nature, Space, City, Minimal
+- **Bölümler.** Dokuz ad. Calm, Anime, Ghibli, Nature, Space, City, Minimal
   Wallhaven'dan (sabit arama sözcükleri, yalnızca "iş için güvenli" işaretliler,
   en az ekran kadar büyük; yanıttaki işaret yeniden denetlenir); Today Bing'in
   günün resmi ve önceki günler; Photos Picsum üzerinden Unsplash fotoğrafları
@@ -1388,10 +1388,10 @@ kapalı olsa da çalışır.
   uygulamanın × düğmesi içindir. Tutulan yanıt ölçümün içindedir, kaynakta
   değil: sekme kapanınca o da bırakılır. Neden ve ne kazandırdığı
   [footprint.md](footprint.md) içinde.
-- **Dört grafik** (CPU %, RAM %, DISK ve NET bayt/sn), her biri son 60 okuma
-  (`History`; ilk okuma bütün geçmişi doldurur, grafik baştan kutusunu
-  kaplar). **GPU kutucuğu yoktur:** macOS bunun için belgelenmiş bir çağrı
-  vermez; belgelenmemiş kayıt anahtarlarından okumak yerine kutucuk bırakıldı.
+- **Mac'in bütünü** solda: işlemci yüzdesi büyük, altında son 60 okumanın grafiği
+  (`History`; ilk okuma bütün geçmişi doldurur, grafik baştan yerini
+  kaplar), sonra bellek yüzdesi, disk ve ağ (bayt/sn). **GPU yoktur:** macOS bunun için belgelenmiş bir çağrı
+  vermez; belgelenmemiş kayıt anahtarlarından okumak yerine ondan vazgeçildi.
 - **Satırlar** (`TaskLogic.group`): bir programın yolundaki en dıştaki `.app`
   klasörü o programın uygulamasıdır; bir tarayıcı ve yardımcıları tek satır
   olur. `.app` içinde olmayan program çıplak bir satırdır. En çok 60 satır.
@@ -1400,9 +1400,9 @@ kapalı olsa da çalışır.
   100; uygulamanın süreçleri toplanır. Yani %100, Mac'in bütün çekirdekleridir
   (`TaskLogic.cpuPercent`). Önceki örnekte olmayan süreç ilk seferinde 0 sayılır;
   süreç kimliği (numara + başlangıç zamanı) yeniden kullanılan numaraları ayırır.
-  CPU kutusunda: bütün çekirdeklerin çalışan tikleri ÷ bütün tikler, aynı ölçekte.
+  Soldaki sayıda: bütün çekirdeklerin çalışan tikleri ÷ bütün tikler, aynı ölçekte.
 - **Bellek hesabı.** Satırda: uygulamanın bütün süreçlerinin fiziksel ayak izinin
-  (`ri_phys_footprint`) toplamı. RAM kutusunda: (uygulamaların sayfaları + sabit
+  (`ri_phys_footprint`) toplamı. Soldaki sayıda: (uygulamaların sayfaları + sabit
   sayfalar + sıkıştırılmış sayfalar − boşaltılabilir sayfalar) ÷ takılı bellek;
   macOS'in hazır tuttuğu dosya önbelleği sayılmaz.
 - **Etkinlik İzleyicisi başka sayar;** farkın ne olduğu kılavuzun

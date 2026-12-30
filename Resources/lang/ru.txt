@@ -52,7 +52,6 @@ Copy the ICS link, then press Paste link.	Скопируйте ссылку ICS 
 Copy the link, then press Paste link.	Скопируйте ссылку и нажмите «Вставить ссылку».
 Copy “Secret address in iCal format”, then press Paste link.	Скопируйте «Закрытый адрес в формате iCal» и нажмите «Вставить ссылку».
 Couldn't save the picture	Не удалось сохранить изображение
-DISK	ДИСК
 Data & about	Данные и сведения
 Disconnect	Отключиться
 Display	Дисплей
@@ -105,7 +104,6 @@ Move	Переместить
 Music	Музыка
 Muted	Без звука
 Muted apps	Заглушенные приложения
-NET	СЕТЬ
 Nature	Природа
 New note	Новая заметка
 New notifications from your apps show up here	Здесь появляются новые уведомления от приложений
@@ -150,7 +148,6 @@ Photos	Фотографии
 Popups	Всплывающие окна
 Press Enter to save	Нажмите Enter, чтобы сохранить
 Quick Controls	Быстрое управление
-RAM	ОЗУ
 Rain	Дождь
 Reminder	Напоминание
 Rose	Роза
@@ -570,3 +567,7 @@ Not on this Mac	Нет на этом Mac
 No app, file or setting goes by that name.	Нет программы, файла или настройки с таким именем.
 Return opens	Return откроет
 Saved by itself	Сохранено само
+Disk	Диск
+{} more than yesterday	На {} больше, чем вчера
+{} less than yesterday	На {} меньше, чем вчера
+Use it	Поставить

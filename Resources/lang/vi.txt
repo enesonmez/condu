@@ -53,7 +53,6 @@ Copy the ICS link, then press Paste link.	Sao chép liên kết ICS, rồi nhấ
 Copy the link, then press Paste link.	Sao chép liên kết, rồi nhấn Dán liên kết.
 Copy “Secret address in iCal format”, then press Paste link.	Sao chép “Địa chỉ bí mật ở định dạng iCal” (“Secret address in iCal format”), rồi nhấn Dán liên kết.
 Couldn't save the picture	Không thể lưu ảnh
-DISK	ĐĨA
 Data & about	Dữ liệu và giới thiệu
 Disconnect	Ngắt kết nối
 Display	Hiển thị
@@ -106,7 +105,6 @@ Move	Di chuyển
 Music	Nhạc
 Muted	Đã tắt tiếng
 Muted apps	Ứng dụng bị tắt tiếng
-NET	MẠNG
 Nature	Thiên nhiên
 New note	Ghi chú mới
 New notifications from your apps show up here	Thông báo mới từ ứng dụng của bạn sẽ hiện ở đây
@@ -152,7 +150,6 @@ Photos	Ảnh
 Popups	Popup
 Press Enter to save	Nhấn Enter để lưu
 Quick Controls	Điều khiển nhanh
-RAM	RAM
 Rain	Mưa
 Reminder	Lời nhắc
 Rose	Hồng
@@ -570,3 +567,7 @@ Not on this Mac	Không có trên máy Mac này
 No app, file or setting goes by that name.	Không có ứng dụng, tệp hay cài đặt nào tên như vậy.
 Return opens	Return để mở
 Saved by itself	Đã tự lưu
+Disk	Ổ đĩa
+{} more than yesterday	Nhiều hơn hôm qua {}
+{} less than yesterday	Ít hơn hôm qua {}
+Use it	Dùng

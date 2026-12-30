@@ -52,7 +52,6 @@ Copy the ICS link, then press Paste link.	复制 ICS 链接，然后按“粘贴
 Copy the link, then press Paste link.	复制链接，然后按“粘贴链接”。
 Copy “Secret address in iCal format”, then press Paste link.	复制“iCal 格式的私密地址”，然后按“粘贴链接”。
 Couldn't save the picture	无法保存图片
-DISK	磁盘
 Data & about	数据和关于
 Disconnect	断开连接
 Display	屏幕
@@ -105,7 +104,6 @@ Move	移动
 Music	音乐
 Muted	已静音
 Muted apps	已静音的应用
-NET	网络
 Nature	自然
 New note	新建笔记
 New notifications from your apps show up here	应用的新通知会显示在这里
@@ -150,7 +148,6 @@ Photos	照片
 Popups	弹窗
 Press Enter to save	按 Enter 保存
 Quick Controls	快捷控制
-RAM	RAM
 Rain	雨
 Reminder	提醒
 Rose	玫瑰
@@ -570,3 +567,7 @@ Not on this Mac	这台 Mac 上没有
 No app, file or setting goes by that name.	没有叫这个名字的应用、文件或设置。
 Return opens	按 Return 打开
 Saved by itself	已自动保存
+Disk	磁盘
+{} more than yesterday	比昨天多 {}
+{} less than yesterday	比昨天少 {}
+Use it	使用

@@ -310,14 +310,14 @@ left. It survives a restart, and when it ends the Mac plays a short sound and
 the island says so.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/wallpapers.png" width="628" alt="The Wallpapers tab: nine sections as chips and the section's pictures as cards"></td><td>
+<tr><td width="56%"><img src="pictures/wallpapers.png" width="628" alt="The Wallpapers tab: nine sections, one picture large and the section's others beside it"></td><td>
 
 **Wallpapers.** Nine sections: Calm, Anime, Ghibli, Nature, Space, City and
 Minimal (from Wallhaven: only pictures marked safe for work, at least as large
 as your screen, up to 4K), Today (Bing's picture of the day and the days before it) and
 Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it
-to your screen and puts it on every screen; the card on your desktop has a
-ring and a tick. **Yours**, always the second card, puts your own wallpaper
+to your screen and puts it on every screen; the one on your desktop has a
+ring and a tick. The one under the pointer is shown large at the left. **Yours**, always the second card, puts your own wallpaper
 back: Condu only remembers where it is and never copies or changes the file.
 One that moves can't be put back; see [Questions](#questions). The round arrow
 at the right makes the section on view give a new picture every day, also
@@ -326,11 +326,11 @@ picture of Condu's is on it. Nothing is fetched before you open this tab for
 the first time or switch that on in Settings.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/taskmgr.png" width="628" alt="The Task Manager tab: four small graphs and a list of apps with their memory and processor use"></td><td>
+<tr><td width="56%"><img src="pictures/taskmgr.png" width="628" alt="The Task Manager tab: the processors' share large with its graph, and a list of apps with their processor and memory use"></td><td>
 
-**Task Manager.** Four small graphs of the last 60 readings: processors,
-memory, disks and network. Under them the apps that use the most, by processor
-or by memory (click the column's name), each app with all its helpers counted
+**Task Manager.** At the left how busy the processors are, with a graph of the last 60
+readings, and memory, disks and network. Beside it the apps that use the most, by processor
+or by memory (click the name; the bars follow it), each app with all its helpers counted
 as one row, and a "Find an app" box. The Mac is measured once a second while
 this tab is open and not at all otherwise. The × ends an app: it asks "End" or
 "Cancel" first, End asks the app to quit the way its own Quit does (so it can
@@ -344,7 +344,7 @@ never a bare program.
 
 **Screen time.** How long each app was in front today, on a day you pick from
 the seven bars, or over the last 7 days, and how long it ran behind the others
-("+… background"). Counted while the tab is switched on, with the island open
+("+… background"). Today's total is compared with the whole of yesterday. Counted while the tab is switched on, with the island open
 or closed; time the Mac slept or nobody was there (two minutes without keys or
 mouse, unless a video or a call keeps the screen on) is not counted. Kept for
 14 days as names of apps and minutes, nothing else. The bin forgets

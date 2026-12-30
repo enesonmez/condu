@@ -939,6 +939,10 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YG-19` Notlar: ilk satır yazarken büyük, Return'den sonrası küçük; Türkçe harf, emoji, yapıştırma
       ve geri alma (⌘Z) düzgün, başka bir nota ya da sekmeye geçtikten sonra da; notun altındaki boşluğa tıklayınca da yazılıyor.
 - [ ] `YG-20` Yapay zekâ: üzerine gelinen aydınlanıyor, tıklayınca site açılıyor.
+- [ ] `YG-21` Görev Yöneticisi: sayılar saniyede bir yenileniyor; CPU/Memory sırası ve çubuklar; bir
+      uygulama soru sorularak kapanıyor.
+- [ ] `YG-22` Ekran süresi: dünle karşılaştırma; bir güne, sonra "7 days"e tıklama.
+- [ ] `YG-23` Duvar kâğıtları: üzerine gelinen büyük görünüyor, tek tıkla değişiyor, "Yours" geri getiriyor.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 
 ### Güncelleme ve paket (ilk yayınla)
