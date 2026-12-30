@@ -885,6 +885,22 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(panel.debugState()["watching"] as? [String] == [] && !mac.bluetoothWatched)
     }
 
+    /// The end-to-end tests drive the pointer themselves: the real one, which passes over their island while somebody uses the Mac, has no say.
+    @Test func theRealPointerLeavingDoesNotUndoWhatATestSaid() throws {
+        let island = island()
+        defer { island.shutdown() }
+        island.expand()
+        island.e2ePointer = true
+        island.pointer(inside: true)
+        island.canvas.mouseExited(with: try #require(NSEvent.enterExitEvent(with: .mouseExited, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                                                                            context: nil, eventNumber: 0, trackingNumber: 0, userData: nil)))
+        #expect(island.pointerInside)
+        island.e2ePointer = nil
+        island.canvas.mouseExited(with: try #require(NSEvent.enterExitEvent(with: .mouseExited, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                                                                            context: nil, eventNumber: 0, trackingNumber: 0, userData: nil)))
+        #expect(!island.pointerInside)
+    }
+
     @Test func theTabThatTakesThemKnowsWhileFilesAreHeldOverTheIsland() throws {
         let makers = PanelFactory.makers
         PanelFactory.makers = [.shelf: { ShelfPanel(host: $0) }]
@@ -1002,7 +1018,7 @@ private final class Dragged: NSObject, NSDraggingInfo {
         final class Owner: CanvasOwner {
             var changed: (String) -> Void = { _ in }
             func draw(_ ctx: CGContext, canvas: IslandCanvas) {}
-            func pointer(inside: Bool) {}
+            func pointerLeft() {}
             func pointerMoved() {}
             func pressed(_ press: Press) {}
             func clickedNothing() {}

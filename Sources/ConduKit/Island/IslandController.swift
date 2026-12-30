@@ -772,6 +772,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         window.ignoresMouseEvents = true
     }
 
+    func pointerLeft() {
+        if e2ePointer == nil { pointer(inside: false) }
+    }
+
     func pointer(inside: Bool) {
         pointerInside = inside
         openTimer?.invalidate()

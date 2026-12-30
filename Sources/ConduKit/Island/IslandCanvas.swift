@@ -117,7 +117,7 @@ public enum IslandEdge {
 /// What the canvas needs from whoever owns it.
 protocol CanvasOwner: AnyObject {
     func draw(_ ctx: CGContext, canvas: IslandCanvas)
-    func pointer(inside: Bool)
+    func pointerLeft()
     func pointerMoved()
     func pressed(_ press: Press)
     func clickedNothing()
@@ -261,7 +261,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     override func mouseExited(with event: NSEvent) {
         NSCursor.arrow.set()
         setHovered(nil)
-        owner?.pointer(inside: false)
+        owner?.pointerLeft()
     }
 
     override func mouseMoved(with event: NSEvent) {
