@@ -5,6 +5,11 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Tried by hand
+
+- The update from 0.2.0 to the released 0.3.0, on 31 December 2026 in Applications on macOS 27.3.1:
+  "Condu 0.3.0 is installed" came, and a click opened "What's new".
+
 ## [0.3.0] - 2026-12-31
 
 Condu has a look of its own now, and is easier on the battery.

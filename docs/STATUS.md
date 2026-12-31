@@ -1,6 +1,6 @@
 # Status
 
-Version 0.2.0, out since 30 December 2026. All seven phases are written; the last one,
+Version 0.3.0, out since 31 December 2026. All seven phases are written; the last one,
 phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](ROADMAP.md).
@@ -51,7 +51,7 @@ and the [keys](GUIDE.md#keys) that work in every app.
   has started it on macOS 12 to 15, on a Mac without a notch or on a MacBook
   Pro with a Dynamic Island in place of the notch. (One external
   display, which has none, was tried with the lid open and closed.)
-- **The new look** (not out yet): all fifteen tabs, the closed island and what opens by itself
+- **The new look** (0.3.0): all fifteen tabs, the closed island and what opens by itself
   were tried by hand on one MacBook Air, with followed calendars, in Light and
   on a screen without a notch too. Not tried: the note before an event of a followed calendar.
 - **New in 0.2.0,** tried by hand on 27.3.1 with one screen. Not tried: the volume
@@ -83,9 +83,10 @@ and the [keys](GUIDE.md#keys) that work in every app.
   updated.
 - "Start when I log in" works on macOS 26.3.1. macOS 12 needs another way
   of doing it, which nobody has tried.
-- **Updates and the downloaded app.** One real update was installed, from 0.1.0 to
-  0.2.0 in Applications on macOS 27.3.1: macOS asked nothing, the settings, the notes and
-  the Accessibility permission stayed, and the calendars opened. The other permissions
+- **Updates and the downloaded app.** Two real updates were installed in
+  Applications on macOS 27.3.1. From 0.1.0 to 0.2.0 macOS asked nothing, the settings, the notes
+  and the Accessibility permission stayed, and the calendars opened. From 0.2.0 to 0.3.0 the
+  island said that it is installed, and a click on that led to "What's new". The other permissions
   were not looked at, nor an update on an older macOS. The released `.dmg` was downloaded and
   opened on the Mac it was made on, not on one that never had Condu.
 - Memory and processor use were measured on one Mac only

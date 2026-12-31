@@ -38,6 +38,7 @@ A phase closes when all of these hold:
 | 5 | Tools | screenshots and the file converter | finished, 18 December 2026 |
 | 6 | Completion | every settings page, the other ten languages, updates, packaging, the measurements, the write fence | written, at its gate on 23 December 2026; open until it was tried by hand (below) |
 | 0.2.0 | macOS 27 | the closed island makes room for the menu bar's icons there too, a thin line without the permission, less work while scrolling, macOS 12 as the oldest, the first real update of an installed Condu | out, 30 December 2026 |
+| 0.3.0 | a look of its own | every tab, the closed island, the icon and the colours drawn anew, the island's edge, less work for the processor and the battery, "What's new" after an update | out, 31 December 2026 |
 
 ## Phase 6: Completion
 
