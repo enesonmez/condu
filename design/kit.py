@@ -102,3 +102,7 @@ def doc(title,inner,w,h,logic=None):
 </body>
 </html>
 '''
+def logo(z):
+    _n[0]+=1; k=f'l{_n[0]}'
+    rim_='M13 33.6Q13 56 35.4 56H64.6Q87 56 87 33.6'
+    return f'<svg width="{z}" height="{z}" viewBox="0 0 100 100" fill="none" role="img" aria-label="Condu simgesi" style="display: block; flex: none"><defs><clipPath id="{k}"><rect width="100" height="100" rx="22.5"></rect></clipPath><linearGradient id="{k}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A2B33"></stop><stop offset="0.6" stop-color="#145C64"></stop><stop offset="1" stop-color="#187078"></stop></linearGradient></defs><g clip-path="url(#{k})"><rect width="100" height="100" fill="url(#{k}g)"></rect><path d="M8 0Q13 0 13 5V33.6Q13 56 35.4 56H64.6Q87 56 87 33.6V5Q87 0 92 0Z" fill="#050505"></path><path d="{rim_}" stroke="#4D8F96" stroke-width="5.2" stroke-linecap="round"></path><path d="{rim_}" stroke="{A}" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="65 400"></path><circle cx="32.3" cy="25.8" r="6.7" fill="{A}"></circle><rect x="54.4" y="15.7" width="4.9" height="20.2" rx="2.45" fill="{A}"></rect><rect x="63.7" y="8.4" width="4.9" height="34.7" rx="2.45" fill="{A}"></rect><rect x="73" y="13.5" width="4.9" height="24.6" rx="2.45" fill="{A}"></rect></g></svg>'

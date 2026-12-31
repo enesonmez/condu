@@ -2,7 +2,7 @@
 # Run with `make design`. How the canvas is brought up to date: .claude/rules/design.md.
 import json,os,re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); os.makedirs('build/design',exist_ok=True); os.chdir('build/design')
-from kit import *; from kit import _n; import screens as s
+from kit import *; from kit import _n; import screens as s, settings as st7
 P='project/'; os.makedirs(P,exist_ok=True)
 for f in os.listdir(P): os.remove(P+f)
 boards={};order=[];notes={};prev=[]
@@ -50,14 +50,15 @@ add('Main','Canlı ada: sekmelere tıklayın',desk(900,400,d('position: absolute
 x=980
 for n,tt,inner,w,h in s.EX2: add(n,tt,inner,x,0,w,h); x+=w+80
 head('h0','Ada',0,-260,2500)
+# The Settings window of 0.4.0, above everything else.
+for y,id_,text,rows in ((-4200,'h_ayar','0.4.0: Ayarlar, yedi sayfa',st7.PAGES7),(-2360,'h_ayar_sekme','Sekmeler sayfasında her sekmenin ayarları',[st7.EVERYTAB]),(-1240,'h_ayar_hal','Ayarlar: durumlar',[st7.STATES])):
+    head(id_,text,0,y-260,2600)
+    for r_,fr in enumerate(rows):
+        for i,(n,tt,inner) in enumerate(fr): add(n,tt,inner,i*960,y+r_*800,st7.FS,st7.FT)
 # The colour, the icon, and the light theme's own accent.
 def light(h):
     for x,y in ((A,'#55730A'),(ON,'#FFFFFF'),(BG,'#F0F4EF'),('#143036','#E6ECE6'),('rgba(20,48,54,','rgba(230,236,230,'),(T,'#13201F'),(S,'#48605E'),(W,'#A8501A'),(RA,'rgba(12,34,34,0.08)'),(HA,'rgba(12,34,34,0.14)'),('rgba(255,255,255,0.17)','rgba(12,34,34,0.18)'),('rgba(169,202,209,0.78)','rgba(72,96,94,0.85)')): h=h.replace(x,y)
     return h
-def logo(z):
-    _n[0]+=1; k=f'l{_n[0]}'
-    rim_='M13 33.6Q13 56 35.4 56H64.6Q87 56 87 33.6'
-    return f'<svg width="{z}" height="{z}" viewBox="0 0 100 100" fill="none" role="img" aria-label="Condu simgesi" style="display: block; flex: none"><defs><clipPath id="{k}"><rect width="100" height="100" rx="22.5"></rect></clipPath><linearGradient id="{k}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A2B33"></stop><stop offset="0.6" stop-color="#145C64"></stop><stop offset="1" stop-color="#187078"></stop></linearGradient></defs><g clip-path="url(#{k})"><rect width="100" height="100" fill="url(#{k}g)"></rect><path d="M8 0Q13 0 13 5V33.6Q13 56 35.4 56H64.6Q87 56 87 33.6V5Q87 0 92 0Z" fill="#050505"></path><path d="{rim_}" stroke="#4D8F96" stroke-width="5.2" stroke-linecap="round"></path><path d="{rim_}" stroke="{A}" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="65 400"></path><circle cx="32.3" cy="25.8" r="6.7" fill="{A}"></circle><rect x="54.4" y="15.7" width="4.9" height="20.2" rx="2.45" fill="{A}"></rect><rect x="63.7" y="8.4" width="4.9" height="34.7" rx="2.45" fill="{A}"></rect><rect x="73" y="13.5" width="4.9" height="24.6" rx="2.45" fill="{A}"></rect></g></svg>'
 def sw(c,n,h,fg): return col(f'width: 150px; height: 84px; border-radius: 20px; background: {c}; padding: 14px 16px; box-sizing: border-box; justify-content: flex-end',t(n,13.5,700,fg),t(h,12,500,fg))
 brandb=d(f"width: 1000px; height: 400px; background: #F0F4EF; box-sizing: border-box; padding: 50px; display: flex; gap: 60px; align-items: center; font-family: -apple-system,'SF Pro Text',Inter,sans-serif",logo(300),
   col('gap: 34px; flex: 1',row('gap: 26px; align-items: flex-end',*[logo(z) for z in (128,64,32,16)]),row('gap: 12px; flex-wrap: wrap',sw(A,'Limon','#D3F24B',ON),sw(BG,'Petrol','#0E262B',T),sw(W,'Uyarı','#FFA45E','#2B1200'))))
