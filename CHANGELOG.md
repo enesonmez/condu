@@ -5,7 +5,40 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed: a look of Condu's own, first step
+## [0.3.0] - 2026-12-31
+
+Condu has a look of its own now, and is easier on the battery.
+
+![The island opens out of the notch, goes through six tabs and closes over a song](https://raw.githubusercontent.com/enesonmez/condu/main/docs/pictures/tour.gif)
+
+- **A new look in every tab.** One big fact at the left, the rest beside it: the next event, the tasks due today, the processors' share, the song with its cover. Lime on petrol are Condu's colours, and there is a new icon.
+- **All fifteen tabs beside the notch,** one click each. Rest the pointer on one and it says its name.
+- **The island's lower edge shows how far something is:** a song, a timer, the last hour before an event, a conversion, a wallpaper on its way. In the Music tab, drag along it to move in the song.
+- **The closed island counts down** to your next event or reminder in the last hour before it.
+- **Nothing is deleted by one wrong click.** Notes and the clipboard's history ask once more.
+- **Less work for your Mac.** The open Task Manager takes about two fifths less, lists scroll with far less work, and while the display sleeps Condu hardly wakes the Mac at all.
+- **Mended:** ⌘Z in Notes could end Condu; a reminder was counted twice; the first press of a player's button held the island up; the pointer stayed a text pointer after a text field.
+
+**If you update:** the colours you picked stay. If you never picked any, Condu turns from black or glass to petrol; "Black" and "Glass" are still in Settings, Look. Your data stays as it is.
+
+**Update:** in Condu, Settings, General, press "Look now", then "Install and restart".
+
+**Install:** open `Condu.dmg` and drag Condu to Applications. It needs a Mac with Apple silicon and macOS 12 or later, and is signed and checked by Apple. Every macOS permission is optional.
+
+**Good to know**
+
+- An open island now closes when the Mac is locked or its display goes to sleep. A popup that waits is shown when you are back.
+- It was used by hand on one MacBook Air with macOS 27.3.1. Nobody has started Condu on macOS 12 to 15 yet.
+- VoiceOver can't read the island yet.
+
+[What works and what is not proven yet](https://github.com/enesonmez/condu/blob/main/docs/STATUS.md) · [Report a problem](https://github.com/enesonmez/condu/issues)
+
+## [Before 0.3.0]
+
+What was done since 0.2.0, in full. It has a heading of its own so that the
+release's page on GitHub shows only the above.
+
+### Changed: a look of Condu's own
 
 - **The open island** is wider and lower, and all tabs stand beside the notch, one click
   each. The pointer on one shows its name; an orange dot says something is new. A size
