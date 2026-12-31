@@ -113,12 +113,18 @@ keys nowhere.
     title to Music, the daily wallpaper), times are in seconds, an example in an
     empty field doesn't pass for a value;
   - a key is set by pressing it, not by writing "ctrl+shift+4".
+- [ ] **Back to the default settings,** one button in Settings, Data & about. It asks once
+      more, and keeps the old `config.toml` beside the new one. Notes, lists, the
+      clipboard's history, followed calendars and permissions stay.
 - [ ] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
       key as it is set now, in readable form, and a button that opens the guide.
 - [ ] **What an update brings, before it is installed.** Today "Condu … is out" names only the
       number. The lines would come in the updates' file and have to be signed with it.
 - [ ] **One message at the first start:** point here to open, this key to search. No
       tour in many steps. With it, a choice of tabs in place of all fifteen at once.
+- [ ] **The window of `Condu.dmg` shows what to do:** Condu at the left, an arrow, the
+      Applications folder at the right, large, on a ground in Condu's colours. Today it
+      is a bare Finder window with two small signs.
 - [ ] **What Condu did today:** one page in Settings with every request, every file
       written, every program started and every permission used, and what for. Kept in
       memory only, and without what was searched for or a calendar's link.
