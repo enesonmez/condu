@@ -36,6 +36,31 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     /// What the Mac's screens are like, the main one first.
     public var screens: () -> [ScreenInfo] = { NSScreen.screens.map(Screens.info) }
 
+    /// A new combination of keys is waited for (true), or no longer: Condu's own keys are let go meanwhile.
+    public var onRecording: ((Bool) -> Void)?
+    /// Whether macOS would give Condu this combination.
+    public var freeKey: (String) -> Bool = { _ in true }
+
+    /// The row a new combination is waited for, and what was wrong with the last one pressed.
+    private(set) var recording: String? {
+        didSet {
+            keyHint = nil
+            guard (recording == nil) != (oldValue == nil) else { return }
+            keyWatch.map(NSEvent.removeMonitor)
+            keyWatch = recording == nil ? nil : NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self = self, event.window === self.window else { return event }
+                if !event.isARepeat { self.pressed(event.keyCode, event.modifierFlags) }
+                return nil
+            }
+            onRecording?(recording != nil)
+        }
+    }
+    private var keyHint: String?
+    private var keyWatch: Any?
+    /// The question before all settings go back, and after it the name of the file the old ones are in.
+    private(set) var asking = false
+    private var kept: String?
+
     private let pages = SettingsModel.pages()
     /// Those in the list at the left. The rest are the tabs' own.
     private lazy var listed = pages.filter { $0.tab == nil }
@@ -46,6 +71,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             guard newValue != page else { return }
             window?.endEditing(for: nil)
             scroll.documentView?.scroll(.zero)
+            (recording, asking, kept) = (nil, false, nil)
         }
     }
     /// The tab whose settings were looked at last.
@@ -154,6 +180,13 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         onPermission?(need)
     }
 
+    private func needButton(_ id: String, _ title: String) -> PillButton {
+        let b = PillButton(title)
+        b.press(self, #selector(needPressed(_:)))
+        b.identifier = NSUserInterfaceItemIdentifier(id)
+        return b
+    }
+
     /// "✓ Accessibility is allowed", or what is missing and the button for it.
     private func needView(_ id: String, _ line: NeedLine) -> NSView {
         let names: [NeedLine.Mark: (String, NSColor)] = [.good: ("checkmark", SettingsLook.on), .missing: ("exclamationmark.triangle.fill", SettingsLook.warn),
@@ -168,9 +201,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         let text = SettingsLook.label(line.text, size: 11.5, weight: .regular, color: line.mark == .missing ? SettingsLook.warn : SettingsLook.quiet, wraps: true)
         var views: [NSView] = [icon, text]
         if let title = line.button {
-            let b = PillButton(title)
-            b.press(self, #selector(needPressed(_:)))
-            b.identifier = NSUserInterfaceItemIdentifier(id)
+            let b = needButton(id, title)
             views.append(b)
         }
         let stack = NSStackView(views: views)
@@ -305,13 +336,21 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             warn(tr("config.toml has lines Condu doesn't understand:") + problems)
         }
         if page.id == "island" { pin(stage()) }
+        if page.id == "permissions" {
+            pin(SettingsLook.label(tr("Condu works without any of these; only what needs one is missing."), size: 12.5, weight: .regular, color: SettingsLook.quiet, wraps: true))
+        }
 
         for box in page.boxes {
             let rows = box.rows.filter { !idle.contains($0.id) }
-            var lines = box.folds && !unfolded ? [] : rows.map { rowView($0, values[$0.id]) }
-            if page.tab == .ai { lines = [assistants(rows, values)] }
+            let news = rows.filter { $0.key.hasPrefix("news-") }
+            var lines: [NSView]
+            if box.folds, !unfolded { lines = [] } else if page.tab == .ai { lines = [assistants(rows, values)] } else if case .fixedKeys? = rows.first?.control {
+                lines = [keyList(rows)]
+            } else {
+                lines = (news.isEmpty ? [] : [tidings(news)]) + rows.filter { !news.contains($0) }.map { rowView($0, values[$0.id]) }
+            }
             if box.folds { lines.insert(fold(box, rows, values), at: 0) }
-            add(boxView(box.folds ? "" : box.title, lines), to: content)
+            add(boxView(!news.isEmpty ? trf("New in Condu {}", News.version) : box.folds || box.title.isEmpty ? "" : tr(box.title), lines), to: content)
             if box.folds, unfolded, rows.count < box.rows.count - 1 {
                 let note = SettingsLook.label(tr("The closed island and the thin line have no sizes here: the notch of this Mac decides them."), size: 11.5, weight: .regular,
                                               color: SettingsLook.quiet, wraps: true)
@@ -330,8 +369,9 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// The page's name; on a tab's page also whether the island shows it.
     private func heading(_ page: SettingsPage, _ values: [String: SettingValue]) -> NSView {
-        let title = SettingsLook.label(page.id == "news" ? trf("New in Condu {}", News.version) : tr(page.title), size: 28)
+        let title = SettingsLook.label(page.id == "about" ? "Condu" : tr(page.title), size: 28)
         title.font = Painter.font(28, .heavy, round: true)
+        if page.id == "about" { return badge(title) }
         guard let row = page.shown, let control = makeControl(row, values[row.id]) else { return title }
         let words = SettingsLook.label(tr("Show in the island"), size: 12.5, color: SettingsLook.quiet)
         control.identifier = NSUserInterfaceItemIdentifier(row.id)
@@ -339,6 +379,23 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         let line = NSStackView(views: [title, NSView(), words, control])
         line.spacing = 10
         words.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return line
+    }
+
+    /// Condu's icon, its name and its version.
+    private func badge(_ title: NSTextField) -> NSView {
+        let icon = NSImageView()
+        icon.image = NSApp.applicationIconImage
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.setAccessibilityElement(false)
+        NSLayoutConstraint.activate([icon.widthAnchor.constraint(equalToConstant: 68), icon.heightAnchor.constraint(equalToConstant: 68)])
+        let words = NSStackView(views: [title, SettingsLook.label(trf("Version {}", conduVersion), color: SettingsLook.quiet),
+                                        SettingsLook.label(tr("A Dynamic Island for the Mac. Free and open source."), size: 11.5, weight: .regular, color: SettingsLook.quiet)])
+        words.orientation = .vertical
+        words.alignment = .leading
+        words.spacing = 1
+        let line = NSStackView(views: [icon, words])
+        line.spacing = 14
         return line
     }
 
@@ -410,7 +467,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         }
         fill(ground, with: inner)
         guard !title.isEmpty else { return ground }
-        let words = SettingsLook.label(tr(title), size: 12, weight: .bold, color: SettingsLook.quiet)
+        let words = SettingsLook.label(title, size: 12, weight: .bold, color: SettingsLook.quiet)
         let whole = NSStackView()
         whole.orientation = .vertical
         whole.alignment = .leading
@@ -489,30 +546,35 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     private func rowView(_ row: SettingRow, _ value: SettingValue?) -> NSView {
         if case .colours(let sets) = row.control { return colours(sets, value) }
+        if row.id == "action.defaults", asking { return question() }
         let box = NSView()
         box.translatesAutoresizingMaskIntoConstraints = false
 
-        let label = SettingsLook.label(row.id == "action.version" ? "Condu \(conduVersion)" : row.table == SettingsModel.mutedTable ? row.label : tr(row.label))
+        let label = SettingsLook.label(row.id == "action.update" ? "Condu \(conduVersion)" : row.table == SettingsModel.mutedTable ? row.label : tr(row.label))
         box.addSubview(label)
 
         var detail: NSTextField?
-        let detailText = row.id == "action.version" ? tr("A Dynamic Island for the Mac. Free and open source.")
-            : says(row.id)?.detail ?? tr(row.detail)
+        var detailText = says(row.id)?.detail ?? tr(row.detail)
+        if recording == row.id { detailText = keyHint ?? tr("If nothing happens, macOS or another app has these keys.") }
+        if row.id == "action.defaults", let name = kept { detailText = trf("The settings until now are in {}.", name) }
         if !detailText.isEmpty {
-            let d = SettingsLook.label(detailText, size: 11.5, weight: .regular, color: SettingsLook.quiet, wraps: true)
+            let d = SettingsLook.label(detailText, size: 11.5, weight: .regular, color: recording == row.id && keyHint != nil ? SettingsLook.warn : SettingsLook.quiet, wraps: true)
             box.addSubview(d)
             detail = d
         }
 
-        let control = makeControl(row, value)
+        // On the page that lists the permissions, what there is to do or to know stands at the right.
+        let asks = row.table == SettingsModel.permissionTable ? needs[row.id] : nil
+        let control = asks.map { $0.button == nil ? needView(row.id, $0) : needButton(row.id, $0.button!) } ?? makeControl(row, value)
         var trailing = box.trailingAnchor
         if let c = control {
             c.translatesAutoresizingMaskIntoConstraints = false
             c.identifier = NSUserInterfaceItemIdentifier(row.id)
+            c.setContentCompressionResistancePriority(.required, for: .horizontal)
             // (A button says its own title; a slider stands beside its number.)
             if case .button = row.control {
                 if row.table == SettingsModel.mutedTable { c.setAccessibilityLabel("\((c as? NSButton)?.title ?? ""): \(row.label)") }
-            } else { ((c as? NSStackView)?.views.first ?? c).setAccessibilityLabel(label.stringValue) }
+            } else if asks == nil, row.control != .keys { ((c as? NSStackView)?.views.first ?? c).setAccessibilityLabel(label.stringValue) }
             box.addSubview(c)
             NSLayoutConstraint.activate([
                 c.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -14),
@@ -536,7 +598,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             ])
             lowest = d
         }
-        if let line = needs[row.id] {
+        if var line = needs[row.id], asks == nil || asks?.button != nil {
+            if asks != nil { line.button = nil }
             let v = needView(row.id, line)
             box.addSubview(v)
             NSLayoutConstraint.activate([
@@ -548,6 +611,78 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         }
         lowest.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: lowest === label ? -12 : -10).isActive = true
         return box
+    }
+
+    /// Keys that are not set here, close together: what each does, and where.
+    private func keyList(_ rows: [SettingRow]) -> NSView {
+        let list = NSStackView(views: rows.map { row in
+            guard case .fixedKeys(let keys) = row.control else { return NSView() }
+            let caps = NSStackView(views: keys.map { KeyCap($0) }), label = SettingsLook.label(tr(row.label), size: 12.5)
+            caps.spacing = 4
+            let place = SettingsLook.label(row.detail.components(separatedBy: ", ").filter { !$0.isEmpty }.map { tr($0) }.joined(separator: ", "), size: 11.5, color: SettingsLook.quiet)
+            place.setContentCompressionResistancePriority(.required, for: .horizontal)
+            let left = NSStackView(views: [caps, NSView()])
+            left.spacing = 0
+            left.widthAnchor.constraint(equalToConstant: 122).isActive = true
+            let line = NSStackView(views: [left, label, NSView(), place])
+            line.spacing = 8
+            line.edgeInsets = NSEdgeInsets(top: 0, left: 14, bottom: 0, right: 14)
+            NSLayoutConstraint.activate([line.heightAnchor.constraint(equalToConstant: 33), line.widthAnchor.constraint(equalToConstant: SettingsController.width)])
+            return line
+        })
+        list.orientation = .vertical
+        list.alignment = .leading
+        list.spacing = 0
+        list.edgeInsets = NSEdgeInsets(top: 6, left: 0, bottom: 6, right: 0)
+        return list
+    }
+
+    /// What a version brought, two lines beside each other.
+    private func tidings(_ rows: [SettingRow]) -> NSView {
+        let half = (SettingsController.width - 28 - 20) / 2
+        let cells: [NSView] = rows.map { row in
+            let title = SettingsLook.label(tr(row.label), size: 12.5, weight: .semibold, wraps: true), words = SettingsLook.label(tr(row.detail), size: 11.5, weight: .regular, color: SettingsLook.quiet, wraps: true)
+            let cell = NSStackView(views: [title, words])
+            cell.orientation = .vertical
+            cell.alignment = .leading
+            cell.spacing = 1
+            for v in [cell, title, words] { v.widthAnchor.constraint(equalToConstant: half).isActive = true }
+            return cell
+        }
+        let grid = NSStackView(views: stride(from: 0, to: cells.count, by: 2).map { i in
+            let line = NSStackView(views: Array(cells[i..<min(i + 2, cells.count)]))
+            line.alignment = .top
+            line.spacing = 20
+            return line
+        })
+        grid.orientation = .vertical
+        grid.alignment = .leading
+        grid.spacing = 10
+        grid.edgeInsets = NSEdgeInsets(top: 12, left: 14, bottom: 13, right: 14)
+        return grid
+    }
+
+    /// Asked before all settings go back.
+    private func question() -> NSView {
+        let ground = GroundView(SettingsLook.warnGround, radius: 16), title = SettingsLook.label(tr("Put all settings back?"), weight: .bold)
+        let words = SettingsLook.label(tr("Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml."),
+                                       size: 11.5, weight: .regular, color: SettingsLook.quiet, wraps: true)
+        let no = PillButton(tr("Cancel")), yes = PillButton(tr("Put them back"), main: true)
+        for (b, id) in [(no, "defaults.no"), (yes, "defaults.yes")] {
+            b.identifier = NSUserInterfaceItemIdentifier(id)
+            b.press(self, #selector(answered(_:)))
+        }
+        let buttons = NSStackView(views: [no, yes])
+        buttons.translatesAutoresizingMaskIntoConstraints = false
+        for v in [title, words, buttons] as [NSView] { ground.addSubview(v) }
+        NSLayoutConstraint.activate([
+            title.leadingAnchor.constraint(equalTo: ground.leadingAnchor, constant: 14), title.topAnchor.constraint(equalTo: ground.topAnchor, constant: 12),
+            words.leadingAnchor.constraint(equalTo: title.leadingAnchor), words.trailingAnchor.constraint(equalTo: ground.trailingAnchor, constant: -14),
+            words.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
+            buttons.trailingAnchor.constraint(equalTo: words.trailingAnchor), buttons.topAnchor.constraint(equalTo: words.bottomAnchor, constant: 10),
+            buttons.bottomAnchor.constraint(equalTo: ground.bottomAnchor, constant: -12),
+        ])
+        return ground
     }
 
     /// The assistants with their pictures, two beside each other.
@@ -681,7 +816,19 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             let b = PillButton(says(row.id)?.button ?? tr(title))
             b.press(self, #selector(clicked(_:)))
             return b
-        case .info, .colours:
+        case .keys:
+            guard case .string(let combo)? = value else { return nil }
+            let waits = recording == row.id, b = PillButton(waits ? tr("Cancel") : tr("Change"))
+            b.identifier = NSUserInterfaceItemIdentifier(row.id + ".change")
+            b.setAccessibilityLabel("\(b.title): \(tr(row.label))")
+            b.press(self, #selector(changeKey(_:)))
+            let caps: [NSView] = waits ? [KeyCap(tr("Press the new keys, or ⌫ for none"), waits: true)]
+                : combo.isEmpty ? [SettingsLook.label(tr("None"), size: 12.5, color: SettingsLook.quiet)] : Hotkeys.caps(combo).map { KeyCap($0) }
+            let stack = NSStackView(views: caps + [b])
+            stack.spacing = 4
+            stack.setCustomSpacing(8, after: caps.last!)
+            return stack
+        case .info, .colours, .fixedKeys:
             return nil
         }
     }
@@ -721,6 +868,17 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         guard let id = sender.identifier?.rawValue else { return }
         guard let v = sender.selectedItem?.representedObject as? String else { return pickFolder(for: id) }
         apply(id, .string(v))
+    }
+
+    /// Presses the button `id` of the page on view; false when it has none. (For the end-to-end tests.)
+    func press(button id: String) -> Bool {
+        guard let b = SettingsController.find(NSUserInterfaceItemIdentifier(id), in: holder) as? NSButton else { return false }
+        b.performClick(nil)
+        return true
+    }
+
+    private static func find(_ id: NSUserInterfaceItemIdentifier, in view: NSView) -> NSView? {
+        view.identifier == id && view is NSControl ? view : view.subviews.lazy.compactMap { find(id, in: $0) }.first
     }
 
     /// "Choose a folder…" in the row `id`. (Also the way the tests press it.)
@@ -777,9 +935,48 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         refresh()
     }
 
+    /// "Change" beside a combination of keys, or "Cancel" while a new one is waited for.
+    @objc private func changeKey(_ sender: NSButton) {
+        guard let id = sender.identifier?.rawValue.dropLast(".change".count) else { return }
+        recording = recording == String(id) ? nil : String(id)
+        fill()
+    }
+
+    /// A key was pressed while a new combination is waited for. (Internal: also the way the tests press one.)
+    func pressed(_ key: UInt16, _ flags: NSEvent.ModifierFlags) {
+        guard let id = recording else { return }
+        var new: String?
+        switch Hotkeys.pressed(key, flags) {
+        case .cancel: break
+        case .none: new = ""
+        case .hint(let words):
+            keyHint = words
+            return fill()
+        case .combo(let combo):
+            let other = id == "search.hotkey" ? store.config.screenshots.hotkey : store.config.search.hotkey, shown = Hotkeys.shown(combo)
+            guard Hotkeys.shown(other) != shown, freeKey(combo) else {
+                keyHint = Hotkeys.shown(other) == shown ? trf("{} is Condu's other key already.", shown) : trf("{} can't be used: something else has it.", shown)
+                return fill()
+            }
+            new = combo
+        }
+        recording = nil
+        if let new = new { apply(id, .string(new)) }
+        fill()
+    }
+
+    @objc private func answered(_ sender: NSButton) {
+        asking = false
+        if sender.identifier?.rawValue == "defaults.yes" { kept = store.reset() }
+        refresh()
+    }
+
     @objc private func clicked(_ sender: NSButton) {
         guard let id = sender.identifier?.rawValue, let row = SettingsModel.row(id, store.config) else { return }
-        if row.table == SettingsModel.mutedTable { apply(id, .bool(false)) } else { onAction?(row.key) }
+        if row.key == "defaults" {
+            (asking, kept) = (true, nil)
+            fill()
+        } else if row.table == SettingsModel.mutedTable { apply(id, .bool(false)) } else { onAction?(row.key) }
     }
 
     public func controlTextDidChange(_ note: Notification) {
@@ -794,7 +991,15 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         soon { [weak self] in self?.apply(id, .string(text)) }
     }
 
+    /// The keys go to another window now: a new combination can't come.
+    public func windowDidResignKey(_ notification: Notification) {
+        guard recording != nil else { return }
+        recording = nil
+        fill()
+    }
+
     public func windowWillClose(_ notification: Notification) {
+        (recording, asking, kept) = (nil, false, nil)
         window?.makeFirstResponder(nil)
         looks?.invalidate()
         looks = nil

@@ -52,7 +52,6 @@ Copy the ICS link, then press Paste link.	Sao chép liên kết ICS, rồi nhấ
 Copy the link, then press Paste link.	Sao chép liên kết, rồi nhấn Dán liên kết.
 Copy “Secret address in iCal format”, then press Paste link.	Sao chép “Địa chỉ bí mật ở định dạng iCal” (“Secret address in iCal format”), rồi nhấn Dán liên kết.
 Couldn't save the picture	Không thể lưu ảnh
-Data & about	Dữ liệu và giới thiệu
 Disconnect	Ngắt kết nối
 Display	Hiển thị
 Drizzle	Mưa phùn
@@ -421,7 +420,6 @@ Same as the Mac	Giống máy Mac
 Start when I log in	Khởi động khi tôi đăng nhập
 Show the menu bar icon	Hiện biểu tượng trên thanh menu
 Without it, open Condu again from Applications to get to Settings.	Nếu không có, hãy mở lại Condu từ thư mục Ứng dụng để vào Cài đặt.
-With several screens: where the island goes.	Khi có nhiều màn hình: nơi đặt island.
 Where the pointer is	Nơi có con trỏ
 The main screen	Màn hình chính
 The one picked below	Màn hình chọn bên dưới
@@ -440,6 +438,45 @@ When nothing is going on	Khi không có gì diễn ra
 Island	Island
 The island's colours	Màu của island
 While the island is closed	Khi island đóng
+With several screens	Khi có nhiều màn hình
+Sound and keyboard	Âm thanh và bàn phím
+Connections and charging	Kết nối và sạc
+For all of them	Cho tất cả
+Those with two lines stay three times as long.	Loại hai dòng ở lại lâu gấp ba.
+Keys and help	Phím và trợ giúp
+In every app	Trong mọi ứng dụng
+Pressed again, it closes.	Nhấn lần nữa thì đóng.
+Volume keys	Phím âm lượng
+Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.	Condu có trả lời chúng không được chọn ở trang cửa sổ bật lên. Cùng ⇧⌥ chúng đi một phần tư bước.
+While the island is open	Khi island mở
+Closes the island	Đóng island
+Goes through the results	Di chuyển qua các kết quả
+Opens the result, copies the answer of a sum	Mở kết quả, sao chép đáp số phép tính
+Shows the file in Finder	Hiện tệp trong Finder
+Adds what you wrote	Thêm điều bạn đã viết
+Goes from day to day and week to week	Đi qua từng ngày, từng tuần
+Help	Trợ giúp
+The guide	Hướng dẫn
+Every tab and every setting. On GitHub, in English.	Mọi thẻ và mọi cài đặt. Trên GitHub, bằng tiếng Anh.
+About Condu	Giới thiệu Condu
+Data and settings	Dữ liệu và cài đặt
+Back to the default settings	Trở về cài đặt mặc định
+Your notes and your other data stay.	Ghi chú và dữ liệu khác của bạn vẫn còn.
+Put back…	Đặt lại…
+It opens Search in every app.	Mở Tìm kiếm trong mọi ứng dụng.
+Version {}	Phiên bản {}
+Put all settings back?	Đặt lại mọi cài đặt?
+Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml.	Ghi chú, việc cần làm, lịch sử bảng nhớ tạm, lịch bạn theo dõi và các quyền vẫn còn. Cài đặt hiện tại được giữ cạnh config.toml.
+Put them back	Đặt lại
+If nothing happens, macOS or another app has these keys.	Nếu không có gì xảy ra, macOS hoặc ứng dụng khác đang giữ các phím đó.
+The settings until now are in {}.	Cài đặt trước đây nằm trong {}.
+Change	Đổi
+Press the new keys, or ⌫ for none	Nhấn phím mới, ⌫ là không có
+{} is Condu's other key already.	{} đã là phím kia của Condu.
+{} can't be used: something else has it.	Không dùng được {}: đã có thứ khác giữ.
+Hold ⌃, ⌥ or ⌘ with it.	Giữ thêm ⌃, ⌥ hoặc ⌘.
+⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.	⌘ đứng một mình là của các ứng dụng. Giữ thêm ⌃, ⌥ hoặc ⇧.
+That key can't be used.	Không dùng được phím đó.
 When the pointer comes	Khi con trỏ đến
 Fine tuning	Tinh chỉnh
 Put these back	Đặt lại các mục này
@@ -489,7 +526,6 @@ Keep at most	Lưu tối đa
 Keep copies from password managers too	Lưu cả bản sao từ trình quản lý mật khẩu
 They are encrypted for your account. Off: they are left out.	Chúng được mã hóa cho tài khoản của bạn. Khi tắt, chúng bị bỏ qua.
 Key	Phím
-Such as alt+space or cmd+shift+k; empty for none.	Ví dụ alt+space hoặc cmd+shift+k; để trống nếu không dùng.
 Find files too	Tìm cả tệp
 Place for the weather	Địa điểm xem thời tiết
 Only this goes to Open-Meteo.	Chỉ thông tin này được gửi đến Open-Meteo.
@@ -510,7 +546,6 @@ Show in Finder	Hiển thị trong Finder
 Every setting, as text.	Mọi cài đặt, dưới dạng văn bản.
 Look now	Kiểm tra ngay
 Permissions	Quyền
-What macOS lets Condu do	Những gì macOS cho phép Condu
 Condu works without any of these; only what needs one is missing.	Condu vẫn hoạt động khi không có các quyền này; chỉ thiếu tính năng cần đến chúng.
 Full Disk Access	Quyền truy cập đầy đủ vào ổ đĩa
 Screen Recording	Ghi màn hình
@@ -582,12 +617,11 @@ Mute this app	Tắt tiếng ứng dụng này
 Unmute this app	Bật tiếng lại
 Eject the disk	Đẩy đĩa ra
 The screenshots' folder	Thư mục ảnh chụp
-What's new	Có gì mới
 New in Condu {}	Có gì mới trong Condu {}
 Condu {} is installed	Đã cài đặt Condu {}
 Click to see what's new	Bấm để xem có gì mới
 A new look in every tab	Giao diện mới trong mọi tab
-What matters most stands large at the left. Pick the colours on the Look page.	Thông tin quan trọng nhất hiện lớn ở bên trái. Chọn màu ở trang Giao diện.
+What matters most stands large at the left. Pick the colours in Settings, Island.	Thông tin quan trọng nhất hiện lớn ở bên trái. Chọn màu ở Cài đặt, Island.
 All tabs in one row at the top	Mọi tab nằm trên một hàng ở trên cùng
 One click each. Rest the pointer on one and it says its name.	Mỗi tab chỉ một lần bấm. Để con trỏ trên tab để xem tên.
 The island's lower edge shows how far something is	Cạnh dưới của island cho biết tiến độ

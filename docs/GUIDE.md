@@ -43,7 +43,7 @@ Condu can install a newer version of itself, from this project's
   fails, nothing is changed. What is checked is in
   [SECURITY.md](../SECURITY.md#updates).
 - After an update the island says once that it is installed. A click shows what is
-  new; **Settings, What's new** keeps it.
+  new; **Settings, About Condu** keeps it.
 - Condu has to lie where you may write, such as Applications if you are the
   Mac's administrator.
 
@@ -476,9 +476,15 @@ permission from macOS it says whether that is there, with a button while it isn'
 | **Island** | its colours, the accent and the opacity; the shape; what it shows closed when nothing is going on; hiding in fullscreen; how fast it opens and closes; under **Fine tuning** its sizes, with a button that puts them back | [The island](#the-island) |
 | **Tabs** | each tab: whether the island shows it, and what it can be set to (below) | [The tabs](#the-tabs) |
 | **Popups** | which popups show and for how long, and whether Condu answers the volume keys | [The island](#the-island) |
+| **Keys and help** | the two keys that work in every app, by pressing the new ones; it lists the others and opens this guide | [Keys](#keys) |
 | **Permissions** | nothing: it lists what macOS lets Condu do, with a button beside what it doesn't | [Permissions](#permissions) |
-| **What's new** | nothing: what the last version with something to tell brought, and a button to every change on GitHub | [Updates](#updates) |
-| **Data & about** | nothing: the version, the data folder, `config.toml` and what is wrong in it | [Your data](#your-data) |
+| **About Condu** | nothing: what the last version with something to tell brought, the data folder, `config.toml` and what is wrong in it, and a button that puts all settings back | [Updates](#updates), [Your data](#your-data) |
+
+**All settings back.** **About Condu, Back to the default settings** asks once more, then
+puts back every setting but those of the clipboard: with less room its history would be
+cut. Your notes, tasks, followed calendars and permissions stay. The settings you had are
+kept as `config before.toml` in the data folder; to have them again, copy its text into
+`config.toml`.
 
 At the top of **Island** stands the island itself, open or closed as you choose. It
 follows a slider while you drag it; the real one changes when you let go. A size that
@@ -500,7 +506,7 @@ off faint in it. Click one for its settings:
 | **Clipboard** | whether a history is kept, how much of it, and copies from password managers |
 | **Notifications** | whether the Mac's notifications are read, whether a new one shows on the closed island, and the apps you muted |
 
-**The same in a file.** Edit `config.toml` (**Settings, Data & about** opens
+**The same in a file.** Edit `config.toml` (**Settings, About Condu** opens
 it) in any editor and the island follows at once. A typo never stops it: the
 problem is listed on that page, and the default is used for that line. If the
 file can't be read as a whole, the settings in force stay and nothing is
@@ -637,14 +643,15 @@ target = "https://example.com/"          # or the path of an app: "/Applications
 ⌥Space is registered with macOS' own hot key service, which needs no
 permission: Condu is told when the combination is pressed and sees no other
 key. While Condu runs it is Condu's alone: another app that wants the same
-combination doesn't hear it until Condu quits. Change it with `hotkey` under
-`[search]` in `config.toml`
-(`"ctrl+shift+k"`, for instance; a key always needs something held with it), or
-set it to `""` for none. If macOS refuses the combination (another app has it
+combination doesn't hear it until Condu quits. Change it in
+**Settings, Keys and help**: press **Change**, then the new keys. ⌫ is no key at all,
+Esc leaves it as it is. A key needs ⌃, ⌥ or ⌘ with it, and ⌘ alone belongs to the apps.
+In `config.toml` it is `hotkey` under `[search]` (`"ctrl+shift+k"`, for instance, or
+`""` for none). If macOS refuses the combination (another app has it
 for itself alone, or it is no combination at all), the island says so once; pick
 another one.
-The screenshot key is the same kind of key: change it with `hotkey` under
-`[screenshots]` or in **Settings, Tabs, Tools**.
+The screenshot key is the same kind of key, and is changed in the same place; in the
+file it is `hotkey` under `[screenshots]`.
 
 The volume keys are different: macOS hands them only to an app you added under
 Accessibility. What Condu is handed then is under [Permissions](#permissions).
@@ -780,11 +787,11 @@ Everything Condu keeps for itself is in one folder:
 `~/Library/Application Support/Condu/`. (What lies elsewhere is under
 [Permissions](#permissions): a key in the Keychain and, on macOS 12, the
 file that starts Condu at login.)
-**Settings, Data & about** shows it in Finder.
+**Settings, About Condu** shows it in Finder.
 
 | What | Where |
 |---|---|
-| [Settings](#settings) | `config.toml` |
+| [Settings](#settings) | `config.toml`, and as they were before you put them all back: `config before.toml` |
 | Which tab was open last, and which version of Condu ran | `state.json` |
 | Notes (at most 100) | `notes.json` |
 | Tasks (at most 300) | `todos.json` |

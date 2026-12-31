@@ -190,6 +190,31 @@ import Testing
         #expect(try app.readConfig() == after)
     }
 
+    @Test func aKeyIsPressedInSettingsAndAllGoesBackWhileTheNotesStay() throws {
+        let app = try Condu(config: "theme = \"rose\"\n[clipboard]\nmax_items = 900\n")
+        let field = try #require(try app.open("notes").strings("fields").first { $0.hasPrefix("note.") })
+        try app.type(field, "Paint for the fence")
+        try app.send("close")
+        func values() throws -> [String: Any] { try app.send("config").dict("values") }
+        try app.send("settings", ["page": "keys", "button": "search.hotkey.change"])
+        // ⌘K belongs to the apps: it goes on waiting. Then ⌃⌥K.
+        try app.send("settings", ["page": "keys", "key": [40, 1 << 20]])
+        #expect(try values().string("search.hotkey") == "alt+space")
+        try app.send("settings", ["page": "keys", "key": [40, 1 << 18 | 1 << 19]])
+        #expect(try values().string("search.hotkey") == "ctrl+alt+k")
+        try app.send("settings", ["page": "keys", "button": "action.guide"])
+        #expect(try app.opened() == ["https://github.com/enesonmez/condu/blob/main/docs/GUIDE.md"])
+        let before = try app.readConfig()
+        try app.send("settings", ["page": "about", "button": "action.defaults"])
+        #expect(try app.readConfig() == before)
+        try app.send("settings", ["page": "about", "button": "defaults.yes"])
+        let now = try values()
+        #expect(now.string("theme") == "petrol" && now.string("search.hotkey") == "alt+space" && now["clipboard.max_items"] as? Double == 900)
+        #expect(try String(contentsOf: app.data.appendingPathComponent("config before.toml"), encoding: .utf8) == before)
+        try app.restart()
+        #expect(try values().string("theme") == "petrol" && app.panel("notes")["count"] as? Int == 1)
+    }
+
     @Test func theSettingsWindowOpensOnEveryPage() throws {
         let app = try Condu()
         for page in SettingsModel.pages() {

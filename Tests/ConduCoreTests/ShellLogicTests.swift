@@ -176,8 +176,9 @@ import Testing
 
 @Suite struct SettingsModelTests {
     @Test func everyRowHasItsOwnIdAndAValue() {
-        let rows = SettingsModel.pages().flatMap(\.rows)
-        #expect(Set(rows.map(\.id)).count == rows.count)
+        // (The two keys stand twice: with the other keys, and with what else their tab can be set to.)
+        let rows = SettingsModel.pages().flatMap(\.rows), twice = Dictionary(grouping: rows, by: \.id).filter { $0.value.count > 1 }
+        #expect(Set(twice.keys) == ["search.hotkey", "screenshots.hotkey"] && twice.values.allSatisfy { $0.count == 2 && $0.allSatisfy { $0.control == .keys } })
         let values = SettingsModel.values(Config())
         for row in rows where row.table != SettingsModel.actionTable && row.table != SettingsModel.permissionTable {
             #expect(values[row.id] != nil, "no value for \(row.id)")
@@ -260,7 +261,7 @@ import Testing
 
     @Test func eachTabHasAPageOfItsOwnAndTheRestAreListed() {
         let pages = SettingsModel.pages()
-        #expect(pages.compactMap(\.tab) == PanelID.standard && pages.filter { $0.tab == nil }.map(\.id) == ["general", "island", "tabs", "popups", "permissions", "news", "about"])
+        #expect(pages.compactMap(\.tab) == PanelID.standard && pages.filter { $0.tab == nil }.map(\.id) == ["general", "island", "tabs", "popups", "keys", "permissions", "about"])
         #expect(Set(pages.map(\.id)).count == pages.count)
         for page in pages where page.id != SettingsModel.tabsPage {
             #expect(!page.boxes.isEmpty && page.boxes.allSatisfy { !$0.rows.isEmpty }, "\(page.id)")
@@ -270,7 +271,7 @@ import Testing
     /// Sizes that do nothing are not shown: which do depends on the shape and on the Mac's screens.
     @Test func aSizeThatDoesNothingIsLeftOut() {
         var config = Config()
-        #expect(SettingsModel.idle(config, notched: false) == ["island.top_offset"])
+        #expect(SettingsModel.idle(config, notched: false) == ["island.top_offset", "general.fixed_screen"])
         #expect(SettingsModel.idle(config, notched: true).isSuperset(of: ["island.collapsed_w", "island.collapsed_h", "island.slim_w", "island.slim_h", "island.top_offset"]))
         // It is as the island has it: on a notch they change nothing, without one they do.
         let notch = ScreenInfo(id: "n", width: 1470, height: 956, notchX: 645, notchWidth: 180, notchHeight: 32, menuBarHeight: 32), plain = ScreenInfo(id: "p", width: 1920, height: 1080, menuBarHeight: 0)
@@ -281,7 +282,9 @@ import Testing
         }
         #expect(Placement.layout(plain, other, .collapsed) != Placement.layout(plain, config.island, .collapsed))
         config.island.shape = .floating
-        #expect(SettingsModel.idle(config, notched: true).isEmpty)
+        #expect(SettingsModel.idle(config, notched: true) == ["general.fixed_screen"])
+        config.general.follow = .fixed
+        #expect(SettingsModel.idle(config, notched: true).isEmpty, "now a screen can be picked")
     }
 
     @Test func buttonsAreNotWritten() throws {

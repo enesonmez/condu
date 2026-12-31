@@ -87,6 +87,26 @@ public final class ConfigStore {
         return written
     }
 
+    /// All settings go back to what Condu came with. The file as it was stays beside the new one; what it is called is
+    /// the answer, nil when nothing was changed because that couldn't be kept. A file that can't be read is mended by it.
+    /// What the clipboard keeps stays set: with less room the next copy would throw old ones away.
+    func reset() -> String? {
+        let kept = FileGate.freeName(in: gate.dataDir, base: "config before", ext: "toml"), usual = SettingsModel.values(Config()), now = SettingsModel.values(config)
+        var fresh = ConfigStore.starter
+        for row in SettingsModel.pages().flatMap(\.rows) where row.table == "clipboard" && now[row.id] != usual[row.id] {
+            if let v = now[row.id], let e = SettingsModel.edit(row, v, config: config) { fresh = ConfigEdit.set(fresh, table: e.table, key: e.key, value: e.literal) }
+        }
+        do {
+            try gate.copy(url, to: kept)
+            try gate.write(fresh, to: url)
+        } catch {
+            shut = true
+            return nil
+        }
+        if reload() { onChange?() }
+        return kept.lastPathComponent
+    }
+
     private func write(_ table: String, _ key: String, _ value: String) -> Bool {
         let next = ConfigEdit.set(text, table: table, key: key, value: value)
         let found = Config.parse(next).1

@@ -356,6 +356,19 @@ extension FakeHost {
         #expect(Hotkeys.shown("cmd+k") == "⌘K")
     }
 
+    @Test func whatIsPressedIsWrittenAsItIsReadBack() {
+        #expect(Hotkeys.caps("ctrl+shift+4") == ["⌃", "⇧", "4"] && Hotkeys.caps("") == [])
+        for combo in ["alt+space", "ctrl+shift+4", "ctrl+alt+shift+cmd+k", "alt+f5", "ctrl+return", "alt+tab"] {
+            let (key, held) = Hotkeys.parse(combo, layout: nil)!
+            var flags: NSEvent.ModifierFlags = []
+            for (bit, flag) in [(256, .command), (512, .shift), (2048, .option), (4096, .control)] as [(UInt32, NSEvent.ModifierFlags)] where held & bit != 0 { flags.insert(flag) }
+            // (An F key and an arrow come with a flag of their own.)
+            #expect(Hotkeys.pressed(UInt16(key), flags.union(.function), layout: nil) == .combo(combo))
+        }
+        #expect(Hotkeys.pressed(53, [], layout: nil) == .cancel && Hotkeys.pressed(51, [], layout: nil) == .none)
+        #expect(Hotkeys.pressed(53, .option, layout: nil) == .combo("alt+escape"))
+    }
+
     /// A letter is the key that has it in the user's own keyboard layout. (macOS' layouts are only read, none is switched to.)
     @Test func aLetterMeansTheKeyThatHasItOnTheUsersKeyboard() throws {
         func layout(_ name: String) throws -> Data {
@@ -410,10 +423,10 @@ extension FakeHost {
         #expect(keys.set("test", "") {})
         // The other way round Condu hears of it, and can say so.
         let other = try elsewhere(false)
-        #expect(other.answer == "0" && !keys.set("test", combo) {})
+        #expect(other.answer == "0" && !keys.set("test", combo) {} && !keys.free(combo))
         other.program.terminate()
         other.program.waitUntilExit()
-        #expect(keys.set("test", combo) {}, "free again")
+        #expect(keys.free(combo) && keys.set("test", combo) {}, "free again, and asking didn't keep it")
     }
 
     /// No key is really taken: `take` stands in for macOS, which gives a combination to one asker at a time.

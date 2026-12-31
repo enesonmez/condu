@@ -105,18 +105,18 @@ finished only when its own states are drawn and tested as before.
 From somebody who tried it: what a tab or button does shows only by trying, and the
 keys nowhere.
 
-- [ ] **Settings drawn anew,** seven pages in place of fourteen, in the Mac's light and dark
+- [x] **Settings drawn anew,** seven pages in place of fourteen, in the Mac's light and dark
       ([design/settings.py](../design/settings.py)); `config.toml` stays as it is:
   - [x] the window, with boxes in place of one list; the island's page with the island itself on
         it, its colours to click, and its sizes folded away with a button back to the defaults;
         each tab's settings under the island's row of signs; what has no effect is hidden, what
         was on the wrong page moved, times are in seconds;
-  - [ ] General, Popups, Permissions and About as drawn; a key is set by pressing it, not by
+  - [x] General, Popups, Permissions and About as drawn; a key is set by pressing it, not by
         writing "ctrl+shift+4".
-- [ ] **Back to the default settings,** one button in Settings, Data & about. It asks once
+- [x] **Back to the default settings,** one button in Settings, About Condu. It asks once
       more, and keeps the old `config.toml` beside the new one. Notes, lists, the
-      clipboard's history, followed calendars and permissions stay.
-- [ ] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
+      clipboard's history and its settings, followed calendars and permissions stay.
+- [x] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
       key as it is set now, in readable form, and a button that opens the guide.
 - [ ] **What an update brings, before it is installed.** Today "Condu … is out" names only the
       number. The lines would come in the updates' file and have to be signed with it.

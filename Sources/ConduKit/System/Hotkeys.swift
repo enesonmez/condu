@@ -76,6 +76,43 @@ public final class Hotkeys {
         return k
     }()
 
+    /// What was pressed where a new combination is waited for.
+    enum Pressed: Equatable {
+        case combo(String)
+        /// ⌫: no key at all.
+        case none
+        case cancel
+        /// Why it can't be one, in the user's language.
+        case hint(String)
+    }
+
+    static func pressed(_ key: UInt16, _ flags: NSEvent.ModifierFlags, layout: Data? = currentLayout) -> Pressed {
+        let held = flags.intersection([.control, .option, .shift, .command])
+        if held.isEmpty, Int(key) == kVK_Escape { return .cancel }
+        if held.isEmpty, Int(key) == kVK_Delete || Int(key) == kVK_ForwardDelete { return .none }
+        // Alone or with ⇧ it would be missing from everything the user writes.
+        guard !held.subtracting(.shift).isEmpty else { return .hint(tr("Hold ⌃, ⌥ or ⌘ with it.")) }
+        guard held != .command else { return .hint(tr("⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.")) }
+        let words = [(NSEvent.ModifierFlags.control, "ctrl"), (.option, "alt"), (.shift, "shift"), (.command, "cmd")].filter { held.contains($0.0) }.map(\.1)
+        // Whatever `parse` reads as this very key: a letter is where the user's keyboard has it.
+        let names = keyCodes.keys.filter { !["enter", "esc"].contains($0) }.sorted()
+        let found = names.lazy.map { (words + [$0]).joined(separator: "+") }.first { parse($0, layout: layout)?.key == UInt32(key) }
+        return found.map(Pressed.combo) ?? .hint(tr("That key can't be used."))
+    }
+
+    /// Whether macOS would give the combination now: asked by taking it for a moment.
+    func free(_ combo: String) -> Bool {
+        let given = set("trial", combo) {}
+        set("trial", "") {}
+        return given
+    }
+
+    /// The same, each key by itself: "⌥", "Space".
+    static func caps(_ text: String) -> [String] {
+        let all = shown(text), signs = all.prefix { "⌃⌥⇧⌘".contains($0) }
+        return signs.map(String.init) + (all.count > signs.count ? [String(all.dropFirst(signs.count))] : [])
+    }
+
     /// How a combination is shown: "⌥Space".
     public static func shown(_ text: String) -> String {
         let parts = text.lowercased().split(separator: "+").map { $0.trimmingCharacters(in: .whitespaces) }

@@ -357,7 +357,7 @@ private final class Dragged: NSObject, NSDraggingInfo {
         island.show(AppServices.news)
         #expect(island.popup == AppServices.news && said == 0, "the Notifications tab doesn't keep it")
         island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero))
-        #expect(pages == ["news"] && island.popup == nil && !island.isOpen)
+        #expect(pages == ["about"] && island.popup == nil && !island.isOpen)
         // One without Settings behind it is kept, as before.
         island.show(reminder)
         #expect(said == 1)
@@ -450,7 +450,7 @@ private final class Dragged: NSObject, NSDraggingInfo {
         island.timeJumped()
         #expect(island.popup == AppServices.news, "and doesn't go from under the pointer")
         island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero))
-        #expect(pages == ["news"] && !island.isOpen && island.popup == nil)
+        #expect(pages == ["about"] && !island.isOpen && island.popup == nil)
         says(.mouseExited, away)
         // Not clicked, it goes once the pointer has left.
         island.show(AppServices.news)

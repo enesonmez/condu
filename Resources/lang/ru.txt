@@ -51,7 +51,6 @@ Copy the ICS link, then press Paste link.	Скопируйте ссылку ICS 
 Copy the link, then press Paste link.	Скопируйте ссылку и нажмите «Вставить ссылку».
 Copy “Secret address in iCal format”, then press Paste link.	Скопируйте «Закрытый адрес в формате iCal» и нажмите «Вставить ссылку».
 Couldn't save the picture	Не удалось сохранить изображение
-Data & about	Данные и сведения
 Disconnect	Отключиться
 Display	Дисплей
 Drizzle	Морось
@@ -421,7 +420,6 @@ Same as the Mac	Как на Mac
 Start when I log in	Запускать при входе в систему
 Show the menu bar icon	Показывать значок в строке меню
 Without it, open Condu again from Applications to get to Settings.	Без него параметры можно открыть, снова запустив Condu из папки «Программы».
-With several screens: where the island goes.	Где показывать остров, если экранов несколько.
 Where the pointer is	Где находится указатель
 The main screen	Основной экран
 The one picked below	Выбранный ниже
@@ -440,6 +438,45 @@ When nothing is going on	Когда ничего не происходит
 Island	Остров
 The island's colours	Цвета острова
 While the island is closed	Пока остров закрыт
+With several screens	При нескольких экранах
+Sound and keyboard	Звук и клавиатура
+Connections and charging	Подключения и зарядка
+For all of them	Для всех
+Those with two lines stay three times as long.	Двухстрочные держатся втрое дольше.
+Keys and help	Клавиши и справка
+In every app	В любом приложении
+Pressed again, it closes.	Повторное нажатие закрывает.
+Volume keys	Клавиши громкости
+Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.	Отвечает ли на них Condu, задаётся на странице всплывающих окон. С ⇧⌥ шаг вчетверо меньше.
+While the island is open	Пока остров открыт
+Closes the island	Закрывает остров
+Goes through the results	Переходит по результатам
+Opens the result, copies the answer of a sum	Открывает результат, копирует ответ вычисления
+Shows the file in Finder	Показывает файл в Finder
+Adds what you wrote	Добавляет написанное
+Goes from day to day and week to week	Переходит по дням и неделям
+Help	Справка
+The guide	Руководство
+Every tab and every setting. On GitHub, in English.	Все вкладки и все настройки. На GitHub, на английском.
+About Condu	О Condu
+Data and settings	Данные и настройки
+Back to the default settings	Вернуть настройки по умолчанию
+Your notes and your other data stay.	Заметки и другие данные останутся.
+Put back…	Вернуть…
+It opens Search in every app.	Открывает поиск в любом приложении.
+Version {}	Версия {}
+Put all settings back?	Вернуть все настройки?
+Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml.	Заметки, задачи, история буфера обмена, ваши календари и разрешения останутся. Нынешние настройки сохранятся рядом с config.toml.
+Put them back	Вернуть
+If nothing happens, macOS or another app has these keys.	Если ничего не происходит, эти клавиши заняты macOS или другим приложением.
+The settings until now are in {}.	Прежние настройки — в файле {}.
+Change	Изменить
+Press the new keys, or ⌫ for none	Нажмите клавиши, ⌫ — без клавиш
+{} is Condu's other key already.	{} — это уже другая клавиша Condu.
+{} can't be used: something else has it.	{} использовать нельзя: сочетание занято.
+Hold ⌃, ⌥ or ⌘ with it.	Удерживайте вместе с ней ⌃, ⌥ или ⌘.
+⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.	⌘ без других клавиш занята приложениями. Удерживайте ещё ⌃, ⌥ или ⇧.
+That key can't be used.	Эту клавишу использовать нельзя.
 When the pointer comes	Когда подходит указатель
 Fine tuning	Тонкая настройка
 Put these back	Вернуть исходные
@@ -489,7 +526,6 @@ Keep at most	Хранить не более
 Keep copies from password managers too	Сохранять и копии из менеджеров паролей
 They are encrypted for your account. Off: they are left out.	Они шифруются для вашей учетной записи. Если выключено, они не сохраняются.
 Key	Клавиши
-Such as alt+space or cmd+shift+k; empty for none.	Например, alt+space или cmd+shift+k; пусто — без клавиш.
 Find files too	Искать и файлы
 Place for the weather	Место для погоды
 Only this goes to Open-Meteo.	В Open-Meteo отправляется только это.
@@ -510,7 +546,6 @@ Show in Finder	Показать в Finder
 Every setting, as text.	Все параметры в виде текста.
 Look now	Проверить
 Permissions	Разрешения
-What macOS lets Condu do	Что macOS разрешает Condu
 Condu works without any of these; only what needs one is missing.	Condu работает и без них; недоступно лишь то, для чего нужно разрешение.
 Full Disk Access	Доступ к диску
 Screen Recording	Запись экрана
@@ -582,12 +617,11 @@ Mute this app	Заглушить это приложение
 Unmute this app	Включить уведомления
 Eject the disk	Извлечь диск
 The screenshots' folder	Папка снимков экрана
-What's new	Что нового
 New in Condu {}	Что нового в Condu {}
 Condu {} is installed	Condu {} установлена
 Click to see what's new	Нажмите, чтобы узнать, что нового
 A new look in every tab	Новый вид каждой вкладки
-What matters most stands large at the left. Pick the colours on the Look page.	Самое важное показано крупно слева. Цвета можно выбрать на странице «Оформление».
+What matters most stands large at the left. Pick the colours in Settings, Island.	Самое важное показано крупно слева. Цвета можно выбрать в параметрах, «Остров».
 All tabs in one row at the top	Все вкладки в одном ряду вверху
 One click each. Rest the pointer on one and it says its name.	До каждой один щелчок. Задержите указатель, и появится название.
 The island's lower edge shows how far something is	Нижний край острова показывает ход

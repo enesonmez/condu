@@ -51,7 +51,6 @@ Copy the ICS link, then press Paste link.	ICS 링크를 복사한 다음 링크 
 Copy the link, then press Paste link.	링크를 복사한 다음 링크 붙여넣기를 누르세요.
 Copy “Secret address in iCal format”, then press Paste link.	“iCal 형식의 비공개 주소”를 복사한 다음 링크 붙여넣기를 누르세요.
 Couldn't save the picture	사진을 저장할 수 없습니다
-Data & about	데이터 및 정보
 Disconnect	연결 끊기
 Display	디스플레이
 Drizzle	이슬비
@@ -421,7 +420,6 @@ Same as the Mac	Mac과 동일
 Start when I log in	로그인할 때 시작
 Show the menu bar icon	메뉴 막대 아이콘 표시
 Without it, open Condu again from Applications to get to Settings.	끄면 설정을 열 때 응용 프로그램에서 Condu를 다시 여세요.
-With several screens: where the island goes.	화면이 여러 개일 때 아일랜드를 표시할 위치입니다.
 Where the pointer is	포인터가 있는 화면
 The main screen	기본 화면
 The one picked below	아래에서 선택한 화면
@@ -440,6 +438,45 @@ When nothing is going on	표시할 내용이 없을 때
 Island	아일랜드
 The island's colours	아일랜드 색상
 While the island is closed	아일랜드가 닫혀 있을 때
+With several screens	화면이 여러 개일 때
+Sound and keyboard	소리와 키보드
+Connections and charging	연결과 충전
+For all of them	모두에 적용
+Those with two lines stay three times as long.	두 줄짜리는 세 배 오래 표시됩니다.
+Keys and help	키와 도움말
+In every app	모든 앱에서
+Pressed again, it closes.	다시 누르면 닫힙니다.
+Volume keys	음량 키
+Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.	Condu가 응답할지는 팝업 페이지에서 정합니다. ⇧⌥와 함께 누르면 4분의 1 단계씩 움직입니다.
+While the island is open	아일랜드가 열려 있을 때
+Closes the island	아일랜드를 닫습니다
+Goes through the results	결과 사이를 이동합니다
+Opens the result, copies the answer of a sum	결과를 열고, 계산의 답은 복사합니다
+Shows the file in Finder	Finder에서 파일을 보여 줍니다
+Adds what you wrote	입력한 내용을 추가합니다
+Goes from day to day and week to week	날짜와 주 사이를 이동합니다
+Help	도움말
+The guide	안내서
+Every tab and every setting. On GitHub, in English.	모든 탭과 모든 설정. GitHub에서 영어로 제공됩니다.
+About Condu	Condu 정보
+Data and settings	데이터와 설정
+Back to the default settings	기본 설정으로 되돌리기
+Your notes and your other data stay.	메모와 다른 데이터는 그대로 남습니다.
+Put back…	되돌리기…
+It opens Search in every app.	모든 앱에서 검색을 엽니다.
+Version {}	버전 {}
+Put all settings back?	모든 설정을 되돌릴까요?
+Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml.	메모, 할 일, 클립보드 기록, 구독한 캘린더, 권한은 그대로 남습니다. 지금 설정은 config.toml 옆에 보관됩니다.
+Put them back	되돌리기
+If nothing happens, macOS or another app has these keys.	아무 일도 없으면 macOS나 다른 앱이 그 키를 쓰고 있는 것입니다.
+The settings until now are in {}.	이전 설정은 {}에 있습니다.
+Change	변경
+Press the new keys, or ⌫ for none	새 키를 누르세요 (⌫는 없음)
+{} is Condu's other key already.	{}는 이미 Condu의 다른 키입니다.
+{} can't be used: something else has it.	{}는 쓸 수 없습니다. 다른 곳에서 쓰고 있습니다.
+Hold ⌃, ⌥ or ⌘ with it.	⌃, ⌥ 또는 ⌘와 함께 누르세요.
+⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.	⌘만 쓰는 조합은 앱의 것입니다. ⌃, ⌥ 또는 ⇧도 함께 누르세요.
+That key can't be used.	그 키는 쓸 수 없습니다.
 When the pointer comes	포인터를 올렸을 때
 Fine tuning	세부 조정
 Put these back	기본값으로 되돌리기
@@ -489,7 +526,6 @@ Keep at most	최대 보관 개수
 Keep copies from password managers too	암호 관리 앱에서 복사한 항목도 보관
 They are encrypted for your account. Off: they are left out.	사용자 계정용으로 암호화됩니다. 끄면 보관되지 않습니다.
 Key	키
-Such as alt+space or cmd+shift+k; empty for none.	예: alt+space, cmd+shift+k. 비워 두면 사용 안 함.
 Find files too	파일도 찾기
 Place for the weather	날씨 지역
 Only this goes to Open-Meteo.	Open-Meteo에는 이것만 전송됩니다.
@@ -510,7 +546,6 @@ Show in Finder	Finder에서 보기
 Every setting, as text.	모든 설정을 텍스트로 봅니다.
 Look now	지금 확인
 Permissions	권한
-What macOS lets Condu do	macOS에서 Condu에 허용한 항목
 Condu works without any of these; only what needs one is missing.	하나도 허용하지 않아도 Condu는 작동합니다. 권한이 필요한 기능만 빠집니다.
 Full Disk Access	전체 디스크 접근 권한
 Screen Recording	화면 기록
@@ -582,12 +617,11 @@ Mute this app	이 앱 음소거
 Unmute this app	음소거 해제
 Eject the disk	디스크 추출
 The screenshots' folder	스크린샷 폴더
-What's new	새로운 기능
 New in Condu {}	Condu {}의 새로운 기능
 Condu {} is installed	Condu {} 설치됨
 Click to see what's new	클릭하여 새로운 기능 보기
 A new look in every tab	모든 탭의 새로운 디자인
-What matters most stands large at the left. Pick the colours on the Look page.	가장 중요한 정보가 왼쪽에 크게 표시됩니다. 색상은 외관 페이지에서 고르세요.
+What matters most stands large at the left. Pick the colours in Settings, Island.	가장 중요한 정보가 왼쪽에 크게 표시됩니다. 색상은 설정의 아일랜드에서 고르세요.
 All tabs in one row at the top	모든 탭을 맨 위 한 줄에
 One click each. Rest the pointer on one and it says its name.	클릭 한 번이면 됩니다. 포인터를 올려 두면 이름이 나타납니다.
 The island's lower edge shows how far something is	아일랜드의 아래쪽 가장자리가 진행 상태를 표시

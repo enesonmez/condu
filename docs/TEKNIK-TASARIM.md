@@ -391,7 +391,7 @@ tutar. Ayarlar'a götüren (`settings:…`) bunun dışındadır: tıklanmazsa i
   tür ve aralık dışı değer `ConfigProblem` olarak toplanır; o anahtar için
   varsayılan (ya da aralığa çekilmiş değer) kullanılır. Dosyanın tümünü
   kullanılmaz kılan bir sorun (söz dizimi hatası, UTF-8 olmayan metin)
-  `wholeFile` ile işaretlenir. Sorunlar Ayarlar'ın "Data & about" sayfasında
+  `wholeFile` ile işaretlenir. Sorunlar Ayarlar'ın "About Condu" sayfasında
   gösterilir.
 - **`ConfigStore`:** dosyayı açılışta okur; veri klasörünü ve dosyayı
   `DispatchSource` ile izler (kimi düzenleyici yeni dosya yazıp eskisinin üstüne
@@ -545,8 +545,21 @@ kutular. Parçalar `SettingsParts.swift`'tedir.
 - "Start when I log in" yalnızca dosyaya yazılır; gerisi bölüm 22'de, "Oturum
   açılışında başlatma" altındadır.
 
-Listedeki sayfalar: General, Island, Tabs, Popups, Permissions, What's new, Data &
-about. 0.4.0'a kadar on dört sayfaydı ve her sekmenin sayfası listede dururdu.
+Listedeki sayfalar: General, Island, Tabs, Popups, Keys and help, Permissions, About
+Condu. 0.4.0'a kadar on dört sayfaydı ve her sekmenin sayfası listede dururdu.
+
+- **Tuş, basılarak değişir.** "Change" beklemeye geçer (`recording`): basılan tuşları
+  pencerenin kendi izleyicisi alır, Condu'nun kayıtlı tuşları o sırada bırakılır
+  (`AppServices.holdHotkeys`), yoksa basılan ⌥Space aramayı açardı. `Hotkeys.pressed`
+  basılanı `config.toml`'daki yazıya çevirir ve olmayanı nedeniyle geri çevirir: yanında
+  ⌃, ⌥ ya da ⌘ olmayan, yalnız ⌘'li, yazıya dökülemeyen. macOS'in vermediği bileşim
+  bir an denenerek anlaşılır (`Hotkeys.free`). Yenisi olana kadar eskisi geçerlidir;
+  pencere öne geçmekten çıkınca ya da sayfa değişince bekleme biter. macOS'in kendi
+  aldığı tuşlar (⌘Space gibi) pencereye hiç gelmez, satır bunu söyler.
+- **Bütün ayarlar geri** (`ConfigStore.reset`): önce `config.toml` boş bir ada kopyalanır
+  (`config before.toml`, `config before 2.toml`…; hiçbiri üzerine yazılmaz), sonra yenisi
+  yazılır. Kopya yazılamazsa hiçbir şey değişmez. `[clipboard]` korunur, çünkü daha az
+  yer bir sonraki kopyada geçmişi kırpardı. Okunamayan bir dosyayı da bu düzeltir.
 
 "What's new" satırları uygulamayla gelir (`ConduCore/News.swift`); internete
 sorulmaz. Güncellemeden sonraki ilk açılışta `AppServices.start` bir kez pop-up
@@ -575,7 +588,7 @@ JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; 
 | `type`, `key`, `keyboard`, `scroll`, `drop` | alana yaz; adanın tuşu; uygulamaya gerçek bir tuş basışı gönder (kısayollar için); tekerlek; dosya bırak |
 | `shot` | adanın görselini PNG olarak yaz (yol `FileGate`'ten geçer) |
 | `popup`, `clock`, `fullscreen`, `menubar`, `lock`, `emoji`, `pause` | pop-up göster; saati ileri sar; tam ekran say; menü çubuğunda dolu yerleri (`told`: çubuk kaydı diye; `sees`: simgeler görülüyor mu) söyle; Mac'i kilitli say; emoji penceresini açık say; duraklat |
-| `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), klasör seçtir (`folder`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
+| `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), klasör seçtir (`folder`), sayfadaki bir düğmeye bas (`button`), beklenen tuşa bas (`key`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
 | `panel`, `opened`, `service`, `quit` | sekmenin özeti (`debugState`); açılmak istenen bağlantılar; uygulama hizmetleri; çık |
 
 Komutlar yeni bir yol açmaz: tıklama, çizilen bölgeler arasında aranır ve gerçek

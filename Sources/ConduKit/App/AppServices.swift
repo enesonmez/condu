@@ -170,6 +170,17 @@ public enum AppServices {
         }
     }
 
+    /// While a new key is waited for in Settings the old ones are let go: pressed, they are to arrive there.
+    static func holdHotkeys(_ hold: Bool, _ app: ConduApp) {
+        guard app.options.e2eSocket == nil else { return }
+        if hold {
+            Hotkeys.shared.removeAll()
+            hotkeys = [:]
+        } else {
+            syncHotkeys(app)
+        }
+    }
+
     /// `take` registers a key and says whether macOS gave it. (Internal, for the tests, which take none.)
     static func syncHotkeys(_ cfg: Config, show: (Popup) -> Void, take: (String, String) -> Bool) {
         let wanted = ["search": cfg.panelOrder.contains(.search) ? cfg.search.hotkey : "",
@@ -229,7 +240,7 @@ public enum AppServices {
     /// Said once after an update: where to read what is new.
     static var news: Popup {
         Popup(kind: .message, symbols: ["sparkles"], title: trf("Condu {} is installed", conduVersion), body: tr("Click to see what's new"),
-              action: Action("settings", "news"), canWait: true, key: "news")
+              action: Action("settings", "about"), canWait: true, key: "news")
     }
 
     private(set) static var updater: Updater?
@@ -308,6 +319,7 @@ public enum AppServices {
                 updater.look(at: app.store.config.update.feed)
             }
         case "changes": URL(string: "https://github.com/enesonmez/condu/releases").map(app.island.open)
+        case "guide": URL(string: "https://github.com/enesonmez/condu/blob/main/docs/GUIDE.md").map(app.island.open)
         case "calendars":
             // The list of followed calendars is in the Calendar tab.
             guard app.store.config.panelOrder.contains(.calendar) else {

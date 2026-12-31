@@ -38,6 +38,7 @@ permission were also tried by hand, on one Mac; what was not is in the
 | What | Where | For how long |
 |---|---|---|
 | Your settings | `config.toml` | until you delete it |
+| Your settings as they were, if you put them all back | `config before.toml`, `config before 2.toml`… | until you delete them |
 | The name of the tab that was last open, and the version of Condu that ran last | `state.json` | until you delete it |
 | The notes you write (at most 100) | `notes.json` | until you delete them |
 | The tasks you write (at most 300) | `todos.json` | until you delete them |

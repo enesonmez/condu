@@ -103,7 +103,7 @@ import Testing
         Thread.sleep(forTimeInterval: 0.3)
         #expect(try app.state()["open"] as? Bool == false)
         #expect(try app.click("popup")["popup"] == nil)
-        #expect(try app.send("settings").string("page") == "news")
+        #expect(try app.send("settings").string("page") == "about")
         try app.send("settings", ["open": false])
         try app.send("service", ["settingsAction": "changes"])
         #expect(try app.opened() == ["https://github.com/enesonmez/condu/releases"])

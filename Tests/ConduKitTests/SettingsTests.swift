@@ -175,45 +175,37 @@ import Testing
     private func aTurn(_ mode: RunLoop.Mode = .default) { RunLoop.main.run(mode: mode, before: Date(timeIntervalSinceNow: 0.05)) }
 
     @Test func theNextControlKeepsTheKeyboardWhenWhatWasWrittenIsTaken() throws {
-        let (mac, w) = try following("tools")
-        mac.states[.screenRecording] = .allowed
-        mac.settings.lookAtPermissions()
-        let key = try control(NSTextField.self, "screenshots.hotkey", w)
+        let (mac, w) = try following("widgets")
+        let key = try control(NSTextField.self, "widgets.place", w)
         #expect(w.makeFirstResponder(key))
         var editor = try #require(w.firstResponder as? NSTextView)
-        editor.insertText("ctrl+shift+5", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        editor.insertText("Lisbon", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
         // On to the next one, as Tab goes with keyboard navigation switched on in macOS.
-        #expect(w.makeFirstResponder(try control(NSPopUpButton.self, "screenshots.folder", w)))
+        #expect(w.makeFirstResponder(try control(NSPopUpButton.self, "widgets.unit", w)))
         aTurn()
-        #expect(mac.settings.store.config.screenshots.hotkey == "ctrl+shift+5")
-        #expect(w.firstResponder === (try control(NSPopUpButton.self, "screenshots.folder", w)))
+        #expect(mac.settings.store.config.widgets.place == "Lisbon")
+        #expect(w.firstResponder === (try control(NSPopUpButton.self, "widgets.unit", w)))
         // And back.
-        #expect(w.makeFirstResponder(try control(NSTextField.self, "screenshots.hotkey", w)))
+        #expect(w.makeFirstResponder(try control(NSTextField.self, "widgets.place", w)))
         // Written in and left there, with the caret in the middle: so it stays when the file is edited elsewhere.
         editor = try #require(w.firstResponder as? NSTextView)
-        editor.insertText("ctrl+shift+6", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        editor.insertText("Porto and", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
         editor.setSelectedRange(NSRange(location: 2, length: 3))
-        #expect(mac.settings.store.set(table: "screenshots", key: "copy", value: "false"))
+        #expect(mac.settings.store.set(table: "widgets", key: "unit", value: "\"celsius\""))
         aTurn()
         editor = try #require(w.firstResponder as? NSTextView)
-        let copy = try control(SwitchButton.self, "screenshots.copy", w)
-        #expect(copy.state == .off)
-        #expect(written(w) == "screenshots.hotkey" && editor.string == "ctrl+shift+6")
+        #expect(try control(NSPopUpButton.self, "widgets.unit", w).titleOfSelectedItem == "°C")
+        #expect(written(w) == "widgets.place" && editor.string == "Porto and")
         #expect(editor.selectedRange() == NSRange(location: 2, length: 3))
-        #expect(mac.settings.store.config.screenshots.hotkey == "ctrl+shift+5", "not finished yet, so not taken")
-        mac.draw("tools", "settings/tools-writing")
-        // A permission taken back meanwhile does it no harm either.
-        mac.states[.screenRecording] = .refused
-        mac.settings.lookAtPermissions()
-        #expect(mac.changes == 2 && written(w) == "screenshots.hotkey")
-        #expect((w.firstResponder as? NSTextView)?.string == "ctrl+shift+6")
+        #expect(mac.settings.store.config.widgets.place == "Lisbon", "not finished yet, so not taken")
+        mac.draw("widgets", "settings/widgets-writing")
         // Another page is opened: it counts as finished.
         mac.settings.prepare(page: "general")
         aTurn()
-        #expect(mac.settings.store.config.screenshots.hotkey == "ctrl+shift+6")
-        mac.settings.prepare(page: "tools")
-        let again = try control(NSTextField.self, "screenshots.hotkey", w)
-        #expect(again.stringValue == "ctrl+shift+6" && written(w) == nil)
+        #expect(mac.settings.store.config.widgets.place == "Porto and")
+        mac.settings.prepare(page: "widgets")
+        let again = try control(NSTextField.self, "widgets.place", w)
+        #expect(again.stringValue == "Porto and" && written(w) == nil)
         // Going through the pages with the arrow keys leaves the keyboard with their list.
         let root = try #require(w.contentView), list = try #require(Self.all(NSTableView.self, in: root).first)
         #expect(w.makeFirstResponder(list))
@@ -331,11 +323,11 @@ import Testing
     }
 
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
-        let (mac, w) = try following("search")
-        let key = try control(NSTextField.self, "search.hotkey", w)
-        #expect(w.makeFirstResponder(key))
-        #expect(mac.settings.store.set(table: "search", key: "hotkey", value: "\"cmd+shift+k\""))
-        #expect(written(w) == "search.hotkey" && (w.firstResponder as? NSTextView)?.string == "cmd+shift+k")
+        let (mac, w) = try following("widgets")
+        let place = try control(NSTextField.self, "widgets.place", w)
+        #expect(w.makeFirstResponder(place))
+        #expect(mac.settings.store.set(table: "widgets", key: "place", value: "\"Porto\""))
+        #expect(written(w) == "widgets.place" && (w.firstResponder as? NSTextView)?.string == "Porto")
         // The window is closed on it: nothing else is written, and nothing goes round and round.
         let before = mac.settings.store.text
         mac.settings.close()
@@ -502,6 +494,87 @@ import Testing
         #expect(try control(NSButton.self, "preview.open", w).state == .on && control(NSButton.self, "preview.closed", w).state == .off)
     }
 
+    /// Pressed, not written: what can't be one is said, and the old one holds until there is a new one.
+    @Test func aKeyIsChangedByPressingIt() throws {
+        let (mac, w) = try following("keys")
+        var held: [Bool] = [], taken: Set<String> = []
+        mac.settings.onRecording = { held.append($0) }
+        mac.settings.freeKey = { !taken.contains($0) }
+        func says(_ words: String) -> Bool { Self.all(NSTextField.self, in: w.contentView!).contains { $0.stringValue == words } }
+        func caps() -> [String] { Self.all(KeyCap.self, in: w.contentView!).compactMap { $0.accessibilityValue() as? String } }
+        func change() throws { try control(NSButton.self, "search.hotkey.change", w).performClick(nil) }
+        var hotkey: String { mac.settings.store.config.search.hotkey }
+        #expect(try caps().prefix(5) == ["⌥", "Space", "⌃", "⇧", "4"] && control(NSButton.self, "search.hotkey.change", w).accessibilityLabel() == "Change: Search")
+        mac.settings.pressed(49, .command)
+        #expect(hotkey == "alt+space", "nobody waits for one")
+        try change()
+        #expect(mac.settings.recording == "search.hotkey" && held == [true] && caps().first == "Press the new keys, or ⌫ for none")
+        #expect(says("If nothing happens, macOS or another app has these keys."))
+        mac.draw("keys", "settings/keys-waiting")
+        // K: alone, with ⇧, with ⌘ alone; an arrow; Condu's other key; one that something else has.
+        taken = ["ctrl+alt+k"]
+        for (key, flags, why) in [(40, [], "Hold ⌃, ⌥ or ⌘ with it."), (40, .shift, "Hold ⌃, ⌥ or ⌘ with it."), (40, .command, "⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well."),
+                                  (126, .option, "That key can't be used."), (21, [.control, .shift], "⌃⇧4 is Condu's other key already."),
+                                  (40, [.control, .option], "⌃⌥K can't be used: something else has it.")] as [(UInt16, NSEvent.ModifierFlags, String)] {
+            mac.settings.pressed(key, flags)
+            #expect(says(why) && mac.settings.recording != nil && hotkey == "alt+space", "\(why)")
+        }
+        mac.draw("keys", "settings/keys-refused")
+        mac.settings.pressed(40, [.command, .shift])
+        #expect(hotkey == "shift+cmd+k" && mac.settings.recording == nil && held == [true, false] && caps().prefix(3) == ["⇧", "⌘", "K"])
+        // Esc and "Cancel" leave it, ⌫ takes it away.
+        try change()
+        mac.settings.pressed(53, [])
+        try change()
+        try change()
+        #expect(hotkey == "shift+cmd+k" && held == [true, false, true, false, true, false])
+        try change()
+        mac.settings.pressed(51, [])
+        #expect(hotkey.isEmpty && says("None") && mac.settings.store.problems.isEmpty)
+        // Whatever ends the waiting gives Condu its keys back: another page, another window, the window closed.
+        for end in [{ mac.settings.prepare(page: "general") }, { mac.settings.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification)) }, { mac.settings.close() }] {
+            mac.settings.prepare(page: "keys")
+            try change()
+            #expect(held.last == true)
+            end()
+            #expect(mac.settings.recording == nil && held.last == false)
+        }
+        // The same key stands on its tab's page.
+        mac.settings.prepare(page: "search")
+        mac.draw("search", "settings/search")
+        #expect(try control(NSButton.self, "search.hotkey.change", w).isEnabled)
+    }
+
+    @Test func allSettingsGoBackAndTheOldOnesAreKept() throws {
+        let before = "theme = \"rose\"  # mine\n[clipboard]\nmax_items = 900\nenabled = false\n[island]\nexpanded_w = 900\n[widgets]\nplace = \"Porto\"\n"
+        let (mac, w) = try following("about", before)
+        let store = mac.settings.store, folder = mac.host.gate.dataDir
+        func files() throws -> [String] { try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".toml") }.sorted() }
+        func press(_ id: String) throws { try control(NSButton.self, id, w).performClick(nil) }
+        try press("action.defaults")
+        #expect(mac.settings.asking && store.text == before, "it asks first")
+        mac.draw("about", "settings/about-asks")
+        try press("defaults.no")
+        #expect(try !mac.settings.asking && store.text == before && files() == ["config.toml"])
+        try press("action.defaults")
+        try press("defaults.yes")
+        #expect(store.config.theme == "petrol" && store.config.island.expandedW == 660 && store.config.widgets.place.isEmpty && store.problems.isEmpty)
+        #expect(store.config.clipboard.maxItems == 900 && !store.config.clipboard.enabled, "with less room its history would be cut")
+        #expect(try files() == ["config before.toml", "config.toml"] && String(contentsOf: folder.appendingPathComponent("config before.toml"), encoding: .utf8) == before)
+        mac.draw("about", "settings/about-done")
+        #expect(Self.all(NSTextField.self, in: w.contentView!).contains { $0.stringValue == "The settings until now are in config before.toml." })
+        // A second time: nothing that was kept is written over. And a file that can't be read is mended.
+        try mac.host.gate.write(Data("[island\n".utf8), to: store.url)
+        store.reload()
+        #expect(store.stuck && store.reset() == "config before 2.toml" && !store.stuck)
+        #expect(try String(contentsOf: folder.appendingPathComponent("config before.toml"), encoding: .utf8) == before)
+        // Where the old ones can't be kept nothing changes.
+        #expect(store.set(table: "", key: "theme", value: "\"rose\""))
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
+        #expect(store.reset() == nil && store.config.theme == "rose" && store.shut)
+    }
+
     /// The island's row of signs, also those it doesn't show; each opens the settings of its tab.
     @Test func eachTabIsOneClickAway() throws {
         let (mac, w) = try following("tabs", "panels = [\"notes\", \"music\"]\n")
@@ -569,7 +642,7 @@ import Testing
 
     @Test func aScrollBarStandsOnlyWhereThereIsSomethingToScroll() throws {
         let mac = Mac()
-        mac.settings.prepare(page: "news")
+        mac.settings.prepare(page: "todo")
         let root = try #require(mac.settings.window?.contentView)
         let views = Self.all(NSScrollView.self, in: root)
         func bars(_ page: String) -> [Bool] {
@@ -580,7 +653,7 @@ import Testing
             for v in views { v.tile() }
             return views.map { !($0.verticalScroller?.isHidden ?? true) }
         }
-        #expect(bars("news") == [false, false], "the list of pages and a short page need none")
+        #expect(bars("todo") == [false, false], "the list of pages and a short page need none")
         #expect(bars("island") == [false, true], "a long page does")
     }
 

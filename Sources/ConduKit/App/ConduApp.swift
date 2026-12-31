@@ -92,6 +92,8 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings = SettingsController(store: store)
         settings.onAction = { [weak self] in self?.settingsAction($0) }
         settings.says = { [weak self] in $0 == "action.update" ? self.map { AppServices.updateWords($0.store.config.update.feed) } : nil }
+        settings.onRecording = { [weak self] on in self.map { AppServices.holdHotkeys(on, $0) } }
+        settings.freeKey = { [weak self] combo in self?.options.e2eSocket != nil || Hotkeys.shared.free(combo) }
         settings.wallpaper = { [weak self] in self?.island.wallpaperTheme }
         settings.pickFolder = { [weak self] done in
             self?.island.services.picker.chooseFolder { url in
@@ -179,6 +181,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(item)
         }
         add(tr("Settings…"), #selector(openSettings), key: ",")
+        add(tr("Keys and help"), #selector(openHelp))
         add(island.paused ? tr("Show the island again") : tr("Pause the island"), #selector(togglePause),
             symbol: island.paused ? "play.fill" : "pause.fill")
         menu.addItem(.separator())
@@ -188,6 +191,10 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc public func openSettings() {
         settings.show()
+    }
+
+    @objc private func openHelp() {
+        settings.show(page: "keys")
     }
 
     @objc private func togglePause() {

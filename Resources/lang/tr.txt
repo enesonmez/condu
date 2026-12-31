@@ -52,7 +52,6 @@ Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayıp “Ba
 Copy the link, then press Paste link.	Bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres”i kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Couldn't save the picture	Resim kaydedilemedi
-Data & about	Veriler ve hakkında
 Disconnect	Bağlantıyı kes
 Display	Ekran
 Drizzle	Çisenti
@@ -421,7 +420,6 @@ Same as the Mac	Mac ile aynı
 Start when I log in	Oturum açınca başlat
 Show the menu bar icon	Menü çubuğu simgesini göster
 Without it, open Condu again from Applications to get to Settings.	Simge yokken Ayarlar'a ulaşmak için Condu'yu Uygulamalar'dan yeniden açın.
-With several screens: where the island goes.	Birden çok ekranda adanın nerede duracağı.
 Where the pointer is	İmlecin olduğu ekran
 The main screen	Ana ekran
 The one picked below	Aşağıda seçilen
@@ -440,6 +438,45 @@ When nothing is going on	Bir şey olmuyorken
 Island	Ada
 The island's colours	Adanın renkleri
 While the island is closed	Ada kapalıyken
+With several screens	Birden çok ekranda
+Sound and keyboard	Ses ve klavye
+Connections and charging	Bağlantılar ve şarj
+For all of them	Hepsi için
+Those with two lines stay three times as long.	İki satırlı olanlar üç katı kalır.
+Keys and help	Tuşlar ve yardım
+In every app	Her uygulamada
+Pressed again, it closes.	Bir daha basınca kapanır.
+Volume keys	Ses tuşları
+Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.	Condu'nun yanıt verip vermeyeceği Açılır pencereler sayfasında seçilir. ⇧⌥ ile birlikte çeyrek adım giderler.
+While the island is open	Ada açıkken
+Closes the island	Adayı kapatır
+Goes through the results	Sonuçlarda gezer
+Opens the result, copies the answer of a sum	Sonucu açar, hesabın yanıtını kopyalar
+Shows the file in Finder	Dosyayı Finder'da gösterir
+Adds what you wrote	Yazdığınızı ekler
+Goes from day to day and week to week	Günler ve haftalar arasında gezer
+Help	Yardım
+The guide	Kılavuz
+Every tab and every setting. On GitHub, in English.	Her sekme ve her ayar. GitHub'da, İngilizce.
+About Condu	Condu hakkında
+Data and settings	Veriler ve ayarlar
+Back to the default settings	Varsayılan ayarlara dön
+Your notes and your other data stay.	Notlarınıza ve öteki verilerinize dokunmaz.
+Put back…	Döndür…
+It opens Search in every app.	Ara'yı her uygulamada açar.
+Version {}	Sürüm {}
+Put all settings back?	Bütün ayarlar ilk hâline dönsün mü?
+Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml.	Notlarınız, görevleriniz, pano geçmişiniz, takvimleriniz ve izinleriniz kalır. Bugünkü ayarlarınız da config.toml'un yanında saklanır.
+Put them back	İlk hâline döndür
+If nothing happens, macOS or another app has these keys.	Bir şey olmuyorsa bu tuşlar macOS'in ya da başka bir uygulamanındır.
+The settings until now are in {}.	Önceki ayarlarınız {} dosyasında.
+Change	Değiştir
+Press the new keys, or ⌫ for none	Yeni tuşlara basın, ⌫ ise tuş yok
+{} is Condu's other key already.	{} zaten Condu'nun öteki tuşu.
+{} can't be used: something else has it.	{} kullanılamıyor, başka bir şeye ait.
+Hold ⌃, ⌥ or ⌘ with it.	Onunla birlikte ⌃, ⌥ ya da ⌘ basılı tutun.
+⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.	Tek başına ⌘ uygulamalarındır. ⌃, ⌥ ya da ⇧ de basılı tutun.
+That key can't be used.	Bu tuş kullanılamıyor.
 When the pointer comes	İmleç üzerine gelince
 Fine tuning	İnce ayar
 Put these back	Bunları ilk hâline döndür
@@ -489,7 +526,6 @@ Keep at most	En çok sakla
 Keep copies from password managers too	Parola yöneticilerinden kopyalananları da sakla
 They are encrypted for your account. Off: they are left out.	Hesabınız için şifrelenir. Kapalıyken hiç alınmazlar.
 Key	Tuş
-Such as alt+space or cmd+shift+k; empty for none.	Örneğin alt+space ya da cmd+shift+k; boşsa tuş yok.
 Find files too	Dosyaları da bul
 Place for the weather	Hava durumu için yer
 Only this goes to Open-Meteo.	Open-Meteo'ya yalnızca bu gider.
@@ -510,7 +546,6 @@ Show in Finder	Finder'da göster
 Every setting, as text.	Bütün ayarlar, metin olarak.
 Look now	Şimdi bak
 Permissions	İzinler
-What macOS lets Condu do	macOS'in Condu'ya izin verdikleri
 Condu works without any of these; only what needs one is missing.	Condu bunların hiçbiri olmadan da çalışır; yalnızca izni gereken özellik eksik kalır.
 Full Disk Access	Tam Disk Erişimi
 Screen Recording	Ekran Kaydı
@@ -582,12 +617,11 @@ Mute this app	Bu uygulamayı sustur
 Unmute this app	Sesini geri aç
 Eject the disk	Diski çıkar
 The screenshots' folder	Ekran görüntüleri klasörü
-What's new	Yenilikler
 New in Condu {}	Condu {} sürümündeki yenilikler
 Condu {} is installed	Condu {} yüklendi
 Click to see what's new	Yenilikleri görmek için tıklayın
 A new look in every tab	Her sekmede yeni görünüm
-What matters most stands large at the left. Pick the colours on the Look page.	En önemli bilgi solda büyük durur. Renkleri Görünüş sayfasından seçebilirsiniz.
+What matters most stands large at the left. Pick the colours in Settings, Island.	En önemli bilgi solda büyük durur. Renkleri Ayarlar, Ada'dan seçebilirsiniz.
 All tabs in one row at the top	Bütün sekmeler en üstte, tek sırada
 One click each. Rest the pointer on one and it says its name.	Hepsi tek tık. İmleç birinin üzerinde durunca adını söyler.
 The island's lower edge shows how far something is	Adanın alt kenarı ne kadar kaldığını gösterir

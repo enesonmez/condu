@@ -41,6 +41,10 @@ public enum SettingControl: Equatable {
     case folder(usual: String)
     /// Something to do rather than to set; the row's key names it.
     case button(title: String)
+    /// A combination of keys, set by pressing it.
+    case keys
+    /// Keys that are what they are: shown, not set.
+    case fixedKeys([String])
     /// Words only.
     case info
 }
@@ -124,20 +128,26 @@ public enum SettingsModel {
             SettingChoice($0.name, $0.name.prefix(1).uppercased() + $0.name.dropFirst())
         }
         return [
-            SettingsPage(id: "general", title: "General", symbol: "gearshape", [SettingsBox("", [
-                SettingRow("general", "language", "Language", "", .choice(languages)),
-                SettingRow("general", "start_at_login", "Start when I log in", "", .toggle),
-                SettingRow("general", "show_menu_icon", "Show the menu bar icon",
-                           "Without it, open Condu again from Applications to get to Settings.", .toggle),
-                SettingRow("general", "follow", "Which screen", "With several screens: where the island goes.", .choice([
-                    SettingChoice("follow", "Where the pointer is"), SettingChoice("primary", "The main screen"),
-                    SettingChoice("fixed", "The one picked below"),
-                ])),
-                SettingRow("general", "fixed_screen", "Picked screen", "While it isn't connected, the main one.", .screen),
-                SettingRow("general", "updates", "Look for updates", "Once a day. A new one is installed only when you say so.", .toggle),
-                // (What it says and what its button does follow the updater: `AppServices.updateWords`.)
-                SettingRow(actionTable, "update", "Updates", "", .button(title: "Look now")),
-            ])]),
+            SettingsPage(id: "general", title: "General", symbol: "gearshape", [
+                SettingsBox("Condu", [
+                    SettingRow("general", "language", "Language", "", .choice(languages)),
+                    SettingRow("general", "start_at_login", "Start when I log in", "", .toggle),
+                    SettingRow("general", "show_menu_icon", "Show the menu bar icon",
+                               "Without it, open Condu again from Applications to get to Settings.", .toggle),
+                ]),
+                SettingsBox("With several screens", [
+                    SettingRow("general", "follow", "Which screen", "", .choice([
+                        SettingChoice("follow", "Where the pointer is"), SettingChoice("primary", "The main screen"),
+                        SettingChoice("fixed", "The one picked below"),
+                    ])),
+                    SettingRow("general", "fixed_screen", "Picked screen", "While it isn't connected, the main one.", .screen),
+                ]),
+                SettingsBox("Updates", [
+                    // (Its label is Condu's version. What it says and what its button does follow the updater: `AppServices.updateWords`.)
+                    SettingRow(actionTable, "update", "Updates", "", .button(title: "Look now")),
+                    SettingRow("general", "updates", "Look for updates", "Once a day. A new one is installed only when you say so.", .toggle),
+                ]),
+            ]),
             SettingsPage(id: "island", title: "Island", symbol: "macwindow", [
                 SettingsBox("The island's colours", [
                     SettingRow("", "theme", "The island's colours", "", .colours(themes)),
@@ -178,30 +188,61 @@ public enum SettingsModel {
             ]),
             // (What stands on it are the pages of the tabs, below.)
             SettingsPage(id: tabsPage, title: "Tabs", symbol: "square.grid.2x2", []),
-            SettingsPage(id: "popups", title: "Popups", symbol: "bubble.left", [SettingsBox("", [
-                SettingRow("popups", "volume", "Volume", "", .toggle),
-                SettingRow("popups", "take_volume_keys", "Show it instead of the Mac's own volume popup",
-                           "Condu then answers the volume keys itself.", .toggle, needs: .accessibility),
-                SettingRow("popups", "mic", "Microphone", "", .toggle),
-                SettingRow("popups", "caps_lock", "Caps Lock", "", .toggle, needs: .accessibility),
-                SettingRow("popups", "bluetooth", "A Bluetooth device connects", "", .toggle, needs: .bluetooth),
-                SettingRow("popups", "bluetooth_gone", "A Bluetooth device goes away", "", .toggle),
-                SettingRow("popups", "wifi", "A Wi-Fi network is joined or left", "", .toggle, needs: .location),
-                SettingRow("popups", "power", "The charger is plugged in or pulled", "", .toggle),
-                SettingRow("popups", "duration_ms", "Stay for", "", .slider(min: 300, max: 10000, step: 100, unit: "ms")),
-            ])]),
-            SettingsPage(id: "permissions", title: "Permissions", symbol: "lock.shield", [SettingsBox("", [
-                SettingRow(actionTable, "permissions", "What macOS lets Condu do",
-                           "Condu works without any of these; only what needs one is missing.", .info),
-            ] + Need.allCases.map { SettingRow(permissionTable, $0.rawValue, $0.title, $0.purpose, .info, needs: $0) })]),
-            SettingsPage(id: "news", title: "What's new", symbol: "gift", [SettingsBox("", News.rows)]),
-            SettingsPage(id: "about", title: "Data & about", symbol: "info.circle", [SettingsBox("", [
-                SettingRow(actionTable, "version", "Condu", "", .info),
-                SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",
-                           .button(title: "Show in Finder")),
-                SettingRow(actionTable, "open-config", "config.toml", "Every setting, as text.", .button(title: "Open")),
-            ])]),
+            SettingsPage(id: "popups", title: "Popups", symbol: "bubble.left", [
+                SettingsBox("Sound and keyboard", [
+                    SettingRow("popups", "volume", "Volume", "", .toggle),
+                    SettingRow("popups", "take_volume_keys", "Show it instead of the Mac's own volume popup",
+                               "Condu then answers the volume keys itself.", .toggle, needs: .accessibility),
+                    SettingRow("popups", "mic", "Microphone", "", .toggle),
+                    SettingRow("popups", "caps_lock", "Caps Lock", "", .toggle, needs: .accessibility),
+                ]),
+                SettingsBox("Connections and charging", [
+                    SettingRow("popups", "bluetooth", "A Bluetooth device connects", "", .toggle, needs: .bluetooth),
+                    SettingRow("popups", "bluetooth_gone", "A Bluetooth device goes away", "", .toggle),
+                    SettingRow("popups", "wifi", "A Wi-Fi network is joined or left", "", .toggle, needs: .location),
+                    SettingRow("popups", "power", "The charger is plugged in or pulled", "", .toggle),
+                ]),
+                SettingsBox("For all of them", [
+                    SettingRow("popups", "duration_ms", "Stay for", "Those with two lines stay three times as long.",
+                               .slider(min: 300, max: 10000, step: 100, unit: "ms")),
+                ]),
+            ]),
+            SettingsPage(id: "keys", title: "Keys and help", symbol: "keyboard", [
+                SettingsBox("In every app", [
+                    SettingRow("search", "hotkey", "Search", "Pressed again, it closes.", .keys),
+                    SettingRow("screenshots", "hotkey", "Screenshot", "", .keys, needs: .screenRecording),
+                    SettingRow(actionTable, "key-volume", "Volume keys", "Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.", .info),
+                ]),
+                SettingsBox("While the island is open", [
+                    SettingRow(actionTable, "key-close", "Closes the island", "", .fixedKeys(["Esc"])),
+                    SettingRow(actionTable, "key-results", "Goes through the results", "Search", .fixedKeys(["↑", "↓"])),
+                    SettingRow(actionTable, "key-open", "Opens the result, copies the answer of a sum", "Search", .fixedKeys(["↩"])),
+                    SettingRow(actionTable, "key-reveal", "Shows the file in Finder", "Search", .fixedKeys(["⌘", "↩"])),
+                    SettingRow(actionTable, "key-add", "Adds what you wrote", "Todo, Calendar", .fixedKeys(["↩"])),
+                    SettingRow(actionTable, "key-days", "Goes from day to day and week to week", "Calendar", .fixedKeys(["←", "→", "↑", "↓"])),
+                ]),
+                SettingsBox("Help", [
+                    SettingRow(actionTable, "guide", "The guide", "Every tab and every setting. On GitHub, in English.", .button(title: "Open")),
+                ]),
+            ]),
+            SettingsPage(id: "permissions", title: "Permissions", symbol: "lock.shield", [
+                SettingsBox("", need(.accessibility, .fullDisk, .screenRecording, .location, .bluetooth)),
+                SettingsBox("", need(.music, .spotify, .systemEvents)),
+            ]),
+            SettingsPage(id: "about", title: "About Condu", symbol: "info.circle", [
+                SettingsBox("", News.rows),
+                SettingsBox("Data and settings", [
+                    SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",
+                               .button(title: "Show in Finder")),
+                    SettingRow(actionTable, "open-config", "config.toml", "Every setting, as text.", .button(title: "Open")),
+                    SettingRow(actionTable, "defaults", "Back to the default settings", "Your notes and your other data stay.", .button(title: "Put back…")),
+                ]),
+            ]),
         ] + PanelID.standard.map { SettingsPage($0, boxes(of: $0, config)) }
+    }
+
+    private static func need(_ all: Need...) -> [SettingRow] {
+        all.map { SettingRow(permissionTable, $0.rawValue, $0.title, $0.purpose, .info, needs: $0) }
     }
 
     /// The settings of a tab.
@@ -250,12 +291,12 @@ public enum SettingsModel {
             ]),
         ]
         case .search: return [SettingsBox("", [
-            SettingRow("search", "hotkey", "Key", "Such as alt+space or cmd+shift+k; empty for none.", .text(placeholder: "alt+space")),
+            SettingRow("search", "hotkey", "Key", "It opens Search in every app.", .keys),
             SettingRow("search", "files", "Find files too", "", .toggle),
             SettingRow("search", "apps", "Show a row of my apps", "The ones you pick, while nothing is typed.", .toggle),
         ])]
         case .tools: return [SettingsBox("", [
-            SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4"), needs: .screenRecording),
+            SettingRow("screenshots", "hotkey", "Screenshot key", "", .keys, needs: .screenRecording),
             SettingRow("screenshots", "folder", "Screenshots folder", "", .folder(usual: "Pictures/Screenshots")),
             SettingRow("screenshots", "copy", "Copy each screenshot", "", .toggle),
             SettingRow("screenshots", "sound", "Play the camera sound", "", .toggle),
@@ -291,8 +332,12 @@ public enum SettingsModel {
 
     /// Rows that do nothing just now, and so are not shown. `notched`: every screen the Mac has now has a notch.
     public static func idle(_ config: Config, notched: Bool) -> Set<String> {
-        guard Placement.hangs(config.island) else { return [] }
-        return notched ? ["island.top_offset", "island.collapsed_w", "island.collapsed_h", "island.slim_w", "island.slim_h"] : ["island.top_offset"]
+        var out: Set<String> = config.general.follow == .fixed ? [] : ["general.fixed_screen"]
+        if Placement.hangs(config.island) {
+            out.insert("island.top_offset")
+            if notched { out.formUnion(["island.collapsed_w", "island.collapsed_h", "island.slim_w", "island.slim_h"]) }
+        }
+        return out
     }
 
     public static func row(_ id: String, _ config: Config = Config()) -> SettingRow? {

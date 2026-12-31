@@ -280,6 +280,9 @@ final class ControlServer {
             // What stands below the page's settings about macOS' permissions, and a press on the button there.
             if let id = a["press"] as? String { app.settings.pressNeed(id) }
             if let id = a["folder"] as? String { app.settings.pickFolder(for: id) }
+            if let id = a["button"] as? String, !app.settings.press(button: id) { return fail("no such button on this page") }
+            // A key pressed there: its number, and what is held with it.
+            if let k = a["key"] as? [Int], k.count == 2 { app.settings.pressed(UInt16(k[0]), NSEvent.ModifierFlags(rawValue: UInt(k[1]))) }
             app.settings.lookAtPermissions()
             return ["visible": app.settings.isVisible, "page": app.settings.page, "needs": app.settings.needs.mapValues { ["text": $0.text, "button": $0.button ?? ""] }]
         case "config":

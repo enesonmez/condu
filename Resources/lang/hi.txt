@@ -51,7 +51,6 @@ Copy the ICS link, then press Paste link.	ICS लिंक कॉपी कर�
 Copy the link, then press Paste link.	लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy “Secret address in iCal format”, then press Paste link.	“Secret address in iCal format” कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Couldn't save the picture	चित्र सहेजा नहीं जा सका
-Data & about	डेटा और परिचय
 Disconnect	डिस्कनेक्ट करें
 Display	डिस्प्ले
 Drizzle	बूँदाबाँदी
@@ -421,7 +420,6 @@ Same as the Mac	Mac के समान
 Start when I log in	लॉगइन करने पर शुरू करें
 Show the menu bar icon	मेन्यू बार आइकन दिखाएँ
 Without it, open Condu again from Applications to get to Settings.	इसके बिना, सेटिंग्स तक पहुँचने के लिए ऐप्लिकेशन फ़ोल्डर से Condu फिर से खोलें।
-With several screens: where the island goes.	कई स्क्रीन होने पर आइलैंड कहाँ रहे।
 Where the pointer is	जहाँ पॉइंटर हो
 The main screen	मुख्य स्क्रीन
 The one picked below	नीचे चुनी गई
@@ -440,6 +438,45 @@ When nothing is going on	जब कुछ न हो रहा हो
 Island	आइलैंड
 The island's colours	आइलैंड के रंग
 While the island is closed	जब आइलैंड बंद हो
+With several screens	कई स्क्रीन होने पर
+Sound and keyboard	ध्वनि और कीबोर्ड
+Connections and charging	कनेक्शन और चार्जिंग
+For all of them	सभी के लिए
+Those with two lines stay three times as long.	दो पंक्तियों वाले तीन गुना देर तक रहते हैं।
+Keys and help	कुंजियाँ और सहायता
+In every app	हर ऐप में
+Pressed again, it closes.	दोबारा दबाने पर बंद हो जाती है।
+Volume keys	वॉल्यूम कुंजियाँ
+Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.	Condu इनका जवाब दे या नहीं, यह पॉपअप पेज पर तय होता है। ⇧⌥ के साथ ये चौथाई कदम चलती हैं।
+While the island is open	जब आइलैंड खुला हो
+Closes the island	आइलैंड बंद करता है
+Goes through the results	परिणामों में आगे-पीछे जाता है
+Opens the result, copies the answer of a sum	परिणाम खोलता है, हिसाब का उत्तर कॉपी करता है
+Shows the file in Finder	फ़ाइल को Finder में दिखाता है
+Adds what you wrote	जो आपने लिखा उसे जोड़ता है
+Goes from day to day and week to week	दिन-दर-दिन और हफ़्ते-दर-हफ़्ते जाता है
+Help	सहायता
+The guide	गाइड
+Every tab and every setting. On GitHub, in English.	हर टैब और हर सेटिंग। GitHub पर, अंग्रेज़ी में।
+About Condu	Condu के बारे में
+Data and settings	डेटा और सेटिंग्स
+Back to the default settings	डिफ़ॉल्ट सेटिंग्स पर लौटें
+Your notes and your other data stay.	आपके नोट्स और बाकी डेटा बने रहते हैं।
+Put back…	वापस करें…
+It opens Search in every app.	यह हर ऐप में खोज खोलती है।
+Version {}	संस्करण {}
+Put all settings back?	सभी सेटिंग्स वापस करें?
+Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml.	नोट्स, काम, क्लिपबोर्ड का इतिहास, आपके कैलेंडर और अनुमतियाँ बनी रहती हैं। आपकी अभी की सेटिंग्स config.toml के पास सहेजी जाती हैं।
+Put them back	वापस करें
+If nothing happens, macOS or another app has these keys.	अगर कुछ न हो, तो ये कुंजियाँ macOS या किसी और ऐप के पास हैं।
+The settings until now are in {}.	अब तक की सेटिंग्स {} में हैं।
+Change	बदलें
+Press the new keys, or ⌫ for none	नई कुंजियाँ दबाएँ, कोई नहीं के लिए ⌫
+{} is Condu's other key already.	{} पहले से Condu की दूसरी कुंजी है।
+{} can't be used: something else has it.	{} इस्तेमाल नहीं हो सकती: वह किसी और के पास है।
+Hold ⌃, ⌥ or ⌘ with it.	साथ में ⌃, ⌥ या ⌘ दबाए रखें।
+⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.	अकेली ⌘ ऐप्स के लिए है। ⌃, ⌥ या ⇧ भी दबाए रखें।
+That key can't be used.	यह कुंजी इस्तेमाल नहीं हो सकती।
 When the pointer comes	जब पॉइंटर आए
 Fine tuning	बारीक समायोजन
 Put these back	इन्हें पहले जैसा करें
@@ -489,7 +526,6 @@ Keep at most	अधिकतम रखें
 Keep copies from password managers too	पासवर्ड मैनेजर से की गई कॉपी भी रखें
 They are encrypted for your account. Off: they are left out.	ये आपके खाते के लिए एन्क्रिप्ट की जाती हैं। बंद होने पर छोड़ दी जाती हैं।
 Key	कुंजी
-Such as alt+space or cmd+shift+k; empty for none.	जैसे alt+space या cmd+shift+k; कोई कुंजी न चाहिए तो खाली छोड़ें।
 Find files too	फ़ाइलें भी खोजें
 Place for the weather	मौसम के लिए जगह
 Only this goes to Open-Meteo.	Open-Meteo को केवल यही भेजा जाता है।
@@ -510,7 +546,6 @@ Show in Finder	Finder में दिखाएँ
 Every setting, as text.	हर सेटिंग, टेक्स्ट के रूप में।
 Look now	अभी जाँचें
 Permissions	अनुमतियाँ
-What macOS lets Condu do	macOS, Condu को क्या करने देता है
 Condu works without any of these; only what needs one is missing.	Condu इनमें से किसी के बिना भी चलता है; केवल वही नहीं मिलता जिसे अनुमति चाहिए।
 Full Disk Access	पूर्ण डिस्क ऐक्सेस
 Screen Recording	स्क्रीन रिकॉर्डिंग
@@ -582,12 +617,11 @@ Mute this app	इस ऐप को म्यूट करें
 Unmute this app	इस ऐप को अनम्यूट करें
 Eject the disk	डिस्क निकालें
 The screenshots' folder	स्क्रीनशॉट का फ़ोल्डर
-What's new	नया क्या है
 New in Condu {}	Condu {} में नया क्या है
 Condu {} is installed	Condu {} इंस्टॉल हो गया
 Click to see what's new	नया क्या है, देखने के लिए क्लिक करें
 A new look in every tab	हर टैब का नया रूप
-What matters most stands large at the left. Pick the colours on the Look page.	सबसे ज़रूरी जानकारी बाईं ओर बड़ी दिखती है। रंग प्रकटन पेज पर चुनें।
+What matters most stands large at the left. Pick the colours in Settings, Island.	सबसे ज़रूरी जानकारी बाईं ओर बड़ी दिखती है। रंग सेटिंग्स, आइलैंड में चुनें।
 All tabs in one row at the top	सभी टैब सबसे ऊपर एक पंक्ति में
 One click each. Rest the pointer on one and it says its name.	हर टैब बस एक क्लिक पर। पॉइंटर किसी पर रोकें, तो उसका नाम दिखेगा।
 The island's lower edge shows how far something is	आइलैंड का निचला किनारा प्रगति दिखाता है

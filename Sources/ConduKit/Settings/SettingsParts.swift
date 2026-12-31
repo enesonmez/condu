@@ -101,8 +101,11 @@ class DrawnButton: NSButton {
 /// "Look now", "Open", …
 final class PillButton: DrawnButton {
     private static let font = NSFont.systemFont(ofSize: 12.5, weight: .semibold)
+    /// The one that does what was asked.
+    private let main: Bool
 
-    init(_ words: String) {
+    init(_ words: String, main: Bool = false) {
+        self.main = main
         super.init(frame: .zero)
         title = words
         font = PillButton.font
@@ -111,9 +114,45 @@ final class PillButton: DrawnButton {
     override var size: NSSize { NSSize(width: ceil((title as NSString).size(withAttributes: [.font: PillButton.font]).width) + 26, height: 26) }
 
     override func look() {
-        (isHighlighted ? SettingsLook.pressed : SettingsLook.soft).setFill()
+        (main ? SettingsLook.picked : isHighlighted ? SettingsLook.pressed : SettingsLook.soft).setFill()
         NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
-        SettingsLook.words(title, PillButton.font, SettingsLook.ink, in: bounds.insetBy(dx: 12, dy: 0), centred: true)
+        SettingsLook.words(title, PillButton.font, main ? SettingsLook.onPicked : SettingsLook.ink, in: bounds.insetBy(dx: 12, dy: 0), centred: true)
+    }
+}
+
+/// A key as it looks on a keyboard; or the place where a new combination is waited for, with a ring round it.
+final class KeyCap: NSView {
+    private let words: String, waits: Bool
+    private static let font = NSFont.systemFont(ofSize: 12.5, weight: .semibold)
+
+    init(_ words: String, waits: Bool = false) {
+        (self.words, self.waits) = (words, waits)
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        setContentHuggingPriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.staticText)
+        setAccessibilityValue(words)
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError("not from a file") }
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: max(25, ceil((words as NSString).size(withAttributes: [.font: KeyCap.font]).width) + (waits ? 26 : 15)), height: waits ? 28 : 25)
+    }
+
+    override func draw(_ dirty: NSRect) {
+        let r = bounds.insetBy(dx: waits ? 1 : 0, dy: waits ? 1 : 0), shape = NSBezierPath(roundedRect: r, xRadius: waits ? 9 : 7, yRadius: waits ? 9 : 7)
+        if waits {
+            shape.lineWidth = 2
+            SettingsLook.on.setStroke()
+            shape.stroke()
+        } else {
+            SettingsLook.soft.setFill()
+            shape.fill()
+        }
+        SettingsLook.words(words, KeyCap.font, SettingsLook.ink, in: bounds, centred: true)
     }
 }
 

@@ -15,12 +15,18 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 - **Settings, Tabs** has the island's own row of signs at its top; a click on one shows what that tab
   can be set to. The song's title and the thin line went to Music, the daily wallpaper to
   Wallpapers, the popup for a new notification to Notifications.
+- **Settings, Keys and help:** every key on one page. The two that work in every app are changed by
+  pressing the new ones, not by writing "ctrl+shift+4"; what can't be one is refused with the
+  reason, and the old one holds. The capsule icon's menu leads there, and the page to the guide.
+- **Settings, About Condu** has what was on "What's new" and on "Data & about", and a button that puts
+  all settings back. It asks once more, keeps the old ones as `config before.toml`, and leaves
+  the clipboard's alone, so its history isn't cut.
 - A size that does nothing on this Mac is no longer offered, and times are in seconds.
 
 ### Tried by hand
 
-- The new Settings window with its Island and Tabs pages, on 1 January 2027 on a MacBook Air with macOS
-  27.3.1 (`YA-1` to `YA-4`). Left: going through it with the keyboard, and VoiceOver (`YA-5`).
+- The new Settings window, all seven pages, on 1 January 2027 on a MacBook Air with macOS
+  27.3.1 (`YA-1` to `YA-4`, `YA-6` to `YA-9`). Left: going through it with the keyboard, and VoiceOver (`YA-5`).
 - The update from 0.2.0 to the released 0.3.0, on 31 December 2026 in Applications on macOS 27.3.1:
   "Condu 0.3.0 is installed" came, and a click opened "What's new".
 

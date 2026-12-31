@@ -51,7 +51,6 @@ Copy the ICS link, then press Paste link.	Kopieren Sie den ICS-Link und klicken 
 Copy the link, then press Paste link.	Kopieren Sie den Link und klicken Sie dann auf „Link einfügen“.
 Copy “Secret address in iCal format”, then press Paste link.	Kopieren Sie „Privatadresse im iCal-Format“ und klicken Sie dann auf „Link einfügen“.
 Couldn't save the picture	Bild konnte nicht gespeichert werden
-Data & about	Daten & Info
 Disconnect	Trennen
 Display	Bildschirm
 Drizzle	Nieselregen
@@ -421,7 +420,6 @@ Same as the Mac	Wie der Mac
 Start when I log in	Beim Anmelden starten
 Show the menu bar icon	Symbol in der Menüleiste anzeigen
 Without it, open Condu again from Applications to get to Settings.	Ohne es öffnen Sie Condu erneut aus „Programme“, um zu den Einstellungen zu gelangen.
-With several screens: where the island goes.	Bei mehreren Bildschirmen: wo die Insel erscheint.
 Where the pointer is	Wo der Zeiger ist
 The main screen	Der Hauptbildschirm
 The one picked below	Der unten gewählte
@@ -440,6 +438,45 @@ When nothing is going on	Wenn nichts los ist
 Island	Insel
 The island's colours	Farben der Insel
 While the island is closed	Solange die Insel geschlossen ist
+With several screens	Bei mehreren Bildschirmen
+Sound and keyboard	Ton und Tastatur
+Connections and charging	Verbindungen und Laden
+For all of them	Für alle
+Those with two lines stay three times as long.	Zweizeilige bleiben dreimal so lange.
+Keys and help	Tasten und Hilfe
+In every app	In jeder App
+Pressed again, it closes.	Noch einmal gedrückt, schließt sie sich.
+Volume keys	Lautstärketasten
+Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.	Ob Condu auf sie reagiert, steht unter „Popups“. Mit ⇧⌥ gehen sie einen Viertelschritt.
+While the island is open	Solange die Insel offen ist
+Closes the island	Schließt die Insel
+Goes through the results	Geht durch die Ergebnisse
+Opens the result, copies the answer of a sum	Öffnet das Ergebnis, kopiert das einer Rechnung
+Shows the file in Finder	Zeigt die Datei im Finder
+Adds what you wrote	Fügt hinzu, was Sie geschrieben haben
+Goes from day to day and week to week	Geht von Tag zu Tag und Woche zu Woche
+Help	Hilfe
+The guide	Die Anleitung
+Every tab and every setting. On GitHub, in English.	Jeder Tab und jede Einstellung. Auf GitHub, auf Englisch.
+About Condu	Über Condu
+Data and settings	Daten und Einstellungen
+Back to the default settings	Zurück zu den Standardeinstellungen
+Your notes and your other data stay.	Ihre Notizen und anderen Daten bleiben.
+Put back…	Zurücksetzen…
+It opens Search in every app.	Sie öffnet die Suche in jeder App.
+Version {}	Version {}
+Put all settings back?	Alle Einstellungen zurücksetzen?
+Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml.	Notizen, Aufgaben, der Verlauf der Zwischenablage, Ihre Kalender und die Berechtigungen bleiben. Ihre jetzigen Einstellungen werden neben config.toml aufbewahrt.
+Put them back	Zurücksetzen
+If nothing happens, macOS or another app has these keys.	Wenn nichts passiert, gehören diese Tasten macOS oder einer anderen App.
+The settings until now are in {}.	Die bisherigen Einstellungen stehen in {}.
+Change	Ändern
+Press the new keys, or ⌫ for none	Neue Tasten drücken, ⌫ für keine
+{} is Condu's other key already.	{} ist schon Condus andere Taste.
+{} can't be used: something else has it.	{} geht nicht: Etwas anderes belegt sie.
+Hold ⌃, ⌥ or ⌘ with it.	Halten Sie dazu ⌃, ⌥ oder ⌘.
+⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.	⌘ allein gehört den Apps. Halten Sie auch ⌃, ⌥ oder ⇧.
+That key can't be used.	Diese Taste geht nicht.
 When the pointer comes	Wenn der Zeiger kommt
 Fine tuning	Feinabstimmung
 Put these back	Zurücksetzen
@@ -489,7 +526,6 @@ Keep at most	Höchstens behalten
 Keep copies from password managers too	Auch Kopien aus Passwortmanagern behalten
 They are encrypted for your account. Off: they are left out.	Sie werden für Ihren Account verschlüsselt. Aus: Sie werden ausgelassen.
 Key	Taste
-Such as alt+space or cmd+shift+k; empty for none.	Zum Beispiel alt+space oder cmd+shift+k; leer für keine.
 Find files too	Auch Dateien finden
 Place for the weather	Ort für das Wetter
 Only this goes to Open-Meteo.	Nur dies geht an Open-Meteo.
@@ -510,7 +546,6 @@ Show in Finder	Im Finder anzeigen
 Every setting, as text.	Alle Einstellungen als Text.
 Look now	Jetzt suchen
 Permissions	Berechtigungen
-What macOS lets Condu do	Was macOS Condu erlaubt
 Condu works without any of these; only what needs one is missing.	Condu funktioniert auch ohne sie; es fehlt nur, was eine davon benötigt.
 Full Disk Access	Festplattenvollzugriff
 Screen Recording	Bildschirmaufnahme
@@ -582,12 +617,11 @@ Mute this app	Diese App stummschalten
 Unmute this app	Stummschaltung aufheben
 Eject the disk	Laufwerk auswerfen
 The screenshots' folder	Ordner der Bildschirmfotos
-What's new	Neuigkeiten
 New in Condu {}	Neu in Condu {}
 Condu {} is installed	Condu {} ist installiert
 Click to see what's new	Klicken Sie, um die Neuigkeiten zu sehen
 A new look in every tab	Neues Aussehen in jedem Tab
-What matters most stands large at the left. Pick the colours on the Look page.	Das Wichtigste steht groß links. Die Farben wählen Sie auf der Seite „Erscheinungsbild“.
+What matters most stands large at the left. Pick the colours in Settings, Island.	Das Wichtigste steht groß links. Die Farben wählen Sie unter „Einstellungen“, „Insel“.
 All tabs in one row at the top	Alle Tabs in einer Reihe ganz oben
 One click each. Rest the pointer on one and it says its name.	Je ein Klick. Bleibt der Zeiger auf einem stehen, erscheint sein Name.
 The island's lower edge shows how far something is	Der untere Rand der Insel zeigt den Fortschritt

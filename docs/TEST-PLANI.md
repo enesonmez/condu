@@ -283,7 +283,7 @@ bir kopyasıdır.
    yeniden başlar; bakarken paket istenmez.
 2. Başkasının imzaladığı güncellemenin paketi istenmez bile; uygulama aynı kalır.
 3. 0.2.0'ın bıraktığı veriyle açılınca yenilikler bir kez söylenir, tıklayınca Ayarlar'ın
-   "What's new" sayfası açılır; yeniden başlayınca ve ilk kurulumda söylenmez.
+   "About Condu" sayfası açılır; yeniden başlayınca ve ilk kurulumda söylenmez.
 
 Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `QuietE2E.swift`: boşta ve ekranlar uyurken uyanma sınırı, `KeptFilesE2E.swift`):
 
@@ -988,6 +988,14 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       boyutları geri getiriyor, renge ve opaklığa dokunmuyor.
 - [x] `YA-4` Sekmeler: her simge o sekmenin ayarlarını açıyor; "Adada göster" kapanınca sekme adadan
       gidiyor ve simgesi soluklaşıyor; başka sayfaya gidip dönünce aynı sekme açık.
+- [x] `YA-6` Tuşlar ve yardım: "Değiştir"e basıp yeni tuşlara basınca arama o tuşla açılıyor, eskisiyle
+      açılmıyor. Beklerken eski tuşa basmak aramayı açmıyor; ⌘K, tek başına K ve ekran görüntüsünün
+      tuşu nedeniyle geri çevriliyor; Esc vazgeçiyor, ⌫ tuşu kaldırıyor.
+- [x] `YA-7` Menü çubuğu simgesinin menüsünde "Tuşlar ve yardım" o sayfayı açıyor; "Kılavuz" GitHub'ı açıyor.
+- [x] `YA-8` Condu hakkında: "Döndür…" önce soruyor, vazgeçince hiçbir şey değişmiyor; onaylayınca renk ve
+      boyutlar ilk hâlinde, notlar ve pano geçmişi yerinde, `config before.toml` veri klasöründe.
+- [x] `YA-9` İzinler: durum ve düğme sağda; bir izin verilince satır birkaç saniyede değişiyor. "Seçilen
+      ekran" yalnızca "Aşağıda seçilen" iken görünüyor.
 - [ ] `YA-5` Klavyeyle (Sistem Ayarları, Klavye, "Klavye ile gezinme" açıkken; kapalıyken macOS Tab'ı
       yalnızca yazı alanlarına ve listelere götürür): Tab denetimler arasında geziyor, boşluk anahtarı çeviriyor, ok tuşları
       kaydırıcıyı ve sayfa listesini değiştiriyor. VoiceOver adı ve açık/kapalı olduğunu söylüyor.

@@ -51,7 +51,6 @@ Copy the ICS link, then press Paste link.	复制 ICS 链接，然后按“粘贴
 Copy the link, then press Paste link.	复制链接，然后按“粘贴链接”。
 Copy “Secret address in iCal format”, then press Paste link.	复制“iCal 格式的私密地址”，然后按“粘贴链接”。
 Couldn't save the picture	无法保存图片
-Data & about	数据和关于
 Disconnect	断开连接
 Display	屏幕
 Drizzle	毛毛雨
@@ -421,7 +420,6 @@ Same as the Mac	与 Mac 相同
 Start when I log in	登录时启动
 Show the menu bar icon	显示菜单栏图标
 Without it, open Condu again from Applications to get to Settings.	关闭后，如需进入设置，请从“应用程序”中再次打开 Condu。
-With several screens: where the island goes.	有多个屏幕时，灵动岛显示的位置。
 Where the pointer is	指针所在的屏幕
 The main screen	主屏幕
 The one picked below	下方选择的屏幕
@@ -440,6 +438,45 @@ When nothing is going on	空闲时
 Island	灵动岛
 The island's colours	灵动岛的颜色
 While the island is closed	灵动岛收起时
+With several screens	有多个屏幕时
+Sound and keyboard	声音与键盘
+Connections and charging	连接与充电
+For all of them	适用于全部
+Those with two lines stay three times as long.	两行的会停留三倍时间。
+Keys and help	按键与帮助
+In every app	在所有应用中
+Pressed again, it closes.	再按一次即关闭。
+Volume keys	音量键
+Whether Condu answers them is set under Popups. With ⇧⌥ they go a quarter of a step.	Condu 是否响应它们在弹窗页面设置。配合 ⇧⌥ 每次调四分之一格。
+While the island is open	灵动岛展开时
+Closes the island	收起灵动岛
+Goes through the results	在结果间移动
+Opens the result, copies the answer of a sum	打开结果，复制算式的答案
+Shows the file in Finder	在访达中显示文件
+Adds what you wrote	添加你写的内容
+Goes from day to day and week to week	按天和按周移动
+Help	帮助
+The guide	使用指南
+Every tab and every setting. On GitHub, in English.	每个标签页和每项设置。在 GitHub 上，英文。
+About Condu	关于 Condu
+Data and settings	数据与设置
+Back to the default settings	恢复默认设置
+Your notes and your other data stay.	你的笔记和其他数据会保留。
+Put back…	恢复…
+It opens Search in every app.	在任何应用中打开搜索。
+Version {}	版本 {}
+Put all settings back?	要恢复所有设置吗？
+Notes, tasks, the clipboard's history, the calendars you follow and the permissions stay. Your settings as they are now are kept beside config.toml.	笔记、待办、剪贴板历史、你关注的日历和权限都会保留。当前设置会保存在 config.toml 旁边。
+Put them back	恢复
+If nothing happens, macOS or another app has these keys.	如果没有反应，说明这些按键已被 macOS 或其他应用占用。
+The settings until now are in {}.	之前的设置在 {} 中。
+Change	更改
+Press the new keys, or ⌫ for none	按下新按键，⌫ 表示无
+{} is Condu's other key already.	{} 已经是 Condu 的另一个按键。
+{} can't be used: something else has it.	{} 无法使用：已被占用。
+Hold ⌃, ⌥ or ⌘ with it.	请同时按住 ⌃、⌥ 或 ⌘。
+⌘ alone belongs to the apps. Hold ⌃, ⌥ or ⇧ as well.	单独的 ⌘ 属于各个应用。请再按住 ⌃、⌥ 或 ⇧。
+That key can't be used.	该按键无法使用。
 When the pointer comes	指针移上时
 Fine tuning	微调
 Put these back	恢复这些默认值
@@ -489,7 +526,6 @@ Keep at most	最多保留
 Keep copies from password managers too	同时保留从密码管理器复制的内容
 They are encrypted for your account. Off: they are left out.	会针对你的帐户加密。关闭后不会保留。
 Key	快捷键
-Such as alt+space or cmd+shift+k; empty for none.	例如 alt+space 或 cmd+shift+k；留空则不使用。
 Find files too	同时查找文件
 Place for the weather	天气地点
 Only this goes to Open-Meteo.	只有此内容会发送给 Open-Meteo。
@@ -510,7 +546,6 @@ Show in Finder	在访达中显示
 Every setting, as text.	以文本形式查看所有设置。
 Look now	立即检查
 Permissions	权限
-What macOS lets Condu do	macOS 允许 Condu 执行的操作
 Condu works without any of these; only what needs one is missing.	不授予这些权限，Condu 也能运行，只是缺少需要权限的功能。
 Full Disk Access	完全磁盘访问权限
 Screen Recording	录屏
@@ -582,12 +617,11 @@ Mute this app	将此应用静音
 Unmute this app	取消静音
 Eject the disk	推出磁盘
 The screenshots' folder	截图文件夹
-What's new	新功能
 New in Condu {}	Condu {} 的新功能
 Condu {} is installed	Condu {} 已安装
 Click to see what's new	点按查看新功能
 A new look in every tab	每个标签页都有新外观
-What matters most stands large at the left. Pick the colours on the Look page.	最重要的信息以大字显示在左侧。可在“外观”页面选择颜色。
+What matters most stands large at the left. Pick the colours in Settings, Island.	最重要的信息以大字显示在左侧。可在设置的“灵动岛”页面选择颜色。
 All tabs in one row at the top	所有标签页在顶部排成一行
 One click each. Rest the pointer on one and it says its name.	只需点按一次。将指针停在上面即可看到名称。
 The island's lower edge shows how far something is	灵动岛的下边缘显示进度

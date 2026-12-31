@@ -10,7 +10,7 @@ public enum News {
     public static let version = "0.3.0"
 
     static let rows: [SettingRow] = [
-        ("look", "A new look in every tab", "What matters most stands large at the left. Pick the colours on the Look page."),
+        ("look", "A new look in every tab", "What matters most stands large at the left. Pick the colours in Settings, Island."),
         ("tabs", "All tabs in one row at the top", "One click each. Rest the pointer on one and it says its name."),
         ("edge", "The island's lower edge shows how far something is", "A song, a timer, or the last hour before an event."),
         ("countdown", "A countdown to your next event", "In the last hour before it, the closed island shows the minutes."),
