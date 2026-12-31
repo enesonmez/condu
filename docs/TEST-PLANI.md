@@ -954,6 +954,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `YG-28` Düğme adları: yedi simgenin üzerinde yarım saniye durunca adı çıkıyor, geçerken çıkmıyor,
       basınca gidiyor; Ara sekmesinin adının yanında kısayolu. **Denenmeyen:** disk çıkarma düğmesi
       ve bildirimin zili.
+- [x] `YG-29` Hız: Ara, Duvar kâğıtları ve Görev Yöneticisi akıcı kayıyor, yazılar kutularıyla duruyor, simgeler ve resimler net;
+      Hızlı denetimler takılmadan açılıyor, Wi-Fi'ın adı ve bağlı Bluetooth aygıtı yerinde.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek
       kullanıldı.)
 

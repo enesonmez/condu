@@ -54,21 +54,25 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   eject, the screenshots' folder), when the pointer has rested on them for half a second. Beside
   the Search tab's name stands the key that opens it.
 - **A new icon.**
+- **Quicker:** scrolling takes much less of the processor than in 0.2.0 in most tabs (Search a quarter, Wallpapers
+  less than half; AI a tenth more), and Quick Controls no longer holds the island up for some 90 ms while it opens
+  ([docs/footprint.md](docs/footprint.md), in Turkish).
 
 ### Fixed
 
 - The pointer stayed a text pointer after leaving a text field, or when the field went away
   under it.
 - Small text on two lines could lose its second one.
+- Texts and symbols in a list still jumped a little when it came to rest.
 - A reminder was counted twice on the closed island, by the Calendar and by the Notifications.
 - ⌘Z after another note was opened, one was deleted or another tab was shown could end Condu.
 
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27`, `YG-28`). What came up was put right on the way: the text
+  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-29`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
-  reminder came, and a reminder that counted twice.
+  reminder came, a reminder that counted twice, and texts that jumped as a list came to rest.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found
   by "Look now", put in place and started again in some ten seconds. macOS
   asked nothing, the data and the Accessibility permission stayed, and the calendars

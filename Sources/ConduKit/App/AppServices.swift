@@ -18,13 +18,17 @@ public enum AppServices {
         services.slots["net"] = stub.isEmpty ? NoNet() as NetSource : (stub == "live" ? URLNet() : URLNet(stub: stub)) as NetSource
         services.slots["desktop"] = MemoryDesktop() as Desktop
         // Nor is anything of this Mac read: which app is in front, what runs, what Notification Centre holds.
-        services.slots["usage"] = ScriptedUsage() as UsageSource
-        services.slots["processes"] = ScriptedProcesses() as ProcessSource
+        // (But where Condu itself is measured, scripts/measure.sh: made-up apps cost nothing to look at.)
+        let looks = ProcessInfo.processInfo.environment["CONDU_LOOKS"] == "mac"
+        if !looks {
+            services.slots["usage"] = ScriptedUsage() as UsageSource
+            services.slots["processes"] = ScriptedProcesses() as ProcessSource
+        }
         services.slots["notices"] = ScriptedNotices() as NoticeSource
         // And no player is asked or told anything.
         services.slots["music"] = ScriptedMusic() as MusicSource
         // No switch of this Mac is read or touched, and no key is taken.
-        services.scriptControls()
+        if !looks { services.scriptControls() }
         // Nor is the user's Keychain: the key is a file, and a test may have macOS "ask" for it.
         // No program is started, the screen isn't read and none of macOS' own windows opens.
         let runner = ScriptedRunner()

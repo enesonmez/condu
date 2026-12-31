@@ -27,6 +27,8 @@ final class WallpapersPanel: Panel {
     private var current: WallPick?
     /// The one the pointer was on last: it stays large while the pointer crosses the gap to the next.
     private var pointed: WallPick?
+    /// How large the sections' names can be and how wide they are then: measured once for a language and a width, not at every draw.
+    private var measured: (titles: [String], room: Double, size: Double, widths: [Double])?
     private var changes = WallChanges()
     private var trouble: String?
     /// The user's own wallpaper is one Condu can't put back, and until when a second click changes it all the same (ms).
@@ -230,9 +232,13 @@ final class WallpapersPanel: Panel {
 
         // Spread over the line; smaller where they would touch.
         let all = WallSection.allCases, titles = all.map { tr($0.title) }, n = Double(all.count)
-        func widths(_ size: Double) -> [Double] { titles.map { p.measure($0, size: size, weight: .semibold).w } }
-        let size = stride(from: 13, to: 8, by: -0.5).first { widths($0).reduce(0, +) + (n - 1) * 8 <= names.w } ?? 8
-        let wide = widths(size), gap = min(22, (names.w - wide.reduce(0, +)) / (n - 1))
+        if measured?.titles != titles || measured?.room != names.w {
+            func widths(_ size: Double) -> [Double] { titles.map { p.measure($0, size: size, weight: .semibold).w } }
+            let size = stride(from: 13, to: 8, by: -0.5).first { widths($0).reduce(0, +) + (n - 1) * 8 <= names.w } ?? 8
+            measured = (titles, names.w, size, widths(size))
+        }
+        guard let (_, _, size, wide) = measured else { return }
+        let gap = min(22, (names.w - wide.reduce(0, +)) / (n - 1))
         var x = names.x
         for (i, s) in all.enumerated() {
             let name = Rect(x: x, y: r.y, w: wide[i], h: r.h), here = s == section

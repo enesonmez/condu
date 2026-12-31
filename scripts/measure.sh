@@ -83,18 +83,18 @@ rest 20
 measure 60 "closed"
 quit
 
-# A tab is opened from outside only over the tests' socket, and then every adapter is a stand-in:
-# the island, the drawing and the timers are real, the look at the Mac is not. So these are a floor.
-start scripted --e2e "$work/scripted/s"
+# A tab is opened from outside only over the tests' socket, where every adapter is a stand-in. CONDU_LOOKS leaves
+# those real that only look at the Mac: the Task Manager then reads and lists what really runs.
+export CONDU_LOOKS=mac
+start driven --e2e "$work/driven/s"
 rest 20
-ask '{"cmd":"service","processes":{"apps":[{"path":"/System/Applications/Calendar.app","cpuMs":300,"memoryMB":400},{"path":"/System/Applications/Mail.app","cpuMs":200,"memoryMB":300},{"path":"/System/Applications/Notes.app","cpuMs":100,"memoryMB":200},{"path":"/System/Applications/Music.app","cpuMs":50,"memoryMB":150},{"path":"/System/Applications/Maps.app","cpuMs":20,"memoryMB":100},{"path":"/System/Applications/Photos.app","cpuMs":10,"memoryMB":90}]}}'
-measure 60 "scripted: closed"
+measure 60 "driven: closed"
 ask '{"cmd":"open","tab":"taskmgr"}'
 rest 5
-measure 60 "scripted: Task Manager open"
+measure 60 "driven: Task Manager open"
 ask '{"cmd":"close"}'
 rest 60
-measure 60 "scripted: closed for a minute"
+measure 60 "driven: closed for a minute"
 
 echo
 echo "MB are 1024 x 1024 bytes; cpu % is of one core. Also in $OUT."

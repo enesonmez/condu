@@ -270,6 +270,25 @@ public final class Painter {
 
     /// `round`: the system's rounded letters, for the one large thing a tab says.
     public static func font(_ size: Double, _ weight: NSFont.Weight = .regular, digits: Bool = false, round: Bool = false) -> NSFont {
+        let key = FontKey(size: size, weight: weight.rawValue, digits: digits, round: round)
+        fontLock.lock()
+        defer { fontLock.unlock() }
+        if let have = fonts[key] { return have }
+        let made = make(size, weight, digits: digits, round: round)
+        // (Sizes that are fitted to a text go in half steps; those fitted to an island being resized could go on for ever.)
+        if fonts.count > 200 { fonts.removeAll() }
+        fonts[key] = made
+        return made
+    }
+
+    private struct FontKey: Hashable {
+        let size: Double, weight: CGFloat, digits: Bool, round: Bool
+    }
+    /// Every text asks for its font, at every draw: making it anew was a tenth of the work.
+    private static var fonts: [FontKey: NSFont] = [:]
+    private static let fontLock = NSLock()
+
+    private static func make(_ size: Double, _ weight: NSFont.Weight, digits: Bool, round: Bool) -> NSFont {
         let base = digits ? NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight) : NSFont.systemFont(ofSize: size, weight: weight)
         if round, let d = base.fontDescriptor.withDesign(.rounded), let f = NSFont(descriptor: d, size: size) {
             return f
@@ -343,9 +362,21 @@ public final class Painter {
         }
         let y = top ? r.y : r.y + (r.h - h) / 2
         withGraphics {
-            a.draw(with: CGRect(x: r.x, y: y.rounded(), width: r.w, height: h),
+            a.draw(with: CGRect(x: r.x, y: whole(y, glided.y), width: r.w, height: h),
                    options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
         }
+    }
+
+    /// How far the list being drawn is scrolled. Texts and symbols stand on whole points: without this, each of
+    /// them would change to the next one at its own moment, and still jump when the list has all but stopped.
+    private var glided = (x: 0.0, y: 0.0)
+
+    /// The pixels in a point.
+    private var pixels: Double { max(1, Double(hypot(ctx.ctm.a, ctx.ctm.b))) }
+
+    /// The whole point (or `parts` of one) nearest to `v`, chosen as if the list were not scrolled.
+    private func whole(_ v: Double, _ glided: Double, _ parts: Double = 1) -> Double {
+        ((v + glided) * parts).rounded() / parts - glided
     }
 
     private func withGraphics(_ body: () -> Void) {
@@ -386,7 +417,7 @@ public final class Painter {
         var s = img.size
         let fit = min(1, r.w / max(1, Double(s.width)), r.h / max(1, Double(s.height)))
         s = CGSize(width: Double(s.width) * fit, height: Double(s.height) * fit)
-        let target = CGRect(x: (r.midX - Double(s.width) / 2).rounded(), y: (r.midY - Double(s.height) / 2).rounded(),
+        let target = CGRect(x: whole(r.midX - Double(s.width) / 2, glided.x), y: whole(r.midY - Double(s.height) / 2, glided.y),
                             width: s.width, height: s.height)
         // In its colour the symbol is drawn once, into a picture: the tab row alone shows fifteen at every draw.
         let tint = color ?? theme.text, scale = Double(abs(ctx.ctm.a))
@@ -419,16 +450,19 @@ public final class Painter {
     /// A picture filling `r` (cut to fit) or, with `fit`, shown whole inside it.
     public func image(_ img: NSImage, in r: Rect, radius: Double = 0, fit: Bool = false) {
         guard !r.isEmpty, img.size.width > 0, img.size.height > 0 else { return }
-        let iw = Double(img.size.width), ih = Double(img.size.height)
-        let scale = fit ? min(r.w / iw, r.h / ih) : max(r.w / iw, r.h / ih)
-        let target = CGRect(x: r.midX - iw * scale / 2, y: r.midY - ih * scale / 2, width: iw * scale, height: ih * scale)
+        // Whole pixels, so that what was made ready once is only copied, also while a list glides.
+        let px = pixels
+        let w = (r.w * px).rounded(), h = (r.h * px).rounded()
+        guard w >= 1, h >= 1, let ready = ReadyImage.of(img, w: Int(w), h: Int(h), fit: fit) else { return }
+        let target = CGRect(x: whole(r.x, glided.x, px), y: whole(r.y, glided.y, px), width: w / px, height: h / px)
         ctx.saveGState()
-        ctx.addPath(path(r, radius))
-        ctx.clip()
-        ctx.interpolationQuality = .high
-        withGraphics {
-            img.draw(in: target, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        if radius > 0 {
+            ctx.addPath(path(r, radius))
+            ctx.clip()
         }
+        ctx.translateBy(x: target.minX, y: target.maxY)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(ready, in: CGRect(origin: .zero, size: target.size))
         ctx.restoreGState()
     }
 
@@ -612,11 +646,14 @@ public final class Painter {
         if !live { scroll.settle() }
         if dt > 0 { scroll.step(dt) }
         if scroll.moving { requestFrame() }
-        let offset = scroll.offset
+        let offset = (scroll.offset * pixels).rounded() / pixels
         hits.add(HitRegion(rect: r, action: Action("scroll"), hover: false))
         let checks = bounds
         bounds = nil
+        let outer = glided
+        if across { glided.x += offset } else { glided.y += offset }
         clip(r) { body(offset) }
+        glided = outer
         bounds = checks
         guard scroll.limit > 0 else { return }
         // A thin bar at the right (below) says where in the list this is.

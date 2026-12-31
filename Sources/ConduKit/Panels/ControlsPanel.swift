@@ -29,6 +29,10 @@ final class ControlsPanel: Panel {
     private var networks: [WifiNetwork] = []
     private var devices: [BluetoothDevice] = []
     private var looking = false
+    /// Counts the looks at Wi-Fi and Bluetooth: only the last one's answer is taken.
+    private var radioLooks = 0
+    /// Whether macOS lets Condu use Bluetooth, as of the last look. (Not asked at every draw either: some 35 ms.)
+    private var mayBluetooth = Permission.unknown
     /// macOS' question about System Events may be on the screen.
     private var asking = false
     private var busy: Set<String> = []
@@ -64,6 +68,8 @@ final class ControlsPanel: Panel {
         detail = .none
         note = nil
         scroll.jump(to: 0)
+        // (Asked anew each time: macOS may have forgotten it, and Bluetooth used on yesterday's yes would bring up its question.)
+        mayBluetooth = .unknown
         watch()
         read()
     }
@@ -82,9 +88,7 @@ final class ControlsPanel: Panel {
     /// Bluetooth is read once its list was used and macOS allows it; while
     /// the list is open also when it doesn't yet: that brings up its question.
     private var readsBluetooth: Bool {
-        guard kept.bluetooth else { return false }
-        let permission = s.bluetooth.permission
-        return permission == .allowed || (permission == .unasked && detail == .bluetooth)
+        kept.bluetooth && (mayBluetooth == .allowed || (mayBluetooth == .unasked && detail == .bluetooth))
     }
 
     private func watch() {
@@ -117,18 +121,42 @@ final class ControlsPanel: Panel {
     }
 
     private func read() {
+        let before = state
         state = ControlsState()
         readSound()
-        state.wifiOn = s.wifi.on
-        state.wifiName = s.wifi.name
-        state.wifiJoined = s.wifi.joined
+        (state.wifiOn, state.wifiName, state.wifiJoined) = (before.wifiOn, before.wifiName, before.wifiJoined)
+        (state.bluetoothOn, state.bluetoothConnected) = (before.bluetoothOn, before.bluetoothConnected)
         state.dark = s.appearance.dark
         state.battery = s.power.battery()
-        if readsBluetooth {
-            state.bluetoothOn = s.bluetooth.on
-            let all = s.bluetooth.devices()
-            state.bluetoothConnected = all.filter { $0.connected }.map { $0.name }
-            if detail == .bluetooth { devices = ControlsLogic.devices(all) }
+        if readsBluetooth { readBluetooth() }
+        readRadios()
+    }
+
+    private func readBluetooth() {
+        state.bluetoothOn = s.bluetooth.on
+        let all = s.bluetooth.devices()
+        state.bluetoothConnected = all.filter { $0.connected }.map { $0.name }
+        if detail == .bluetooth { devices = ControlsLogic.devices(all) }
+    }
+
+    /// In the background: macOS takes up to 90 ms to say how Wi-Fi is and whether Bluetooth may be used, and the
+    /// island stood still for them each time the tab opened. Until it has, what was known before stands.
+    private func readRadios() {
+        radioLooks += 1
+        let look = radioLooks, wifi = s.wifi, bluetooth = s.bluetooth, asks = kept.bluetooth, work = s.work
+        work.run { [weak self] in
+            let (on, name, joined) = (wifi.on, wifi.name, wifi.joined)
+            let may = asks ? bluetooth.permission : .unknown
+            work.main {
+                guard let self = self, self.radioLooks == look else { return }
+                (self.state.wifiOn, self.state.wifiName, self.state.wifiJoined) = (on, name, joined)
+                if self.open, asks, may != self.mayBluetooth {
+                    self.mayBluetooth = may
+                    self.watch()
+                    if self.readsBluetooth { self.readBluetooth() } else { (self.state.bluetoothOn, self.state.bluetoothConnected) = (nil, []) }
+                }
+                self.host.redraw()
+            }
         }
     }
 
@@ -174,7 +202,7 @@ final class ControlsPanel: Panel {
         listTimer?.invalidate()
         listTimer = nil
         guard open else { return }
-        if detail == .bluetooth, s.bluetooth.permission == .unasked {
+        if detail == .bluetooth, mayBluetooth == .unasked {
             waitForBluetooth()
             return
         }
@@ -192,7 +220,9 @@ final class ControlsPanel: Panel {
 
     /// (Internal, for the tests.)
     func lookAtBluetooth() {
-        guard detail == .bluetooth, s.bluetooth.permission != .unasked else { return }
+        guard detail == .bluetooth else { return }
+        mayBluetooth = s.bluetooth.permission
+        guard mayBluetooth != .unasked else { return }
         listTimer?.invalidate()
         listTimer = nil
         watch()
@@ -355,7 +385,7 @@ final class ControlsPanel: Panel {
 
     private func drawBluetooth(_ p: Painter, _ r: Rect) {
         let body = drawSide(p, r, tr("Bluetooth"), on: nil, more: tr("Bluetooth settings"))
-        switch s.bluetooth.permission {
+        switch mayBluetooth {
         case .refused:
             p.quiet(tr("Condu may not see your Bluetooth devices"), tr("Allow it in System Settings, Privacy & Security, Bluetooth."),
                     [(tr("Open System Settings…"), Action("ctl.allowBluetooth"))], style: .accent, in: body)
@@ -425,10 +455,13 @@ final class ControlsPanel: Panel {
                 file.save(kept)
             }
             scroll.jump(to: 0)
+            mayBluetooth = s.bluetooth.permission
             // (Not listened to before its list was used, nor while macOS hadn't allowed it.)
             let listened = tokens.contains { $0.0 == "bluetooth" }
             if !listened { watch() }
             read()
+            // (macOS' question may have been answered meanwhile.)
+            if mayBluetooth == .unasked { mayBluetooth = s.bluetooth.permission }
             // Also when the list was used long ago: macOS may have forgotten its permission, and `watch` or `read`
             // above then waited for the user's answer, so that nobody else has heard of it.
             if first || !listened { NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil) }

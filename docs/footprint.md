@@ -511,6 +511,46 @@ artık karıştırılmadan yazılır (`IslandController.draw`).
 - Kullanıcının kendi kaydırmasında, düzeltmeden sonra: saniyede 1,9–2,2 milyar komut, bir
   çekirdeğin %43–51'i (Mac'in yaklaşık %6'sı); dokunulmazken %4, ada kapalıyken %0,1.
 
+### Yeni görünümde her sekme (31 Aralık 2026)
+
+macOS 27.3.1, 0.3.0'ın dalı. Her sekme test kanalıyla açıldı, 5 saniye dokunulmadı, 4 saniye
+boyunca saniyede 60 kez kaydırıldı, kapatılıp yeniden açıldı. Test kipi uygulamaların ve
+süreçlerin yerine uydurma bir liste koyduğundan `CONDU_LOOKS=mac` eklendi: Mac'e yalnızca bakan
+kaynaklar gerçeğidir; Mac'i değiştirenler, müzik ve internet yine vekildir. `make measure` de
+artık böyle ölçer. Üç Condu yan yana, tek koşu; komut sayısı `ri_instructions`'tan, saniyede
+milyar. Son sütun, sekme yeniden açılırken ana iş parçacığının en uzun bekleyişidir (ms).
+
+| Kaydırma | 0.2.0 | Önce | Sonra | Yeniden açılış |
+|---|---|---|---|---|
+| Ara | 2,85 | 2,38 | 0,73 | 25 → 20 |
+| Duvar kâğıtları | 3,41 | 3,35 | 1,54 | 13 → 21 |
+| Ekran süresi | 2,39 | 2,47 | 1,25 | 25 → 12 |
+| Görev Yöneticisi | 1,94 | 1,99 | 1,23 | 13 → 11 |
+| Dosya rafı | 0,94 | 1,29 | 0,81 | 15 → 11 |
+| Takvim | 2,17 | 1,70 | 1,19 | 18 → 19 |
+| Pencere öğeleri | 2,57 | 1,55 | 1,22 | 18 → 17 |
+| Yapılacaklar | 0,90 | 1,15 | 0,91 | 9 → 13 |
+| Bildirimler | 0,95 | 1,19 | 0,95 | 15 → 15 |
+| Hızlı denetimler | 2,44 | 1,73 | 1,40 | 88 → 13 |
+| Müzik | 0,88 | 1,06 | 0,87 | 15 → 11 |
+| Araçlar | 2,10 | 1,30 | 1,08 | 16 → 13 |
+| Pano | 1,30 | 1,39 | 1,20 | 16 → 16 |
+| Notlar | 1,49 | 0,78 | 0,69 | 12 → 10 |
+| Yapay zekâ | 1,19 | 1,41 | 1,32 | 17 → 18 |
+
+- **Resimler** (uygulama simgesi, kapak, duvar kâğıdı) her çizimde yeniden açılıp ölçekleniyordu:
+  Ara'nın çiziminin %61'i. Artık gösterildikleri boyda bir kez hazırlanır (`ReadyImage`).
+- **Yazı tipleri** her yazı için yeniden kuruluyordu (Yapılacaklar'da %11); saklanır. Duvar
+  kâğıtlarının bölüm adları da her çizimde ölçülüyordu.
+- **Hızlı denetimler** açılırken macOS'e Wi-Fi'ı ve Bluetooth iznini soruyor, ada yanıtı
+  bekliyordu. İkisi de arka planda sorulur; yanıt gelene kadar önceki durum görünür.
+- Dokunulmazken: ada kapalı ve çoğu sekmede bir çekirdeğin %0,1'inden azı; Görev Yöneticisi
+  %2,2 (süreçleri saniyede bir okumak), değişmedi. Bellek 25–33 MB, değişmedi.
+- Fareyle açılıp kapanma 0,40'tan (0.2.0) 0,36 milyar komuta indi. Çubukların pencere
+  sunucusuna eklediği bu kez bir çekirdeğin yaklaşık %2'siydi (sunucunun kendisi %43–46
+  iken, dört tur; kaba): dokunulmadı.
+- AppleScript'in ilk yüklenişi (yaklaşık 0,1 sn) bu ölçümde yoktu: müzik vekildi.
+
 ### İlk ölçüm ada açıldıktan sonra (26 Aralık 2026)
 
 Kullanıcı, ada Görev Yöneticisi'nde açılınca Condu'nun kendi satırında sırayla

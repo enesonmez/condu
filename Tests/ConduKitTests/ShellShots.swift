@@ -44,6 +44,74 @@ import Testing
         for panel in [clip, bell] as [Panel] { panel.stop() }
     }
 
+    /// While a list came to rest its texts and symbols still jumped by a whole point, after the boxes around them had stopped.
+    @Test func whatIsInAListMovesAsOnePiece() throws {
+        let photo = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { r in
+            NSColor.red.setFill()
+            NSBezierPath(ovalIn: r).fill()
+            return true
+        }
+        /// The rows of pixels of a list scrolled to `offset`, from `offset` on: the same ones each time if nothing in it moves by itself.
+        func drawn(_ offset: Double, across: Bool) throws -> [[UInt8]] {
+            let image = try #require(Painter.picture(width: 120, height: 120, theme: Theme()) { p in
+                var scroll = Scroll()
+                scroll.limit = 100
+                scroll.jump(to: offset)
+                p.scroll(in: Rect(x: 0, y: 0, w: 120, h: 120), contentHeight: 220, across: across, &scroll) { o in
+                    let row = Rect(x: across ? 20.25 - o : 20, y: across ? 20 : 20.25 - o, w: 80, h: 31)
+                    p.fill(row, RGBA(90, 90, 90), radius: 8)
+                    p.symbol("star.fill", in: row.cutLeft(20).0, size: 12)
+                    p.image(photo, in: Rect(x: row.x + 22, y: row.y + 6, w: 16, h: 16))
+                    p.text("Agx", in: row.cutLeft(42).1, size: 12)
+                    p.text("Agx gy", in: Rect(x: row.x, y: row.y + 32, w: 80, h: 30), size: 11, lines: 2, top: true)
+                }
+            }.image)
+            let data = [UInt8](try #require(image.dataProvider?.data as Data?)), px = image.width / 120, by = Int((offset * Double(px)).rounded())
+            // (A piece without the scroll bar at the right or below.)
+            return (0..<(90 * px)).map { y in
+                let from = (across ? y : y + 14 * px - by) * image.bytesPerRow + (across ? 14 * px - by : 0) * 4
+                return Array(data[from..<(from + 100 * px * 4)])
+            }
+        }
+        for across in [false, true] {
+            let still = try drawn(0, across: across)
+            for offset in [0.5, 0.8, 1, 1.5, 2.2, 3.5, 7] {
+                #expect(try drawn(offset, across: across) == still, "scrolled by \(offset), across: \(across)")
+            }
+        }
+    }
+
+    /// An app's icon was opened and scaled anew at every draw.
+    @Test func aPictureIsMadeReadyOnceForASizeAndDrawnTheRightWayUp() throws {
+        var made = 0
+        // Red above blue, twice as wide as high.
+        let image = NSImage(size: NSSize(width: 64, height: 32), flipped: false) { r in
+            made += 1
+            NSColor.blue.setFill()
+            r.fill()
+            NSColor.red.setFill()
+            NSRect(x: 0, y: 16, width: 64, height: 16).fill()
+            return true
+        }
+        func drawn(_ size: Double, fit: Bool) throws -> [[UInt8]] {
+            let i = try #require(Painter.picture(width: 40, height: 40, theme: Theme()) { p in
+                for _ in 0..<10 { p.image(image, in: Rect(x: 0, y: 0, w: size, h: size), fit: fit) }
+            }.image)
+            let data = [UInt8](try #require(i.dataProvider?.data as Data?)), px = i.width / 40
+            // The colours in the middle, from above: red, green, blue, alpha.
+            return [4, 14, 26, 36].map { y in Array(data[(y * px * i.bytesPerRow + 20 * px * 4)..<(y * px * i.bytesPerRow + 20 * px * 4 + 4)]) }
+        }
+        let fit = try drawn(40, fit: true)
+        #expect(fit[0][3] == 0 && fit[3][3] == 0, "all of it: room above and below")
+        #expect(fit[1][0] > 200 && fit[1][2] < 60 && fit[2][2] > 200 && fit[2][0] < 60, "red above blue: \(fit)")
+        #expect(made == 1, "ten draws, made ready once")
+        let filled = try drawn(40, fit: false)
+        #expect(filled[0][0] > 200 && filled[3][2] > 200, "filled to the edges: \(filled)")
+        #expect(made == 2)
+        _ = try drawn(40, fit: true)
+        #expect(made == 2, "both are kept")
+    }
+
     @Test func aSymbolIsDrawnInItsColourAndTheSameEveryTime() throws {
         func drawn(_ colour: RGBA, times: Int = 1) throws -> [UInt8] {
             let made = Painter.picture(width: 24, height: 24, theme: Theme()) { p in

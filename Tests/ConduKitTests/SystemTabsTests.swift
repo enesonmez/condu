@@ -1981,13 +1981,77 @@ extension FakeHost {
         panel.closed()
     }
 
+    @Test func wifiIsAskedForInTheBackgroundAndWhatWasKnownStandsMeanwhile() {
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        mac.wifiOn = true
+        panel.opened()
+        #expect(panel.debugState()["wifi"] as? Bool == true)
+        panel.closed()
+        var waiting: [() -> Void] = []
+        host.services.work.run = { waiting.append($0) }
+        mac.wifiOn = false
+        panel.opened()
+        #expect(panel.debugState()["wifi"] as? Bool == true && waiting.count == 1, "opened without waiting for macOS")
+        mac.sayWifi()
+        #expect(waiting.count == 2)
+        // The answers come in the other order: only that of the last look counts.
+        waiting[1]()
+        #expect(panel.debugState()["wifi"] as? Bool == false)
+        mac.wifiOn = true
+        waiting[0]()
+        #expect(panel.debugState()["wifi"] as? Bool == false)
+        panel.closed()
+    }
+
+    /// Asking macOS whether Bluetooth may be used took 35 ms, twice at every opening and once at every draw of the list.
+    @Test func whetherBluetoothMayBeUsedIsAskedInTheBackgroundAndNotAtEveryDraw() {
+        final class Counting: BluetoothSource {
+            let inner: BluetoothSource
+            var asked = 0
+            init(_ inner: BluetoothSource) { self.inner = inner }
+            var permission: Permission { asked += 1; return inner.permission }
+            var on: Bool? { inner.on }
+            func devices() -> [BluetoothDevice] { inner.devices() }
+            func connect(_ id: String) -> Bool { inner.connect(id) }
+            func disconnect(_ id: String) -> Bool { inner.disconnect(id) }
+            func watch(_ changed: @escaping (()) -> Void) -> Int { inner.watch(changed) }
+            func unwatch(_ token: Int) { inner.unwatch(token) }
+        }
+        let host = FakeHost()
+        let (panel, mac) = made(host)
+        let counted = Counting(host.services.bluetooth)
+        host.services.slots["bluetooth"] = counted as BluetoothSource
+        host.keep("controls.json", ["bluetooth": true])
+        var waiting: [() -> Void] = []
+        host.services.work.run = { waiting.append($0) }
+        panel.opened()
+        #expect(counted.asked == 0 && !mac.bluetoothWatched, "the island doesn't wait for it")
+        waiting.removeFirst()()
+        #expect(counted.asked == 1 && mac.bluetoothWatched && mac.did.contains("devices"))
+        panel.act(Action("ctl.tile", "bluetooth"))
+        let before = counted.asked
+        for _ in 0..<5 { Draw.panel(panel, "controls/bluetooth") }
+        #expect(counted.asked == before)
+        // Closed before the answer comes: nobody is left listening.
+        panel.closed()
+        waiting = []
+        panel.opened()
+        panel.closed()
+        waiting.removeFirst()()
+        #expect(!mac.bluetoothWatched)
+    }
+
     @Test func theIslandGoesOnWhileMacOSAsksWhetherDarkModeMayBeSwitched() throws {
         let host = FakeHost()
         let (panel, mac) = made(host)
         mac.darkPermission = .unasked
         var waiting: [() -> Void] = []
         host.services.work.run = { waiting.append($0) }
+        /// What macOS says of Wi-Fi is read in the background too, each time the Mac is looked at.
+        func settle() { while !waiting.isEmpty { waiting.removeFirst()() } }
         panel.opened()
+        settle()
         panel.act(Action("ctl.tile", "dark"))
         #expect(mac.did.isEmpty && waiting.count == 1, "asked in the background, the script not run yet")
         #expect(panel.debugState()["dark"] as? Bool == false && panel.debugState()["note"] as? Bool == false)
@@ -1996,12 +2060,13 @@ extension FakeHost {
         #expect(waiting.count == 1)
         // The answer is yes.
         mac.darkPermission = .allowed
-        waiting.removeFirst()()
+        settle()
         #expect(mac.did == ["ask for system events", "dark true"])
         #expect(mac.isDark && panel.debugState()["dark"] as? Bool == true && panel.debugState()["note"] as? Bool == false)
         // From then on at once.
         panel.act(Action("ctl.tile", "dark"))
-        #expect(waiting.isEmpty && !mac.isDark)
+        #expect(!mac.isDark)
+        settle()
         // The answer is no: no script that would bring up the question once more, and the tab says how to allow it.
         mac.darkPermission = .unknown
         panel.act(Action("ctl.tile", "dark"))
@@ -2111,7 +2176,10 @@ extension FakeHost {
         let (panel, mac) = made(host)
         var waiting: [() -> Void] = []
         host.services.work.run = { waiting.append($0) }
+        /// What macOS says of Wi-Fi is read in the background too, each time the Mac is looked at.
+        func settle() { while !waiting.isEmpty { waiting.removeFirst()() } }
         panel.opened()
+        settle()
         panel.act(Action("ctl.tile", "wifi"))
         #expect(waiting.count == 1 && panel.debugState()["networks"] as? Int == 0)
         // The island closes while the networks are looked for.
@@ -2119,6 +2187,7 @@ extension FakeHost {
         waiting.removeFirst()()
         #expect(panel.debugState()["networks"] as? Int == 0, "the old list would show first the next time")
         panel.opened()
+        settle()
         panel.act(Action("ctl.tile", "wifi"))
         #expect(waiting.count == 1, "and they are looked for again")
         waiting.removeFirst()()
@@ -2129,15 +2198,16 @@ extension FakeHost {
         mac.refusesConnect = true
         panel.act(Action("ctl.bt", "aa-02"))
         panel.closed()
-        waiting.removeFirst()()
+        settle()
         #expect(host.popups.map(\.title) == ["Keyboard didn't connect. Is it switched on and near?"])
         #expect(panel.debugState()["note"] as? Bool == false)
         mac.refusesConnect = false
         panel.opened()
+        settle()
         panel.act(Action("ctl.tile", "bluetooth"))
         panel.act(Action("ctl.bt", "aa-02"))
         panel.closed()
-        waiting.removeFirst()()
+        settle()
         #expect(mac.paired[1].connected && host.popups.count == 1)
     }
 

@@ -82,10 +82,10 @@ finished only when its own states are drawn and tested as before.
 - [x] The tabs: all fifteen, one after the other.
 - [x] The closed island, what opens by itself, and a screen without a notch, in the same
       look.
-- [ ] With it, as the same code is drawn anew: scrolling the Task Manager takes about 6%
-      of the Mac, and the three bars beside a song about 7% of one core in macOS' window
-      server: both less. The graph is drawn once a look and not at every frame, the
-      fonts of the texts are kept ([footprint.md](footprint.md), in Turkish).
+- [x] **Speed,** every tab measured on what really runs: pictures and fonts are made ready
+      once and not at every frame, and Quick Controls opens without waiting for macOS
+      ([footprint.md](footprint.md), in Turkish). The three bars beside a song stay as they
+      are: measured again, roughly, they took about 2% of a core.
 - [ ] The first press of a player's button after a start, or of the Dark mode switch,
       makes the island wait about 0.1 s while macOS loads AppleScript: send the events
       by hand in the background, as the questions to the players already are.
