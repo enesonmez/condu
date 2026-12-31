@@ -102,8 +102,8 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   update. From your Mac: the volume and mute as a level; the
   microphone muted or on, the charger going in or out (with the battery's
   percent) and Caps Lock as one word; a Bluetooth device connecting, a Wi-Fi
-  network joined or left and a new notification as two lines (a click opens
-  the tab). **Settings, Popups** switches each one; a Wi-Fi network and a
+  network joined or left and a new notification as two lines (a click, or
+  the pointer resting on it, opens the tab). **Settings, Popups** switches each one; a Wi-Fi network and a
   Bluetooth device going away are off at first. Wi-Fi and
   Bluetooth are said without any permission, only without a name; with
   Location and Bluetooth allowed, the network's or the device's name is there.

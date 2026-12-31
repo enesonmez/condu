@@ -855,17 +855,26 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             guard !isOpen else { return }
             let delay = config.island.hoverDelayMs
             if dwell.update(inside: true, nowMs: Now.uptimeMs, delayMs: delay) {
-                expand()
+                rested()
                 return
             }
             openTimer = Timer.scheduledTimer(withTimeInterval: Double(delay) / 1000 + 0.01, repeats: false) { [weak self] _ in
                 guard let self = self, self.pointerInside, !self.isOpen else { return }
-                if self.dwell.update(inside: true, nowMs: Now.uptimeMs, delayMs: delay) { self.expand() }
+                if self.dwell.update(inside: true, nowMs: Now.uptimeMs, delayMs: delay) { self.rested() }
             }
         } else {
             _ = dwell.update(inside: false, nowMs: Now.uptimeMs, delayMs: 0)
-            if isOpen { scheduleClose() }
+            if isOpen { scheduleClose() } else if waitsForClick { advancePopups() }
         }
+    }
+
+    /// What shows leads out of the island, to Settings: only a click on it does that, and it stays while the pointer is on it.
+    private var waitsForClick: Bool { popups.current?.action?.id == "settings" }
+
+    /// The pointer has been on the closed island for long enough: it opens, on the tab a popup is about.
+    private func rested() {
+        guard !waitsForClick else { return }
+        expand(popups.current?.action.flatMap { $0.id == "tab" ? PanelID(rawValue: $0.arg) : nil })
     }
 
     func pressed(_ press: Press) {
@@ -1034,6 +1043,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     /// Lets a popup end, or one that waited begin.
     private func advancePopups() {
+        if waitsForClick, pointerInside, !busy, !away { return }
         // (On displays that sleep a popup would come and go unseen. `show` still begins one at once: its sound is heard.)
         if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy || away, onlyFullscreen: onlyFullscreen) {
             ring()

@@ -969,9 +969,11 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       ve ekran kapalıyken biterse sesi geliyor; müzik çalarken çizgi yerinde.
 - [x] `YG-33` Günlük kullanım: notlarda emoji seçici açılınca ada kapanmıyor; Bluetooth aygıtı bağlanınca Hızlı
       denetimler'de görünüyor; liste sonunda ve kısa listede tekerlek takılmıyor.
-- [ ] `YG-34` README ve kılavuz GitHub'da: tur oynuyor, resimler yeni görünümde, açık ve koyu sayfada okunuyor.
+- [x] `YG-34` README ve kılavuz GitHub'da: tur oynuyor, resimler yeni görünümde, açık ve koyu sayfada okunuyor.
 - [x] `YG-36` Güncellemeden sonra ada bir kez "Condu … yüklendi" diyor; tıklayınca Ayarlar'da "Yenilikler" açılıyor,
       "Bütün değişiklikler" GitHub'ı açıyor; yeniden başlayınca bir daha çıkmıyor, boş veriyle hiç çıkmıyor.
+- [x] `YG-37` İmleç "Condu … yüklendi" bildiriminin üzerinde dururken ada açılmıyor, bildirim gitmiyor; tıklayınca
+      "Yenilikler" açılıyor. Bir hatırlatıcının bildirimi üzerinde durunca Takvim açılıyor.
 - [x] `YG-35` Çalar için izin yokken ve hiçbir şey çalmıyorken Müzik sekmesi yeni görünümde soruyor; "Allow…"
       macOS'in sorusunu getiriyor, izin verilince çalan görünüyor.
 - [x] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.

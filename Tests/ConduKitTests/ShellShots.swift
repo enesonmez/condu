@@ -435,6 +435,36 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(island.isOpen)
     }
 
+    /// Whoever clicks a popup comes to it first, and rests there for longer than it takes the island to open (seen on 31 December 2026).
+    @Test func aPopupLeadsWhereItSaysThoughThePointerRestsOnIt() {
+        let (island, says) = hovered()
+        defer { island.shutdown() }
+        let closed = island.window.frame, on = NSPoint(x: closed.midX, y: closed.midY), away = NSPoint(x: closed.midX, y: closed.minY - 900)
+        var pages: [String] = []
+        island.openSettings = { pages.append($0) }
+        island.show(AppServices.news)
+        says(.mouseEntered, on)
+        #expect(!island.isOpen && island.popup == AppServices.news, "it leads to Settings: that waits for the click")
+        Now.offset += 60
+        defer { Now.offset = 0 }
+        island.timeJumped()
+        #expect(island.popup == AppServices.news, "and doesn't go from under the pointer")
+        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero))
+        #expect(pages == ["news"] && !island.isOpen && island.popup == nil)
+        says(.mouseExited, away)
+        // Not clicked, it goes once the pointer has left.
+        island.show(AppServices.news)
+        says(.mouseEntered, on)
+        Now.offset += 60
+        says(.mouseExited, away)
+        #expect(island.popup == nil && !island.isOpen)
+        // One that leads to a tab opens that one, not the one last used.
+        #expect(island.active != .calendar)
+        island.show(Popup(kind: .message, symbols: ["bell.fill"], title: "Tea", action: Action("tab", "calendar"), canWait: true))
+        says(.mouseEntered, on)
+        #expect(island.isOpen && island.active == .calendar)
+    }
+
     /// Closing, the island looks closed after a quarter of a second, and its window is still as large as it was for as long again.
     @Test func whereItStoodOpenIsNotTheIslandAnyMoreOnceItCloses() {
         let (island, says) = hovered()

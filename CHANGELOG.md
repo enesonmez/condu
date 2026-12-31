@@ -18,7 +18,7 @@ Condu has a look of its own now, and is easier on the battery.
 - **Nothing is deleted by one wrong click.** Notes and the clipboard's history ask once more.
 - **What's new, in Condu itself.** After an update the island says so once; a click opens a short list, and Settings keeps it.
 - **Less work for your Mac.** The open Task Manager takes about two fifths less, lists scroll with far less work, and while the display sleeps Condu hardly wakes the Mac at all.
-- **Mended:** ⌘Z in Notes could end Condu; a reminder was counted twice; the first press of a player's button held the island up; the pointer stayed a text pointer after a text field.
+- **Mended:** ⌘Z in Notes could end Condu; a reminder was counted twice; the pointer on a reminder opened the tab last used, not the Calendar; the first press of a player's button held the island up; the pointer stayed a text pointer after a text field.
 
 **If you update:** the colours you picked stay. If you never picked any, Condu turns from black or glass to petrol; "Black" and "Glass" are still in Settings, Look. Your data stays as it is.
 
@@ -111,15 +111,21 @@ release's page on GitHub shows only the above.
   (some 40 to 80 ms), and a player that didn't answer for up to two seconds.
 - A reminder was counted twice on the closed island, by the Calendar and by the Notifications.
 - ⌘Z after another note was opened, one was deleted or another tab was shown could end Condu.
+- The pointer resting on a popup opened the island on the tab last used, before a click could lead where the
+  popup says. Now it opens the tab the popup is about; one that leads to Settings waits for the click, and
+  stays while the pointer is on it.
 - With a mouse connected, an empty scroll bar stood in the Settings window as a pale strip beside
   the list of pages, though there was nothing to scroll.
 
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-33`, `YG-35`, `YG-36`). What came up was put right on the way: the text
+  (`YG-1` to `YG-33`, `YG-34` to `YG-37`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
   reminder came, a reminder that counted twice, and texts that jumped as a list came to rest.
+- The update from 0.2.0 in Applications to a first 0.3.0, which was on GitHub for less than half an hour on
+  31 December 2026 and was taken back: found, put in place and started again, and the island said so. A click
+  on that opened the wrong place, which is put right in this one.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found
   by "Look now", put in place and started again in some ten seconds. macOS
   asked nothing, the data and the Accessibility permission stayed, and the calendars

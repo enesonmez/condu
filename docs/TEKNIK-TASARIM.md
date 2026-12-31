@@ -365,7 +365,9 @@ söyler.
   itilmez.
 - Süre `popups.duration_ms` (varsayılan 1500); ileti türü bunun üç katı kalır.
 - Tıklanan pop-up hemen kalkar; `action` taşıyorsa o yapılır (örneğin
-  `tab:calendar` o sekmeyi, `settings:news` Ayarlar'ın o sayfasını açar).
+  `tab:calendar` o sekmeyi, `settings:news` Ayarlar'ın o sayfasını açar). İmleç
+  üzerinde durunca ada `tab:` ile gösterilen sekmeyle açılır; `settings:` olan
+  tıklanmayı bekler ve imleç üzerindeyken süresi dolsa da kalkmaz.
 
 Pop-up üç yerden gelir: sekmelerden (`host.show`: hatırlatıcı, yaklaşan etkinlik,
 biten sayaç, "Copied", yeni bildirim, ekran görüntüsünün ve dönüştürmenin sonucu

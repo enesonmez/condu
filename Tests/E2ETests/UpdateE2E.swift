@@ -95,9 +95,13 @@ import Testing
 
     @Test func afterAnUpdateWhatIsNewIsToldOnceAndAClickLeadsThere() throws {
         // What 0.2.0 left behind: the tab, and no version.
-        let app = try Condu(files: ["state.json": "{\n  \"tab\" : \"todo\"\n}"])
+        let app = try Condu(config: "[island]\nhover_delay_ms = 20\n", files: ["state.json": "{\n  \"tab\" : \"todo\"\n}"])
         #expect(try app.state().dict("popup").string("title") == "Condu \(conduVersion) is installed")
         #expect(try app.panel("notifications")["own"] as? Int == 0)
+        // The pointer rests on it first, as a person's does.
+        try app.send("hover", ["inside": true])
+        Thread.sleep(forTimeInterval: 0.3)
+        #expect(try app.state()["open"] as? Bool == false)
         #expect(try app.click("popup")["popup"] == nil)
         #expect(try app.send("settings").string("page") == "news")
         try app.send("settings", ["open": false])
