@@ -127,11 +127,14 @@ they switch it on in Settings.
 - A word popup (`Popup.Kind.word`) draws its **title** only: put the state there
   ("Muted"), and the thing it is about ("Microphone") in the body.
 - A tab that is live while the island is closed and is not Music (the timer)
-  keeps the closed island at the "collapsed" size. Only Music gets the wider
-  one with room for a title, and only with `[island] music_title = true` (off
+  keeps the closed island at the "collapsed" size. Only Music, and the Calendar's
+  countdown to what comes next, get the wider one with room for a title, and only with `[island] music_title = true` (off
   by default; `music_line = true` keeps the thin line instead). On a notch the
   cover is in the left ear and the bars are in the right; with `music_title` the
   title stands beside the cover and the artist beside the bars.
+- Which live tab shows is `IslandController.livePanel`: the first in the user's order, the
+  Calendar last. In the `edge` size (a notch, and no room beside it) a tab draws its
+  `p.edge` and nothing else: `guard !layout.onlyEdge`.
 - **Something drawn in the closed island moves only while the island does.**
   What must go on moving is a layer with a repeating animation, not a timer:
   `p.rhythm(in:)` and `RhythmBars`. It is taken away when the island opens,

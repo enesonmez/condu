@@ -265,6 +265,7 @@ final class MusicPanel: Panel {
     override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
         guard let t = shown, t.playing else { return false }
         if t.durationMs > 0, !mute(t) { p.edge(Double(MusicLogic.position(t, nowMs: nowMs)) / Double(t.durationMs)) }
+        guard !layout.onlyEdge else { return true }
         func drawArt(_ r: Rect) {
             let side = min(r.w, r.h) - 8
             let spot = r.centred(w: side, h: side)

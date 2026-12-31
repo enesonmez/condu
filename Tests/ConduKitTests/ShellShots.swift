@@ -901,6 +901,47 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(!island.pointerInside)
     }
 
+    /// What the closed island shows when more than one thing goes on.
+    @Test func whatTheUserStartedComesBeforeWhatIsOnlyComing() throws {
+        final class Going: Panel {
+            var going = false
+            override var isLive: Bool { going }
+            override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
+                p.edge(id == .calendar ? 0.25 : 0.75)
+                return true
+            }
+        }
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.calendar: { Going(id: .calendar, host: $0) }, .widgets: { Going(id: .widgets, host: $0) }]
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.store.set(table: "island", key: "idle", value: "\"clock\"")
+        island.configChanged()
+        let event = try #require(island.panel(.calendar) as? Going), timer = try #require(island.panel(.widgets) as? Going)
+        func edge() -> Double? {
+            island.liveChanged()
+            island.finishAnimation()
+            return Painter.picture(width: 400, height: 40, theme: Theme()) { island.drawContent($0) }.painter?.edge?.value
+        }
+        #expect(edge() == nil && island.size == .idle)
+        event.going = true
+        #expect(edge() == 0.25 && island.size == .collapsed)
+        timer.going = true
+        #expect(edge() == 0.75, "the timer, though the calendar stands before it")
+        timer.going = false
+        // Whoever wants a line or nothing gets no wider island because of an event; a timer they started shows.
+        for idle in ["line", "hidden"] {
+            island.store.set(table: "island", key: "idle", value: "\"\(idle)\"")
+            island.configChanged()
+            #expect(edge() == nil && island.size == .slim, "\(idle)")
+        }
+        timer.going = true
+        #expect(edge() == 0.75 && island.size == .collapsed)
+    }
+
     @Test func theTabThatTakesThemKnowsWhileFilesAreHeldOverTheIsland() throws {
         let makers = PanelFactory.makers
         PanelFactory.makers = [.shelf: { ShelfPanel(host: $0) }]

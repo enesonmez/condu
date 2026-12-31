@@ -28,6 +28,11 @@ public struct Popup: Equatable {
     public var sound: Bool
     /// Shown even while an app in full screen hides the island: the answer to a key the user pressed.
     public var overFullscreen = false
+    /// When what it tells of begins (minutes of local time since 1970): how long that still is, is worked out when it is
+    /// drawn, so it stays true of one that had to wait.
+    public var starts: Int?
+    /// Something has run out and waits for an answer.
+    public var over = false
 
     public init(kind: Kind, symbols: [String], title: String, body: String = "", action: Action? = nil,
                 canWait: Bool = false, key: String = "", sound: Bool = false) {

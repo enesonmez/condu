@@ -51,9 +51,11 @@ final class WidgetsPanel: Panel {
         if countdown.tick(now: DateText.nowMs) {
             kept.save(countdown)
             host.services.chime.play("Glass")
-            host.show(Popup(kind: .message, symbols: ["timer", "clock"], title: tr("Time is up"),
-                            body: trf("Your {} timer has ended.", Countdown.text(ms: countdown.totalMs)),
-                            action: Action("tab", PanelID.widgets.rawValue), canWait: true, key: "timer"))
+            var popup = Popup(kind: .message, symbols: ["timer", "clock"], title: tr("Time is up"),
+                              body: trf("Your {} timer has ended.", Countdown.text(ms: countdown.totalMs)),
+                              action: Action("tab", PanelID.widgets.rawValue), canWait: true, key: "timer")
+            popup.over = true
+            host.show(popup)
             host.liveChanged()
         }
         pace()
@@ -77,6 +79,7 @@ final class WidgetsPanel: Panel {
         guard countdown.state == .running else { return false }
         let left = Countdown.text(ms: countdown.left(now: DateText.nowMs))
         p.edge(1 - Double(countdown.left(now: DateText.nowMs)) / Double(max(1, countdown.totalMs)))
+        guard !layout.onlyEdge else { return true }
         /// Smaller where it would be cut: above an hour it is longer than the room beside a notch.
         func time(_ room: Rect, _ most: Double) {
             var size = most

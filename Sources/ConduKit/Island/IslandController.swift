@@ -331,7 +331,16 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         return i + 1
     }
 
-    private var live: Bool { panels.values.contains { $0.isLive } }
+    private var idle: Idle { config.island.idle.resolved(seesIcons: seesIcons || !Placement.hangs(config.island)) }
+
+    /// The tab whose doings the closed island shows. What the user started comes first; what is only coming (an event)
+    /// shows where the island would show something anyway, not where the user wants a line or nothing.
+    private var livePanel: Panel? {
+        let live = config.panelOrder.compactMap { panels[$0] }.filter { $0.isLive }
+        return live.first { $0.id != .calendar } ?? ([.line, .hidden].contains(idle) ? nil : live.first)
+    }
+
+    private var live: Bool { livePanel != nil }
 
     private var presence: Presence {
         PresenceRules.presence(fullscreen: fullscreen, paused: paused || aside, cfg: config.island)
@@ -350,16 +359,15 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         if isOpen { return .expanded }
         if let p = popups.current { return p.size }
         let rest: SizeClass
-        // Something other than music going on (a timer) needs no room for a title.
-        if let first = config.panelOrder.compactMap({ panels[$0] }).first(where: { $0.isLive }), first.id != .music {
-            rest = .collapsed
+        // A timer needs no room for a title.
+        let shown = livePanel
+        if let shown = shown, shown.id != .music {
+            rest = shown.id == .calendar && config.island.musicTitle ? .music : .collapsed
         } else {
-            // (Floating, it lies below the menu bar.)
-            let idle = config.island.idle.resolved(seesIcons: seesIcons || !Placement.hangs(config.island))
-            rest = PresenceRules.restSize(live: live, idle: idle, musicLine: config.island.musicLine,
+            rest = PresenceRules.restSize(live: shown != nil, idle: idle, musicLine: config.island.musicLine,
                                           musicTitle: config.island.musicTitle)
         }
-        return Placement.roomy(rest, screen, config.island, taken: taken)
+        return Placement.roomy(rest, screen, config.island, taken: taken, live: shown != nil)
     }
 
     private var unseen: Bool {
@@ -611,7 +619,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         case .expanded: drawOpen(p)
         case .level, .popup: if let popup = popups.current { PopupDrawing.draw(p, popup, layout, notch: hasNotchLayout) }
         case .slim: break
-        case .idle, .collapsed, .music: drawClosed(p)
+        case .edge, .idle, .collapsed, .music: drawClosed(p)
         }
     }
 
@@ -626,10 +634,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     private func drawClosed(_ p: Painter) {
         p.hit(Rect(x: 0, y: 0, w: layout.rect.w, h: layout.rect.h), Action("island.open"), hover: false)
-        if let livePanel = config.panelOrder.compactMap({ panels[$0] }).first(where: { $0.isLive }),
-           livePanel.drawClosed(p, layout) {
-            return
-        }
+        if livePanel?.drawClosed(p, layout) == true { return }
         guard size == .idle else { return }
         PopupDrawing.clock(p, layout, notch: hasNotchLayout, unread: panels.values.reduce(0) { $0 + $1.badge })
     }

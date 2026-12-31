@@ -1344,6 +1344,13 @@ extension FakeHost {
         #expect(panel.debugState()["timer"] as? String == "ended")
         #expect(host.popups.map(\.title) == ["Time is up"])
         #expect(host.popups.first?.canWait == true)
+        if let popup = host.popups.first {
+            let layout = Placement.layout(notch, IslandConfig(), popup.size)
+            Draw.closed("widgets/popup-over", layout, on: notch, theme: host.theme) { painter in
+                PopupDrawing.draw(painter, popup, layout, notch: true)
+                #expect(painter.edge?.value == 1 && painter.edge?.color == Painter.orange)
+            }
+        }
         #expect(sounds == ["Glass"])
         #expect(!panel.isLive)
         // What is over says so on the edge as well, until it is answered: five more minutes, or done.

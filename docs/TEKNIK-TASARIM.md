@@ -145,6 +145,7 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 | Boyut | Çentikli (asılı) | Çentiksiz |
 |---|---|---|
 | `slim` (ince çizgi) | çentiğin kendisi | `slim_w` × `slim_h` (2–12 arası) |
+| `edge` (yalnızca kenar çizgisi) | çentik + omuzlar; çentikten 3 yüksek | yok: `slim` |
 | `idle` (saat) | çentik + 2×62 + omuzlar; çentik yüksekliği | en fazla 148 + omuzlar; en fazla 30 yüksek |
 | `collapsed` (boş hap) | çentik + 2×40 + omuzlar; çentikten 3 yüksek | `collapsed_w` × kapalı yükseklik |
 | `music` | çentik + 2×(40+75) + omuzlar; çentikten 3 yüksek | `collapsed_w` + 150 |
@@ -161,7 +162,8 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 - **Menü çubuğuna yer.** Kapalı ada (`idle`, `collapsed`, `music`), öndeki
   uygulamanın menülerinin ya da menü çubuğu simgelerinin üstüne binecekse
   `Placement.roomy` bir küçüğüne geçer: müzik önce başlığını bırakır
-  (`collapsed`), sonra hepsi `slim`'e, çentikte çentiğin kendisine iner. Pop-up'lar
+  (`collapsed`), sonra hepsi `slim`'e, çentikte çentiğin kendisine iner; canlı bir şey varsa çentikte
+  `edge`'e: altında kenar çizgisi kalır. Pop-up'lar
   ve açık ada sürdükleri kadar örter; yüzen ada menü çubuğunun altında olduğu için
   hiç inmez. Yalnızca gövde sayılır: omuz, macOS'in bir menünün adının çevresinde
   bıraktığı paya değebilir (VS Code'un son menüsünde ölçüldü). Neyin dolu olduğunu `Screens.menuBarTaken` arka planda ölçer: simgeler
@@ -199,9 +201,12 @@ noktalık kavisli "omuz" vardır; "yüzen" ada (`floating`) menü çubuğunun al
 - `restSize`: kapalı adanın boyutu. Canlı bir şey yoksa `idle` ayarına göre
   `slim` (line, hidden), `idle` (clock) ya da `collapsed` (pill). Canlı bir şey
   (müzik) varsa `music_line` → `slim`, `music_title` → `music`, yoksa `collapsed`.
-  Canlı olan sekme müzik değilse (bugün: çalışan sayaç) başlığa yer gerekmez;
-  kapalı ada `collapsed` boyutunda kalır ve sekmenin `drawClosed` çizimini
-  gösterir.
+  Çalışan sayaca başlık gerekmez: ada `collapsed` boyutunda kalır ve sekmenin `drawClosed`
+  çizimini gösterir.
+- **Hangisi görünür** (`IslandController.livePanel`): kullanıcının sırasındaki ilk canlı sekme;
+  takvim en sonda, çünkü onu kimse başlatmadı. Takvim, sıradaki etkinliğe ya da
+  hatırlatıcıya bir saat kala canlıdır (`CalendarPanel.lookAhead`: o saatte dakikada bir,
+  öncesinde yalnızca o saatin başında bakar). `idle` ince çizgi ya da gizliyse gösterilmez.
 - `idle = "auto"` (varsayılan) saattir; macOS 27'de izin yokken, ada kenardan sarkıyorsa
   ince çizgidir (`Idle.resolved`, `Screens.seesIcons`).
 - `unseen`: `idle = "hidden"` iken hiçbir şey çizilmez, ama pencere ince çizginin

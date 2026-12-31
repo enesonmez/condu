@@ -55,7 +55,7 @@ enum Screens {
                 for ear in [l.leftEar, l.rightEar] where !ear.isEmpty {
                     let onScreen = ear.offset(dx: l.rect.x, dy: l.rect.y)
                     #expect(!onScreen.inset(0.01).intersects(notch), "\(screen.id) \(size): an ear is under the notch")
-                    #expect(ear.w >= 24 || size == .slim, "\(screen.id) \(size): an ear has room for a picture")
+                    #expect(ear.w >= 24 || size == .slim || size == .edge, "\(screen.id) \(size): an ear has room for a picture")
                 }
                 if !size.isClosed, size != .level {
                     #expect(l.content.y == screen.notchHeight, "\(screen.id) \(size): the content starts below the notch")
@@ -186,6 +186,12 @@ enum Screens {
         // Music gives up its title first, then its cover.
         #expect(Placement.roomy(.music, s, cfg, taken: [Rect(x: music.x, y: 0, w: pill.x - music.x, h: 33)]) == .collapsed)
         #expect(Placement.roomy(.music, s, cfg, taken: [Rect(x: pill.x + shoulder, y: 0, w: 10, h: 33)]) == .slim)
+        // While something goes on its edge stays, below the notch and no wider than it; where there is none, the thin line.
+        let full = [Rect(x: 0, y: 0, w: 1470, h: 33)]
+        #expect(Placement.roomy(.music, s, cfg, taken: full, live: true) == .edge && Placement.roomy(.idle, s, cfg, taken: full) == .slim)
+        #expect(Placement.roomy(.collapsed, Screens.airM1, cfg, taken: full, live: true) == .slim)
+        let edge = Placement.layout(s, cfg, .edge)
+        #expect(edge.body.w == s.notchWidth && abs(edge.rect.x + edge.body.x - s.notchX) <= 0.5 && edge.rect.h > s.notchHeight && edge.onlyEdge)
         // What lasts a moment, and the open island, cover the menus while they are there.
         for size in [SizeClass.level, .popup, .expanded, .slim] {
             #expect(Placement.roomy(size, s, cfg, taken: [menu]) == size)

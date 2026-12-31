@@ -404,6 +404,52 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         panel.stop()
     }
 
+    @Test func theClosedIslandCountsDownTheLastHourBeforeAnEvent() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        host.isOpen = false
+        let panel = CalendarPanel(host: host), now = TestClock.now
+        panel.feeds.pretend(["Work"], [
+            (0, CalEvent(title: "Product and engineering planning", start: now + 63, end: now + 100, allDay: false)),
+            (0, CalEvent(title: "Holiday", start: now + 20, end: now + 1460, allDay: true)),
+        ])
+        panel.start()
+        #expect(!panel.isLive, "more than an hour away; one of a whole day is no time to wait for")
+        let told = host.liveChanges
+        TestClock.advance(minutes: 45)
+        #expect(panel.isLive && host.liveChanges > told)
+        let notch = Draw.notch, plain = ScreenInfo(id: "2", width: 1920, height: 1080, menuBarHeight: 24)
+        for (name, screen, size, named) in [("notch", notch, SizeClass.collapsed, false), ("notch-named", notch, .music, true), ("edge", notch, .edge, false),
+                                            ("plain", plain, .collapsed, false), ("plain-named", plain, .music, true)] {
+            host.setConfig(table: "island", key: "music_title", value: "\(named)")
+            let layout = Placement.layout(screen, host.config.island, size)
+            let texts = TextWork.look(instead: { $0 }) {
+                Draw.closed("calendar/closed-\(name)", layout, on: screen, theme: host.theme) { p in
+                    #expect(panel.drawClosed(p, layout))
+                    #expect(abs((p.edge?.value ?? 0) - 0.7) < 0.01, "18 of 60 minutes are left")
+                }
+            }
+            #expect(texts.map(\.text.string) == (size == .edge ? [] : named ? ["18 min", "Product and engineering planning"] : ["18 min"]), "\(name)")
+            #expect(!texts.contains { $0.text.string == "18 min" && Languages.isCut($0.text, in: $0.room.size) }, "\(name)")
+            for (lang, lines) in Languages.all where size == .collapsed {
+                let words = (lines["{} min"] ?? "").replacingOccurrences(of: "{}", with: "58")
+                let cut = TextWork.look(instead: { $0 == "18 min" ? words : $0 }) {
+                    Painter.picture(width: layout.rect.w, height: layout.rect.h, theme: host.theme) { p in _ = panel.drawClosed(p, layout) }
+                }.filter { Languages.isCut($0.text, in: $0.room.size) }
+                #expect(cut.isEmpty, "\(name) in \(lang.rawValue): \(words)")
+            }
+        }
+        // Its time has come: the clock is back, until the next one.
+        TestClock.advance(minutes: 19)
+        #expect(!panel.isLive)
+        panel.act(Action("cal.new"))
+        panel.fieldCommitted("cal.new", "tea in 10 minutes")
+        #expect(panel.isLive, "a reminder counts as well")
+        panel.stop()
+        #expect(!panel.isLive)
+    }
+
     @Test func aNoteComesTenMinutesBeforeAnEventAndOnlyOnce() {
         TestClock.set()
         defer { TestClock.reset() }
@@ -424,10 +470,21 @@ private func local(_ minutes: Int, length: Int = 60) -> String {
         #expect(host.popups.map(\.title) == ["Design review"])
         #expect(host.popups.first?.canWait == true)
         #expect(host.popups.first?.body == DateText.time(now + 15))
+        // How long it still is, is said as it is when it shows, also after a while of waiting.
+        func drawn(_ name: String) -> [String] {
+            guard let popup = host.popups.first else { return [] }
+            let layout = Placement.layout(Draw.notch, IslandConfig(), popup.size)
+            return TextWork.look(instead: { $0 }) {
+                Draw.closed("popups/event-\(name)", layout, on: Draw.notch, theme: host.theme) { PopupDrawing.draw($0, popup, layout, notch: true) }
+            }.map(\.text.string)
+        }
+        #expect(drawn("ten").last == "In 10 min · \(DateText.time(now + 15))")
         #expect(host.popups.first?.sound == true)
         TestClock.advance(minutes: 3)
         #expect(host.popups.count == 1, "once")
+        #expect(drawn("seven").last == "In 7 min · \(DateText.time(now + 15))")
         TestClock.advance(minutes: 7)
+        #expect(drawn("begun").last == DateText.time(now + 15))
         #expect(host.popups.map(\.body) == [DateText.time(now + 15), "Started: " + DateText.time(now + 15)])
         #expect(Set(host.popups.map(\.key)).count == 1, "the one that waits gives way to the next")
         TestClock.advance(minutes: 30)

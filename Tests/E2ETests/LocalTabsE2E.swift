@@ -110,6 +110,20 @@ import Testing
         #expect(try app.state()["popup"] == nil, "said only once")
     }
 
+    @Test func theClosedIslandCountsDownToWhatComesNext() throws {
+        let app = try Condu(config: "[island]\nidle = \"clock\"\n")
+        try app.open("calendar")
+        try app.type("cal.new", "tea in 70 minutes", commit: true)
+        #expect(try app.send("close").string("size") == "idle", "more than an hour: the clock")
+        try app.send("clock", ["advance": 11.0 * 60])
+        #expect(try app.wait { $0.string("size") == "collapsed" })
+        #expect(pictureHasContent(try app.shot()))
+        // Its time has come: it is said, and then the clock is back.
+        #expect(try app.send("clock", ["advance": 60.0 * 60]).dict("popup").string("title") == "Tea")
+        try app.send("clock", ["advance": 30.0])
+        #expect(try app.wait { $0["popup"] == nil && $0.string("size") == "idle" })
+    }
+
     @Test func aReminderThatComesWhileTheIslandIsOpenWaitsUntilItCloses() throws {
         let app = try Condu()
         try app.open("calendar")

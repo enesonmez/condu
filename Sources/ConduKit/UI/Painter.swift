@@ -170,6 +170,8 @@ public final class Painter {
     public static let red = RGBA(0xFF, 0x5A, 0x52)
     public static let green = RGBA(0x4C, 0xD9, 0x64)
     public static let orange = RGBA(0xFF, 0xA4, 0x5E)
+    /// What is written on it.
+    public static let onOrange = RGBA(0x2B, 0x16, 0x00)
 
     // MARK: Shapes
 

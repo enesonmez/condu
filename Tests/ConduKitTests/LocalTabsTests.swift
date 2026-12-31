@@ -500,6 +500,32 @@ import Testing
         panel.stop()
     }
 
+    /// "In 2 minutes" is two minutes from this second, not from the last full minute: the countdown was gone up to a minute before it was said.
+    @Test func theCountdownLastsUntilTheReminderIsSaid() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        host.isOpen = false
+        let panel = CalendarPanel(host: host)
+        panel.start()
+        TestClock.advance(minutes: 50.0 / 60)
+        panel.fieldCommitted("cal.new", "tea in 2 minutes")
+        func closed() -> [String] {
+            TextWork.count {
+                Painter.picture(width: 300, height: 35, theme: host.theme) { _ = panel.drawClosed($0, Placement.layout(Draw.notch, IslandConfig(), .collapsed)) }
+            }.drawn
+        }
+        func tab() -> [String] { TextWork.count { Draw.panel(panel, "calendar/seconds") }.drawn }
+        #expect(closed() == ["2 min"] && tab().contains("In 2 min"))
+        TestClock.advance(minutes: 1.1)
+        #expect(closed() == ["1 min"] && tab().contains("In 1 min"))
+        TestClock.advance(minutes: 0.7)
+        #expect(host.popups.isEmpty && panel.isLive && closed() == ["1 min"] && tab().contains("In 1 min"), "twelve seconds are left")
+        TestClock.advance(minutes: 0.25)
+        #expect(host.popups.map(\.title) == ["Tea"] && !panel.isLive)
+        panel.stop()
+    }
+
     @Test func anEmptyDayLeadsToTheCalendarsUntilOneIsFollowed() {
         let host = FakeHost()
         let panel = CalendarPanel(host: host)

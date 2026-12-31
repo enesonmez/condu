@@ -20,6 +20,9 @@ final class CalendarPanel: Panel {
     private(set) var timer: Timer?
     /// Counts down to what comes next, while the tab is open.
     private(set) var ahead: Timer?
+    /// The next thing within the hour, which the closed island counts down to; and what looks for it.
+    private var soon: (title: String, at: Date)?
+    private var minute: Timer?
     private var observers: [NSObjectProtocol] = []
     private var kept: Kept<[Reminder]> { Kept("reminders.json", gate: host.gate) }
     /// The calendars followed by their link, and their events.
@@ -61,6 +64,7 @@ final class CalendarPanel: Panel {
                 self?.feeds.wake()
             },
         ]
+        feeds.changed = { [weak self] in self?.lookAhead() }
         check()
         feeds.start()
     }
@@ -76,6 +80,9 @@ final class CalendarPanel: Panel {
         feeds.stop()
         timer?.invalidate()
         timer = nil
+        minute?.invalidate()
+        minute = nil
+        soon = nil
         for o in observers {
             NotificationCenter.default.removeObserver(o)
             NSWorkspace.shared.notificationCenter.removeObserver(o)
@@ -90,9 +97,10 @@ final class CalendarPanel: Panel {
         if !due.isEmpty {
             save()
             for r in due {
-                host.show(Popup(kind: .message, symbols: ["bell.fill", "bell"], title: r.what, body: reminderBody(r, now: now),
-                                action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "reminder.\(r.at).\(r.what)",
-                                sound: host.config.calendar.sound))
+                let popup = Popup(kind: .message, symbols: ["bell.fill", "bell"], title: r.what, body: reminderBody(r, now: now),
+                                  action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "reminder.\(r.at).\(r.what)",
+                                  sound: host.config.calendar.sound)
+                host.show(popup)
             }
             if host.isOpen { host.redraw() } else { host.liveChanged() }
         }
@@ -104,7 +112,50 @@ final class CalendarPanel: Panel {
         now - r.at <= 1 ? DateText.time(r.at) : trf("Was due {}", DateText.due(r.at, now: now))
     }
 
+    static let ahead = 60
+
+    /// What comes within the hour. Looked at once a minute while there is something, else only when there will be.
+    private func lookAhead() {
+        minute?.invalidate()
+        minute = nil
+        let now = Now.date, clock = WallClock.minutes(), had = soon != nil
+        let events = feeds.state.events.map { $0.event }.filter { !$0.allDay && $0.start > clock }.map { (title: $0.title, at: WallClock.date(minutes: $0.start)) }
+        // (By the moment it will be said, which for "in 2 minutes" is not the beginning of a minute.)
+        let next = (reminders.coming.map { (title: $0.what, at: $0.fires()) }.filter { $0.at > now } + events).min { $0.at < $1.at }
+        soon = next.flatMap { CalendarPanel.minutes(to: $0.at) <= CalendarPanel.ahead ? $0 : nil }
+        if let next = next {
+            let left = soon == nil ? CalendarPanel.ahead : CalendarPanel.minutes(to: next.at) - 1
+            minute = Timer.when(next.at.addingTimeInterval(Double(-left * 60))) { [weak self] _ in self?.lookAhead() }
+        }
+        if had != (soon != nil) { host.liveChanged() } else if had, !host.isOpen { host.redraw() }
+    }
+
+    /// How many minutes are left, the one that has begun counted as a whole: it is 1 until the moment itself.
+    private static func minutes(to moment: Date) -> Int {
+        Int((moment.timeIntervalSince(Now.date) / 60).rounded(.up))
+    }
+
+    override var isLive: Bool { soon != nil }
+
+    override func drawClosed(_ p: Painter, _ layout: IslandLayout) -> Bool {
+        guard let next = soon else { return false }
+        let left = max(0, CalendarPanel.minutes(to: next.at)), words = trf("{} min", left)
+        p.edge(1 - Double(left) / Double(CalendarPanel.ahead))
+        guard !layout.onlyEdge else { return true }
+        let notch = layout.rightEar.x > layout.leftEar.maxX + 1
+        // Its name where the user gave the closed island room for a song's.
+        let named = notch ? layout.leftEar.w > Placement.notchEar + 20 : host.config.island.musicTitle
+        let (icon, rest) = notch ? (named ? layout.leftEar.cutLeft(Placement.notchEar) : (layout.leftEar, .zero)) : layout.body.inset(dx: 12, dy: 0).cutLeft(24)
+        p.symbol("calendar", in: icon, size: 13, color: p.accent, weight: .medium)
+        let wordsW = p.measure(words, size: 11.5, weight: .semibold, digits: true).w + 2
+        let (time, name) = notch ? (layout.rightEar.inset(dx: 1, dy: 0), rest) : named ? rest.cutRight(wordsW) : (rest, .zero)
+        p.text(words, in: time, size: p.size(of: words, upTo: 11.5, in: time.w - 3, weight: .semibold), weight: .semibold, align: .centre, digits: true)
+        if named { p.text(next.title, in: name.inset(dx: 3, dy: 0), size: 11.5, weight: .medium) }
+        return true
+    }
+
     private func arm() {
+        lookAhead()
         timer?.invalidate()
         timer = nil
         // On the night the clocks go back a time shows twice. One typed in between is not due though its moment is
@@ -158,7 +209,7 @@ final class CalendarPanel: Panel {
         let now = WallClock.minutes(), today = WallClock.day(of: now)
         let (month, left) = r.cutRight(214)
         drawMonth(p, month, today: today)
-        let rows = dayRows(), next = picked == today ? rows.first { $0.order > now } : nil
+        let rows = dayRows(), next = picked == today ? rows.first { $0.moment > Now.date } : nil
         // Three columns, or two where the island is narrow: then the day's list lies under what comes next.
         let wide = r.w >= 560
         let side = wide ? left.cutLeft(184).0 : left.cutRight(18).1
@@ -170,7 +221,7 @@ final class CalendarPanel: Panel {
             p.text(problem, in: note.inset(dx: 4, dy: 0), size: 10.5, color: Painter.orange, lines: 2)
             above = rest
         }
-        let h = feeds.lock == .open ? drawFact(p, above, next, rows, now: now, today: today) : drawLock(p, above)
+        let h = feeds.lock == .open ? drawFact(p, above, next, rows, today: today) : drawLock(p, above)
         drawList(p, wide ? left.cutLeft(206).1.cutRight(20).1 : above.cutTop(h + 6).1, rows, next, today: today)
     }
 
@@ -183,7 +234,7 @@ final class CalendarPanel: Panel {
     }
 
     /// What matters most, large: how long until the next thing or when it is, else which day this is. Gives back its height.
-    private func drawFact(_ p: Painter, _ r: Rect, _ next: DayRow?, _ rows: [DayRow], now: Int, today: Day) -> Double {
+    private func drawFact(_ p: Painter, _ r: Rect, _ next: DayRow?, _ rows: [DayRow], today: Day) -> Double {
         func line(_ s: String, _ y: Double, _ size: Double, _ weight: NSFont.Weight, _ color: RGBA? = nil) {
             p.text(s, in: Rect(x: r.x, y: y, w: r.w, h: 18), size: size, weight: weight, color: color)
         }
@@ -197,7 +248,7 @@ final class CalendarPanel: Panel {
             return h + 30
         }
         if let n = next {
-            let left = n.order - now
+            let left = CalendarPanel.minutes(to: n.moment)
             if left <= 60 { p.edge(1 - Double(left) / 60) }
             let h = p.headline(left <= 60 ? trf("In {} min", left) : DateText.time(n.order), in: r)
             line(n.title, r.y + h + 3, 14, .semibold)
@@ -291,6 +342,14 @@ final class CalendarPanel: Panel {
             switch self {
             case .mine(_, let r): return r.at
             case .event(_, let e): return e.allDay ? Int.min : e.start
+            }
+        }
+
+        /// When it begins, or is said; past for what lasts the day or was said.
+        var moment: Date {
+            switch self {
+            case .mine(_, let r): return r.said ? .distantPast : r.fires()
+            case .event(_, let e): return e.allDay ? .distantPast : WallClock.date(minutes: e.start)
             }
         }
 

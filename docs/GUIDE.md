@@ -65,15 +65,19 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   change the `panels` list in `config.toml`. Scrolling over the tab row moves
   from one tab to the next. The tab you had open is remembered over a restart.
 - **The edge.** The island's lower edge shows how far something is that goes on by
-  itself: the song, open and closed, and on the closed island the timer. In the
+  itself: the song and the timer, open and closed, and the last hour before an event. In the
   Music tab drag along it to move in the song.
+- **In the last hour before an event or a reminder** the closed island counts down to it: the
+  minutes, and the edge. With "the song's title on the closed island" on, its name stands there too. A
+  song or a timer comes first. If you chose a thin line or nothing for when nothing is going
+  on, it stays that.
 - **When nothing is going on**, the closed island can show a clock, a thin
   line, an empty pill, or nothing at all until you point at it (**Hidden**). On
   a notch the thin line is the notch itself.
 - **It leaves the menu bar free.** When the menus of the app in front or the
   menu bar's icons reach under the closed island, it steps back to the notch
   (without a notch, to the thin line) and comes back when there is room. With
-  music it first drops the title. The menus are seen only with macOS'
+  music it first drops the title; the edge stays below the notch. The menus are seen only with macOS'
   Accessibility permission; without it only the icons are, up to macOS 26.
 - **On macOS 27 the icons need the permission too.** Without it the closed island
   rests as the thin line and shows the clock once you [give it](#permissions). If

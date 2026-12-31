@@ -14,6 +14,8 @@ final class CalendarFeeds {
     private var nextID = 1
     /// When the calendars are read next. (Internal, for the tests.)
     private(set) var again: Timer?
+    /// The events may be others, or their time has moved on.
+    var changed: () -> Void = {}
     private var soon: Timer?
     private var noted = Set<Feeds.Noted>()
     private var fetching = false
@@ -221,6 +223,7 @@ final class CalendarFeeds {
 
     /// Says which events are about to begin or have begun, and waits for the next one.
     func check() {
+        changed()
         soon?.invalidate()
         soon = nil
         let config = host.config.calendar, before = Feeds.notes(config)
@@ -231,9 +234,11 @@ final class CalendarFeeds {
             noted.insert(n)
             // (Words that stay true: it may have to wait before it is seen. One that waits gives way to the next about its event.)
             let time = DateText.time(n.start)
-            host.show(Popup(kind: .message, symbols: ["calendar"], title: String(n.title.prefix(200)), body: n.before == 0 ? trf("Started: {}", time) : time,
-                            action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "event.\(n.start).\(n.title.prefix(40))",
-                            sound: config.sound))
+            var popup = Popup(kind: .message, symbols: ["calendar"], title: String(n.title.prefix(200)), body: n.before == 0 ? trf("Started: {}", time) : time,
+                              action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "event.\(n.start).\(n.title.prefix(40))",
+                              sound: config.sound)
+            popup.starts = n.start
+            host.show(popup)
         }
         // Old ones need not be remembered.
         noted = noted.filter { $0.start > now - 60 }
@@ -308,7 +313,8 @@ final class CalendarFeeds {
         guard state.drop(at: i) else { return }
         save()
         state.check = .idle
-        if state.feeds.isEmpty { stop() } else { check() }
+        if state.feeds.isEmpty { stop() }
+        check()
     }
 
     /// Forgets what the last link came to (the list was closed).

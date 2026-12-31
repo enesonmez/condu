@@ -943,6 +943,12 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       uygulama soru sorularak kapanıyor.
 - [x] `YG-22` Ekran süresi: dünle karşılaştırma; bir güne, sonra "7 days"e tıklama.
 - [x] `YG-23` Duvar kâğıtları: üzerine gelinen büyük görünüyor, tek tıkla değişiyor, "Yours" geri getiriyor.
+- [x] `YG-24` Kapalı ada: "tea in 20 minutes" yazıp adayı kapatınca kalan dakika ve kenar çizgisi; dakika
+      kendiliğinden azalıyor; müzik ya da zamanlayıcı başlayınca o görünüyor, bitince geri geliyor.
+- [x] `YG-25` Zamanlayıcı bitince ve hatırlatıcının zamanı gelince açılan bildirim: yuvarlak simge; süre
+      dolunca turuncu kenar. **Denenmeyen:** bağlı bir takvimde on dakika kala "In 10 min · 14:20" ve çizgi.
+- [ ] `YG-26` Müzik çalarken uzun menülü bir uygulama öne gelince çentiğin altında yalnızca çizgi kalıyor
+      (Erişilebilirlik izni olan kopyada).
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek
       kullanıldı.)
 

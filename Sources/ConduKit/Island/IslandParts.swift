@@ -72,25 +72,35 @@ enum PopupDrawing {
         case .message:
             let c = layout.content.inset(dx: 14, dy: 8)
             let (icon, rest) = c.cutLeft(36)
-            p.fill(icon.centred(w: 34, h: 34), p.veil(0.10), radius: 10)
-            p.symbol(popup.symbols, in: icon.centred(w: 34, h: 34), size: 16, color: p.accent)
+            let spot = icon.centred(w: 36, h: 36)
+            p.fill(spot, popup.over ? Painter.orange : p.accent, radius: 18)
+            p.symbol(popup.symbols, in: spot, size: 16, color: popup.over ? Painter.onOrange : p.onAccent, weight: .semibold)
+            var body = popup.body
+            if popup.over { p.edge(1, color: Painter.orange) }
+            if let starts = popup.starts {
+                let left = starts - WallClock.minutes()
+                if (1...60).contains(left) {
+                    p.edge(1 - Double(left) / 60)
+                    body = "\(trf("In {} min", left)) · \(body)"
+                }
+            }
             let words = rest.inset(dx: 10, dy: 0)
-            if popup.body.isEmpty {
-                p.text(popup.title, in: words, size: 13, weight: .semibold, lines: 2)
+            if body.isEmpty {
+                p.text(popup.title, in: words, size: 13, weight: .bold, lines: 2)
             } else {
-                let (top, bottom) = words.cutTop(words.h / 2)
-                p.text(popup.title, in: top, size: 13, weight: .semibold)
-                p.text(popup.body, in: bottom, size: 11.5, color: p.subtext)
+                let (top, bottom) = words.inset(dx: 0, dy: 2).cutTop((words.h - 4) * 0.54)
+                p.text(popup.title, in: top, size: 14, weight: .bold)
+                p.text(body, in: bottom, size: max(11, p.size(of: body, upTo: 12, in: bottom.w, weight: .regular)), color: p.subtext)
             }
         }
     }
 
-    /// A small red count; more than nine is "9+".
+    /// A small orange count, as the dot on a tab; more than nine is "9+".
     static func badge(_ p: Painter, _ count: Int, in r: Rect) {
         let d = min(16.0, r.h - 4)
         let box = r.centred(w: d, h: d)
-        p.fill(box, Painter.red, radius: d / 2)
-        p.text(count > 9 ? "9+" : "\(count)", in: box, size: 9.5, weight: .bold, color: .white, align: .centre, digits: true)
+        p.fill(box, Painter.orange, radius: d / 2)
+        p.text(count > 9 ? "9+" : "\(count)", in: box, size: 9.5, weight: .bold, color: Painter.onOrange, align: .centre, digits: true)
     }
 
     /// The closed island with nothing going on: the time, the day and how much is unread.
@@ -98,13 +108,13 @@ enum PopupDrawing {
         let now = Now.date
         let time = ClockText.time(now), day = ClockText.day(now)
         if notch {
-            p.text(day, in: layout.leftEar.inset(dx: 4, dy: 0), size: 11.5, weight: .medium, color: p.subtext, align: .centre)
+            p.text(day, in: layout.leftEar.inset(dx: 4, dy: 0), size: 12, weight: .medium, color: p.subtext, align: .centre)
             if unread > 0 {
                 let (dot, rest) = layout.rightEar.inset(dx: 4, dy: 0).cutRight(18)
-                p.text(time, in: rest, size: 11.5, weight: .semibold, align: .centre, digits: true)
+                p.text(time, in: rest, size: 11.5, weight: .bold, align: .centre, digits: true)
                 badge(p, unread, in: dot)
             } else {
-                p.text(time, in: layout.rightEar.inset(dx: 4, dy: 0), size: 11.5, weight: .semibold, align: .centre, digits: true)
+                p.text(time, in: layout.rightEar.inset(dx: 4, dy: 0), size: 12.5, weight: .bold, align: .centre, digits: true)
             }
         } else {
             let body = layout.body.inset(dx: 12, dy: 0)

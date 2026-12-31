@@ -80,7 +80,7 @@ finished only when its own states are drawn and tested as before.
       of its own (#55730A): neither cyan nor lime can be read on white. The app's icon in
       the same look, with the edge and without the card.
 - [x] The tabs: all fifteen, one after the other.
-- [ ] The closed island, what opens by itself, and a screen without a notch, in the same
+- [x] The closed island, what opens by itself, and a screen without a notch, in the same
       look.
 - [ ] With it, as the same code is drawn anew: scrolling the Task Manager takes about 6%
       of the Mac, and the three bars beside a song about 7% of one core in macOS' window

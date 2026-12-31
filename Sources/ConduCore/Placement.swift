@@ -51,6 +51,8 @@ public struct ScreenInfo: Equatable {
 public enum SizeClass: String, CaseIterable {
     /// A thin line at the very top edge; on a notch, the notch itself.
     case slim
+    /// The notch itself with only the edge below it: something goes on, and the menu bar needs the room beside.
+    case edge
     /// Closed with nothing going on: just the time and the day.
     case idle
     case collapsed
@@ -62,7 +64,7 @@ public enum SizeClass: String, CaseIterable {
     case popup
     case expanded
 
-    public var isClosed: Bool { self == .slim || self == .idle || self == .collapsed || self == .music }
+    public var isClosed: Bool { self == .slim || self == .edge || self == .idle || self == .collapsed || self == .music }
 }
 
 /// Where the island is and what room it has, for one size on one screen.
@@ -82,6 +84,9 @@ public struct IslandLayout: Equatable {
 
     /// The island without its shoulders, in its own coordinates.
     public var body: Rect { Rect(x: shoulder, y: 0, w: rect.w - 2 * shoulder, h: rect.h) }
+
+    /// Nothing but the edge has room (`SizeClass.edge`).
+    public var onlyEdge: Bool { leftEar.w < 1 }
 
     /// Where a tab draws: the body below the notch.
     public var content: Rect { Rect(x: shoulder, y: topInset, w: rect.w - 2 * shoulder, h: rect.h - topInset) }
@@ -153,6 +158,8 @@ public enum Placement {
         switch size {
         case .slim:
             if notch { (w, h) = (screen.notchWidth, screen.notchHeight) } else { (w, h) = (cfg.slimW, clamp(cfg.slimH, slimHMin, slimHMax)) }
+        case .edge:
+            (w, h) = ((notch ? screen.notchWidth : cfg.slimW) + 2 * s, closedH + (notch ? edgeH : 0))
         case .idle:
             if notch { (w, h) = (screen.notchWidth + 2 * notchIdleEar + 2 * s, closedH) } else { (w, h) = (min(idleWidth + 2 * s, cfg.collapsedW), min(idleHeight, closedH)) }
         case .collapsed:
@@ -210,15 +217,15 @@ public enum Placement {
 
     /// The closed size that leaves free what the menu bar shows (`taken`: the front app's menus and the icons, on
     /// the screen from its top left): `size` itself, for music the one without the title, else the thin line, which
-    /// on a notch is the notch itself. Popups and the open island cover them for as long as they last. Only the
+    /// on a notch is the notch itself (with the edge below it while something goes on: `live`). Popups and the open island cover them for as long as they last. Only the
     /// body counts: a shoulder may touch the room macOS leaves around a menu's name (seen with VS Code's last one).
-    public static func roomy(_ size: SizeClass, _ screen: ScreenInfo, _ cfg: IslandConfig, taken: [Rect]) -> SizeClass {
+    public static func roomy(_ size: SizeClass, _ screen: ScreenInfo, _ cfg: IslandConfig, taken: [Rect], live: Bool = false) -> SizeClass {
         guard size.isClosed, size != .slim else { return size }
         let tries = size == .music ? [SizeClass.music, .collapsed] : [size]
         return tries.first { s in
             let l = layout(screen, cfg, s), body = l.body.offset(dx: l.rect.x, dy: l.rect.y)
             return !taken.contains(where: body.intersects)
-        } ?? .slim
+        } ?? (live && screen.hasNotch && hangs(cfg) ? .edge : .slim)
     }
 
     /// Which screen the island goes on.
