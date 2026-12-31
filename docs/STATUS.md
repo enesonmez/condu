@@ -52,8 +52,8 @@ and the [keys](GUIDE.md#keys) that work in every app.
   Pro with a Dynamic Island in place of the notch. (One external
   display, which has none, was tried with the lid open and closed.)
 - **The new look** (not out yet): all fifteen tabs, the closed island and what opens by itself
-  were tried by hand on one MacBook Air, with followed calendars and in Light too. Not tried: a
-  screen without a notch, and the note before an event of a followed calendar.
+  were tried by hand on one MacBook Air, with followed calendars, in Light and
+  on a screen without a notch too. Not tried: the note before an event of a followed calendar.
 - **New in 0.2.0,** tried by hand on 27.3.1 with one screen. Not tried: the volume
   keys and Caps Lock on an older macOS since they come through two event taps; the
   Accessibility permission given for some apps only; making room for the menu bar's

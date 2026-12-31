@@ -922,7 +922,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `YG-3` Müzik sekmesinde gerçek kapak net, sağa doğru yumuşak bitiyor; kenar çizgisi
       sürüklenince şarkı bırakılan yere gidiyor, imleç adanın altına taşsa da.
 - [x] `YG-4` Bir şey çalmıyorken "Open Music" oynatıcıyı açıyor.
-- [ ] `YG-5` Çentiksiz bir ekranda sekmeler üstte tek sıra, çizgi hapın altında.
+- [x] `YG-5` Çentiksiz bir ekranda sekmeler üstte tek sıra, çizgi hapın altında.
 - [x] `YG-7` Takvim: "tea in 20 minutes" yazınca solda kalan dakika ve kenarda çizgi; dakika
       kendiliğinden ilerliyor. Hatırlatıcının üzerine gelince × çıkıyor.
 - [x] `YG-8` Takvim: bağlı gerçek takvimlerin günü ortadaki sütunda okunuyor; başka bir güne
