@@ -1248,22 +1248,21 @@ private final class Dragged: NSObject, NSDraggingInfo {
                 try #require(NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: 50), modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0,
                                                 clickCount: 1, pressure: 0))
             }
-            func wait(_ s: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: s)) }
+            // (The timer is rung by hand: on a busy Mac a wait of 0.4 s has lasted longer than the half second it stood for.)
+            let came = Date()
             canvas.mouseMoved(with: try event(.mouseMoved, 50))
-            wait(0.2)
-            #expect(!canvas.rested)
+            let first = try #require(canvas.rest)
+            #expect(!canvas.rested && first.fireDate >= came.addingTimeInterval(IslandCanvas.restS), "not at once")
             canvas.mouseMoved(with: try event(.mouseMoved, 150))
-            wait(0.4)
-            #expect(canvas.hovered == other && !canvas.rested, "on to the next: it starts anew")
+            #expect(canvas.hovered == other && !canvas.rested && !first.isValid && canvas.rest?.isValid == true, "on to the next: it starts anew")
             canvas.named = true
             canvas.asked = false
-            wait(0.3)
+            canvas.rest?.fire()
             #expect(canvas.rested && canvas.asked, "now it is drawn")
             canvas.mouseMoved(with: try event(.mouseMoved, 160))
             #expect(canvas.rested, "a small movement on the same button keeps it")
             canvas.mouseDown(with: try event(.leftMouseDown, 160))
-            wait(0.6)
-            #expect(!canvas.rested, "pressed: it has served")
+            #expect(!canvas.rested && canvas.rest == nil, "pressed: it has served")
         }
     }
 

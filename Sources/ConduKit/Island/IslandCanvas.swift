@@ -289,7 +289,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     /// The pointer has stayed where it is for a while: the name of what is under it shows, if it has one (`named`, as of the last draw).
     private(set) var rested = false
     var named = false
-    private var rest: Timer?
+    private(set) var rest: Timer?
     static let restS = 0.5
 
     /// It has moved on, or pressed: no name, until it has stayed again.

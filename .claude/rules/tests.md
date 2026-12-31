@@ -18,6 +18,8 @@ live tests are in [TEST-PLANI.md](../../docs/TEST-PLANI.md) (in Turkish).
   tests share one place on the screen.
 - **No limit in milliseconds:** GitHub's Macs are slower, and shared. What must be quick is measured beside
   the slow way on the same Mac (`aLookAheadTakesNoLongerForAFullCalendar`), or its work is counted.
+- **No waiting to show that something has not happened yet:** a busy Mac waits longer than it was told. Ring the
+  timer by hand (`canvas.rest?.fire()`), or move `Now.offset`. Waiting for what does come is fine, with a limit of seconds.
 - Swift Testing allows no `mutating` call inside `#expect(...)`: make it on the
   line above. `scripts/hoist-mutating.py` does this for a whole test file.
 
