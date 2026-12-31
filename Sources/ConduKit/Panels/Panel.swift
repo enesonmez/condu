@@ -18,6 +18,10 @@ public protocol PanelHost: AnyObject {
     var theme: Theme { get }
     var services: Services { get }
     var isOpen: Bool { get }
+    /// Nobody can see the screen: its displays sleep, or another user's session is in front.
+    var away: Bool { get }
+    /// The island can be seen: not while nobody is there, nor while it is hidden or paused.
+    var onView: Bool { get }
     /// The island is still on its way to its size.
     var moving: Bool { get }
     /// Which display the island is on, counted as macOS' screenshot tool counts them: 1 is the main one.
@@ -59,6 +63,9 @@ open class Panel {
     open func start() {}
     /// The tab is switched off or the app quits.
     open func stop() {}
+    /// `host.away` or `host.onView` changed: what only shows may rest, or go on. Also after the Mac slept or its
+    /// clock was set: a timer that waits for a moment waits anew.
+    open func viewChanged() {}
     open func opened() {}
     open func closed() {}
     open func draw(_ p: Painter, _ r: Rect) {}
@@ -78,8 +85,10 @@ open class Panel {
     open func key(_ key: Key) -> Bool { false }
 
     open func scrolled(dy: Double, x: Double, y: Double) {
+        let before = scroll
         scroll.wheel(-dy)
-        host.redraw()
+        // (At the end of a list, or with nothing to scroll, the fingers' swing would draw the same tab over and over.)
+        if scroll != before { host.redraw() }
     }
 
     /// Draws once more when `ms` are over: for a note or a question that goes away by itself. (Asking for

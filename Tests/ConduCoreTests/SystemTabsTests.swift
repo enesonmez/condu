@@ -144,6 +144,14 @@ private func app(_ name: String) -> FrontApp {
         #expect(TaskLogic.asksNames(apps: apps, asked: [], sinceNs: 0), "never asked")
     }
 
+    @Test func theAppIsFoundInAnyPath() {
+        for (path, app) in [("/Applications/A.b.app/Contents/MacOS/A", "/Applications/A.b.app"), ("/Applications/Shouting.APP/x", "/Applications/Shouting.APP"),
+                            ("/opt/some.apple/tool", nil), ("/usr/bin/x.app", "/usr/bin/x.app"), ("/a/.app/b", "/a/.app"), ("/a/x.ap", nil), ("/a/x.", nil), ("", nil),
+                            ("/Applications/Müzik Çalar.app/Contents/x", "/Applications/Müzik Çalar.app")] as [(String, String?)] {
+            #expect(TaskLogic.appFolder(path) == app, "\(path)")
+        }
+    }
+
     @Test func anAppsHelpersAreCountedWithIt() {
         let browser = "/Applications/Browser.app"
         #expect(TaskLogic.appFolder("\(browser)/Contents/MacOS/Browser") == browser)

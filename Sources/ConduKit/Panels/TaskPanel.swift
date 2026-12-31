@@ -79,20 +79,25 @@ final class TaskPanel: Panel {
         guard !measuring else { return }
         measuring = true
         let look = looks
-        let source = self.source, work = host.services.work, last = self.last
+        let source = self.source, work = host.services.work, last = self.last, before = self.before
         work.run { [weak self] in
             let sample = source.sample(after: last)
+            let rows = last.flatMap { l in
+                sample.atNs > l.atNs ? TaskLogic.group(before: before, now: sample.procs, elapsedNs: sample.atNs - l.atNs, cpus: sample.cpus, names: sample.names) : nil
+            }
+            let used = Dictionary(sample.procs.map { ($0.id, $0.cpuNs) }, uniquingKeysWith: { a, _ in a })
             work.main {
                 guard let self = self, self.looks == look else { return }
                 self.measuring = false
-                self.take(sample)
+                self.take(sample, rows, used)
             }
         }
     }
 
-    private func take(_ s: SystemSample) {
+    /// (What the processes add up to is worked out in the background: a list that glides meanwhile lost a frame to it.)
+    private func take(_ s: SystemSample, _ grouped: [TaskRow]?, _ used: [ProcID: UInt64]) {
         defer { last = s }
-        if let l = last, s.atNs > l.atNs {
+        if let l = last, let grouped = grouped {
             let elapsed = s.atNs - l.atNs
             let all = TaskLogic.delta(l.cpuAll, s.cpuAll)
             cpuNow = all > 0 ? min(100, Double(TaskLogic.delta(l.cpuBusy, s.cpuBusy)) * 100 / Double(all)) : 0
@@ -100,10 +105,10 @@ final class TaskPanel: Panel {
             diskRate = UInt64(Double(TaskLogic.delta(l.diskBytes, s.diskBytes)) * 1e9 / Double(elapsed))
             netRate = UInt64(Double(TaskLogic.delta(l.netBytes, s.netBytes)) * 1e9 / Double(elapsed))
             cpu.push(cpuNow)
-            rows = TaskLogic.group(before: before, now: s.procs, elapsedNs: elapsed, cpus: s.cpus, names: s.names)
+            rows = grouped
             measured = true
         }
-        before = Dictionary(s.procs.map { ($0.id, $0.cpuNs) }, uniquingKeysWith: { a, _ in a })
+        before = used
         endable = Set(rows.filter { $0.isApp && s.endable.contains($0.key) }.map { $0.key })
         // The flow of ending an app goes on with every look.
         end = end.step(.tick, nowMs: nowMs)

@@ -10,7 +10,8 @@ public final class LyricsSource {
     private let net: NetSource
     private let work: Work
     /// The last answers, by track: a song that comes round again is not asked for again. (Without its length:
-    /// a player's notice and its own answer give that a moment apart.)
+    /// a player's notice and its own answer give that a moment apart.) Also that there are none, if the service has
+    /// said so; without an answer it may have been down, and is asked again another time.
     private var known: [TrackQuery: [LyricLine]] = [:]
     private var order: [TrackQuery] = []
     private static let most = 30
@@ -31,17 +32,20 @@ public final class LyricsSource {
         }
         let net = self.net, work = self.work
         work.run { [weak self] in
-            let lines = Lyrics.lookUp(query) { net.json($0) }
+            var answered = false
+            let lines = Lyrics.lookUp(query) { address in
+                let found = net.json(address)
+                answered = found is [Any]
+                return found
+            }
             work.main {
-                self?.remember(song, lines)
+                if answered || !lines.isEmpty { self?.remember(song, lines) }
                 done(lines)
             }
         }
     }
 
     private func remember(_ song: TrackQuery, _ lines: [LyricLine]) {
-        // What wasn't found is asked for again another time: the service may have been down.
-        guard !lines.isEmpty else { return }
         if known[song] == nil { order.append(song) }
         known[song] = lines
         while order.count > LyricsSource.most { known[order.removeFirst()] = nil }

@@ -133,6 +133,14 @@ kapalıyken 0,6 saniyede bir imlecin hangi ekranda olduğuna bakılır; tek ekra
 zamanlayıcı yoktur, ikinci ekran takılınca kurulur ve çıkarılınca durur. Ekran düzeni, etkin Space ve öndeki uygulama değişince
 0,35 sn beklenip yeniden yerleşilir.
 
+### Kimse bakmıyorken
+
+`IslandController.away`: ekranlar uyuyor ya da başka bir kullanıcının oturumu önde (`NSWorkspace`'in dört bildirimi).
+`onView`: ada görünebilir; kimse yokken, gizliyken ve duraklatılmışken değil. İkisinden biri değişince sekmelere
+`viewChanged()`, sekme olmayanlara `awayChanged` bildirimi gider (saat değişince ve Mac uyanınca da `viewChanged()`).
+Ekranlar uyurken gelen pop-up dönüşte gösterilir. Kimse yokken ve Mac kilitlenince açık ada kapanır.
+Uyanış bildirimi kaçarsa bir sonraki bakışta (`lookAround`) ekranın açık olduğu görülür.
+
 ### Boyutlar
 
 `Placement.size` her `SizeClass` için genişlik ve yükseklik verir. "Asılı" ada
@@ -812,7 +820,8 @@ kalır.
 `Sealer` (`KeychainSeal`).
 
 - **İzleme.** macOS pano değişince bildirim vermez; `start()` içinde 0,7 sn'lik
-  bir zamanlayıcı `changeCount` sayacına bakar (tolerans 0,3 sn). Zamanlayıcı
+  bir zamanlayıcı `changeCount` sayacına bakar (tolerans 0,3 sn; ekranlar uyurken durur, dönüşte bir kez
+  bakılır). Zamanlayıcı
   kurulurken sayaç not edilir: o anda panoda olan şey alınmaz. Sayaç
   değişmiş ama panoda alınacak bir şey yoksa o değişikliğe üç kez daha
   bakılır: kimi uygulamalar panoyu önce boşaltır, kopyalananı bir an sonra,
@@ -865,7 +874,7 @@ kalır.
   saate; hazır süreler 5, 15, 25, 45 dakika; artı ve eksi birer dakika. Zamanlar
   duvar saatinin milisaniyeleridir, bu yüzden Mac uyurken de ilerler ve
   yeniden başlatmadan sonra kaldığı yerden sürer (`timer.json`). Çalışırken
-  saniyede bir zamanlayıcı vardır, çalışmıyorken hiçbiri. Sekme `isLive` der;
+  saniyede bir zamanlayıcı vardır (ekranlar uyurken yalnızca bitişi için), çalışmıyorken hiçbiri. Sekme `isLive` der;
   kapalı ada kalan süreyi gösterir. Bitince "Glass" sistem sesi çalınır ve
   bekleyebilen bir pop-up gösterilir; tıklanınca sekme açılır.
 - **Hava durumu.** Kutucuğu (`WeatherTile`) sekme kendisi kurar. Sekme üç
@@ -1264,7 +1273,8 @@ Kurallar:
   da çentiksizde de, parçanın adı ve sanatçı da yazılır. Kapalı adanın boyutu `restSize`
   kuralıdır (bölüm 6): varsayılanda `collapsed`, `[island] music_title` ile
   geniş `music`, `music_line` ile ince çizgi. Kenar çizgisi parçadaki yeri gösterir;
-  bunun için kapalıyken üç saniyede bir çizilir (çizgi o sürede bir iki nokta ilerler).
+  bunun için kapalıyken üç saniyede bir (uzun kayıtta daha seyrek) çizilir (çizgi o sürede bir iki nokta ilerler);
+  çizgi yoksa ya da ada görünmüyorsa çizilmez.
 - **Çubukların hareketi** (`Island/RhythmBars.swift`): sekme çubukları
   `p.rhythm(in:)` ile ister. Ada hareket ederken çubuklar her karede çizilir;
   ada durunca (`barsMoveAlone`) çizilmez, yerleri adanın üstündeki üç

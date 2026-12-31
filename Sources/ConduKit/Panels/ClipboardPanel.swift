@@ -15,6 +15,8 @@ final class ClipboardPanel: Panel {
     /// What the list shows, until one of the three above changes: searching a long history takes too long for every draw.
     private var found: [ClipItem]?
     private var timer: Timer?
+    /// The history is switched on. (Its timer rests while nobody is there.)
+    private var watching = false
     private var lastCount = -1
     /// The change that had nothing to take when it was looked at, and how often by now.
     private var empty = (count: -1, looks: 0)
@@ -26,6 +28,8 @@ final class ClipboardPanel: Panel {
     /// The files a small picture was asked for, so that each is asked for once; and which opening of the tab asked.
     private var asked: Set<String> = []
     private var sitting = 0
+    /// Set when the tab closes: pictures that wait their turn aren't opened any more.
+    private var tabClosed = StopFlag()
     /// A picture is being made off the main thread: what is copied next waits, so the list stays in the order of copying.
     private var making = false
     /// Counts the times the history stopped, so that a picture made before that is let go.
@@ -78,8 +82,8 @@ final class ClipboardPanel: Panel {
     }
 
     override func stop() {
-        timer?.invalidate()
-        timer = nil
+        watching = false
+        pace()
         turn += 1
         saver.flush()
     }
@@ -93,20 +97,36 @@ final class ClipboardPanel: Panel {
     /// instead, which costs next to nothing.
     private func watch() {
         let wanted = host.config.clipboard.enabled
-        if wanted, timer == nil {
+        if wanted, !watching {
             lastCount = board.changeCount   // what is there already was not copied while Condu watched
-            timer = Timer.main(0.7, repeats: true, tolerance: 0.3) { [weak self] _ in self?.look() }
-        } else if !wanted, let t = timer {
-            t.invalidate()
-            timer = nil
+        } else if !wanted, watching {
             turn += 1
         }
+        watching = wanted
+        pace()
+    }
+
+    /// Nine in ten of the closed island's wake-ups are these looks: none while nobody is there to copy anything.
+    private func pace() {
+        let wanted = watching && !host.away
+        if wanted, timer == nil {
+            timer = Timer.main(0.7, repeats: true, tolerance: 0.3) { [weak self] _ in self?.look() }
+        } else if !wanted {
+            timer?.invalidate()
+            timer = nil
+        }
+    }
+
+    override func viewChanged() {
+        pace()
+        // What came meanwhile (from an iPhone, or a script) is still taken.
+        if !host.away { look() }
     }
 
     /// Takes what is on the clipboard now, if it is new.
     func look() {
         // Not while the history is switched off.
-        guard timer != nil, !making else { return }
+        guard watching, !making else { return }
         let count = board.changeCount
         guard count != lastCount else { return }
         let cfg = host.config.clipboard
@@ -161,7 +181,7 @@ final class ClipboardPanel: Panel {
             // (Not weak: should the tab be switched off meanwhile, somebody still has to take the file away.)
             work.main {
                 self.making = false
-                let wanted = self.timer != nil && turn == self.turn && self.host.config.clipboard.maxImagesMB > 0
+                let wanted = self.watching && turn == self.turn && self.host.config.clipboard.maxImagesMB > 0
                 guard let item = made else { return }
                 if wanted { self.add(item, atMs: at) } else { self.remove(files: [item.file]) }
             }
@@ -254,6 +274,8 @@ final class ClipboardPanel: Panel {
         thumbs.removeAll()
         asked.removeAll()
         sitting += 1
+        tabClosed.set()
+        tabClosed = StopFlag()
     }
 
     // MARK: Drawing
@@ -368,8 +390,9 @@ final class ClipboardPanel: Panel {
     private func lookForThumb(_ item: ClipItem) {
         let file = item.file, side = ClipboardPanel.thumbSide(item.width, item.height)
         guard thumbs[file] == nil, asked.insert(file).inserted else { return }
-        let url = folder.appendingPathComponent(file), sitting = self.sitting, work = host.services.work
+        let url = folder.appendingPathComponent(file), sitting = self.sitting, work = host.services.work, over = tabClosed
         work.run {
+            guard !over.isSet else { return }
             let small = PictureTools.small(url, side: side)
             work.main { [weak self] in
                 guard let self = self, sitting == self.sitting, let cg = small else { return }
@@ -407,9 +430,9 @@ final class ClipboardPanel: Panel {
             let place = URL(string: item.text)?.host ?? ""
             sign(["link"], p.accent, place.isEmpty ? item.text : place, place.isEmpty ? "" : String(item.text.components(separatedBy: place).dropFirst().joined(separator: place).prefix(200)))
         case .files:
-            let names = item.paths.map { ($0 as NSString).lastPathComponent }
-            sign([names.count > 1 ? "doc.on.doc" : "doc"], p.subtext, names.first ?? "",
-                 names.count > 1 ? trf("and {} more", names.count - 1) : SearchRank.shortFolder((item.paths.first.map { ($0 as NSString).deletingLastPathComponent }) ?? "", home: NSHomeDirectory()))
+            let paths = item.paths, first = (paths.first ?? "") as NSString
+            sign([paths.count > 1 ? "doc.on.doc" : "doc"], p.subtext, first.lastPathComponent,
+                 paths.count > 1 ? trf("and {} more", paths.count - 1) : SearchRank.shortFolder(first.deletingLastPathComponent, home: NSHomeDirectory()))
         case .text where item.secret:
             sign(["lock.fill"], Painter.orange, "••••••••••", tr("Private"))
         case .text:
@@ -515,7 +538,7 @@ final class ClipboardPanel: Panel {
         var kinds: [String: Int] = [:]
         for i in store.items { kinds[i.kind.rawValue, default: 0] += 1 }
         return ["count": store.items.count, "kinds": kinds, "pinned": store.items.filter(\.pinned).count,
-                "secret": store.items.filter(\.secret).count, "watching": timer != nil, "locked": locked,
+                "secret": store.items.filter(\.secret).count, "watching": watching, "looks": timer != nil, "locked": locked,
                 "shown": shown().count, "thumbs": thumbs.count]
     }
 }

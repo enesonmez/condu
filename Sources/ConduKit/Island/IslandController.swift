@@ -54,7 +54,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var taken: [Rect] = []
     var takenOverride: [Rect]?
     var seesIcons = true
-    private var menuBarLooks = 0
+    private(set) var menuBarLooks = 0
     private var looksSoon = false
     /// macOS telling when the menu bar's icons move, and whose window they are in (macOS 27, with Accessibility).
     private var menuBarWatch: (drawer: pid_t, observer: AXObserver)?
@@ -69,6 +69,11 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var closeTimer: Timer?
     private var clockTimer: Timer?
     private var clockNotices: [NSObjectProtocol] = []
+    private var displaysSleep = false
+    private var othersSession = false
+    private var toldView = (away: false, onView: true)
+    /// The menu bar moved while that couldn't matter.
+    private var menuBarDue = false
     private var followTimer: Timer?
     private var outsideClicks: [Any] = []
     private(set) var focusNext: String?
@@ -131,6 +136,16 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         let jumped: (Notification) -> Void = { [weak self] _ in self?.timeJumped() }
         clockNotices = [nc.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: .main, using: jumped),
                         ws.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main, using: jumped)]
+        for (name, change): (NSNotification.Name, (IslandController) -> Void) in [
+            (NSWorkspace.screensDidSleepNotification, { $0.displaysSleep = true }), (NSWorkspace.screensDidWakeNotification, { $0.displaysSleep = false }),
+            (NSWorkspace.sessionDidResignActiveNotification, { $0.othersSession = true }), (NSWorkspace.sessionDidBecomeActiveNotification, { $0.othersSession = false }),
+        ] {
+            clockNotices.append(ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                guard let self = self, self.e2ePointer == nil else { return }
+                change(self)
+                self.viewMayHaveChanged()
+            })
+        }
     }
 
     deinit {
@@ -159,6 +174,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             p.stop()
         }
         panels.removeAll()
+        started = false
         [ticker, popupTimer, openTimer, closeTimer, clockTimer, followTimer].forEach { $0?.invalidate() }
         outsideClicks.forEach(NSEvent.removeMonitor)
         watchMenuBar(nil)
@@ -217,11 +233,43 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     /// Finds the island's place anew. What hid it may be over: then a popup that waited begins.
     func lookAround(animated: Bool) {
+        // Locked, nobody sees what an open tab goes on measuring or playing.
+        if isOpen, locked { collapse() }
+        // (Should macOS not have said that the displays are on again.)
+        if displaysSleep, e2ePointer == nil, CGDisplayIsAsleep(CGMainDisplayID()) == 0 { displaysSleep = false }
         pickScreen()
         scheduleFollow()
         lookAtMenuBar()
         relayout(animated: animated)
         advancePopups()
+        viewMayHaveChanged()
+    }
+
+    // MARK: Whether anybody looks
+
+    public var away: Bool { displaysSleep || othersSession }
+    public var onView: Bool { !away && presence == .normal }
+
+    /// Posted when `away` changed, for what is no tab.
+    static let awayChanged = NSNotification.Name("dev.condu.mac.awayChanged")
+
+    /// (Not private: the tests say it themselves.)
+    func displays(asleep: Bool) {
+        displaysSleep = asleep
+        viewMayHaveChanged()
+    }
+
+    private func viewMayHaveChanged() {
+        let now = (away: away, onView: onView), was = toldView
+        if away { collapse() } else if menuBarDue, onView { lookAtMenuBar() }
+        guard now != was, started else { return }
+        toldView = now
+        scheduleFollow()
+        panels.values.forEach { $0.viewChanged() }
+        if now.away != was.away { NotificationCenter.default.post(name: IslandController.awayChanged, object: nil, userInfo: ["away": now.away]) }
+        if now.onView { canvas.needsDisplay = true }
+        // What came while nobody was there is shown now.
+        if !now.away { advancePopups() }
     }
 
     /// Looks off the main thread at what the menu bar shows; the island makes room once the answer is in.
@@ -239,6 +287,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         let frame = ns.frame, mainH = NSScreen.screens.first?.frame.height ?? frame.height, bar = screen.menuBarHeight
         let pid = NSWorkspace.shared.menuBarOwningApplication?.processIdentifier
         let work = services.work
+        menuBarDue = false
         menuBarLooks += 1
         let look = menuBarLooks, watched = menuBarWatch?.drawer
         work.run {
@@ -271,7 +320,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             guard let self = self else { return }
             self.looksSoon = false
-            self.lookAtMenuBar()
+            // An island that can't be seen makes no room: it looks once it is back.
+            if self.onView { self.lookAtMenuBar() } else { self.menuBarDue = true }
         }
     }
 
@@ -301,7 +351,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// With several screens and "follow", looks now and then which one the pointer is on.
     /// (Called at every look around: a screen may be plugged in or pulled out at any time.)
     private func scheduleFollow() {
-        let wanted = config.general.follow == .follow && NSScreen.screens.count > 1
+        let wanted = config.general.follow == .follow && !away && !paused && NSScreen.screens.count > 1
         guard wanted != (followTimer != nil) else { return }
         followTimer?.invalidate()
         followTimer = !wanted ? nil : Timer.main(0.6, repeats: true, tolerance: 0.2) { [weak self] _ in
@@ -436,17 +486,16 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         let now = ProcessInfo.processInfo.systemUptime
         let dt = min(0.05, now - lastFrame)
         lastFrame = now
-        var moving = false
         if !anim.settled {
             anim.step(dt)
             applyShape()
-            moving = true
             if anim.settled { settle() }
         }
         frameDt = dt
         canvas.display()
         frameDt = 0
-        if !moving, !contentMoving {
+        // (At once: one more frame would draw the tab again as it stands.)
+        if anim.settled, !contentMoving {
             ticker?.invalidate()
             ticker = nil
         }
@@ -684,7 +733,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     private func clickedOutside() {
-        guard isOpen, !draggingIn, emoji?.contains(NSEvent.mouseLocation) != true else { return }
+        guard isOpen, !draggingIn, emoji(evenWithKeyboard: true)?.contains(NSEvent.mouseLocation) != true else { return }
         collapse()
     }
 
@@ -723,10 +772,13 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     /// Where an emoji is being picked for one of our fields.
-    private var emoji: NSRect? { canvas.hasField ? emojiOverride ?? Screens.emojiWindow() : nil }
+    /// (Going through all windows takes a millisecond: not twice a second while the island has the keyboard, which holds it open anyway.)
+    private func emoji(evenWithKeyboard: Bool = false) -> NSRect? {
+        canvas.hasField ? emojiOverride ?? (window.isKeyWindow && !evenWithKeyboard ? nil : Screens.emojiWindow()) : nil
+    }
 
     private var holdsOpen: Bool {
-        let picking = emoji != nil
+        let picking = emoji() != nil
         // It is picked: the field goes on.
         if pickingEmoji, !picking, canvas.hasField { window.makeKey() }
         pickingEmoji = picking
@@ -750,7 +802,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     public func setPaused(_ p: Bool) {
         guard paused != p else { return }
         paused = p
-        presenceChanged()
+        // (Back, it may belong on another screen: the pointer wasn't followed.)
+        if p { presenceChanged() } else { lookAround(animated: false) }
     }
 
     public func hide(_ on: Bool) {
@@ -762,6 +815,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private func presenceChanged() {
         relayout(animated: false)
         advancePopups()
+        viewMayHaveChanged()
     }
 
     // MARK: CanvasOwner
@@ -963,12 +1017,14 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     func timeJumped() {
         advancePopups()
         scheduleClock()
+        panels.values.forEach { $0.viewChanged() }
         canvas.needsDisplay = true
     }
 
     /// Lets a popup end, or one that waited begin.
     private func advancePopups() {
-        if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy, onlyFullscreen: onlyFullscreen) {
+        // (On displays that sleep a popup would come and go unseen. `show` still begins one at once: its sound is heard.)
+        if popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: busy || away, onlyFullscreen: onlyFullscreen) {
             ring()
             relayout(animated: true)
         }

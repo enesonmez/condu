@@ -55,9 +55,12 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   eject, the screenshots' folder), when the pointer has rested on them for half a second. Beside
   the Search tab's name stands the key that opens it.
 - **A new icon.**
-- **Quicker:** scrolling takes much less of the processor than in 0.2.0 in most tabs (Search a quarter, Wallpapers
-  less than half; AI a tenth more), and Quick Controls no longer holds the island up for some 90 ms while it opens
+- **Quicker:** scrolling a list takes much less of the processor than in 0.2.0 (Search a quarter, Wallpapers
+  less than half), and Quick Controls no longer holds the island up for some 90 ms while it opens
   ([docs/footprint.md](docs/footprint.md), in Turkish).
+- **Easier on the battery:** the open Task Manager takes about two fifths less, and nothing is drawn for a wheel
+  that moves nothing. While the displays sleep, or another user is at the Mac, Condu wakes it some 0.2 times a second
+  in place of 1.8. An open island closes then, and when the Mac is locked.
 
 ### Fixed
 
@@ -65,6 +68,8 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   under it.
 - Small text on two lines could lose its second one.
 - Texts and symbols in a list still jumped a little when it came to rest.
+- A picture too large for the clipboard's history was read four times, some 60 ms each on the main thread, and
+  then not kept.
 - The first press of a player's button, or of Dark mode, held the island up for a moment
   (some 40 to 80 ms), and a player that didn't answer for up to two seconds.
 - A reminder was counted twice on the closed island, by the Calendar and by the Notifications.
@@ -73,7 +78,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-31`). What came up was put right on the way: the text
+  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-33`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
   reminder came, a reminder that counted twice, and texts that jumped as a list came to rest.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found

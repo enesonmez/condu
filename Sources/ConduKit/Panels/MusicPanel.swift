@@ -324,10 +324,14 @@ final class MusicPanel: Panel {
         pace()
     }
 
-    /// While something plays the time moves on twice a second in the open tab, and every three seconds, a point or
-    /// two, on the closed island's edge. (The thin line shows nothing.) Otherwise nothing ticks.
+    override func viewChanged() { pace() }
+
+    /// While something plays the time moves on twice a second in the open tab, and every three seconds (a long
+    /// recording's more seldom), a point or two, on the closed island's edge. The thin line shows nothing, and there is
+    /// no edge without the song's length or its player's permission. Otherwise nothing ticks.
     private func pace() {
-        let every = !isLive ? 0 : (open ? 0.5 : (host.config.island.musicLine ? 0 : 3))
+        let edge = shown.map { t in host.config.island.musicLine || mute(t) ? 0 : t.durationMs > 0 ? max(3, Double(t.durationMs) / 300_000) : 0 } ?? 0
+        let every = !isLive || !host.onView ? 0 : open ? 0.5 : edge
         guard timer?.timeInterval ?? 0 != every else { return }
         timer?.invalidate()
         timer = every == 0 ? nil : Timer.main(every, repeats: true, tolerance: every / 5) { [weak self] _ in self?.host.redraw() }

@@ -617,8 +617,9 @@ public final class MacConverter: Converter {
     }
 }
 
-/// Tells how far a job is, never going back, from any thread.
-private final class Ahead {
+/// Tells how far a job is, never going back, from any thread; in steps that can be seen: a film is told of at every
+/// picture in it, hundreds a second.
+final class Ahead {
     private let lock = NSLock()
     private var last = -1.0
     private let tell: (Double) -> Void
@@ -630,7 +631,7 @@ private final class Ahead {
     func callAsFunction(_ p: Double) {
         let p = p.isFinite ? min(max(p, 0), 1) : 0
         lock.lock()
-        let ahead = p > last
+        let ahead = p > last && (p - last >= 0.002 || p == 1)
         if ahead { last = p }
         lock.unlock()
         if ahead { tell(p) }

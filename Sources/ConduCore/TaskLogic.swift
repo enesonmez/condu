@@ -91,10 +91,15 @@ public enum TaskLogic {
     /// on its path (a browser's helpers live inside the browser's own).
     /// Nil for a bare program.
     public static func appFolder(_ path: String) -> String? {
-        var folder = ""
-        for part in path.split(separator: "/", omittingEmptySubsequences: true) {
-            folder += "/" + part
-            if part.lowercased().hasSuffix(".app") { return folder }
+        // Asked of every process at every look, twice: gone through as bytes, a tenth of the time that taking it apart took.
+        let bytes = path.utf8
+        var rest = bytes[...]
+        while let dot = rest.firstIndex(of: UInt8(ascii: ".")) {
+            rest = bytes[bytes.index(after: dot)...]
+            let next = rest.prefix(4), letters = next.prefix(3).map { $0 | 0x20 }
+            if letters == Array("app".utf8), next.count == 3 || next.last == UInt8(ascii: "/") {
+                return String(path[..<bytes.index(dot, offsetBy: 4)])
+            }
         }
         return nil
     }
@@ -114,7 +119,8 @@ public enum TaskLogic {
             let app = appFolder(p.path)
             let key = app ?? p.path
             let cpu = before[p.id].map { cpuPercent(before: $0, now: p.cpuNs, elapsedNs: elapsedNs, cpus: cpus) } ?? 0
-            var row = rows[key] ?? TaskRow(key: key, name: names[key] ?? fallbackName(key), pids: [], cpu: 0, memory: 0, isApp: app != nil)
+            // (In place: taken out and put back, the list of an app's processes was copied for each of them.)
+            var row = rows.removeValue(forKey: key) ?? TaskRow(key: key, name: names[key] ?? fallbackName(key), pids: [], cpu: 0, memory: 0, isApp: app != nil)
             row.pids.append(p.pid)
             row.cpu = min(100, row.cpu + cpu)
             row.memory += p.memory

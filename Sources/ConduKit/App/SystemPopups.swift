@@ -39,6 +39,9 @@ final class SystemPopups {
     /// Which of them: the volume keys, which can be taken from macOS, and Caps Lock.
     private var heard = (taking: false, capsLock: false)
     private var observer: NSObjectProtocol?
+    private var rests: NSObjectProtocol?
+    private var away = false
+    private var wantsTrust = false
 
     init(services: Services, gate: FileGate, paused: @escaping () -> Bool = { false }, show: @escaping (Popup) -> Void) {
         self.services = services
@@ -49,14 +52,23 @@ final class SystemPopups {
             guard let self = self else { return }
             self.follow(self.config)
         }
+        rests = NotificationCenter.default.addObserver(forName: IslandController.awayChanged, object: nil, queue: .main) { [weak self] note in
+            guard let self = self else { return }
+            // Nobody allows anything while nobody is there.
+            self.away = note.userInfo?["away"] as? Bool == true
+            self.waitForTrust(self.wantsTrust)
+        }
     }
 
     deinit {
-        if let o = observer { NotificationCenter.default.removeObserver(o) }
+        for o in [observer, rests] { if let o = o { NotificationCenter.default.removeObserver(o) } }
     }
 
     /// What is listened to now, for the tests to look at.
     var listening: [String] { tokens.keys.sorted() + (keys ? ["keys"] : []) }
+
+    /// Whether the permission is looked up now and then, for the tests to look at.
+    var looksForTrust: Bool { trust != nil }
 
     /// Follows the settings: listens to what has its popup switched on, and to nothing else.
     func follow(_ c: PopupsConfig) {
@@ -105,6 +117,11 @@ final class SystemPopups {
         waitForTrust(!keys && (taking || c.capsLock))
     }
 
+    /// Not anew when another setting changed: following asks macOS for a permission, which takes some 35 ms.
+    func configChanged(_ c: PopupsConfig) {
+        if c != config { follow(c) }
+    }
+
     func stop() {
         follow(PopupsConfig.none)
     }
@@ -126,7 +143,8 @@ final class SystemPopups {
     /// The user may allow the keys at any time and in any way (macOS tells nobody): while they are wanted and
     /// not allowed the permission is looked up every few seconds, which takes macOS a hundredth of a millisecond.
     private func waitForTrust(_ wait: Bool) {
-        guard wait else {
+        wantsTrust = wait
+        guard wait, !away else {
             trust?.invalidate()
             trust = nil
             return

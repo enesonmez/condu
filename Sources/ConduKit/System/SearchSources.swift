@@ -197,12 +197,14 @@ public final class MacPasteboard: Clipboard {
             return c
         }
         guard pictures else { return nil }
-        if let png = board.data(forType: .png), png.count <= MacPasteboard.biggestPicture {
-            c.png = png
+        // (One that is too large is an answer too. As "nothing there yet" it was asked for four times, some 60 ms
+        // each on the main thread, and macOS was made to unpack the PNG into a TIFF.)
+        if let png = board.data(forType: .png) {
+            if png.count <= MacPasteboard.biggestPicture { c.png = png }
             return c
         }
-        if let tiff = board.data(forType: .tiff), tiff.count <= 4 * MacPasteboard.biggestPicture {
-            c.tiff = tiff
+        if let tiff = board.data(forType: .tiff) {
+            if tiff.count <= 4 * MacPasteboard.biggestPicture { c.tiff = tiff }
             return c
         }
         return nil

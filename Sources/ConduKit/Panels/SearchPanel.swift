@@ -63,8 +63,11 @@ final class SearchPanel: Panel {
         src.apps { [weak self] found in
             guard let self = self else { return }
             self.apps = found
-            self.picked = AppRow.renamed(self.picked, from: found)
-            self.lookAtRow()
+            let named = AppRow.renamed(self.picked, from: found)
+            if named != self.picked {
+                self.picked = named
+                self.lookAtRow()
+            }
             self.refresh()
             self.host.redraw()
         }

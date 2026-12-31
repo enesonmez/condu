@@ -12,6 +12,8 @@ final class FakeHost: PanelHost {
     var theme: Theme
     let services = Services()
     var isOpen = true
+    var away = false
+    var onView = true
     var moving = false
     var display = 1
     var redraws = 0

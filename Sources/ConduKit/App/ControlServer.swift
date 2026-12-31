@@ -253,6 +253,9 @@ final class ControlServer {
             // As when macOS says that another app came to the front.
             island.environmentChanged()
             return [:]
+        case "displays":
+            island.displays(asleep: a["on"] as? Bool == false)
+            return state()
         case "emoji":
             // As if macOS' window for emoji were open, or not (any more).
             island.emojiOverride = .some(a["on"] as? Bool == true ? NSRect(x: 0, y: 0, width: 100, height: 100) : nil)

@@ -187,7 +187,11 @@ public enum PictureTools {
         CGImageSourceCreateWithData(data as CFData, nil).flatMap { small($0, side: side) }
     }
 
+    /// For the tests, which count.
+    static var onOpen: (() -> Void)?
+
     private static func small(_ source: CGImageSource, side: Int) -> CGImage? {
+        onOpen?()
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: side, kCGImageSourceShouldCacheImmediately: true,

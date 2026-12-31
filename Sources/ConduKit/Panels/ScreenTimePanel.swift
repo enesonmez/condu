@@ -15,6 +15,7 @@ final class ScreenTimePanel: Panel {
 
     private var counter = ScreenCounter()
     private var loaded = false
+    private var open = false
     private var timer: Timer?
     private var savedAtMs = 0
     private var shown = Shown.today
@@ -85,7 +86,7 @@ final class ScreenTimePanel: Panel {
         counter.look(nowMs: nowMs, today: today, front: u.front(), running: counter.wantsRunning ? u.running() : nil, idleMs: u.idleMs,
                      playing: u.playing)
         if counter.dirty, nowMs - savedAtMs >= ScreenTime.saveMs { save() }
-        if host.isOpen { host.redraw() }
+        if open { host.redraw() }
     }
 
     private func save() {
@@ -99,6 +100,7 @@ final class ScreenTimePanel: Panel {
 
     override func opened() {
         load()
+        open = true
         look()
         shown = .today
         scroll.jump(to: 0)
@@ -106,6 +108,7 @@ final class ScreenTimePanel: Panel {
     }
 
     override func closed() {
+        open = false
         unask()
         icons = [:]
     }

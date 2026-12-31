@@ -75,6 +75,7 @@ Bugün olanlar:
 | `ShellShots.swift` | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
 | `Scene.swift` | README resimlerinin arka planı: testin kendi çizdiği manzara, üstünde cam ada ve çentik (yalnızca `CONDU_SHOTS` varken) |
 | `LocalTabsTests.swift` | Notlar, Todo, Takvim |
+| `QuietTests.swift` | Boşuna yapılmaması gerekenler: kimse bakmıyorken süren zamanlayıcılar, gereksiz çizimler, iki kez sorulan sorular |
 | `MoreTabsTests.swift` | Arama, AI, SVG görselleri, Raf, Pano, Widget'lar, Türkçe |
 | `NetTabsTests.swift` | Takip edilen takvimler, hava durumu, Duvar Kağıtları, resim araçları |
 | `SystemTabsTests.swift` | Faz 4'ün sekmeleri ve Mac'ten gelen pop-up'lar |
@@ -281,7 +282,7 @@ bir kopyasıdır.
    yeniden başlar; bakarken paket istenmez.
 2. Başkasının imzaladığı güncellemenin paketi istenmez bile; uygulama aynı kalır.
 
-Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `KeptFilesE2E.swift`):
+Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `QuietE2E.swift`: boşta ve ekranlar uyurken uyanma sınırı, `KeptFilesE2E.swift`):
 
 1. Yazma çiti: uygulama `sandbox-exec` altında bütün sekmelerden ve Ayarlar
    sayfalarından geçer, yazar, kopyalar, dönüştürür, ekran görüntüsü alır ve
@@ -960,6 +961,11 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       ses hemen işliyor ve çalar uyuyor; Karanlık mod çeviriyor ve geri çeviriyor.
 - [x] `YG-31` Duvar kâğıdı inerken adanın alt kenarı soldan doluyor, büyük resimde yüzde artıyor; resim
       konunca ikisi de gidiyor. Daha önce inmiş bir resimde ve "Yours"ta çizgi çıkmıyor.
+- [x] `YG-32` Kimse bakmıyorken: Görev Yöneticisi açık ve imleç üstündeyken Mac kilitlenip ekran uyutuluyor;
+      dönüşte ada kapalı, hemen açılıyor, pano yeni kopyayı alıyor, çalışan sayaç doğru süreyi gösteriyor
+      ve ekran kapalıyken biterse sesi geliyor; müzik çalarken çizgi yerinde.
+- [x] `YG-33` Günlük kullanım: notlarda emoji seçici açılınca ada kapanmıyor; Bluetooth aygıtı bağlanınca Hızlı
+      denetimler'de görünüyor; liste sonunda ve kısa listede tekerlek takılmıyor.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek
       kullanıldı.)
 

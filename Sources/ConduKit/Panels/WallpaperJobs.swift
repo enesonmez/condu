@@ -121,6 +121,18 @@ final class WallpaperJobs {
         if let image = card(url) { send(.card(pick, image)) }
     }
 
+    /// The user's own is no small file: opening it takes some 100 ms, at every opening of the tab. So its card is kept
+    /// until it is another picture. (Only looked at in turn.)
+    private var own: (of: String, card: NSImage)?
+
+    private func sendOwn(_ path: String) {
+        let file = URL(fileURLWithPath: path).resolvingSymlinksInPath().path
+        let written = (try? FileManager.default.attributesOfItem(atPath: file))?[.modificationDate] as? Date
+        let of = "\(path) \(written?.timeIntervalSince1970 ?? 0)"
+        if own?.of != of { own = card(URL(fileURLWithPath: path)).map { (of, $0) } }
+        if let own = own { send(.card(.yours, own.card)) }
+    }
+
     // MARK: A section's pictures
 
     /// Fills a section: what is kept at once, then (with `refresh`) what is new.
@@ -140,7 +152,7 @@ final class WallpaperJobs {
             let shown = now == .yours ? slots.map(\.path).filter { !$0.isEmpty } : []
             let own = shown.isEmpty ? readKept()?.yours.map(\.path).filter { !$0.isEmpty } ?? [] : shown
             send(.moving(own.contains { $0 == standIn }))
-            if let path = own.first(where: { $0 != standIn }), WallDesk.readsWithoutAsking(path, home: home) { sendCard(.yours, URL(fileURLWithPath: path)) }
+            if let path = own.first(where: { $0 != standIn }), WallDesk.readsWithoutAsking(path, home: home) { sendOwn(path) }
             for p in known.pictures { sendCard(.picture(p.id), smallFile(p.id)) }
             if refresh, !lookForNew(section, known, size: size, today: today, turn: turn) { send(.unfinished(section)) }
         }

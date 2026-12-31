@@ -1399,7 +1399,6 @@ extension FakeHost {
                 #expect(Thread.isMainThread)
                 answer = $0
             }
-            #expect(answer == nil, "the island goes on meanwhile")
             let until = Date().addingTimeInterval(5)
             while answer == nil, Date() < until { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
             return answer

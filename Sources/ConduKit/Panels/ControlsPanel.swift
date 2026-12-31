@@ -95,17 +95,26 @@ final class ControlsPanel: Panel {
         unwatch()
         // (Settings shows the Bluetooth list also while a paused island doesn't open.)
         guard open else { return }
-        let again: () -> Void = { [weak self] in
-            self?.read()
-            self?.namesCame()
-            self?.host.redraw()
-        }
         let sound: (AudioChange) -> Void = { [weak self] change in
             if change == .volume { self?.readVolume() } else { self?.readSound() }
             self?.host.redraw()
         }
-        tokens = [("audio", s.audio.watch(sound)), ("wifi", s.wifi.watch { _ in again() }), ("power", s.power.watch { _ in again() })]
-        if readsBluetooth { tokens.append(("bluetooth", s.bluetooth.watch { _ in again() })) }
+        tokens = [("audio", s.audio.watch(sound)), ("wifi", s.wifi.watch { [weak self] _ in self?.again() }), ("power", s.power.watch { [weak self] _ in self?.again() })]
+        watchBluetooth()
+    }
+
+    /// Listened to or not, as `readsBluetooth` says; the rest goes on as it is.
+    private func watchBluetooth() {
+        let listens = tokens.firstIndex { $0.0 == "bluetooth" }
+        if readsBluetooth, open, listens == nil { tokens.append(("bluetooth", s.bluetooth.watch { [weak self] _ in self?.again() })) } else if !readsBluetooth, let i = listens {
+            s.bluetooth.unwatch(tokens.remove(at: i).1)
+        }
+    }
+
+    private func again() {
+        read()
+        namesCame()
+        host.redraw()
     }
 
     private func unwatch() {
@@ -152,7 +161,7 @@ final class ControlsPanel: Panel {
                 (self.state.wifiOn, self.state.wifiName, self.state.wifiJoined) = (on, name, joined)
                 if self.open, asks, may != self.mayBluetooth {
                     self.mayBluetooth = may
-                    self.watch()
+                    self.watchBluetooth()
                     if self.readsBluetooth { self.readBluetooth() } else { (self.state.bluetoothOn, self.state.bluetoothConnected) = (nil, []) }
                 }
                 self.host.redraw()

@@ -207,7 +207,7 @@ final class ToolsPanel: Panel {
 
     private func moved(_ job: Int, _ part: Double) {
         let changed = convert.progress(job: job, part)
-        if changed { host.redraw() }
+        if changed, onView { host.redraw() }
     }
 
     private func ended(_ job: Int, _ outcome: ConvertOutcome) {

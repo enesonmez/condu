@@ -59,19 +59,28 @@ final class WidgetsPanel: Panel {
             host.liveChanged()
         }
         pace()
-        host.redraw()
+        // (Not another tab that is in front.)
+        if open || !host.isOpen { host.redraw() }
     }
 
-    /// A tick a second while it runs, none otherwise.
+    /// A tick a second while it runs, and only the one at its end while nobody sees it; none otherwise.
     private func pace() {
-        let running = countdown.state == .running
-        if running, second == nil {
-            second = Timer.main(1, repeats: true, tolerance: 0.1) { [weak self] _ in self?.tick() }
-        } else if !running, let t = second {
-            t.invalidate()
+        let running = countdown.state == .running, every = running && !host.away
+        if !running || second?.isValid != true || second?.timeInterval != (every ? 1 : 0) {
+            second?.invalidate()
             second = nil
         }
+        guard running, second == nil else { return }
+        let tick: (Timer) -> Void = { [weak self] _ in self?.tick() }
+        second = every ? Timer.main(1, repeats: true, tolerance: 0.1, tick)
+            : Timer.main(Double(countdown.left(now: DateText.nowMs)) / 1000 + 0.05, repeats: false) { [weak self] _ in
+                // (Let go first: should the clock have been set back a little, the rest is waited for anew.)
+                self?.second = nil
+                self?.tick()
+            }
     }
+
+    override func viewChanged() { tick() }
 
     override var isLive: Bool { countdown.state == .running }
 
@@ -288,7 +297,7 @@ final class WidgetsPanel: Panel {
 
     override func debugState() -> [String: Any] {
         load()
-        return ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: DateText.nowMs), "totalMs": countdown.totalMs,
+        return ["timer": countdown.state.rawValue, "leftMs": countdown.left(now: DateText.nowMs), "totalMs": countdown.totalMs, "every": second?.timeInterval ?? -1,
                 "drives": drives?.count ?? 0, "weather": weather.debugState()]
     }
 }

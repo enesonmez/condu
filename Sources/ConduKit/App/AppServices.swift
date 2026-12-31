@@ -79,7 +79,7 @@ public enum AppServices {
         syncHotkeys(app)
         syncLogin(app)
         syncWallpaperTheme(app)
-        popups?.follow(app.store.config.popups)
+        popups?.configChanged(app.store.config.popups)
         syncUpdates(app)
     }
 

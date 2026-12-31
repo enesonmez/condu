@@ -73,6 +73,9 @@ A change to how it looks is drawn and agreed on first: [design.md](design.md).
    `accepts(_:)` says yes (`dropped(_:)`); a region made with `p.hit(…,
    draggable: true)` can be dragged out (`dragItems`, `dragOperations`,
    `dragEnded`).
+   A timer that only shows something, or follows what a person does, rests while `host.away` (nobody
+   can see the screen) or not `host.onView` (nor the island): set it in one place and call that from
+   `viewChanged()` too. Work of a tab that is not in front never redraws the one that is.
 10. `debugState()` gives the summary E2E looks at: counts and names, never
     content.
 11. `host.redraw()`, `host.show(_:)` and `host.liveChanged()` can be called

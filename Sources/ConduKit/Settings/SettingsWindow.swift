@@ -113,7 +113,10 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     private func lookNowAndThen() {
         guard looks == nil else { return }
-        looks = Timer.main(2, repeats: true, tolerance: 0.5) { [weak self] _ in self?.lookAtPermissions() }
+        looks = Timer.main(2, repeats: true, tolerance: 0.5) { [weak self] _ in
+            // (Covered or in the Dock nobody reads them, and asking takes the main thread up to 35 ms.)
+            if self?.window?.occlusionState.contains(.visible) == true { self?.lookAtPermissions() }
+        }
     }
 
     @objc private func needPressed(_ sender: NSButton) {

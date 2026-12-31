@@ -858,7 +858,7 @@ history looks at the clipboard's change counter every 0.7 seconds, and Screen
 time looks every 15 seconds which app is in front. Switch either off in
 [Settings](#settings) and its timer is gone. For the volume keys and Caps Lock
 Condu also looks every few seconds whether Accessibility was given, and once a
-second while it is. With more than one screen, and the island set to follow the
+second while it is. While the displays sleep nearly all of this rests. With more than one screen, and the island set to follow the
 pointer, it looks every 0.6 seconds which screen the pointer is on. The rest runs
 only while you use it: a timer of yours (every second), calendars you follow
 (every 30 minutes) and a new wallpaper every day (every hour).

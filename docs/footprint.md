@@ -555,6 +555,39 @@ milyar. Son sütun, sekme yeniden açılırken ana iş parçacığının en uzun
   planda birer Apple Event'tir. Orada kalan izin bakışı yaklaşık 10 ms'dir (yeni başlamış bir
   programda ilki 69 ms).
 
+### Kimse bakmazken ve boşuna yapılan iş (31 Aralık 2026)
+
+macOS 27.3.1, 0.3.0'ın dalı. Kaynağın tamamı pil, bellek ve hız için okundu; her aday düşen bir testle
+ya da ölçümle gösterildi, gösterilemeyene dokunulmadı. Önce: `21902b2`; ikisi dönüşümlü, ikişer koşu,
+`CONDU_LOOKS=mac`, yaklaşık 900 süreç.
+
+| Durum | Önce | Sonra |
+|---|---|---|
+| Görev Yöneticisi, dokunulmuyor (milyon komut/sn, dört koşu) | 122–129 | 68–73 |
+| AI, kaydıracak bir şey yokken tekerlek (milyon komut/sn) | 1 307 ve 1 311 | 11,5 ve 9,1 |
+| Araçlar, aynısı | 1 070 ve 1 072 | 9,2 ve 9,4 |
+| Fareyle bir açılıp kapanma (milyon komut, 22 tekrarın ortancası) | 363 | 355 |
+
+Ada kapalı, olağan kip, her seferinde tek şey açık (20 sn, tek koşu): hiçbiri 0,2 uyanma/sn; pano
+geçmişi 1,5; ekran süresi 0,35; pop-up'ların hepsi 0,45; ilk kurulum hâli 1,55 uyanma/sn ve bir çekirdeğin
+%0,04'ü. Ekranlar uyurken (test kanalıyla söylenerek, 5 sn'lik pencereler) 1,8'den 0,2'ye, sayaç çalışırken 2,0'dan 0,2'ye iner.
+
+- **Ekranlar uyuyunca ya da başka bir kullanıcının oturumu öne gelince** (`IslandController.away`) pano, müziğin
+  kenar çizgisi, sayaç, tuş izni ve imlecin ekranı için kurulu zamanlayıcılar durur; açık ada kapanır, kilitlenince
+  de. Önceden imleç üstündeyken açık kalan Görev Yöneticisi ölçmeye devam ediyordu. Pano dönüşte bir kez okunur.
+- **Tekerlek** listeyi oynatmıyorsa çizim istemez: listenin sonunda parmakların savurması sekmeyi yeniden çiziyordu.
+  31 Aralık'ın yukarıdaki kaydırma tablosunda listesi kısa sekmelerin sayıları bu boş çizimdi.
+- **Görev Yöneticisi** her sürecin uygulamasını yolunu parçalayarak ve iki kez buluyordu (900 yol 2,0 ms); tek geçiş
+  0,2 ms. Toplama artık arka plandadır.
+- **Başka bir sekme öndeyken** çalışan sayaç, ekran süresi ve dönüştürme onu yeniden çizmez.
+- **Bir kez yapılanlar:** kullanıcının kendi duvar kâğıdının küçük resmi (macOS'in bir HEIC'i 104 ms), sığmayacak
+  kadar büyük bir resmin panodan okunuşu (33 MB PNG, bakış başına 57–60 ms, dört kez), Bluetooth izni (35 ms,
+  her ayar değişiminde), sözü olmayan şarkının sorulması, Hızlı denetimler'in dinleyicileri.
+- **Takvim** bir sonraki etkinliği ararken hepsinin anını hesaplıyordu (20 000 etkinlik, hata ayıklama derlemesi: 60 ms).
+- **Ölçülüp bırakılanlar:** uygulama değişince pencere listesi (0,4 ms), `powerd`'ye sorulan soru (0,04 ms), çalarların
+  izin bakışı (10 ms), Duvar kâğıtları'nın açılırken okuduğu kartlar (açılış başına 0,6 milyar komut).
+  Gösterilemedi: menü çubuğunda sürekli kıpırdayan bir simgenin macOS 27'de kaç bakışa yol açtığı.
+
 ### İlk ölçüm ada açıldıktan sonra (26 Aralık 2026)
 
 Kullanıcı, ada Görev Yöneticisi'nde açılınca Condu'nun kendi satırında sırayla
@@ -771,7 +804,9 @@ Bunlar da tasarım kararlarıdır; etkileri tek tek ölçülmedi:
 - Kapalı sekme hiçbir iş yapmaz.
 - Hatırlatıcılar yoklamayla değil, sıradaki hatırlatıcıya kurulan tek bir
   zamanlayıcıyla beklenir.
-- Sayaç yalnızca çalışırken saniyede bir uyanır; durunca zamanlayıcısı kalmaz.
+- Ekranlar uyurken ve başka bir oturum öndeyken yalnızca zamanı gelecek şeyler beklenir (`host.away`); ada
+  gizli ya da duraklatılmışken müziğin çizgisi de ilerlemez (`host.onView`).
+- Sayaç yalnızca çalışırken saniyede bir uyanır, kimse bakmıyorken yalnızca bitince; durunca zamanlayıcısı kalmaz.
 - Hiç takvim takip edilmiyorken ağ isteği de zamanlayıcı da yoktur. Takip
   edilirken takvimler 30 dakikada bir okunur (hiç okunamamış bir takvim varsa bir
   dakika arayla en çok beş kez yeniden denenir); etkinlikten önceki not için saate
@@ -822,7 +857,8 @@ Boşta sessizliğin bilinen üç istisnası vardır:
 - **Pano geçmişi açıkken (varsayılan) uygulama 0,7 saniyede bir uyanır** ve
   panonun değişiklik sayacına bakar (tolerans 0,3 sn), çünkü macOS pano
   değişince bildirim vermez. Bakış ucuzdur ama sürekli bir uyanmadır; maliyeti
-  tek başına ölçülmedi, boştaki toplamın içindedir (yukarıda). Geçmiş ya da Pano sekmesi kapatılırsa bu zamanlayıcı kalkar.
+  saniyede 1,3 uyanmadır, boştakinin onda dokuzu (yukarıda). Geçmiş ya da Pano sekmesi kapatılırsa bu zamanlayıcı kalkar,
+  ekranlar uyurken durur.
 - **Ekran süresi sekmesi açık konumdayken (varsayılan) uygulama, ekran açık
   olduğu sürece 15 saniyede bir uyanır** (tolerans 3 sn) ve önde hangi
   uygulamanın olduğuna, ne kadardır dokunulmadığına ve ekranı açık tutan bir

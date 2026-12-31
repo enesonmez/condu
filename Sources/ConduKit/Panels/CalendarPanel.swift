@@ -120,7 +120,9 @@ final class CalendarPanel: Panel {
         minute?.invalidate()
         minute = nil
         let now = Now.date, clock = WallClock.minutes(), had = soon != nil
-        let events = feeds.state.events.map { $0.event }.filter { !$0.allDay && $0.start > clock }.map { (title: $0.title, at: WallClock.date(minutes: $0.start)) }
+        // (Only of the first is it worked out when that is: a followed calendar can hold thousands.)
+        let event = feeds.state.events.lazy.map { $0.event }.filter { !$0.allDay && $0.start > clock }.min { $0.start < $1.start }
+        let events = event.map { [(title: $0.title, at: WallClock.date(minutes: $0.start))] } ?? []
         // (By the moment it will be said, which for "in 2 minutes" is not the beginning of a minute.)
         let next = (reminders.coming.map { (title: $0.what, at: $0.fires()) }.filter { $0.at > now } + events).min { $0.at < $1.at }
         soon = next.flatMap { CalendarPanel.minutes(to: $0.at) <= CalendarPanel.ahead ? $0 : nil }
@@ -291,6 +293,7 @@ final class CalendarPanel: Panel {
             for item in rows {
                 let row = Rect(x: list.x, y: y, w: list.w - 5, h: rowH)
                 y += rowH
+                guard row.maxY > list.y, row.y < list.maxY else { continue }
                 var (timeR, words) = row.cutLeft(DateText.twelveHour ? 58 : 46)
                 let soon = next.map { item.order == $0.order } == true
                 let bar = Rect(x: words.x, y: row.midY - 9, w: 4, h: 18)

@@ -86,6 +86,10 @@ finished only when its own states are drawn and tested as before.
       once and not at every frame, and Quick Controls opens without waiting for macOS
       ([footprint.md](footprint.md), in Turkish). The three bars beside a song stay as they
       are: measured again, roughly, they took about 2% of a core.
+- [x] **Battery and needless work,** the whole source read for it and every find shown by a failing
+      test or a measurement first: nothing ticks or measures while the displays sleep, a wheel that moves
+      nothing draws nothing, the Task Manager takes about two fifths less. `QuietTests` and
+      `QuietE2E` fail when it comes back.
 - [x] The first press of a player's button after a start, or of the Dark mode switch,
       no longer holds the island up while macOS loads AppleScript: they are plain Apple
       events now, sent in the background.
