@@ -8,9 +8,12 @@ import Testing
 final class FakeNet: NetSource {
     var answers: (String) -> Data? = { _ in nil }
     private(set) var asked: [String] = []
+    /// Said of every answer whose progress somebody wants to know.
+    var parts: [Double] = []
 
-    func bytes(_ address: String, most: Int) -> Data? {
+    func bytes(_ address: String, most: Int, _ got: ((Double) -> Void)?) -> Data? {
         asked.append(address)
+        if let got = got { parts.forEach(got) }
         guard let data = answers(address), data.count <= most else { return nil }
         return data
     }
@@ -924,6 +927,33 @@ private func pixelSize(_ url: URL) -> [Int] {
         return (host, net, panel)
     }
 
+    @Test func howMuchOfThePictureIsHereShowsOnTheEdgeUntilItIsUp() throws {
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[wallpapers]\nsection = \"calm\"\n"), net = host.fakeNet(WallpapersTab.services)
+        TestClock.set()
+        _ = own(host)
+        let panel = WallpapersPanel(host: host)
+        panel.opened()
+        // What the tab says of itself whenever it is to be drawn again.
+        var seen: [Int] = [], edges: [Double] = []
+        net.parts = [0.25, 0.5, 1]
+        host.onRedraw = { [weak panel] in
+            guard let panel = panel, let g = panel.debugState()["got"] as? Int, g != seen.last else { return }
+            seen.append(g)
+            edges.append(Draw.panel(panel, "wallpapers/on-its-way")?.edge?.value ?? -1)
+        }
+        let first = try #require(panel.debugState()["first"] as? String)
+        panel.act(Action("wall.pick", first))
+        #expect(seen == [25, 50, 100] && edges == [0.25, 0.5, 1])
+        #expect(panel.debugState()["got"] == nil && Draw.panel(panel, "wallpapers/up")?.edge == nil && panel.debugState()["current"] as? String == first)
+        // One that is kept already isn't fetched, and the user's own neither: no line.
+        seen = []
+        panel.act(Action("wall.pick", "yours"))
+        panel.act(Action("wall.pick", first))
+        #expect(seen.isEmpty && panel.debugState()["current"] as? String == first)
+        panel.closed()
+    }
+
     @Test func aPictureOfTheDayNobodyWantsAnyMoreStaysAway() {
         defer { TestClock.reset() }
         let on = "[wallpapers]\ndaily = true\nsection = \"calm\"\n"
@@ -1475,6 +1505,10 @@ private func pixelSize(_ url: URL) -> [Int] {
         Draw.panel(panel, "wallpapers/changing")
         Draw.panel(panel, "wallpapers/changing-narrow", w: Draw.narrow.w)
         Draw.panel(panel, "wallpapers/changing-light", theme: light)
+        panel.pretend(.nature, pictures, current: .picture("ps-2"), cards: cards, changing: .picture("ps-4"), got: 0.44)
+        #expect(Draw.panel(panel, "wallpapers/coming")?.edge?.value == 0.44)
+        Draw.panel(panel, "wallpapers/coming-narrow", w: Draw.narrow.w)
+        Draw.panel(panel, "wallpapers/coming-light", theme: light)
         panel.pretend(.nature, [], current: nil, cards: [:], looking: true)
         Draw.panel(panel, "wallpapers/looking")
         inTurkish { Draw.panel(panel, "tr/wallpapers-looking-narrow", w: Draw.narrow.w) }

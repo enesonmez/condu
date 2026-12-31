@@ -65,7 +65,11 @@ final class FakeHost: PanelHost {
         try? FileManager.default.removeItem(at: root)
     }
 
-    func redraw() { redraws += 1 }
+    var onRedraw: () -> Void = {}
+    func redraw() {
+        redraws += 1
+        onRedraw()
+    }
     func collapse() { collapses += 1; isOpen = false }
     func hide(_ on: Bool) { hides.append(on); if on { isOpen = false } }
     func show(_ popup: Popup) {

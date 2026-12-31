@@ -22,6 +22,8 @@ enum WallNews {
     case looked(WallSection, String?)
     /// The section gave way to something the user asked for since: not all of its cards are there.
     case unfinished(WallSection)
+    /// How much of the picture that was clicked is here (0 to 1).
+    case got(Double)
     /// A change is done, or why not.
     case changed(String?)
     /// The picture of the day is up, or why not.
@@ -200,11 +202,11 @@ final class WallpaperJobs {
     // MARK: Changing the desktop
 
     /// The picture cut to the screen, as a file; or why not.
-    private func fullFile(_ id: String, size: PixelSize) -> Result<URL, WallError> {
+    private func fullFile(_ id: String, size: PixelSize, _ got: ((Double) -> Void)?) -> Result<URL, WallError> {
         ready()
         let file = folder.appendingPathComponent(WallSources.fileName(id, size: size))
         if exists(file) { return .success(file) }
-        guard let address = WallSources.address(id, size: size, small: false), let bytes = net.bytes(address, most: WallSources.mostBytes),
+        guard let address = WallSources.address(id, size: size, small: false), let bytes = net.bytes(address, most: WallSources.mostBytes, got),
               WallSources.isPicture(bytes) else { return .failure(WallError(WallpaperJobs.offline)) }
         guard let cut = PictureTools.cut(bytes, to: size), (try? gate.write(cut, to: file)) != nil else {
             return .failure(WallError(WallpaperJobs.notSaved))
@@ -228,10 +230,11 @@ final class WallpaperJobs {
 
     /// Puts picture `id` on every screen (or on those of `screens`), remembering the user's own first; `not` is asked
     /// before it is fetched and again before it goes up. Gives back why it didn't work, if it didn't.
-    private func putUp(_ id: String, size: PixelSize, unless not: () -> String? = { nil }, on screens: [String]? = nil) -> String? {
+    private func putUp(_ id: String, size: PixelSize, unless not: () -> String? = { nil }, on screens: [String]? = nil,
+                       _ got: ((Double) -> Void)? = nil) -> String? {
         if let why = not() { return why }
         let file: URL
-        switch fullFile(id, size: size) {
+        switch fullFile(id, size: size, got) {
         case .failure(let e): return e.words
         case .success(let f): file = f
         }
@@ -299,7 +302,7 @@ final class WallpaperJobs {
             let trouble: String?
             switch pick {
             case .yours: trouble = putBack()
-            case .picture(let id): trouble = putUp(id, size: size)
+            case .picture(let id): trouble = putUp(id, size: size) { [self] in send(.got($0)) }
             }
             if trouble == nil {
                 note { $0.byHand = pick != .picture($0.daily) }

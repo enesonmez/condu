@@ -24,6 +24,8 @@ final class StubServer {
         var body = Data()
         /// Without it the answer just ends when the connection does.
         var saysLength = true
+        /// Seconds the body takes, in twenty pieces.
+        var lasts: TimeInterval = 0
 
         static func text(_ s: String, type: String = "application/json") -> Response {
             Response(headers: ["Content-Type": type], body: Data(s.utf8))
@@ -149,9 +151,11 @@ final class StubServer {
         data.withUnsafeBytes { raw in
             var sent = 0
             while sent < raw.count {
-                let n = write(client, raw.baseAddress! + sent, raw.count - sent)
+                let piece = response.lasts > 0 ? max(1, raw.count / 20) : raw.count
+                let n = write(client, raw.baseAddress! + sent, min(piece, raw.count - sent))
                 if n <= 0 { break }
                 sent += n
+                if response.lasts > 0 { Thread.sleep(forTimeInterval: response.lasts / 20) }
             }
         }
     }

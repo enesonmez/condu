@@ -70,7 +70,7 @@ finished only when its own states are drawn and tested as before.
 - [x] **Names under the pointer:** resting on a tab shows its name, and its key if it has
       one; so does, after half a second, a button that is only a symbol and doesn't explain
       itself. (Seven of some thirty: an ×, a + or an arrow needs none.)
-- [ ] **The edge:** the island's own lower edge shows how far something is, open and
+- [x] **The edge:** the island's own lower edge shows how far something is, open and
       closed: a song (drag it to move in it), a timer, the last hour before an event, a
       conversion, a picture on its way. Nothing else uses it.
 - [x] **One big fact** at the left of a tab and the work at its right, in round digits;

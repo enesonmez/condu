@@ -41,7 +41,8 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   memory, disks and network as numbers. A bar for each app.
 - **Screen time:** today beside yesterday, and wider bars for the days.
 - **Wallpapers:** the picture under the pointer, or on the desktop, stands large at the left. One
-  click still changes the wallpaper.
+  click still changes the wallpaper. While the picture is fetched, the island's edge and a percentage
+  show how much of it is here.
 - **The closed island** counts down the last hour before an event or a reminder, with its name
   where the song's title has room too. Whoever wants a line or nothing there keeps that, and a
   song or a timer comes first. While the menu bar needs the room beside the notch, the edge of a
@@ -72,7 +73,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-30`). What came up was put right on the way: the text
+  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-31`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
   reminder came, a reminder that counted twice, and texts that jumped as a list came to rest.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found

@@ -30,6 +30,8 @@ final class WallpapersPanel: Panel {
     /// How large the sections' names can be and how wide they are then: measured once for a language and a width, not at every draw.
     private var measured: (titles: [String], room: Double, size: Double, widths: [Double])?
     private var changes = WallChanges()
+    /// How much of the picture on its way is here; nil while that isn't known.
+    private var got: Double?
     private var trouble: String?
     /// The user's own wallpaper is one Condu can't put back, and until when a second click changes it all the same (ms).
     private var moving = false
@@ -173,8 +175,10 @@ final class WallpapersPanel: Panel {
         case .unfinished(let s):
             shelves[s, default: Shelf()].looking = false
             if s == section, open { look() }
+        case .got(let part): got = part
         case .changed(let why):
             trouble = why
+            got = nil
             if let next = changes.done() { jobs.choose(next) }
         case .daily(let why):
             dailyRunning = false
@@ -201,6 +205,7 @@ final class WallpapersPanel: Panel {
     override func draw(_ p: Painter, _ r: Rect) {
         let (head, afterHead) = r.cutTop(26)
         drawHead(p, head)
+        if let got = got { p.edge(got) }
         let strip = afterHead.cutTop(10).1
         let shelf = shelves[section] ?? Shelf()
         if shelf.pictures.isEmpty {
@@ -282,7 +287,15 @@ final class WallpapersPanel: Panel {
         }
         let inner = foot.cutLeft(14).1.cutRight(8).1
         guard changes.marked != pick else {
-            p.text(tr("Changing…"), in: inner, size: 12.5, weight: .semibold, color: .white)
+            var words = inner
+            // (Not that of the one before, when another was clicked meanwhile.)
+            if let got = got, changes.running == pick {
+                let (percent, left) = inner.cutRight(46)
+                p.text("\(Int((got * 100).rounded()))%", in: percent.cutRight(6).1, size: 12.5, weight: .bold,
+                       color: p.theme.isLight ? .white : p.accent, align: .right, digits: true)
+                words = left
+            }
+            p.text(tr("Changing…"), in: words, size: 12.5, weight: .semibold, color: .white)
             return
         }
         let title = shelves[section]?.pictures.first { .picture($0.id) == pick }?.title ?? ""
@@ -416,13 +429,14 @@ final class WallpapersPanel: Panel {
                                   "changing": changes.marked != nil, "daily": daily?.rawValue ?? "", "dailyRunning": dailyRunning, "moving": moving,
                                   "first": shelf.pictures.first?.id ?? ""]
         if let c = current { out["current"] = c.name }
+        if let g = got { out["got"] = Int((g * 100).rounded()) }
         if let t = trouble { out["trouble"] = t }
         return out
     }
 
     /// Pictures as if fetched, for pictures and tests.
     func pretend(_ section: WallSection, _ pictures: [WallPicture], current: WallPick?, cards: [WallPick: NSImage], trouble: String? = nil,
-                 looking: Bool = false, changing: WallPick? = nil) {
+                 looking: Bool = false, changing: WallPick? = nil, got: Double? = nil) {
         self.section = section
         sectionPicked = true
         shelves[section] = Shelf(pictures: pictures, looking: looking, looked: looking ? nil : (nowMs, today, trouble == nil))
@@ -431,6 +445,7 @@ final class WallpapersPanel: Panel {
         self.trouble = trouble
         changes = WallChanges()
         if let c = changing { _ = changes.click(c) }
+        self.got = got
         open = true
     }
 }

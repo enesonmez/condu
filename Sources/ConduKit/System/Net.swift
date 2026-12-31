@@ -13,11 +13,14 @@ import Foundation
 
 public protocol NetSource: AnyObject {
     /// The answer's bytes, when the server gave one of at most `most` bytes;
-    /// nil for "not found", no answer, or one that is too long.
-    func bytes(_ address: String, most: Int) -> Data?
+    /// nil for "not found", no answer, or one that is too long. `got` hears how much of it is here (0 to 1), on any
+    /// thread, at most once for each percent; never when the server doesn't say how long it is.
+    func bytes(_ address: String, most: Int, _ got: ((Double) -> Void)?) -> Data?
 }
 
 public extension NetSource {
+    func bytes(_ address: String, most: Int) -> Data? { bytes(address, most: most, nil) }
+
     /// What the answer holds, when it is JSON.
     func json(_ address: String) -> Any? {
         guard let data = bytes(address, most: 8 * 1024 * 1024) else { return nil }
@@ -28,13 +31,17 @@ public extension NetSource {
 /// Answers nothing: what the end-to-end tests get unless they bring a stub.
 public final class NoNet: NetSource {
     public init() {}
-    public func bytes(_ address: String, most: Int) -> Data? { nil }
+    public func bytes(_ address: String, most: Int, _ got: ((Double) -> Void)?) -> Data? { nil }
 }
 
 public final class URLNet: NSObject, NetSource, URLSessionDataDelegate {
     private final class Job {
         var data = Data()
         var most = 0
+        /// How long the server says it is; 0 when it doesn't.
+        var length = 0
+        var percent = 0
+        var got: ((Double) -> Void)?
         var failed = false
         let done = DispatchSemaphore(value: 0)
     }
@@ -70,7 +77,7 @@ public final class URLNet: NSObject, NetSource, URLSessionDataDelegate {
         return s
     }
 
-    public func bytes(_ address: String, most: Int) -> Data? {
+    public func bytes(_ address: String, most: Int, _ got: ((Double) -> Void)?) -> Data? {
         if Thread.isMainThread {
             Log.debug("a request was made on the main thread: refused")
             return nil
@@ -81,6 +88,7 @@ public final class URLNet: NSObject, NetSource, URLSessionDataDelegate {
         guard let text = target, let url = URL(string: text) else { return nil }
         let job = Job()
         job.most = most
+        job.got = got
         let task = session.dataTask(with: url)
         lock.lock()
         jobs[task.taskIdentifier] = job
@@ -108,6 +116,7 @@ public final class URLNet: NSObject, NetSource, URLSessionDataDelegate {
             completionHandler(.cancel)
             return
         }
+        job.length = max(0, Int(response.expectedContentLength))
         completionHandler(.allow)
     }
 
@@ -118,6 +127,13 @@ public final class URLNet: NSObject, NetSource, URLSessionDataDelegate {
             job.failed = true
             job.data = Data()
             dataTask.cancel()
+            return
+        }
+        guard let got = job.got, job.length > 0 else { return }
+        let percent = min(100, job.data.count * 100 / job.length)
+        if percent > job.percent {
+            job.percent = percent
+            got(Double(percent) / 100)
         }
     }
 

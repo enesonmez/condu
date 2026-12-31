@@ -884,7 +884,8 @@ seçenekler: [ADR 0006](adr/0006-ag-istekleri.md).
 
 Bütün istekler tek bağdaştırıcıdan geçer: `NetSource` protokolü
 (`System/Net.swift`), gerçeği `URLNet`. İki çağrısı vardır:
-`bytes(adres, most:)` ve `json(adres)`; ikisi de eşzamanlıdır (çağıranı
+`bytes(adres, most:)` (istenirse yanıtın ne kadarının geldiğini de söyler) ve
+`json(adres)`; ikisi de eşzamanlıdır (çağıranı
 bekletir) ve yanlış giden her şeyde `nil` döner. Kurallar saf koddur
 (`ConduCore/NetRules.swift`) ve ağsız sınanır.
 
@@ -1063,7 +1064,9 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   picture" denir. Kullanıcının kendi resmine dönüş de aynı biçimde bekler
   (`WallDesk.ownIsBack`). Bu sırada yapılan birkaç tıklamadan sonuncusu geçerlidir
   (`WallChanges`). Masaüstündeki kartta halka ve onay işareti, konmakta olanda
-  "Changing…" vardır.
+  "Changing…" vardır. Tıklanan resim inerken ne kadarının geldiği kenar çizgisinde ve büyük
+  resmin üzerinde yüzdeyle görünür (`WallNews.got`); hizmet boyutunu söylemezse ve
+  günün resmi kendiliğinden inerken görünmez.
 - **Kullanıcının kendi duvar kağıdı.** Neyin hatırlandığı (`wallpapers/kept.json`)
   ve dosyaya dokunulmadığı
   [SECURITY.md](../SECURITY.md#what-the-app-changes-outside-its-own-folder-today)

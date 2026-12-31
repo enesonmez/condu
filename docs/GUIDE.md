@@ -323,7 +323,8 @@ the island says so.
 Minimal (from Wallhaven: only pictures marked safe for work, at least as large
 as your screen, up to 4K), Today (Bing's picture of the day and the days before it) and
 Photos (Unsplash photos through Picsum). A click fetches the picture, cuts it
-to your screen and puts it on every screen; the one on your desktop has a
+to your screen and puts it on every screen (the island's lower edge shows how
+much of it is here); the one on your desktop has a
 ring and a tick. The one under the pointer is shown large at the left. **Yours**, always the second card, puts your own wallpaper
 back: Condu only remembers where it is and never copies or changes the file.
 One that moves can't be put back; see [Questions](#questions). The round arrow

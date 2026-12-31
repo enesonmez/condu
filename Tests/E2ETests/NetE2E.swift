@@ -348,8 +348,15 @@ private func calendarFile(_ name: String, _ events: [(String, String)]) -> Strin
         // Mac, the desktop goes on reporting the old picture for a moment after it took the new one.
         let before = try app.send("service", ["desktop": true, "lag": 3])
         let own = try #require(before.strings("shown").first)
+        stub.answer {
+            var a = NetE2E.pictures($0)
+            if $0.host == "w.wallhaven.cc" { a.lasts = 2 }
+            return a
+        }
         try app.click("wall.pick:wh-abcd33-jpg")
+        #expect(try app.waitPanel("wallpapers", 10) { $0.bool("changing") && (1..<100).contains($0["got"] as? Int ?? 0) }, "how much of it is here")
         #expect(try app.waitPanel("wallpapers", 10) { $0.string("current") == "wh-abcd33-jpg" && !$0.bool("changing") })
+        #expect(try app.panel("wallpapers")["got"] == nil)
         let file = app.data.appendingPathComponent("wallpapers/wh-abcd33-jpg_640x360.jpg")
         var desk = try app.send("service", ["desktop": true])
         #expect(desk.strings("sets") == [file.path])
