@@ -16,6 +16,8 @@ live tests are in [TEST-PLANI.md](../../docs/TEST-PLANI.md) (in Turkish).
   (`aReminderIsNotPushedAsideByTheVolume`).
 - They run one at a time (`--no-parallel`): the drawing tests use AppKit, the E2E
   tests share one place on the screen.
+- **No limit in milliseconds:** GitHub's Macs are slower, and shared. What must be quick is measured beside
+  the slow way on the same Mac (`aLookAheadTakesNoLongerForAFullCalendar`), or its work is counted.
 - Swift Testing allows no `mutating` call inside `#expect(...)`: make it on the
   line above. `scripts/hoist-mutating.py` does this for a whole test file.
 
