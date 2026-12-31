@@ -4,8 +4,8 @@ Condu is an "island" for Apple Silicon Macs: it sits at the top of the
 screen, opens when the pointer rests on it and offers tabs. It is a native
 macOS app, written in Swift and AppKit, with no third-party dependencies.
 
-Its design was inspired by an app for Windows, and its translations come from
-it. That app's name appears only in `THIRD-PARTY-NOTICES.md`, the README's
+The look of its first versions was inspired by an app for Windows, and some of its
+translations come from it. That app's name appears only in `THIRD-PARTY-NOTICES.md`, the README's
 Licence section and `docs/ANALIZ.md`; everywhere else it is called "the source
 project". It is a read-only reference: not built, not run. No code or layout is
 taken from other notch apps. `LICENSE` holds Condu's own licence and nothing

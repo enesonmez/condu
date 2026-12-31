@@ -112,10 +112,8 @@ or read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 [MIT](LICENSE).
 
-Condu's design was inspired by
-[PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218 (MIT); the
-translations and the format of the settings file come from there. The app
-itself is written for the Mac in Swift. The brand icons are from
+Some of the translations and the format of the settings file come from
+[PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218 (MIT). The brand icons are from
 [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT); the logos belong to their
 owners and only point to their services. The licences of these parts are in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
