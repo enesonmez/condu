@@ -31,6 +31,8 @@ public struct Popup: Equatable {
     /// When what it tells of begins (minutes of local time since 1970): how long that still is, is worked out when it is
     /// drawn, so it stays true of one that had to wait.
     public var starts: Int?
+    /// The tab it leads to counts it as unread itself: the Notifications list it, and don't count it again.
+    public var counted = false
     /// Something has run out and waits for an answer.
     public var over = false
 

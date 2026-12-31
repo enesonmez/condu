@@ -45,7 +45,7 @@ final class NotificationsPanel: Panel {
         keptClosed = kept.load([:]).filter { $0.key >= 0 }
         store = NoticeStore(closed: keptClosed)
         observers = [NotificationCenter.default.addObserver(forName: IslandController.said, object: nil, queue: .main) { [weak self] note in
-            self?.own(note.userInfo?["title"] as? String ?? "", note.userInfo?["body"] as? String ?? "")
+            self?.own(note.userInfo?["title"] as? String ?? "", note.userInfo?["body"] as? String ?? "", counted: note.userInfo?["counted"] as? Bool ?? false)
         }]
         follow()
     }
@@ -144,11 +144,11 @@ final class NotificationsPanel: Panel {
     }
 
     /// Something Condu itself said.
-    private func own(_ title: String, _ body: String) {
+    private func own(_ title: String, _ body: String, counted: Bool) {
         guard !title.isEmpty else { return }
         store.upsert(Notice(id: nextOwn, appID: FileGate.bundleID, app: "Condu", title: title, body: body, at: Now.date.timeIntervalSince1970))
         let before = badge
-        noteFresh([nextOwn])
+        if !counted { noteFresh([nextOwn]) }
         nextOwn -= 1
         if badge != before { host.liveChanged() }
         if open { host.redraw() }

@@ -97,9 +97,10 @@ final class CalendarPanel: Panel {
         if !due.isEmpty {
             save()
             for r in due {
-                let popup = Popup(kind: .message, symbols: ["bell.fill", "bell"], title: r.what, body: reminderBody(r, now: now),
+                var popup = Popup(kind: .message, symbols: ["bell.fill", "bell"], title: r.what, body: reminderBody(r, now: now),
                                   action: Action("tab", PanelID.calendar.rawValue), canWait: true, key: "reminder.\(r.at).\(r.what)",
                                   sound: host.config.calendar.sound)
+                popup.counted = true
                 host.show(popup)
             }
             if host.isOpen { host.redraw() } else { host.liveChanged() }

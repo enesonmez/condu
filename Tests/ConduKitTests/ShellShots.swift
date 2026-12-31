@@ -942,6 +942,29 @@ private final class Dragged: NSObject, NSDraggingInfo {
         #expect(edge() == 0.75 && island.size == .collapsed)
     }
 
+    /// A reminder was counted by the Calendar and by the Notifications: the closed island said 2.
+    @Test func oneReminderCountsOnceThoughItIsListedAmongTheNotificationsToo() throws {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let makers = PanelFactory.makers
+        PanelFactory.makers = [.calendar: { CalendarPanel(host: $0) }, .notifications: { NotificationsPanel(host: $0) }]
+        host.fakeNotices()
+        let island = island()
+        defer {
+            island.shutdown()
+            PanelFactory.makers = makers
+        }
+        island.configChanged()
+        let calendar = try #require(island.panel(.calendar)), notifications = try #require(island.panel(.notifications))
+        calendar.fieldCommitted("cal.new", "tea in 2 minutes")
+        TestClock.advance(minutes: 2.1)
+        #expect(calendar.badge == 1 && notifications.badge == 0)
+        #expect(notifications.debugState()["count"] as? Int == 1, "it is listed there all the same")
+        // What no other tab counts (a timer that ended) is counted there.
+        island.show(Popup(kind: .message, symbols: ["timer"], title: "Time is up", canWait: true))
+        #expect(notifications.badge == 1)
+    }
+
     @Test func theTabThatTakesThemKnowsWhileFilesAreHeldOverTheIsland() throws {
         let makers = PanelFactory.makers
         PanelFactory.makers = [.shelf: { ShelfPanel(host: $0) }]

@@ -930,14 +930,14 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     /// Posted (on the main thread) when the island was asked to say something
     /// of Condu's own that must be seen (a reminder, a timer that ended):
-    /// the Notifications tab keeps those. `userInfo`: "title", "body".
+    /// the Notifications tab keeps those. `userInfo`: "title", "body", "counted" (`Popup.counted`).
     public static let said = NSNotification.Name("dev.condu.mac.said")
 
     public func show(_ popup: Popup) {
         let work = { [weak self] in
             guard let self = self else { return }
             if case .message = popup.kind, popup.canWait {
-                NotificationCenter.default.post(name: IslandController.said, object: nil, userInfo: ["title": popup.title, "body": popup.body])
+                NotificationCenter.default.post(name: IslandController.said, object: nil, userInfo: ["title": popup.title, "body": popup.body, "counted": popup.counted])
             }
             if self.popups.push(popup, nowMs: Now.uptimeMs, busy: self.busy, onlyFullscreen: self.onlyFullscreen) {
                 self.ring()
