@@ -229,7 +229,8 @@ private func app(_ name: String) -> FrontApp {
         var s = SystemSample()
         s.atNs = n * 1_000_000_000
         s.cpus = 8
-        s.cpuBusy = 1000 + n * 37
+        // A graph with some life in it; at every thirteenth look it is 37%.
+        s.cpuBusy = 1000 + (1...n).reduce(0) { $0 + [37, 31, 24, 29, 41, 45, 38, 33, 52, 58, 49, 40, 35][Int($1 % 13)] }
         s.cpuAll = 10_000 + n * 100
         s.memoryAll = 16 * 1024 * 1024 * 1024
         s.memoryUsed = (9 + n % 2) * 1024 * 1024 * 1024
@@ -253,7 +254,7 @@ private func app(_ name: String) -> FrontApp {
     func made(_ host: FakeHost) -> (TaskPanel, ScriptedProcesses) {
         host.fakeApps()
         let source = host.fakeProcesses()
-        source.samples = (1...40).map { TaskManagerTab.sample(UInt64($0)) }
+        source.samples = (1...70).map { TaskManagerTab.sample(UInt64($0)) }
         source.endable = [TaskManagerTab.browser, TaskManagerTab.editor, TaskManagerTab.chat, TaskManagerTab.long]
         return (TaskPanel(host: host), source)
     }
@@ -266,7 +267,8 @@ private func app(_ name: String) -> FrontApp {
         panel.opened()
         #expect(panel.debugState()["measured"] as? Bool == false, "one look is not a measurement yet")
         Draw.panel(panel, "taskmgr/measuring")
-        for _ in 0..<12 { panel.measure() }
+        // (For the README a full graph.)
+        for _ in 0..<(Draw.shooting ? 64 : 12) { panel.measure() }
         var state = panel.debugState()
         #expect(state["measured"] as? Bool == true)
         #expect(state["rows"] as? Int == 9, "a browser and its helper are one row")
@@ -929,7 +931,7 @@ extension FakeHost {
 
     func made(_ host: FakeHost) -> (MusicPanel, ScriptedMusic) {
         let source = host.fakeMusic()
-        source.art = landscapeJPEG(300, 300, hue: 200, seed: 3)
+        source.art = Draw.photo("aurora") ?? landscapeJPEG(300, 300, hue: 200, seed: 3)
         let panel = MusicPanel(host: host)
         panel.start()
         return (panel, source)

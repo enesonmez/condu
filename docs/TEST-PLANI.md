@@ -74,6 +74,7 @@ Bugün olanlar:
 | `Support.swift` | Testlerin ortak parçaları: `FakeHost`, `Draw` |
 | `ShellShots.swift` | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
 | `Scene.swift` | README resimlerinin arka planı: testin kendi çizdiği manzara, üstünde cam ada ve çentik (yalnızca `CONDU_SHOTS` varken) |
+| `Tour.swift` | README'nin başındaki hareketli resim: ada açılıyor, altı sekme, kapanıyor (yalnızca `make pictures` ile) |
 | `LocalTabsTests.swift` | Notlar, Todo, Takvim |
 | `QuietTests.swift` | Boşuna yapılmaması gerekenler: kimse bakmıyorken süren zamanlayıcılar, gereksiz çizimler, iki kez sorulan sorular |
 | `MoreTabsTests.swift` | Arama, AI, SVG görselleri, Raf, Pano, Widget'lar, Türkçe |
@@ -966,6 +967,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       ve ekran kapalıyken biterse sesi geliyor; müzik çalarken çizgi yerinde.
 - [x] `YG-33` Günlük kullanım: notlarda emoji seçici açılınca ada kapanmıyor; Bluetooth aygıtı bağlanınca Hızlı
       denetimler'de görünüyor; liste sonunda ve kısa listede tekerlek takılmıyor.
+- [ ] `YG-34` README ve kılavuz GitHub'da: tur oynuyor, resimler yeni görünümde, açık ve koyu sayfada okunuyor.
 - [x] `YG-35` Çalar için izin yokken ve hiçbir şey çalmıyorken Müzik sekmesi yeni görünümde soruyor; "Allow…"
       macOS'in sorusunu getiriyor, izin verilince çalan görünüyor.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek

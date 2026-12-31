@@ -182,8 +182,8 @@ commit'e girmeyeceği ve push kuralı [CLAUDE.md](../CLAUDE.md) içindedir.
 - Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir.
 - README'nin görselleri elle alınmaz: çizim testlerinin uydurma içerikle çizdiği
   görsellerden `make pictures` ile kopyalanır (`scripts/pictures.sh` hangisinin
-  hangi ada gittiğini söyler). Görsellerde gerçek kişi, dosya ya da ağ adı
-  olmaz.
+  hangi ada gittiğini söyler). Baştaki tur da onlardan yapılır (`Tour.swift`); yalnızca onun için `ffmpeg` gerekir. Görsellerde gerçek kişi, dosya ya da ağ adı
+  olmaz. Fotoğraflar yalnızca CC0 ya da kamu malıdır, kaynakları `THIRD-PARTY-NOTICES.md` içindedir.
 - Düz Türkçe: kısa cümleler, etken çatı, pazarlama dili yok.
 - Bir karar değişince ne yapıldığı [CLAUDE.md](../CLAUDE.md#every-fact-has-one-home)
   içindedir; eskisinin durumu "yerini … aldı" diye güncellenir.

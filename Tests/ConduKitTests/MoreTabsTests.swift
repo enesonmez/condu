@@ -792,7 +792,7 @@ extension FakeHost {
         let things: [PasteboardContent] = [
             PasteboardContent(text: "Dear Ms Okafor,\n\nthank you for the offer.\n   We would like to accept."),
             PasteboardContent(text: "https://example.org/articles/2026/a-very-long-address-that-does-not-fit-in-one-line-of-the-list?ref=newsletter"),
-            PasteboardContent(png: Self.png(320, 200, .systemTeal)),
+            PasteboardContent(png: Painter.png(Draw.photo("pika").flatMap { NSBitmapImageRep(data: $0)?.cgImage } ?? landscape(1440, 900, hue: 200, seed: 3))!),
             PasteboardContent(files: ["Invoice 0042.pdf", "Invoice 0043.pdf", "terms.txt"].map { "\(FakeSources.home)/Documents/\($0)" }),
             PasteboardContent(text: "42 Rue de la Paix"),
             PasteboardContent(files: ["\(FakeSources.home)/Desktop/sketch.png"]),

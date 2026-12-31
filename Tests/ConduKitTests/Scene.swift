@@ -1,5 +1,5 @@
-// What the README's pictures stand on: a landscape drawn here (no picture of
-// anyone's is shipped), and the island on it as glass, the way a Mac shows it.
+// What the README's pictures stand on: a landscape drawn here, the photographs some of
+// them show (where those come from: THIRD-PARTY-NOTICES.md), and the island on it as glass, the way a Mac shows it.
 // Only while CONDU_SHOTS is set; otherwise the tests draw on nothing as before.
 
 import AppKit
@@ -12,6 +12,13 @@ extension Draw {
     static var shooting: Bool { !(ProcessInfo.processInfo.environment["CONDU_SHOTS"] ?? "").isEmpty }
     /// The colours the README's pictures show: Condu's own.
     static let readme = Config().resolvedTheme()
+    /// While shooting, the photograph `name` (docs/pictures/photos), a JPEG's bytes: in the README real pictures stand
+    /// where the tests make do with drawn ones.
+    static func photo(_ name: String) -> Data? {
+        guard shooting else { return nil }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        return try? Data(contentsOf: root.appendingPathComponent("docs/pictures/photos/\(name).jpg"))
+    }
     /// The landscape shows this far around the island.
     static let around = (side: 70.0, below: 64.0)
 

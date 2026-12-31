@@ -92,8 +92,8 @@ On beş sekme ve Faz 3–5'in diğer parçaları çalıştırılabilir dosyaya F
 sonundan beri toplam yaklaşık 1 700 000 bayt ekledi (738 048 B'tan
 2 438 208 B'a).
 
-Depodaki `docs/pictures/` klasörü (README'nin görselleri, 34 dosya, diskte
-8 464 KB) uygulama paketine girmez ve bu sınıra sayılmaz.
+Depodaki `docs/pictures/` klasörü (README'nin görselleri, 45 dosya, diskte
+12 940 KB, 31 Aralık 2026) uygulama paketine girmez ve bu sınıra sayılmaz.
 
 ### Veri klasörü
 

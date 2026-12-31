@@ -29,6 +29,8 @@ final class FakeHost: PanelHost {
     let root: URL
 
     init(config text: String = "", theme: String = "black") {
+        // The README is in English: its numbers too, whatever region this Mac is set to.
+        if Draw.shooting { UserDefaults.standard.setVolatileDomain(["AppleLocale": "en_US"], forName: UserDefaults.argumentDomain) }
         Languages.listen()
         root = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("condu-kit-\(UUID().uuidString.prefix(8))")
         gate = FileGate(dataDir: root.appendingPathComponent("data"), tempDir: root.appendingPathComponent("tmp"),

@@ -93,7 +93,8 @@ finished only when its own states are drawn and tested as before.
 - [x] The first press of a player's button after a start, or of the Dark mode switch,
       no longer holds the island up while macOS loads AppleScript: they are plain Apple
       events now, sent in the background.
-- [ ] The README's pictures, the tour and the guide show it.
+- [x] The README's pictures, the tour and the guide show it. The tour is drawn by the tests too
+      (`make pictures`), so it can't be left behind again.
 
 ### 0.4.0: Condu explains itself
 

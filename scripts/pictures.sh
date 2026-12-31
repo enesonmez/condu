@@ -14,7 +14,7 @@ copy() {
 }
 copy notes/tidy notes
 copy todo/tidy todo
-copy calendar/with-calendars calendar
+copy calendar/with-events calendar
 copy calendars/three calendars
 copy search/results search
 copy search/sum search-sum
@@ -45,4 +45,14 @@ copy themes/forest theme-forest
 copy themes/sunset theme-sunset
 copy themes/rose theme-rose
 copy themes/violet theme-violet
+
+# The tour at the top of the README, from the same pictures (Tests/ConduKitTests/Tour.swift). ffmpeg is needed only
+# here; without it the one that is there stays.
+if command -v ffmpeg >/dev/null; then
+    CONDU_TOUR="$PWD/$from" sh scripts/test.sh --no-parallel --filter 'ConduKitTests\.Tour' >/dev/null
+    ffmpeg -v error -y -framerate 25 -i "$from/tour/%04d.png" -filter_complex \
+        "split[a][b];[a]palettegen=max_colors=256:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" "$to/tour.gif"
+else
+    echo "pictures: no ffmpeg, so tour.gif stays as it was" >&2
+fi
 echo "pictures: $(ls "$to" | wc -l | tr -d ' ') files in $to, $(du -sk "$to" | cut -f1) KB"

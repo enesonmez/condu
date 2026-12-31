@@ -67,3 +67,18 @@ author.
 
 The logos belong to their owners and are only used to point to their
 services.
+
+## Photographs in the README and the guide
+
+Not in the app: only the pictures in `docs/pictures` show them, and `docs/pictures/photos`
+holds them, made smaller. From Wikimedia Commons; each is in the public domain or
+given to it (CC0), so none of them asks for a licence text.
+
+- [Northern lights in Alaska](https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg), public domain
+- [A pika](https://commons.wikimedia.org/wiki/File:American_Pika_collecting_Antennaria,_Wallowa-Whitman_National_Forest_(26528816780).jpg), public domain
+- [Moraine Lake](https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg), public domain
+- [Lofoten](https://commons.wikimedia.org/wiki/File:Lofoten,_Norway_(Unsplash).jpg), CC0
+- [Sunrise at the Grand Canyon](https://commons.wikimedia.org/wiki/File:Sunrise_from_Grand_Canyon_Village_-_8349_(55121088440).jpg), public domain
+- [Hills](https://commons.wikimedia.org/wiki/File:Alone_in_the_unspoilt_wilderness_(Unsplash).jpg), CC0
+- [Dunes in Utah](https://commons.wikimedia.org/wiki/File:Utah_Dunes_Landscape_-_West_Desert_District.jpg), public domain
+- [Beeches and ferns](https://commons.wikimedia.org/wiki/File:Beech_and_ferns_in_Gullmarsskogen.jpg), CC0

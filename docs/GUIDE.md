@@ -136,14 +136,14 @@ the Mac wakes; a change made elsewhere shows at the next of those moments.
 With this set macOS may ask whether Condu may read the folder your picture is
 in.
 
-Each set as it comes (Wallpaper with the colours of the landscape behind it):
+Each set as it comes (Petrol first; Wallpaper with the colours of the landscape behind it):
 
 | | | |
 |---|---|---|
-| <img src="pictures/theme-wallpaper.png" width="280" alt="The Notes tab in the Wallpaper colours"><br>Wallpaper | <img src="pictures/theme-glass.png" width="280" alt="The Notes tab in the Glass colours"><br>Glass | <img src="pictures/theme-mono.png" width="280" alt="The Notes tab in the Mono colours"><br>Mono |
-| <img src="pictures/theme-black.png" width="280" alt="The Notes tab in the Black colours"><br>Black | <img src="pictures/theme-graphite.png" width="280" alt="The Notes tab in the Graphite colours"><br>Graphite | <img src="pictures/theme-light.png" width="280" alt="The Notes tab in the Light colours"><br>Light |
-| <img src="pictures/theme-ocean.png" width="280" alt="The Notes tab in the Ocean colours"><br>Ocean | <img src="pictures/theme-forest.png" width="280" alt="The Notes tab in the Forest colours"><br>Forest | <img src="pictures/theme-sunset.png" width="280" alt="The Notes tab in the Sunset colours"><br>Sunset |
-| <img src="pictures/theme-rose.png" width="280" alt="The Notes tab in the Rose colours"><br>Rose | <img src="pictures/theme-violet.png" width="280" alt="The Notes tab in the Violet colours"><br>Violet |  |
+| <img src="pictures/notes.png" width="280" alt="The Notes tab in the Petrol colours"><br>Petrol | <img src="pictures/theme-wallpaper.png" width="280" alt="The Notes tab in the Wallpaper colours"><br>Wallpaper | <img src="pictures/theme-glass.png" width="280" alt="The Notes tab in the Glass colours"><br>Glass |
+| <img src="pictures/theme-mono.png" width="280" alt="The Notes tab in the Mono colours"><br>Mono | <img src="pictures/theme-black.png" width="280" alt="The Notes tab in the Black colours"><br>Black | <img src="pictures/theme-graphite.png" width="280" alt="The Notes tab in the Graphite colours"><br>Graphite |
+| <img src="pictures/theme-light.png" width="280" alt="The Notes tab in the Light colours"><br>Light | <img src="pictures/theme-ocean.png" width="280" alt="The Notes tab in the Ocean colours"><br>Ocean | <img src="pictures/theme-forest.png" width="280" alt="The Notes tab in the Forest colours"><br>Forest |
+| <img src="pictures/theme-sunset.png" width="280" alt="The Notes tab in the Sunset colours"><br>Sunset | <img src="pictures/theme-rose.png" width="280" alt="The Notes tab in the Rose colours"><br>Rose | <img src="pictures/theme-violet.png" width="280" alt="The Notes tab in the Violet colours"><br>Violet |
 
 A set of your own is a few lines in `config.toml`:
 
@@ -162,8 +162,9 @@ accent = "#BEA6FF"
 
 These work today. The pictures are drawn by the app's own drawing
 tests with made-up content (`make pictures`): no song, network, app or
-notification in them is anybody's. They show the Wallpaper
-colours, taken from a landscape the tests draw themselves. For what each tab has and has not been
+notification in them is anybody's. They show Petrol, Condu's own
+colours, on a landscape the tests draw themselves; the photographs are in the public domain
+([where they come from](../THIRD-PARTY-NOTICES.md#photographs-in-the-readme-and-the-guide)). For what each tab has and has not been
 tried against, see [Status](STATUS.md).
 
 <table>
@@ -205,7 +206,7 @@ write is saved by itself; the first line is the note's title and stands larger. 
 once more before it deletes a note. At most 100 notes.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/todo.png" width="628" alt="The Todo tab"></td><td>
+<tr><td width="56%"><img src="pictures/todo.png" width="628" alt="The Todo tab: how many tasks are due today, and the list"></td><td>
 
 **Todo.** At the left how many tasks are still due today (with none due, how many
 there are), and how many are late. Write a task and press Return. A day or time in the
@@ -213,7 +214,7 @@ words ("pay rent friday") becomes its date; overdue ones turn orange, done ones 
 under "3 done". Rest the pointer on a task for the × that takes it away.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/calendar.png" width="628" alt="The Calendar tab"></td><td>
+<tr><td width="56%"><img src="pictures/calendar.png" width="628" alt="The Calendar tab: the next event large at the left, the day beside it, then the month"></td><td>
 
 **Calendar.** At the left what comes next: when it is, and in the last hour how many
 minutes are left, which the island's edge counts down too. Beside it the picked day, then
@@ -287,7 +288,7 @@ shows the file in Finder; rest the pointer on one for its folder and the × that
 where they were. At most 60.
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/clipboard.png" width="628" alt="The Clipboard tab"></td><td>
+<tr><td width="56%"><img src="pictures/clipboard.png" width="628" alt="The Clipboard tab: what was copied as cards side by side"></td><td>
 
 **Clipboard.** The text, links, pictures and files you copied while Condu ran, as cards
 side by side, the newest first; the wheel or two fingers go through them. Click one to copy it
@@ -297,7 +298,7 @@ manager marks as private is not kept at all. On by default; **Settings,
 Clipboard** switches it off. More under [Your data](#your-data).
 
 </td></tr>
-<tr><td width="56%"><img src="pictures/widgets.png" width="628" alt="The Widgets tab"></td><td>
+<tr><td width="56%"><img src="pictures/widgets.png" width="628" alt="The Widgets tab: the weather, the drives and the timer"></td><td>
 
 **Widgets.** Three things side by side. **Weather:** click "Town or city", type a place and
 press Return; until then nothing is asked. It shows the temperature now, the
@@ -613,7 +614,7 @@ target = "https://example.com/"          # or the path of an app: "/Applications
 | Esc, in "Your calendars" | Goes back to the calendar |
 | Return, in the weather's place field | Takes the place and asks for its weather |
 | Esc, in the weather's place field | Leaves the field; the place stays as it was |
-| Esc, in the Wi-Fi or Bluetooth list | Goes back to the tiles |
+| Esc, in the Wi-Fi or Bluetooth list | Goes back to the buttons |
 | Volume up, volume down and mute, in any app | Show the level in the island, with or without macOS' own popup: see [The volume keys](#the-island) |
 | ⇧⌥ with a volume key (with the Accessibility permission) | A quarter of a step |
 | Esc | Closes the island |
@@ -828,14 +829,14 @@ list under System Settings, Privacy & Security.
 
 ## Performance
 
-Measured on a MacBook Air M2 with macOS 26.3.1, in December 2026. 100% is one
+Measured on a MacBook Air M2 with macOS 27.3.1, on 31 December 2026. 100% is one
 core of the processor, as in Activity Monitor.
 
 | | Memory | Processor |
 |---|---|---|
-| Closed, just started | 15 MB | 0.1% |
-| The Task Manager open | 26 MB | 2.2 to 2.4% |
-| Closed, while a song plays | not measured | Condu 0%; macOS' window server, which moves the three bars, about 7% |
+| Closed, just started | 14 MB | 0.05% |
+| The Task Manager open | 33 MB | about 2% |
+| Closed, while a song plays | not measured | Condu 0%; macOS' window server, which moves the three bars, about 2% (rough: other measurements said up to 7%) |
 
 **In daily use it is more.** The first time a tab is opened macOS sets memory
 aside for drawing, and part of it stays. One copy in daily use stood at 55 MB

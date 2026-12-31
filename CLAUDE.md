@@ -108,7 +108,7 @@ make app       # build/Condu.app: release build, arm64, signed
 make test      # unit tests + drawing tests (ConduCoreTests, ConduKitTests)
 make shots     # the drawing tests, with their pictures in build/shots
 make design    # how every tab is to look, drawn before it is coded, in build/design
-make pictures  # shots, then the README's pictures into docs/pictures
+make pictures  # shots, then the README's pictures and tour (ffmpeg) into docs/pictures
 make e2e       # builds the app, starts it and drives it end to end (E2ETests)
 make gates     # size, compatibility, forbidden APIs, documents, language files
 make all       # app, test, e2e, gates

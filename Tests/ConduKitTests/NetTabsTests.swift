@@ -878,6 +878,7 @@ private func pixelSize(_ url: URL) -> [Int] {
 
     /// The services as they answer: lists, small cards and full pictures.
     static func services(_ url: String) -> Data? {
+        if url.contains("wallhaven.cc/"), let i = ids.firstIndex(where: { url.contains($0) }), i < 5, let photo = Draw.photo(["lofoten", "hills", "dunes", "lake", "forest"][i]) { return photo }
         if url.hasPrefix("https://wallhaven.cc/api/v1/search") { return wallhaven(ids) }
         if url.hasPrefix("https://th.wallhaven.cc/lg/") { return landscapeJPEG(320, 180, hue: Double(url.utf8.reduce(0) { $0 + Int($1) } * 53 % 360), seed: url.utf8.reduce(0) { $0 + Int($1) }) }
         if url.hasPrefix("https://w.wallhaven.cc/full/") { return landscapeJPEG(1600, 1200, hue: 210) }
@@ -897,7 +898,7 @@ private func pixelSize(_ url: URL) -> [Int] {
         let folder = host.gate.home.appendingPathComponent("Pictures")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(name)
-        try? landscapeJPEG(640, 360, hue: hue, seed: 4).write(to: url)
+        try? (Draw.photo("canyon") ?? landscapeJPEG(640, 360, hue: hue, seed: 4)).write(to: url)
         host.desk.shown = [DeskSlot(screen: "1", path: url.path, scaling: 3, clipping: false)]
         return url.path
     }

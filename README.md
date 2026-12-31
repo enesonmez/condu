@@ -5,7 +5,7 @@
 # Condu
 
 [![Tests](https://github.com/enesonmez/condu/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/enesonmez/condu/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/enesonmez/condu?label=release&color=157C88)](https://github.com/enesonmez/condu/releases/latest)
+[![Release](https://img.shields.io/github/v/release/enesonmez/condu?label=release&color=0E262B)](https://github.com/enesonmez/condu/releases/latest)
 [![Licence](docs/pictures/licence.svg)](LICENSE)
 
 **Your everyday tools, in your Mac's notch.**
@@ -17,7 +17,7 @@ Point at the top of the screen and they are there; move away and they are gone.
 
 **Free** and open source · **3 MB** · **macOS 12+** · **Apple silicon**
 
-<img src="docs/pictures/tour.gif" width="640" alt="The island opens out of a Mac's notch when the pointer comes near, shows Calendar, Notes, File shelf, Task Manager, Clipboard and Music, and closes again">
+<img src="docs/pictures/tour.gif" width="640" alt="The island opens out of a Mac's notch when the pointer comes near, shows Calendar, Notes, Clipboard, Wallpapers, Task Manager and Music, and closes over the song that plays">
 
 <sub><b>Made by <a href="https://github.com/enesonmez">@enesonmez</a> and <a href="https://github.com/mustgndgd">@mustgndgd</a></b></sub>
 
@@ -33,7 +33,9 @@ Point at the top of the screen and they are there; move away and they are gone.
 
 Also Calendar, Todo, Notes, AI, File shelf, Task Manager, Screen time,
 Notifications and Tools (screenshots and a file converter). Each tab can be
-switched off. On a screen without a notch Condu is a small pill at the top edge.
+switched off. The line along the island's lower edge says how far a song, a timer or
+the last hour before an event is. On a screen without a notch Condu is a small pill at
+the top edge.
 **[The guide](docs/GUIDE.md#the-tabs) shows every tab.**
 
 ## Why Condu
