@@ -11,6 +11,39 @@ import Testing
         Draw.panel(ComingPanel(id: .music, host: host), "shell/coming-narrow", w: Draw.narrow.w)
     }
 
+    /// Seven signs don't say by themselves what they do. (An ×, a + or an arrow does.)
+    @Test func aSignThatDoesNotExplainItselfHasANameUnderThePointer() throws {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost(config: "[notifications]\nsystem = true\n")
+        host.fakeApps()
+        host.fakeVolumes()
+        let notices = host.fakeNotices(), board = host.fakeBoard()
+        notices.answer = .success(NotificationsTab.some(Now.date.timeIntervalSince1970))
+        let clip = ClipboardPanel(host: host), bell = NotificationsPanel(host: host), walls = WallpapersPanel(host: host)
+        for panel in [clip, bell] as [Panel] { panel.start() }
+        board.copy(PasteboardContent(text: "42 Rue de la Paix"))
+        clip.look()
+        walls.pretend(.calm, (0..<6).map { WallPicture(id: "ps-\($0)", title: "") }, current: .yours, cards: [:])
+        for (panel, id, name) in [(clip, "clip.clear", "Clear the history"), (clip, "clip.tab:pinned", "Pinned"), (bell, "notice.mute:11", "Mute this app"),
+                                  (walls, "wall.daily", "A new picture every day"), (CalendarPanel(host: host), "cal.manage", "Follow a calendar"),
+                                  (WidgetsPanel(host: host), "drive.eject:1", "Eject the disk"), (ToolsPanel(host: host), "tools.folder", "The screenshots' folder"),
+                                  (clip, "tab:search", "Search")] as [(Panel, String, String)] {
+            if panel !== walls { panel.opened() }
+            let action = Action(parsing: id), file = id.replacingOccurrences(of: ":", with: "-")
+            func drawn(_ on: Action?) -> [String] { TextWork.count { Draw.panel(panel, "names/\(file)", restingOn: on) }.drawn }
+            #expect(drawn(action).contains(name) || id == "clip.tab:pinned", "\(id)")
+            #expect(Draw.panel(panel, "names/\(file)", restingOn: action)?.hits.region(for: action) != nil, "\(id) is there")
+            #expect(id.hasPrefix("tab:") == drawn(action).contains("⌥Space"), "\(id): the key that opens a tab, and only there")
+            if !id.hasPrefix("tab:") {
+                #expect(Draw.panel(panel, "names/\(file)", restingOn: action)?.saying?.name == name)
+                #expect(Draw.panel(panel, "names/none")?.saying == nil)
+            }
+            panel.closed()
+        }
+        for panel in [clip, bell] as [Panel] { panel.stop() }
+    }
+
     @Test func aSymbolIsDrawnInItsColourAndTheSameEveryTime() throws {
         func drawn(_ colour: RGBA, times: Int = 1) throws -> [UInt8] {
             let made = Painter.picture(width: 24, height: 24, theme: Theme()) { p in
@@ -1073,6 +1106,35 @@ private final class Dragged: NSObject, NSDraggingInfo {
             #expect(NSCursor.current == .iBeam, "on it")
             canvas.removeFields()
             #expect(NSCursor.current == .arrow, "gone from under the pointer")
+        }
+    }
+
+    @Test func aNameWaitsUntilThePointerHasStayedAndGoesWithAPress() throws {
+        try DispatchQueue.main.sync {
+            _ = NSApplication.shared
+            let canvas = IslandCanvas(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+            let bin = Action("a.bin"), other = Action("b.bin")
+            for (i, action) in [bin, other].enumerated() { canvas.hits.add(HitRegion(rect: Rect(x: Double(i) * 100, y: 0, w: 100, h: 100), action: action, hover: true, radius: 0, draggable: false)) }
+            func event(_ type: NSEvent.EventType, _ x: Double) throws -> NSEvent {
+                try #require(NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: 50), modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0,
+                                                clickCount: 1, pressure: 0))
+            }
+            func wait(_ s: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: s)) }
+            canvas.mouseMoved(with: try event(.mouseMoved, 50))
+            wait(0.2)
+            #expect(!canvas.rested)
+            canvas.mouseMoved(with: try event(.mouseMoved, 150))
+            wait(0.4)
+            #expect(canvas.hovered == other && !canvas.rested, "on to the next: it starts anew")
+            canvas.named = true
+            canvas.asked = false
+            wait(0.3)
+            #expect(canvas.rested && canvas.asked, "now it is drawn")
+            canvas.mouseMoved(with: try event(.mouseMoved, 160))
+            #expect(canvas.rested, "a small movement on the same button keeps it")
+            canvas.mouseDown(with: try event(.leftMouseDown, 160))
+            wait(0.6)
+            #expect(!canvas.rested, "pressed: it has served")
         }
     }
 

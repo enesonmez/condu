@@ -26,6 +26,8 @@ import Testing
         try app.type(fresh, "Second note")
         #expect(try app.panel("notes")["count"] as? Int == 2)
         try app.click("note.delete")
+        #expect(try app.panel("notes")["count"] as? Int == 2, "it asks first")
+        try app.click("note.delete")
         #expect(try app.panel("notes")["count"] as? Int == 1)
         try app.send("close")
         let text = try String(contentsOf: file, encoding: .utf8)

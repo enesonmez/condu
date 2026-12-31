@@ -160,7 +160,8 @@ final class WidgetsPanel: Panel {
                 var (nameR, below) = words.cutTop(18)
                 if d.ejectable {
                     let (eject, rest) = nameR.cutRight(22)
-                    p.iconButton("eject.fill", in: eject.centred(w: 20, h: 20), Action("drive.eject", String(i)), size: 9, color: p.subtext)
+                    p.iconButton("eject.fill", in: eject.centred(w: 20, h: 20), Action("drive.eject", String(i)), size: 9, color: p.subtext,
+                                 says: tr("Eject the disk"))
                     nameR = rest
                 }
                 p.text(d.name, in: nameR, size: 13, weight: .semibold)

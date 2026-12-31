@@ -571,3 +571,11 @@ Disk	Disque
 {} more than yesterday	{} de plus qu’hier
 {} less than yesterday	{} de moins qu’hier
 Use it	Utiliser
+Delete this note?	Supprimer cette note ?
+Pinned ones stay	Les épinglés restent
+Clear the history	Vider l’historique
+A new picture every day	Une nouvelle image chaque jour
+Mute this app	Rendre cette app muette
+Unmute this app	Rétablir cette app
+Eject the disk	Éjecter le disque
+The screenshots' folder	Dossier des captures

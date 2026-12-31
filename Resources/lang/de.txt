@@ -571,3 +571,11 @@ Disk	Festplatte
 {} more than yesterday	{} mehr als gestern
 {} less than yesterday	{} weniger als gestern
 Use it	Verwenden
+Delete this note?	Diese Notiz löschen?
+Pinned ones stay	Angeheftete bleiben
+Clear the history	Verlauf leeren
+A new picture every day	Jeden Tag ein neues Bild
+Mute this app	Diese App stummschalten
+Unmute this app	Stummschaltung aufheben
+Eject the disk	Laufwerk auswerfen
+The screenshots' folder	Ordner der Bildschirmfotos

@@ -571,3 +571,11 @@ Disk	Ổ đĩa
 {} more than yesterday	Nhiều hơn hôm qua {}
 {} less than yesterday	Ít hơn hôm qua {}
 Use it	Dùng
+Delete this note?	Xóa ghi chú này?
+Pinned ones stay	Mục đã ghim được giữ
+Clear the history	Xóa lịch sử
+A new picture every day	Ảnh mới mỗi ngày
+Mute this app	Tắt tiếng ứng dụng này
+Unmute this app	Bật tiếng lại
+Eject the disk	Đẩy đĩa ra
+The screenshots' folder	Thư mục ảnh chụp

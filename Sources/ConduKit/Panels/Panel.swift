@@ -91,6 +91,28 @@ open class Panel {
         }
     }
 
+    private var question: (about: Action, at: Int)?
+    /// How long a question waits for its answer (ms).
+    static let askMs = 3000
+
+    /// Whether `about` was pressed a moment ago, and the press that means it is waited for.
+    final func asked(_ about: Action) -> Bool {
+        question.map { $0.about == about && nowMs - $0.at < Panel.askMs } ?? false
+    }
+
+    /// What can't be taken back needs two presses: false for the first, which only asks.
+    final func meant(_ about: Action) -> Bool {
+        if asked(about) {
+            question = nil
+            return true
+        }
+        question = (about, nowMs)
+        redraw(after: Panel.askMs)
+        return false
+    }
+
+    final func unask() { question = nil }
+
     /// Something was copied from the island: it closes, and says so.
     final func closeCopied() {
         host.collapse()

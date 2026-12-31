@@ -571,3 +571,11 @@ Disk	Диск
 {} more than yesterday	На {} больше, чем вчера
 {} less than yesterday	На {} меньше, чем вчера
 Use it	Поставить
+Delete this note?	Удалить эту заметку?
+Pinned ones stay	Закреплённые останутся
+Clear the history	Очистить историю
+A new picture every day	Новая картинка каждый день
+Mute this app	Заглушить это приложение
+Unmute this app	Включить уведомления
+Eject the disk	Извлечь диск
+The screenshots' folder	Папка снимков экрана

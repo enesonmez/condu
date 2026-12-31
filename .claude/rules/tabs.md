@@ -43,6 +43,10 @@ A change to how it looks is drawn and agreed on first: [design.md](design.md).
    do this themselves. The click lands in `act(_ action:)`; if dragging is
    needed, override `press(_:)` (`Press.phase`, `Press.fraction`). The ids
    `"tab"`, `"popup"`, `"scroll"` and `"island.open"` belong to the island.
+   A sign that doesn't explain itself gets a name (`iconButton(…, says:)`, or `p.says`); an ×,
+   a + or an arrow doesn't. Two buttons on the screen never share an `Action`: both would light
+   up under the pointer. What can't be taken back is done only `if meant(action)`, and drawn as a
+   question while `asked(action)`.
 5. A text field: `p.field("title", in: rect, text: value, placeholder:
    tr("…"))`. Live, the view puts a real `NSTextField`/`NSTextView` there; in
    a picture the text is drawn. A change comes through `fieldChanged`, Enter

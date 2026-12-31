@@ -302,7 +302,7 @@ final class ToolsPanel: Panel {
     private func drawShots(_ p: Painter, _ r: Rect) {
         let (head, body) = r.cutTop(ToolsPanel.headH)
         let (folder, afterFolder) = head.cutRight(26)
-        p.iconButton("folder", in: folder.centred(w: 26, h: 26), Action("tools.folder"), size: 13, color: p.subtext)
+        p.iconButton("folder", in: folder.centred(w: 26, h: 26), Action("tools.folder"), size: 13, color: p.subtext, says: tr("The screenshots' folder"))
         let key = Hotkeys.shown(host.config.screenshots.hotkey), keyW = key.isEmpty ? 0 : p.measure(key, size: 12, weight: .semibold).w + 4
         let (keyR, title) = afterFolder.cutRight(4).1.cutRight(keyW)
         p.text(key, in: keyR, size: 12, weight: .semibold, color: p.subtext, align: .right)

@@ -471,7 +471,7 @@ final class CalendarPanel: Panel {
         p.iconButton("chevron.left", in: prev, Action("cal.prev"), size: 10)
         let follow = Rect(x: prev.x - 30, y: head.y + 1, w: 24, h: 24)
         p.fill(follow, p.veil(0.08), radius: 12)
-        p.iconButton(["calendar.badge.plus", "calendar"], in: follow, Action("cal.manage"), size: 11.5)
+        p.iconButton(["calendar.badge.plus", "calendar"], in: follow, Action("cal.manage"), size: 11.5, says: tr("Follow a calendar"))
         // (In short where it would run under the buttons: "tháng 10 năm 2027".)
         let room = follow.x - head.x - 6
         let whole = DateText.monthYear(shown.month, shown.year), long = p.measure(whole, size: 13.5, weight: .semibold).w > room

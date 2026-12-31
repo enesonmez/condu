@@ -64,6 +64,8 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   **Settings, Tabs** switches each one on or off. To reorder them,
   change the `panels` list in `config.toml`. Scrolling over the tab row moves
   from one tab to the next. The tab you had open is remembered over a restart.
+- **Names.** Rest the pointer on a tab for its name (and the key that opens Search). A button that
+  is only a sign says its name after half a second, where the sign doesn't explain itself.
 - **The edge.** The island's lower edge shows how far something is that goes on by
   itself: the song and the timer, open and closed, and the last hour before an event. In the
   Music tab drag along it to move in the song.
@@ -199,8 +201,8 @@ song is; on a notch it lies just below it.
 <tr><td width="56%"><img src="pictures/notes.png" width="628" alt="The Notes tab"></td><td>
 
 **Notes.** The notes at the left (from the second one on), the open one at the right. Whatever you
-write is saved by itself; the first line is the note's title and stands larger. At most 100
-notes.
+write is saved by itself; the first line is the note's title and stands larger. The bin asks
+once more before it deletes a note. At most 100 notes.
 
 </td></tr>
 <tr><td width="56%"><img src="pictures/todo.png" width="628" alt="The Todo tab"></td><td>
@@ -289,7 +291,8 @@ where they were. At most 60.
 
 **Clipboard.** The text, links, pictures and files you copied while Condu ran, as cards
 side by side, the newest first; the wheel or two fingers go through them. Click one to copy it
-again, or drag it out; its pin and its × show under the pointer. The search marks what it found. What a password
+again, or drag it out; its pin and its × show under the pointer. The search marks what it found.
+The bin asks once more, then clears all but what is pinned. What a password
 manager marks as private is not kept at all. On by default; **Settings,
 Clipboard** switches it off. More under [Your data](#your-data).
 

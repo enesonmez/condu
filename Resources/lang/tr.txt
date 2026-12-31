@@ -571,3 +571,11 @@ Disk	Disk
 {} more than yesterday	Düne göre {} fazla
 {} less than yesterday	Düne göre {} az
 Use it	Koy
+Delete this note?	Bu not silinsin mi?
+Pinned ones stay	Sabitler kalır
+Clear the history	Geçmişi temizle
+A new picture every day	Her gün yeni resim
+Mute this app	Bu uygulamayı sustur
+Unmute this app	Sesini geri aç
+Eject the disk	Diski çıkar
+The screenshots' folder	Ekran görüntüleri klasörü

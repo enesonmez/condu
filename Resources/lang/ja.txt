@@ -571,3 +571,11 @@ Disk	ディスク
 {} more than yesterday	昨日より{}多い
 {} less than yesterday	昨日より{}少ない
 Use it	使う
+Delete this note?	このメモを削除しますか？
+Pinned ones stay	固定したものは残ります
+Clear the history	履歴を消去
+A new picture every day	毎日新しい写真
+Mute this app	このアプリをミュート
+Unmute this app	ミュートを解除
+Eject the disk	ディスクを取り出す
+The screenshots' folder	スクリーンショットのフォルダ

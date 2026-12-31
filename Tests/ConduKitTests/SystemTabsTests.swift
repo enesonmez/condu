@@ -744,8 +744,9 @@ extension FakeHost {
                 panel.draw(p, Rect(x: 0, y: 0, w: Draw.usual.w, h: Draw.usual.h))
             }.image?.dataProvider?.data as Data?
         }
-        let row = picture("notice.row:14"), cross = picture("notice.close:14"), bell = picture("notice.mute:Calendar")
+        let row = picture("notice.row:14"), cross = picture("notice.close:14"), bell = picture("notice.mute:14")
         #expect(row != picture(nil) && cross != row && bell != row)
+        #expect(picture("notice.mute:11") != picture("notice.mute:12"), "two of one app: only the one pointed at shows its buttons")
         // Closing one takes it off the list; the centre is never told.
         #expect(Draw.click(panel, p, "notice.close:14"))
         #expect(panel.debugState()["count"] as? Int == 3)
@@ -753,10 +754,10 @@ extension FakeHost {
         panel.settle.flush()
         #expect(panel.debugState()["count"] as? Int == 3, "it stays closed while the centre still holds it")
         // The bell mutes an app, and unmutes it.
-        #expect(Draw.click(panel, p, "notice.mute:Chat"))
+        #expect(Draw.click(panel, p, "notice.mute:11"))
         #expect(host.sets.last == "notifications.mute=[\"Mail\", \"Chat\"]")
         Draw.panel(panel, "notifications/muted")
-        panel.act(Action("notice.mute", "mail"))
+        panel.act(Action("notice.mute", "13"))
         #expect(host.sets.last == "notifications.mute=[\"Chat\"]")
         panel.scrolled(dy: -200, x: 0, y: 0)
         Draw.panel(panel, "notifications/scrolled")

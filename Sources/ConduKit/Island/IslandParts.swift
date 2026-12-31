@@ -17,27 +17,36 @@ enum Tabs {
     }
 
     /// The name of the tab the pointer is on, under it. Drawn last: it lies over the open tab.
-    static func name(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID, within: Rect) {
+    /// `keys`: those that open one from anywhere, beside its name.
+    static func name(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID, keys: [PanelID: String] = [:], within: Rect) {
         guard let i = order.firstIndex(where: { p.hovered == Action("tab", $0.rawValue) }), order[i] != active else { return }
-        let place = TabRow.places(order.count, rooms)[i], title = tr(order[i].title)
-        let w = p.measure(title, size: 11.5, weight: .semibold).w + 20
-        let x = clamp(place.midX - w / 2, within.x + 6, max(within.x + 6, within.maxX - w - 6))
-        let r = Rect(x: x, y: place.maxY + 1, w: w, h: 22)
-        p.fill(r, p.text, radius: 11)
-        p.text(title, in: r, size: 11.5, weight: .semibold, color: p.theme.isLight ? .white : RGBA(0x10, 0x10, 0x12), align: .centre)
+        capsule(p, tr(order[i].title), key: keys[order[i]] ?? "", at: TabRow.places(order.count, rooms)[i], below: 1, within: within)
+    }
+
+    /// A name under what it belongs to, or over it where there is no room below.
+    static func capsule(_ p: Painter, _ name: String, key: String = "", at r: Rect, below: Double, within: Rect) {
+        let ink = p.theme.isLight ? RGBA.white : RGBA(0x10, 0x10, 0x12)
+        let nameW = p.measure(name, size: 11.5, weight: .semibold).w, keyW = key.isEmpty ? 0 : p.measure(key, size: 11.5, weight: .semibold).w + 7
+        let w = nameW + keyW + 20, h = 22.0
+        let x = clamp(r.midX - w / 2, within.x + 6, max(within.x + 6, within.maxX - w - 6))
+        let y = r.maxY + below + h <= within.maxY - 4 ? r.maxY + below : r.y - below - h
+        p.fill(Rect(x: x, y: y, w: w, h: h), p.text, radius: h / 2)
+        p.text(name, in: Rect(x: x + 10, y: y, w: nameW + 1, h: h), size: 11.5, weight: .semibold, color: ink)
+        if !key.isEmpty { p.text(key, in: Rect(x: x + 10 + nameW, y: y, w: keyW + 1, h: h), size: 11.5, weight: .semibold, color: ink.alpha(0.6), align: .right) }
     }
 }
 
 enum OpenIsland {
     /// All that is in the open island: the tabs, the open one, and what its edge can do.
-    static func draw(_ p: Painter, _ layout: IslandLayout, _ panel: Panel, _ order: [PanelID], badges: [PanelID: Int]) {
+    static func draw(_ p: Painter, _ layout: IslandLayout, _ panel: Panel, _ order: [PanelID], badges: [PanelID: Int], keys: [PanelID: String] = [:]) {
         panel.ground(p, layout.tabGround, body: layout.tabBody)
         Tabs.draw(p, layout.tabRooms, order, active: panel.id, badges: badges)
         p.bounds = layout.tabBody
         panel.draw(p, layout.tabBody)
         p.bounds = nil
         IslandEdge.hit(p, layout)
-        Tabs.name(p, layout.tabRooms, order, active: panel.id, within: layout.body)
+        Tabs.name(p, layout.tabRooms, order, active: panel.id, keys: keys, within: layout.body)
+        if p.rested, let s = p.saying { Tabs.capsule(p, s.name, at: s.at, below: 7, within: layout.body) }
     }
 }
 

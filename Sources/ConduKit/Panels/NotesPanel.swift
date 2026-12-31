@@ -43,6 +43,7 @@ final class NotesPanel: Panel {
     }
 
     override func closed() {
+        unask()
         saver.flush()
         keepAgain()
     }
@@ -77,14 +78,21 @@ final class NotesPanel: Panel {
             return
         }
         let (foot, top) = right.cutBottom(30)
-        p.field("note.\(id)", in: top.cutRight(30).1.cutBottom(4).1, text: note.text, multiline: true, size: 14, style: .titled)
+        p.field("note.\(id)", in: top.cutBottom(4).1, text: note.text, multiline: true, size: 14, style: .titled)
         if note.isBlank {
             // Behind the field, which has no words of its own for an empty text.
             let h = p.headline(tr("New note"), in: top, size: FieldStyle.titleSize, color: p.subtext)
-            p.text(tr("Write something. It is saved by itself."), in: top.cutTop(h + 2).1.cutRight(30).1.cutTop(36).0, size: 14, color: p.subtext, lines: 2, top: true)
+            p.text(tr("Write something. It is saved by itself."), in: top.cutTop(h + 2).1.cutTop(36).0, size: 14, color: p.subtext, lines: 2, top: true)
         } else {
-            p.iconButton("trash", in: Rect(x: right.maxX - 26, y: right.y, w: 26, h: 26), Action("note.delete"), size: 13, color: p.subtext)
-            if saved { p.text(tr("Saved by itself"), in: foot.cutRight(40).1, size: 11.5, color: p.subtext) }
+            // (Not beside the title: there the text field would take the clicks, and give way to the question.)
+            let bin = Action("note.delete"), row = foot.cutRight(38).1
+            if asked(bin) {
+                let label = tr("Delete this note?"), size = p.size(of: label, upTo: 12, in: row.w - 28)
+                p.button(label, in: row.cutRight(p.measure(label, size: size, weight: .medium).w + 28).0, bin, style: .accent, size: size)
+            } else {
+                p.iconButton("trash", in: row.cutRight(30).0, bin, size: 13.5, color: p.subtext)
+                if saved { p.text(tr("Saved by itself"), in: row.cutRight(34).1, size: 11.5, color: p.subtext) }
+            }
         }
         let full = notes.filter { !$0.isBlank }.count >= Notes.most
         p.iconButton("plus", in: Rect(x: foot.maxX - 30, y: foot.y, w: 30, h: 30), Action("note.new"), active: !full, size: 14, enabled: !full)
@@ -111,13 +119,15 @@ final class NotesPanel: Panel {
     override func act(_ action: Action) {
         switch action.id {
         case "note.new":
+            unask()
             newNote(focus: true)
         case "note.open":
             guard let id = Int(action.arg), notes.contains(where: { $0.id == id }) else { return }
+            unask()
             notes.removeAll { $0.isBlank && $0.id != id }
             current = id
         case "note.delete":
-            guard let id = current else { return }
+            guard let id = current, meant(action) else { break }
             notes.removeAll { $0.id == id }
             current = notes.first?.id
             if current == nil { newNote(focus: false) }

@@ -950,7 +950,7 @@ extension FakeHost {
         panel.act(Action("clip.tab", "all"))
         panel.act(Action("clip.delete", "4"))
         expect(["1", "2"], folded: 4, "deleted")
-        panel.act(Action("clip.clear"))
+        for _ in 0..<2 { panel.act(Action("clip.clear")) }
         expect(["1"], folded: 2, "cleared")
         panel.closed()
         panel.opened()
@@ -1059,6 +1059,11 @@ extension FakeHost {
         panel.act(Action("clip.delete", String(picture.id)))
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty, "a deleted picture's file goes too")
         #expect(Draw.click(panel, p, "clip.clear"))
+        #expect(panel.debugState()["count"] as? Int == 5, "asked first")
+        p = Draw.panel(panel, "clipboard/clear-asked")
+        Draw.panel(panel, "clipboard/clear-asked-narrow", w: Draw.narrow.w)
+        #expect(p?.fields.isEmpty == true && TextWork.count { Draw.panel(panel, "clipboard/clear-asked") }.drawn.contains("Pinned ones stay"))
+        #expect(Draw.click(panel, p, "clip.clear"))
         #expect(panel.debugState()["count"] as? Int == 1, "what is pinned stays")
         Draw.panel(panel, "clipboard/only-pinned")
         panel.stop()
@@ -1118,7 +1123,7 @@ extension FakeHost {
         #expect(asked == 1)
 
         // An answer that comes after the tab was closed is let go.
-        panel.act(Action("clip.clear"))
+        for _ in 0..<2 { panel.act(Action("clip.clear")) }
         board.copy(PasteboardContent(png: Self.png(30, 20, .blue)))
         panel.look()
         held.release()

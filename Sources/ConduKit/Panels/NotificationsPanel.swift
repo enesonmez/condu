@@ -20,7 +20,7 @@ final class NotificationsPanel: Panel {
     private var again = false
     private var open = false
     private var nextOwn = -1
-    private var clearArmed: Int?
+    private static let clear = Action("notice.clear")
     /// The setting the centre is read by now; a change of any other setting leaves it alone.
     private var followed = false
     /// By app; one that has no picture is remembered too, so it isn't looked for at every draw.
@@ -177,7 +177,7 @@ final class NotificationsPanel: Panel {
             store.seeAll()
             host.liveChanged()
         }
-        clearArmed = nil
+        unask()
         scroll.jump(to: 0)
         // Looked at again when opened: the file may have changed without a word.
         read()
@@ -185,16 +185,11 @@ final class NotificationsPanel: Panel {
 
     override func closed() {
         open = false
-        clearArmed = nil
+        unask()
         icons = [:]
     }
 
-    private var clearAsked: Bool {
-        clearArmed.map { nowMs - $0 < Notices.clearConfirmMs } ?? false
-    }
-
     override func draw(_ p: Painter, _ r: Rect) {
-        if !clearAsked { clearArmed = nil }
         // One app's stand together, the app with the newest first.
         let notices = store.grouped().flatMap(\.items)
         guard !notices.isEmpty else {
@@ -221,15 +216,15 @@ final class NotificationsPanel: Panel {
         if let words = problemWords {
             p.text(words.title, in: top.cutTop(h + 22).1.cutBottom(4).1, size: 11, color: Painter.orange, lines: 5, top: true)
         }
-        let asked = clearAsked, label = asked ? tr("Clear all?") : tr("Clear all")
+        let asked = self.asked(Self.clear), label = asked ? tr("Clear all?") : tr("Clear all")
         // (The question is the longer one: without the sign it has room.)
         let extra = asked ? 24.0 : 42, size = p.size(of: label, upTo: 12, in: r.w - extra)
         let pill = foot.cutLeft(min(r.w, p.measure(label, size: size, weight: .medium).w + extra)).0
-        p.button(label, in: pill, Action("notice.clear"), style: asked ? .accent : .soft, symbol: asked ? nil : "checkmark", size: size)
+        p.button(label, in: pill, Self.clear, style: asked ? .accent : .soft, symbol: asked ? nil : "checkmark", size: size)
     }
 
     private func drawItem(_ p: Painter, _ r: Rect, _ n: Notice) {
-        let over = Action("notice.row", String(n.id)), close = Action("notice.close", String(n.id)), mute = Action("notice.mute", n.app)
+        let over = Action("notice.row", String(n.id)), close = Action("notice.close", String(n.id)), mute = Action("notice.mute", String(n.id))
         p.hit(r, over, radius: 16)
         let (iconR, rest) = r.inset(dx: 9, dy: 0).cutLeft(30)
         let spot = iconR.centred(w: 30, h: 30)
@@ -242,7 +237,10 @@ final class NotificationsPanel: Panel {
         let (closeR, muteR) = (buttons.cutRight(22).0.centred(w: 22, h: 22), buttons.cutLeft(22).0.centred(w: 22, h: 22))
         p.hit(closeR, close, radius: 11)
         // Condu's own are not from an app to mute.
-        if n.id >= 0 { p.hit(muteR, mute, radius: 11) }
+        if n.id >= 0 {
+            p.hit(muteR, mute, radius: 11)
+            p.says(muted ? tr("Unmute this app") : tr("Mute this app"), mute, muteR)
+        }
         let here = p.hovered == over || p.hovered == close || (p.hovered == mute && n.id >= 0)
         if here { p.symbol("xmark", in: closeR, size: 9, color: p.subtext, weight: .medium) }
         if n.id >= 0, here || muted {
@@ -304,18 +302,15 @@ final class NotificationsPanel: Panel {
             store.close(id)
             keep()
         case "notice.clear":
-            if clearAsked {
-                clearArmed = nil
+            if meant(action) {
                 store.closeAll()
                 keep()
                 scroll.jump(to: 0)
-            } else {
-                clearArmed = nowMs
-                redraw(after: Notices.clearConfirmMs)
             }
         case "notice.mute":
+            guard let app = store.items.first(where: { String($0.id) == action.arg })?.app else { return }
             let muted = host.config.notifications.mute
-            let next = Notices.isMuted(action.arg, muted) ? muted.filter { $0.caseInsensitiveCompare(action.arg) != .orderedSame } : Notices.muted(muted, with: action.arg)
+            let next = Notices.isMuted(app, muted) ? muted.filter { $0.caseInsensitiveCompare(app) != .orderedSame } : Notices.muted(muted, with: app)
             host.setConfig(table: "notifications", key: "mute", value: ConfigEdit.literal(next))
         case "notice.enable":
             host.setConfig(table: "notifications", key: "system", value: ConfigEdit.literal(true))
@@ -329,7 +324,7 @@ final class NotificationsPanel: Panel {
 
     override func debugState() -> [String: Any] {
         var out: [String: Any] = ["count": store.items.count, "groups": store.grouped().count, "unread": store.unseen.count, "kept": keptClosed.count, "system": system, "primed": primed,
-                                  "clearAsked": clearAsked, "own": store.items.filter { $0.id < 0 }.count]
+                                  "clearAsked": asked(Self.clear), "own": store.items.filter { $0.id < 0 }.count]
         switch problem {
         case .needsAccess?: out["problem"] = "needsAccess"
         case .unreadable?: out["problem"] = "unreadable"

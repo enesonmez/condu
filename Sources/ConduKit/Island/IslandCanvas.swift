@@ -282,12 +282,33 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
     private func setHovered(_ action: Action?) {
         guard hovered != action else { return }
         hovered = action
+        stirred(waits: action != nil)
         needsDisplay = true
+    }
+
+    /// The pointer has stayed where it is for a while: the name of what is under it shows, if it has one (`named`, as of the last draw).
+    private(set) var rested = false
+    var named = false
+    private var rest: Timer?
+    static let restS = 0.5
+
+    /// It has moved on, or pressed: no name, until it has stayed again.
+    private func stirred(waits: Bool) {
+        rest?.invalidate()
+        rest = nil
+        rested = false
+        guard waits else { return }
+        rest = Timer.main(IslandCanvas.restS, repeats: false) { [weak self] _ in
+            guard let self = self else { return }
+            self.rested = true
+            if self.named { self.needsDisplay = true }
+        }
     }
 
     /// Forget what the pointer was on: the island's content has changed.
     func resetPointer() {
         hovered = nil
+        stirred(waits: false)
         pressedAction = nil
         pressRegion = nil
     }
@@ -303,6 +324,7 @@ final class IslandCanvas: NSView, NSTextFieldDelegate, NSTextViewDelegate, NSDra
         }
         pressRegion = region
         pressedAction = region.action
+        stirred(waits: false)
         needsDisplay = true
         owner?.pressed(Press(action: region.action, phase: .down, x: Double(p.x), y: Double(p.y), rect: region.rect))
     }

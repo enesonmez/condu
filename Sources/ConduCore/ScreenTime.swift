@@ -120,8 +120,6 @@ public enum ScreenTime {
     public static let saveMs = 60_000
     /// Apps listed at most; the rest are seconds.
     public static let most = 30
-    /// The second click on the bin within this long forgets everything (ms).
-    public static let clearConfirmMs = 3000
 
     /// Today and the days before it that are shown.
     public static func week(_ today: Int) -> ClosedRange<Int> {

@@ -94,8 +94,23 @@ import Testing
         host.keep("notes.json", Self.some)
         let panel = NotesPanel(host: host)
         panel.opened()
-        let p = Draw.panel(panel, "notes/before-delete")
-        #expect(Draw.click(panel, p, "note.delete"))
+        TestClock.set()
+        defer { TestClock.reset() }
+        func count() -> Int? { panel.debugState()["count"] as? Int }
+        var p = Draw.panel(panel, "notes/before-delete")
+        // The first press asks, and takes nothing away; left alone, the question goes.
+        #expect(Draw.click(panel, p, "note.delete") && count() == 4)
+        p = Draw.panel(panel, "notes/delete-asked")
+        Draw.panel(panel, "notes/delete-asked-narrow", w: Draw.narrow.w)
+        TestClock.advance(minutes: 0.06)
+        #expect(Draw.click(panel, p, "note.delete") && count() == 4, "too late: it asks again")
+        // It was asked about this note, not about the one opened then.
+        panel.act(Action("note.open", "3"))
+        panel.act(Action("note.delete"))
+        #expect(count() == 4)
+        panel.act(Action("note.open", "4"))
+        panel.act(Action("note.delete"))
+        #expect(Draw.click(panel, p, "note.delete") && count() == 3)
         let kept: [Note] = host.kept("notes.json", [])
         #expect(kept.map(\.id) == [3, 2, 1])
     }
@@ -106,7 +121,7 @@ import Testing
         let panel = NotesPanel(host: host)
         panel.opened()
         panel.fieldChanged("note.1", "Shopping\nmilk")
-        panel.act(Action("note.delete"))
+        for _ in 0..<2 { panel.act(Action("note.delete")) }
         #expect(panel.debugState()["waiting"] as? Bool == false, "nothing is left to be saved")
         // The field is still on the screen until the next draw, and a last key reaches it.
         panel.fieldChanged("note.1", "Shopping\nmilk!")

@@ -67,9 +67,9 @@ finished only when its own states are drawn and tested as before.
 - [x] **The island:** wider and lower (660 × 258 in place of 560 × 292), so that all tabs
       stand beside the notch, one click each, and never move; an orange dot says there is
       something new. Whoever has set a size of their own keeps it.
-- [ ] **Names under the pointer:** resting on a tab, or on a button that is only a
-      symbol, shows its name, and its key if it has one. (Done for the tabs, without
-      the keys.)
+- [x] **Names under the pointer:** resting on a tab shows its name, and its key if it has
+      one; so does, after half a second, a button that is only a symbol and doesn't explain
+      itself. (Seven of some thirty: an ×, a + or an arrow needs none.)
 - [ ] **The edge:** the island's own lower edge shows how far something is, open and
       closed: a song (drag it to move in it), a timer, the last hour before an event, a
       conversion, a picture on its way. Nothing else uses it.

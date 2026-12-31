@@ -249,6 +249,7 @@ final class ClipboardPanel: Panel {
     }
 
     override func closed() {
+        unask()
         saver.flush()
         thumbs.removeAll()
         asked.removeAll()
@@ -300,16 +301,28 @@ final class ClipboardPanel: Panel {
             p.fill(chip, on ? p.accent : p.veil(0.10), radius: 14)
             p.hit(chip, Action("clip.tab", t.rawValue), radius: 14)
             if t == .pinned {
+                p.says(title(t), Action("clip.tab", t.rawValue), chip)
                 p.symbol(["pin.fill", "pin"], in: chip, size: 10, color: on ? p.onAccent : p.text)
             } else {
                 p.text(title(t), in: chip, size: 11.5, weight: .medium, color: on ? p.onAccent : p.text, align: .centre)
             }
         }
         let (clearArea, searchArea) = tools.cutRight(26)
-        p.card(searchArea, radius: 14)
-        p.field("clip.q", in: searchArea.inset(dx: 12, dy: 6), text: query, placeholder: tr("Search"), size: 11.5)
-        p.iconButton("trash", in: clearArea.centred(w: 22, h: 22), Action("clip.clear"), size: 10.5, color: p.subtext,
-                     enabled: store.items.contains { !$0.pinned })
+        let bin = Action("clip.clear")
+        if asked(bin) {
+            // In the place of the search. What is not meant is said beside it, where there is room.
+            let label = tr("Clear?"), (pill, left) = tools.cutRight(min(tools.w, p.measure(label, size: 12, weight: .medium).w + 28))
+            p.button(label, in: pill, bin, style: .accent, size: p.size(of: label, upTo: 12, in: pill.w - 17))
+            let stays = tr("Pinned ones stay"), room = left.maxX - x - 8
+            if store.items.contains(where: \.pinned), p.measure(stays, size: 12, weight: .medium).w <= room {
+                p.text(stays, in: Rect(x: left.maxX - 8 - room, y: left.y, w: room, h: left.h), size: 12, weight: .medium, color: p.subtext, align: .right)
+            }
+        } else {
+            p.card(searchArea, radius: 14)
+            p.field("clip.q", in: searchArea.inset(dx: 12, dy: 6), text: query, placeholder: tr("Search"), size: 11.5)
+            p.iconButton("trash", in: clearArea.centred(w: 22, h: 22), bin, size: 10.5, color: p.subtext,
+                         enabled: store.items.contains { !$0.pinned }, says: tr("Clear the history"))
+        }
 
         var list = body.cutTop(12).1
         if locked {
@@ -451,6 +464,7 @@ final class ClipboardPanel: Panel {
             if let file = store.remove(id) { remove(files: [file]) }
             save()
         case "clip.clear":
+            guard meant(action) else { break }
             remove(files: store.clear())
             save()
         case "clip.unlock":

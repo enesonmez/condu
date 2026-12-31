@@ -48,6 +48,11 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   song or a timer stays below it. The count of what is unread is orange.
 - **What opens by itself:** a round sign in the accent colour. Before an event the edge and the
   words say how long it still is; a timer that has ended is orange.
+- **Before a note is deleted or the clipboard's history cleared,** Condu asks once more, as it does for
+  Screen time and the Notifications. Left alone, the question goes after three seconds.
+- **Names for seven signs** (a new picture every day, mute an app, follow a calendar, pinned, clear,
+  eject, the screenshots' folder), when the pointer has rested on them for half a second. Beside
+  the Search tab's name stands the key that opens it.
 - **A new icon.**
 
 ### Fixed
@@ -61,7 +66,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`). What came up was put right on the way: the text
+  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27`, `YG-28`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
   reminder came, and a reminder that counted twice.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found

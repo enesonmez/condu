@@ -571,3 +571,11 @@ Disk	डिस्क
 {} more than yesterday	कल से {} ज़्यादा
 {} less than yesterday	कल से {} कम
 Use it	लगाएँ
+Delete this note?	यह नोट हटाएँ?
+Pinned ones stay	पिन किए गए रहेंगे
+Clear the history	इतिहास साफ़ करें
+A new picture every day	हर दिन नई तस्वीर
+Mute this app	इस ऐप को म्यूट करें
+Unmute this app	इस ऐप को अनम्यूट करें
+Eject the disk	डिस्क निकालें
+The screenshots' folder	स्क्रीनशॉट का फ़ोल्डर

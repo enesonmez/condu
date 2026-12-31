@@ -115,8 +115,6 @@ public struct NoticeStore: Equatable {
 public enum Notices {
     /// The badge on the closed island counts at most this many.
     public static let badgeMost = 9
-    /// The second click on "Clear all" within this long does it (ms).
-    public static let clearConfirmMs = 3000
     /// Most notices of the centre (its read is cut to this) and, as well, of Condu's own that are kept; the oldest go.
     public static let most = 200
     /// How long after a change in the centre's file it is read again (seconds).

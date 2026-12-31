@@ -225,6 +225,7 @@ final class WallpapersPanel: Panel {
         let spot = Rect(x: toggle.maxX - 26, y: r.midY - 13, w: 26, h: 26)
         p.fill(spot, on ? p.accent : p.veil(0.10), radius: 13)
         p.hit(spot, Action("wall.daily"), radius: 13)
+        p.says(tr("A new picture every day"), Action("wall.daily"), spot)
         p.symbol(["clock.arrow.circlepath", "arrow.clockwise"], in: spot, size: 12.5, color: on ? p.onAccent : p.text, weight: .medium)
 
         // Spread over the line; smaller where they would touch.

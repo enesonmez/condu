@@ -540,6 +540,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         func paint(_ p: Painter) {
             p.hovered = canvas.hovered
             p.pressed = canvas.pressedAction
+            p.rested = canvas.rested
             p.dt = frameDt
             p.beat = still ? nil : CACurrentMediaTime()
             p.barsMoveAlone = anim.settled && !still
@@ -577,6 +578,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         placeBars(window.isVisible ? p.rhythm : nil)
 
         canvas.hits = p.hits
+        canvas.named = p.saying != nil
         var fields = p.fields
         if let f = focusNext, let i = fields.firstIndex(where: { $0.id == f }) {
             fields[i].focus = true
@@ -628,7 +630,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private func drawOpen(_ p: Painter) {
         if let panel = panels[active] {
             OpenIsland.draw(p, layout, panel, config.panelOrder,
-                            badges: Dictionary(uniqueKeysWithValues: config.panelOrder.map { ($0, panels[$0]?.badge ?? 0) }))
+                            badges: Dictionary(uniqueKeysWithValues: config.panelOrder.map { ($0, panels[$0]?.badge ?? 0) }),
+                            keys: [.search: Hotkeys.shown(config.search.hotkey)])
         }
     }
 

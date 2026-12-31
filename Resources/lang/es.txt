@@ -571,3 +571,11 @@ Disk	Disco
 {} more than yesterday	{} más que ayer
 {} less than yesterday	{} menos que ayer
 Use it	Usar
+Delete this note?	¿Eliminar esta nota?
+Pinned ones stay	Los fijados se quedan
+Clear the history	Vaciar el historial
+A new picture every day	Una imagen nueva cada día
+Mute this app	Silenciar esta app
+Unmute this app	Dejar de silenciar
+Eject the disk	Expulsar el disco
+The screenshots' folder	Carpeta de las capturas

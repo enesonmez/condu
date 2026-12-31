@@ -949,6 +949,11 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       dolunca turuncu kenar. **Denenmeyen:** bağlı bir takvimde on dakika kala "In 10 min · 14:20" ve çizgi.
 - [ ] `YG-26` Müzik çalarken uzun menülü bir uygulama öne gelince çentiğin altında yalnızca çizgi kalıyor
       (Erişilebilirlik izni olan kopyada).
+- [x] `YG-27` Silme sorusu: Notlar'da ve Pano'da çöpe bir kez basınca soruyor, üç saniye beklenince
+      vazgeçiyor, ikinci basışta siliyor; sabitlenenler kalıyor. Not yazılırken de çöpe basılabiliyor.
+- [x] `YG-28` Düğme adları: yedi simgenin üzerinde yarım saniye durunca adı çıkıyor, geçerken çıkmıyor,
+      basınca gidiyor; Ara sekmesinin adının yanında kısayolu. **Denenmeyen:** disk çıkarma düğmesi
+      ve bildirimin zili.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek
       kullanıldı.)
 

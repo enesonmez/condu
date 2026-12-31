@@ -113,6 +113,10 @@ public final class Painter {
     public var fields: [FieldRequest] = []
     public var hovered: Action?
     public var pressed: Action?
+    /// The pointer has stayed on it for a while: its name shows (`says`).
+    public var rested = false
+    /// The name of what the pointer is on, if it needs one, and where that is.
+    public private(set) var saying: (name: String, at: Rect)?
     /// Seconds since the last frame while something moves, else 0.
     public var dt = 0.0
     /// Set by a tab that is still moving (a scroll gliding): it is drawn again soon.
@@ -485,8 +489,10 @@ public final class Painter {
     }
 
     /// A round button with only a picture; `active` fills it with the accent.
+    /// `says`: its name, for a sign that doesn't explain itself (not for an ×, a + or an arrow).
     public func iconButton(_ names: [String], in r: Rect, _ action: Action, active: Bool = false, size: Double? = nil,
-                           color: RGBA? = nil, enabled: Bool = true) {
+                           color: RGBA? = nil, enabled: Bool = true, says name: String = "") {
+        if enabled, !name.isEmpty { says(name, action, r) }
         let radius = min(r.w, r.h) / 2
         if active { fill(r, accent, radius: radius) }
         if enabled { hit(r, action, radius: radius) }
@@ -495,8 +501,13 @@ public final class Painter {
     }
 
     public func iconButton(_ name: String, in r: Rect, _ action: Action, active: Bool = false, size: Double? = nil,
-                           color: RGBA? = nil, enabled: Bool = true) {
-        iconButton([name], in: r, action, active: active, size: size, color: color, enabled: enabled)
+                           color: RGBA? = nil, enabled: Bool = true, says: String = "") {
+        iconButton([name], in: r, action, active: active, size: size, color: color, enabled: enabled, says: says)
+    }
+
+    /// What `action` at `r` is called, shown when the pointer stays on it. The island draws it, over everything.
+    public func says(_ name: String, _ action: Action, _ r: Rect) {
+        if hovered == action { saying = (name, r) }
     }
 
     /// A small pill to choose one of several; gives back its width.

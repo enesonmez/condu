@@ -571,3 +571,11 @@ Disk	磁盘
 {} more than yesterday	比昨天多 {}
 {} less than yesterday	比昨天少 {}
 Use it	使用
+Delete this note?	删除这条笔记？
+Pinned ones stay	固定的会保留
+Clear the history	清除历史
+A new picture every day	每天一张新图片
+Mute this app	将此应用静音
+Unmute this app	取消静音
+Eject the disk	推出磁盘
+The screenshots' folder	截图文件夹

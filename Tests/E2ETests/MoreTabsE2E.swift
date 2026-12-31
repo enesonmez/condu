@@ -273,6 +273,8 @@ extension Condu {
         let pin = try #require(try app.state().strings("hits").first { $0.hasPrefix("clip.pin:") })
         try app.click(pin)
         try app.click("clip.clear")
+        #expect(try app.panel("clipboard")["count"] as? Int == 2, "it asks first")
+        try app.click("clip.clear")
         c = try app.panel("clipboard")
         #expect(c["count"] as? Int == 1 && c["pinned"] as? Int == 1)
     }

@@ -571,3 +571,11 @@ Disk	디스크
 {} more than yesterday	어제보다 {} 많음
 {} less than yesterday	어제보다 {} 적음
 Use it	사용
+Delete this note?	이 메모를 삭제할까요?
+Pinned ones stay	고정한 항목은 남습니다
+Clear the history	기록 지우기
+A new picture every day	매일 새 사진
+Mute this app	이 앱 음소거
+Unmute this app	음소거 해제
+Eject the disk	디스크 추출
+The screenshots' folder	스크린샷 폴더

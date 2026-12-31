@@ -18,8 +18,8 @@ final class ScreenTimePanel: Panel {
     private var timer: Timer?
     private var savedAtMs = 0
     private var shown = Shown.today
-    /// When the bin was clicked first (ms); the second click forgets everything.
-    private var clearArmed: Int?
+    /// The bin: the second click forgets everything.
+    private static let clear = Action("time.clear")
     private var icons: [String: NSImage] = [:]
     private var observer: NSObjectProtocol?
     private var kept: Kept<ScreenLog> { Kept("screentime.json", gate: host.gate) }
@@ -106,7 +106,7 @@ final class ScreenTimePanel: Panel {
     }
 
     override func closed() {
-        clearArmed = nil
+        unask()
         icons = [:]
     }
 
@@ -126,14 +126,9 @@ final class ScreenTimePanel: Panel {
         }
     }
 
-    private var clearAsked: Bool {
-        clearArmed.map { nowMs - $0 < ScreenTime.clearConfirmMs } ?? false
-    }
-
     override func draw(_ p: Painter, _ r: Rect) {
         load()
         let today = self.today
-        if !clearAsked { clearArmed = nil }
         let wide = r.w >= 560
         let (left, rest) = r.cutLeft(wide ? 214 : 170)
         drawTotal(p, left, today)
@@ -144,10 +139,10 @@ final class ScreenTimePanel: Panel {
     }
 
     private func drawHead(_ p: Painter, _ r: Rect) {
-        if clearAsked {
+        if asked(Self.clear) {
             // Alone in the line: in some languages it is as long as the two beside it.
             let label = tr("Clear?"), w = p.measure(label, size: 12, weight: .medium).w + 28
-            p.button(label, in: r.cutRight(w).0, Action("time.clear"), style: .accent)
+            p.button(label, in: r.cutRight(w).0, Self.clear, style: .accent)
             return
         }
         var x = r.x
@@ -156,7 +151,7 @@ final class ScreenTimePanel: Panel {
             p.button(label, in: Rect(x: x, y: r.y, w: w, h: r.h), Action(action), style: on ? .accent : .soft)
             x += w + 6
         }
-        p.iconButton("trash", in: Rect(x: r.maxX - 26, y: r.y + 1, w: 26, h: 26), Action("time.clear"), size: 13, color: p.subtext)
+        p.iconButton("trash", in: Rect(x: r.maxX - 26, y: r.y + 1, w: 26, h: 26), Self.clear, size: 13, color: p.subtext)
     }
 
     private func drawTotal(_ p: Painter, _ r: Rect, _ today: Int) {
@@ -241,14 +236,10 @@ final class ScreenTimePanel: Panel {
             guard let d = Int(action.arg) else { return }
             shown = d == today ? .today : .day(d)
         case "time.clear":
-            if clearAsked {
-                clearArmed = nil
+            if meant(action) {
                 counter.clear()
                 icons = [:]
                 save()
-            } else {
-                clearArmed = nowMs
-                redraw(after: ScreenTime.clearConfirmMs)
             }
         default: return
         }
@@ -266,7 +257,7 @@ final class ScreenTimePanel: Panel {
         case .day(let d): shownName = "day \(today - d)"
         }
         return ["shown": shownName, "totalMs": counter.log.total(range(today)), "apps": counter.log.apps(range(today)).count,
-                "weekMs": counter.log.total(ScreenTime.week(today)), "counting": timer != nil, "clearAsked": clearAsked]
+                "weekMs": counter.log.total(ScreenTime.week(today)), "counting": timer != nil, "clearAsked": asked(Self.clear)]
     }
 
     /// A log as if counted, for pictures and tests.
