@@ -108,7 +108,7 @@ devices; the volume, the battery and the other switches.
 
 ### The clipboard history
 
-- **On by default.** **Settings, Clipboard, Keep what I copy** switches it off
+- **On by default.** **Settings, Tabs, Clipboard, Keep what I copy** switches it off
   (`enabled = false` under `[clipboard]`). While it is off, nothing you copy is
   looked at or kept; what was kept before stays until you clear it.
 - **What it takes:** text (at most 100,000 characters of one copy), links,
@@ -194,7 +194,7 @@ devices; the volume, the battery and the other switches.
   also put on the clipboard; **Condu's own clipboard history then keeps that
   copy like any other picture you copy** (if the history is on), in
   `clipboard/`, until it is pushed out or you delete it. Switch `copy` off in
-  **Settings, Tools** if you don't want that.
+  **Settings, Tabs, Tools** if you don't want that.
 - **Screen Recording.** macOS lets its tool show other apps' windows only if
   Condu has this permission; without it Condu takes no picture. macOS asks only
   after a click or a key of yours: see
@@ -240,7 +240,7 @@ devices; the volume, the battery and the other switches.
 - Condu's own reminders, event notes and ended timers are listed in the same
   tab under "Condu", whether or not the rest is switched on. They are not
   kept either.
-- Switch it off again with **Settings, Notifications, Show the Mac's
+- Switch it off again with **Settings, Tabs, Notifications, Show the Mac's
   notifications**; the list is emptied at once. Take Full Disk Access back in
   System Settings.
 
@@ -379,7 +379,7 @@ request today's Condu can make:
 | Type a place for the weather | [Open-Meteo](https://open-meteo.com): `geocoding-api.open-meteo.com`, `api.open-meteo.com` | the name once per run of Condu; the weather when the Widgets tab is opened, at most every 30 minutes (after a failure, again after 20 seconds) | the place's name; then its position, rounded to two decimals |
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour, when the day changes and, if something is still missing then (or, for Today, after two hours), when you change Spaces (after a failure, 20 seconds later at the earliest; never while an app is in full screen); the day's picture is fetched once, and once more when a larger screen is connected | the same |
-| Switch "Synced lyrics" on (**Settings, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
+| Switch "Synced lyrics" on (**Settings, Tabs, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Allow Condu to ask Spotify, with the Music tab switched on | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | when a song from Spotify with another cover than the last one shows, whether the tab is open or not: the closed island shows the cover too. Not while the closed island stays a thin line (`music_line = true`); then, and when one didn't come, when the tab is opened | a request for the cover's picture, at the address Spotify itself gave |
 | Switch "Look for updates" on (**Settings, General**; off by default), or press "Look now" there; neither with an empty address (`[update] feed`) | GitHub (`github.com`, which passes on to `release-assets.githubusercontent.com`), or the host of the address you set; after "Install and restart", the host the feed's file names for the package (that address is not part of what is signed; the package is tied to the feed by its size and hash) | with the switch on, a minute after each start and then once a day; with "Look now", at once; the package only when you press "Install and restart" | a plain request for the file: no number or name of your Mac, but, as in every request, the version of Condu that asks |
 
@@ -429,12 +429,12 @@ been tried, and Condu does not stop it.
   Notification Centre is not read. (The popups from your Mac are switched
   under **Settings, Popups**, not with a tab.)
 - Stop any of the requests on its own: remove a calendar from "Your
-  calendars", clear **Place for the weather** under **Settings, Widgets**,
+  calendars", clear **Place for the weather** under **Settings, Tabs, Widgets**,
   switch "a new wallpaper every day" off, switch "Synced lyrics" off.
 - Forget what Screen time counted with the bin in its tab; switch the Mac's
-  notifications off under **Settings, Notifications**.
+  notifications off under **Settings, Tabs, Notifications**.
 - Choose where screenshots go, whether they are also put on the clipboard and
-  whether the camera sound plays under **Settings, Tools**. The screenshots and
+  whether the camera sound plays under **Settings, Tabs, Tools**. The screenshots and
   converted files are yours: delete them like any other file.
 - Switch off the clipboard history, the file part of Search, or the Search
   key, each on its own (see above).

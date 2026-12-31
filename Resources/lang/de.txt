@@ -16,7 +16,6 @@ All day	Ganztg.
 Anime	Anime
 App	App
 Appearance	Erscheinungsbild
-Look	Erscheinungsbild
 Area	Bereich
 Black	Schwarz
 Bluetooth	Bluetooth
@@ -63,7 +62,6 @@ File shelf	Dateiablage
 Files	Dateien
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Suchen Sie „Calendar Subscription URL“ (oder bei einem Projekt „Project calendar feed“).
 Floating	Schwebend
-Floating shape only	Nur schwebende Form
 Fog	Nebel
 Force end	Beenden erzwingen
 Forest	Wald
@@ -196,7 +194,6 @@ The picture service didn't answer	Der Bilderdienst antwortet nicht
 The weather service didn't answer	Der Wetterdienst antwortet nicht
 There is no room to work in	Temporärer Ordner konnte nicht erstellt werden
 There is no wallpaper of your own to go back to	Kein eigener Hintergrund zum Wiederherstellen
-These never pop up	Für diese Apps erscheinen keine Pop-ups in der Insel
 Thin line	Dünne Linie
 Thin line thickness	Dicke der Linie
 This file can't be made into that format	Diese Datei kann nicht in dieses Format umgewandelt werden
@@ -253,7 +250,6 @@ Clear sky	Klar
 Mono	Grau
 Find an app	Eine App finden
 No app matches	Keine App passt
-Assistants	Assistenten
 Automatic	Automatisch
 Nothing to do	Nichts zu tun
 Which assistants the AI tab shows	Welche Assistenten der KI-Tab zeigt
@@ -437,20 +433,29 @@ Wednesday	Mittwoch
 Thursday	Donnerstag
 Friday	Freitag
 Only once an address for updates is set.	Erst wenn eine Adresse für Updates festgelegt ist.
-Colours	Farben
-Automatic is black on a notch, so the two are one, and glass elsewhere.	„Automatisch“ ist an einer Notch schwarz, sodass beide eins werden, und sonst Glas.
 Use the Mac's accent colour	Akzentfarbe des Mac verwenden
 How much of what is behind shows through.	Wie stark durchscheint, was dahinter liegt.
 Hanging from the edge	Am Rand hängend
 When nothing is going on	Wenn nichts los ist
+Island	Insel
+The island's colours	Farben der Insel
+While the island is closed	Solange die Insel geschlossen ist
+When the pointer comes	Wenn der Zeiger kommt
+Fine tuning	Feinabstimmung
+Put these back	Zurücksetzen
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	Für die geschlossene Insel und die dünne Linie gibt es hier keine Größen: Die Notch dieses Macs bestimmt sie.
+Show in the island	In der Insel zeigen
+This tab has no other settings.	Dieser Tab hat keine weiteren Einstellungen.
+Show a new one on the closed island	Eine neue auf der geschlossenen Insel zeigen
+Opened	Offen
+Closed	Geschlossen
+{} s	{} s
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	„Automatisch“ ist die Uhr, oder die dünne Linie, solange macOS Condu die Symbole der Menüleiste nicht sehen lässt.
 Hide for fullscreen apps	Bei Vollbild-Apps ausblenden
 Show the song's title on the closed island	Songtitel auf der geschlossenen Insel anzeigen
 Stay a thin line while music plays	Dünne Linie bleiben, während Musik läuft
-Hanging from a notch, it is as wide as the notch needs.	An einer Notch hängend ist sie so breit, wie die Notch es erfordert.
 Hanging from the edge, it is as tall as the menu bar.	Am Rand hängend ist sie so hoch wie die Menüleiste.
 Thin line width	Breite der Linie
-Hanging from a notch, the line is the notch itself.	An einer Notch hängend ist die Linie die Notch selbst.
 Room for pictures	Platz für Bilder
 At 0 no picture is kept.	Bei 0 wird kein Bild behalten.
 Opens after	Öffnet nach
@@ -462,7 +467,6 @@ A Bluetooth device connects	Ein Bluetooth-Gerät wird verbunden
 A Bluetooth device goes away	Ein Bluetooth-Gerät wird getrennt
 A Wi-Fi network is joined or left	Ein WLAN wird verbunden oder getrennt
 The charger is plugged in or pulled	Das Netzteil wird ein- oder ausgesteckt
-New notifications	Neue Mitteilungen
 Stay for	Anzeigedauer
 Player	Player
 Whichever plays	Der gerade aktive
@@ -497,7 +501,7 @@ Istanbul	Istanbul
 °F	°F
 A new wallpaper every day	Jeden Tag ein neuer Hintergrund
 Show the Mac's notifications	Mitteilungen des Mac anzeigen
-None. The bell beside an app in the Notifications tab mutes it.	Keine. Die Glocke neben einer App im Tab „Mitteilungen“ schaltet sie stumm.
+The bell beside an app in the Notifications tab mutes it.	Die Glocke neben einer App im Tab „Mitteilungen“ schaltet sie stumm.
 Reads what Notification Centre holds.	Liest, was in der Mitteilungszentrale steht.
 Condu	Condu
 Your data	Ihre Daten

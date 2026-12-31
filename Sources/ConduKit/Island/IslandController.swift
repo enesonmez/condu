@@ -80,7 +80,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var draggingIn = false {
         didSet { if !draggingIn { panels.values.forEach { $0.filesHeld = false } } }
     }
-    private var wallpaperTheme: Theme?
+    private(set) var wallpaperTheme: Theme?
     private var needsRelayout = false
 
     // The tabs.

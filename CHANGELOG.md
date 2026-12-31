@@ -5,8 +5,22 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Settings, drawn anew.** The window has boxes in place of one long list, is light or dark as the
+  Mac is, and has seven pages in its list in place of fourteen.
+- **Settings, Island** shows the island itself, open or closed: it follows a slider while that is
+  dragged. The sets of colours are there to click, and the sizes stand folded under "Fine tuning",
+  with a button that puts them back.
+- **Settings, Tabs** has the island's own row of signs at its top; a click on one shows what that tab
+  can be set to. The song's title and the thin line went to Music, the daily wallpaper to
+  Wallpapers, the popup for a new notification to Notifications.
+- A size that does nothing on this Mac is no longer offered, and times are in seconds.
+
 ### Tried by hand
 
+- The new Settings window with its Island and Tabs pages, on 1 January 2027 on a MacBook Air with macOS
+  27.3.1 (`YA-1` to `YA-4`). Left: going through it with the keyboard, and VoiceOver (`YA-5`).
 - The update from 0.2.0 to the released 0.3.0, on 31 December 2026 in Applications on macOS 27.3.1:
   "Condu 0.3.0 is installed" came, and a click opened "What's new".
 

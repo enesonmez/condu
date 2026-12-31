@@ -1,5 +1,6 @@
-// What the Settings window shows: pages of rows, each bound to one key of
-// config.toml. Pure data; the window (ConduKit) only draws it.
+// What the Settings window shows: pages of boxes with rows, each bound to one
+// key of config.toml. Pure data; the window (ConduKit) only draws it. What a
+// tab can be set to is on a page of its own, reached through "Tabs".
 
 import Foundation
 
@@ -30,6 +31,8 @@ public struct SettingChoice: Equatable {
 public enum SettingControl: Equatable {
     case toggle
     case choice([SettingChoice])
+    /// The sets of colours, each shown as it looks.
+    case colours([SettingChoice])
     /// One of the screens the Mac has now, or the main one.
     case screen
     case slider(min: Double, max: Double, step: Double, unit: String)
@@ -64,16 +67,48 @@ public struct SettingRow: Equatable {
     }
 }
 
+/// Rows that belong together, in a box of their own.
+public struct SettingsBox: Equatable {
+    /// English; shown through `tr`. Empty where the page's own title says it all.
+    public let title: String
+    public let rows: [SettingRow]
+    /// Only its title shows until the user opens it, and it has a button that puts its rows back to what they came with.
+    public let folds: Bool
+
+    init(_ title: String, _ rows: [SettingRow], folds: Bool = false) {
+        self.title = title
+        self.rows = rows
+        self.folds = folds
+    }
+}
+
 public struct SettingsPage: Equatable {
     public let id: String
     public let title: String
     public let symbol: String
-    public let rows: [SettingRow]
+    public let boxes: [SettingsBox]
+    /// The page is a tab's own: it is found under "Tabs", in the island's row of signs.
+    public let tab: PanelID?
+
+    init(id: String, title: String, symbol: String, _ boxes: [SettingsBox]) {
+        (self.id, self.title, self.symbol, self.boxes, tab) = (id, title, symbol, boxes, nil)
+    }
+
+    init(_ tab: PanelID, _ boxes: [SettingsBox]) {
+        (id, title, symbol, self.boxes, self.tab) = (tab.rawValue, tab.title, tab.symbols[0], boxes, tab)
+    }
+
+    /// Whether the island shows the tab; nil on a page that is no tab's.
+    public var shown: SettingRow? { tab.map { SettingRow(SettingsModel.tabsTable, $0.rawValue, $0.title, "", .toggle) } }
+
+    public var rows: [SettingRow] { (shown.map { [$0] } ?? []) + boxes.flatMap(\.rows) }
 }
 
 public enum SettingsModel {
     /// Tables that are not in config.toml: their rows are handled by the app.
     public static let tabsTable = "tabs"
+    /// The page that shows the tabs' own pages.
+    public static let tabsPage = "tabs"
     public static let actionTable = "action"
     /// Its rows are the names in `[ai] show`.
     public static let aiTable = "assistant"
@@ -84,13 +119,12 @@ public enum SettingsModel {
 
     /// `config` only adds rows for what the user has named in it.
     public static func pages(_ config: Config = Config()) -> [SettingsPage] {
-        let muted = config.notifications.mute.reduce([]) { Notices.muted($0, with: $1) }
         let languages = [SettingChoice("system", "Same as the Mac")] + Lang.allCases.map { SettingChoice($0.rawValue, $0.nativeName) }
         let themes = Theme.builtins().map {
             SettingChoice($0.name, $0.name.prefix(1).uppercased() + $0.name.dropFirst())
         }
         return [
-            SettingsPage(id: "general", title: "General", symbol: "gearshape", rows: [
+            SettingsPage(id: "general", title: "General", symbol: "gearshape", [SettingsBox("", [
                 SettingRow("general", "language", "Language", "", .choice(languages)),
                 SettingRow("general", "start_at_login", "Start when I log in", "", .toggle),
                 SettingRow("general", "show_menu_icon", "Show the menu bar icon",
@@ -103,47 +137,48 @@ public enum SettingsModel {
                 SettingRow("general", "updates", "Look for updates", "Once a day. A new one is installed only when you say so.", .toggle),
                 // (What it says and what its button does follow the updater: `AppServices.updateWords`.)
                 SettingRow(actionTable, "update", "Updates", "", .button(title: "Look now")),
+            ])]),
+            SettingsPage(id: "island", title: "Island", symbol: "macwindow", [
+                SettingsBox("The island's colours", [
+                    SettingRow("", "theme", "The island's colours", "", .colours(themes)),
+                    SettingRow("general", "system_accent", "Use the Mac's accent colour", "", .toggle),
+                    SettingRow("island", "opacity", "Opacity", "How much of what is behind shows through.",
+                               .slider(min: Theme.opacityMin, max: 100, step: 5, unit: "%")),
+                ]),
+                SettingsBox("While the island is closed", [
+                    SettingRow("island", "idle", "When nothing is going on",
+                               "Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.", .choice([
+                        SettingChoice("auto", "Automatic"), SettingChoice("clock", "Clock"), SettingChoice("line", "Thin line"),
+                        SettingChoice("pill", "Empty pill"), SettingChoice("hidden", "Hidden"),
+                    ])),
+                    SettingRow("island", "shape", "Shape", "", .choice([
+                        SettingChoice("auto", "Automatic"), SettingChoice("hanging", "Hanging from the edge"),
+                        SettingChoice("floating", "Floating"),
+                    ])),
+                    SettingRow("island", "hide_in_fullscreen", "Hide for fullscreen apps", "", .toggle),
+                ]),
+                SettingsBox("When the pointer comes", [
+                    SettingRow("island", "hover_delay_ms", "Opens after", "How long the pointer has to rest on it.",
+                               .slider(min: 0, max: 5000, step: 50, unit: "ms")),
+                    SettingRow("island", "collapse_delay_ms", "Closes after", "", .slider(min: 0, max: 5000, step: 50, unit: "ms")),
+                ]),
+                SettingsBox("Fine tuning", [
+                    SettingRow("island", "expanded_w", "Open width", "", .slider(min: Placement.openWidthMin, max: 1200, step: 10, unit: "pt")),
+                    SettingRow("island", "expanded_h", "Open height", "", .slider(min: 200, max: 600, step: 10, unit: "pt")),
+                    SettingRow("island", "radius_expanded", "Open corners", "", .slider(min: 0, max: 60, step: 1, unit: "pt")),
+                    SettingRow("island", "collapsed_w", "Closed width", "", .slider(min: 110, max: 600, step: 10, unit: "pt")),
+                    SettingRow("island", "collapsed_h", "Closed height", "Hanging from the edge, it is as tall as the menu bar.",
+                               .slider(min: 20, max: 80, step: 1, unit: "pt")),
+                    SettingRow("island", "radius_collapsed", "Closed corners", "", .slider(min: 0, max: 60, step: 1, unit: "pt")),
+                    SettingRow("island", "top_offset", "Gap from top", "", .slider(min: 0, max: 200, step: 2, unit: "pt")),
+                    SettingRow("island", "slim_w", "Thin line width", "", .slider(min: 20, max: 600, step: 10, unit: "pt")),
+                    SettingRow("island", "slim_h", "Thin line thickness", "",
+                               .slider(min: Placement.slimHMin, max: Placement.slimHMax, step: 1, unit: "pt")),
+                ], folds: true),
             ]),
-            // (Not "Appearance": that is macOS' page, which in Korean is called after light and dark alone.)
-            SettingsPage(id: "appearance", title: "Look", symbol: "paintbrush", rows: [
-                SettingRow("", "theme", "Colours", "Automatic is black on a notch, so the two are one, and glass elsewhere.",
-                           .choice(themes)),
-                SettingRow("general", "system_accent", "Use the Mac's accent colour", "", .toggle),
-                SettingRow("island", "opacity", "Opacity", "How much of what is behind shows through.",
-                           .slider(min: Theme.opacityMin, max: 100, step: 5, unit: "%")),
-                SettingRow("island", "shape", "Shape", "", .choice([
-                    SettingChoice("auto", "Automatic"), SettingChoice("hanging", "Hanging from the edge"),
-                    SettingChoice("floating", "Floating"),
-                ])),
-                SettingRow("island", "idle", "When nothing is going on",
-                           "Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.", .choice([
-                    SettingChoice("auto", "Automatic"), SettingChoice("clock", "Clock"), SettingChoice("line", "Thin line"), SettingChoice("pill", "Empty pill"),
-                    SettingChoice("hidden", "Hidden"),
-                ])),
-                SettingRow("island", "hide_in_fullscreen", "Hide for fullscreen apps", "", .toggle),
-                SettingRow("island", "music_title", "Show the song's title on the closed island", "", .toggle),
-                SettingRow("island", "music_line", "Stay a thin line while music plays", "", .toggle),
-                SettingRow("island", "expanded_w", "Open width", "", .slider(min: Placement.openWidthMin, max: 1200, step: 10, unit: "pt")),
-                SettingRow("island", "expanded_h", "Open height", "", .slider(min: 200, max: 600, step: 10, unit: "pt")),
-                SettingRow("island", "radius_expanded", "Open corners", "", .slider(min: 0, max: 60, step: 1, unit: "pt")),
-                SettingRow("island", "collapsed_w", "Closed width", "Hanging from a notch, it is as wide as the notch needs.",
-                           .slider(min: 110, max: 600, step: 10, unit: "pt")),
-                SettingRow("island", "collapsed_h", "Closed height", "Hanging from the edge, it is as tall as the menu bar.",
-                           .slider(min: 20, max: 80, step: 1, unit: "pt")),
-                SettingRow("island", "radius_collapsed", "Closed corners", "", .slider(min: 0, max: 60, step: 1, unit: "pt")),
-                SettingRow("island", "top_offset", "Gap from top", "Floating shape only", .slider(min: 0, max: 200, step: 2, unit: "pt")),
-                SettingRow("island", "slim_w", "Thin line width", "Hanging from a notch, the line is the notch itself.",
-                           .slider(min: 20, max: 600, step: 10, unit: "pt")),
-                SettingRow("island", "slim_h", "Thin line thickness", "",
-                           .slider(min: Placement.slimHMin, max: Placement.slimHMax, step: 1, unit: "pt")),
-                SettingRow("island", "hover_delay_ms", "Opens after", "How long the pointer has to rest on it.",
-                           .slider(min: 0, max: 5000, step: 50, unit: "ms")),
-                SettingRow("island", "collapse_delay_ms", "Closes after", "", .slider(min: 0, max: 5000, step: 50, unit: "ms")),
-            ]),
-            SettingsPage(id: "tabs", title: "Tabs", symbol: "square.grid.2x2", rows: PanelID.allCases.map {
-                SettingRow(tabsTable, $0.rawValue, $0.title, "", .toggle)
-            }),
-            SettingsPage(id: "popups", title: "Popups", symbol: "bubble.left", rows: [
+            // (What stands on it are the pages of the tabs, below.)
+            SettingsPage(id: tabsPage, title: "Tabs", symbol: "square.grid.2x2", []),
+            SettingsPage(id: "popups", title: "Popups", symbol: "bubble.left", [SettingsBox("", [
                 SettingRow("popups", "volume", "Volume", "", .toggle),
                 SettingRow("popups", "take_volume_keys", "Show it instead of the Mac's own volume popup",
                            "Condu then answers the volume keys itself.", .toggle, needs: .accessibility),
@@ -153,78 +188,111 @@ public enum SettingsModel {
                 SettingRow("popups", "bluetooth_gone", "A Bluetooth device goes away", "", .toggle),
                 SettingRow("popups", "wifi", "A Wi-Fi network is joined or left", "", .toggle, needs: .location),
                 SettingRow("popups", "power", "The charger is plugged in or pulled", "", .toggle),
-                SettingRow("popups", "notifications", "New notifications", "", .toggle),
                 SettingRow("popups", "duration_ms", "Stay for", "", .slider(min: 300, max: 10000, step: 100, unit: "ms")),
-            ]),
-            SettingsPage(id: "music", title: "Music", symbol: "music.note", rows: [
+            ])]),
+            SettingsPage(id: "permissions", title: "Permissions", symbol: "lock.shield", [SettingsBox("", [
+                SettingRow(actionTable, "permissions", "What macOS lets Condu do",
+                           "Condu works without any of these; only what needs one is missing.", .info),
+            ] + Need.allCases.map { SettingRow(permissionTable, $0.rawValue, $0.title, $0.purpose, .info, needs: $0) })]),
+            SettingsPage(id: "news", title: "What's new", symbol: "gift", [SettingsBox("", News.rows)]),
+            SettingsPage(id: "about", title: "Data & about", symbol: "info.circle", [SettingsBox("", [
+                SettingRow(actionTable, "version", "Condu", "", .info),
+                SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",
+                           .button(title: "Show in Finder")),
+                SettingRow(actionTable, "open-config", "config.toml", "Every setting, as text.", .button(title: "Open")),
+            ])]),
+        ] + PanelID.standard.map { SettingsPage($0, boxes(of: $0, config)) }
+    }
+
+    /// The settings of a tab.
+    private static func boxes(of tab: PanelID, _ config: Config) -> [SettingsBox] {
+        switch tab {
+        case .music: return [
+            SettingsBox("", [
                 SettingRow("music", "player", "Player", "", .choice([
                     SettingChoice("auto", "Whichever plays"), SettingChoice("music", "Music"), SettingChoice("spotify", "Spotify"),
                 ])),
                 SettingRow("music", "lyrics", "Synced lyrics", "Asks LRCLIB with the song's title and artist.", .toggle),
             ]),
-            SettingsPage(id: "ai", title: "AI", symbol: "sparkles", rows: [
-                SettingRow(actionTable, "assistants", "Assistants", "Which assistants the AI tab shows", .info),
-            ] + AILinks.all.map { SettingRow(aiTable, $0.id, $0.name, "", .toggle) }),
-            SettingsPage(id: "calendar", title: "Calendar", symbol: "calendar", rows: [
-                SettingRow("calendar", "event_reminders", "Say so ten minutes before an event", "", .toggle),
-                SettingRow("calendar", "event_5_min", "Say so five minutes before an event", "", .toggle),
-                SettingRow("calendar", "event_start", "Say so when an event starts", "", .toggle),
-                SettingRow("calendar", "sound", "Play a sound with these and with reminders", "", .toggle),
+            SettingsBox("While the island is closed", [
+                SettingRow("island", "music_title", "Show the song's title on the closed island", "", .toggle),
+                SettingRow("island", "music_line", "Stay a thin line while music plays", "", .toggle),
+            ]),
+        ]
+        case .ai: return [SettingsBox("Which assistants the AI tab shows", AILinks.all.map { SettingRow(aiTable, $0.id, $0.name, "", .toggle) })]
+        case .calendar: return [
+            SettingsBox("", [
+                SettingRow(actionTable, "calendars", "Your calendars", "Google Calendar, Outlook or Todoist, by their secret link.",
+                           .button(title: "Manage…")),
                 SettingRow("calendar", "first_weekday", "Week starts on", "", .choice([
                     SettingChoice("0", "As the region says"), SettingChoice("2", "Monday"), SettingChoice("3", "Tuesday"),
                     SettingChoice("4", "Wednesday"), SettingChoice("5", "Thursday"), SettingChoice("6", "Friday"),
                     SettingChoice("7", "Saturday"), SettingChoice("1", "Sunday"),
                 ])),
-                SettingRow(actionTable, "calendars", "Your calendars", "Google Calendar, Outlook or Todoist, by their secret link.",
-                           .button(title: "Manage…")),
             ]),
-            SettingsPage(id: "clipboard", title: "Clipboard", symbol: "doc.on.clipboard", rows: [
+            SettingsBox("", [
+                SettingRow("calendar", "event_reminders", "Say so ten minutes before an event", "", .toggle),
+                SettingRow("calendar", "event_5_min", "Say so five minutes before an event", "", .toggle),
+                SettingRow("calendar", "event_start", "Say so when an event starts", "", .toggle),
+                SettingRow("calendar", "sound", "Play a sound with these and with reminders", "", .toggle),
+            ]),
+        ]
+        case .clipboard: return [
+            SettingsBox("", [
                 SettingRow("clipboard", "enabled", "Keep what I copy", "", .toggle),
                 SettingRow("clipboard", "max_items", "Keep at most", "", .slider(min: 10, max: 2000, step: 10, unit: "")),
                 SettingRow("clipboard", "max_images_mb", "Room for pictures", "At 0 no picture is kept.",
                            .slider(min: 0, max: 2000, step: 50, unit: "MB")),
+            ]),
+            SettingsBox("", [
                 SettingRow("clipboard", "keep_private", "Keep copies from password managers too",
                            "They are encrypted for your account. Off: they are left out.", .toggle),
             ]),
-            SettingsPage(id: "search", title: "Search", symbol: "magnifyingglass", rows: [
-                SettingRow("search", "hotkey", "Key", "Such as alt+space or cmd+shift+k; empty for none.", .text(placeholder: "alt+space")),
-                SettingRow("search", "files", "Find files too", "", .toggle),
-                SettingRow("search", "apps", "Show a row of my apps", "The ones you pick, while nothing is typed.", .toggle),
-            ]),
-            SettingsPage(id: "tools", title: "Tools", symbol: "wrench.and.screwdriver", rows: [
-                SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4"), needs: .screenRecording),
-                SettingRow("screenshots", "folder", "Screenshots folder", "", .folder(usual: "Pictures/Screenshots")),
-                SettingRow("screenshots", "copy", "Copy each screenshot", "", .toggle),
-                SettingRow("screenshots", "sound", "Play the camera sound", "", .toggle),
-            ]),
-            SettingsPage(id: "widgets", title: "Widgets", symbol: "cloud.sun", rows: [
-                SettingRow("widgets", "place", "Place for the weather", "Only this goes to Open-Meteo.", .text(placeholder: "Istanbul")),
-                SettingRow("widgets", "latitude", "Latitude", "With both numbers, they go to Open-Meteo instead of the name.",
-                           .text(placeholder: "38.72")),
-                SettingRow("widgets", "longitude", "Longitude", "", .text(placeholder: "-9.14")),
-                SettingRow("widgets", "unit", "Temperature", "", .choice([
-                    SettingChoice("auto", "As the region says"), SettingChoice("celsius", "°C"), SettingChoice("fahrenheit", "°F"),
-                ])),
-                SettingRow("wallpapers", "daily", "A new wallpaper every day", "If yours is one that moves, Condu can't bring it back.", .toggle),
-            ]),
-            SettingsPage(id: "notifications", title: "Notifications", symbol: "bell", rows: [
-                SettingRow("notifications", "system", "Show the Mac's notifications",
-                           "Reads what Notification Centre holds.", .toggle, needs: .fullDisk),
-                SettingRow(actionTable, "muted", "Muted apps",
-                           muted.isEmpty ? "None. The bell beside an app in the Notifications tab mutes it." : "These never pop up", .info),
-            ] + muted.map { SettingRow(mutedTable, $0, $0, "", .toggle) }),
-            SettingsPage(id: "permissions", title: "Permissions", symbol: "lock.shield", rows: [
-                SettingRow(actionTable, "permissions", "What macOS lets Condu do",
-                           "Condu works without any of these; only what needs one is missing.", .info),
-            ] + Need.allCases.map { SettingRow(permissionTable, $0.rawValue, $0.title, $0.purpose, .info, needs: $0) }),
-            SettingsPage(id: "news", title: "What's new", symbol: "gift", rows: News.rows),
-            SettingsPage(id: "about", title: "Data & about", symbol: "info.circle", rows: [
-                SettingRow(actionTable, "version", "Condu", "", .info),
-                SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",
-                           .button(title: "Show in Finder")),
-                SettingRow(actionTable, "open-config", "config.toml", "Every setting, as text.", .button(title: "Open")),
-            ]),
         ]
+        case .search: return [SettingsBox("", [
+            SettingRow("search", "hotkey", "Key", "Such as alt+space or cmd+shift+k; empty for none.", .text(placeholder: "alt+space")),
+            SettingRow("search", "files", "Find files too", "", .toggle),
+            SettingRow("search", "apps", "Show a row of my apps", "The ones you pick, while nothing is typed.", .toggle),
+        ])]
+        case .tools: return [SettingsBox("", [
+            SettingRow("screenshots", "hotkey", "Screenshot key", "", .text(placeholder: "ctrl+shift+4"), needs: .screenRecording),
+            SettingRow("screenshots", "folder", "Screenshots folder", "", .folder(usual: "Pictures/Screenshots")),
+            SettingRow("screenshots", "copy", "Copy each screenshot", "", .toggle),
+            SettingRow("screenshots", "sound", "Play the camera sound", "", .toggle),
+        ])]
+        case .widgets: return [SettingsBox("Weather", [
+            SettingRow("widgets", "place", "Place for the weather", "Only this goes to Open-Meteo.", .text(placeholder: "Istanbul")),
+            SettingRow("widgets", "latitude", "Latitude", "With both numbers, they go to Open-Meteo instead of the name.",
+                       .text(placeholder: "38.72")),
+            SettingRow("widgets", "longitude", "Longitude", "", .text(placeholder: "-9.14")),
+            SettingRow("widgets", "unit", "Temperature", "", .choice([
+                SettingChoice("auto", "As the region says"), SettingChoice("celsius", "°C"), SettingChoice("fahrenheit", "°F"),
+            ])),
+        ])]
+        case .wallpapers: return [SettingsBox("", [
+            SettingRow("wallpapers", "daily", "A new wallpaper every day", "If yours is one that moves, Condu can't bring it back.", .toggle),
+        ])]
+        case .notifications:
+            let muted = config.notifications.mute.reduce([]) { Notices.muted($0, with: $1) }
+            return [
+                SettingsBox("", [
+                    SettingRow("notifications", "system", "Show the Mac's notifications",
+                               "Reads what Notification Centre holds.", .toggle, needs: .fullDisk),
+                    SettingRow("popups", "notifications", "Show a new one on the closed island", "", .toggle),
+                ]),
+                SettingsBox("Muted apps", muted.isEmpty
+                    ? [SettingRow(actionTable, "muted", "None", "The bell beside an app in the Notifications tab mutes it.", .info)]
+                    : muted.map { SettingRow(mutedTable, $0, $0, "", .button(title: "Unmute this app")) }),
+            ]
+        case .todo, .notes, .shelf, .taskmgr, .screentime, .controls:
+            return [SettingsBox("", [SettingRow(actionTable, "none-\(tab.rawValue)", "This tab has no other settings.", "", .info)])]
+        }
+    }
+
+    /// Rows that do nothing just now, and so are not shown. `notched`: every screen the Mac has now has a notch.
+    public static func idle(_ config: Config, notched: Bool) -> Set<String> {
+        guard Placement.hangs(config.island) else { return [] }
+        return notched ? ["island.top_offset", "island.collapsed_w", "island.collapsed_h", "island.slim_w", "island.slim_h"] : ["island.top_offset"]
     }
 
     public static func row(_ id: String, _ config: Config = Config()) -> SettingRow? {

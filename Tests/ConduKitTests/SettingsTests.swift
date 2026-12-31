@@ -14,12 +14,16 @@ import Testing
         var states: [Need: Permission] = [:]
         var pressed: [Need] = []
         var changes = 0
+        /// One without a notch, so that no size is left out for it; and what folds is open.
+        var screen = ScreenInfo(id: "plain", width: 1920, height: 1080)
         let settings: SettingsController
 
         init(_ config: String = "") {
             _ = NSApplication.shared
             if !config.isEmpty { try? host.gate.write(Data(config.utf8), to: host.gate.dataDir.appendingPathComponent("config.toml")) }
             settings = SettingsController(store: ConfigStore(gate: host.gate))
+            settings.screens = { [weak self] in [self?.screen ?? Draw.notch] }
+            settings.unfolded = true
             settings.permission = { [weak self] in self?.states[$0] ?? .unknown }
             settings.onPermission = { [weak self] in self?.pressed.append($0) }
             settings.onPermissionsChanged = { [weak self] in self?.changes += 1 }
@@ -85,6 +89,39 @@ import Testing
         #expect(mac.settings.needs.isEmpty)
     }
 
+    /// Nothing is set for it: the window's colours are the Mac's appearance.
+    @Test func itFollowsTheMacsLightAndDark() throws {
+        let app = NSApplication.shared
+        defer { app.appearance = nil }
+        I18n.shared.use(.tr, folder: AppResources.url("lang"))
+        defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
+        var grounds: [CGFloat] = []
+        for (name, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            app.appearance = NSAppearance(named: look)
+            let mac = Mac("[popups]\nwifi = true\n[notifications]\nmute = [\"Mail\"]\n")
+            mac.states = [.accessibility: .allowed, .fullDisk: .allowed, .screenRecording: .refused, .location: .unasked, .bluetooth: .allowed]
+            for page in SettingsModel.pages() { mac.draw(page.id, "settings-\(name)/\(page.id)", picture: page.id == "island" || Draw.shooting) }
+            mac.settings.unfolded = true
+            mac.draw("island", "settings-\(name)/island-open", picture: Draw.shooting)
+            let root = try #require(mac.settings.window?.contentView), rep = try #require(root.bitmapImageRepForCachingDisplay(in: root.bounds))
+            mac.settings.prepare(page: "general")
+            root.layoutSubtreeIfNeeded()
+            root.cacheDisplay(in: root.bounds, to: rep)
+            grounds.append(try #require(rep.colorAt(x: rep.pixelsWide - 20, y: rep.pixelsHigh - 20)).brightnessComponent)
+        }
+        #expect(grounds[0] > 0.9 && grounds[1] < 0.2)
+        // The window's own buttons stand over the list, and over none of its lines.
+        let mac = Mac()
+        mac.draw("music", "settings/music")
+        let w = try #require(mac.settings.window), frame = try #require(w.contentView?.superview), list = try #require(Self.all(NSTableView.self, in: frame).first)
+        let close = try #require(w.standardWindowButton(.closeButton)), first = list.convert(list.rect(ofRow: 0), to: nil)
+        #expect(close.convert(close.bounds, to: nil).minY >= first.maxY && w.titleVisibility == .hidden)
+        if Draw.shooting, let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) {
+            frame.cacheDisplay(in: frame.bounds, to: rep)
+            if let image = rep.cgImage { Draw.save(image, "settings/window") }
+        }
+    }
+
     @Test func thePermissionsPageShowsThemAll() {
         let mac = Mac()
         mac.states = [.accessibility: .allowed, .fullDisk: .refused, .screenRecording: .allowed, .location: .unasked, .bluetooth: .refused]
@@ -101,17 +138,19 @@ import Testing
         let list = try #require(Self.all(NSTableView.self, in: root).first)
         func names() -> [String] {
             (0..<list.numberOfRows).compactMap { row in
-                (list.view(atColumn: 0, row: row, makeIfNecessary: true)?.subviews.last as? NSTextField)?.stringValue
+                (list.view(atColumn: 0, row: row, makeIfNecessary: true) as? NSTableCellView)?.textField?.stringValue
             }
         }
-        #expect(names() == SettingsModel.pages().map(\.title) && mac.settings.window?.title == "Condu Settings")
+        // (A tab's own page is found under "Tabs".)
+        let listed = SettingsModel.pages().filter { $0.tab == nil }
+        #expect(names() == listed.map(\.title) && mac.settings.window?.title == "Condu Settings")
         I18n.shared.use(.tr, folder: AppResources.url("lang"))
         defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
         mac.settings.refresh()
-        #expect(names().first == "Genel" && names() == SettingsModel.pages().map { tr($0.title) })
+        #expect(names().first == "Genel" && names() == listed.map { tr($0.title) })
         #expect(mac.settings.window?.title == tr("Condu Settings") && tr("Condu Settings") != "Condu Settings")
         // And the page on view stays.
-        #expect(list.selectedRow == SettingsModel.pages().firstIndex { $0.id == "popups" })
+        #expect(list.selectedRow == listed.firstIndex { $0.id == "popups" })
         #expect(mac.settings.needs["popups.caps_lock"] != nil)
     }
 
@@ -157,7 +196,7 @@ import Testing
         #expect(mac.settings.store.set(table: "screenshots", key: "copy", value: "false"))
         aTurn()
         editor = try #require(w.firstResponder as? NSTextView)
-        let copy = try control(NSSwitch.self, "screenshots.copy", w)
+        let copy = try control(SwitchButton.self, "screenshots.copy", w)
         #expect(copy.state == .off)
         #expect(written(w) == "screenshots.hotkey" && editor.string == "ctrl+shift+6")
         #expect(editor.selectedRange() == NSRange(location: 2, length: 3))
@@ -213,8 +252,12 @@ import Testing
     }
 
     @Test func aMenuShowsAlsoWhatOnlyTheFileCanName() throws {
-        let (mac, w) = try following("appearance", "theme = \"mine\"\n[general]\nfollow = \"fixed\"\nfixed_screen = \"gone\"\n[themes.mine]\ntint = \"#112233\"\n")
-        #expect(try control(NSPopUpButton.self, "theme", w).titleOfSelectedItem == "mine")
+        let (mac, w) = try following("island", "theme = \"mine\"\n[general]\nfollow = \"fixed\"\nfixed_screen = \"gone\"\n[themes.mine]\ntint = \"#112233\"\n")
+        let mine = try control(SwatchButton.self, "theme:mine", w)
+        #expect(mine.words == "mine" && mine.state == .on)
+        try control(SwatchButton.self, "theme:ocean", w).performClick(nil)
+        #expect(mac.settings.store.config.theme == "ocean")
+        #expect(try control(SwatchButton.self, "theme:ocean", w).state == .on && control(SwatchButton.self, "theme:mine", w).state == .off)
         mac.settings.prepare(page: "general")
         func screens() throws -> NSPopUpButton { try control(NSPopUpButton.self, "general.fixed_screen", w) }
         // macOS' number for a screen says nothing to the user; its name isn't known while it is away.
@@ -252,15 +295,15 @@ import Testing
 
     @Test func theAIPageSwitchesWhatTheTabShows() throws {
         let (mac, w) = try following("ai")
-        func press(_ id: String) throws { try control(NSSwitch.self, "assistant.\(id)", w).performClick(nil) }
+        func press(_ id: String) throws { try control(SwitchButton.self, "assistant.\(id)", w).performClick(nil) }
         func tab() -> [String] { AILinks.tiles(mac.settings.store.config.ai) { _ in false }.map(\.name) }
-        #expect(try control(NSSwitch.self, "assistant.claude", w).accessibilityLabel() == "Claude")
+        #expect(try control(SwitchButton.self, "assistant.claude", w).accessibilityLabel() == "Claude")
         mac.settings.prepare(page: "about")
         #expect(try control(NSButton.self, "action.open-data", w).accessibilityLabel() == "Show in Finder")
         mac.settings.prepare(page: "ai")
         try press("claude")
         #expect(tab().count == AILinks.all.count - 1 && !tab().contains("Claude"))
-        #expect(try control(NSSwitch.self, "assistant.claude", w).state == .off)
+        #expect(try control(SwitchButton.self, "assistant.claude", w).state == .off)
         mac.draw("ai", "settings/ai")
         for link in AILinks.all where link.id != "claude" { try press(link.id) }
         #expect(tab().isEmpty, "none at all, not all again")
@@ -277,13 +320,14 @@ import Testing
             Self.all(NSTextField.self, in: try #require(w.contentView)).contains { $0.stringValue == words }
         }
         // (The word of the page list is translated, the app's name is not.)
-        #expect(try says("Calendar") && says(tr("These never pop up")))
+        #expect(try says("Calendar") && says(tr("Muted apps")))
         mac.draw("notifications", "tr/settings-muted")
-        try control(NSSwitch.self, "muted.Calendar", w).performClick(nil)
+        #expect(try control(NSButton.self, "muted.Calendar", w).accessibilityLabel() == "\(tr("Unmute this app")): Calendar")
+        try control(NSButton.self, "muted.Calendar", w).performClick(nil)
         #expect(try mac.settings.store.config.notifications.mute == [long] && !says("Calendar"))
-        try control(NSSwitch.self, "muted.\(long)", w).performClick(nil)
+        try control(NSButton.self, "muted.\(long)", w).performClick(nil)
         #expect(mac.settings.store.config.notifications.mute.isEmpty && mac.settings.store.problems.isEmpty)
-        #expect(try says(tr("None. The bell beside an app in the Notifications tab mutes it.")))
+        #expect(try says(tr("The bell beside an app in the Notifications tab mutes it.")))
     }
 
     @Test func aFieldThatIsOnlyLookedAtShowsWhatTheFileSaysNow() throws {
@@ -302,24 +346,24 @@ import Testing
     /// The window is kept once it was made: closed, its rows are not laid out again at every change of the settings.
     @Test func aClosedWindowIsLeftAloneAndShowsWhatHoldsWhenItIsOpenedAgain() throws {
         let (mac, w) = try following("popups")
-        let mic = try control(NSSwitch.self, "popups.mic", w)
+        let mic = try control(SwitchButton.self, "popups.mic", w)
         #expect(mic.state == .on)
         mac.settings.close()
         #expect(mac.settings.store.set(table: "popups", key: "mic", value: "false"))
-        #expect(try control(NSSwitch.self, "popups.mic", w) === mic, "nothing was made anew")
+        #expect(try control(SwitchButton.self, "popups.mic", w) === mic, "nothing was made anew")
         mac.settings.prepare()
-        #expect(try control(NSSwitch.self, "popups.mic", w).state == .off)
+        #expect(try control(SwitchButton.self, "popups.mic", w).state == .off)
         // Open again, it follows.
         #expect(mac.settings.store.set(table: "popups", key: "mic", value: "true"))
-        #expect(try control(NSSwitch.self, "popups.mic", w).state == .on)
+        #expect(try control(SwitchButton.self, "popups.mic", w).state == .on)
     }
 
     @Test func aSwitchAndASliderUsedWithTheKeyboardKeepIt() throws {
-        let (mac, w) = try following("appearance")
-        let shown = try control(NSSwitch.self, "island.hide_in_fullscreen", w)
+        let (mac, w) = try following("island")
+        let shown = try control(SwitchButton.self, "island.hide_in_fullscreen", w)
         #expect(w.makeFirstResponder(shown))
         shown.performClick(nil)
-        let now = try control(NSSwitch.self, "island.hide_in_fullscreen", w)
+        let now = try control(SwitchButton.self, "island.hide_in_fullscreen", w)
         #expect(now !== shown && w.firstResponder === now)
         #expect(now.state == shown.state && mac.settings.store.config.island.hideInFullscreen == (now.state == .on))
         let slider = try control(NSSlider.self, "island.expanded_w", w)
@@ -348,7 +392,7 @@ import Testing
         for page in SettingsModel.pages() {
             let (mac, w) = try following(page.id)
             for row in page.rows {
-                guard case .slider(let lo, let hi, _, _) = row.control else { continue }
+                guard case .slider(let lo, let hi, _, _) = row.control, !SettingsModel.idle(Config(), notched: false).contains(row.id) else { continue }
                 for end in [lo, hi] {
                     let slider = try control(NSSlider.self, row.id, w)
                     slider.doubleValue = end
@@ -367,7 +411,7 @@ import Testing
         for page in SettingsModel.pages() {
             let (mac, w) = try following(page.id)
             for row in page.rows {
-                guard case .slider = row.control else { continue }
+                guard case .slider = row.control, !SettingsModel.idle(Config(), notched: false).contains(row.id) else { continue }
                 let before = SettingsModel.values(mac.settings.store.config)[row.id]
                 let slider = try control(NSSlider.self, row.id, w)
                 #expect(w.makeFirstResponder(slider))
@@ -377,8 +421,138 @@ import Testing
         }
     }
 
+    /// Pressed, moved twice and let go. Only then is it written, once.
+    @Test func whileASliderIsDraggedOnlyThePreviewFollows() throws {
+        let (mac, w) = try following("island")
+        try control(NSButton.self, "preview.closed", w).performClick(nil)
+        let slider = try control(NSSlider.self, "island.expanded_w", w), preview = try #require(mac.settings.preview)
+        var seen: [Double] = [], written = 0
+        preview.told = { seen.append($0.island.expandedW) }
+        mac.settings.store.onChange = { written += 1 }
+        mac.settings.dragging = { true }
+        for at in [660.0, 704, 798] {
+            slider.doubleValue = at
+            slider.sendAction(slider.action, to: slider.target)
+        }
+        #expect(seen == [660, 700, 800] && !preview.closed, "it opens to show it")
+        #expect(written == 0 && mac.settings.store.config.island.expandedW == 660)
+        #expect((slider.superview as? NSStackView)?.views.last.map { ($0 as? NSTextField)?.stringValue } == "800 pt")
+        mac.settings.dragging = { false }
+        slider.sendAction(slider.action, to: slider.target)
+        #expect(written == 1 && mac.settings.store.config.island.expandedW == 800)
+    }
+
+    @Test func theSizesFoldAndGoBackToWhatTheyCameWith() throws {
+        let (mac, w) = try following("island", "[island]\nexpanded_w = 900\nradius_expanded = 10\nopacity = 60\n")
+        mac.settings.unfolded = false
+        mac.settings.refresh()
+        func there(_ id: String) -> Bool { Self.all(NSControl.self, in: w.contentView!).contains { $0.identifier?.rawValue == id } }
+        #expect(!there("island.expanded_w") && there("island.opacity"))
+        #expect(!there("fold.back"), "nothing to press while it is closed")
+        let fold = try control(FoldButton.self, "fold", w)
+        #expect(fold.accessibilityRole() == .disclosureTriangle && fold.accessibilityLabel() == "Fine tuning")
+        fold.performClick(nil)
+        #expect(there("island.expanded_w"))
+        try control(NSButton.self, "fold.back", w).performClick(nil)
+        let now = mac.settings.store.config.island, usual = IslandConfig()
+        #expect(now.expandedW == usual.expandedW && now.radiusExpanded == usual.radiusExpanded && now.opacity == 60, "only what is in the box")
+        #expect(!there("fold.back"), "all is as it came")
+        try control(FoldButton.self, "fold", w).performClick(nil)
+        #expect(!there("island.expanded_w"))
+        // On a notch most sizes do nothing: they are not there, and it says why.
+        mac.screen = Draw.notch
+        mac.settings.unfolded = true
+        mac.settings.refresh()
+        #expect(there("island.expanded_w") && there("island.radius_collapsed") && !there("island.collapsed_w") && !there("island.slim_h"))
+        func says(_ words: String) -> Bool { Self.all(NSTextField.self, in: w.contentView!).contains { $0.stringValue.contains(words) } }
+        #expect(says("the notch of this Mac decides them"))
+        mac.draw("island", "settings/island-notch")
+    }
+
+    @Test func thePreviewIsTheIslandAsItIsSet() throws {
+        let (mac, w) = try following("island")
+        func shot(_ name: String) throws -> CGImage {
+            let view = try #require(mac.settings.preview)
+            try #require(w.contentView).layoutSubtreeIfNeeded()
+            let rep = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: rep)
+            let image = try #require(rep.cgImage)
+            Draw.save(image, "settings/preview-\(name)")
+            return image
+        }
+        var seen: [Data] = []
+        func look(_ name: String, _ id: String, _ value: SettingValue, closed: Bool) throws {
+            #expect(mac.settings.apply(id, value) && mac.settings.previewsClosed == closed, "\(name)")
+            let data = try #require(try shot(name).dataProvider?.data as Data?)
+            #expect(!seen.contains(data), "\(name) looks like one before")
+            seen.append(data)
+        }
+        for screen in [mac.screen, Draw.notch] {
+            mac.screen = screen
+            let on = screen.hasNotch ? "notch" : "plain"
+            try look("\(on)-wide", "island.expanded_w", .number(screen.hasNotch ? 760 : 800), closed: false)
+            try look("\(on)-rose", "theme", .string("rose"), closed: false)
+            try look("\(on)-clock", "island.idle", .string("clock"), closed: true)
+            try look("\(on)-pill", "island.idle", .string("pill"), closed: true)
+            try look("\(on)-floating", "island.shape", .string("floating"), closed: true)
+            for (id, value) in [("island.shape", "auto"), ("theme", "petrol"), ("island.idle", "auto")] { mac.settings.apply(id, .string(value)) }
+        }
+        try control(NSButton.self, "preview.open", w).performClick(nil)
+        #expect(!mac.settings.previewsClosed && mac.settings.store.text.contains("shape = \"auto\""))
+        #expect(try control(NSButton.self, "preview.open", w).state == .on && control(NSButton.self, "preview.closed", w).state == .off)
+    }
+
+    /// The island's row of signs, also those it doesn't show; each opens the settings of its tab.
+    @Test func eachTabIsOneClickAway() throws {
+        let (mac, w) = try following("tabs", "panels = [\"notes\", \"music\"]\n")
+        let root = try #require(w.contentView), list = try #require(Self.all(NSTableView.self, in: root).first)
+        func signs() -> [SignButton] { Self.all(SignButton.self, in: root) }
+        #expect(signs().count == PanelID.allCases.count && signs().first { $0.state == .on }?.accessibilityLabel() == "Music")
+        #expect(signs().firstIndex { $0.accessibilityLabel() == "Notes" }! < signs().firstIndex { $0.accessibilityLabel() == "Music" }!, "in the order of the island")
+        for tab in PanelID.allCases {
+            try control(SignButton.self, "sign.\(tab.rawValue)", w).performClick(nil)
+            #expect(mac.settings.page == tab.rawValue && list.selectedRow == 2)
+            let shown = try control(SwitchButton.self, "tabs.\(tab.rawValue)", w)
+            #expect((shown.state == .on) == [.notes, .music].contains(tab) && shown.accessibilityLabel() == "Show in the island")
+        }
+        // Switched on, it joins the island.
+        try control(SignButton.self, "sign.todo", w).performClick(nil)
+        try control(SwitchButton.self, "tabs.todo", w).performClick(nil)
+        #expect(Set(mac.settings.store.config.panelOrder) == [.notes, .music, .todo])
+        // Away and back through the list: the tab looked at last.
+        list.selectRowIndexes([0], byExtendingSelection: false)
+        #expect(mac.settings.page == "general")
+        list.selectRowIndexes([2], byExtendingSelection: false)
+        #expect(mac.settings.page == "todo")
+    }
+
+    /// What draws itself is still what it is to the keyboard and to VoiceOver.
+    @Test func whatIsDrawnHereIsStillAButtonAMenuAndASwitch() throws {
+        let (_, w) = try following("popups")
+        let s = try control(SwitchButton.self, "popups.mic", w)
+        #expect(s.accessibilityRole() == .checkBox && s.accessibilitySubrole() == .switch && s.acceptsFirstResponder && s.accessibilityLabel() == "Microphone")
+        #expect("\(s.accessibilityValue() ?? "")" == "1")
+        let (_, island) = try following("island")
+        let swatch = try control(SwatchButton.self, "theme:petrol", island)
+        #expect(swatch.accessibilityRole() == .radioButton && swatch.accessibilityLabel() == "Petrol")
+        #expect(try control(NSPopUpButton.self, "island.idle", island).cell?.accessibilityRole() == .popUpButton)
+        #expect(try control(NSSlider.self, "island.opacity", island).cell?.accessibilityRole() == .slider)
+        // The names under the colours fit in every language, a little smaller where they are long.
+        defer { I18n.shared.use(.en, folder: AppResources.url("lang")) }
+        for (lang, lines) in Languages.all {
+            I18n.shared.use(lang, entries: lines)
+            for page in SettingsModel.pages() where page.tab == nil {
+                #expect((tr(page.title) as NSString).size(withAttributes: [.font: PageCell.lettering(true)]).width <= PageCell.room, "\(lang): \(tr(page.title))")
+            }
+            for set in Theme.builtins() {
+                let words = tr(set.name.prefix(1).uppercased() + set.name.dropFirst()), b = SwatchButton(words, set.theme, on: true)
+                #expect((words as NSString).size(withAttributes: [.font: b.lettering]).width <= b.size.width, "\(lang): \(words)")
+            }
+        }
+    }
+
     @Test func anotherPageStartsAtItsTop() throws {
-        let (mac, w) = try following("appearance")
+        let (mac, w) = try following("island")
         let root = try #require(w.contentView)
         let page = try #require(Self.all(NSScrollView.self, in: root).first { $0.documentView is FlippedView })
         root.layoutSubtreeIfNeeded()
@@ -407,7 +581,7 @@ import Testing
             return views.map { !($0.verticalScroller?.isHidden ?? true) }
         }
         #expect(bars("news") == [false, false], "the list of pages and a short page need none")
-        #expect(bars("popups") == [false, true], "a long page does")
+        #expect(bars("island") == [false, true], "a long page does")
     }
 
     @Test func nothingIsTakenFromUnderThePointer() throws {
@@ -425,7 +599,7 @@ import Testing
         #expect(!mac.settings.store.config.popups.mic && slider.window === w && mac.changes == 0)
         // It is let go.
         aTurn()
-        let mic = try control(NSSwitch.self, "popups.mic", w)
+        let mic = try control(SwitchButton.self, "popups.mic", w)
         #expect(slider.window == nil && mic.state == .off)
         #expect(mac.settings.needs["popups.caps_lock"]?.mark == .good)
     }
@@ -438,10 +612,10 @@ import Testing
         #expect(!says("can't be read as it is"))
         try mac.host.gate.write(Data("[popups\nmic = true\n".utf8), to: mac.host.gate.dataDir.appendingPathComponent("config.toml"))
         // Pressed before anybody has noticed.
-        let mic = try control(NSSwitch.self, "popups.mic", w)
+        let mic = try control(SwitchButton.self, "popups.mic", w)
         mic.state = .off
         mic.sendAction(mic.action, to: mic.target)
-        #expect(try control(NSSwitch.self, "popups.mic", w).state == .on, "it shows again what holds")
+        #expect(try control(SwitchButton.self, "popups.mic", w).state == .on, "it shows again what holds")
         #expect(says("can't be read as it is") && says("line 1"))
         #expect(!mac.settings.apply("general.start_at_login", .bool(true)))
         mac.draw("general", "settings-broken-file")
@@ -487,13 +661,13 @@ import Testing
         try edit("[general]\nstart_at_login = true\nshow_menu_icon = false\n")
         #expect(told == [true], "that didn't change")
         // From the window it goes the same way.
-        try control(NSSwitch.self, "general.start_at_login", w).performClick(nil)
+        try control(SwitchButton.self, "general.start_at_login", w).performClick(nil)
         #expect(told == [true, false] && !store.config.general.startAtLogin)
         // macOS says no: asked once, and both the file and the switch go back.
         refuses = true
-        try control(NSSwitch.self, "general.start_at_login", w).performClick(nil)
+        try control(SwitchButton.self, "general.start_at_login", w).performClick(nil)
         #expect(told == [true, false, true] && !store.config.general.startAtLogin)
-        #expect(try control(NSSwitch.self, "general.start_at_login", w).state == .off)
+        #expect(try control(SwitchButton.self, "general.start_at_login", w).state == .off)
         try edit("[general]\nstart_at_login = true\n")
         #expect(told == [true, false, true, true] && store.text == "[general]\nstart_at_login = false\n")
     }

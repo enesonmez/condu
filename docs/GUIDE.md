@@ -85,7 +85,7 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   Accessibility permission; without it only the icons are, up to macOS 26.
 - **On macOS 27 the icons need the permission too.** Without it the closed island
   rests as the thin line and shows the clock once you [give it](#permissions). If
-  you choose **Clock** for **When nothing is going on** in **Settings, Look**, it
+  you choose **Clock** for **When nothing is going on** in **Settings, Island**, it
   shows all the same, but may lie over the leftmost icons, macOS' own indicators
   among them, as the island does while music or a timer runs.
 - **Shape.** Hanging from the edge or floating below the menu bar.
@@ -127,7 +127,7 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   Español, Français, हिन्दी, 日本語, 한국어, Português (Brasil), Русский, Türkçe,
   Tiếng Việt and 简体中文.
 
-**Colours**: **Settings, Look** has the sets (Petrol, Wallpaper, Glass,
+**Colours**: **Settings, Island** has the sets (Petrol, Wallpaper, Glass,
 Mono, Black, Graphite, Light, Ocean, Forest, Sunset, Rose, Violet), **Opacity**
 (20 to 100 %) and **Use the Mac's accent colour**. Petrol, with lime, is Condu's own and what you get
 until you pick another. **Wallpaper** looks at your desktop's picture: the
@@ -226,7 +226,7 @@ when the time comes; while it is open it waits until you close it. One that
 was due while Condu was off is said at the next start. The events of the
 calendars you follow show on their day in their calendar's colour, all-day
 ones first, mixed with your reminders by time; the island says so with a short
-sound ten minutes before one begins and when it starts (**Settings, Calendar**
+sound ten minutes before one begins and when it starts (**Settings, Tabs, Calendar**
 switches each of the two, a third note five minutes before, and the sound).
 Under a day there are up to three dots: one for a reminder, then one for each
 calendar. The arrow keys walk through the days ([Keys](#keys)).
@@ -236,7 +236,7 @@ calendar. The arrow keys walk through the days ([Keys](#keys)).
 
 **Your calendars.** The small calendar button over the month, **Follow a calendar** on
 a free day while none is followed (or
-**Settings, Calendar, Your calendars, Manage…**) opens this list. Pick Google,
+**Settings, Tabs, Calendar, Your calendars, Manage…**) opens this list. Pick Google,
 Outlook or Todoist for three steps to its secret link and a button that opens
 its settings page in your browser; copy the link and press **Paste link**.
 Condu checks it first and says in words what it found. Up to 8 calendars, read
@@ -278,7 +278,7 @@ large; Return copies it, and the island closes and says "Copied".
 
 **AI.** Fourteen assistants (ChatGPT, Claude, Gemini, Perplexity, Copilot and
 others) one click away: a tile opens the site in your browser and nothing
-else. Choose which ones to show in **Settings, AI**, and add your own apps or
+else. Choose which ones to show in **Settings, Tabs, AI**, and add your own apps or
 sites with `[[ai.apps]]`; there is room for 21 tiles.
 
 </td></tr>
@@ -296,7 +296,7 @@ where they were. At most 60.
 side by side, the newest first; the wheel or two fingers go through them. Click one to copy it
 again, or drag it out; its pin and its × show under the pointer. The search marks what it found.
 The bin asks once more, then clears all but what is pinned. What a password
-manager marks as private is not kept at all. On by default; **Settings,
+manager marks as private is not kept at all. On by default; **Settings, Tabs,
 Clipboard** switches it off. More under [Your data](#your-data).
 
 </td></tr>
@@ -412,7 +412,7 @@ display the island is on, and ⌃⇧4 does the first from any app (`hotkey` unde
 The island leaves the screen first, and the picture is taken 0.4 seconds
 later. Pictures are taken by macOS' own tool, `screencapture`; Condu never
 reads the screen itself. They are saved as "Screenshot 2026-12-18 at
-03.45.12.png" in `Pictures/Screenshots` (**Settings, Tools** has a menu to
+03.45.12.png" in `Pictures/Screenshots` (**Settings, Tabs, Tools** has a menu to
 choose another folder) and, with `copy = true` (the default), also put on the
 clipboard; `sound = true` (also the default) plays macOS' camera sound. A
 button opens the folder and the last three show as small pictures that open on a
@@ -465,28 +465,40 @@ internet nothing. What the converter cannot do:
 
 ## Settings
 
-**Settings…** in the menu of the capsule icon opens a normal Mac window. Every
-change is written straight into `config.toml`, one key at a time, so your
-comments and order in that file stay. Below a setting that needs a permission
-from macOS it says whether that is there, with a button while it isn't.
+**Settings…** in the menu of the capsule icon opens a window that is light or dark
+as your Mac is. Every change is written straight into `config.toml`, one key at a
+time, so your comments and order in that file stay. Below a setting that needs a
+permission from macOS it says whether that is there, with a button while it isn't.
 
 | Page | What you set there | More |
 |---|---|---|
 | **General** | the language, starting at login, the menu bar icon, which screen the island is on, looking for updates | [The island](#the-island), [Updates](#updates) |
-| **Look** | the colours, the accent and the opacity; the shape; what the closed island shows when nothing is going on and while music plays; hiding in fullscreen; every size, and how fast it opens and closes | [The island](#the-island) |
-| **Tabs** | which tabs there are | [The tabs](#the-tabs) |
+| **Island** | its colours, the accent and the opacity; the shape; what it shows closed when nothing is going on; hiding in fullscreen; how fast it opens and closes; under **Fine tuning** its sizes, with a button that puts them back | [The island](#the-island) |
+| **Tabs** | each tab: whether the island shows it, and what it can be set to (below) | [The tabs](#the-tabs) |
 | **Popups** | which popups show and for how long, and whether Condu answers the volume keys | [The island](#the-island) |
-| **Music** | which player, and the lyrics | [The tabs](#the-tabs) |
-| **AI** | which assistants the tab shows | [The tabs](#the-tabs) |
-| **Calendar** | when an event is announced, the sound, the first day of the week, the calendars you follow | [The tabs](#the-tabs), [Questions](#questions) |
-| **Clipboard** | whether a history is kept, how much of it, and copies from password managers | [Your data](#your-data) |
-| **Search** | its key, files, the row of your apps | [Keys](#keys) |
-| **Tools** | the screenshots' key, folder, copy and sound | [Keys](#keys), [The tabs](#the-tabs) |
-| **Widgets** | the weather's place (by name, or by latitude and longitude) and unit, a new wallpaper every day | [The tabs](#the-tabs) |
-| **Notifications** | whether the Mac's notifications are read, and the apps you muted | [Permissions](#permissions) |
 | **Permissions** | nothing: it lists what macOS lets Condu do, with a button beside what it doesn't | [Permissions](#permissions) |
 | **What's new** | nothing: what the last version with something to tell brought, and a button to every change on GitHub | [Updates](#updates) |
 | **Data & about** | nothing: the version, the data folder, `config.toml` and what is wrong in it | [Your data](#your-data) |
+
+At the top of **Island** stands the island itself, open or closed as you choose. It
+follows a slider while you drag it; the real one changes when you let go. A size that
+does nothing on your Mac isn't shown: beside a notch, the closed island is as large as
+the notch wants it.
+
+At the top of **Tabs** stands the island's own row of signs, with the tabs you switched
+off faint in it. Click one for its settings:
+
+| Tab | What you set there |
+|---|---|
+| **Music** | which player, the lyrics, and what the closed island shows of a song |
+| **Search** | its [key](#keys), files, the row of your apps |
+| **AI** | which assistants the tab shows |
+| **Calendar** | the calendars you follow, the first day of the week, when an event is announced and with a sound or not |
+| **Widgets** | the weather's place (by name, or by latitude and longitude) and unit |
+| **Wallpapers** | a new wallpaper every day |
+| **Tools** | the screenshots' [key](#keys), folder, copy and sound |
+| **Clipboard** | whether a history is kept, how much of it, and copies from password managers |
+| **Notifications** | whether the Mac's notifications are read, whether a new one shows on the closed island, and the apps you muted |
 
 **The same in a file.** Edit `config.toml` (**Settings, Data & about** opens
 it) in any editor and the island follows at once. A typo never stops it: the
@@ -632,7 +644,7 @@ set it to `""` for none. If macOS refuses the combination (another app has it
 for itself alone, or it is no combination at all), the island says so once; pick
 another one.
 The screenshot key is the same kind of key: change it with `hotkey` under
-`[screenshots]` or in **Settings, Tools**.
+`[screenshots]` or in **Settings, Tabs, Tools**.
 
 The volume keys are different: macOS hands them only to an app you added under
 Accessibility. What Condu is handed then is under [Permissions](#permissions).
@@ -657,7 +669,7 @@ app.
 | **Automation**, for Music and for Spotify | the exact place in the song, the cover, the player's volume, and the buttons (play, next, seek) | macOS asks, once for each player, when you press "Allow…" in the Music tab or one of that player's buttons; opening the tab asks nothing | the tab shows title, artist and album from the player's own notices and says how to allow the rest; the buttons change nothing |
 | **Automation**, for System Events | switching dark mode | macOS asks the first time you press the Dark mode tile | the tile says macOS did not let it; nothing is shown as switched |
 | **Accessibility** | answering the volume and mute keys in place of macOS, the Caps Lock popup, and seeing where the menus of the app in front end and, on macOS 27, where the icons begin, so the closed island leaves them free | never: Condu does not ask and macOS does not offer. You add Condu yourself in System Settings, Privacy & Security, Accessibility (**Settings, Popups** and **Settings, Permissions** have a button that opens the page), Condu notices within a few seconds | macOS answers the keys as always; the island still shows the level when it changes. No Caps Lock popup. The closed island makes room for the menu bar's icons only, and on macOS 27 for nothing |
-| **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
+| **Full Disk Access** | reading Notification Centre, read only | never by Condu. You switch notifications on in the tab and add Condu yourself in System Settings, Privacy & Security, Full Disk Access (the tab and **Settings, Tabs, Notifications** have a button that opens the page) | the tab lists only Condu's own reminders and timers and says why |
 | **Location** | the names of Wi-Fi networks, which macOS counts as your location. Condu asks macOS for no position, ever | macOS asks when you press "Allow…" in the Wi-Fi list | the list says that macOS does not tell the names; the Wi-Fi switch still works, and the popup says "Wi-Fi" in place of the name |
 | **Bluetooth** | listing your paired devices, connecting and disconnecting one, their names in the popup | macOS asks when you open the Bluetooth list in Quick Controls; Condu does not touch Bluetooth before that, nor at the start while macOS would have to ask | the list says so and has a button that opens the page in System Settings; the popup says "Bluetooth" in place of the name, for keyboards, mice, headphones and speakers |
 | **Keychain** (its own key only) | opening the sealed links of your calendars and private copies | in a copy with another signature, when you press **Unlock…**, paste a calendar's link or click a private copy | the calendars stay locked and are not read; nothing is lost |
@@ -818,7 +830,7 @@ anything that can read your home folder can read what you copied, as with any
 clipboard manager. What a password manager marks as private is not kept, unless
 you switch on **Keep copies from password managers too**; it is then sealed. What
 is taken, and when, is in [PRIVACY.md](PRIVACY.md#the-clipboard-history).
-**Settings, Clipboard** switches the history off, and the trash button in the tab
+**Settings, Tabs, Clipboard** switches the history off, and the trash button in the tab
 clears everything that is not pinned.
 
 To remove Condu completely: switch off "Start when I log in" if you had it on,

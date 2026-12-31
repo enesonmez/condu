@@ -978,6 +978,20 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       macOS'in sorusunu getiriyor, izin verilince çalan görünüyor.
 - [x] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 
+### Yeni Ayarlar (0.4.0)
+
+- [x] `YA-1` Pencere Mac'in Açık ve Koyu görünümünde okunuyor; açıkken görünüm değişince o da
+      değişiyor; trafik ışıkları çalışıyor, pencere üstünden tutulup taşınıyor.
+- [x] `YA-2` Ada: "Açık" ve "Kapalı" önizlemeyi değiştiriyor; bir kaydırıcı sürüklenirken önizleme
+      aynı anda uyuyor, gerçek ada bırakınca değişiyor; bir renge basınca ikisi de o renkte.
+- [x] `YA-3` İnce ayar açılıp kapanıyor; bir boyut değişince "Bunları ilk hâline döndür" çıkıyor ve
+      boyutları geri getiriyor, renge ve opaklığa dokunmuyor.
+- [x] `YA-4` Sekmeler: her simge o sekmenin ayarlarını açıyor; "Adada göster" kapanınca sekme adadan
+      gidiyor ve simgesi soluklaşıyor; başka sayfaya gidip dönünce aynı sekme açık.
+- [ ] `YA-5` Klavyeyle (Sistem Ayarları, Klavye, "Klavye ile gezinme" açıkken; kapalıyken macOS Tab'ı
+      yalnızca yazı alanlarına ve listelere götürür): Tab denetimler arasında geziyor, boşluk anahtarı çeviriyor, ok tuşları
+      kaydırıcıyı ve sayfa listesini değiştiriyor. VoiceOver adı ve açık/kapalı olduğunu söylüyor.
+
 ### Güncelleme ve paket (ilk yayınla)
 
 - [ ] `GU-1` Apple sertifikası olmadan yapılmış, tarayıcıyla indirilen `.dmg`:

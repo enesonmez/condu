@@ -16,7 +16,6 @@ All day	終日
 Anime	アニメ
 App	アプリ
 Appearance	外観
-Look	外観
 Area	範囲
 Black	ブラック
 Bluetooth	Bluetooth
@@ -63,7 +62,6 @@ File shelf	ファイル シェルフ
 Files	ファイル
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
 Floating	フローティング
-Floating shape only	フローティングのみ
 Fog	霧
 Force end	強制終了
 Forest	フォレスト
@@ -196,7 +194,6 @@ The picture service didn't answer	画像サービスから応答がありませ�
 The weather service didn't answer	天気サービスから応答がありません
 There is no room to work in	一時フォルダを作成できませんでした
 There is no wallpaper of your own to go back to	戻せる元の壁紙がありません
-These never pop up	これらのアプリの通知はアイランドにポップアップしません
 Thin line	細い線
 Thin line thickness	細い線の太さ
 This file can't be made into that format	このファイルはその形式に変換できません
@@ -253,7 +250,6 @@ Clear sky	快晴
 Mono	モノクロ
 Find an app	アプリを検索
 No app matches	一致するアプリはありません
-Assistants	アシスタント
 Automatic	自動
 Nothing to do	やることはありません
 Which assistants the AI tab shows	AI タブに表示するアシスタント
@@ -437,20 +433,29 @@ Wednesday	水曜日
 Thursday	木曜日
 Friday	金曜日
 Only once an address for updates is set.	更新用のアドレスを設定すると使えます。
-Colours	色
-Automatic is black on a notch, so the two are one, and glass elsewhere.	「自動」では、ノッチがあればノッチと一体になる黒、なければガラスになります。
 Use the Mac's accent colour	Mac のアクセントカラーを使う
 How much of what is behind shows through.	後ろにあるものがどのくらい透けて見えるか。
 Hanging from the edge	端から吊り下げ
 When nothing is going on	何もないときの表示
+Island	アイランド
+The island's colours	アイランドの色
+While the island is closed	アイランドが閉じているとき
+When the pointer comes	ポインタを合わせたとき
+Fine tuning	細かな調整
+Put these back	これらを元に戻す
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	閉じたアイランドと細い線のサイズはここにはありません。このMacのノッチで決まります。
+Show in the island	アイランドに表示
+This tab has no other settings.	このタブにはほかの設定がありません。
+Show a new one on the closed island	新しい通知を閉じたアイランドに表示
+Opened	開く
+Closed	閉じる
+{} s	{}秒
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	「自動」では時計、macOS が Condu にメニューバーのアイコンを見せない間は細い線になります。
 Hide for fullscreen apps	全画面アプリで隠す
 Show the song's title on the closed island	閉じたアイランドに曲名を表示
 Stay a thin line while music plays	音楽の再生中は細い線のままにする
-Hanging from a notch, it is as wide as the notch needs.	ノッチから吊り下げるときは、ノッチに合わせた幅になります。
 Hanging from the edge, it is as tall as the menu bar.	端から吊り下げるときは、メニューバーと同じ高さになります。
 Thin line width	細い線の幅
-Hanging from a notch, the line is the notch itself.	ノッチから吊り下げるときは、ノッチ自体が線になります。
 Room for pictures	画像用の容量
 At 0 no picture is kept.	0 にすると画像を保存しません。
 Opens after	開くまでの時間
@@ -462,7 +467,6 @@ A Bluetooth device connects	Bluetooth デバイスの接続
 A Bluetooth device goes away	Bluetooth デバイスの切断
 A Wi-Fi network is joined or left	Wi-Fi ネットワークの接続と切断
 The charger is plugged in or pulled	充電器の接続と取り外し
-New notifications	新しい通知
 Stay for	表示時間
 Player	プレーヤー
 Whichever plays	再生中のアプリ
@@ -497,7 +501,7 @@ Istanbul	イスタンブール
 °F	°F
 A new wallpaper every day	毎日新しい壁紙
 Show the Mac's notifications	Mac の通知を表示
-None. The bell beside an app in the Notifications tab mutes it.	ありません。通知タブでアプリの横にあるベルを押すとミュートできます。
+The bell beside an app in the Notifications tab mutes it.	通知タブでアプリの横にあるベルを押すとミュートできます。
 Reads what Notification Centre holds.	通知センターの内容を読み取ります。
 Condu	Condu
 Your data	自分のデータ

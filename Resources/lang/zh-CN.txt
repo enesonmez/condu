@@ -16,7 +16,6 @@ All day	全天
 Anime	动漫
 App	应用
 Appearance	外观
-Look	外观
 Area	区域
 Black	黑色
 Bluetooth	蓝牙
@@ -63,7 +62,6 @@ File shelf	文件架
 Files	文件
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	找到“日历订阅 URL”（或项目的“项目日历源”）。
 Floating	悬浮
-Floating shape only	仅限悬浮形状
 Fog	雾
 Force end	强制结束
 Forest	森林
@@ -196,7 +194,6 @@ The picture service didn't answer	图片服务无响应
 The weather service didn't answer	天气服务无响应
 There is no room to work in	无法创建临时文件夹
 There is no wallpaper of your own to go back to	没有可恢复的你自己的壁纸
-These never pop up	这些应用的通知不会在灵动岛弹出
 Thin line	细线
 Thin line thickness	细线粗细
 This file can't be made into that format	此文件无法转换为该格式
@@ -253,7 +250,6 @@ Clear sky	晴
 Mono	黑白
 Find an app	查找应用
 No app matches	没有匹配的应用
-Assistants	助手
 Automatic	自动
 Nothing to do	没有待办
 Which assistants the AI tab shows	AI 标签页显示哪些助手
@@ -437,20 +433,29 @@ Wednesday	星期三
 Thursday	星期四
 Friday	星期五
 Only once an address for updates is set.	设置更新地址后才可使用。
-Colours	颜色
-Automatic is black on a notch, so the two are one, and glass elsewhere.	“自动”在有刘海时为黑色，与刘海融为一体；其他情况下为玻璃。
 Use the Mac's accent colour	使用 Mac 的强调色
 How much of what is behind shows through.	后方内容的透出程度。
 Hanging from the edge	贴住边缘
 When nothing is going on	空闲时
+Island	灵动岛
+The island's colours	灵动岛的颜色
+While the island is closed	灵动岛收起时
+When the pointer comes	指针移上时
+Fine tuning	微调
+Put these back	恢复这些默认值
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	这里没有收起的灵动岛和细线的尺寸：它们由这台 Mac 的刘海决定。
+Show in the island	在灵动岛中显示
+This tab has no other settings.	此标签页没有其他设置。
+Show a new one on the closed island	在收起的灵动岛上显示新通知
+Opened	展开
+Closed	收起
+{} s	{} 秒
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	“自动”为时钟；macOS 不让 Condu 看到菜单栏图标时为细线。
 Hide for fullscreen apps	在全屏应用中隐藏
 Show the song's title on the closed island	收起的灵动岛上显示歌名
 Stay a thin line while music plays	播放音乐时保持细线
-Hanging from a notch, it is as wide as the notch needs.	贴住刘海时，宽度由刘海决定。
 Hanging from the edge, it is as tall as the menu bar.	贴住边缘时，高度与菜单栏相同。
 Thin line width	细线宽度
-Hanging from a notch, the line is the notch itself.	贴住刘海时，刘海本身就是细线。
 Room for pictures	图片存储空间
 At 0 no picture is kept.	设为 0 时不保留图片。
 Opens after	打开延迟
@@ -462,7 +467,6 @@ A Bluetooth device connects	蓝牙设备连接时
 A Bluetooth device goes away	蓝牙设备断开时
 A Wi-Fi network is joined or left	连接或断开 Wi-Fi 网络时
 The charger is plugged in or pulled	接上或拔下充电器时
-New notifications	新通知
 Stay for	显示时长
 Player	播放器
 Whichever plays	正在播放的应用
@@ -497,7 +501,7 @@ Istanbul	伊斯坦布尔
 °F	°F
 A new wallpaper every day	每天换新壁纸
 Show the Mac's notifications	显示 Mac 的通知
-None. The bell beside an app in the Notifications tab mutes it.	无。在“通知”标签页中点击应用旁的铃铛即可将其静音。
+The bell beside an app in the Notifications tab mutes it.	在“通知”标签页中点击应用旁的铃铛即可将其静音。
 Reads what Notification Centre holds.	读取通知中心里的内容。
 Condu	Condu
 Your data	你的数据

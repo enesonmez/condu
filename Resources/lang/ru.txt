@@ -16,7 +16,6 @@ All day	Весь день
 Anime	Аниме
 App	Приложение
 Appearance	Оформление
-Look	Оформление
 Area	Область
 Black	Черная
 Bluetooth	Bluetooth
@@ -63,7 +62,6 @@ File shelf	Полка файлов
 Files	Файлы
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Найдите «URL подписки на календарь» (или «Фид календаря проекта» у проекта).
 Floating	Плавающий
-Floating shape only	Только для плавающей формы
 Fog	Туман
 Force end	Завершить принудительно
 Forest	Лес
@@ -196,7 +194,6 @@ The picture service didn't answer	Сервис изображений не от�
 The weather service didn't answer	Сервис погоды не ответил
 There is no room to work in	Не удалось создать временную папку
 There is no wallpaper of your own to go back to	Нет ваших собственных обоев, чтобы вернуться к ним
-These never pop up	Уведомления этих приложений не всплывают на острове
 Thin line	Тонкая линия
 Thin line thickness	Толщина тонкой линии
 This file can't be made into that format	Этот файл нельзя преобразовать в этот формат
@@ -253,7 +250,6 @@ Clear sky	Ясно
 Mono	Серый
 Find an app	Найти приложение
 No app matches	Нет подходящих приложений
-Assistants	Ассистенты
 Automatic	Автоматически
 Nothing to do	Задач нет
 Which assistants the AI tab shows	Какие ассистенты показывает вкладка ИИ
@@ -437,20 +433,29 @@ Wednesday	Среда
 Thursday	Четверг
 Friday	Пятница
 Only once an address for updates is set.	Только после того, как задан адрес обновлений.
-Colours	Цвета
-Automatic is black on a notch, so the two are one, and glass elsewhere.	«Автоматически»: у выреза черный, чтобы слиться с ним, в других случаях стекло.
 Use the Mac's accent colour	Использовать цветовой акцент Mac
 How much of what is behind shows through.	Насколько видно то, что находится позади.
 Hanging from the edge	Свисает с края
 When nothing is going on	Когда ничего не происходит
+Island	Остров
+The island's colours	Цвета острова
+While the island is closed	Пока остров закрыт
+When the pointer comes	Когда подходит указатель
+Fine tuning	Тонкая настройка
+Put these back	Вернуть исходные
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	Размеров закрытого острова и тонкой линии здесь нет: их задаёт вырез этого Mac.
+Show in the island	Показывать на острове
+This tab has no other settings.	У этой вкладки нет других настроек.
+Show a new one on the closed island	Показывать новое на закрытом острове
+Opened	Открыт
+Closed	Закрыт
+{} s	{} с
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	«Автоматически»: часы или тонкая линия, пока macOS не дает Condu видеть значки в строке меню.
 Hide for fullscreen apps	Скрывать в полноэкранных приложениях
 Show the song's title on the closed island	Показывать название песни на закрытом острове
 Stay a thin line while music plays	Оставаться тонкой линией во время музыки
-Hanging from a notch, it is as wide as the notch needs.	Под вырезом ширина определяется самим вырезом.
 Hanging from the edge, it is as tall as the menu bar.	Если остров свисает с края, его высота равна высоте строки меню.
 Thin line width	Ширина тонкой линии
-Hanging from a notch, the line is the notch itself.	Под вырезом линией служит сам вырез.
 Room for pictures	Место для изображений
 At 0 no picture is kept.	При 0 изображения не сохраняются.
 Opens after	Открывать через
@@ -462,7 +467,6 @@ A Bluetooth device connects	Подключение устройства Bluetoot
 A Bluetooth device goes away	Отключение устройства Bluetooth
 A Wi-Fi network is joined or left	Подключение к сети Wi-Fi или отключение от нее
 The charger is plugged in or pulled	Подключение или отключение зарядки
-New notifications	Новые уведомления
 Stay for	Время показа
 Player	Плеер
 Whichever plays	Тот, что играет
@@ -497,7 +501,7 @@ Istanbul	Стамбул
 °F	°F
 A new wallpaper every day	Новые обои каждый день
 Show the Mac's notifications	Показывать уведомления Mac
-None. The bell beside an app in the Notifications tab mutes it.	Нет. Чтобы заглушить приложение, нажмите колокольчик рядом с ним на вкладке «Уведомления».
+The bell beside an app in the Notifications tab mutes it.	Чтобы заглушить приложение, нажмите колокольчик рядом с ним на вкладке «Уведомления».
 Reads what Notification Centre holds.	Читает содержимое Центра уведомлений.
 Condu	Condu
 Your data	Ваши данные

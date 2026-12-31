@@ -16,7 +16,6 @@ All day	Cả ngày
 Anime	Anime
 App	Ứng dụng
 Appearance	Giao diện
-Look	Giao diện
 Area	Vùng
 Black	Đen
 Bluetooth	Bluetooth
@@ -64,7 +63,6 @@ File shelf	Ngăn tệp
 Files	Tệp
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).
 Floating	Nổi
-Floating shape only	Chỉ dạng nổi
 Fog	Sương mù
 Force end	Buộc kết thúc
 Forest	Rừng
@@ -198,7 +196,6 @@ The picture service didn't answer	Dịch vụ ảnh không phản hồi
 The weather service didn't answer	Dịch vụ thời tiết không phản hồi
 There is no room to work in	Không thể tạo thư mục tạm
 There is no wallpaper of your own to go back to	Không có hình nền riêng của bạn để quay lại
-These never pop up	Những mục này không bao giờ hiện lên
 Thin line	Đường mỏng
 Thin line thickness	Độ dày đường mỏng
 This file can't be made into that format	Không thể chuyển tệp này sang định dạng đó
@@ -253,7 +250,6 @@ under 1 min	dưới 1 phút
 Mono	Đơn sắc
 Find an app	Tìm ứng dụng
 No app matches	Không có ứng dụng nào khớp
-Assistants	Trợ lý
 Automatic	Tự động
 Nothing to do	Không có việc gì
 Which assistants the AI tab shows	Thẻ AI hiện những trợ lý nào
@@ -437,20 +433,29 @@ Wednesday	Thứ Tư
 Thursday	Thứ Năm
 Friday	Thứ Sáu
 Only once an address for updates is set.	Chỉ khi đã đặt địa chỉ cập nhật.
-Colours	Màu sắc
-Automatic is black on a notch, so the two are one, and glass elsewhere.	Tự động là màu đen ở notch để hòa làm một, còn nơi khác là kính.
 Use the Mac's accent colour	Dùng màu nhấn của máy Mac
 How much of what is behind shows through.	Mức độ nhìn thấy những gì ở phía sau.
 Hanging from the edge	Treo từ cạnh
 When nothing is going on	Khi không có gì diễn ra
+Island	Island
+The island's colours	Màu của island
+While the island is closed	Khi island đóng
+When the pointer comes	Khi con trỏ đến
+Fine tuning	Tinh chỉnh
+Put these back	Đặt lại các mục này
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	Island khi đóng và đường mảnh không có kích thước ở đây: tai thỏ của máy Mac này quyết định.
+Show in the island	Hiện trong island
+This tab has no other settings.	Thẻ này không có cài đặt nào khác.
+Show a new one on the closed island	Hiện thông báo mới trên island khi đóng
+Opened	Mở
+Closed	Đóng
+{} s	{} giây
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	Tự động là đồng hồ, hoặc đường mỏng khi macOS không cho Condu thấy các biểu tượng trên thanh menu.
 Hide for fullscreen apps	Ẩn khi có ứng dụng toàn màn hình
 Show the song's title on the closed island	Hiện tên bài hát trên island khi đóng
 Stay a thin line while music plays	Giữ đường mỏng khi đang phát nhạc
-Hanging from a notch, it is as wide as the notch needs.	Khi treo từ notch, chiều rộng theo kích thước notch.
 Hanging from the edge, it is as tall as the menu bar.	Khi treo từ cạnh, chiều cao bằng thanh menu.
 Thin line width	Chiều rộng đường mỏng
-Hanging from a notch, the line is the notch itself.	Khi treo từ notch, đường mỏng chính là notch.
 Room for pictures	Dung lượng cho ảnh
 At 0 no picture is kept.	Ở mức 0, không ảnh nào được lưu.
 Opens after	Mở sau
@@ -462,7 +467,6 @@ A Bluetooth device connects	Thiết bị Bluetooth kết nối
 A Bluetooth device goes away	Thiết bị Bluetooth ngắt kết nối
 A Wi-Fi network is joined or left	Kết nối hoặc rời mạng Wi-Fi
 The charger is plugged in or pulled	Cắm hoặc rút sạc
-New notifications	Thông báo mới
 Stay for	Thời gian hiện
 Player	Trình phát
 Whichever plays	Trình phát nào đang phát
@@ -497,7 +501,7 @@ Istanbul	Istanbul
 °F	°F
 A new wallpaper every day	Hình nền mới mỗi ngày
 Show the Mac's notifications	Hiện thông báo của máy Mac
-None. The bell beside an app in the Notifications tab mutes it.	Không có. Nhấp chuông cạnh một ứng dụng trong tab Thông báo để tắt thông báo của ứng dụng đó.
+The bell beside an app in the Notifications tab mutes it.	Nhấp chuông cạnh một ứng dụng trong tab Thông báo để tắt thông báo của ứng dụng đó.
 Reads what Notification Centre holds.	Đọc nội dung trong Trung tâm thông báo.
 Condu	Condu
 Your data	Dữ liệu của bạn

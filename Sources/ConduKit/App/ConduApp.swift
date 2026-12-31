@@ -92,6 +92,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings = SettingsController(store: store)
         settings.onAction = { [weak self] in self?.settingsAction($0) }
         settings.says = { [weak self] in $0 == "action.update" ? self.map { AppServices.updateWords($0.store.config.update.feed) } : nil }
+        settings.wallpaper = { [weak self] in self?.island.wallpaperTheme }
         settings.pickFolder = { [weak self] done in
             self?.island.services.picker.chooseFolder { url in
                 guard let self = self, let url = url else { return }

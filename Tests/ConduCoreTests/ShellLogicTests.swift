@@ -258,6 +258,32 @@ import Testing
         #expect(config.panelOrder == PanelID.standard)
     }
 
+    @Test func eachTabHasAPageOfItsOwnAndTheRestAreListed() {
+        let pages = SettingsModel.pages()
+        #expect(pages.compactMap(\.tab) == PanelID.standard && pages.filter { $0.tab == nil }.map(\.id) == ["general", "island", "tabs", "popups", "permissions", "news", "about"])
+        #expect(Set(pages.map(\.id)).count == pages.count)
+        for page in pages where page.id != SettingsModel.tabsPage {
+            #expect(!page.boxes.isEmpty && page.boxes.allSatisfy { !$0.rows.isEmpty }, "\(page.id)")
+        }
+    }
+
+    /// Sizes that do nothing are not shown: which do depends on the shape and on the Mac's screens.
+    @Test func aSizeThatDoesNothingIsLeftOut() {
+        var config = Config()
+        #expect(SettingsModel.idle(config, notched: false) == ["island.top_offset"])
+        #expect(SettingsModel.idle(config, notched: true).isSuperset(of: ["island.collapsed_w", "island.collapsed_h", "island.slim_w", "island.slim_h", "island.top_offset"]))
+        // It is as the island has it: on a notch they change nothing, without one they do.
+        let notch = ScreenInfo(id: "n", width: 1470, height: 956, notchX: 645, notchWidth: 180, notchHeight: 32, menuBarHeight: 32), plain = ScreenInfo(id: "p", width: 1920, height: 1080, menuBarHeight: 0)
+        var other = config.island
+        (other.collapsedW, other.collapsedH, other.slimW, other.slimH, other.topOffset) = (300, 28, 200, 9, 40)
+        for size in SizeClass.allCases where size.isClosed {
+            #expect(Placement.layout(notch, other, size) == Placement.layout(notch, config.island, size), "\(size)")
+        }
+        #expect(Placement.layout(plain, other, .collapsed) != Placement.layout(plain, config.island, .collapsed))
+        config.island.shape = .floating
+        #expect(SettingsModel.idle(config, notched: true).isEmpty)
+    }
+
     @Test func buttonsAreNotWritten() throws {
         let row = try #require(SettingsModel.row("action.open-data"))
         #expect(SettingsModel.edit(row, .bool(true), config: Config()) == nil)

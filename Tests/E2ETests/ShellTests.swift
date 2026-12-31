@@ -195,6 +195,10 @@ import Testing
         for page in SettingsModel.pages() {
             #expect(try app.send("settings", ["open": true, "page": page.id]).bool("visible"), "\(page.id)")
         }
+        // "Tabs" has no page of its own: it opens the tab whose settings were looked at last.
+        try app.send("settings", ["open": true, "page": "tools"])
+        try app.send("settings", ["open": true, "page": "general"])
+        #expect(try app.send("settings", ["open": true, "page": "tabs"]).string("page") == "tools")
         #expect(!(try app.send("settings", ["open": false]).bool("visible")))
     }
 

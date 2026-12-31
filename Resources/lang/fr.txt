@@ -16,7 +16,6 @@ All day	Journée
 Anime	Anime
 App	Application
 Appearance	Apparence
-Look	Apparence
 Area	Zone
 Black	Noir
 Bluetooth	Bluetooth
@@ -63,7 +62,6 @@ File shelf	Étagère à fichiers
 Files	Fichiers
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Trouvez « Calendar Subscription URL » (ou « Project calendar feed » pour un projet).
 Floating	Flottant
-Floating shape only	Forme flottante uniquement
 Fog	Brouillard
 Force end	Forcer l'arrêt
 Forest	Forêt
@@ -196,7 +194,6 @@ The picture service didn't answer	Le service d'images ne répond pas
 The weather service didn't answer	Le service météo ne répond pas
 There is no room to work in	Impossible de créer le dossier temporaire
 There is no wallpaper of your own to go back to	Aucun fond d'écran personnel à restaurer
-These never pop up	Les notifications de ces apps ne surgissent pas dans l'îlot
 Thin line	Ligne fine
 Thin line thickness	Épaisseur de la ligne fine
 This file can't be made into that format	Ce fichier ne peut pas être converti dans ce format
@@ -253,7 +250,6 @@ Clear sky	Ciel dégagé
 Mono	Gris
 Find an app	Trouver une app
 No app matches	Aucune app ne correspond
-Assistants	Assistants
 Automatic	Automatique
 Nothing to do	Rien à faire
 Which assistants the AI tab shows	Les assistants que montre l'onglet IA
@@ -437,20 +433,29 @@ Wednesday	Mercredi
 Thursday	Jeudi
 Friday	Vendredi
 Only once an address for updates is set.	Seulement une fois l'adresse des mises à jour définie.
-Colours	Couleurs
-Automatic is black on a notch, so the two are one, and glass elsewhere.	Automatique est noir sur une encoche, pour ne faire qu'un avec elle, et en verre ailleurs.
 Use the Mac's accent colour	Utiliser la couleur d'accentuation du Mac
 How much of what is behind shows through.	À quel point l'arrière-plan transparaît.
 Hanging from the edge	Suspendu au bord
 When nothing is going on	Quand il ne se passe rien
+Island	Îlot
+The island's colours	Couleurs de l'îlot
+While the island is closed	Quand l'îlot est fermé
+When the pointer comes	Quand le pointeur arrive
+Fine tuning	Réglages fins
+Put these back	Rétablir ces réglages
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	L'îlot fermé et la ligne fine n'ont pas de dimensions ici : c'est l'encoche de ce Mac qui les fixe.
+Show in the island	Afficher dans l'îlot
+This tab has no other settings.	Cet onglet n'a pas d'autres réglages.
+Show a new one on the closed island	Afficher une nouvelle sur l'îlot fermé
+Opened	Ouvert
+Closed	Fermé
+{} s	{} s
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	Automatique est l'horloge, ou la ligne fine tant que macOS ne laisse pas Condu voir les icônes de la barre des menus.
 Hide for fullscreen apps	Masquer pour les apps en plein écran
 Show the song's title on the closed island	Afficher le titre du morceau sur l'îlot fermé
 Stay a thin line while music plays	Rester une ligne fine pendant la musique
-Hanging from a notch, it is as wide as the notch needs.	Suspendu à une encoche, il prend la largeur qu'elle demande.
 Hanging from the edge, it is as tall as the menu bar.	Suspendu au bord, il est aussi haut que la barre des menus.
 Thin line width	Largeur de la ligne fine
-Hanging from a notch, the line is the notch itself.	Suspendue à une encoche, la ligne est l'encoche elle-même.
 Room for pictures	Place pour les images
 At 0 no picture is kept.	À 0, aucune image n'est conservée.
 Opens after	S'ouvre après
@@ -462,7 +467,6 @@ A Bluetooth device connects	Un appareil Bluetooth se connecte
 A Bluetooth device goes away	Un appareil Bluetooth se déconnecte
 A Wi-Fi network is joined or left	Connexion ou déconnexion d'un réseau Wi-Fi
 The charger is plugged in or pulled	Le chargeur est branché ou débranché
-New notifications	Nouvelles notifications
 Stay for	Durée d'affichage
 Player	Lecteur
 Whichever plays	Celui qui est en lecture
@@ -497,7 +501,7 @@ Istanbul	Istanbul
 °F	°F
 A new wallpaper every day	Un nouveau fond d'écran chaque jour
 Show the Mac's notifications	Afficher les notifications du Mac
-None. The bell beside an app in the Notifications tab mutes it.	Aucune. La cloche à côté d'une app dans l'onglet Notifications la met en sourdine.
+The bell beside an app in the Notifications tab mutes it.	La cloche à côté d'une app dans l'onglet Notifications la met en sourdine.
 Reads what Notification Centre holds.	Lit ce que contient le Centre de notifications.
 Condu	Condu
 Your data	Vos données

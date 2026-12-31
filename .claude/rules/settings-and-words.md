@@ -13,8 +13,9 @@ paths:
 1. `Config.swift`: a field and a default in the matching struct; reading it
    (together with its range) in `Config.parse`. An unknown key or a wrong value
    is reported and the default is used.
-2. `SettingsModel.swift`: a row (`SettingRow`) in `pages()`, its value in
-   `values()`. The row's id has the form `table.key`. A slider goes exactly as
+2. `SettingsModel.swift`: a row (`SettingRow`) in a box of `pages()`, or of `boxes(of:)`
+   when it belongs to a tab; its value in `values()`. If it does nothing in some case,
+   name it in `idle()`. The row's id has the form `table.key`. A slider goes exactly as
    far as the range in `Config.parse`.
 3. The tests of `SettingsModelTests` (in `ShellLogicTests.swift`) cover the new
    row by themselves; they must stay green. A key without a row fails
@@ -25,6 +26,10 @@ paths:
    is a new case of `Need` (`Permission.swift`) and of `PermissionDesk`.
 5. The label the user sees is shown with `tr`, so it needs its lines in the
    language files; `everyPageFitsInEveryLanguage` draws the row in each.
+
+A control of the window is AppKit's own and only draws itself (`SettingsParts.swift`): what is
+on or off goes through `DrawnButton.hold`, or VoiceOver doesn't say it. Colours come from
+`SettingsLook`, never a fixed one: the window is light or dark as the Mac is.
 
 To change a key in the file from code, use `host.setConfig(table:key:value:)`
 or `ConfigStore.set`; the value is given as TOML (`ConfigEdit.literal`). Only

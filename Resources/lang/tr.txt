@@ -16,7 +16,6 @@ All day	Tam gün
 Anime	Anime
 App	Uygulama
 Appearance	Görünüş
-Look	Görünüş
 Area	Alan
 Black	Siyah
 Bluetooth	Bluetooth
@@ -64,7 +63,6 @@ File shelf	Dosya rafı
 Files	Dosyalar
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” öğesini (veya bir projedeki “Project calendar feed” öğesini) bulun.
 Floating	Yüzen
-Floating shape only	Yalnızca yüzen biçimde
 Fog	Sis
 Force end	Zorla sonlandır
 Forest	Orman
@@ -199,7 +197,6 @@ The picture service didn't answer	Resim hizmeti yanıt vermedi
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 There is no room to work in	Geçici çalışma klasörü oluşturulamadı
 There is no wallpaper of your own to go back to	Geri dönülecek kendi duvar kâğıdınız yok
-These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
 Thin line	İnce çizgi
 Thin line thickness	İnce çizgi kalınlığı
 This file can't be made into that format	Bu dosya o biçime dönüştürülemez
@@ -253,7 +250,6 @@ under 1 min	1 dk'dan az
 {}, feels like {}	{}, hissedilen {}
 Find an app	Uygulama bul
 No app matches	Eşleşen uygulama yok
-Assistants	Asistanlar
 Automatic	Otomatik
 Nothing to do	Yapılacak bir şey yok
 Which assistants the AI tab shows	Yapay zekâ sekmesinin gösterdiği asistanlar
@@ -437,20 +433,29 @@ Wednesday	Çarşamba
 Thursday	Perşembe
 Friday	Cuma
 Only once an address for updates is set.	Yalnızca güncelleme adresi ayarlandıktan sonra.
-Colours	Renkler
-Automatic is black on a notch, so the two are one, and glass elsewhere.	Otomatik, çentikte siyahtır ve onunla bütünleşir; başka yerde camdır.
 Use the Mac's accent colour	Mac'in vurgu rengini kullan
 How much of what is behind shows through.	Arkadakilerin ne kadar görüneceği.
 Hanging from the edge	Kenardan sarkan
 When nothing is going on	Bir şey olmuyorken
+Island	Ada
+The island's colours	Adanın renkleri
+While the island is closed	Ada kapalıyken
+When the pointer comes	İmleç üzerine gelince
+Fine tuning	İnce ayar
+Put these back	Bunları ilk hâline döndür
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	Kapalı adanın ve ince çizginin boyutları burada yok, çünkü onları bu Mac'in çentiği belirliyor.
+Show in the island	Adada göster
+This tab has no other settings.	Bu sekmenin başka ayarı yok.
+Show a new one on the closed island	Yenisi gelince kapalı adada göster
+Opened	Açık
+Closed	Kapalı
+{} s	{} sn
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	Otomatik, saattir; macOS Condu'ya menü çubuğu simgelerini göstermiyorsa ince çizgidir.
 Hide for fullscreen apps	Tam ekran uygulamalarda gizle
 Show the song's title on the closed island	Şarkının adını kapalı adada göster
 Stay a thin line while music plays	Müzik çalarken ince çizgi olarak kal
-Hanging from a notch, it is as wide as the notch needs.	Çentikten sarkarken genişliğini çentik belirler.
 Hanging from the edge, it is as tall as the menu bar.	Kenardan sarkarken menü çubuğu kadar yüksektir.
 Thin line width	İnce çizgi genişliği
-Hanging from a notch, the line is the notch itself.	Çentikten sarkarken çizgi, çentiğin kendisidir.
 Room for pictures	Resimler için yer
 At 0 no picture is kept.	0 ise hiç resim saklanmaz.
 Opens after	Açılma gecikmesi
@@ -462,7 +467,6 @@ A Bluetooth device connects	Bluetooth aygıtı bağlanınca
 A Bluetooth device goes away	Bluetooth aygıtı ayrılınca
 A Wi-Fi network is joined or left	Wi-Fi ağına bağlanınca ya da ağdan ayrılınca
 The charger is plugged in or pulled	Şarj aleti takılınca ya da çıkarılınca
-New notifications	Yeni bildirimler
 Stay for	Ekranda kalma süresi
 Player	Çalar
 Whichever plays	Hangisi çalıyorsa
@@ -497,7 +501,7 @@ Istanbul	İstanbul
 °F	°F
 A new wallpaper every day	Her gün yeni bir duvar kâğıdı
 Show the Mac's notifications	Mac'in bildirimlerini göster
-None. The bell beside an app in the Notifications tab mutes it.	Yok. Bildirimler sekmesinde bir uygulamanın yanındaki zil onu sessize alır.
+The bell beside an app in the Notifications tab mutes it.	Bildirimler sekmesinde bir uygulamanın yanındaki zil onu sessize alır.
 Reads what Notification Centre holds.	Bildirim Merkezi'ndekileri okur.
 Condu	Condu
 Your data	Verileriniz

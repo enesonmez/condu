@@ -16,7 +16,6 @@ All day	पूरे दिन
 Anime	एनीमे
 App	ऐप
 Appearance	प्रकटन
-Look	प्रकटन
 Area	क्षेत्र
 Black	काला
 Bluetooth	Bluetooth
@@ -63,7 +62,6 @@ File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
 Floating	तैरता हुआ
-Floating shape only	केवल तैरते आकार के लिए
 Fog	कोहरा
 Force end	ज़बरदस्ती बंद करें
 Forest	वन
@@ -196,7 +194,6 @@ The picture service didn't answer	चित्र सेवा ने जवा�
 The weather service didn't answer	मौसम सेवा ने जवाब नहीं दिया
 There is no room to work in	अस्थायी फ़ोल्डर नहीं बनाया जा सका
 There is no wallpaper of your own to go back to	वापस जाने के लिए आपका अपना कोई वॉलपेपर नहीं है
-These never pop up	इन ऐप्स की सूचनाएँ आइलैंड पर पॉप अप नहीं होंगी
 Thin line	पतली लाइन
 Thin line thickness	पतली लाइन की मोटाई
 This file can't be made into that format	यह फ़ाइल उस फ़ॉर्मेट में नहीं बदली जा सकती
@@ -253,7 +250,6 @@ Clear sky	साफ़ आसमान
 Mono	मोनो
 Find an app	ऐप ढूँढें
 No app matches	कोई ऐप नहीं मिला
-Assistants	असिस्टेंट
 Automatic	अपने-आप
 Nothing to do	कोई कार्य नहीं
 Which assistants the AI tab shows	AI टैब कौन से असिस्टेंट दिखाता है
@@ -437,20 +433,29 @@ Wednesday	बुधवार
 Thursday	गुरुवार
 Friday	शुक्रवार
 Only once an address for updates is set.	केवल अपडेट का पता सेट होने के बाद।
-Colours	रंग
-Automatic is black on a notch, so the two are one, and glass elsewhere.	अपने-आप: नॉच पर काला, ताकि दोनों एक दिखें, और बाकी जगह ग्लास।
 Use the Mac's accent colour	Mac का एक्सेंट रंग इस्तेमाल करें
 How much of what is behind shows through.	पीछे का कितना हिस्सा झलके।
 Hanging from the edge	किनारे से लटका हुआ
 When nothing is going on	जब कुछ न हो रहा हो
+Island	आइलैंड
+The island's colours	आइलैंड के रंग
+While the island is closed	जब आइलैंड बंद हो
+When the pointer comes	जब पॉइंटर आए
+Fine tuning	बारीक समायोजन
+Put these back	इन्हें पहले जैसा करें
+The closed island and the thin line have no sizes here: the notch of this Mac decides them.	बंद आइलैंड और पतली रेखा के आकार यहाँ नहीं हैं: वे इस Mac के नॉच से तय होते हैं।
+Show in the island	आइलैंड में दिखाएँ
+This tab has no other settings.	इस टैब में और कोई सेटिंग नहीं है।
+Show a new one on the closed island	नई सूचना बंद आइलैंड पर दिखाएँ
+Opened	खुला
+Closed	बंद
+{} s	{} से.
 Automatic is the clock, or the thin line while macOS doesn't let Condu see the menu bar's icons.	अपने-आप: घड़ी, या पतली लाइन जब तक macOS Condu को मेन्यू बार के आइकन नहीं देखने देता।
 Hide for fullscreen apps	फ़ुल स्क्रीन ऐप्स में छिपाएँ
 Show the song's title on the closed island	बंद आइलैंड पर गाने का नाम दिखाएँ
 Stay a thin line while music plays	संगीत चलते समय पतली लाइन बना रहे
-Hanging from a notch, it is as wide as the notch needs.	नॉच से लटका होने पर चौड़ाई नॉच के हिसाब से होती है।
 Hanging from the edge, it is as tall as the menu bar.	किनारे से लटका होने पर ऊँचाई मेन्यू बार जितनी होती है।
 Thin line width	पतली लाइन की चौड़ाई
-Hanging from a notch, the line is the notch itself.	नॉच से लटका होने पर नॉच ही लाइन है।
 Room for pictures	चित्रों के लिए जगह
 At 0 no picture is kept.	0 पर कोई चित्र नहीं रखा जाता।
 Opens after	खुलने में देरी
@@ -462,7 +467,6 @@ A Bluetooth device connects	Bluetooth डिवाइस कनेक्ट ह�
 A Bluetooth device goes away	Bluetooth डिवाइस डिस्कनेक्ट होने पर
 A Wi-Fi network is joined or left	Wi-Fi नेटवर्क से जुड़ने या हटने पर
 The charger is plugged in or pulled	चार्जर लगाने या निकालने पर
-New notifications	नई सूचनाएँ
 Stay for	दिखने का समय
 Player	प्लेयर
 Whichever plays	जो भी चल रहा हो
@@ -497,7 +501,7 @@ Istanbul	इस्तांबुल
 °F	°F
 A new wallpaper every day	हर दिन नया वॉलपेपर
 Show the Mac's notifications	Mac की सूचनाएँ दिखाएँ
-None. The bell beside an app in the Notifications tab mutes it.	कोई नहीं। सूचनाएँ टैब में ऐप के पास की घंटी उसे म्यूट करती है।
+The bell beside an app in the Notifications tab mutes it.	सूचनाएँ टैब में ऐप के पास की घंटी उसे म्यूट करती है।
 Reads what Notification Centre holds.	सूचना केंद्र में जो है, उसे पढ़ता है।
 Condu	Condu
 Your data	आपका डेटा

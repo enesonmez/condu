@@ -5,12 +5,12 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](ROADMAP.md).
 
-Today there are 913 unit and drawing tests and 94 end-to-end tests, on the one
+Today there are 921 unit and drawing tests and 94 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand, because they use the real internet or the
 real Mac; which, and when each was last run, is in
-[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 3,011 KB
-(3,096 KB on disk) of the 10,240 KB it may be.
+[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 3,125 KB
+(3,208 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test

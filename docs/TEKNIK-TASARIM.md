@@ -490,11 +490,27 @@ yazıldığı kalıp kullanılır.
 
 ## 14. Ayarlar penceresi
 
-`SettingsModel` (`ConduCore`) saf veridir: sayfalar, satırlar, her satırın bağlı
-olduğu tablo ve anahtar, denetim türü (anahtar, seçim, kaydırıcı, metin, klasör,
-ekran, düğme, bilgi). Klasör yazılmaz, menüden macOS'in penceresiyle seçilir;
-`FileGate.canDeliver`'ın geçirmediği klasör alınmaz ve ada bunu söyler. `SettingsController` (`ConduKit`) bunu olağan bir Mac penceresine dizer:
-solda sayfa listesi, sağda satırlar.
+`SettingsModel` (`ConduCore`) saf veridir: sayfalar, içlerindeki kutular ve
+satırlar, her satırın bağlı olduğu tablo ve anahtar, denetim türü (anahtar, seçim,
+renkler, kaydırıcı, metin, klasör, ekran, düğme, bilgi). Klasör yazılmaz, menüden macOS'in penceresiyle seçilir;
+`FileGate.canDeliver`'ın geçirmediği klasör alınmaz ve ada bunu söyler. `SettingsController` (`ConduKit`) bunu pencereye dizer: solda sayfa listesi, sağda
+kutular. Parçalar `SettingsParts.swift`'tedir.
+
+- **Denetimler AppKit'indir,** yalnızca kendilerini çizerler (`DrawnButton`,
+  `PillMenu`, `PillSliderCell`): klavye, VoiceOver ve macOS'in menüleri böylece
+  çalışır. Elle çizilen bir düğmenin açık mı kapalı mı olduğunu macOS söylemez;
+  `DrawnButton.hold` onu VoiceOver'a verir.
+- **Renkler** (`SettingsLook`) Mac'in açık ya da koyu görünümüne kendiliğinden uyar;
+  pencereye görünüm verilmez. Adanın renkleri bundan ayrıdır.
+- **Her sekmenin kendi sayfası vardır** (`SettingsPage.tab`). Listede yoktur; "Tabs"
+  seçilince en son bakılan sekmeninki açılır, ötekilere üstteki simge sırasından geçilir.
+- **Önizleme** (`IslandPreview`) adanın kendi çizim koduyla çizilir (`Placement`,
+  `IslandShape`, `Tabs`, `PopupDrawing.clock`, `IslandEdge`); yalnızca içindeki şarkı
+  uydurmadır. Bir kaydırıcı sürüklenirken yalnızca o değişir, dosyaya bırakılınca
+  yazılır.
+- **Etkisi olmayan satır gösterilmez** (`SettingsModel.idle`): çentikte kapalı adanın
+  boyutları, sarkan adada üste uzaklık. "Fine tuning" kutusu kapalı gelir; düğmesi
+  yalnızca kendi satırlarını ilk hâline döndürür.
 
 - "Uygula" düğmesi yoktur: her değişiklik `ConfigStore.set` ile hemen dosyaya
   yazılır; ada zaten dosyayı izlediği için kendiliğinden uyar.
@@ -519,20 +535,18 @@ solda sayfa listesi, sağda satırlar.
   her anahtarın bir satırı ya da satırı olmamasının yazılı bir nedeni vardır
   (`everySliderGoesAsFarAsTheFileDoes`, `everyKeyOfTheFileHasARowOrAReasonNotTo`).
 - Bir seçimin değeri yalnızca dosyada adlandırılabiliyorsa (kullanıcının kendi
-  teması, bağlı olmayan bir ekran) menü onu dosyadaki haliyle gösterir.
-- `[ai] show` ile `[notifications] mute` birer listedir; pencerede her ad bir
-  anahtardır (`assistant` ve `muted` tabloları). Boş `show` "hepsi" demek olduğu
+  teması, bağlı olmayan bir ekran) pencere onu dosyadaki adıyla gösterir.
+- `[ai] show` ile `[notifications] mute` birer listedir; pencerede her yardımcı bir
+  anahtar (`assistant` tablosu), sessize alınan her uygulama bir düğmedir (`muted`). Boş `show` "hepsi" demek olduğu
   için son yardımcı da kapatılınca `["none"]` yazılır. Sessize alınan uygulamaların
-  satırları ayarlardan çıkar (`SettingsModel.pages(config)`): kapatılan satır gider.
+  satırları ayarlardan çıkar (`SettingsModel.pages(config)`): sesi açılanın satırı gider.
 - Enlem ve boylam yazılan sayılardır (virgül de olur); boşaltılan alan `""` yazar,
   o da "verilmemiş" demektir.
 - "Start when I log in" yalnızca dosyaya yazılır; gerisi bölüm 22'de, "Oturum
   açılışında başlatma" altındadır.
 
-Sayfalar: General, Look, Tabs, Popups, Music, AI, Calendar, Clipboard, Search,
-Tools (Faz 5; ekran görüntüsü kısayolu Search sayfasından buraya taşındı,
-anahtarı `[screenshots] hotkey` aynı kaldı), Widgets, Notifications,
-Permissions, What's new, Data & about.
+Listedeki sayfalar: General, Island, Tabs, Popups, Permissions, What's new, Data &
+about. 0.4.0'a kadar on dört sayfaydı ve her sekmenin sayfası listede dururdu.
 
 "What's new" satırları uygulamayla gelir (`ConduCore/News.swift`); internete
 sorulmaz. Güncellemeden sonraki ilk açılışta `AppServices.start` bir kez pop-up
