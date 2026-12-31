@@ -26,7 +26,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 ### Tried by hand
 
 - The new Settings window, all seven pages, on 1 January 2027 on a MacBook Air with macOS
-  27.3.1 (`YA-1` to `YA-4`, `YA-6` to `YA-9`). Left: going through it with the keyboard, and VoiceOver (`YA-5`).
+  27.3.1 (`YA-1` to `YA-4`, `YA-6` to `YA-10`). Left: going through it with the keyboard, and VoiceOver (`YA-5`).
 - The update from 0.2.0 to the released 0.3.0, on 31 December 2026 in Applications on macOS 27.3.1:
   "Condu 0.3.0 is installed" came, and a click opened "What's new".
 

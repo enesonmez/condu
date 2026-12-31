@@ -94,6 +94,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings.says = { [weak self] in $0 == "action.update" ? self.map { AppServices.updateWords($0.store.config.update.feed) } : nil }
         settings.onRecording = { [weak self] on in self.map { AppServices.holdHotkeys(on, $0) } }
         settings.freeKey = { [weak self] combo in self?.options.e2eSocket != nil || Hotkeys.shared.free(combo) }
+        settings.resting = { [weak self] in self?.island.resting($0) ?? $0.idle }
         settings.wallpaper = { [weak self] in self?.island.wallpaperTheme }
         settings.pickFolder = { [weak self] done in
             self?.island.services.picker.chooseFolder { url in

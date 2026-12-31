@@ -110,6 +110,18 @@ import Testing
             grounds.append(try #require(rep.colorAt(x: rep.pixelsWide - 20, y: rep.pixelsHigh - 20)).brightnessComponent)
         }
         #expect(grounds[0] > 0.9 && grounds[1] < 0.2)
+        // Also one that is open while the Mac changes.
+        let open = Mac()
+        open.settings.prepare(page: "music")
+        let page = try #require(open.settings.window?.contentView)
+        func ground() -> CGFloat {
+            page.displayIfNeeded()
+            return page.layer?.backgroundColor.flatMap(NSColor.init(cgColor:))?.usingColorSpace(.sRGB)?.brightnessComponent ?? -1
+        }
+        app.appearance = NSAppearance(named: .aqua)
+        #expect(ground() > 0.9)
+        app.appearance = NSAppearance(named: .darkAqua)
+        #expect(ground() < 0.2)
         // The window's own buttons stand over the list, and over none of its lines.
         let mac = Mac()
         mac.draw("music", "settings/music")
@@ -489,6 +501,17 @@ import Testing
             try look("\(on)-floating", "island.shape", .string("floating"), closed: true)
             for (id, value) in [("island.shape", "auto"), ("theme", "petrol"), ("island.idle", "auto")] { mac.settings.apply(id, .string(value)) }
         }
+        // "Automatic" is the thin line where macOS doesn't let Condu see the menu bar's icons: then no clock shows here either.
+        mac.screen = Draw.notch
+        try control(NSButton.self, "preview.closed", w).performClick(nil)
+        let clock = try shot("notch-auto").dataProvider?.data as Data?
+        mac.settings.resting = { $0.idle.resolved(seesIcons: false) }
+        mac.settings.refresh()
+        #expect(try shot("notch-auto-line").dataProvider?.data as Data? != clock)
+        mac.settings.apply("island.idle", .string("line"))
+        let line = try shot("notch-line").dataProvider?.data as Data?
+        mac.settings.apply("island.idle", .string("auto"))
+        #expect(try shot("notch-auto-again").dataProvider?.data as Data? == line)
         try control(NSButton.self, "preview.open", w).performClick(nil)
         #expect(!mac.settings.previewsClosed && mac.settings.store.text.contains("shape = \"auto\""))
         #expect(try control(NSButton.self, "preview.open", w).state == .on && control(NSButton.self, "preview.closed", w).state == .off)
@@ -573,6 +596,17 @@ import Testing
         try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
         #expect(store.reset() == nil && store.config.theme == "rose" && store.shut)
+    }
+
+    /// While the list has the keyboard AppKit calls its open line "emphasized", and paints the signs in it white (seen on 1 January 2027).
+    @Test func theOpenPageKeepsItsColoursWhileTheListHasTheKeyboard() throws {
+        let (_, w) = try following("island")
+        let root = try #require(w.contentView), list = try #require(Self.all(NSTableView.self, in: root).first)
+        let row = try #require(list.rowView(atRow: 1, makeIfNecessary: true)), cell = try #require(row.subviews.lazy.compactMap { $0 as? PageCell }.first)
+        row.isEmphasized = true
+        #expect(row.isSelected && row.interiorBackgroundStyle == .normal && cell.backgroundStyle == .normal)
+        let sign = try #require(Self.all(NSImageView.self, in: cell).first)
+        #expect(sign.contentTintColor == SettingsLook.pickedSign && sign.cell?.backgroundStyle == .normal)
     }
 
     /// The island's row of signs, also those it doesn't show; each opens the settings of its tab.

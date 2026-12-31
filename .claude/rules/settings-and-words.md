@@ -28,7 +28,8 @@ paths:
    language files; `everyPageFitsInEveryLanguage` draws the row in each.
 
 A control of the window is AppKit's own and only draws itself (`SettingsParts.swift`): what is
-on or off goes through `DrawnButton.hold`, or VoiceOver doesn't say it. Colours come from
+on or off goes through `DrawnButton.hold`, or VoiceOver doesn't say it. A plain ground is a colour of its
+layer, and what is large is drawn into a picture first: a view that draws keeps as much memory as it is large. Colours come from
 `SettingsLook`, never a fixed one: the window is light or dark as the Mac is.
 
 To change a key in the file from code, use `host.setConfig(table:key:value:)`

@@ -994,6 +994,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `YA-7` Menü çubuğu simgesinin menüsünde "Tuşlar ve yardım" o sayfayı açıyor; "Kılavuz" GitHub'ı açıyor.
 - [x] `YA-8` Condu hakkında: "Döndür…" önce soruyor, vazgeçince hiçbir şey değişmiyor; onaylayınca renk ve
       boyutlar ilk hâlinde, notlar ve pano geçmişi yerinde, `config before.toml` veri klasöründe.
+- [x] `YA-10` Soldaki listede bir sayfaya tıklayınca simgesi limon (koyuda koyu) kalıyor. Erişilebilirlik izni
+      yokken "Otomatik"in önizlemesi saat değil, çentiğin kendisi; izin verilip dönülünce saat.
 - [x] `YA-9` İzinler: durum ve düğme sağda; bir izin verilince satır birkaç saniyede değişiyor. "Seçilen
       ekran" yalnızca "Aşağıda seçilen" iken görünüyor.
 - [ ] `YA-5` Klavyeyle (Sistem Ayarları, Klavye, "Klavye ile gezinme" açıkken; kapalıyken macOS Tab'ı

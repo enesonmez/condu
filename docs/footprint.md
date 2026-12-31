@@ -773,6 +773,28 @@ sekmenin hepsi dört tur açılıp kapatıldı, tek koşu:
 - **Kod değişmedi.** Sekmelerin payını boşaltmak her açılışı yavaşlatırdı; Ayarlar
   penceresini kapanınca bırakmak denenmedi, kullanıcı böyle kalmasını seçti.
 
+### Yeni Ayarlar penceresi (1 Ocak 2027)
+
+Kullanıcı, Ayarlar açılınca belleğin arttığını gördü. Test kopyası (`--e2e`), her sayfa bir kez
+gezilerek; `footprint`, çentiksiz sayılan boş veriyle:
+
+| An | 0.3.0'ın penceresi | Yenisi, ilk hâli | Yenisi, düzeltilince |
+|---|---|---|---|
+| Başlangıç | 14 MB | 14 MB | 14 MB |
+| Pencere açılınca | 31 MB | 28 MB | 25 MB |
+| Bütün sayfalardan sonra | 37 MB | 53 MB | 37 MB |
+| 13 turdan sonra | 41 MB | 51 MB | 37 MB |
+| 150 değişiklikten sonra | 41 MB | 49 MB | 37 MB |
+| Kapanınca | 41 MB | 45 MB | 37 MB |
+
+- **Ada sayfası** tek başına 33 MB ekliyordu, 14'ü ekran kartınındı: önizlemeyi AppKit onunla
+  çiziyordu. Şimdi `Painter` tek bir resim yapıyor, sayfa 13 MB ekliyor.
+- **Kutuların zeminleri** her biri kendi boyunda bir resim tutuyordu. Şimdi rengi katman
+  veriyor (`GroundView.updateLayer`).
+- **Birikme yok:** art arda turlar ve pencerenin 20 kez açılıp kapanması 1–2 MB oynatıyor.
+- **Kapanınca sayfayı bırakmak** denendi, hiçbir şey kazandırmadı; geri alındı. Kalan pay
+  AppKit'in, yazı tiplerinin ve simgelerin önbelleğidir, uygulama kapanana kadar durur.
+
 ### Etkinlik İzleyicisi'nin yanında (20 Aralık 2026)
 
 Aynı beş saniyede, 8 çekirdekte: bir uygulama Etkinlik İzleyicisi'nin ölçeğiyle

@@ -33,6 +33,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// The colours of the desktop's picture, when they are known.
     public var wallpaper: () -> Theme? = { nil }
+    /// What the island shows closed when nothing is going on: "auto" depends on what macOS lets Condu see.
+    public var resting: (IslandConfig) -> Idle = { $0.idle.resolved(seesIcons: true) }
     /// What the Mac's screens are like, the main one first.
     public var screens: () -> [ScreenInfo] = { NSScreen.screens.map(Screens.info) }
 
@@ -420,7 +422,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// The island as it is now, and the two buttons that open and close it there.
     private func stage() -> NSView {
-        let view = IslandPreview(store.config, closed: previewsClosed, on: screens().first ?? ScreenInfo(id: "none", width: 1440, height: 900)) { [weak self] in
+        let view = IslandPreview(store.config, closed: previewsClosed, on: screens().first ?? ScreenInfo(id: "none", width: 1440, height: 900),
+                                 resting: resting) { [weak self] in
             $0.resolvedTheme(wallpaper: self?.wallpaper(), systemAccent: RGBA(NSColor.controlAccentColor))
         }
         view.heightAnchor.constraint(equalToConstant: 186).isActive = true
@@ -989,6 +992,11 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         let text = tf.stringValue.trimmingCharacters(in: .whitespaces)
         // Not at once: the page is laid out anew with it, and the keyboard is on its way to the next control.
         soon { [weak self] in self?.apply(id, .string(text)) }
+    }
+
+    /// Back from System Settings, say: what the island shows may depend on what was allowed there.
+    public func windowDidBecomeKey(_ notification: Notification) {
+        preview?.needsDisplay = true
     }
 
     /// The keys go to another window now: a new combination can't come.

@@ -37,7 +37,8 @@ enum SettingsLook {
     }
 }
 
-/// A plain ground in one of the colours above, round at the corners.
+/// A plain ground in one of the colours above, round at the corners. Its layer has the colour and draws nothing: a page
+/// has some twenty of them, and each would keep a picture as large as itself.
 final class GroundView: NSView {
     var color: NSColor { didSet { needsDisplay = true } }
     let radius: Double
@@ -46,15 +47,19 @@ final class GroundView: NSView {
         (self.color, self.radius) = (color, radius)
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
+        wantsLayer = true
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError("not from a file") }
 
     override var isFlipped: Bool { true }
 
-    override func draw(_ dirty: NSRect) {
-        color.setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
+    override var wantsUpdateLayer: Bool { true }
+
+    // (Called again when the Mac goes from light to dark.)
+    override func updateLayer() {
+        layer?.backgroundColor = color.cgColor
+        layer?.cornerRadius = CGFloat(radius)
     }
 }
 
@@ -402,6 +407,8 @@ final class ClickableRow: NSView {
 final class PageRow: NSTableRowView {
     // (A line that is just made has no cell yet, and macOS stops the app that asks for it.)
     override var isSelected: Bool { didSet { subviews.lazy.compactMap { $0 as? PageCell }.first?.on = isSelected } }
+    // (While the list has the keyboard AppKit would paint what stands in the open line white.)
+    override var interiorBackgroundStyle: NSView.BackgroundStyle { .normal }
     override func drawSelection(in dirty: NSRect) {
         SettingsLook.picked.setFill()
         let r = bounds.insetBy(dx: 12, dy: 2)

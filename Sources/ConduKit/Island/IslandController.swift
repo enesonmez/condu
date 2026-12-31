@@ -390,7 +390,9 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         return i + 1
     }
 
-    private var idle: Idle { config.island.idle.resolved(seesIcons: seesIcons || !Placement.hangs(config.island)) }
+    private var idle: Idle { resting(config.island) }
+    /// What the closed island shows with `island` when nothing is going on. (Settings' preview asks too.)
+    func resting(_ island: IslandConfig) -> Idle { island.idle.resolved(seesIcons: seesIcons || !Placement.hangs(island)) }
 
     /// The tab whose doings the closed island shows. What the user started comes first; what is only coming (an event)
     /// shows where the island would show something anyway, not where the user wants a line or nothing.

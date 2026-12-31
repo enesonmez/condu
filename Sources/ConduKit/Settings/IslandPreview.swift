@@ -17,12 +17,14 @@ final class IslandPreview: NSView {
     var told: ((Config) -> Void)?
     var closed: Bool { didSet { needsDisplay = true } }
     private let theme: (Config) -> Theme
+    private let resting: (IslandConfig) -> Idle
     private let screen: ScreenInfo
 
-    init(_ config: Config, closed: Bool, on screen: ScreenInfo, theme: @escaping (Config) -> Theme) {
-        (self.config, self.closed, self.screen, self.theme) = (config, closed, screen, theme)
+    init(_ config: Config, closed: Bool, on screen: ScreenInfo, resting: @escaping (IslandConfig) -> Idle, theme: @escaping (Config) -> Theme) {
+        (self.config, self.closed, self.screen, self.resting, self.theme) = (config, closed, screen, resting, theme)
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
+        wantsLayer = true
         setAccessibilityElement(false)
     }
 
@@ -31,11 +33,18 @@ final class IslandPreview: NSView {
     override var isFlipped: Bool { true }
 
     private var size: SizeClass {
-        closed ? PresenceRules.restSize(live: false, idle: config.island.idle, musicLine: false, musicTitle: false) : .expanded
+        closed ? PresenceRules.restSize(live: false, idle: resting(config.island), musicLine: false, musicTitle: false) : .expanded
     }
 
-    override func draw(_ dirty: NSRect) {
-        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+    override var wantsUpdateLayer: Bool { true }
+
+    /// Drawn here into a picture. Left to AppKit, the graphics processor drew it, and kept 14 MB for that.
+    override func updateLayer() {
+        let scale = Double(window?.backingScaleFactor ?? 2)
+        layer?.contents = Painter.picture(width: Double(bounds.width), height: Double(bounds.height), scale: scale, theme: theme(config)) { paint($0.ctx) }.image
+    }
+
+    private func paint(_ ctx: CGContext) {
         ctx.saveGState()
         defer { ctx.restoreGState() }
         ctx.addPath(CGPath(roundedRect: bounds, cornerWidth: 18, cornerHeight: 18, transform: nil))
