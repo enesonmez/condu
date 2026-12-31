@@ -65,7 +65,7 @@ add('logo','Logo B ve renkler',brandb,3560,0,1000,400)
 for i,(n,tt,isl) in enumerate((('acik-muzik','Açık temada koyu limon: Müzik',s.MUS[0][2]),('acik-takvim','Açık temada koyu limon: Takvim',s.CAL[0][2]))): add(n,tt,frame(light(isl)),4640+i*820,0,FW,FH)
 head('h_renk','Renk ve logo',3560,-260,2640)
 y=400+380
-head('hk','Kapalıyken',0,y-260,2080); x=0
+head('hk','Kapalıyken, ve düğme adları',0,y-260,3160); x=0
 for n,tt,inner,w,h in s.EX: add(n,tt,inner,x,y,w,h); x+=w+80
 y0=y+440+400
 for k,(rid,rt,st) in enumerate(s.ROWS):

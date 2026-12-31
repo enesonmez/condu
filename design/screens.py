@@ -80,7 +80,9 @@ TD=[('liste','Liste',todo([big('3',84,x='line-height: 0.95'),t('bugün bitecek',
 
 # ---- Notlar
 def nt(n,s,on=False): return col(f'padding: 6px 12px; border-radius: 14px; flex: none; {"background: "+RA if on else ""}',t(n,13,600 if on else 500,T,EL),t(s,11.5,400,S,EL))
-NOT=[('acik','Bir not açık',island('notes',cols([nt('Pazartesi toplantısı','bugün 09:12',True),nt('Kulübedeki Wi-Fi','2 Aralık'),nt('Bahçe için fikirler','28 Kasım'),nt('Alışveriş','21 Kasım'),SP],[row('',big('Pazartesi toplantısı',22),SP,ib('trash','Notu sil',26,14)),t('– sunumu ondan önce yolla<br>– bütçeyi sor<br>– öğlen Deniz’le yemek',14.5,400,T,'line-height: 1.65; margin-top: 6px'),SP,row('',t('Kendiliğinden kaydedildi',11.5,400,S),SP,ib('plus','Yeni not',30,16,ON,A))],178,26))),
+def noted(ask=False): return island('notes',cols([nt('Pazartesi toplantısı','bugün 09:12',True),nt('Kulübedeki Wi-Fi','2 Aralık'),nt('Bahçe için fikirler','28 Kasım'),nt('Alışveriş','21 Kasım'),SP],[row('height: 28px',big('Pazartesi toplantısı',22)),t('– sunumu ondan önce yolla<br>– bütçeyi sor<br>– öğlen Deniz’le yemek',14.5,400,T,'line-height: 1.65; margin-top: 6px'),SP,row('gap: 8px',t('Kendiliğinden kaydedildi',11.5,400,S) if not ask else '',SP,btn('Bu not silinsin mi?','on',x='height: 30px; border-radius: 15px') if ask else ib('trash','Notu sil',30,15),ib('plus','Yeni not',30,16,ON,A))],178,26))
+NOT=[('acik','Bir not açık',noted()),
+ ('sil','Çöpe basınca sorar, üç saniye sonra vazgeçer',noted(True)),
  ('bos','İlk not',island('notes',col('height: 100%',big('Yeni not',22,S),row('margin-top: 8px; gap: 2px',d(f'width: 2px; height: 20px; background: {A}'),t('Bir şey yazın, kendiliğinden kaydedilir.',14.5,400,S)),SP)))]
 
 # ---- Pencere öğeleri
@@ -101,7 +103,7 @@ WID=[('durgun','Hava, sürücüler, zamanlayıcı',wid(WEA,DR,TM)),
 
 # ---- Duvar kâğıtları
 PAL=[('#5B4FB0','#E7C6FF','#3E3A86','#2A2A66'),('#B65CB8','#FFC6E4','#7C3E93','#4C2A6B'),('#C4615E','#FFE0B0','#8C3E52','#5A2A42'),('#5E9A4C','#D6FFC6','#4A6A34','#2F4A26'),('#4F83A8','#C8C0FF','#2F6470','#1C4550'),('#A8508C','#FFC0CB','#6E3570','#47264F'),('#D98B4A','#FFF0C0','#A85A3C','#6E3A34')]
-CAT=row('gap: 18px; height: 26px; flex: none; justify-content: space-between',*[t(n,13,700 if n=='Doğa' else 500,A if n=='Doğa' else S) for n in 'Sakin Anime Ghibli Doğa Uzay Şehir Minimal Bugün Fotoğraflar'.split()],ib('repeat','Her gün yeni bir duvar kâğıdı',24,14))
+CAT=row('gap: 18px; height: 26px; flex: none; justify-content: space-between',*[t(n,13,700 if n=='Doğa' else 500,A if n=='Doğa' else S) for n in 'Sakin Anime Ghibli Doğa Uzay Şehir Minimal Bugün Fotoğraflar'.split()],ib('daily','Her gün yeni bir duvar kâğıdı',26,14,T,RA))
 def wallp(sel,label,e=None,btns=''):
     small=[]
     for i in range(6): small.append(d(f'position: relative; height: 72px; border-radius: 14px; overflow: hidden; {"box-shadow: 0 0 0 2.5px "+A if i==sel else ""}',art('100%',72,c=PAL[i])))
@@ -149,8 +151,9 @@ TIM=[('bugun','Bugün',scr('5 sa 21 dk','Düne göre 38 dk az',6,[use('Tarayıc�
 def clipc(inner,foot,on=False): return col(f'width: 140px; height: 144px; border-radius: 20px; background: {"rgba(255,255,255,0.15)" if on else RA}; flex: none; overflow: hidden; box-sizing: border-box',d('flex: 1; padding: 12px 13px 0; overflow: hidden',inner),row('height: 32px; padding: 0 6px 0 13px; gap: 2px; flex: none',foot))
 def ft(s,on=False): return t(s,11.5,500,S)+SP+(ib('bell','Hatırlat',21,13,T)+ib('notes','Nota ekle',21,13,T)+ib('pin','Sabitle',21,13,T)+ib('x','Sil',21,13,T) if on else '')
 CC=[clipc(t('Salı 14:00’te bütçe toplantısı, 3. kat',14,600,T,'line-height: 1.35'),ft('şimdi',True),True),clipc(t('42 Rue de la Paix, 75002 Paris',14,600,T,'line-height: 1.35'),ft('14 dk')),clipc(art(140,100,'margin: -12px 0 0 -13px',PAL[2]),ft('Resim · 28 dk')),clipc(ic('web',18,A)+t('developer.apple.com',13.5,600,T,'margin-top: 8px; overflow-wrap: anywhere'),ft('1 sa')),clipc(t('git switch main',13,600),ft('2 sa'))]
-def clp(q,cards,all_='Tümü'): return island('clip',col('height: 100%; gap: 14px',row('gap: 6px; height: 28px; flex: none',*[btn(n,'on' if n==all_ else 'soft') for n in ('Tümü','Metin','Bağlantı','Resim','Dosya')],ib('pin','Sabitlenenler',28,14,T,RA),SP,field('Ara',q,'','width: 150px; height: 28px',None),ib('trash','Temizle',26,14)),row('gap: 10px; overflow: hidden; margin-right: -18px; align-items: flex-start',*cards)))
+def clp(q,cards,all_='Tümü',ask=False): return island('clip',col('height: 100%; gap: 14px',row('gap: 6px; height: 28px; flex: none',*[btn(n,'on' if n==all_ else 'soft') for n in ('Tümü','Metin','Bağlantı','Resim','Dosya')],ib('pin','Sabitlenenler',28,14,T,RA),SP,*([t('Sabitler kalır',12,500,S,'margin-right: 4px; white-space: nowrap'),btn('Temizlensin mi?','on')] if ask else [field('Ara',q,'','width: 150px; height: 28px',None),ib('trash','Temizle',26,14)])),row('gap: 10px; overflow: hidden; margin-right: -18px; align-items: flex-start',*cards)))
 CLI=[('gecmis','Geçmiş, üzerinde durulan kart',clp('',CC)),('arama','Arama',clp('paris',[clipc(t('42 Rue de la <span style="color: '+A+'">Paris</span>, 75002',14,600,T,'line-height: 1.35'),ft('14 dk')),clipc(t('Uçak: <span style="color: '+A+'">Paris</span> 07:40, kapı B12',14,600,T,'line-height: 1.35'),ft('dün'))])),
+ ('sil','Çöpe basınca sorar, üç saniye sonra vazgeçer',clp('',CC,ask=True)),
  ('bos','Boşken',empty('clip','Pano boş','Bir şey kopyalayın, burada kalsın. Parola yöneticilerinden gelenler kaydedilmez.'))]
 
 # ---- Bildirimler
@@ -194,4 +197,20 @@ POP=[(closed(ic('vol',17,T),d('width: 64px',bar(62,A,5)),None,92),'Ses tuşu'),(
 EX=[('kapali','Kapalı ada, sekiz hali',board(KAP,2,1000,400),1000,400),('acilir','Kendiliğinden açılanlar',board(POP,2,1000,440),1000,440)]
 hov=island('music',col('height: 100%; align-items: center; justify-content: center; gap: 4px',big('Hepsi tek tıkla',30),t('Simgeler yer değiştirmez. Üzerinde durunca adı çıkar.',13.5,400,S),t('Turuncu nokta: orada yeni bir şey var.',13.5,400,S)),hover='clip',badge=('bell','calendar'))
 nn=island('calendar',CAL[0][2].split(f'top: 42px; width: 600px; height: {IH-58}px">',1)[1].rsplit('<svg',1)[0].rsplit('</div>',1)[0],70,notch=False)
-EX2=[('sekmeler','Sekme sırası',frame(hov),FW,FH),('centiksiz','Çentiksiz ekranda',frame(nn),FW,FH)]
+CUR='<svg width="17" height="22" viewBox="0 0 17 22" aria-hidden="true" style="position: absolute; left: 62%; top: 60%; z-index: 5; pointer-events: none"><path d="M1 1V17L5.200 13.300 8 20 11 18.700 8.200 12.200H14Z" fill="#fff" stroke="#000" stroke-width="1.300" stroke-linejoin="round"></path></svg>'
+def named(isl,label,says,side='mid'):
+    # The button called `label`, with the pointer on it and its name below.
+    i=isl.index(f'aria-label="{label}"'); a=isl.rindex('<button',0,i); b=isl.index('</button>',i)+9
+    lit=isl[a:b].replace('background: transparent','background: '+HA).replace('background: '+RA,'background: rgba(255,255,255,0.18)').replace(f'color: {S}',f'color: {T}')
+    at={'mid':'left: 50%; transform: translateX(-50%)','right':'right: -4px','left':'left: -4px'}[side]
+    return isl[:a]+d('position: relative; flex: none',lit,CUR,d(f'position: absolute; top: calc(100% + 12px); {at}; z-index: 4',tipc(says)))+isl[b:]
+def crop(isl,x,y,w=440,h=112): return d(f'position: relative; width: {w}px; height: {h}px; border-radius: 20px; overflow: hidden; background: {BG}',d(f'position: absolute; left: {-x}px; top: {-y}px',isl))
+NAMES=[(named(WAL[0][2],'Her gün yeni bir duvar kâğıdı','Her gün yeni resim','right'),220,33,'Duvar kâğıtları'),(named(NTF[0][2],'Bu uygulamayı sustur','Bu uygulamayı sustur'),220,60,'Bildirimler'),
+ (named(CAL[0][2],'Takvimleriniz','Takvim bağla'),220,33,'Takvim'),(named(CLI[0][2],'Sabitlenenler','Sabitlenenler'),130,33,'Pano, iğne'),
+ (named(CLI[0][2],'Temizle','Geçmişi temizle','right'),220,33,'Pano, çöp'),(named(WID[0][2],'Yedek çıkar','Diski çıkar'),190,60,'Pencere öğeleri'),
+ (named(TOO[0][2],'Klasörü aç','Ekran görüntüleri klasörü'),20,33,'Araçlar')]
+ADL=desk(1000,620,d('position: absolute; left: 0; right: 0; top: 34px; display: grid; grid-template-columns: repeat(2, 440px); justify-content: center; column-gap: 40px; row-gap: 26px',*[col('align-items: center',crop(a,x,y,h=104),lab(n)) for a,x,y,n in NAMES],
+ col('align-items: center; justify-content: center; height: 104px; text-align: center; gap: 4px',big('Yarım saniye durunca',22),t('Hemen değil: fare geçerken bir şey yanıp sönmez.<br>×, +, oklar ve oynat düğmesinin adı çıkmaz.',13,500,T))))
+EX.append(('adlar','Yalnızca simge olan yedi düğmenin adı',ADL,1000,620))
+arah=island('music',col('height: 100%; align-items: center; justify-content: center; gap: 4px',big('Ara ve kısayolu',30),t('Kısayolu olan tek sekme Ara. Ayarlarda değişince burada da değişir.',13.5,400,S)),hover='search',key='⌥Space')
+EX2=[('sekmeler','Sekme sırası',frame(hov),FW,FH),('ara-adi','Ara: adı ve kısayolu',frame(arah),FW,FH),('centiksiz','Çentiksiz ekranda',frame(nn),FW,FH)]
