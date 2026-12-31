@@ -78,7 +78,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-33`). What came up was put right on the way: the text
+  (`YG-1` to `YG-4`, `YG-6` to `YG-33`, `YG-35`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
   reminder came, a reminder that counted twice, and texts that jumped as a list came to rest.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found

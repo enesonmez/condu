@@ -925,8 +925,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YG-5` Çentiksiz bir ekranda sekmeler üstte tek sıra, çizgi hapın altında.
 - [x] `YG-7` Takvim: "tea in 20 minutes" yazınca solda kalan dakika ve kenarda çizgi; dakika
       kendiliğinden ilerliyor. Hatırlatıcının üzerine gelince × çıkıyor.
-- [ ] `YG-8` Takvim: bağlı gerçek takvimlerin günü ortadaki sütunda okunuyor; başka bir güne
-      gidip "Today" ile dönülüyor. (Gün değiştirip dönmek denendi; gerçek takvimler kaldı.)
+- [x] `YG-8` Takvim: bağlı gerçek takvimlerin günü ortadaki sütunda okunuyor; başka bir güne
+      gidip "Today" ile dönülüyor.
 - [x] `YG-9` Yapılacaklar: sayı görev bitince ve saati geçince değişiyor; × üzerine gelince.
 - [x] `YG-10` İmleç: metin kutusundan düğmeye geçince, Return'e basınca ve sekme değişince ok oluyor;
       başka bir uygulama öndeyken de.
@@ -949,7 +949,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       kendiliğinden azalıyor; müzik ya da zamanlayıcı başlayınca o görünüyor, bitince geri geliyor.
 - [x] `YG-25` Zamanlayıcı bitince ve hatırlatıcının zamanı gelince açılan bildirim: yuvarlak simge; süre
       dolunca turuncu kenar. **Denenmeyen:** bağlı bir takvimde on dakika kala "In 10 min · 14:20" ve çizgi.
-- [ ] `YG-26` Müzik çalarken uzun menülü bir uygulama öne gelince çentiğin altında yalnızca çizgi kalıyor
+- [x] `YG-26` Müzik çalarken uzun menülü bir uygulama öne gelince çentiğin altında yalnızca çizgi kalıyor
       (Erişilebilirlik izni olan kopyada).
 - [x] `YG-27` Silme sorusu: Notlar'da ve Pano'da çöpe bir kez basınca soruyor, üç saniye beklenince
       vazgeçiyor, ikinci basışta siliyor; sabitlenenler kalıyor. Not yazılırken de çöpe basılabiliyor.
@@ -970,8 +970,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YG-34` README ve kılavuz GitHub'da: tur oynuyor, resimler yeni görünümde, açık ve koyu sayfada okunuyor.
 - [x] `YG-35` Çalar için izin yokken ve hiçbir şey çalmıyorken Müzik sekmesi yeni görünümde soruyor; "Allow…"
       macOS'in sorusunu getiriyor, izin verilince çalan görünüyor.
-- [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek
-      kullanıldı.)
+- [x] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.
 
 ### Güncelleme ve paket (ilk yayınla)
 
