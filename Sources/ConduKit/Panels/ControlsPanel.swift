@@ -467,7 +467,7 @@ final class ControlsPanel: Panel {
             if first || !listened { NotificationCenter.default.post(name: ControlsPanel.usedBluetooth, object: nil) }
             paceLists()
         case .dark:
-            if s.appearance.permission == .allowed { setDark(!state.dark, allowed: true) } else { askForDark(!state.dark) }
+            switchDark(!state.dark)
         case .mic:
             guard let muted = state.micMuted else {
                 openSettings(.sound)
@@ -481,24 +481,19 @@ final class ControlsPanel: Panel {
         }
     }
 
-    private func setDark(_ want: Bool, allowed: Bool) {
-        if allowed, s.appearance.setDark(want) { state.dark = want } else {
-            say(tr("macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation."))
-        }
-    }
-
-    /// The user's click: macOS may ask now. Its window waits for the answer, so in the background; the script, which must run
-    /// on the main thread, only once it is sure not to bring it up.
-    private func askForDark(_ want: Bool) {
+    /// The user's click: macOS may ask now, and its window waits for the answer. So does what then switches it.
+    private func switchDark(_ want: Bool) {
         guard !asking else { return }
         asking = true
         let appearance = s.appearance, work = s.work
         work.run { [weak self] in
-            let answer = appearance.request()
+            let may = appearance.permission == .allowed || appearance.request() == .allowed, done = may && appearance.setDark(want)
             work.main {
                 guard let self = self else { return }
                 self.asking = false
-                self.setDark(want, allowed: answer == .allowed)
+                if done { self.state.dark = want } else {
+                    self.say(tr("macOS didn't let Condu switch it. Allow System Events for Condu under Privacy & Security, Automation."))
+                }
                 self.host.redraw()
             }
         }

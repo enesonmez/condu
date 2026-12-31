@@ -6,7 +6,8 @@ kısımları yalnızca betikli ikizleriyle sınandı; gerçek macOS'e karşı he
 
 **Not (27 Aralık 2026):** çalara sorulan sorular artık `NSAppleScript` ile
 ana iş parçacığında değil, elle kurulan Apple Event'lerle arka planda gider;
-çaların düğmeleri ve karanlık mod betik olarak kaldı
+çaların düğmeleri ve karanlık mod betik olarak kaldı (31 Aralık 2026'dan beri onlar da
+elle kurulan olaylardır; `NSAppleScript` artık kullanılmaz)
 ([TEKNIK-TASARIM.md](../TEKNIK-TASARIM.md#müzik)). Erişilebilirlik izni sonradan
 verilince birkaç saniyede fark edilir. İzin isteyen yollar elle denendi
 ([TEST-PLANI.md](../TEST-PLANI.md), bölüm 9).

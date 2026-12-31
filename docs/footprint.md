@@ -549,7 +549,11 @@ milyar. Son sütun, sekme yeniden açılırken ana iş parçacığının en uzun
 - Fareyle açılıp kapanma 0,40'tan (0.2.0) 0,36 milyar komuta indi. Çubukların pencere
   sunucusuna eklediği bu kez bir çekirdeğin yaklaşık %2'siydi (sunucunun kendisi %43–46
   iken, dört tur; kaba): dokunulmadı.
-- AppleScript'in ilk yüklenişi (yaklaşık 0,1 sn) bu ölçümde yoktu: müzik vekildi.
+- AppleScript'in ilk yüklenişi bu ölçümde yoktu: müzik vekildi. Aynı gün ayrı bir programda,
+  betikler çalıştırılmadan yalnızca derletilerek ölçüldü (üçer koşu): ilk betik 40–78 ms, sonrakiler
+  1 ms'nin altında. Ana iş parçacığı bunun için artık hiç durmaz: düğmeler ve karanlık mod arka
+  planda birer Apple Event'tir. Orada kalan izin bakışı yaklaşık 10 ms'dir (yeni başlamış bir
+  programda ilki 69 ms).
 
 ### İlk ölçüm ada açıldıktan sonra (26 Aralık 2026)
 

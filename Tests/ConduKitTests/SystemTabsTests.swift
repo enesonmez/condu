@@ -1367,6 +1367,100 @@ extension FakeHost {
         #expect(ask(.spotify) == .noAnswer)
     }
 
+    /// The real buttons and the real Dark mode switch, sent to this very process: what arrives is what the apps' dictionaries name.
+    @Test func aButtonIsOneEventSentAwayFromTheMainThread() {
+        final class App: NSObject {
+            var heard: [String] = [], error: Int32 = 0, onMain = false
+            @objc func take(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+                func four(_ s: String) -> OSType { s.utf8.reduce(0) { $0 << 8 | OSType($1) } }
+                func text(_ c: OSType) -> String { String(decoding: [24, 16, 8, 0].map { UInt8(truncatingIfNeeded: c >> $0) }, as: UTF8.self) }
+                onMain = onMain || Thread.isMainThread
+                var said = text(event.eventClass) + text(event.eventID)
+                var what = event.paramDescriptor(forKeyword: four("----"))
+                while let w = what, let name = w.forKeyword(four("seld"))?.typeCodeValue, name != 0 {
+                    said += " " + text(name)
+                    what = w.forKeyword(four("from"))
+                }
+                if let v = event.paramDescriptor(forKeyword: four("data")) {
+                    said += v.descriptorType == typeIEEE64BitFloatingPoint ? " \(v.doubleValue)" : v.descriptorType == typeSInt32 ? " \(v.int32Value)" : " \(v.booleanValue)"
+                }
+                heard.append(said)
+                if error != 0 { reply.setParam(NSAppleEventDescriptor(int32: error), forKeyword: four("errn")) }
+            }
+        }
+        func four(_ s: String) -> OSType { s.utf8.reduce(0) { $0 << 8 | OSType($1) } }
+        let app = App(), events = NSAppleEventManager.shared()
+        let kinds = [("core", "setd")] + ["hook", "spfy"].flatMap { suite in ["PlPs", "Next", "Prev"].map { (suite, $0) } }
+        for (suite, event) in kinds { events.setEventHandler(app, andSelector: #selector(App.take(_:reply:)), forEventClass: four(suite), andEventID: four(event)) }
+        defer { for (suite, event) in kinds { events.removeEventHandler(forEventClass: four(suite), andEventID: four(event)) } }
+        func wait(_ start: (@escaping (Bool) -> Void) -> Void) -> Bool? {
+            var answer: Bool?
+            start {
+                #expect(Thread.isMainThread)
+                answer = $0
+            }
+            #expect(answer == nil, "the island goes on meanwhile")
+            let until = Date().addingTimeInterval(5)
+            while answer == nil, Date() < until { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+            return answer
+        }
+        for (player, commands) in [(MusicPlayer.music, [MusicCommand.playPause, .next, .previous]), (.spotify, [.playPause, .next, .previous, .seek(12.5), .seek(-3), .volume(250)])] {
+            for c in commands { #expect(wait { MacMusic.send(c, to: player, at: .currentProcess(), $0) } == true) }
+        }
+        #expect(app.heard == ["hookPlPs", "hookNext", "hookPrev", "spfyPlPs", "spfyNext", "spfyPrev", "coresetd pPos 12.5", "coresetd pPos 0.0", "coresetd pVol 100"])
+        app.heard = []
+        func dark(_ on: Bool) -> Bool? {
+            wait { done in
+                DispatchQueue.global().async {
+                    let ok = MacAppearance.setDark(on, at: .currentProcess())
+                    DispatchQueue.main.async { done(ok) }
+                }
+            }
+        }
+        #expect(dark(true) == true && dark(false) == true)
+        #expect(app.heard == ["coresetd thme aprp true", "coresetd thme aprp false"])
+        // The app says no.
+        app.error = -1743
+        #expect(wait { MacMusic.send(.next, to: .music, at: .currentProcess(), $0) } == false && dark(true) == false)
+        #expect(!app.onMain)
+    }
+
+    @Test func aButtonShowsAtOnceAndIsTakenBackWhenThePlayerDidNotTakeIt() {
+        TestClock.set()
+        defer { TestClock.reset() }
+        let host = FakeHost()
+        let (panel, source) = made(host)
+        var song = Track(player: .music)
+        (song.title, song.artist, song.durationMs, song.positionMs, song.playing) = ("Paper Boats", "The Lanterns", 214_000, 60_000, true)
+        source.players = [.music]
+        source.answers = [.music: .track(song)]
+        panel.start()
+        panel.opened()
+        source.slow = true
+        func playing() -> Bool? { panel.debugState()["playing"] as? Bool }
+        #expect(playing() == true)
+        panel.act(Action("music.play"))
+        #expect(playing() == false && source.sent == ["music playPause"], "the player's answer is still on its way")
+        source.late.removeFirst()()
+        #expect(playing() == false)
+        // Not taken: as before, and the player is asked how things are.
+        source.answers = [.music: .noAnswer]
+        let asked = source.asked.count
+        panel.act(Action("music.play"))
+        #expect(playing() == true)
+        source.late.removeFirst()()
+        #expect(playing() == false && source.asked.count == asked + 1)
+        // Two presses before the first is answered: what the second one did stands.
+        source.answers = [.music: .track(song)]
+        source.late = []
+        panel.act(Action("music.play"))
+        panel.act(Action("music.play"))
+        while !source.late.isEmpty { source.late.removeFirst()() }
+        #expect(playing() == false)
+        panel.closed()
+        panel.stop()
+    }
+
     @Test func whatHappensWhileAPlayerIsStillAnsweringIsNotUndoneByItsAnswer() {
         TestClock.set()
         defer { TestClock.reset() }
@@ -2059,18 +2153,19 @@ extension FakeHost {
         panel.act(Action("ctl.tile", "dark"))
         #expect(waiting.count == 1)
         // The answer is yes.
-        mac.darkPermission = .allowed
+        mac.darkReply = .allowed
         settle()
         #expect(mac.did == ["ask for system events", "dark true"])
         #expect(mac.isDark && panel.debugState()["dark"] as? Bool == true && panel.debugState()["note"] as? Bool == false)
-        // From then on at once.
+        // From then on without asking, but still not on the main thread: macOS takes a moment to switch.
         panel.act(Action("ctl.tile", "dark"))
-        #expect(!mac.isDark)
+        #expect(mac.isDark && waiting.count == 1)
         settle()
+        #expect(mac.did == ["ask for system events", "dark true", "dark false"] && !mac.isDark)
         // The answer is no: no script that would bring up the question once more, and the tab says how to allow it.
         mac.darkPermission = .unknown
         panel.act(Action("ctl.tile", "dark"))
-        mac.darkPermission = .refused
+        mac.darkReply = .refused
         waiting.removeFirst()()
         #expect(mac.did.last == "ask for system events" && !mac.isDark)
         #expect(panel.debugState()["dark"] as? Bool == false && panel.debugState()["note"] as? Bool == true)

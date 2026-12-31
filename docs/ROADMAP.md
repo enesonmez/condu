@@ -86,9 +86,9 @@ finished only when its own states are drawn and tested as before.
       once and not at every frame, and Quick Controls opens without waiting for macOS
       ([footprint.md](footprint.md), in Turkish). The three bars beside a song stay as they
       are: measured again, roughly, they took about 2% of a core.
-- [ ] The first press of a player's button after a start, or of the Dark mode switch,
-      makes the island wait about 0.1 s while macOS loads AppleScript: send the events
-      by hand in the background, as the questions to the players already are.
+- [x] The first press of a player's button after a start, or of the Dark mode switch,
+      no longer holds the island up while macOS loads AppleScript: they are plain Apple
+      events now, sent in the background.
 - [ ] The README's pictures, the tour and the guide show it.
 
 ### 0.4.0: Condu explains itself

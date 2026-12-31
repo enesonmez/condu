@@ -6,10 +6,9 @@
 // "yes" in macOS' own Automation question, once per player; without it the
 // tab shows what the notices say and tells how to allow the rest.
 //
-// The questions are the events AppleScript would send, made by hand: it runs on
-// the main thread only, and Spotify takes some 150 ms for its ten answers. A
-// button is one event, over in a millisecond or two, and still a script (whose
-// compiling takes some 50).
+// They are the events AppleScript would send, made by hand (`Automation`): it
+// runs on the main thread only, needs 40 to 80 ms there for its first script, and
+// Spotify takes some 150 ms for its ten answers.
 //
 // A player is never started from here: nothing is said to one that isn't
 // running. What plays in a browser can't be seen: macOS has no public way.
@@ -43,8 +42,8 @@ public protocol MusicSource: AnyObject {
     /// Asks the player itself. Only with the permission: without it macOS would ask the user. Called on the
     /// main thread and answered there, but later: the player may have gone on meanwhile.
     func ask(_ player: MusicPlayer, _ answered: @escaping (MusicAnswer) -> Void)
-    /// False when the player didn't take it (not running, not allowed).
-    func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool
+    /// Answers false when the player didn't take it (not running, not allowed); on the main thread, like `ask`.
+    func send(_ command: MusicCommand, to player: MusicPlayer, _ answered: @escaping (Bool) -> Void)
     /// The cover of what Music plays, as a picture's bytes. Waits for the answer: never on the main thread.
     func cover() -> Data?
 }
@@ -120,52 +119,22 @@ public final class MacMusic: NSObject, MusicSource {
     }
 
     private static func wait(for player: MusicPlayer, at address: NSAppleEventDescriptor) -> MusicAnswer {
+        let get = Automation.get, code = Automation.code
+        func property(_ name: String, of song: NSAppleEventDescriptor? = nil) -> NSAppleEventDescriptor { Automation.property(name, of: song) }
         do {
             let states = ["kPSS": "stopped", "kPSP": "playing", "kPSp": "paused"]
-            let told = try get(property("pPlS"), at: address).enumCodeValue
+            let told = try get(property("pPlS"), address).enumCodeValue
             let state = states.first { code($0.key) == told }?.value ?? ""
             guard state != "stopped" else { return answer([state], error: 0, from: player) }
             // The song itself, not "the current one" each time: that could be another one by the next question.
-            let song = try get(property("pTrk"), at: address)
+            let song = try get(property("pTrk"), address)
             var asked = [property("pPos"), property("pDur", of: song), property("pVol"),
                          property("pnam", of: song), property("pArt", of: song), property("pAlb", of: song)]
             if player == .spotify { asked.append(property("aUrl", of: song)) }
-            return answer([state] + (try asked.map { value(try get($0, at: address)) }), error: 0, from: player)
+            return answer([state] + (try asked.map { value(try get($0, address)) }), error: 0, from: player)
         } catch {
             return answer(nil, error: (error as NSError).code, from: player)
         }
-    }
-
-    // MARK: Apple events, with the codes of the players' own dictionaries (`sdef`)
-
-    private static func code(_ four: String) -> OSType { four.utf8.reduce(0) { $0 << 8 | OSType($1) } }
-
-    /// What is asked for: a `want`, named by `data` in the way `form` says, of `container` (the app, if none).
-    private static func thing(_ want: String, _ form: String, _ data: NSAppleEventDescriptor,
-                              of container: NSAppleEventDescriptor?) -> NSAppleEventDescriptor {
-        let record = NSAppleEventDescriptor.record()
-        record.setDescriptor(NSAppleEventDescriptor(typeCode: code(want)), forKeyword: AEKeyword(keyAEDesiredClass))
-        record.setDescriptor(NSAppleEventDescriptor(enumCode: code(form)), forKeyword: AEKeyword(keyAEKeyForm))
-        record.setDescriptor(data, forKeyword: AEKeyword(keyAEKeyData))
-        record.setDescriptor(container ?? .null(), forKeyword: AEKeyword(keyAEContainer))
-        return record.coerce(toDescriptorType: typeObjectSpecifier) ?? record
-    }
-
-    private static func property(_ name: String, of container: NSAppleEventDescriptor? = nil) -> NSAppleEventDescriptor {
-        thing("prop", "prop", NSAppleEventDescriptor(typeCode: code(name)), of: container)
-    }
-
-    /// Asks for one thing and waits for it, two seconds at most.
-    private static func get(_ what: NSAppleEventDescriptor, at address: NSAppleEventDescriptor) throws -> NSAppleEventDescriptor {
-        let event = NSAppleEventDescriptor(eventClass: AEEventClass(kAECoreSuite), eventID: AEEventID(kAEGetData), targetDescriptor: address,
-                                           returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
-        event.setParam(what, forKeyword: keyDirectObject)
-        let reply = try event.sendEvent(options: .defaultOptions, timeout: 2)
-        guard let given = reply.paramDescriptor(forKeyword: keyDirectObject) else {
-            let error = reply.paramDescriptor(forKeyword: AEKeyword(keyErrorNumber))?.int32Value ?? Int32(errAEDescNotFound)
-            throw NSError(domain: NSOSStatusErrorDomain, code: Int(error))
-        }
-        return given
     }
 
     private static func value(_ item: NSAppleEventDescriptor) -> Any {
@@ -184,17 +153,35 @@ public final class MacMusic: NSObject, MusicSource {
         return values.first as? String == "stopped" ? .nothing : .noAnswer
     }
 
-    public func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool {
-        guard running(player), let script = NSAppleScript(source: MusicLogic.script(command, for: player)) else { return false }
-        var error: NSDictionary?
-        script.executeAndReturnError(&error)
-        return error == nil
+    /// A button doesn't wait for the questions' answers, only for the button before it.
+    private static let buttons = DispatchQueue(label: "dev.condu.mac.music.buttons", qos: .userInitiated)
+
+    public func send(_ command: MusicCommand, to player: MusicPlayer, _ answered: @escaping (Bool) -> Void) {
+        guard running(player) else { return answered(false) }
+        MacMusic.send(command, to: player, at: NSAppleEventDescriptor(bundleIdentifier: player.bundleID), answered)
+    }
+
+    /// (Internal, for the tests, which answer themselves.)
+    static func send(_ command: MusicCommand, to player: MusicPlayer, at address: NSAppleEventDescriptor, _ answered: @escaping (Bool) -> Void) {
+        buttons.async {
+            let suite = player == .music ? "hook" : "spfy"
+            let taken: Void? = try? {
+                switch command {
+                case .playPause: try Automation.tell(suite, "PlPs", at: address)
+                case .next: try Automation.tell(suite, "Next", at: address)
+                case .previous: try Automation.tell(suite, "Prev", at: address)
+                case .seek(let seconds): try Automation.set(Automation.property("pPos"), to: NSAppleEventDescriptor(double: max(0, seconds)), at: address)
+                case .volume(let v): try Automation.set(Automation.property("pVol"), to: NSAppleEventDescriptor(int32: Int32(clamp(v, 0, 100))), at: address)
+                }
+            }()
+            DispatchQueue.main.async { answered(taken != nil) }
+        }
     }
 
     public func cover() -> Data? {
         guard running(.music) else { return nil }
-        let first = MacMusic.thing("cArt", "indx", NSAppleEventDescriptor(int32: 1), of: MacMusic.property("pTrk"))
-        let given = try? MacMusic.get(MacMusic.property("pRaw", of: first), at: NSAppleEventDescriptor(bundleIdentifier: MusicPlayer.music.bundleID))
+        let first = Automation.thing("cArt", "indx", NSAppleEventDescriptor(int32: 1), of: Automation.property("pTrk"))
+        let given = try? Automation.get(Automation.property("pRaw", of: first), at: NSAppleEventDescriptor(bundleIdentifier: MusicPlayer.music.bundleID))
         return given.flatMap { $0.data.count > 64 ? $0.data : nil }
     }
 }
@@ -256,9 +243,11 @@ public final class ScriptedMusic: MusicSource {
         return answer
     }
 
-    public func send(_ command: MusicCommand, to player: MusicPlayer) -> Bool {
+    public func send(_ command: MusicCommand, to player: MusicPlayer, _ answered: @escaping (Bool) -> Void) {
         if permission(player) == .unasked { surprises += 1 }
-        guard permission(player) == .allowed, ![.notAllowed, .noAnswer].contains(answers[player]) else { return false }
+        let takes = permission(player) == .allowed && ![.notAllowed, .noAnswer].contains(answers[player])
+        defer { if slow { late.append { answered(takes) } } else { answered(takes) } }
+        guard takes else { return }
         switch command {
         case .playPause: sent.append("\(player.rawValue) playPause")
         case .next: sent.append("\(player.rawValue) next")
@@ -266,7 +255,6 @@ public final class ScriptedMusic: MusicSource {
         case .seek(let s): sent.append("\(player.rawValue) seek \(Int(s.rounded()))")
         case .volume(let v): sent.append("\(player.rawValue) volume \(v)")
         }
-        return true
     }
 
     public func cover() -> Data? { art }

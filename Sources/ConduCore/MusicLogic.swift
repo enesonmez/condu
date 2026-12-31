@@ -186,21 +186,6 @@ public enum MusicLogic {
         return out
     }
 
-    // MARK: What is said to a player (AppleScript)
-
-    /// Never waits long for a player that doesn't answer.
-    public static func script(_ command: MusicCommand, for player: MusicPlayer) -> String {
-        let line: String
-        switch command {
-        case .playPause: line = "playpause"
-        case .next: line = "next track"
-        case .previous: line = "previous track"
-        case .seek(let seconds): line = "set player position to \(String(format: "%.1f", max(0, seconds)))"
-        case .volume(let v): line = "set sound volume to \(clamp(v, 0, 100))"
-        }
-        return "with timeout of 2 seconds\ntell application id \"\(player.bundleID)\" to \(line)\nend timeout"
-    }
-
     /// Whether a cover's address is one of Spotify's own picture hosts.
     public static func artAllowed(_ address: String) -> Bool {
         guard NetRules.allowed(address), let host = URLComponents(string: address)?.host?.lowercased() else { return false }

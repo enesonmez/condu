@@ -26,7 +26,7 @@ page describes that model as it is in the code today.
   presentation or a PDF into Word if the user installed LibreOffice in `/Applications`, and
   macOS' own `/usr/bin/ditto` to unpack an update (see "Updates"). There is
   no `osascript`, no shell and no other program; at launch and at rest it
-  starts none. AppleScript is run inside the app. See "How Condu starts a
+  starts none. See "How Condu starts a
   program and writes for the user".
 - It never brings up a macOS permission question on its own, and no feature
   stops working for the rest of the app when a permission is missing (see
@@ -50,7 +50,7 @@ page describes that model as it is in the code today.
 ## Why not the App Sandbox
 
 With the App Sandbox on, macOS would give this guarantee. It cannot be used:
-asking Music/Spotify through AppleScript, reading Notification Centre and
+asking Music/Spotify with Apple Events, reading Notification Centre and
 catching the volume keys are not possible inside the sandbox. The three layers
 below stand in its place. The decision and the options that were weighed:
 [docs/adr/0004-sandbox-yerine-filegate.md](docs/adr/0004-sandbox-yerine-filegate.md)
@@ -207,7 +207,7 @@ to (its preferences, for one).
 - It has two entitlements. Each only lets macOS bring up its question, which
   the hardened runtime otherwise refuses in silence; the user still decides.
   - `com.apple.security.automation.apple-events`: for sending Apple Events to
-    Music, Spotify and System Events (see "AppleScript"). macOS asks once for
+    Music, Spotify and System Events (see "Apple Events"). macOS asks once for
     each of the three, before the first event goes out.
   - `com.apple.security.personal-information.location`: for the names of Wi-Fi
     networks.
@@ -250,8 +250,8 @@ the last column says:
 | Mutes or unmutes the microphone | Core Audio (the default input device's mute) | the Microphone tile |
 | Switches Wi-Fi on or off | CoreWLAN (`CWInterface.setPower`) | the switch at the top of the Wi-Fi list |
 | Connects or disconnects a paired Bluetooth device | IOBluetooth (`openConnection`, `closeConnection`) | "Connect" or "Disconnect" beside a device in the Bluetooth list |
-| Switches the Mac between light and dark | an Apple Event to System Events (see "AppleScript") | the Dark mode tile |
-| Tells Music or Spotify to play, pause, skip, seek or set its own volume | an Apple Event to that player (see "AppleScript") | the buttons, the seek line and the volume line in the Music tab |
+| Switches the Mac between light and dark | an Apple Event to System Events (see "Apple Events") | the Dark mode tile |
+| Tells Music or Spotify to play, pause, skip, seek or set its own volume | an Apple Event to that player (see "Apple Events") | the buttons, the seek line and the volume line in the Music tab |
 | Takes the volume and mute keys from macOS | a `CGEventTap` (see "The event tap") | at start and when the settings change, only if the user added Condu under Accessibility and `[popups] volume` and `take_volume_keys` are on |
 | Asks an app to quit, or forces it | `NSRunningApplication.terminate()`, `forceTerminate()` (see "Ending an app") | "End", and after it "Force end", in the Task Manager |
 | Starts macOS' screenshot tool and saves its picture | `screencapture` through `Run.swift`; the file through `FileGate.deliver` into `~/Pictures/Screenshots` (or `[screenshots] folder`) | **Area** or **Screen** in the Tools tab, or the screenshot key |
@@ -293,38 +293,36 @@ that is replaced by a scripted one, and which of them have been tried against
 the real thing is in [docs/STATUS.md](docs/STATUS.md), "Not proven
 yet".
 
-### AppleScript
+### Apple Events
 
-- Scripts are run inside the app with `NSAppleScript`. No process is started
-  and `osascript` is not used. What is asked of a player goes as the plain Apple
-  events such a script would send (`MacMusic.ask`, `cover`), so that waiting for
-  the answer does not hold up the island; everything below holds for them too.
+- Condu sends the plain Apple Events that an AppleScript would send, from inside
+  the app (`System/Automation.swift`). No script is run, no process is started
+  and `osascript` is not used.
 - There are exactly three addressees: Apple's Music (`com.apple.Music`),
-  Spotify (`com.spotify.client`) and System Events. The texts are fixed in
-  the code (`MusicLogic.script` and the script in `MacAppearance`), and so are
-  the questions to a player; the only things put into the scripts are a
-  number of seconds for seeking, a volume from 0 to 100, and `true` or
-  `false` for dark mode. Nothing the user typed and nothing that came from
-  the internet or from a player becomes part of a script.
-- **A player is never started.** Before any script Condu looks whether that
+  Spotify (`com.spotify.client`) and System Events. The events are fixed in
+  the code (`MacMusic` and `MacAppearance`); the only things put into them are a
+  number of seconds for seeking, a volume from 0 to 100, and yes or no for dark
+  mode. Nothing the user typed and nothing that came from the internet or from a
+  player becomes part of one, but the song a player has just named, when that
+  player is asked about it.
+- **A player is never started.** Before any event Condu looks whether that
   player runs; one that does not is not addressed. (System Events is macOS'
   own helper without a window; Condu has macOS start it, in the background,
   when the Dark mode tile is pressed and it isn't running.)
-- A player is asked only once the user has allowed it. Before every script
+- A player is asked only once the user has allowed it. Before every event
   Condu looks whether it may (`AEDeterminePermissionToAutomateTarget` without
   asking); macOS' question comes only from "Allow…" in the Music tab or in
   Settings, or one of the player's buttons. Until then only the notices the
   players send to every app are used. System Events is told to switch only when
-  the Dark mode tile is pressed, and the script runs only once macOS has said
+  the Dark mode tile is pressed, and only once macOS has said
   yes: the question, which "Allow…" in Settings can bring up too, is waited for
   in the background.
-- Scripts run on the main thread, as Apple requires, with a timeout written
-  into each (2 seconds for the players, 3 for System Events), so a player
-  that does not answer cannot hold the app for long.
+- Every answer is waited for in the background, 2 seconds at most for the players
+  and 3 for System Events, so an app that does not answer never holds the island up.
 - macOS asks the user once per addressee (Automation). If the answer is no,
   macOS gives error -1743: the Music tab then shows what the notices say and
   how to allow the rest, the Dark mode tile says macOS did not let it, and
-  nothing is shown as done.
+  what a button showed is taken back.
 - What comes back from a player is treated as data: text is drawn, numbers
   are clamped, the cover is decoded as a picture. A cover's address from
   Spotify is fetched only if it is https and on one of Spotify's own picture

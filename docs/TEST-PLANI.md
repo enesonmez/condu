@@ -956,6 +956,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       ve bildirimin zili.
 - [x] `YG-29` Hız: Ara, Duvar kâğıtları ve Görev Yöneticisi akıcı kayıyor, yazılar kutularıyla duruyor, simgeler ve resimler net;
       Hızlı denetimler takılmadan açılıyor, Wi-Fi'ın adı ve bağlı Bluetooth aygıtı yerinde.
+- [x] `YG-30` İlk basış: Condu yeni açılmışken müzikte çal/duraklat, sonraki, önceki, ileri sarma ve
+      ses hemen işliyor ve çalar uyuyor; Karanlık mod çeviriyor ve geri çeviriyor.
 - [ ] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor. (Petrol seçilerek
       kullanıldı.)
 

@@ -471,17 +471,23 @@ final class MusicPanel: Panel {
             allow(t.player) { [weak self] in self?.send(command) }
             return
         }
-        guard source.send(command, to: t.player) else {
-            // Not taken: asked again, which also tells whether Condu is allowed at all.
-            refresh(t.player)
-            changed()
-            return
-        }
+        // Shown as done at once: the player's answer takes a moment, and is nearly always yes.
         news[t.player, default: 0] += 1
+        let then = news[t.player]
         tracks[t.player] = MusicLogic.after(command, t, nowMs: nowMs)
         lastShown = nil
         changed()
-        if command == .next || command == .previous { expectChange(t.player, from: t.key) }
+        source.send(command, to: t.player) { [weak self] taken in
+            guard let self = self else { return }
+            guard taken else {
+                // Not taken: as it was, and asked again, which also tells whether Condu is allowed at all.
+                if then == self.news[t.player] { self.tracks[t.player] = t }
+                self.refresh(t.player)
+                self.changed()
+                return
+            }
+            if command == .next || command == .previous { self.expectChange(t.player, from: t.key) }
+        }
     }
 
     override func act(_ action: Action) {

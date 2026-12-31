@@ -116,8 +116,8 @@ test says (`say…`: something changed). What it is told, and what a test reads:
   anything, no event tap is made, no app is ended, the user's Notification Centre
   is never read. That is what the scripted adapters are for.
 - No test makes macOS ask for a permission: `CGRequestScreenCaptureAccess`,
-  `requestWhenInUseAuthorization`, IOBluetooth and `NSAppleScript` never run
-  (`MacMusic.ask` only against the test's own process); Accessibility is only
+  `requestWhenInUseAuthorization`, IOBluetooth never run, and Apple events go
+  only to the test's own process (`MacMusic.ask`, `send`, `MacAppearance.setDark`); Accessibility is only
   looked at (`Trust.full`).
 - A test that needs a permission runs only if the user has given it; otherwise
   it is reported as "waiting for permission", not counted as passed.

@@ -521,8 +521,8 @@ public final class MacPower: PowerSource {
 
 public protocol AppearanceSource: AnyObject {
     var dark: Bool { get }
-    /// Switches the Mac between light and dark, on the main thread. False when it didn't work.
-    /// Only once it is allowed: otherwise macOS asks the user, and the main thread waits for the answer.
+    /// Switches the Mac between light and dark. False when it didn't work. Waits for the answer: never on the main
+    /// thread, and only once it is allowed: otherwise macOS asks the user.
     func setDark(_ dark: Bool) -> Bool
     /// Whether Condu may tell System Events to. Never makes macOS ask; `unknown` while System Events isn't running.
     var permission: Permission { get }
@@ -542,8 +542,7 @@ public final class MacAppearance: AppearanceSource {
         return Automation.look(MacAppearance.systemEvents, asking: true)
     }
 
-    /// While System Events isn't running, macOS neither says nor asks whether it may be told something; the script would start
-    /// it, and the question would come up on the main thread after all.
+    /// While System Events isn't running, macOS neither says nor asks whether it may be told something.
     private func start() {
         guard NSRunningApplication.runningApplications(withBundleIdentifier: MacAppearance.systemEvents).isEmpty,
               let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: MacAppearance.systemEvents) else { return }
@@ -561,14 +560,14 @@ public final class MacAppearance: AppearanceSource {
     }
 
     public func setDark(_ dark: Bool) -> Bool {
-        let source = """
-        with timeout of 3 seconds
-        tell application "System Events" to tell appearance preferences to set dark mode to \(dark ? "true" : "false")
-        end timeout
-        """
-        var error: NSDictionary?
-        NSAppleScript(source: source)?.executeAndReturnError(&error)
-        return error == nil
+        MacAppearance.setDark(dark, at: NSAppleEventDescriptor(bundleIdentifier: MacAppearance.systemEvents))
+    }
+
+    /// (Internal, for the tests, which answer themselves.)
+    static func setDark(_ dark: Bool, at address: NSAppleEventDescriptor) -> Bool {
+        // "dark mode of appearance preferences"
+        let what = Automation.property("thme", of: Automation.property("aprp"))
+        return (try? Automation.set(what, to: NSAppleEventDescriptor(boolean: dark), at: address, seconds: 3)) != nil
     }
 }
 
@@ -611,6 +610,8 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public var refusesDark = false
     /// What macOS says about System Events.
     public var darkPermission = Permission.allowed
+    /// What the user answers when macOS asks; nil for what `darkPermission` says already.
+    public var darkReply: Permission?
     public var isTrusted = false
     /// Everything that was asked of the Mac, in order.
     public private(set) var did: [String] = []
@@ -737,6 +738,7 @@ public final class ScriptedControls: AudioSource, WifiSource, AppearanceSource, 
     public var permission: Permission { darkPermission }
     public func request() -> Permission {
         did.append("ask for system events")
+        darkPermission = darkReply ?? darkPermission
         return darkPermission
     }
 

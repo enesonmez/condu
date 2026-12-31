@@ -64,13 +64,15 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   under it.
 - Small text on two lines could lose its second one.
 - Texts and symbols in a list still jumped a little when it came to rest.
+- The first press of a player's button, or of Dark mode, held the island up for a moment
+  (some 40 to 80 ms), and a player that didn't answer for up to two seconds.
 - A reminder was counted twice on the closed island, by the Calendar and by the Notifications.
 - ⌘Z after another note was opened, one was deleted or another tab was shown could end Condu.
 
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-29`). What came up was put right on the way: the text
+  (`YG-1` to `YG-4`, `YG-7`, `YG-9` to `YG-25`, `YG-27` to `YG-30`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
   reminder came, a reminder that counted twice, and texts that jumped as a list came to rest.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found

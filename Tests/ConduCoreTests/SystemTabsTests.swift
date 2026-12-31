@@ -472,17 +472,6 @@ private func app(_ name: String) -> FrontApp {
         #expect(MusicLogic.after(.previous, track(at: 0, pos: 500), nowMs: 1000).positionMs == 1500)
     }
 
-    @Test func whatIsSaidToAPlayerNamesItByItsIdentifierAndNeverWaitsLong() {
-        for player in MusicPlayer.allCases {
-            for c in [MusicCommand.playPause, .next, .previous, .seek(12.34), .volume(250)] {
-                let s = MusicLogic.script(c, for: player)
-                #expect(s.contains("application id \"\(player.bundleID)\"") && s.contains("with timeout of 2 seconds"))
-            }
-        }
-        #expect(MusicLogic.script(.seek(12.34), for: .music).contains("set player position to 12.3"))
-        #expect(MusicLogic.script(.volume(250), for: .spotify).contains("set sound volume to 100"))
-    }
-
     @Test func aCoverIsFetchedOnlyFromSpotifysOwnPictureHosts() {
         #expect(MusicLogic.artAllowed("https://i.scdn.co/image/ab67616d0000b273"))
         #expect(MusicLogic.artAllowed("https://image-cdn-ak.spotifycdn.com/image/x"))

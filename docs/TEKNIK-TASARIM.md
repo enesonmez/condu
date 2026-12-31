@@ -36,10 +36,8 @@ için kullanıldığı bölüm 17'deki bağdaştırıcı tablosundadır.
   (kuyruk `.main`) ile yapılır.
 - Yavaş iş (ağ, resim okuma ve kesme, disk taraması; Faz 4 ile Mac'in
   ölçülmesi, ağ taraması, Bluetooth bağlama, Bildirim Merkezi'nin okunması)
-  arka `DispatchQueue`'da yapılır ve sonucu ana kuyruğa döner. Tek istisna
-  AppleScript'tir: `NSAppleScript` ana iş parçacığında çalışmak zorundadır;
-  bu yüzden her betiğin içinde kısa bir zaman aşımı vardır ve çalarlara soru betikle
-  sorulmaz (bölüm 20). Bunun olağan yolu `Work`'tür (bölüm 19): `work.run` arka
+  arka `DispatchQueue`'da yapılır ve sonucu ana kuyruğa döner. Uygulamalara
+  gönderilen Apple Event'ler de yanıtını orada bekler (bölüm 20). Bunun olağan yolu `Work`'tür (bölüm 19): `work.run` arka
   planda, `work.inTurn` sırayla tek tek, `work.main` ana kuyruğa dönüş. Uygulama
   listesinin okunması, sürücü çıkarma, çalara sorulan sorular ve küçük filmin
   kodlanması kendi kuyruklarındadır. `PanelHost.redraw()`, `show(_:)` ve
@@ -629,7 +627,7 @@ bağdaştırıcılar:
 | `services.work` | `Work` (testte `Work.inline`) | `DispatchQueue` |
 | `services.desktop` | `Desktop` → `MacDesktop` (testte `MemoryDesktop`) | `NSWorkspace.desktopImageURL`, `setDesktopImageURL` |
 | `services.lyrics` | `LyricsSource` | `net` ve `work` üzerinden LRCLIB; Müzik sekmesi çağırır |
-| `services.music` | `MusicSource` → `MacMusic` (testte `ScriptedMusic`) | çalarların dağıtık bildirimleri; Apple Event (`NSAppleEventDescriptor`), düğmeler için `NSAppleScript` |
+| `services.music` | `MusicSource` → `MacMusic` (testte `ScriptedMusic`) | çalarların dağıtık bildirimleri; Apple Event (`NSAppleEventDescriptor`) |
 | `services.audio` | `AudioSource` → `MacAudio` | Core Audio: ana ses düzeyi, sessiz, varsayılan çıkış ve giriş, dinleyiciler |
 | `services.wifi` | `WifiSource` → `MacWifi` | CoreWLAN: güç, ağ adı, tarama; CoreLocation yalnızca adlar için izin sormak |
 | `services.bluetooth` | `BluetoothSource` → `MacBluetooth` | IOBluetooth: eşleşmiş aygıtlar, bağla, ayır, bağlanma/ayrılma bildirimleri |
@@ -1154,7 +1152,7 @@ Koddaki karşılığı:
   `AEDeterminePermissionToAutomateTarget`), Bluetooth için
   `CBManager.authorization`. Neden hatırlanmadığı aynı bölümdedir.
 - "İzin yok" yanıtı tahmin edilmez, okunur: çalarlarda `permission` ve
-  AppleScript'te macOS'in -1743 hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
+  Apple Event'te macOS'in -1743 hatası (`MusicAnswer.notAllowed`), Wi-Fi'de `namesAllowed`, tuşlarda
   `trusted`, bildirimlerde `NoticeProblem.needsAccess`.
 
 ### Birkaç dinleyicili kaynaklar: `Watchers`
@@ -1185,8 +1183,8 @@ jetonsuz, düz `watch`/`unwatch` kullanır.
 2. **Apple Event** (uygulamanın içinde; süreç başlatılmaz). Bildirimin
    söylemediği şeyler (parçadaki tam yer, kapak, çaların sesi) bir AppleScript'in
    göndereceği olaylarla, arka planda sorulur (`MacMusic.ask`, `cover`); düğmeler
-   (çal/duraklat, önceki, sonraki, ileri sarma, ses) birer betiktir
-   (`NSAppleScript`). macOS her çalar için bir kez Otomasyon sorusu sorar.
+   de (çal/duraklat, önceki, sonraki, ileri sarma, ses) birer olaydır
+   (`MacMusic.send`). macOS her çalar için bir kez Otomasyon sorusu sorar.
 
 Kurallar:
 
@@ -1210,22 +1208,22 @@ Kurallar:
 - **Açılış çaları beklemez.** Sekme açılınca çalara ada yerleştikten sonra
   sorulur: gösterilecek bir parça varsa 0,4 saniye sonra, yoksa ana kuyruğun bir
   sonraki turunda. O arada ada kapanırsa sorulmaz.
-- **Çalışmayan çalara hiçbir şey söylenmez.** `tell application` çalışmayan
-  uygulamayı başlatırdı; her betikten önce `running(player)` bakılır.
-- **Yanıt arka planda beklenir.** `NSAppleScript` ana iş parçacığında çalışmak
-  zorundadır, Spotify ise her değeri yaklaşık bir karede verir: sorular betikle
-  gitse ada o kadar dururdu, yanıt vermeyen bir çalarda iki saniye. Sorular bu
+- **Çalışmayan çalara hiçbir şey söylenmez:** her olaydan önce `running(player)`
+  bakılır.
+- **Yanıt arka planda beklenir.** Spotify her değeri yaklaşık bir karede verir; ana iş
+  parçacığında beklense ada o kadar dururdu, yanıt vermeyen bir çalarda iki saniye. Sorular bu
   yüzden elle kurulan Apple Event'lerdir, bir kuyrukta sırayla gider; her biri en
   çok iki saniye bekler. Yanıt yoldayken gelen bildirim ya da basılan düğme daha
   yenidir (`news`): eskiyen yanıt atılır ve çalara yeniden sorulur, başka bir
   parça duyulduysa onun kendi sorusu vardır.
-- Düğmelerin betikleri `MusicLogic.script` içindedir ve çaları paket kimliğiyle
-  anar. İçlerine giren tek değişkenler ileri sarma saniyesi ve 0–100 arası
-  sestir. Her betik `with timeout of 2 seconds` ile sarılıdır.
+- **Düğmeler** kendi kuyruklarında gider, soruların yanıtını beklemez. Basılan hemen
+  gösterilir; çalar almazsa eski hâline döner. İçlerine giren tek değişkenler ileri sarma
+  saniyesi ve 0–100 arası sestir. `NSAppleScript` kullanılmaz: ilk betiğini ana iş
+  parçacığında 40–80 ms'de hazırlıyordu.
 - **İzin yoksa** (-1743) çalar `refused` kümesine girer: sekme bildirimlerin
   söylediğini göstermeye devam eder, altında nasıl izin verileceğini yazar ve
-  Otomasyon sayfasını açan düğmeyi çizer. Çalara ulaşamayan bir düğme ekranda
-  hiçbir şeyi değiştirmez (`send` başarısızsa `refresh` ile yeniden sorulur).
+  Otomasyon sayfasını açan düğmeyi çizer. Çalara ulaşamayan bir düğmenin gösterdiği
+  geri alınır (`send` başarısızsa `refresh` ile yeniden sorulur).
 - **Yanıt vermeyen çaların parçası unutulmaz** (`MusicAnswer.noAnswer`: süre
   aşımı ya da -1743 dışında bir hata). Son bilinen gösterilir; bildirimi başka
   bir parça söylediyse çalara "sonraki"deki gibi yeniden sorulur. Parça yalnızca
@@ -1291,7 +1289,7 @@ bağdaştırıcılar (`System/Controls.swift`; `MacKeys` `Keys.swift`'te,
 | `MacBluetooth` | IOBluetooth | denetleyicinin gücü, eşleşmiş aygıtlar (ad, adres, bağlı mı), bağlanma/ayrılma bildirimleri | aygıt bağlantısı (`openConnection`, `closeConnection`; arka planda) |
 | `MacWireless` | I/O Registry (`IOServiceAddMatchingNotification`), Core Audio (`kAudioDevicePropertyTransportType`) | Bluetooth'la bağlı klavye, fare, kulaklık ve hoparlörler: her biri için yalnızca iki bakışı karşılaştırmaya yarayan bir işaret; değişiklikten 0,8 sn sonra bakılır | (hiçbir şey) |
 | `MacPower` | I/O Kit güç kaynakları (`IOPSCopyPowerSourcesInfo`) | yerleşik pilin yüzdesi, şarj oluyor mu, şarj aleti takılı mı | (hiçbir şey) |
-| `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanı (okuma); System Events'e AppleScript (3 sn zaman aşımı) | koyu mu | açık/koyu |
+| `MacAppearance` | `AppleInterfaceStyle` kullanıcı varsayılanı (okuma); System Events'e Apple Event (arka planda, 3 sn zaman aşımı) | koyu mu | açık/koyu |
 | `MacKeys` | `Trust.full`, `CGEvent.tapCreate` | izin var mı; üst sıradaki medya tuşları ve Caps Lock | ses/sessiz tuşunu macOS'ten alır |
 
 Sekme:
@@ -1318,9 +1316,9 @@ Sekme:
   public API ile açılıp kapatılamaz: liste bunu söyler, "More Bluetooth
   settings" sayfayı açar. Aygıt pili gösterilmez (public API yok; `battery`
   alanı modelde durur ama `MacBluetooth` doldurmaz).
-- **Karanlık mod:** izin belliyse betik hemen çalışır. Değilse `request` arka
-  planda System Events'i (çalışmıyorsa) başlatır, macOS'e sordurur ve yanıtı
-  bekler; betik ancak "evet"ten sonra, ana iş parçacığında çalışır. O sırada
+- **Karanlık mod:** hepsi arka planda. İzin yoksa `request` System Events'i
+  (çalışmıyorsa) başlatır, macOS'e sordurur ve yanıtı bekler; olay ancak
+  "evet"ten sonra gönderilir. O sırada
   ikinci tıklama bir şey yapmaz. macOS reddederse sekme bunu, nasıl izin
   verileceğiyle birlikte söyler ve kutucuk değişmez.
 - **Yalnızca açıkken.** `opened()` dinlemeyi kurar ve okur, `closed()`

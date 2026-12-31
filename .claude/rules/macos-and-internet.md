@@ -127,12 +127,11 @@ How the key is kept, and why macOS asks about it after every rebuild, is in
   tell an app what other Spaces show or when the user changes the picture. That
   is why the 12 newest pictures are kept and why the "wallpaper" theme looks
   again only at set moments.
-- **AppleScript** runs on the main thread, as Apple requires, so every script
-  has a timeout written into it, and nothing is said to a player that is not
-  running: `tell` would start it. Error -1743 means "not allowed". What needs an
-  answer is asked with plain Apple events in the background instead
-  (`MacMusic.ask`): Spotify answers about once a frame, and ten values held the
-  island up for 150 ms.
+- **No AppleScript.** `NSAppleScript` runs on the main thread only and takes 40 to
+  80 ms there for its first script. What a script would say is sent as plain Apple
+  events, in the background (`Automation.get`, `set`, `tell`; the codes are in
+  `sdef <app>`). Nothing is said to a player that is not running. Error -1743 means
+  "not allowed".
 - **Never listen to Core Audio with the block form**
   (`AudioObjectAddPropertyListenerBlock`). Swift gives C a new copy of the block
   at every call, so `…Remove…Block` finds nothing, returns no error, and the

@@ -174,7 +174,7 @@ devices; the volume, the battery and the other switches.
   loud it is and for the cover, and tells it to play, pause, skip, seek or
   change its own volume when you press that. Say no, and Condu keeps to the
   notices. How a player is asked, and that none is ever started, is in
-  [SECURITY.md](../SECURITY.md#applescript).
+  [SECURITY.md](../SECURITY.md#apple-events).
 - Nothing about any song or player is kept. (A `music.json` left by an earlier
   version is deleted.)
 - Two things about a song go online: its title, artist, album and length if you
