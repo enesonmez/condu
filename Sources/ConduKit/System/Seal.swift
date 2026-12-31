@@ -28,6 +28,16 @@ public protocol Sealer: AnyObject {
     func unlock() -> Bool
 }
 
+extension Sealer {
+    /// The user pressed the button: macOS may ask now. Its window waits for the answer, so in the background; `then` hears it on the main thread.
+    func unlock(on work: Work, _ then: @escaping (Bool) -> Void) {
+        work.run {
+            let got = self.unlock()
+            work.main { then(got) }
+        }
+    }
+}
+
 public final class KeychainSeal: Sealer {
     /// What macOS calls the key when it asks. One made by an earlier Condu
     /// keeps its old name, "Condu clipboard key": changing an item's name is

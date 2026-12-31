@@ -5,10 +5,13 @@ import Testing
 @testable import ConduKit
 
 @Suite struct Shots {
-    @Test func aTabThatIsNotBuiltYetSaysSo() {
-        let host = FakeHost()
-        Draw.panel(ComingPanel(id: .music, host: host), "shell/coming")
-        Draw.panel(ComingPanel(id: .music, host: host), "shell/coming-narrow", w: Draw.narrow.w)
+    /// One that is forgotten would open as an empty island.
+    @Test func everyTabIsRegistered() {
+        let makers = PanelFactory.makers
+        defer { PanelFactory.makers = makers }
+        PanelFactory.makers = [:]
+        PanelRegistry.registerAll()
+        #expect(Set(PanelFactory.makers.keys) == Set(PanelID.allCases))
     }
 
     /// Seven signs don't say by themselves what they do. (An ×, a + or an arrow does.)
@@ -141,7 +144,7 @@ import Testing
         let host = FakeHost()
         for n in [1, 5, 15] {
             let order = Array(PanelID.standard.prefix(n))
-            let p = Draw.panel(ComingPanel(id: order[0], host: host), "shell/tabs-\(n)", w: Draw.narrow.w, order: order)
+            let p = Draw.panel(Panel(id: order[0], host: host), "shell/tabs-\(n)", w: Draw.narrow.w, order: order)
             for id in order { #expect(p?.hits.region(for: Action("tab", id.rawValue)) != nil) }
         }
     }

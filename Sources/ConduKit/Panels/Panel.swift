@@ -184,18 +184,11 @@ public final class Services {
     }
 }
 
-/// A tab that is not built yet.
-final class ComingPanel: Panel {
-    override func draw(_ p: Painter, _ r: Rect) {
-        p.empty(id.symbols[0], tr(id.title), tr("Coming in a later version"), in: r)
-    }
-}
-
 public enum PanelFactory {
     /// Makers for the tabs, by id (see `PanelRegistry`).
     public static var makers: [PanelID: (PanelHost) -> Panel] = [:]
 
     public static func make(_ id: PanelID, _ host: PanelHost) -> Panel {
-        makers[id]?(host) ?? ComingPanel(id: id, host: host)
+        makers[id]?(host) ?? Panel(id: id, host: host)
     }
 }

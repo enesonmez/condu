@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	Приложения, настройки, фай
 Choose which ones in Settings.	Выберите, какие показывать, в Параметрах.
 Clipboard history is off	Журнал буфера обмена выключен
 Close what is open on it and try again.	Закройте все открытое на нем и повторите.
-Coming in a later version	Появится в одной из следующих версий
 Condu Settings	Параметры Condu
 Copied	Скопировано
 Done	Готово

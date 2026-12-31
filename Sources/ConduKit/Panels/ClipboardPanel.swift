@@ -242,21 +242,16 @@ final class ClipboardPanel: Panel {
         locked = cfg.enabled && cfg.keepPrivate && sealer.asks
     }
 
-    /// The user pressed the button, or a private copy: macOS may ask now. Its window waits, so in the background.
+    /// The user pressed the button, or a private copy.
     private func unlock(_ then: @escaping (Bool) -> Void) {
         guard !unlocking else { return }
         unlocking = true
-        let sealer = self.sealer
-        let work = host.services.work
-        work.run { [weak self] in
-            let got = sealer.unlock()
-            work.main {
-                guard let self = self else { return }
-                self.unlocking = false
-                self.lookAtKey()
-                then(got)
-                self.host.redraw()
-            }
+        sealer.unlock(on: host.services.work) { [weak self] got in
+            guard let self = self else { return }
+            self.unlocking = false
+            self.lookAtKey()
+            then(got)
+            self.host.redraw()
         }
     }
 

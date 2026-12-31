@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	Apps, ajustes, arquivos ou uma conta
 Choose which ones in Settings.	Escolha quais nas Configurações.
 Clipboard history is off	Histórico da área de transferência desativado
 Close what is open on it and try again.	Feche o que estiver aberto nela e tente novamente.
-Coming in a later version	Chega em uma versão futura
 Condu Settings	Configurações do Condu
 Copied	Copiado
 Done	Pronto

@@ -18,8 +18,8 @@ A change to how it looks is drawn and agreed on first: [design.md](design.md).
    (parsing, ordering, arithmetic) into `ConduCore` as pure functions and test
    it there.
 2. Add a line to the dictionary in `PanelRegistry.registerAll()`:
-   `.notes: { NotesPanel(host: $0) }`. A tab that is not registered becomes a
-   `ComingPanel` that says "Coming in a later version". Good examples:
+   `.notes: { NotesPanel(host: $0) }` (`everyTabIsRegistered` tells of one
+   that is forgotten). Good examples:
 
    | Look at | For |
    |---|---|
@@ -34,7 +34,7 @@ A change to how it looks is drawn and agreed on first: [design.md](design.md).
 
 3. Draw with `Painter` inside `draw(_ p: Painter, _ r: Rect)`: `text`,
    `symbol`, `fill`, `card`, `button`, `iconButton`, `chip`, `toggle`,
-   `slider`, `progress`, `empty`, `scroll`, `image`, `polygon`. Coordinates are
+   `slider`, `progress`, `quiet`, `scroll`, `image`, `polygon`. Coordinates are
    in points, with the origin at the top left. Draw only inside the `r` you are
    given.
 4. Everything that can be clicked is a hit region: `p.hit(rect,

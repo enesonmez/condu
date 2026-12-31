@@ -254,13 +254,6 @@ public extension Tools {
         }
         return dataDir.appendingPathComponent("screenshots", isDirectory: true)
     }
-
-    /// A picture of `w` × `h` whole and in the middle of `r` (never blown up beyond `r`, shape kept).
-    static func fitted(w: Double, h: Double, in r: Rect) -> Rect {
-        let pw = max(w, 1), ph = max(h, 1)
-        let k = max(0, min(r.w / pw, r.h / ph, 1))
-        return Rect(x: r.x + (r.w - pw * k) / 2, y: r.y + (r.h - ph * k) / 2, w: pw * k, h: ph * k)
-    }
 }
 
 // MARK: - The converter's state

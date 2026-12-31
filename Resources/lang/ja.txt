@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	アプリ、設定、ファイル、計算式
 Choose which ones in Settings.	表示するものは設定で選べます。
 Clipboard history is off	クリップボードの履歴はオフです
 Close what is open on it and try again.	開いている項目を閉じて再試行してください。
-Coming in a later version	今後のバージョンで追加予定
 Condu Settings	Condu の設定
 Copied	コピー済み
 Done	完了

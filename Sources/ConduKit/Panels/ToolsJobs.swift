@@ -20,9 +20,6 @@ import ConduCore
 struct ShotThumb {
     let url: URL
     let image: NSImage
-    /// The small picture's size in pixels, for `Tools.fitted`.
-    let w: Double
-    let h: Double
 }
 
 /// How taking a screenshot went.
@@ -58,8 +55,7 @@ enum ToolsJobs {
         return Tools.newest(files, most: shown).compactMap { path in
             let url = URL(fileURLWithPath: path)
             guard let cg = PictureTools.small(url, side: thumbSide) else { return nil }
-            return ShotThumb(url: url, image: NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height)),
-                             w: Double(cg.width), h: Double(cg.height))
+            return ShotThumb(url: url, image: NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height)))
         }
     }
 

@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	Ứng dụng, cài đặt, tệp hoặc phép t�
 Choose which ones in Settings.	Chọn trợ lý cần hiện trong Cài đặt.
 Clipboard history is off	Lịch sử bảng nhớ tạm đang tắt
 Close what is open on it and try again.	Đóng những gì đang mở trên ổ đĩa rồi thử lại.
-Coming in a later version	Sẽ có trong phiên bản sau
 Condu Settings	Cài đặt Condu
 Copied	Đã sao chép
 Done	Xong

@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	Uygulamalar, ayarlar, dosyalar ya da bir hesap
 Choose which ones in Settings.	Hangilerinin görüneceğini Ayarlar'dan seç.
 Clipboard history is off	Pano geçmişi kapalı
 Close what is open on it and try again.	Üzerinde açık olanları kapatıp yeniden dene.
-Coming in a later version	Sonraki bir sürümde geliyor
 Condu Settings	Condu Ayarları
 Copied	Kopyalandı
 Done	Bitti

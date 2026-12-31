@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	应用、设置、文件或算式
 Choose which ones in Settings.	可在设置中选择要显示的助手。
 Clipboard history is off	剪贴板历史记录已关闭
 Close what is open on it and try again.	请关闭其中打开的内容，然后重试。
-Coming in a later version	将在后续版本中推出
 Condu Settings	Condu 设置
 Copied	已复制
 Done	完成

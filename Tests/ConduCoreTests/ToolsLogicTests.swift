@@ -247,35 +247,6 @@ import Testing
     }
 }
 
-@Suite struct ToolsFittedTests {
-    private let room = Rect(x: 10, y: 20, w: 200, h: 100)
-
-    @Test func aWidePictureFillsTheWidthAndSitsInTheMiddle() {
-        #expect(Tools.fitted(w: 400, h: 100, in: room) == Rect(x: 10, y: 45, w: 200, h: 50))
-    }
-
-    @Test func aTallPictureFillsTheHeightAndSitsInTheMiddle() {
-        #expect(Tools.fitted(w: 100, h: 400, in: room) == Rect(x: 97.5, y: 20, w: 25, h: 100))
-    }
-
-    @Test func aSmallPictureIsNotBlownUp() {
-        #expect(Tools.fitted(w: 40, h: 20, in: room) == Rect(x: 90, y: 60, w: 40, h: 20))
-    }
-
-    @Test func aPictureWithNoSizeDoesNotDivideByZero() {
-        let r = Tools.fitted(w: 0, h: 0, in: room)
-        #expect(r.w.isFinite && r.h.isFinite && r.x.isFinite && r.y.isFinite)
-        #expect(r.w <= room.w && r.h <= room.h)
-        let flat = Tools.fitted(w: 100, h: 0, in: room)
-        #expect(flat.w.isFinite && flat.h.isFinite)
-    }
-
-    @Test func aRoomWithNoSizeGivesNothing() {
-        let r = Tools.fitted(w: 100, h: 50, in: Rect(x: 5, y: 5, w: 0, h: 0))
-        #expect(r.w == 0 && r.h == 0)
-    }
-}
-
 @Suite struct ConvertWorkTests {
     private func made(_ names: [String], failed: [String] = []) -> ConvertOutcome {
         ConvertOutcome(made: names, failed: failed)

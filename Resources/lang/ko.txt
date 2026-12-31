@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	앱, 설정, 파일 또는 계산식
 Choose which ones in Settings.	표시할 항목은 설정에서 선택하세요.
 Clipboard history is off	클립보드 기록이 꺼져 있음
 Close what is open on it and try again.	열려 있는 항목을 닫고 다시 시도하세요.
-Coming in a later version	이후 버전에서 제공 예정
 Condu Settings	Condu 설정
 Copied	복사됨
 Done	완료

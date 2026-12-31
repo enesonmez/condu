@@ -623,20 +623,6 @@ public final class Painter {
         }
     }
 
-    /// What a tab shows when it has nothing: a picture, a line, and a smaller one.
-    public func empty(_ symbolName: String, _ title: String, _ subtitle: String = "", in r: Rect) {
-        let sub = subtitle.isEmpty ? 0.0 : measure(subtitle, size: 11.5, width: r.w - 40, lines: 2).h + 4
-        let total = 34 + 8 + 18 + sub
-        var y = r.y + max(0, (r.h - total) / 2)
-        symbol(symbolName, in: Rect(x: r.x, y: y, w: r.w, h: 34), size: 26, color: subtext)
-        y += 42
-        text(title, in: Rect(x: r.x + 20, y: y, w: r.w - 40, h: 18), size: 13, weight: .medium, align: .centre)
-        if !subtitle.isEmpty {
-            text(subtitle, in: Rect(x: r.x + 20, y: y + 22, w: r.w - 40, h: sub), size: 11.5, color: subtext,
-                 align: .centre, lines: 2)
-        }
-    }
-
     /// A list that scrolls. `body` draws all of it, moved up by the offset it
     /// is given (to the left when it goes `across`; `contentHeight` is then how wide it is);
     /// what is outside `r` is cut off, clicks too.

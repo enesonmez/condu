@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	Apps, ajustes, archivos o un cálculo
 Choose which ones in Settings.	Elige cuáles en Configuración.
 Clipboard history is off	Historial del portapapeles desactivado
 Close what is open on it and try again.	Cierra lo que tenga abierto e inténtalo de nuevo.
-Coming in a later version	Llegará en una versión posterior
 Condu Settings	Configuración de Condu
 Copied	Copiado
 Done	Listo

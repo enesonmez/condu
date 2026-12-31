@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	Apps, Einstellungen, Dateien, Rechnungen
 Choose which ones in Settings.	Wählen Sie sie in den Einstellungen aus.
 Clipboard history is off	Zwischenablageverlauf ist aus
 Close what is open on it and try again.	Alles darauf schließen und erneut versuchen.
-Coming in a later version	Kommt in einer späteren Version
 Condu Settings	Condu-Einstellungen
 Copied	Kopiert
 Done	Fertig

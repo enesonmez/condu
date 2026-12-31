@@ -451,15 +451,15 @@ final class MusicPanel: Panel {
 
     private func drawNothing(_ p: Painter, _ r: Rect) {
         if let player = MusicPlayer.allCases.first(where: { waiting.contains($0) }) {
-            p.ask("music.note", trf("Show what {} plays?", player.appName),
-                  asking == nil ? tr("macOS asks you once whether Condu may control it.") : tr("Answer macOS' question…"),
-                  button: tr("Allow…"), Action("music.ask", player.rawValue), enabled: asking == nil, in: r)
+            p.quiet(trf("Show what {} plays?", player.appName),
+                    asking == nil ? tr("macOS asks you once whether Condu may control it.") : tr("Answer macOS' question…"),
+                    asking == nil ? [(tr("Allow…"), Action("music.ask", player.rawValue))] : [], style: .accent, in: r)
             return
         }
         if let player = MusicPlayer.allCases.first(where: { refused.contains($0) }) {
-            p.ask("lock", trf("Condu may not ask {} what plays", player.appName),
-                  tr("Allow it in System Settings, Privacy & Security, Automation."),
-                  button: tr("Open System Settings…"), Action("music.allow"), in: r)
+            p.quiet(trf("Condu may not ask {} what plays", player.appName),
+                    tr("Allow it in System Settings, Privacy & Security, Automation."),
+                    [(tr("Open System Settings…"), Action("music.allow"))], style: .accent, in: r)
             return
         }
         p.quiet(tr("Nothing playing"), tr("Start something in Music or Spotify and it shows up here"),

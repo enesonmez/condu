@@ -317,7 +317,7 @@ ve onları bölen işlevler `ConduCore/Geometry.swift` içindedir (`Rect`).
   yoksa küçük bir nokta; rengiyle bir kez bir resme çizilir, sonra o resim
   gösterilir, en çok 400 tanesi tutulur), `image`.
 - Denetimler: `button`, `iconButton`, `chip`, `toggle`, `slider`, `progress`,
-  `card`, `empty`, `scroll`, `field`.
+  `card`, `quiet`, `scroll`, `field`.
 
 Çizim üç yan ürün verir:
 
@@ -611,8 +611,8 @@ bağlantı aç, Finder'da göster, ayar yaz, sekme değiştir, alana odaklan).
 
 Sekmelerin kimliği, adı, simgeleri ve olağan sırası `ConduCore/PanelID.swift`
 içindedir. `PanelFactory.makers` sekme kimliğinden sınıfa gider; kayıt
-`PanelRegistry.registerAll()` içindedir. Kaydı olmayan sekme `ComingPanel` olur
-(bugün böyle bir sekme yoktur; sınıf, ileride eklenecek bir sekme için durur).
+`PanelRegistry.registerAll()` içindedir. Unutulan bir kayıt teste takılır
+(`everyTabIsRegistered`).
 Kayıtlı sekmeler (15): `music`, `notes`, `todo`, `calendar`, `ai`, `search`,
 `shelf`, `clipboard`, `wallpapers`, `screentime`, `taskmgr`, `notifications`,
 `controls`, `tools` (Faz 5), `widgets`.

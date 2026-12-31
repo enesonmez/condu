@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	ऐप्स, सेटिंग्स, फ़�
 Choose which ones in Settings.	सेटिंग्स में चुनें कि कौन-से दिखें।
 Clipboard history is off	क्लिपबोर्ड इतिहास बंद है
 Close what is open on it and try again.	इस पर जो कुछ खुला है उसे बंद करें और फिर से प्रयास करें।
-Coming in a later version	आने वाले संस्करण में मिलेगा
 Condu Settings	Condu सेटिंग्स
 Copied	कॉपी हो गया
 Done	पूर्ण

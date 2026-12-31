@@ -85,23 +85,17 @@ final class CalendarFeeds {
         host.liveChanged()
     }
 
-    /// The user pressed the button: macOS may ask now. Its window waits for
-    /// the answer, so this is done in the background.
+    /// The user pressed the button.
     func unlock() {
         load()
         guard lock == .asks || lock == .refused else { return }
         lock = .asking
-        let sealer = self.sealer
-        let work = host.services.work
-        work.run { [weak self] in
-            let got = sealer.unlock()
-            work.main {
-                guard let self = self else { return }
-                self.lock = got ? .open : .refused
-                if got, self.open() { self.fetchAll() }
-                self.host.liveChanged()
-                self.host.redraw()
-            }
+        sealer.unlock(on: host.services.work) { [weak self] got in
+            guard let self = self else { return }
+            self.lock = got ? .open : .refused
+            if got, self.open() { self.fetchAll() }
+            self.host.liveChanged()
+            self.host.redraw()
         }
     }
 

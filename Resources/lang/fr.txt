@@ -270,7 +270,6 @@ Apps, settings, files, or a sum	Apps, réglages, fichiers ou calcul
 Choose which ones in Settings.	Choisissez lesquels dans Paramètres.
 Clipboard history is off	Historique du Presse-papiers désactivé
 Close what is open on it and try again.	Fermez ce qui est ouvert dessus et réessayez.
-Coming in a later version	Disponible dans une prochaine version
 Condu Settings	Paramètres de Condu
 Copied	Copié
 Done	Fini

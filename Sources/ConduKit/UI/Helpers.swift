@@ -181,18 +181,4 @@ public extension Painter {
         text(s, in: r, size: 10.5, weight: .medium, color: ink, align: .centre, digits: true)
         return w
     }
-
-    /// What a tab says when it needs the user's yes first: why, and the button for it.
-    func ask(_ symbol: String, _ title: String, _ subtitle: String, button label: String, _ action: Action,
-             enabled: Bool = true, in r: Rect) {
-        let (foot, words) = r.cutBottom(40)
-        empty(symbol, title, subtitle, in: words)
-        let w = measure(label, size: 12, weight: .medium).w + 28
-        button(label, in: Rect(x: r.midX - w / 2, y: foot.y + 4, w: w, h: 28), action, style: .accent, enabled: enabled)
-    }
-
-    /// A small heading above a list.
-    func heading(_ s: String, in r: Rect) {
-        text(s.uppercased(), in: r, size: 10, weight: .semibold, color: subtext)
-    }
 }
