@@ -393,6 +393,23 @@ import Testing
         #expect(page.contentView.bounds.minY == 0)
     }
 
+    @Test func aScrollBarStandsOnlyWhereThereIsSomethingToScroll() throws {
+        let mac = Mac()
+        mac.settings.prepare(page: "news")
+        let root = try #require(mac.settings.window?.contentView)
+        let views = Self.all(NSScrollView.self, in: root)
+        func bars(_ page: String) -> [Bool] {
+            mac.settings.prepare(page: page)
+            // As macOS has it with a mouse: the bars don't float, they take their own strip.
+            for v in views { v.scrollerStyle = .legacy }
+            root.layoutSubtreeIfNeeded()
+            for v in views { v.tile() }
+            return views.map { !($0.verticalScroller?.isHidden ?? true) }
+        }
+        #expect(bars("news") == [false, false], "the list of pages and a short page need none")
+        #expect(bars("popups") == [false, true], "a long page does")
+    }
+
     @Test func nothingIsTakenFromUnderThePointer() throws {
         let (mac, w) = try following("popups")
         let slider = try control(NSSlider.self, "popups.duration_ms", w)

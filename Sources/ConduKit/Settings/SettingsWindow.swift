@@ -189,6 +189,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         listScroll.documentView = list
         listScroll.drawsBackground = false
         listScroll.hasVerticalScroller = true
+        listScroll.autohidesScrollers = true
         listScroll.autoresizingMask = [.height]
 
         content.orientation = .vertical
@@ -203,6 +204,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         scroll.autoresizingMask = [.width, .height]
         scroll.documentView = clip
         scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
         scroll.drawsBackground = false
         NSLayoutConstraint.activate([
             clip.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),

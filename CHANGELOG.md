@@ -111,6 +111,8 @@ release's page on GitHub shows only the above.
   (some 40 to 80 ms), and a player that didn't answer for up to two seconds.
 - A reminder was counted twice on the closed island, by the Calendar and by the Notifications.
 - ⌘Z after another note was opened, one was deleted or another tab was shown could end Condu.
+- With a mouse connected, an empty scroll bar stood in the Settings window as a pale strip beside
+  the list of pages, though there was nothing to scroll.
 
 ### Tried by hand
 
