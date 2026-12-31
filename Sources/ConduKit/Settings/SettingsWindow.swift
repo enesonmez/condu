@@ -54,6 +54,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     }
 
     public var isVisible: Bool { window?.isVisible ?? false }
+    /// Which page is on view.
+    var page: String { pages[pageIndex].id }
 
     public func show(page: String? = nil) {
         prepare(page: page)
@@ -261,7 +263,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
         needs = lines()
         let values = SettingsModel.values(store.config)
 
-        let title = NSTextField(labelWithString: tr(page.title))
+        let title = NSTextField(labelWithString: page.id == "news" ? trf("New in Condu {}", News.version) : tr(page.title))
         title.font = NSFont.systemFont(ofSize: 20, weight: .semibold)
         content.addArrangedSubview(title)
         content.setCustomSpacing(14, after: title)

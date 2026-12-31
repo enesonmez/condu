@@ -578,3 +578,21 @@ Mute this app	Bu uygulamayı sustur
 Unmute this app	Sesini geri aç
 Eject the disk	Diski çıkar
 The screenshots' folder	Ekran görüntüleri klasörü
+What's new	Yenilikler
+New in Condu {}	Condu {} sürümündeki yenilikler
+Condu {} is installed	Condu {} yüklendi
+Click to see what's new	Yenilikleri görmek için tıklayın
+A new look in every tab	Her sekmede yeni görünüm
+What matters most stands large at the left. Pick the colours on the Look page.	En önemli bilgi solda büyük durur. Renkleri Görünüş sayfasından seçebilirsiniz.
+All tabs in one row at the top	Bütün sekmeler en üstte, tek sırada
+One click each. Rest the pointer on one and it says its name.	Hepsi tek tık. İmleç birinin üzerinde durunca adını söyler.
+The island's lower edge shows how far something is	Adanın alt kenarı ne kadar kaldığını gösterir
+A song, a timer, or the last hour before an event.	Şarkının, zamanlayıcının ya da etkinlikten önceki son bir saatin.
+A countdown to your next event	Sıradaki etkinliğe geri sayım
+In the last hour before it, the closed island shows the minutes.	Etkinlikten önceki son bir saatte kapalı ada dakikaları gösterir.
+Condu asks once more before it deletes	Condu silmeden önce bir kez daha sorar
+For a note, and for the clipboard's whole history.	Bir notu silerken ve pano geçmişinin tamamını temizlerken.
+Easier on the battery	Pile daha nazik
+While the display sleeps, Condu does next to nothing.	Ekran uyurken Condu neredeyse hiç çalışmaz.
+Every change	Bütün değişiklikler
+On GitHub, in English.	GitHub'da, İngilizce.

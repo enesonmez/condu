@@ -166,7 +166,9 @@ that is still to be tried is marked as a pre-release on GitHub instead.
 
 1. On a branch: the number in `Version.swift`, and in `CHANGELOG.md`
    `## [Unreleased]` becomes `## [0.1.0] - 2027-01-31`, with an empty
-   `## [Unreleased]` above it. Its commit is `chore: release 0.1.0`.
+   `## [Unreleased]` above it. If it has something to tell, its few lines go into
+   `News.swift` with the number, and into the language files: installed Condus show
+   them once after the update. Its commit is `chore: release 0.1.0`.
 2. Merge it into `main` and push.
 3. `make release`. It checks what is needed, runs every test, has Apple check the
    packages and leaves a draft on GitHub, marked as a pre-release.

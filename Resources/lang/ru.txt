@@ -578,3 +578,21 @@ Mute this app	Заглушить это приложение
 Unmute this app	Включить уведомления
 Eject the disk	Извлечь диск
 The screenshots' folder	Папка снимков экрана
+What's new	Что нового
+New in Condu {}	Что нового в Condu {}
+Condu {} is installed	Condu {} установлена
+Click to see what's new	Нажмите, чтобы узнать, что нового
+A new look in every tab	Новый вид каждой вкладки
+What matters most stands large at the left. Pick the colours on the Look page.	Самое важное показано крупно слева. Цвета можно выбрать на странице «Оформление».
+All tabs in one row at the top	Все вкладки в одном ряду вверху
+One click each. Rest the pointer on one and it says its name.	До каждой один щелчок. Задержите указатель, и появится название.
+The island's lower edge shows how far something is	Нижний край острова показывает ход
+A song, a timer, or the last hour before an event.	Песни, таймера или последнего часа перед событием.
+A countdown to your next event	Обратный отсчет до следующего события
+In the last hour before it, the closed island shows the minutes.	За час до него закрытый остров показывает оставшиеся минуты.
+Condu asks once more before it deletes	Condu переспрашивает перед удалением
+For a note, and for the clipboard's whole history.	Для заметки и для всего журнала буфера обмена.
+Easier on the battery	Бережнее к аккумулятору
+While the display sleeps, Condu does next to nothing.	Пока дисплей спит, Condu почти ничего не делает.
+Every change	Все изменения
+On GitHub, in English.	На GitHub, на английском.

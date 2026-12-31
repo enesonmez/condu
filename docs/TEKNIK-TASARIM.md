@@ -365,7 +365,7 @@ söyler.
   itilmez.
 - Süre `popups.duration_ms` (varsayılan 1500); ileti türü bunun üç katı kalır.
 - Tıklanan pop-up hemen kalkar; `action` taşıyorsa o yapılır (örneğin
-  `tab:calendar` o sekmeyi açar).
+  `tab:calendar` o sekmeyi, `settings:news` Ayarlar'ın o sayfasını açar).
 
 Pop-up üç yerden gelir: sekmelerden (`host.show`: hatırlatıcı, yaklaşan etkinlik,
 biten sayaç, "Copied", yeni bildirim, ekran görüntüsünün ve dönüştürmenin sonucu
@@ -378,7 +378,7 @@ durumdur ("Muted", "On", "64%"), gövde neyin durumu olduğunu adlandırır
 ("Microphone", "Caps Lock") ve çizilmez. Görülmesi gereken, Condu'nun kendi
 iletileri (`message` türü ve `canWait`) gösterilirken `IslandController.said`
 bildirimi de yayımlanır; Bildirimler sekmesi bunları "Condu" başlığı altında
-tutar.
+tutar. Ayarlar'a götüren (`settings:…`) bunun dışındadır: tıklanmazsa iz bırakmadan gider.
 
 ## 10. Ayarlar: `config.toml`
 
@@ -443,7 +443,7 @@ forest, sunset, rose, violet. Varsayılan `petrol`dür (limon vurgulu); 0.3.0'da
 - **`Kept<T>`** veri klasöründeki küçük bir JSON dosyasıdır: `load(fallback)`,
   `save`. Yazma atomiktir. Çözülemeyen ya da açılamayan dosya `.bad` uzantısıyla
   kenara alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
-  dosyalar: `state.json` (son açık sekme), `notes.json`, `todos.json`,
+  dosyalar: `state.json` (son açık sekme, son çalışan sürüm), `notes.json`, `todos.json`,
   `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`,
   `calendars.json` (takip edilen takvimler; bağlantı mühürlü), `apps.json`
   (Arama'nın uygulama satırı), `screentime.json` (uygulama adları, yolları ve
@@ -530,7 +530,13 @@ solda sayfa listesi, sağda satırlar.
 Sayfalar: General, Look, Tabs, Popups, Music, AI, Calendar, Clipboard, Search,
 Tools (Faz 5; ekran görüntüsü kısayolu Search sayfasından buraya taşındı,
 anahtarı `[screenshots] hotkey` aynı kaldı), Widgets, Notifications,
-Permissions, Data & about.
+Permissions, What's new, Data & about.
+
+"What's new" satırları uygulamayla gelir (`ConduCore/News.swift`); internete
+sorulmaz. Güncellemeden sonraki ilk açılışta `AppServices.start` bir kez pop-up
+gösterir: `News.due`, `state.json`'daki sürümle `News.version`'ı karşılaştırır.
+0.3.0'dan önceki sürümler numaralarını yazmadığı için orada kalan sekme adı ya da
+`--replaces` daha önce kullanıldığını söyler.
 
 ## 15. Menü çubuğu simgesi
 

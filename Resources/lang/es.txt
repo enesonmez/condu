@@ -578,3 +578,21 @@ Mute this app	Silenciar esta app
 Unmute this app	Dejar de silenciar
 Eject the disk	Expulsar el disco
 The screenshots' folder	Carpeta de las capturas
+What's new	Novedades
+New in Condu {}	Novedades de Condu {}
+Condu {} is installed	Condu {} está instalado
+Click to see what's new	Haz clic para ver las novedades
+A new look in every tab	Nuevo aspecto en cada pestaña
+What matters most stands large at the left. Pick the colours on the Look page.	Lo más importante aparece en grande a la izquierda. Elige los colores en la página Aspecto.
+All tabs in one row at the top	Todas las pestañas en una fila, arriba
+One click each. Rest the pointer on one and it says its name.	Un clic cada una. Deja el puntero sobre una y verás su nombre.
+The island's lower edge shows how far something is	El borde inferior de la isla muestra el avance
+A song, a timer, or the last hour before an event.	De una canción, un temporizador o la última hora antes de un evento.
+A countdown to your next event	Cuenta atrás hasta tu próximo evento
+In the last hour before it, the closed island shows the minutes.	En la última hora, la isla cerrada muestra los minutos.
+Condu asks once more before it deletes	Condu pregunta otra vez antes de eliminar
+For a note, and for the clipboard's whole history.	Con una nota y con todo el historial del portapapeles.
+Easier on the battery	Gasta menos batería
+While the display sleeps, Condu does next to nothing.	Con la pantalla en reposo, Condu no hace casi nada.
+Every change	Todos los cambios
+On GitHub, in English.	En GitHub, en inglés.

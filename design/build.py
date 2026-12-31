@@ -67,6 +67,8 @@ head('h_renk','Renk ve logo',3560,-260,2640)
 y=400+380
 head('hk','Kapalıyken, ve düğme adları',0,y-260,3160); x=0
 for n,tt,inner,w,h in s.EX: add(n,tt,inner,x,y,w,h); x+=w+80
+head('h_yeni','Güncellemeden sonra',x+80,y-260,1480); x+=80
+for n,tt,inner,w,h in s.EX3: add(n,tt,inner,x,y,w,h); x+=w+80
 y0=y+440+400
 for k,(rid,rt,st) in enumerate(s.ROWS):
     c,r=(0,k) if k<8 else (1,k-8); ox=c*3560; oy=y0+r*700

@@ -40,6 +40,17 @@ import Testing
     }
 }
 
+@Suite struct NewsTests {
+    @Test func whatIsNewIsToldOnceAndOnlyToWhoHadAnOlderOne() {
+        #expect(News.due(last: nil, used: true), "0.2.0 and before noted no version")
+        #expect(!News.due(last: nil, used: false), "nothing is new to who has just got Condu")
+        #expect(News.due(last: "0.2.9", used: true) && News.due(last: "0.2.9", used: false))
+        #expect(!News.due(last: News.version, used: true) && !News.due(last: "99.0", used: true))
+        // The lines of a version that isn't out yet would be told too early, and then not again.
+        #expect(!Versions.isNewer(News.version, than: conduVersion))
+    }
+}
+
 @Suite struct VersionTests {
     @Test func versionsAreComparedByTheirNumbers() {
         #expect(Versions.isNewer("0.2.0", than: "0.1.0") && Versions.isNewer("0.10.0", than: "0.9.9") && Versions.isNewer("1.0", than: "0.99.99"))

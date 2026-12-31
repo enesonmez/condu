@@ -16,6 +16,7 @@ Condu has a look of its own now, and is easier on the battery.
 - **The island's lower edge shows how far something is:** a song, a timer, the last hour before an event, a conversion, a wallpaper on its way. In the Music tab, drag along it to move in the song.
 - **The closed island counts down** to your next event or reminder in the last hour before it.
 - **Nothing is deleted by one wrong click.** Notes and the clipboard's history ask once more.
+- **What's new, in Condu itself.** After an update the island says so once; a click opens a short list, and Settings keeps it.
 - **Less work for your Mac.** The open Task Manager takes about two fifths less, lists scroll with far less work, and while the display sleeps Condu hardly wakes the Mac at all.
 - **Mended:** ⌘Z in Notes could end Condu; a reminder was counted twice; the first press of a player's button held the island up; the pointer stayed a text pointer after a text field.
 
@@ -87,6 +88,9 @@ release's page on GitHub shows only the above.
 - **Names for seven signs** (a new picture every day, mute an app, follow a calendar, pinned, clear,
   eject, the screenshots' folder), when the pointer has rested on them for half a second. Beside
   the Search tab's name stands the key that opens it.
+- **After an update** the island says once that it is installed, and a click opens the new page
+  "What's new" in Settings. Its lines come with the app, so nothing is asked of the internet. Whoever
+  has just got Condu isn't told, nor is anybody of a version that only mends things.
 - **A new icon.**
 - **Quicker:** scrolling a list takes much less of the processor than in 0.2.0 (Search a quarter, Wallpapers
   less than half), and Quick Controls no longer holds the island up for some 90 ms while it opens
@@ -111,7 +115,7 @@ release's page on GitHub shows only the above.
 ### Tried by hand
 
 - The new look, tab by tab, on 30 and 31 December 2026 on a MacBook Air with macOS 27.3.1
-  (`YG-1` to `YG-33`, `YG-35`). What came up was put right on the way: the text
+  (`YG-1` to `YG-33`, `YG-35`, `YG-36`). What came up was put right on the way: the text
   pointer, ⌘Z in Notes, the large picture in Wallpapers, a countdown that ended before the
   reminder came, a reminder that counted twice, and texts that jumped as a list came to rest.
 - The first real update, from 0.1.0 to 0.2.0 in Applications on macOS 27.3.1: found

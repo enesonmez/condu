@@ -281,7 +281,7 @@ final class ControlServer {
             if let id = a["press"] as? String { app.settings.pressNeed(id) }
             if let id = a["folder"] as? String { app.settings.pickFolder(for: id) }
             app.settings.lookAtPermissions()
-            return ["visible": app.settings.isVisible, "needs": app.settings.needs.mapValues { ["text": $0.text, "button": $0.button ?? ""] }]
+            return ["visible": app.settings.isVisible, "page": app.settings.page, "needs": app.settings.needs.mapValues { ["text": $0.text, "button": $0.button ?? ""] }]
         case "config":
             var out: [String: Any] = [:]
             for (k, v) in SettingsModel.values(app.store.config) {

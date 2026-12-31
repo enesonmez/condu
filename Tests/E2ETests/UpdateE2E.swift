@@ -90,6 +90,36 @@ import Testing
         #expect(try FileManager.default.contentsOfDirectory(atPath: installed.deletingLastPathComponent().path) == ["Condu.app"])
         #expect(try app.state().string("dataDir") == app.data.path, "the new one goes on with the same data")
         #expect(stub.requests.map(\.path) == ["/update.json", "/Condu.zip"])
+        #expect(try app.state()["popup"] == nil, "the same lines aren't told twice: inside it is the version that ran before")
+    }
+
+    @Test func afterAnUpdateWhatIsNewIsToldOnceAndAClickLeadsThere() throws {
+        // What 0.2.0 left behind: the tab, and no version.
+        let app = try Condu(files: ["state.json": "{\n  \"tab\" : \"todo\"\n}"])
+        #expect(try app.state().dict("popup").string("title") == "Condu \(conduVersion) is installed")
+        #expect(try app.panel("notifications")["own"] as? Int == 0)
+        #expect(try app.click("popup")["popup"] == nil)
+        #expect(try app.send("settings").string("page") == "news")
+        try app.send("settings", ["open": false])
+        try app.send("service", ["settingsAction": "changes"])
+        #expect(try app.opened() == ["https://github.com/enesonmez/condu/releases"])
+        try app.restart()
+        #expect(try app.state()["popup"] == nil)
+        #expect(try app.state().string("tab") == "todo", "and the tab is still remembered")
+    }
+
+    @Test func whoHasJustGotConduIsToldOfNoNews() throws {
+        let app = try Condu()
+        #expect(try app.state()["popup"] == nil)
+        try app.open("notes")
+        try app.restart()
+        #expect(try app.state()["popup"] == nil)
+    }
+
+    @Test func anOlderConduThatStartsThisOneCountsAsUsed() throws {
+        // It passes its number on as it restarts; its data may say nothing yet.
+        let app = try Condu(args: ["--replaces", "1"])
+        #expect(try app.state().dict("popup").string("body") == "Click to see what's new")
     }
 
     @Test func anUpdateSignedBySomebodyElseIsNotEvenFetched() throws {

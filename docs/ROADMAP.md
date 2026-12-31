@@ -93,6 +93,9 @@ finished only when its own states are drawn and tested as before.
 - [x] The first press of a player's button after a start, or of the Dark mode switch,
       no longer holds the island up while macOS loads AppleScript: they are plain Apple
       events now, sent in the background.
+- [x] **What's new:** after an update the island says once that there is something new, and a
+      click opens a page in Settings with a few lines that come with the app. Whoever never
+      visits GitHub learned of nothing before.
 - [x] The README's pictures, the tour and the guide show it. The tour is drawn by the tests too
       (`make pictures`), so it can't be left behind again.
 
@@ -112,6 +115,8 @@ keys nowhere.
   - a key is set by pressing it, not by writing "ctrl+shift+4".
 - [ ] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
       key as it is set now, in readable form, and a button that opens the guide.
+- [ ] **What an update brings, before it is installed.** Today "Condu … is out" names only the
+      number. The lines would come in the updates' file and have to be signed with it.
 - [ ] **One message at the first start:** point here to open, this key to search. No
       tour in many steps. With it, a choice of tabs in place of all fifteen at once.
 - [ ] **What Condu did today:** one page in Settings with every request, every file

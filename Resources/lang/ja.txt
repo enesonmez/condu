@@ -578,3 +578,21 @@ Mute this app	このアプリをミュート
 Unmute this app	ミュートを解除
 Eject the disk	ディスクを取り出す
 The screenshots' folder	スクリーンショットのフォルダ
+What's new	新機能
+New in Condu {}	Condu {} の新機能
+Condu {} is installed	Condu {} をインストールしました
+Click to see what's new	クリックして新機能を見る
+A new look in every tab	すべてのタブが新しいデザインに
+What matters most stands large at the left. Pick the colours on the Look page.	いちばん大事な情報を左に大きく表示します。色は「外観」ページで選べます。
+All tabs in one row at the top	すべてのタブを上部に 1 列で表示
+One click each. Rest the pointer on one and it says its name.	どれもクリック 1 回。ポインタを重ねたままにすると名前が出ます。
+The island's lower edge shows how far something is	アイランドの下の縁が進み具合を表示
+A song, a timer, or the last hour before an event.	曲、タイマー、予定までの最後の 1 時間がわかります。
+A countdown to your next event	次の予定までのカウントダウン
+In the last hour before it, the closed island shows the minutes.	予定の 1 時間前から、閉じたアイランドに残りの分数を表示します。
+Condu asks once more before it deletes	削除する前にもう一度確認
+For a note, and for the clipboard's whole history.	メモと、クリップボードの履歴全体が対象です。
+Easier on the battery	バッテリーにやさしく
+While the display sleeps, Condu does next to nothing.	ディスプレイのスリープ中、Condu はほとんど動きません。
+Every change	すべての変更点
+On GitHub, in English.	GitHub にあります（英語）。

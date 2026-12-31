@@ -36,7 +36,7 @@ yinelenmez. Bugün olan dosyalar:
 | `SystemTabsTests.swift` | Ekran süresi (`ScreenLogTests`), görev yöneticisi (`TaskLogicTests`), bildirimler (`NoticesTests`), müzik (`MusicLogicTests`), Hızlı Kontroller ve pop-up'lar (`ControlsLogicTests`) |
 | `ToolsLogicTests.swift` | Faz 5: dosya türleri ve ayrımı (`ToolsKindTests`), sunulan biçimler (`ToolsOffersTests`), sekmenin sözleri (`ToolsWordsTests`), ekran görüntüsü adı ve klasörü (`ToolsScreenshotTests`), küçük resmin yerleşmesi (`ToolsFittedTests`), dönüştürücünün durumu (`ConvertWorkTests`) |
 | `ConvertRulesTests.swift` | Faz 5: küçük filmin boyutu ve bit hızı, PDF sayfasının ve resmin boyutu, çok parçalı sonucun adları, tablo adı, her nedenin ayrı bir cümle olması |
-| `UpdateTests.swift` | Faz 6: güncelleme beslemesinin dosyası (`UpdateFeedTests`), hangi sürümün daha yeni olduğu (`VersionTests`) |
+| `UpdateTests.swift` | Faz 6: güncelleme beslemesinin dosyası (`UpdateFeedTests`), hangi sürümün daha yeni olduğu (`VersionTests`), yeniliklerin kime ve kaç kez söylendiği (`NewsTests`) |
 
 Tekrar kuralları (RRULE) üç yoldan sınandı:
 
@@ -282,6 +282,8 @@ bir kopyasıdır.
 1. İmzalı güncelleme bulunur, ikinci basışta kurulur ve Condu aynı veriyle
    yeniden başlar; bakarken paket istenmez.
 2. Başkasının imzaladığı güncellemenin paketi istenmez bile; uygulama aynı kalır.
+3. 0.2.0'ın bıraktığı veriyle açılınca yenilikler bir kez söylenir, tıklayınca Ayarlar'ın
+   "What's new" sayfası açılır; yeniden başlayınca ve ilk kurulumda söylenmez.
 
 Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `QuietE2E.swift`: boşta ve ekranlar uyurken uyanma sınırı, `KeptFilesE2E.swift`):
 
@@ -968,6 +970,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `YG-33` Günlük kullanım: notlarda emoji seçici açılınca ada kapanmıyor; Bluetooth aygıtı bağlanınca Hızlı
       denetimler'de görünüyor; liste sonunda ve kısa listede tekerlek takılmıyor.
 - [ ] `YG-34` README ve kılavuz GitHub'da: tur oynuyor, resimler yeni görünümde, açık ve koyu sayfada okunuyor.
+- [x] `YG-36` Güncellemeden sonra ada bir kez "Condu … yüklendi" diyor; tıklayınca Ayarlar'da "Yenilikler" açılıyor,
+      "Bütün değişiklikler" GitHub'ı açıyor; yeniden başlayınca bir daha çıkmıyor, boş veriyle hiç çıkmıyor.
 - [x] `YG-35` Çalar için izin yokken ve hiçbir şey çalmıyorken Müzik sekmesi yeni görünümde soruyor; "Allow…"
       macOS'in sorusunu getiriyor, izin verilince çalan görünüyor.
 - [x] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.

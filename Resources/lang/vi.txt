@@ -578,3 +578,21 @@ Mute this app	Tắt tiếng ứng dụng này
 Unmute this app	Bật tiếng lại
 Eject the disk	Đẩy đĩa ra
 The screenshots' folder	Thư mục ảnh chụp
+What's new	Có gì mới
+New in Condu {}	Có gì mới trong Condu {}
+Condu {} is installed	Đã cài đặt Condu {}
+Click to see what's new	Bấm để xem có gì mới
+A new look in every tab	Giao diện mới trong mọi tab
+What matters most stands large at the left. Pick the colours on the Look page.	Thông tin quan trọng nhất hiện lớn ở bên trái. Chọn màu ở trang Giao diện.
+All tabs in one row at the top	Mọi tab nằm trên một hàng ở trên cùng
+One click each. Rest the pointer on one and it says its name.	Mỗi tab chỉ một lần bấm. Để con trỏ trên tab để xem tên.
+The island's lower edge shows how far something is	Cạnh dưới của island cho biết tiến độ
+A song, a timer, or the last hour before an event.	Của bài hát, hẹn giờ hoặc giờ cuối cùng trước sự kiện.
+A countdown to your next event	Đếm ngược đến sự kiện tiếp theo
+In the last hour before it, the closed island shows the minutes.	Trong giờ cuối cùng trước đó, island khi đóng hiện số phút còn lại.
+Condu asks once more before it deletes	Condu hỏi lại trước khi xóa
+For a note, and for the clipboard's whole history.	Với một ghi chú và với toàn bộ lịch sử bảng nhớ tạm.
+Easier on the battery	Đỡ tốn pin hơn
+While the display sleeps, Condu does next to nothing.	Khi màn hình ngủ, Condu gần như không làm gì.
+Every change	Mọi thay đổi
+On GitHub, in English.	Trên GitHub, bằng tiếng Anh.

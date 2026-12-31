@@ -42,6 +42,8 @@ Condu can install a newer version of itself, from this project's
   makers and whole, puts it in the old one's place and starts it. If a check
   fails, nothing is changed. What is checked is in
   [SECURITY.md](../SECURITY.md#updates).
+- After an update the island says once that it is installed. A click shows what is
+  new; **Settings, What's new** keeps it.
 - Condu has to lie where you may write, such as Applications if you are the
   Mac's administrator.
 
@@ -483,6 +485,7 @@ from macOS it says whether that is there, with a button while it isn't.
 | **Widgets** | the weather's place (by name, or by latitude and longitude) and unit, a new wallpaper every day | [The tabs](#the-tabs) |
 | **Notifications** | whether the Mac's notifications are read, and the apps you muted | [Permissions](#permissions) |
 | **Permissions** | nothing: it lists what macOS lets Condu do, with a button beside what it doesn't | [Permissions](#permissions) |
+| **What's new** | nothing: what the last version with something to tell brought, and a button to every change on GitHub | [Updates](#updates) |
 | **Data & about** | nothing: the version, the data folder, `config.toml` and what is wrong in it | [Your data](#your-data) |
 
 **The same in a file.** Edit `config.toml` (**Settings, Data & about** opens
@@ -770,7 +773,7 @@ file that starts Condu at login.)
 | What | Where |
 |---|---|
 | [Settings](#settings) | `config.toml` |
-| Which tab was open last | `state.json` |
+| Which tab was open last, and which version of Condu ran | `state.json` |
 | Notes (at most 100) | `notes.json` |
 | Tasks (at most 300) | `todos.json` |
 | Reminders, until a week after their time, once they were said (at most 200) | `reminders.json` |

@@ -578,3 +578,21 @@ Mute this app	이 앱 음소거
 Unmute this app	음소거 해제
 Eject the disk	디스크 추출
 The screenshots' folder	스크린샷 폴더
+What's new	새로운 기능
+New in Condu {}	Condu {}의 새로운 기능
+Condu {} is installed	Condu {} 설치됨
+Click to see what's new	클릭하여 새로운 기능 보기
+A new look in every tab	모든 탭의 새로운 디자인
+What matters most stands large at the left. Pick the colours on the Look page.	가장 중요한 정보가 왼쪽에 크게 표시됩니다. 색상은 외관 페이지에서 고르세요.
+All tabs in one row at the top	모든 탭을 맨 위 한 줄에
+One click each. Rest the pointer on one and it says its name.	클릭 한 번이면 됩니다. 포인터를 올려 두면 이름이 나타납니다.
+The island's lower edge shows how far something is	아일랜드의 아래쪽 가장자리가 진행 상태를 표시
+A song, a timer, or the last hour before an event.	노래, 타이머 또는 일정 전 마지막 한 시간을 보여 줍니다.
+A countdown to your next event	다음 일정까지 카운트다운
+In the last hour before it, the closed island shows the minutes.	일정 전 마지막 한 시간 동안 닫힌 아일랜드에 남은 분이 표시됩니다.
+Condu asks once more before it deletes	삭제하기 전에 한 번 더 확인
+For a note, and for the clipboard's whole history.	메모와 클립보드 기록 전체에 적용됩니다.
+Easier on the battery	배터리를 덜 쓰는 Condu
+While the display sleeps, Condu does next to nothing.	디스플레이가 잠자는 동안 Condu는 거의 아무것도 하지 않습니다.
+Every change	모든 변경 사항
+On GitHub, in English.	GitHub에서 영어로 볼 수 있습니다.

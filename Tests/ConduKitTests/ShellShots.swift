@@ -233,6 +233,7 @@ import Testing
             Popup(kind: .level(0.62), symbols: ["speaker.wave.2.fill"], title: "Volume"),
             Popup(kind: .word, symbols: ["capslock.fill"], title: "Caps Lock on"),
             Popup(kind: .message, symbols: ["bell.fill"], title: "Stand-up with the whole team", body: "In 5 minutes, room 4"),
+            AppServices.news,
         ]
         for (name, screen) in [("notch", notch), ("plain", plain)] {
             for (i, popup) in popups.enumerated() {
@@ -343,6 +344,33 @@ private final class Dragged: NSObject, NSDraggingInfo {
         island.store.set(table: "general", key: "language", value: "\"en\"")
         island.heedOnlyTests()
         return island
+    }
+
+    @Test func whatIsNewLeadsToSettingsAndLeavesNothingBehind() {
+        host.show(AppServices.news) // (whole in every language)
+        let island = island()
+        defer { island.shutdown() }
+        var pages: [String] = [], said = 0
+        island.openSettings = { pages.append($0) }
+        let watch = NotificationCenter.default.addObserver(forName: IslandController.said, object: nil, queue: nil) { _ in said += 1 }
+        defer { NotificationCenter.default.removeObserver(watch) }
+        island.show(AppServices.news)
+        #expect(island.popup == AppServices.news && said == 0, "the Notifications tab doesn't keep it")
+        island.pressed(Press(action: Action("popup"), phase: .up, x: 0, y: 0, rect: .zero))
+        #expect(pages == ["news"] && island.popup == nil && !island.isOpen)
+        // One without Settings behind it is kept, as before.
+        island.show(reminder)
+        #expect(said == 1)
+    }
+
+    @Test func theVersionIsNotedBesideTheKeptTab() throws {
+        try host.gate.write(Data("{\n  \"tab\" : \"todo\"\n}".utf8), to: host.gate.dataDir.appendingPathComponent("state.json"))
+        let island = island()
+        defer { island.shutdown() }
+        let before = island.noteVersion()
+        #expect(before.version == nil && before.tab == "todo")
+        let now = island.noteVersion()
+        #expect(now.version == conduVersion && now.tab == "todo")
     }
 
     @Test func aReminderThatCameWhileItWasPausedShowsOnceItIsBack() {

@@ -100,6 +100,7 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                        canWait: true))
             }
         }
+        island.openSettings = { [weak self] in self?.settings.show(page: $0) }
         let desk = PermissionDesk(island: island)
         settings.permission = { desk.state($0) }
         settings.onPermission = { [weak self] in desk.press($0) { self?.settings.lookAtPermissions() } }

@@ -578,3 +578,21 @@ Mute this app	将此应用静音
 Unmute this app	取消静音
 Eject the disk	推出磁盘
 The screenshots' folder	截图文件夹
+What's new	新功能
+New in Condu {}	Condu {} 的新功能
+Condu {} is installed	Condu {} 已安装
+Click to see what's new	点按查看新功能
+A new look in every tab	每个标签页都有新外观
+What matters most stands large at the left. Pick the colours on the Look page.	最重要的信息以大字显示在左侧。可在“外观”页面选择颜色。
+All tabs in one row at the top	所有标签页在顶部排成一行
+One click each. Rest the pointer on one and it says its name.	只需点按一次。将指针停在上面即可看到名称。
+The island's lower edge shows how far something is	灵动岛的下边缘显示进度
+A song, a timer, or the last hour before an event.	歌曲、计时器，或日程开始前的最后一小时。
+A countdown to your next event	下一个日程的倒计时
+In the last hour before it, the closed island shows the minutes.	在开始前的最后一小时，收起的灵动岛会显示剩余分钟数。
+Condu asks once more before it deletes	删除前 Condu 会再问一次
+For a note, and for the clipboard's whole history.	适用于笔记和整个剪贴板历史记录。
+Easier on the battery	更省电
+While the display sleeps, Condu does next to nothing.	显示器睡眠时，Condu 几乎不做任何事。
+Every change	所有更改
+On GitHub, in English.	在 GitHub 上查看（英文）。

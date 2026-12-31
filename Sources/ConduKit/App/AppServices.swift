@@ -73,6 +73,9 @@ public enum AppServices {
         updater = Updater(services: app.island.services, gate: app.store.gate, key: key)
         updater?.changed = { [weak app] in if let app = app { updateChanged(app) } }
         syncUpdates(app)
+        // Those before 0.3.0 noted no version: one that was used has a tab it was left on, or has just started this one.
+        let before = app.island.noteVersion()
+        if News.due(last: before.version, used: !before.tab.isEmpty || app.options.replaces != nil) { app.island.show(news) }
     }
 
     static func configChanged(_ app: ConduApp) {
@@ -223,6 +226,12 @@ public enum AppServices {
 
     // MARK: Updates
 
+    /// Said once after an update: where to read what is new.
+    static var news: Popup {
+        Popup(kind: .message, symbols: ["sparkles"], title: trf("Condu {} is installed", conduVersion), body: tr("Click to see what's new"),
+              action: Action("settings", "news"), canWait: true, key: "news")
+    }
+
     private(set) static var updater: Updater?
     private static var updateTimer: Timer?
     /// The user pressed "Look now": then what was found is said also when it is nothing.
@@ -298,6 +307,7 @@ public enum AppServices {
             if case .out = updater.state { updater.install { [weak app] in app?.restart() } } else {
                 updater.look(at: app.store.config.update.feed)
             }
+        case "changes": URL(string: "https://github.com/enesonmez/condu/releases").map(app.island.open)
         case "calendars":
             // The list of followed calendars is in the Calendar tab.
             guard app.store.config.panelOrder.contains(.calendar) else {

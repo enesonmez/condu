@@ -217,6 +217,7 @@ public enum SettingsModel {
                 SettingRow(actionTable, "permissions", "What macOS lets Condu do",
                            "Condu works without any of these; only what needs one is missing.", .info),
             ] + Need.allCases.map { SettingRow(permissionTable, $0.rawValue, $0.title, $0.purpose, .info, needs: $0) }),
+            SettingsPage(id: "news", title: "What's new", symbol: "gift", rows: News.rows),
             SettingsPage(id: "about", title: "Data & about", symbol: "info.circle", rows: [
                 SettingRow(actionTable, "version", "Condu", "", .info),
                 SettingRow(actionTable, "open-data", "Your data", "Settings, notes, history: all of it is in one folder.",

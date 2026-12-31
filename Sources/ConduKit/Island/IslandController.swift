@@ -86,11 +86,13 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // The tabs.
     private var panels: [PanelID: Panel] = [:]
     public private(set) var active = PanelID.music {
-        didSet { if active != oldValue, started { kept.save(IslandState(tab: active.rawValue)) } }
+        didSet { if active != oldValue, started { kept.save(IslandState(tab: active.rawValue, version: conduVersion)) } }
     }
     private var tabScroll = 0.0
     private var started = false
     private var kept: Kept<IslandState> { Kept("state.json", gate: gate) }
+    /// Opens a page of Settings: a popup may lead there.
+    var openSettings: ((String) -> Void)?
     /// Tests take what would be opened (links, apps, files) instead of opening it.
     var openHook: ((String) -> Void)?
 
@@ -166,6 +168,13 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         refreshTheme()
         lookAround(animated: false)
         scheduleClock()
+    }
+
+    /// Notes that this version runs on this data now, and gives what was there before.
+    func noteVersion() -> IslandState {
+        let before = kept.load(IslandState())
+        if before.version != conduVersion { kept.save(IslandState(tab: before.tab, version: conduVersion)) }
+        return before
     }
 
     public func shutdown() {
@@ -871,7 +880,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             let action = popups.current?.action
             popups.dismiss()
             popupTimer?.invalidate()
-            if let action = action { perform(action) } else {
+            if let action = action, action.id != "settings" { perform(action) } else {
+                if let page = action?.arg { openSettings?(page) }
                 relayout(animated: true)
                 advancePopups()
             }
@@ -993,7 +1003,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     public func show(_ popup: Popup) {
         let work = { [weak self] in
             guard let self = self else { return }
-            if case .message = popup.kind, popup.canWait {
+            // (What leads to Settings is no news of the day: it goes when nobody clicks it.)
+            if case .message = popup.kind, popup.canWait, popup.action?.id != "settings" {
                 NotificationCenter.default.post(name: IslandController.said, object: nil, userInfo: ["title": popup.title, "body": popup.body, "counted": popup.counted])
             }
             if self.popups.push(popup, nowMs: Now.uptimeMs, busy: self.busy, onlyFullscreen: self.onlyFullscreen) {
@@ -1138,4 +1149,6 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 /// What the island remembers between starts.
 struct IslandState: Codable {
     var tab = ""
+    /// The Condu that ran last; none before 0.3.0.
+    var version: String?
 }
