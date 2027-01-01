@@ -552,7 +552,7 @@ Screen Recording	Ekran Kaydı
 Automation: Music	Otomasyon: Müzik
 Automation: Spotify	Otomasyon: Spotify
 Automation: System Events	Otomasyon: System Events
-For the volume keys, Caps Lock, and to leave the menu bar free. macOS lists everything this permission could allow, but you can give it with an easy mind: Condu uses it for nothing else, keeps nothing it sees with it and sends none of it anywhere. You can take it back at any time.	Ses tuşları, Caps Lock ve menü çubuğunu açıkta bırakmak için. macOS bu iznin sağlayabileceği her şeyi sıralar, ama gönül rahatlığıyla verebilirsiniz: Condu onu başka hiçbir şey için kullanmaz, onunla gördüğü hiçbir şeyi saklamaz ve hiçbir yere göndermez. İzni istediğiniz zaman geri alabilirsiniz.
+For the volume keys, Caps Lock, and so that the island doesn't cover the menu bar. Condu uses it for nothing else, and neither keeps nor sends what it sees.	Ses tuşları, Caps Lock ve adanın menü çubuğunu örtmemesi için. Condu onu başka hiçbir şey için kullanmaz, gördüğünü saklamaz ve göndermez.
 For the notifications of other apps. Condu only reads them.	Diğer uygulamaların bildirimleri için. Condu bunları yalnızca okur.
 For screenshots that show other apps.	Diğer uygulamaların da göründüğü ekran görüntüleri için.
 For the names of Wi-Fi networks. Condu never asks where you are.	Wi-Fi ağlarının adları için. Condu nerede olduğunuzu hiç sormaz.

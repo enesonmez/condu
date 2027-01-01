@@ -22,6 +22,7 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
   all settings back. It asks once more, keeps the old ones as `config before.toml`, and leaves
   the clipboard's alone, so its history isn't cut.
 - A size that does nothing on this Mac is no longer offered, and times are in seconds.
+- **Settings, Permissions** says what Accessibility is for in two short sentences, not a paragraph.
 - **The window of `Condu.dmg`** shows what to do: Condu, an arrow, and the Applications folder, large,
   on petrol.
 

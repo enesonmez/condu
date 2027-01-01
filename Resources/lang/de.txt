@@ -552,7 +552,7 @@ Screen Recording	Bildschirmaufnahme
 Automation: Music	Automation: Musik
 Automation: Spotify	Automation: Spotify
 Automation: System Events	Automation: System Events
-For the volume keys, Caps Lock, and to leave the menu bar free. macOS lists everything this permission could allow, but you can give it with an easy mind: Condu uses it for nothing else, keeps nothing it sees with it and sends none of it anywhere. You can take it back at any time.	Für die Lautstärketasten, die Feststelltaste und um die Menüleiste frei zu lassen. macOS zählt alles auf, was diese Berechtigung erlauben könnte, aber Sie können sie unbesorgt erteilen: Condu nutzt sie für nichts anderes, speichert nichts, was es damit sieht, und sendet nichts davon. Sie können sie jederzeit wieder entziehen.
+For the volume keys, Caps Lock, and so that the island doesn't cover the menu bar. Condu uses it for nothing else, and neither keeps nor sends what it sees.	Für die Lautstärketasten, die Feststelltaste und damit die Insel die Menüleiste nicht verdeckt. Condu nutzt sie für nichts anderes und speichert und sendet nichts, was es sieht.
 For the notifications of other apps. Condu only reads them.	Für die Mitteilungen anderer Apps. Condu liest sie nur.
 For screenshots that show other apps.	Für Screenshots, die andere Apps zeigen.
 For the names of Wi-Fi networks. Condu never asks where you are.	Für die Namen von WLAN-Netzwerken. Condu fragt nie, wo Sie sind.

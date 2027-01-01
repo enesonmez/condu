@@ -45,8 +45,7 @@ public enum Need: String, CaseIterable {
     /// What Condu wants it for.
     public var purpose: String {
         switch self {
-        case .accessibility: 
-            return "For the volume keys, Caps Lock, and to leave the menu bar free. macOS lists everything this permission could allow, but you can give it with an easy mind: Condu uses it for nothing else, keeps nothing it sees with it and sends none of it anywhere. You can take it back at any time."
+        case .accessibility: return "For the volume keys, Caps Lock, and so that the island doesn't cover the menu bar. Condu uses it for nothing else, and neither keeps nor sends what it sees."
         case .fullDisk: return "For the notifications of other apps. Condu only reads them."
         case .screenRecording: return "For screenshots that show other apps."
         case .location: return "For the names of Wi-Fi networks. Condu never asks where you are."

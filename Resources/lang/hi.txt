@@ -552,7 +552,7 @@ Screen Recording	स्क्रीन रिकॉर्डिंग
 Automation: Music	ऑटोमेशन: संगीत
 Automation: Spotify	ऑटोमेशन: Spotify
 Automation: System Events	ऑटोमेशन: सिस्टम इवेंट
-For the volume keys, Caps Lock, and to leave the menu bar free. macOS lists everything this permission could allow, but you can give it with an easy mind: Condu uses it for nothing else, keeps nothing it sees with it and sends none of it anywhere. You can take it back at any time.	वॉल्यूम कुंजियों और Caps Lock के लिए, और मेन्यू बार न ढकने के लिए। macOS वह सब गिनाता है जो इस अनुमति से हो सकता है, लेकिन आप इसे निश्चिंत होकर दे सकते हैं: Condu इसका और किसी काम में उपयोग नहीं करता, इससे जो दिखता है उसे न सहेजता है, न कहीं भेजता है। आप इसे कभी भी वापस ले सकते हैं।
+For the volume keys, Caps Lock, and so that the island doesn't cover the menu bar. Condu uses it for nothing else, and neither keeps nor sends what it sees.	वॉल्यूम कुंजियों और Caps Lock के लिए, और ताकि आइलैंड मेन्यू बार को न ढके। Condu इसका और किसी काम में उपयोग नहीं करता, और जो देखता है उसे न सहेजता है, न भेजता है।
 For the notifications of other apps. Condu only reads them.	दूसरे ऐप्स की सूचनाओं के लिए। Condu इन्हें केवल पढ़ता है।
 For screenshots that show other apps.	ऐसे स्क्रीनशॉट के लिए जिनमें दूसरे ऐप्स दिखते हैं।
 For the names of Wi-Fi networks. Condu never asks where you are.	Wi-Fi नेटवर्क के नामों के लिए। Condu कभी नहीं पूछता कि आप कहाँ हैं।
