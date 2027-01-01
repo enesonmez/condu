@@ -91,6 +91,13 @@ The new look keeps a place for these buttons; until then it stays empty.
       on the shelf goes to the converter, a converted one to the shelf. A button beside
       the thing, never a suggestion that comes by itself.
 - [ ] AirDrop from the shelf and of what was converted.
+- [ ] **The AI tab says which assistant is done and which waits for you:** the latest notifications of
+      the assistants' apps stand above the tiles, in their own words, and stay in Notifications too: it is one
+      list. Nothing more is read than today, and no other app's settings are touched. Tried on
+      1 January 2027: Claude, Codex and Antigravity are there already, each with the name of its chat.
+  - [ ] A click on a notification opens its app, in the Notifications tab as well.
+  - [ ] A tile opens the assistant's app where it is installed, else its site; an app or site of your own
+        is added in Settings, not only in `config.toml`.
 
 ### 0.8.0
 
@@ -111,6 +118,10 @@ Notes, not plans.
 - The updates' file says which macOS a version needs, so an older Mac is told that
   and not only that installing failed. It has to be out before the next time the
   oldest macOS is raised.
+- **What the tools for building apps take up:** by app (the assistants, Xcode's simulators, Android's
+  emulators, Docker) and by project (worktrees, `node_modules`, build folders), with how long
+  nobody touched it. It measures on a click and only shows: Condu deletes nothing, because what
+  looks left behind can hold work that is nowhere else. On one Mac it was 28 GB, with 16 GB free.
 - Another program writes one line on the island, by a `condu://` address: off at
   first, plain text only, nothing is ever run. Only if somebody asks for it.
 - Really running on macOS 12–15 in a virtual machine and on a screen without a
@@ -130,4 +141,5 @@ The following will not be done. What macOS gives no public way for is in
 - Live Activities of macOS: they are written in SwiftUI, which Condu doesn't use.
 - Plug-ins: other people's code inside Condu would make what it says about itself
   untrue.
-- A panel for coding agents: there are apps for just that.
+- A panel for coding agents that approves for you or reads their conversations: there are
+  apps for just that.
