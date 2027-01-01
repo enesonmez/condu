@@ -1,6 +1,6 @@
 # Status
 
-Version 0.3.0, out since 31 December 2026. What is finished and what comes next is in
+Version 0.4.0, out since 1 January 2027. What is finished and what comes next is in
 [docs/ROADMAP.md](ROADMAP.md).
 
 Today there are 939 unit and drawing tests and 96 end-to-end tests, on the one
@@ -43,7 +43,7 @@ and the [keys](GUIDE.md#keys) that work in every app.
   yet. If a line in yours is wrong or odd, please correct it:
   [how to](../CONTRIBUTING.md#translations).
 - **The island's page about a newer Condu,** and the lines on it: made-up updates went all the way through in the
-  tests, a real one comes only after 0.4.0.
+  tests, a real one comes with the update after 0.4.0.
 - Condu has been *run* on macOS 26.3.1 and 27.3.1 (on a MacBook Air M2, Mac14,2,
   where it is made) and, by a second person, on macOS 27: all its tests, and by hand. A
   third person wrote of it from macOS 14 (25 December 2026). It
@@ -84,10 +84,11 @@ and the [keys](GUIDE.md#keys) that work in every app.
   updated.
 - "Start when I log in" works on macOS 26.3.1. macOS 12 needs another way
   of doing it, which nobody has tried.
-- **Updates and the downloaded app.** Two real updates were installed in
+- **Updates and the downloaded app.** Three real updates were installed in
   Applications on macOS 27.3.1. From 0.1.0 to 0.2.0 macOS asked nothing, the settings, the notes
   and the Accessibility permission stayed, and the calendars opened. From 0.2.0 to 0.3.0 the
-  island said that it is installed, and a click on that led to "What's new". The other permissions
+  island said that it is installed, and a click on that led to "What's new"; from 0.3.0 to 0.4.0 too, and
+  the notes, tasks, clipboard and calendars were byte for byte the same. The other permissions
   were not looked at, nor an update on an older macOS. The released `.dmg` was downloaded and
   opened on the Mac it was made on, not on one that never had Condu.
 - Memory and processor use were measured on one Mac only

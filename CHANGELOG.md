@@ -5,6 +5,12 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Tried by hand
+
+- The update from 0.3.0 to the released 0.4.0, on 1 January 2027 in Applications on macOS 27.3.1: "Condu 0.4.0
+  is installed" came once, a click opened About Condu, nothing was asked and nothing was lost.
+- The window of the released `Condu.dmg`, the first that `make package` made.
+
 ## [0.4.0] - 2027-01-01
 
 Condu explains itself: what you can set, which keys there are, and what an update brings.
