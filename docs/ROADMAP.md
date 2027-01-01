@@ -132,9 +132,10 @@ keys nowhere.
 
 - [ ] **A button to join a call,** in the calendar and in the popup that tells of the
       event ten minutes before.
-- [ ] Dates and reminder sentences in the user's language, Turkish first: a copied
+- [ ] **Dates and reminder sentences in all twelve languages,** not in English only: "yarın 9:30
+      dişçi" as well as "dentist tomorrow 9:30". English goes on working beside the user's own. A copied
       text that becomes a reminder (0.7.0) needs it too.
-- [ ] **Reminders that repeat,** by the words ("water every day 9am") or a button beside
+- [ ] **Reminders that repeat,** by the words ("water every day 9am"), in those languages too, or a button beside
       the reminder: every 20 minutes, every hour, every 2 hours, every day at 18:00,
       every Wednesday, every month. The number is free, not picked from a list. What was
       missed while the Mac was off or asleep is said once, not once for each time;
