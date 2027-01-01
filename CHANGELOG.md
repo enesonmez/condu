@@ -45,6 +45,7 @@ release's page on GitHub shows only the above.
 - **What an update brings, before you install it.** The popup "Condu … is out" leads to a page in the
   island with up to three lines and the button that installs it; Settings, General shows them too. They come signed
   in the updates' file, in all twelve languages. You will see it with the update after this one.
+- **The guide shows Settings in pictures,** page by page, and the first start.
 
 ### Changed
 

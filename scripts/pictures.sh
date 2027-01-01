@@ -34,7 +34,9 @@ copy taskmgr/by-cpu taskmgr
 copy screentime/today screentime
 copy notifications/some notifications
 copy popups/notch-2 popup
-copy settings/window settings
+copy first/all first-start
+copy settings/window-island settings
+for page in general tabs popups keys permissions about; do copy "settings/window-$page" "settings-$page"; done
 copy themes/wallpaper theme-wallpaper
 copy themes/glass theme-glass
 copy themes/mono theme-mono

@@ -57,6 +57,8 @@ asks which tabs you want. All fifteen are on; click the ones to switch off, then
 your answer: until **OK**, or a click on a tab's sign at the top, it comes again whenever the island opens, and what
 you switched off stays off. **Settings, Tabs** brings a tab back.
 
+<img src="pictures/first-start.png" width="640" alt="The open island at the first start: “Which tabs do you want?”, all fifteen tabs with a tick, and OK">
+
 ## The island
 
 Point at the island to open it; move away and it closes. Click the capsule icon
@@ -480,31 +482,68 @@ as your Mac is. Every change is written straight into `config.toml`, one key at 
 time, so your comments and order in that file stay. Below a setting that needs a
 permission from macOS it says whether that is there, with a button while it isn't.
 
-<img src="pictures/settings.png" width="640" alt="The Settings window on the page Island: the open island with a song at the top, twelve sets of colours below it">
+<table>
+<tr><td width="56%"><img src="pictures/settings-general.png" width="628" alt="The page General: the language, starting at login, the menu bar icon, which screen, and looking for updates"></td><td>
 
-| Page | What you set there | More |
-|---|---|---|
-| **General** | the language, starting at login, the menu bar icon, which screen the island is on, looking for updates | [The island](#the-island), [Updates](#updates) |
-| **Island** | its colours, the accent and the opacity; the shape; what it shows closed when nothing is going on; hiding in fullscreen; how fast it opens and closes; under **Fine tuning** its sizes, with a button that puts them back | [The island](#the-island) |
-| **Tabs** | each tab: whether the island shows it, and what it can be set to (below) | [The tabs](#the-tabs) |
-| **Popups** | which popups show and for how long, and whether Condu answers the volume keys | [The island](#the-island) |
-| **Keys and help** | the two keys that work in every app, by pressing the new ones; it lists the others and opens this guide | [Keys](#keys) |
-| **Permissions** | nothing: it lists what macOS lets Condu do, with a button beside what it doesn't | [Permissions](#permissions) |
-| **About Condu** | nothing: what the last version with something to tell brought, the data folder, `config.toml` and what is wrong in it, and a button that puts all settings back | [Updates](#updates), [Your data](#your-data) |
+**General.** The language, starting when you log in, the menu bar icon, which
+screen [the island](#the-island) is on, and [looking for updates](#updates). When there is
+a newer Condu, this page says what it brings before you install it.
 
-**All settings back.** **About Condu, Back to the default settings** asks once more, then
-puts back every setting but those of the clipboard: with less room its history would be
-cut. Your notes, tasks, followed calendars and permissions stay. The settings you had are
-kept as `config before.toml` in the data folder; to have them again, copy its text into
-`config.toml`.
+</td></tr>
+<tr><td width="56%"><img src="pictures/settings.png" width="628" alt="The page Island: the open island with a song at the top, twelve sets of colours below it"></td><td>
 
-At the top of **Island** stands the island itself, open or closed as you choose. It
-follows a slider while you drag it; the real one changes when you let go. A size that
-does nothing on your Mac isn't shown: beside a notch, the closed island is as large as
-the notch wants it.
+**Island.** At the top stands the island itself, open or closed as you choose. It
+follows a slider while you drag it; the real one changes when you let go. Below it:
+its colours, the accent and the opacity; what it shows closed when nothing is going
+on; its shape; hiding in fullscreen; how fast it opens and closes. **Fine tuning** holds its
+sizes, with a button that puts them back. A size that does nothing on your Mac isn't
+shown: beside a notch, the closed island is as large as the notch wants it. More in
+[The island](#the-island).
 
-At the top of **Tabs** stands the island's own row of signs, with the tabs you switched
-off faint in it. Click one for its settings:
+</td></tr>
+<tr><td width="56%"><img src="pictures/settings-tabs.png" width="628" alt="The page Tabs: the row of signs at the top, and the settings of Music below it"></td><td>
+
+**Tabs.** At the top stands the island's own row of signs, with the tabs you switched
+off faint in it. Click one for its settings; the switch beside its name says whether the
+island shows it. What each tab can be set to is in the [table below](#each-tabs-settings).
+
+</td></tr>
+<tr><td width="56%"><img src="pictures/settings-popups.png" width="628" alt="The page Popups: a switch for each popup, and how long they stay"></td><td>
+
+**Popups.** Which [popups](#the-island) show and for how long, and whether Condu answers the
+volume keys in place of the Mac.
+
+</td></tr>
+<tr><td width="56%"><img src="pictures/settings-keys.png" width="628" alt="The page Keys and help: the keys for Search and for screenshots with a button to change them, then the keys of the open island"></td><td>
+
+**Keys and help.** The two keys that work in every app. Click **Change** and press the
+new ones, or ⌫ for none. Below them it lists the keys of the open island, and it opens this
+guide. All of them are under [Keys](#keys).
+
+</td></tr>
+<tr><td width="56%"><img src="pictures/settings-permissions.png" width="628" alt="The page Permissions: what macOS lets Condu do, and a button beside what it does not"></td><td>
+
+**Permissions.** Nothing is set here: it lists what macOS lets Condu do, what each is for,
+and has a button beside what isn't allowed. Condu works without any of them
+([Permissions](#permissions)).
+
+</td></tr>
+<tr><td width="56%"><img src="pictures/settings-about.png" width="628" alt="The page About Condu: what is new in this version, the data folder, config.toml, and the button that puts all settings back"></td><td>
+
+**About Condu.** What the last version with something to tell brought,
+[your data](#your-data)'s folder, `config.toml` and what is wrong in it.
+
+**Back to the default settings** asks once more, then puts back every setting but
+those of the clipboard: with less room its history would be cut. Your notes, tasks,
+followed calendars and permissions stay. The settings you had are kept as
+`config before.toml` in the data folder; to have them again, copy its text into `config.toml`.
+
+</td></tr>
+</table>
+
+### Each tab's settings
+
+The tabs that aren't in this table have only their switch.
 
 | Tab | What you set there |
 |---|---|
@@ -518,7 +557,9 @@ off faint in it. Click one for its settings:
 | **Clipboard** | whether a history is kept, how much of it, and copies from password managers |
 | **Notifications** | whether the Mac's notifications are read, whether a new one shows on the closed island, and the apps you muted |
 
-**The same in a file.** Edit `config.toml` (**Settings, About Condu** opens
+### The same in a file
+
+Edit `config.toml` (**Settings, About Condu** opens
 it) in any editor and the island follows at once. A typo never stops it: the
 problem is listed on that page, and the default is used for that line. If the
 file can't be read as a whole, the settings in force stay and nothing is

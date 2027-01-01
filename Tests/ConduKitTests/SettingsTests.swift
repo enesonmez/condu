@@ -137,17 +137,24 @@ import Testing
         app.appearance = NSAppearance(named: .darkAqua)
         #expect(ground() < 0.2)
         // The window's own buttons stand over the list, and over none of its lines.
-        // (As a picture it is the guide's: in English, and light.)
+        // (As pictures, page after page, they are the guide's: in English, light, and with Condu's icon.)
         app.appearance = NSAppearance(named: .aqua)
         I18n.shared.use(.en, folder: AppResources.url("lang"))
         let mac = Mac()
+        mac.states = [.accessibility: .allowed, .fullDisk: .allowed, .screenRecording: .allowed, .location: .unasked, .bluetooth: .allowed]
         mac.draw("island", "settings/island")
         let w = try #require(mac.settings.window), frame = try #require(w.contentView?.superview), list = try #require(Self.all(NSTableView.self, in: frame).first)
         let close = try #require(w.standardWindowButton(.closeButton)), first = list.convert(list.rect(ofRow: 0), to: nil)
         #expect(close.convert(close.bounds, to: nil).minY >= first.maxY && w.titleVisibility == .hidden)
-        if Draw.shooting, let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) {
+        guard Draw.shooting else { return }
+        app.applicationIconImage = AppResources.url("AppIcon.icns").flatMap(NSImage.init(contentsOf:))
+        defer { app.applicationIconImage = nil }
+        for page in SettingsModel.pages() {
+            mac.settings.prepare(page: page.id)
+            frame.layoutSubtreeIfNeeded()
+            let rep = try #require(frame.bitmapImageRepForCachingDisplay(in: frame.bounds))
             frame.cacheDisplay(in: frame.bounds, to: rep)
-            if let image = rep.cgImage { Draw.save(image, "settings/window") }
+            if let image = rep.cgImage { Draw.save(image, "settings/window-\(page.id)") }
         }
     }
 
