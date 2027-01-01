@@ -1,3 +1,3 @@
 // The version, in one place: the build script reads it for Info.plist.
 
-public let conduVersion = "0.3.0"
+public let conduVersion = "0.4.0"

@@ -628,17 +628,16 @@ The screenshots' folder	Папка снимков экрана
 New in Condu {}	Что нового в Condu {}
 Condu {} is installed	Condu {} установлена
 Click to see what's new	Нажмите, чтобы узнать, что нового
-A new look in every tab	Новый вид каждой вкладки
-What matters most stands large at the left. Pick the colours in Settings, Island.	Самое важное показано крупно слева. Цвета можно выбрать в параметрах, «Остров».
-All tabs in one row at the top	Все вкладки в одном ряду вверху
-One click each. Rest the pointer on one and it says its name.	До каждой один щелчок. Задержите указатель, и появится название.
-The island's lower edge shows how far something is	Нижний край острова показывает ход
-A song, a timer, or the last hour before an event.	Песни, таймера или последнего часа перед событием.
-A countdown to your next event	Обратный отсчет до следующего события
-In the last hour before it, the closed island shows the minutes.	За час до него закрытый остров показывает оставшиеся минуты.
-Condu asks once more before it deletes	Condu переспрашивает перед удалением
-For a note, and for the clipboard's whole history.	Для заметки и для всего журнала буфера обмена.
-Easier on the battery	Бережнее к аккумулятору
-While the display sleeps, Condu does next to nothing.	Пока дисплей спит, Condu почти ничего не делает.
+Settings, drawn anew	Параметры в новом виде
+Seven pages in place of fourteen. Everything you have set stays as it is.	Семь страниц вместо четырнадцати. Всё, что вы настроили, остаётся как есть.
+What an update brings, before you install it	Что даёт обновление, ещё до установки
+From the next one on, in the island and in Settings.	Начиная со следующего: на острове и в параметрах.
+Every key on one page	Все клавиши на одной странице
+To change one, press the new keys.	Чтобы изменить, нажмите новые клавиши.
+The island in Settings	Остров прямо в параметрах
+It changes before your eyes as you pick colours and sizes.	Он меняется на глазах, когда вы выбираете цвета и размеры.
+Each tab's settings behind its own sign	Настройки каждой вкладки за её значком
+In Settings, Tabs, at the top.	Параметры › Вкладки, вверху.
+One button, in Settings, About Condu. Your notes and data stay.	Одна кнопка: Параметры › О Condu. Заметки и данные останутся.
 Every change	Все изменения
 On GitHub, in English.	На GitHub, на английском.

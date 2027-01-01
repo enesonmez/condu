@@ -628,17 +628,16 @@ The screenshots' folder	स्क्रीनशॉट का फ़ोल्ड
 New in Condu {}	Condu {} में नया क्या है
 Condu {} is installed	Condu {} इंस्टॉल हो गया
 Click to see what's new	नया क्या है, देखने के लिए क्लिक करें
-A new look in every tab	हर टैब का नया रूप
-What matters most stands large at the left. Pick the colours in Settings, Island.	सबसे ज़रूरी जानकारी बाईं ओर बड़ी दिखती है। रंग सेटिंग्स, आइलैंड में चुनें।
-All tabs in one row at the top	सभी टैब सबसे ऊपर एक पंक्ति में
-One click each. Rest the pointer on one and it says its name.	हर टैब बस एक क्लिक पर। पॉइंटर किसी पर रोकें, तो उसका नाम दिखेगा।
-The island's lower edge shows how far something is	आइलैंड का निचला किनारा प्रगति दिखाता है
-A song, a timer, or the last hour before an event.	गाने, टाइमर या किसी इवेंट से पहले के आख़िरी घंटे की।
-A countdown to your next event	अगले इवेंट तक उलटी गिनती
-In the last hour before it, the closed island shows the minutes.	उससे पहले के आख़िरी घंटे में बंद आइलैंड मिनट दिखाता है।
-Condu asks once more before it deletes	हटाने से पहले Condu एक बार फिर पूछता है
-For a note, and for the clipboard's whole history.	किसी नोट और क्लिपबोर्ड के पूरे इतिहास के लिए।
-Easier on the battery	बैटरी की कम खपत
-While the display sleeps, Condu does next to nothing.	डिस्प्ले के स्लीप में रहने पर Condu लगभग कुछ नहीं करता।
+Settings, drawn anew	सेटिंग्स का नया रूप
+Seven pages in place of fourteen. Everything you have set stays as it is.	चौदह की जगह सात पेज। आपकी चुनी हुई हर सेटिंग वैसी ही रहती है।
+What an update brings, before you install it	अपडेट में क्या नया है, इंस्टॉल करने से पहले जानें
+From the next one on, in the island and in Settings.	अगले अपडेट से, आइलैंड और सेटिंग्स में।
+Every key on one page	सभी कुंजियाँ एक ही पेज पर
+To change one, press the new keys.	बदलने के लिए नई कुंजियाँ दबाएँ।
+The island in Settings	सेटिंग्स में ही आइलैंड
+It changes before your eyes as you pick colours and sizes.	रंग और आकार चुनते समय यह आपके सामने बदलता है।
+Each tab's settings behind its own sign	हर टैब की सेटिंग्स उसके अपने आइकन में
+In Settings, Tabs, at the top.	सेटिंग्स › टैब में, सबसे ऊपर।
+One button, in Settings, About Condu. Your notes and data stay.	सेटिंग्स › Condu के बारे में, एक ही बटन। आपके नोट्स और डेटा बने रहते हैं।
 Every change	सभी बदलाव
 On GitHub, in English.	GitHub पर, अंग्रेज़ी में।

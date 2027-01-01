@@ -628,17 +628,16 @@ The screenshots' folder	Ordner der Bildschirmfotos
 New in Condu {}	Neu in Condu {}
 Condu {} is installed	Condu {} ist installiert
 Click to see what's new	Klicken Sie, um die Neuigkeiten zu sehen
-A new look in every tab	Neues Aussehen in jedem Tab
-What matters most stands large at the left. Pick the colours in Settings, Island.	Das Wichtigste steht groß links. Die Farben wählen Sie unter „Einstellungen“, „Insel“.
-All tabs in one row at the top	Alle Tabs in einer Reihe ganz oben
-One click each. Rest the pointer on one and it says its name.	Je ein Klick. Bleibt der Zeiger auf einem stehen, erscheint sein Name.
-The island's lower edge shows how far something is	Der untere Rand der Insel zeigt den Fortschritt
-A song, a timer, or the last hour before an event.	Bei einem Song, einem Timer oder in der letzten Stunde vor einem Termin.
-A countdown to your next event	Countdown bis zum nächsten Termin
-In the last hour before it, the closed island shows the minutes.	In der letzten Stunde davor zeigt die geschlossene Insel die Minuten.
-Condu asks once more before it deletes	Condu fragt vor dem Löschen noch einmal nach
-For a note, and for the clipboard's whole history.	Bei einer Notiz und beim gesamten Verlauf der Zwischenablage.
-Easier on the battery	Schont die Batterie
-While the display sleeps, Condu does next to nothing.	Während der Bildschirm schläft, tut Condu fast nichts.
+Settings, drawn anew	Einstellungen, neu gestaltet
+Seven pages in place of fourteen. Everything you have set stays as it is.	Sieben Seiten statt vierzehn. Alles, was Sie eingestellt haben, bleibt, wie es ist.
+What an update brings, before you install it	Was ein Update bringt, schon vor der Installation
+From the next one on, in the island and in Settings.	Ab dem nächsten, in der Insel und in den Einstellungen.
+Every key on one page	Alle Tasten auf einer Seite
+To change one, press the new keys.	Zum Ändern die neuen Tasten drücken.
+The island in Settings	Die Insel in den Einstellungen
+It changes before your eyes as you pick colours and sizes.	Sie ändert sich vor Ihren Augen, während Sie Farben und Größen wählen.
+Each tab's settings behind its own sign	Die Einstellungen jedes Tabs hinter seinem Symbol
+In Settings, Tabs, at the top.	Unter Einstellungen › Tabs, ganz oben.
+One button, in Settings, About Condu. Your notes and data stay.	Ein Klick unter Einstellungen › Über Condu. Ihre Notizen und Daten bleiben.
 Every change	Alle Änderungen
 On GitHub, in English.	Auf GitHub, auf Englisch.

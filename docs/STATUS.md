@@ -9,7 +9,7 @@ Today there are 939 unit and drawing tests and 96 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand, because they use the real internet or the
 real Mac; which, and when each was last run, is in
-[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 3,202 KB
+[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 3,200 KB
 (3,284 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything

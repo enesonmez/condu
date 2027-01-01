@@ -628,17 +628,16 @@ The screenshots' folder	Dossier des captures
 New in Condu {}	Nouveautés de Condu {}
 Condu {} is installed	Condu {} est installé
 Click to see what's new	Cliquez pour voir les nouveautés
-A new look in every tab	Une nouvelle apparence dans chaque onglet
-What matters most stands large at the left. Pick the colours in Settings, Island.	L'essentiel s'affiche en grand à gauche. Choisissez les couleurs dans Paramètres, Îlot.
-All tabs in one row at the top	Tous les onglets sur une ligne, en haut
-One click each. Rest the pointer on one and it says its name.	Un clic suffit. Laissez le pointeur sur un onglet pour voir son nom.
-The island's lower edge shows how far something is	Le bord inférieur de l'îlot montre l'avancement
-A song, a timer, or the last hour before an event.	D'un morceau, d'un minuteur ou de la dernière heure avant un événement.
-A countdown to your next event	Un compte à rebours avant l'événement suivant
-In the last hour before it, the closed island shows the minutes.	Pendant la dernière heure, l'îlot fermé affiche les minutes.
-Condu asks once more before it deletes	Condu redemande avant de supprimer
-For a note, and for the clipboard's whole history.	Pour une note et pour tout l'historique du presse-papiers.
-Easier on the battery	Moins gourmand en batterie
-While the display sleeps, Condu does next to nothing.	Quand l'écran est en veille, Condu ne fait presque rien.
+Settings, drawn anew	Les paramètres, redessinés
+Seven pages in place of fourteen. Everything you have set stays as it is.	Sept pages au lieu de quatorze. Tous vos réglages restent tels quels.
+What an update brings, before you install it	Ce qu'apporte une mise à jour, avant de l'installer
+From the next one on, in the island and in Settings.	Dès la prochaine, dans l'îlot et dans Paramètres.
+Every key on one page	Toutes les touches sur une page
+To change one, press the new keys.	Pour en changer, appuyez sur les nouvelles touches.
+The island in Settings	L'îlot dans Paramètres
+It changes before your eyes as you pick colours and sizes.	Il change sous vos yeux quand vous choisissez couleurs et tailles.
+Each tab's settings behind its own sign	Les réglages de chaque onglet derrière son icône
+In Settings, Tabs, at the top.	Dans Paramètres › Onglets, en haut.
+One button, in Settings, About Condu. Your notes and data stay.	Un bouton dans Paramètres › À propos de Condu. Vos notes et vos données restent.
 Every change	Toutes les modifications
 On GitHub, in English.	Sur GitHub, en anglais.

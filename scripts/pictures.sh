@@ -34,6 +34,7 @@ copy taskmgr/by-cpu taskmgr
 copy screentime/today screentime
 copy notifications/some notifications
 copy popups/notch-2 popup
+copy settings/window settings
 copy themes/wallpaper theme-wallpaper
 copy themes/glass theme-glass
 copy themes/mono theme-mono

@@ -480,6 +480,8 @@ as your Mac is. Every change is written straight into `config.toml`, one key at 
 time, so your comments and order in that file stay. Below a setting that needs a
 permission from macOS it says whether that is there, with a button while it isn't.
 
+<img src="pictures/settings.png" width="640" alt="The Settings window on the page Island: the open island with a song at the top, twelve sets of colours below it">
+
 | Page | What you set there | More |
 |---|---|---|
 | **General** | the language, starting at login, the menu bar icon, which screen the island is on, looking for updates | [The island](#the-island), [Updates](#updates) |

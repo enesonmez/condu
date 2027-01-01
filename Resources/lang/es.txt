@@ -628,17 +628,16 @@ The screenshots' folder	Carpeta de las capturas
 New in Condu {}	Novedades de Condu {}
 Condu {} is installed	Condu {} está instalado
 Click to see what's new	Haz clic para ver las novedades
-A new look in every tab	Nuevo aspecto en cada pestaña
-What matters most stands large at the left. Pick the colours in Settings, Island.	Lo más importante aparece en grande a la izquierda. Elige los colores en Configuración, Isla.
-All tabs in one row at the top	Todas las pestañas en una fila, arriba
-One click each. Rest the pointer on one and it says its name.	Un clic cada una. Deja el puntero sobre una y verás su nombre.
-The island's lower edge shows how far something is	El borde inferior de la isla muestra el avance
-A song, a timer, or the last hour before an event.	De una canción, un temporizador o la última hora antes de un evento.
-A countdown to your next event	Cuenta atrás hasta tu próximo evento
-In the last hour before it, the closed island shows the minutes.	En la última hora, la isla cerrada muestra los minutos.
-Condu asks once more before it deletes	Condu pregunta otra vez antes de eliminar
-For a note, and for the clipboard's whole history.	Con una nota y con todo el historial del portapapeles.
-Easier on the battery	Gasta menos batería
-While the display sleeps, Condu does next to nothing.	Con la pantalla en reposo, Condu no hace casi nada.
+Settings, drawn anew	La configuración, rediseñada
+Seven pages in place of fourteen. Everything you have set stays as it is.	Siete páginas en lugar de catorce. Todo lo que ajustaste sigue igual.
+What an update brings, before you install it	Qué trae una actualización, antes de instalarla
+From the next one on, in the island and in Settings.	A partir de la próxima, en la isla y en Configuración.
+Every key on one page	Todas las teclas en una página
+To change one, press the new keys.	Para cambiar una, pulsa las teclas nuevas.
+The island in Settings	La isla en Configuración
+It changes before your eyes as you pick colours and sizes.	Cambia ante tus ojos mientras eliges colores y tamaños.
+Each tab's settings behind its own sign	Los ajustes de cada pestaña, tras su propio icono
+In Settings, Tabs, at the top.	En Configuración › Pestañas, arriba.
+One button, in Settings, About Condu. Your notes and data stay.	Un botón en Configuración › Acerca de Condu. Tus notas y datos se conservan.
 Every change	Todos los cambios
 On GitHub, in English.	En GitHub, en inglés.

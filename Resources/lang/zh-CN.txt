@@ -628,17 +628,16 @@ The screenshots' folder	截图文件夹
 New in Condu {}	Condu {} 的新功能
 Condu {} is installed	Condu {} 已安装
 Click to see what's new	点按查看新功能
-A new look in every tab	每个标签页都有新外观
-What matters most stands large at the left. Pick the colours in Settings, Island.	最重要的信息以大字显示在左侧。可在设置的“灵动岛”页面选择颜色。
-All tabs in one row at the top	所有标签页在顶部排成一行
-One click each. Rest the pointer on one and it says its name.	只需点按一次。将指针停在上面即可看到名称。
-The island's lower edge shows how far something is	灵动岛的下边缘显示进度
-A song, a timer, or the last hour before an event.	歌曲、计时器，或日程开始前的最后一小时。
-A countdown to your next event	下一个日程的倒计时
-In the last hour before it, the closed island shows the minutes.	在开始前的最后一小时，收起的灵动岛会显示剩余分钟数。
-Condu asks once more before it deletes	删除前 Condu 会再问一次
-For a note, and for the clipboard's whole history.	适用于笔记和整个剪贴板历史记录。
-Easier on the battery	更省电
-While the display sleeps, Condu does next to nothing.	显示器睡眠时，Condu 几乎不做任何事。
+Settings, drawn anew	全新设计的设置
+Seven pages in place of fourteen. Everything you have set stays as it is.	十四页精简为七页。你的所有设置都保持不变。
+What an update brings, before you install it	安装前就能看到更新内容
+From the next one on, in the island and in Settings.	从下一次更新开始，显示在灵动岛和设置中。
+Every key on one page	所有按键都在一页
+To change one, press the new keys.	如需更改，按下新按键即可。
+The island in Settings	设置里的灵动岛
+It changes before your eyes as you pick colours and sizes.	选择颜色和尺寸时，它会在你眼前随之变化。
+Each tab's settings behind its own sign	每个标签页的设置都在各自的图标里
+In Settings, Tabs, at the top.	位于“设置 › 标签页”顶部。
+One button, in Settings, About Condu. Your notes and data stay.	在“设置 › 关于 Condu”中一键完成。你的笔记和数据会保留。
 Every change	所有更改
 On GitHub, in English.	在 GitHub 上查看（英文）。

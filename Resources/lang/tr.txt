@@ -628,17 +628,16 @@ The screenshots' folder	Ekran görüntüleri klasörü
 New in Condu {}	Condu {} sürümündeki yenilikler
 Condu {} is installed	Condu {} yüklendi
 Click to see what's new	Yenilikleri görmek için tıklayın
-A new look in every tab	Her sekmede yeni görünüm
-What matters most stands large at the left. Pick the colours in Settings, Island.	En önemli bilgi solda büyük durur. Renkleri Ayarlar, Ada'dan seçebilirsiniz.
-All tabs in one row at the top	Bütün sekmeler en üstte, tek sırada
-One click each. Rest the pointer on one and it says its name.	Hepsi tek tık. İmleç birinin üzerinde durunca adını söyler.
-The island's lower edge shows how far something is	Adanın alt kenarı ne kadar kaldığını gösterir
-A song, a timer, or the last hour before an event.	Şarkının, zamanlayıcının ya da etkinlikten önceki son bir saatin.
-A countdown to your next event	Sıradaki etkinliğe geri sayım
-In the last hour before it, the closed island shows the minutes.	Etkinlikten önceki son bir saatte kapalı ada dakikaları gösterir.
-Condu asks once more before it deletes	Condu silmeden önce bir kez daha sorar
-For a note, and for the clipboard's whole history.	Bir notu silerken ve pano geçmişinin tamamını temizlerken.
-Easier on the battery	Pile daha nazik
-While the display sleeps, Condu does next to nothing.	Ekran uyurken Condu neredeyse hiç çalışmaz.
+Settings, drawn anew	Ayarlar baştan çizildi
+Seven pages in place of fourteen. Everything you have set stays as it is.	On dört sayfa yerine yedi. Ayarladığınız her şey olduğu gibi duruyor.
+What an update brings, before you install it	Güncelleme ne getiriyor, yüklemeden görün
+From the next one on, in the island and in Settings.	Bir sonrakinden başlayarak, adada ve Ayarlar'da.
+Every key on one page	Bütün tuşlar tek sayfada
+To change one, press the new keys.	Değiştirmek için yeni tuşlara basın.
+The island in Settings	Ada, Ayarlar'ın içinde
+It changes before your eyes as you pick colours and sizes.	Renk ve boyut seçerken gözünüzün önünde değişir.
+Each tab's settings behind its own sign	Her sekmenin ayarları kendi simgesinde
+In Settings, Tabs, at the top.	Ayarlar, Sekmeler'de, en üstte.
+One button, in Settings, About Condu. Your notes and data stay.	Tek düğmeyle, Condu hakkında'da. Notlarınız ve verileriniz kalır.
 Every change	Bütün değişiklikler
 On GitHub, in English.	GitHub'da, İngilizce.

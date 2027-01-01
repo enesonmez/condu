@@ -628,17 +628,16 @@ The screenshots' folder	Thư mục ảnh chụp
 New in Condu {}	Có gì mới trong Condu {}
 Condu {} is installed	Đã cài đặt Condu {}
 Click to see what's new	Bấm để xem có gì mới
-A new look in every tab	Giao diện mới trong mọi tab
-What matters most stands large at the left. Pick the colours in Settings, Island.	Thông tin quan trọng nhất hiện lớn ở bên trái. Chọn màu ở Cài đặt, Island.
-All tabs in one row at the top	Mọi tab nằm trên một hàng ở trên cùng
-One click each. Rest the pointer on one and it says its name.	Mỗi tab chỉ một lần bấm. Để con trỏ trên tab để xem tên.
-The island's lower edge shows how far something is	Cạnh dưới của island cho biết tiến độ
-A song, a timer, or the last hour before an event.	Của bài hát, hẹn giờ hoặc giờ cuối cùng trước sự kiện.
-A countdown to your next event	Đếm ngược đến sự kiện tiếp theo
-In the last hour before it, the closed island shows the minutes.	Trong giờ cuối cùng trước đó, island khi đóng hiện số phút còn lại.
-Condu asks once more before it deletes	Condu hỏi lại trước khi xóa
-For a note, and for the clipboard's whole history.	Với một ghi chú và với toàn bộ lịch sử bảng nhớ tạm.
-Easier on the battery	Đỡ tốn pin hơn
-While the display sleeps, Condu does next to nothing.	Khi màn hình ngủ, Condu gần như không làm gì.
+Settings, drawn anew	Cài đặt, thiết kế lại
+Seven pages in place of fourteen. Everything you have set stays as it is.	Bảy trang thay vì mười bốn. Mọi thứ bạn đã đặt vẫn giữ nguyên.
+What an update brings, before you install it	Bản cập nhật có gì mới, biết trước khi cài
+From the next one on, in the island and in Settings.	Từ bản kế tiếp, trong island và trong Cài đặt.
+Every key on one page	Mọi phím trên một trang
+To change one, press the new keys.	Để đổi, hãy nhấn phím mới.
+The island in Settings	Island ngay trong Cài đặt
+It changes before your eyes as you pick colours and sizes.	Island thay đổi ngay trước mắt khi bạn chọn màu và kích thước.
+Each tab's settings behind its own sign	Cài đặt của mỗi tab nằm sau biểu tượng riêng
+In Settings, Tabs, at the top.	Trong Cài đặt › Tab, ở trên cùng.
+One button, in Settings, About Condu. Your notes and data stay.	Một nút trong Cài đặt › Giới thiệu Condu. Ghi chú và dữ liệu của bạn vẫn còn.
 Every change	Mọi thay đổi
 On GitHub, in English.	Trên GitHub, bằng tiếng Anh.

@@ -11,15 +11,15 @@
 
 public enum News {
     /// The version the lines are about.
-    public static let version = "0.3.0"
+    public static let version = "0.4.0"
 
     static let rows: [SettingRow] = [
-        ("look", "A new look in every tab", "What matters most stands large at the left. Pick the colours in Settings, Island."),
-        ("tabs", "All tabs in one row at the top", "One click each. Rest the pointer on one and it says its name."),
-        ("edge", "The island's lower edge shows how far something is", "A song, a timer, or the last hour before an event."),
-        ("countdown", "A countdown to your next event", "In the last hour before it, the closed island shows the minutes."),
-        ("ask", "Condu asks once more before it deletes", "For a note, and for the clipboard's whole history."),
-        ("battery", "Easier on the battery", "While the display sleeps, Condu does next to nothing."),
+        ("settings", "Settings, drawn anew", "Seven pages in place of fourteen. Everything you have set stays as it is."),
+        ("before", "What an update brings, before you install it", "From the next one on, in the island and in Settings."),
+        ("keys", "Every key on one page", "To change one, press the new keys."),
+        ("preview", "The island in Settings", "It changes before your eyes as you pick colours and sizes."),
+        ("signs", "Each tab's settings behind its own sign", "In Settings, Tabs, at the top."),
+        ("defaults", "Back to the default settings", "One button, in Settings, About Condu. Your notes and data stay."),
     ].map { SettingRow(SettingsModel.actionTable, "news-" + $0.0, $0.1, $0.2, .info) }
         + [SettingRow(SettingsModel.actionTable, "changes", "Every change", "On GitHub, in English.", .button(title: "Open"))]
 

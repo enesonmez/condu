@@ -5,6 +5,38 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+Condu explains itself: what you can set, which keys there are, and what an update brings.
+
+![The Settings window on the page Island: the open island at the top, twelve sets of colours below it](https://raw.githubusercontent.com/enesonmez/condu/main/docs/pictures/settings.png)
+
+- **Settings, drawn anew.** Seven pages in place of fourteen, light or dark as your Mac is. Each tab's settings stand behind its own sign, and what does nothing on your Mac is not offered.
+- **The island in Settings.** It stands at the top of its page and changes before your eyes as you pick colours and sizes.
+- **Every key on one page.** The keys that work in every app are changed by pressing the new ones.
+- **Back to the default settings,** with one button. It asks first, keeps your old settings beside the new ones, and leaves your notes, tasks, clipboard and calendars alone.
+- **What an update brings, before you install it:** in the island and in Settings, in your language. You will see it with the update after this one.
+- **A greeting at the first start.** It shows where the island is and asks which tabs you want.
+- **A window that says what to do** when you open `Condu.dmg`.
+
+**If you update:** everything you have set stays as it is; it only stands in another place. The song's title and the thin line are with Music now, the daily wallpaper with Wallpapers.
+
+**Update:** in Condu, Settings, General, press "Look now", then "Install and restart".
+
+**Install:** open `Condu.dmg` and drag Condu to Applications. It needs a Mac with Apple silicon and macOS 12 or later, and is signed and checked by Apple. Every macOS permission is optional.
+
+**Good to know**
+
+- It was used by hand on one MacBook Air with macOS 27.3.1. Its unit and drawing tests also pass on macOS 15 and 26; nobody has used it by hand on macOS 12 to 15 yet.
+- VoiceOver can't read the island yet.
+
+[What works and what is not proven yet](https://github.com/enesonmez/condu/blob/main/docs/STATUS.md) · [Report a problem](https://github.com/enesonmez/condu/issues)
+
+## [Before 0.4.0]
+
+What was done since 0.3.0, in full. It has a heading of its own so that the
+release's page on GitHub shows only the above.
+
 ### Added
 
 - **A greeting at the first start.** The island says where it is, opens when the pointer comes, and asks which
