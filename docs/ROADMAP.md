@@ -146,8 +146,9 @@ Notes, not plans.
 
 ## Out of scope
 
-The following will not be done; the reasons are in [ANALIZ.md](ANALIZ.md),
-section 6, and [adr/](adr/) (both in Turkish), or stand here:
+The following will not be done. What macOS gives no public way for is in
+[SECURITY.md](../SECURITY.md#left-out-because-there-is-no-public-way); the other reasons are in
+[adr/](adr/) (in Turkish) or stand here:
 
 - Changing or hiding the Dock ([ADR 0003](adr/0003-dock-yok.md)).
 - Private frameworks, administrator rights, a privileged helper,

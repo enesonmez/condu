@@ -15,14 +15,13 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 # Every agent reads CLAUDE.md at the start of every session.
 CLAUDE_LINES = 200
 # Today's numbers are in docs/STATUS.md; the dated ones are history.
-NUMBERS_HOME = ("docs/STATUS.md", "CHANGELOG.md", "docs/footprint.md", "docs/adr/")
+NUMBERS_HOME = ("docs/STATUS.md", "CHANGELOG.md", "docs/footprint.md", "docs/adr/", "docs/archive/")
 NUMBERS = [
     (r"\b\d{3,}\s+(?:unit and drawing |drawing |unit )?tests?\b|\b\d+ tests in \d+ suites\b", "a number of tests"),
     (r"\b\d+ takımda \d+|\b\d{3,} test\b", "a number of tests"),
     (r"\b\d[ ,.]\d{3} KB\b", "a size of the app"),
 ]
 LIMIT = re.compile(r"\b10[ ,.]?240 KB\b")  # the limit itself is a rule, not a measurement
-NOT_OURS = [("docs/ANALIZ.md", "1095 test")]  # the source project's own
 
 problems = []
 
@@ -72,7 +71,7 @@ def check_numbers(path, text):
         return
     for pattern, what in NUMBERS:
         for m in re.finditer(pattern, text):
-            if LIMIT.search(m.group(0)) or (path, m.group(0)) in NOT_OURS:
+            if LIMIT.search(m.group(0)):
                 continue
             line = text.count("\n", 0, m.start()) + 1
             problems.append("%s:%d: %s (\"%s\") belongs in docs/STATUS.md or, dated, in CHANGELOG.md or docs/footprint.md"

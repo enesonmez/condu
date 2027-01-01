@@ -43,6 +43,5 @@ program is started, and why, is in SECURITY.md:
 - With `--data-dir` the screenshots folder defaults to
   `<data dir>/screenshots`, so a test's Condu never writes into the user's
   Pictures.
-- What can't be converted, and why, is in
-  [ANALIZ.md](../../docs/ANALIZ.md) (in Turkish). Do not add HTML or web
-  archives.
+- What can't be converted, and why, is in the [guide](../../docs/GUIDE.md#the-tabs). Do not
+  add HTML or web archives.

@@ -49,7 +49,8 @@ Olumsuz:
   kapatmak, Night Shift, Odak ve parlaklık düzeyi için Sistem Ayarları açılır.
 - Parlaklık bir düzey olarak okunamaz ve ayarlanamaz; Condu'da ne kaydırıcısı
   ne adım düğmesi vardır, kutucuk Sistem Ayarları'nın Ekranlar sayfasını açar.
-- Kaynak projenin bazı özellikleri hiç taşınmaz (liste: [ANALIZ.md](../ANALIZ.md)).
+- Kaynak projenin bazı özellikleri hiç taşınmaz (liste:
+  [SECURITY.md](../../SECURITY.md#left-out-because-there-is-no-public-way)).
 
 ## Değerlendirilen seçenekler
 

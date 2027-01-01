@@ -5,8 +5,8 @@ screen, opens when the pointer rests on it and offers tabs. It is a native
 macOS app, written in Swift and AppKit, with no third-party dependencies.
 
 The look of its first versions was inspired by an app for Windows, and some of its
-translations come from it. That app's name appears only in `THIRD-PARTY-NOTICES.md`, the README's
-Licence section and `docs/ANALIZ.md`; everywhere else it is called "the source
+translations come from it. That app's name appears only in `THIRD-PARTY-NOTICES.md` and the README's
+Licence section; everywhere else it is called "the source
 project". It is a read-only reference: not built, not run. No code or layout is
 taken from other notch apps. `LICENSE` holds Condu's own licence and nothing
 else; what comes from others goes into `THIRD-PARTY-NOTICES.md` with its
@@ -78,25 +78,28 @@ link to it, or nothing. A copy is a copy nobody will update: do not add one
 | The checklist for a change, how a commit message is written, branches, version numbers, how a release is made, how to translate | `CONTRIBUTING.md` | English |
 | What changed and when, with the numbers measured then | `CHANGELOG.md` | English |
 | The phases, their gate, what comes next | `docs/ROADMAP.md` | English |
-| How the app is built today | `docs/TEKNIK-TASARIM.md` | Turkish |
+| How the app is built today, as far as the code doesn't show it | `docs/TEKNIK-TASARIM.md` | Turkish |
 | How it is tested, when each live test last ran, what to try by hand | `docs/TEST-PLANI.md` | Turkish |
 | Why a decision was taken | `docs/adr/` | Turkish |
 | How code, the interface, texts and documents are written | `docs/STIL-REHBERI.md` | Turkish |
-| The source project, where Condu differs from it and what was left out | `docs/ANALIZ.md` | Turkish |
-| Size, memory and processor use as measured | `docs/footprint.md` | Turkish |
+| Size, memory and processor use as they are today, and what measuring taught | `docs/footprint.md` | Turkish |
+| History: what was done before 0.1.0, every old measurement, what passed by hand | `docs/archive/` | as it was written |
 
 - **One copy is on purpose:** the guide's short tables of permissions, of what
   goes online, of the data folder and of performance, for a reader who opens
   nothing else. Change them together with `SECURITY.md`, `docs/PRIVACY.md` and
   `docs/footprint.md`.
-- **History is not a copy.** `CHANGELOG.md`, `docs/adr/` and the dated rows of
-  `docs/footprint.md` say what was true that day and are not updated. An
+- **History is not a copy.** `CHANGELOG.md`, `docs/adr/` and `docs/archive/` say what was true
+  that day and are not updated. The archive is long: open it only for a question about the
+  past, and leave it out of a search (`':!docs/archive'`). An
   accepted ADR is not edited: a changed decision is a new ADR, and the old
   one's status says which one replaced it.
 - When something was tried by hand: take it off "Not proven yet" in `docs/STATUS.md`,
-  tick it in `docs/TEST-PLANI.md`, add a line to `CHANGELOG.md`. Nothing else.
+  move it from `docs/TEST-PLANI.md` to the archive, add a line to `CHANGELOG.md`. Nothing else.
 - Before you call a change done, look for what it made untrue:
   `git grep -n <the name of the function, setting or feature>` over `*.md`.
+- Write what the code can't show: a reason, a trap of macOS, how files work together. What a
+  name, a test or the guide already says is left out.
 
 ## Commands
 
