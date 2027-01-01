@@ -86,11 +86,20 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // The tabs.
     private var panels: [PanelID: Panel] = [:]
     public private(set) var active = PanelID.music {
-        didSet { if active != oldValue, started { kept.save(IslandState(tab: active.rawValue, version: conduVersion)) } }
+        didSet { if active != oldValue, started { keepState() } }
     }
+    /// A page of Condu's own, in front of the tab: it belongs to none (`OwnPages.swift`). Only while the island is open.
+    private(set) var page: Panel?
+    /// The page of the first start, as long as it waits to be answered: every opening that asks for no tab brings it.
+    private(set) var first: Panel?
+    private var front: Panel? { page ?? panels[active] }
+    /// The newer Condu the user was told of last.
+    private(set) var told: String?
     private var tabScroll = 0.0
     private var started = false
     private var kept: Kept<IslandState> { Kept("state.json", gate: gate) }
+    /// Makes the page a popup about a newer Condu leads to; nil when there is none (any more).
+    var updatePage: (() -> Panel?)?
     /// Opens a page of Settings: a popup may lead there.
     var openSettings: ((String) -> Void)?
     /// Tests take what would be opened (links, apps, files) instead of opening it.
@@ -161,7 +170,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     // MARK: Starting and stopping
 
     public func start() {
-        let last = PanelID(rawValue: kept.load(IslandState()).tab)
+        let state = kept.load(IslandState()), last = PanelID(rawValue: state.tab)
+        told = state.told
         active = last.flatMap { config.panelOrder.contains($0) ? $0 : nil } ?? config.panelOrder.first ?? .music
         started = true
         syncPanels()
@@ -173,15 +183,40 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// Notes that this version runs on this data now, and gives what was there before.
     func noteVersion() -> IslandState {
         let before = kept.load(IslandState())
-        if before.version != conduVersion { kept.save(IslandState(tab: before.tab, version: conduVersion)) }
+        if before.version != conduVersion { kept.save(IslandState(tab: before.tab, version: conduVersion, choosing: before.choosing, told: before.told)) }
         return before
     }
 
-    public func shutdown() {
-        for p in panels.values {
-            if isOpen, p.id == active { p.closed() }
-            p.stop()
+    private func keepState() {
+        kept.save(IslandState(tab: active.rawValue, version: conduVersion, choosing: first == nil ? nil : true, told: told))
+    }
+
+    /// The user is told of this newer Condu now, and not again.
+    func tell(of version: String) {
+        told = version
+        keepState()
+    }
+
+    /// Condu's first start on this data, or one after it while the tabs still wait to be chosen.
+    func greet() {
+        first = FirstPage(host: self) { [weak self] in
+            guard let self = self else { return }
+            self.answered()
+            self.bring(self.active)
+            self.canvas.needsDisplay = true
         }
+        keepState()
+        show(FirstPage.popup)
+    }
+
+    private func answered() {
+        first = nil
+        keepState()
+    }
+
+    public func shutdown() {
+        if isOpen { front?.closed() }
+        panels.values.forEach { $0.stop() }
         panels.removeAll()
         started = false
         [ticker, popupTimer, openTimer, closeTimer, clockTimer, followTimer].forEach { $0?.invalidate() }
@@ -194,7 +229,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private func syncPanels() {
         let wanted = config.panelOrder
         for (id, p) in panels where !wanted.contains(id) {
-            if isOpen, id == active { p.closed() }
+            if isOpen, id == active, page == nil { p.closed() }
             p.stop()
             panels[id] = nil
         }
@@ -203,18 +238,21 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             panels[id] = p
             p.start()
         }
-        if !wanted.contains(active) { bring(wanted.first ?? .music) }
+        guard !wanted.contains(active) else { return }
+        // (Behind a page of Condu's own nobody sees the tab change.)
+        if page == nil { bring(wanted.first ?? .music) } else { active = wanted.first ?? .music }
     }
 
-    /// Puts another tab in front. One that is seen is told that it is opened or closed.
-    private func bring(_ tab: PanelID) {
+    /// Puts another tab in front, or a page of Condu's own. What is seen is told that it is opened or closed.
+    private func bring(_ tab: PanelID, page own: Panel? = nil) {
         if isOpen {
-            panels[active]?.closed()
+            front?.closed()
             canvas.removeFields()
             canvas.resetPointer()
         }
+        page = own
         active = tab
-        if isOpen { panels[active]?.opened() }
+        if isOpen { front?.opened() }
     }
 
     public func panel(_ id: PanelID) -> Panel? { panels[id] }
@@ -688,8 +726,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     private var hasNotchLayout: Bool { screen.hasNotch && layout.hanging }
 
     private func drawOpen(_ p: Painter) {
-        if let panel = panels[active] {
-            OpenIsland.draw(p, layout, panel, config.panelOrder,
+        if let panel = front {
+            OpenIsland.draw(p, layout, panel, config.panelOrder, active: page == nil ? active : nil,
                             badges: Dictionary(uniqueKeysWithValues: config.panelOrder.map { ($0, panels[$0]?.badge ?? 0) }),
                             keys: [.search: Hotkeys.shown(config.search.hotkey)])
         }
@@ -718,8 +756,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     // MARK: Opening and closing
 
-    public func expand(_ tab: PanelID? = nil, keyboard: Bool = false) {
-        if let tab = tab, config.panelOrder.contains(tab), tab != active { bring(tab) }
+    public func expand(_ tab: PanelID? = nil, keyboard: Bool = false) { expand(tab, keyboard: keyboard, page: nil) }
+
+    private func expand(_ tab: PanelID?, keyboard: Bool, page own: Panel?) {
+        if let own = own ?? (tab == nil && !isOpen ? first : nil), isOpen || presence == .normal {
+            bring(active, page: own)
+        } else if let tab = tab, config.panelOrder.contains(tab), tab != active || page != nil { bring(tab) }
         closeTimer?.invalidate()
         guard !isOpen else {
             canvas.needsDisplay = true
@@ -729,7 +771,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         isOpen = true
         popups.tick(nowMs: Now.uptimeMs, durationMs: config.popups.durationMs, busy: true)
         popupTimer?.invalidate()
-        panels[active]?.opened()
+        front?.opened()
         relayout(animated: true)
         if keyboard { window.makeKey() }
         // A click anywhere else closes it: in another app, and in a window of Condu's own (Settings), which macOS tells apart.
@@ -755,7 +797,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         isOpen = false
         draggingIn = false
         pickingEmoji = false
-        panels[active]?.closed()
+        front?.closed()
+        page = nil
         canvas.removeFields()
         focusNext = nil
         if window.isKeyWindow { window.resignKey() }
@@ -768,11 +811,11 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     public func toggle(_ tab: PanelID) {
-        if isOpen, active == tab {
+        if isOpen, active == tab, page == nil {
             collapse()
         } else {
             expand(tab, keyboard: true)
-            if let field = panels[active]?.keyboardField { focus(field) }
+            if let field = front?.keyboardField { focus(field) }
         }
     }
 
@@ -794,7 +837,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         if pickingEmoji, !picking, canvas.hasField { window.makeKey() }
         pickingEmoji = picking
         // (Something is held while the pointer slips off the island: its edge is easily left.)
-        return picking || canvas.pressedAction != nil || canvas.hasKeyboard || draggingIn || (panels[active]?.holdsOpen ?? false)
+        return picking || canvas.pressedAction != nil || canvas.hasKeyboard || draggingIn || (front?.holdsOpen ?? false)
     }
 
     private func scheduleClose(atLeast least: Double = 0) {
@@ -876,6 +919,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     /// The pointer has been on the closed island for long enough: it opens, on the tab a popup is about.
     private func rested() {
         guard !waitsForClick else { return }
+        // One that leads to a page of Condu's own has done its work: it doesn't come back.
+        if let a = popups.current?.action, IslandController.ownPages.contains(a.id) {
+            popups.dismiss()
+            popupTimer?.invalidate()
+            return perform(a)
+        }
         expand(popups.current?.action.flatMap { $0.id == "tab" ? PanelID(rawValue: $0.arg) : nil })
     }
 
@@ -885,7 +934,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         case "island.open":
             if press.phase == .up { expand() }
         case "tab":
-            if press.phase == .up, let id = PanelID(rawValue: a.arg) { switchTo(id) }
+            guard press.phase == .up, let id = PanelID(rawValue: a.arg) else { break }
+            // Whoever goes on to a tab has seen the page of the first start.
+            if let f = first, page === f { answered() }
+            switchTo(id)
         case "popup":
             guard press.phase == .up else { return }
             let action = popups.current?.action
@@ -897,16 +949,21 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
                 advancePopups()
             }
         default:
-            panels[active]?.press(press)
+            front?.press(press)
         }
         canvas.needsDisplay = true
     }
 
+    /// What popups lead to that is no tab: the page of the first start (it waits in `first`), and the one about a newer Condu.
+    private static let ownPages: Set = ["first", "update"]
+
     /// Something a popup was about, clicked: "tab:calendar" opens that tab.
     private func perform(_ action: Action) {
-        if action.id == "tab", let id = PanelID(rawValue: action.arg) { expand(id) } else {
+        if action.id == "tab", let id = PanelID(rawValue: action.arg) { expand(id) } else if IslandController.ownPages.contains(action.id) {
+            expand(nil, keyboard: false, page: action.id == "update" ? updatePage?() : nil)
+        } else {
             expand()
-            panels[active]?.act(action)
+            front?.act(action)
         }
     }
 
@@ -919,7 +976,7 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
         if y < layout.tabGround.y {
             // Over the tab row the wheel goes through the tabs.
             let order = config.panelOrder
-            guard abs(dy) > 2, let i = order.firstIndex(of: active) else { return }
+            guard abs(dy) > 2, page == nil, let i = order.firstIndex(of: active) else { return }
             tabScroll += dy
             if abs(tabScroll) > 30 {
                 let next = clamp(i + (tabScroll < 0 ? 1 : -1), 0, order.count - 1)
@@ -928,12 +985,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             }
             return
         }
-        panels[active]?.scrolled(dy: dy, x: x, y: y)
+        front?.scrolled(dy: dy, x: x, y: y)
     }
 
     func key(_ key: Key) -> Bool {
         guard isOpen else { return false }
-        if panels[active]?.key(key) == true {
+        if front?.key(key) == true {
             canvas.needsDisplay = true
             return true
         }
@@ -945,12 +1002,12 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     }
 
     func fieldChanged(_ id: String, _ text: String) {
-        panels[active]?.fieldChanged(id, text)
+        front?.fieldChanged(id, text)
         canvas.needsDisplay = true
     }
 
     func fieldCommitted(_ id: String, _ text: String) {
-        panels[active]?.fieldCommitted(id, text)
+        front?.fieldCommitted(id, text)
         canvas.needsDisplay = true
     }
 
@@ -975,20 +1032,20 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
 
     func dropped(_ urls: [URL]) {
         draggingIn = false
-        panels[active]?.dropped(urls)
+        front?.dropped(urls)
         canvas.needsDisplay = true
     }
 
     func dragItems(_ action: Action) -> [NSPasteboardWriting] {
-        panels[active]?.dragItems(action) ?? []
+        front?.dragItems(action) ?? []
     }
 
     func dragOperations(_ action: Action) -> NSDragOperation {
-        panels[active]?.dragOperations(action) ?? .copy
+        front?.dragOperations(action) ?? .copy
     }
 
     func dragEnded(_ action: Action, operation: NSDragOperation) {
-        panels[active]?.dragEnded(action, operation: operation)
+        front?.dragEnded(action, operation: operation)
         canvas.needsDisplay = true
     }
 
@@ -1014,8 +1071,8 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
     public func show(_ popup: Popup) {
         let work = { [weak self] in
             guard let self = self else { return }
-            // (What leads to Settings is no news of the day: it goes when nobody clicks it.)
-            if case .message = popup.kind, popup.canWait, popup.action?.id != "settings" {
+            // (What Condu says of itself and leads to no tab is no news of the day: it goes when nobody clicks it.)
+            if case .message = popup.kind, popup.canWait, !IslandController.ownPages.union(["settings"]).contains(popup.action?.id ?? "") {
                 NotificationCenter.default.post(name: IslandController.said, object: nil, userInfo: ["title": popup.title, "body": popup.body, "counted": popup.counted])
             }
             if self.popups.push(popup, nowMs: Now.uptimeMs, busy: self.busy, onlyFullscreen: self.onlyFullscreen) {
@@ -1101,10 +1158,10 @@ public final class IslandController: NSObject, PanelHost, CanvasOwner {
             expand(panel)
             return
         }
-        guard panel != active else { return }
+        guard panel != active || page != nil else { return }
         bring(panel)
         // The tab was clicked: its field may take the keyboard.
-        if let field = panels[active]?.keyboardField { focus(field) }
+        if let field = front?.keyboardField { focus(field) }
         canvas.needsDisplay = true
     }
 
@@ -1163,4 +1220,8 @@ struct IslandState: Codable {
     var tab = ""
     /// The Condu that ran last; none before 0.3.0.
     var version: String?
+    /// The page of the first start still waits for its answer.
+    var choosing: Bool?
+    /// The newer Condu the user was told of last.
+    var told: String?
 }

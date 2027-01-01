@@ -445,7 +445,7 @@ forest, sunset, rose, violet. Varsayılan `petrol`dür (limon vurgulu); 0.3.0'da
 - **`Kept<T>`** veri klasöründeki küçük bir JSON dosyasıdır: `load(fallback)`,
   `save`. Yazma atomiktir. Çözülemeyen ya da açılamayan dosya `.bad` uzantısıyla
   kenara alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
-  dosyalar: `state.json` (son açık sekme, son çalışan sürüm), `notes.json`, `todos.json`,
+  dosyalar: `state.json` (son açık sekme, son çalışan sürüm, haber verilen yeni sürüm, sekme seçiminin bekleyip beklemediği), `notes.json`, `todos.json`,
   `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`,
   `calendars.json` (takip edilen takvimler; bağlantı mühürlü), `apps.json`
   (Arama'nın uygulama satırı), `screentime.json` (uygulama adları, yolları ve
@@ -566,6 +566,19 @@ sorulmaz. Güncellemeden sonraki ilk açılışta `AppServices.start` bir kez po
 gösterir: `News.due`, `state.json`'daki sürümle `News.version`'ı karşılaştırır.
 0.3.0'dan önceki sürümler numaralarını yazmadığı için orada kalan sekme adı ya da
 `--replaces` daha önce kullanıldığını söyler.
+
+**Condu'nun kendi sayfaları** (`Island/OwnPages.swift`) bir sekmenin yerinde durur, ama sekme
+sırasında yerleri yoktur. İkisi de birer `Panel`dir; `IslandController.page` doluyken ada sekme
+yerine onu çizer, tıklamayı ve tuşu ona verir (`front`), arkadaki sekme açılmış sayılmaz. Ada
+kapanınca sayfa gider.
+
+- **İlk açılış** (`FirstPage`): `state.json`'da sürüm ve sekme yoksa, `--replaces` da verilmediyse Condu
+  burada ilk kez açılıyordur (`AppServices.start` → `greet`). Pop-up bir dakika kalır
+  (`Popup.staysMs`). Sayfa `first`te bekler: sekme adı verilmeden her açılış onu getirir, arama tuşu
+  getirmez. "OK" ya da üstteki bir simge bitirir; o zamana kadar `choosing` yazılı kalır. Her tık
+  `panels`i hemen yazar; son sekme kapatılamaz.
+- **Yeni sürüm** (`UpdatePage`): yalnızca "Condu … is out" pop-up'ından açılır. Her sürüm
+  kendiliğinden bir kez söylenir (`told`), "Look now" her zaman söyler.
 
 ## 15. Menü çubuğu simgesi
 
@@ -1708,6 +1721,11 @@ sırayla bakıldığı ve başarısızlığın ne bıraktığı:
   satırında, SHA-256 ile ECDSA P-256 imzasıdır (DER, base64). Anahtar DER
   `SubjectPublicKeyInfo` biçimindedir, o da base64. İkisi de `openssl`'in
   verdiğidir ve CryptoKit olduğu gibi okur.
+- **Ne getirdiği** (`news`, `newsSignature`; 0.4.0'dan beri): her satırı `dil<tab>başlık<tab>açıklama` olan tek
+  bir metin, kendi imzasıyla. Ayrı imzalanır, çünkü 0.3.0 eski metnin imzasını bekler ve bilmediği
+  alanları atlar. `scripts/update-news.py` onu `News.rows`un ilk üç satırından ve dil dosyalarından
+  üretir; 12 dilde 5–6 KB tutar, beslemenin sınırı 16 KB'dir. Dil Mac'te seçilir
+  (`UpdateFeed.brings`), sunucuya söylenmez.
 - **Durumlar** (`Updater.State`): `unknown` → `looking` → `newest`, `out(feed)`
   ya da `failed(why)`; `out` → `installing(feed)` → yeniden başlatma ya da
   `failed`. `Why`: `noAnswer`, `notOurs`, `cantReplace`, `notPut`. Kurarken yeni bir bakış

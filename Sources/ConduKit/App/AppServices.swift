@@ -75,7 +75,17 @@ public enum AppServices {
         syncUpdates(app)
         // Those before 0.3.0 noted no version: one that was used has a tab it was left on, or has just started this one.
         let before = app.island.noteVersion()
-        if News.due(last: before.version, used: !before.tab.isEmpty || app.options.replaces != nil) { app.island.show(news) }
+        let used = !before.tab.isEmpty || app.options.replaces != nil
+        if News.due(last: before.version, used: used) { app.island.show(news) }
+        app.island.updatePage = { [weak app] in
+            guard let app = app, let updater = updater, let feed = updater.found else { return nil }
+            return UpdatePage(host: app.island, updater: updater, feed: feed) { [weak app] in
+                updateAsked = true
+                updater.install { app?.restart() }
+            }
+        }
+        // Nobody has run Condu here before, or the tabs still wait to be chosen.
+        if before.choosing == true || (before.version == nil && !used) { app.island.greet() }
     }
 
     static func configChanged(_ app: ConduApp) {
@@ -277,7 +287,7 @@ public enum AppServices {
         }
     }
 
-    private static func updateTrouble(_ why: Updater.Why) -> String {
+    static func updateTrouble(_ why: Updater.Why) -> String {
         switch why {
         case .noAnswer: return tr("The update address didn't answer.")
         case .notOurs: return tr("Not signed by Condu's makers: nothing was changed.")
@@ -290,10 +300,15 @@ public enum AppServices {
     private static func updateChanged(_ app: ConduApp) {
         app.settings.refresh()
         guard let state = updater?.state else { return }
+        // Its page is open: that says all of it.
+        if app.island.page is UpdatePage { return app.island.redraw() }
         let asked = updateAsked
-        var say: (title: String, body: String)?
+        var say: (title: String, body: String)?, leads: Action?
         switch state {
-        case .out(let f): say = (trf("Condu {} is out", f.version), tr("Install it from Settings, General."))
+        case .out(let f):
+            // Found anew every day: told once, unless the user asked.
+            if asked || app.island.told != f.version { (say, leads) = ((trf("Condu {} is out", f.version), tr("Click to see what it brings")), Action("update")) }
+            app.island.tell(of: f.version)
         case .newest: if asked { say = (tr("Updates"), tr("This is the newest")) }
         // (One that nobody asked for fails in silence: a Mac that is offline says so often enough.)
         case .failed(let why): if asked { say = (tr("Updates"), updateTrouble(why)) }
@@ -301,9 +316,11 @@ public enum AppServices {
         }
         updateAsked = false
         if let say = say {
-            app.island.show(Popup(kind: .message, symbols: ["arrow.down.circle"], title: say.title, body: say.body, canWait: true, key: "update"))
+            app.island.show(Popup(kind: .message, symbols: ["arrow.down.circle"], title: say.title, body: say.body, action: leads, canWait: true, key: "update"))
         }
     }
+
+    static let changes = URL(string: "https://github.com/enesonmez/condu/releases")
 
     /// A button in Settings that the app itself doesn't know.
     static func settingsAction(_ key: String, _ app: ConduApp) {
@@ -318,7 +335,7 @@ public enum AppServices {
             if case .out = updater.state { updater.install { [weak app] in app?.restart() } } else {
                 updater.look(at: app.store.config.update.feed)
             }
-        case "changes": URL(string: "https://github.com/enesonmez/condu/releases").map(app.island.open)
+        case "changes": changes.map(app.island.open)
         case "guide": URL(string: "https://github.com/enesonmez/condu/blob/main/docs/GUIDE.md").map(app.island.open)
         case "calendars":
             // The list of followed calendars is in the Calendar tab.

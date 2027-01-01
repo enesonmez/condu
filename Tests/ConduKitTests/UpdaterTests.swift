@@ -113,6 +113,14 @@ import Testing
         #expect(Updater.isSigned(feed, key: key))
         #expect(!Updater.isSigned(feed, key: self.key))
         #expect(feed.version == "2.0.0" && feed.url == Self.package && feed.size == 9 && feed.sha256 == Updater.sha256(Data("a package".utf8)))
+        #expect(feed.news.isEmpty)
+        // And with what News says now, in every language: as scripts/package.sh hands it on.
+        let said = try Self.start("/usr/bin/env", ["python3", scripts.appendingPathComponent("update-news.py").path, News.version])
+        let brings = String(decoding: said, as: UTF8.self).trimmingCharacters(in: .newlines)
+        let json = try script("sign-update.sh", [zip.path, "2.0.0", Self.package, brings]), told = try #require(UpdateFeed(json: json))
+        #expect(Updater.isSigned(told, key: key) && Updater.isSigned(told.signedNews, told.newsSignature, key: key))
+        #expect(told.brings(.en).map(\.title) == News.rows.prefix(UpdateFeed.mostBrought).map(\.label))
+        for lang in Lang.allCases where lang != .en { #expect(told.brings(lang).count == 3 && told.brings(lang)[0].title != told.brings(.en)[0].title, "\(lang)") }
     }
 
     /// Run by scripts/package.sh on what it just made: with this source's own key, all the way to an installed app.
@@ -122,6 +130,7 @@ import Testing
         let feed = try #require(UpdateFeed(json: try Data(contentsOf: URL(fileURLWithPath: env["CONDU_FEED"] ?? ""))))
         let package = try Data(contentsOf: URL(fileURLWithPath: env["CONDU_PACKAGE"] ?? ""))
         #expect(feed.version == conduVersion && Updater.isSigned(feed, key: Updater.key))
+        #expect(feed.news.isEmpty || Updater.isSigned(feed.signedNews, feed.newsSignature, key: Updater.key))
         let installed = try app(in: "Applications", version: "0.0.1")
         #expect(fetchAndPut(feed, inPlaceOf: installed, package: package) == nil)
         #expect(version(of: installed) == conduVersion)
@@ -145,6 +154,23 @@ import Testing
         #expect(look(Data("<html>Sign in</html>".utf8)) == .failed(.notOurs))
         #expect(look(nil) == .failed(.noAnswer))
         #expect(net.asked.allSatisfy { $0 == Self.address }, "looking fetches the small file only, never the package")
+    }
+
+    @Test func linesThatTheMakersDidNotSignAreNotShown() throws {
+        func look(news: String, signer: P256.Signing.PrivateKey, signed: String? = nil) throws -> Updater {
+            var json = try #require(JSONSerialization.jsonObject(with: try feed("2.0.0")) as? [String: Any])
+            json["news"] = news
+            json["newsSignature"] = try signer.signature(for: UpdateFeed.signedNews(version: "2.0.0", news: signed ?? news)).derRepresentation.base64EncodedString()
+            let data = try JSONSerialization.data(withJSONObject: json)
+            host.fakeNet { _ in data }
+            let u = updater()
+            u.look(at: Self.address)
+            return u
+        }
+        #expect(try look(news: "en\tA\tB", signer: makers).found?.brings(.en).map(\.title) == ["A"])
+        for bad in [try look(news: "en\tA\tB", signer: P256.Signing.PrivateKey()), try look(news: "en\tA\tB", signer: makers, signed: "en\tA\tC")] {
+            #expect(bad.found?.version == "2.0.0" && bad.found?.brings(.en).isEmpty == true, "the update itself is the makers' own")
+        }
     }
 
     @Test func nothingIsAskedWithoutAKeyOrAnAddress() throws {

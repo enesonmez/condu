@@ -572,7 +572,15 @@ The Calendar tab is switched off	A guia Calendário está desativada
 Switch it on in Settings, Tabs.	Ative-a em Configurações › Guias.
 Once a day. A new one is installed only when you say so.	Uma vez por dia. Uma nova só é instalada quando você quiser.
 Condu {} is out	O Condu {} foi lançado
-Install it from Settings, General.	Instale em Configurações › Geral.
+Condu is here	O Condu está aqui
+Bring the pointer here to open it	Traga o ponteiro até aqui para abrir
+Search from anywhere	Pesquisar de qualquer lugar
+Which tabs do you want?	Quais guias você quer?
+Click the ones to switch off.	Clique nas que quer desativar.
+You have {}	Você tem a {}
+Your settings and data stay.	Seus ajustes e dados ficam.
+Condu opens again in a moment.	O Condu reabre em instantes.
+Click to see what it brings	Clique para ver o que ela traz
 The update address didn't answer.	O endereço de atualizações não respondeu.
 Not signed by Condu's makers: nothing was changed.	Sem assinatura dos criadores do Condu: nada mudou.
 Move Condu to a folder of your own first.	Mova o Condu para uma pasta sua primeiro.

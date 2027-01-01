@@ -2,7 +2,7 @@
 # Run with `make design`. How the canvas is brought up to date: .claude/rules/design.md.
 import json,os,re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); os.makedirs('build/design',exist_ok=True); os.chdir('build/design')
-from kit import *; from kit import _n; import screens as s, settings as st7, dmg
+from kit import *; from kit import _n; import screens as s, settings as st7, dmg, talk
 P='project/'; os.makedirs(P,exist_ok=True)
 for f in os.listdir(P): os.remove(P+f)
 boards={};order=[];notes={};prev=[]
@@ -50,7 +50,11 @@ add('Main','Canlı ada: sekmelere tıklayın',desk(900,400,d('position: absolute
 x=980
 for n,tt,inner,w,h in s.EX2: add(n,tt,inner,x,0,w,h); x+=w+80
 head('h0','Ada',0,-260,2500)
-# What the download opens, above everything else.
+# What Condu itself has to say, above everything else: the first start, and a newer Condu.
+for y,id_,text,fr in ((-6840,'h_ilk','0.4.0: ilk açılış',[(*f,FH) for f in talk.FIRST]),(-6200,'h_cikti','0.4.0: güncelleme ne getiriyor',talk.UPDATE)):
+    head(id_,text,0,y-260,2600); x=0
+    for n,tt,inner,w,h in fr: add(n,tt,inner,x,y,w,h); x+=w+80
+# What the download opens.
 head('h_dmg','0.4.0: yükleme penceresi',0,-5400,2600)
 for i,(n,tt,inner) in enumerate(dmg.DMG): add(n,tt,inner,i*900,-5140,dmg.FW_,dmg.FH_)
 # The Settings window of 0.4.0.

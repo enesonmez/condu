@@ -123,7 +123,7 @@ enum Draw {
     /// CONDU_SHOTS set the picture is also written there as `name`.png.
     @discardableResult
     static func panel(_ panel: Panel, _ name: String, w: Double = usual.w, h: Double = usual.h, theme: Theme? = nil,
-                      order: [PanelID] = PanelID.standard, badges: [PanelID: Int] = [:], restingOn: Action? = nil, sourceLocation: SourceLocation = #_sourceLocation) -> Painter? {
+                      order: [PanelID] = PanelID.standard, badges: [PanelID: Int] = [:], restingOn: Action? = nil, own: Bool = false, sourceLocation: SourceLocation = #_sourceLocation) -> Painter? {
         // Pictures for the README stand on a landscape (`Scene.swift`).
         let theme = theme ?? (shooting ? readme : panel.host.theme)
         var island = IslandConfig()
@@ -150,7 +150,7 @@ enum Draw {
             p.ctx.addPath(IslandShape.path(Rect(x: 0, y: 0, w: width, h: height), radius: layout.radius, shoulder: shoulder, hanging: true))
             p.ctx.clip()
             (p.hovered, p.rested) = (restingOn, restingOn != nil)
-            OpenIsland.draw(p, layout, panel, order, badges: badges, keys: [.search: "⌥Space"])
+            OpenIsland.draw(p, layout, panel, order, active: own ? nil : panel.id, badges: badges, keys: [.search: "⌥Space"])
             p.ctx.restoreGState()
             edge(p, layout)
         }

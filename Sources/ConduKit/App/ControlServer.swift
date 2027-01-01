@@ -359,6 +359,7 @@ final class ControlServer {
             "loginUntold": AppServices.loginUntold,
             "update": AppServices.updater.map { "\($0.state)" } ?? "",
         ]
+        if let p = island.page { out["page"] = p.debugState() }
         if let p = island.popup { out["popup"] = ["title": p.title, "body": p.body] }
         return out
     }

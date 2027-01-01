@@ -124,7 +124,7 @@ import Testing
     /// Without this a fence that lets everything through would pass the test above.
     @Test(.enabled(if: works, "sandbox-exec is missing or refuses to run: the write fence was not tried"))
     func aWriteOutsideTheFenceEndsTheApp() throws {
-        let app = try Condu(start: false)
+        let app = try Condu(start: false, first: true)
         let elsewhere = app.root.appendingPathComponent("elsewhere")
         try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
         // The same fence around another folder: the app's first write, its config.toml, is outside.

@@ -37,8 +37,11 @@ Condu can install a newer version of itself, from this project's
 [releases](https://github.com/enesonmez/condu/releases) on GitHub:
 
 - **Settings, General, Look for updates** (off at first) looks a minute after each
-  start and once a day; **Look now** looks at once. Either only tells you.
-- **Install and restart** fetches the update, checks that it is signed by Condu's
+  start and once a day; **Look now** looks at once. Either only tells you, by itself once for
+  each version: rest the pointer on that popup, or click it, and the island shows what
+  the new version brings, in your language. **Settings, General** shows the same.
+  (From the update after 0.4.0 on: an older Condu doesn't know these lines.)
+- **Install and restart**, in either place, fetches the update, checks that it is signed by Condu's
   makers and whole, puts it in the old one's place and starts it. If a check
   fails, nothing is changed. What is checked is in
   [SECURITY.md](../SECURITY.md#updates).
@@ -46,6 +49,13 @@ Condu can install a newer version of itself, from this project's
   new; **Settings, About Condu** keeps it.
 - Condu has to lie where you may write, such as Applications if you are the
   Mac's administrator.
+
+### The first start
+
+The island says "Condu is here". Bring the pointer there and it opens, as it will from then on, and
+asks which tabs you want. All fifteen are on; click the ones to switch off, then **OK**. It waits for
+your answer: until **OK**, or a click on a tab's sign at the top, it comes again whenever the island opens, and what
+you switched off stays off. **Settings, Tabs** brings a tab back.
 
 ## The island
 
@@ -94,7 +104,7 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
 - **Fullscreen.** The island hides while an app has the screen to itself, and
   ⌥Space does not open it there. Only the level shows for a moment when Condu
   answers a volume key (below). Hiding can be switched off in **Settings,
-  Look**.
+  Island**.
 - **Popups.** The island shows a level, a word or a two-line message for a
   moment, one at a time, and keeps the ones that must be seen until it is
   free. Condu's own: a reminder, an event that is near or starts, a timer
@@ -792,7 +802,7 @@ file that starts Condu at login.)
 | What | Where |
 |---|---|
 | [Settings](#settings) | `config.toml`, and as they were before you put them all back: `config before.toml` |
-| Which tab was open last, and which version of Condu ran | `state.json` |
+| Which tab was open last, which version of Condu ran, which newer one you were told of, and whether the tabs still wait to be chosen | `state.json` |
 | Notes (at most 100) | `notes.json` |
 | Tasks (at most 300) | `todos.json` |
 | Reminders, until a week after their time, once they were said (at most 200) | `reminders.json` |

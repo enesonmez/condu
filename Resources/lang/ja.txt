@@ -572,7 +572,15 @@ The Calendar tab is switched off	カレンダー タブはオフです
 Switch it on in Settings, Tabs.	[設定] › [タブ] でオンにしてください。
 Once a day. A new one is installed only when you say so.	1 日 1 回確認します。インストールは指示したときだけ行います。
 Condu {} is out	Condu {} が公開されました
-Install it from Settings, General.	[設定] › [一般] からインストールしてください。
+Condu is here	Condu はここです
+Bring the pointer here to open it	ポインターをここに置くと開きます
+Search from anywhere	どこからでも検索
+Which tabs do you want?	どのタブを使いますか？
+Click the ones to switch off.	使わないものをクリックしてください。
+You have {}	お使いのバージョンは {}
+Your settings and data stay.	設定とデータはそのまま残ります。
+Condu opens again in a moment.	Condu はまもなく再び開きます。
+Click to see what it brings	クリックして内容を見る
 The update address didn't answer.	更新用のアドレスから応答がありません。
 Not signed by Condu's makers: nothing was changed.	Condu 開発元の署名がないため、変更していません。
 Move Condu to a folder of your own first.	まずConduを自分のフォルダに移動してください。

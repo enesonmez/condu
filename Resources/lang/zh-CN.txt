@@ -552,7 +552,7 @@ Screen Recording	录屏
 Automation: Music	自动化：音乐
 Automation: Spotify	自动化：Spotify
 Automation: System Events	自动化：System Events
-For the volume keys, Caps Lock, and so that the island doesn't cover the menu bar. Condu uses it for nothing else, and neither keeps nor sends what it sees.	用于音量键、大写锁定，以及避免岛遮挡菜单栏。Condu 不会将它用于其他用途，也不会保存或发送看到的内容。
+For the volume keys, Caps Lock, and so that the island doesn't cover the menu bar. Condu uses it for nothing else, and neither keeps nor sends what it sees.	用于音量键、大写锁定，以及避免灵动岛遮挡菜单栏。Condu 不会将它用于其他用途，也不会保存或发送看到的内容。
 For the notifications of other apps. Condu only reads them.	用于显示其他应用的通知。Condu 只会读取。
 For screenshots that show other apps.	用于截取包含其他应用的画面。
 For the names of Wi-Fi networks. Condu never asks where you are.	用于显示 Wi-Fi 网络名称。Condu 绝不会询问你的位置。
@@ -572,7 +572,15 @@ The Calendar tab is switched off	“日历”标签页已关闭
 Switch it on in Settings, Tabs.	请在“设置 › 标签页”中开启。
 Once a day. A new one is installed only when you say so.	每天检查一次。只有经你同意才会安装新版本。
 Condu {} is out	Condu {} 已发布
-Install it from Settings, General.	请在“设置 › 通用”中安装。
+Condu is here	Condu 在这里
+Bring the pointer here to open it	将指针移到此处即可打开
+Search from anywhere	随处搜索
+Which tabs do you want?	你想要哪些标签页？
+Click the ones to switch off.	点按要关闭的标签页。
+You have {}	你的版本是 {}
+Your settings and data stay.	你的设置和数据会保留。
+Condu opens again in a moment.	Condu 稍后会重新打开。
+Click to see what it brings	点按查看更新内容
 The update address didn't answer.	更新地址无响应。
 Not signed by Condu's makers: nothing was changed.	没有 Condu 开发者的签名，未做任何更改。
 Move Condu to a folder of your own first.	请先将 Condu 移到你自己的文件夹。

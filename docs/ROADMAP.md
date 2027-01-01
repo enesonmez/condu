@@ -118,10 +118,12 @@ keys nowhere.
       clipboard's history and its settings, followed calendars and permissions stay.
 - [x] **A page "Keys and help" in Settings,** opened from the menu bar icon too: every
       key as it is set now, in readable form, and a button that opens the guide.
-- [ ] **What an update brings, before it is installed.** Today "Condu … is out" names only the
-      number. The lines would come in the updates' file and have to be signed with it.
-- [ ] **One message at the first start:** point here to open, this key to search. No
-      tour in many steps. With it, a choice of tabs in place of all fifteen at once.
+- [x] **What an update brings, before it is installed:** at most three lines, on a page in the
+      island ([design/talk.py](../design/talk.py)) and in Settings, General. They come signed in the updates' file, in every
+      language. Seen for the first time with the update after 0.4.0.
+- [x] **One message at the first start:** point here to open, this key to search. No
+      tour in many steps. With it, the choice of tabs; all fifteen are on, so that nobody
+      misses one.
 - [x] **The window of `Condu.dmg` shows what to do:** Condu at the left, an arrow, the
       Applications folder at the right, large, on a ground in Condu's colours
       ([design/dmg.py](../design/dmg.py)).

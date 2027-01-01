@@ -572,7 +572,15 @@ The Calendar tab is switched off	कैलेंडर टैब बंद ह�
 Switch it on in Settings, Tabs.	इसे सेटिंग्स › टैब में चालू करें।
 Once a day. A new one is installed only when you say so.	दिन में एक बार। नया संस्करण आपके कहने पर ही इंस्टॉल होता है।
 Condu {} is out	Condu {} आ गया है
-Install it from Settings, General.	इसे सेटिंग्स › सामान्य से इंस्टॉल करें।
+Condu is here	Condu यहाँ है
+Bring the pointer here to open it	खोलने के लिए पॉइंटर यहाँ लाएँ
+Search from anywhere	कहीं से भी खोजें
+Which tabs do you want?	आपको कौन-से टैब चाहिए?
+Click the ones to switch off.	जिन्हें बंद करना है, उन पर क्लिक करें।
+You have {}	आपके पास {} है
+Your settings and data stay.	आपकी सेटिंग्स और डेटा बने रहते हैं।
+Condu opens again in a moment.	Condu थोड़ी देर में फिर खुलेगा।
+Click to see what it brings	इसमें क्या है, देखने के लिए क्लिक करें
 The update address didn't answer.	अपडेट के पते ने जवाब नहीं दिया।
 Not signed by Condu's makers: nothing was changed.	Condu बनाने वालों के हस्ताक्षर नहीं: कुछ नहीं बदला।
 Move Condu to a folder of your own first.	पहले Condu को अपने किसी फ़ोल्डर में ले जाएँ।

@@ -92,6 +92,10 @@ public final class ConduApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings = SettingsController(store: store)
         settings.onAction = { [weak self] in self?.settingsAction($0) }
         settings.says = { [weak self] in $0 == "action.update" ? self.map { AppServices.updateWords($0.store.config.update.feed) } : nil }
+        settings.brings = {
+            guard let updater = AppServices.updater, case .out(let feed) = updater.state else { return [] }
+            return feed.brings(I18n.shared.lang)
+        }
         settings.onRecording = { [weak self] on in self.map { AppServices.holdHotkeys(on, $0) } }
         settings.freeKey = { [weak self] combo in self?.options.e2eSocket != nil || Hotkeys.shared.free(combo) }
         settings.resting = { [weak self] in self?.island.resting($0) ?? $0.idle }

@@ -86,6 +86,7 @@ Bugün olanlar:
 | `SealTests.swift` | Mühür: gerçek `KeychainSeal`, testin kendi Anahtar Zinciri dosyasıyla |
 | `RunTests.swift` | Faz 5: süreç başlatan tek kapı (`MacRunner`, sistemin zararsız programlarıyla; `ScriptedRunner`) |
 | `UpdaterTests.swift` | Faz 6: güncellemenin denetimleri ve yer değiştirme, uydurma küçük uygulamalar ve gerçek `ditto` ile; betiklerin imzasını uygulamanın kabul etmesi (testin kendi Anahtar Zinciri dosyasıyla) |
+| `OwnPagesTests.swift` | Condu'nun kendi sayfaları: ilk açılışta sekme seçimi, yeni sürümün getirdikleri; adanın onları ne zaman gösterdiği |
 | `CaptureTests.swift` | Faz 5: ekran görüntüsü aracı (`MacScreen` betikli bir `Runner` ile) ve betikli ekran (`ScriptedScreen`) |
 | `ConvertTests.swift` | Faz 5: gerçek dönüştürücü (`MacConverter`), testin kendi yaptığı dosyalarla; LibreOffice'i oynayan bir taklitle |
 | `ToolsTabTests.swift` | Faz 5: Araçlar sekmesi: görseller, ekran görüntüsü davranışı, dönüştürücü davranışı |
@@ -1000,6 +1001,13 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       ekran" yalnızca "Aşağıda seçilen" iken görünüyor.
 - [x] `YA-11` `Condu.dmg` açılınca (başka bir "Condu" diski açık değilken): solda Condu, limon ok,
       sağda Applications, petrol zemin; adlar Mac açıkken de koyuyken de okunuyor.
+- [x] `YA-12` Boş bir veri klasörüyle açılınca "Condu burada" çıkıyor; imleç oraya gelince ada "Hangi sekmeler
+      dursun?" ile açılıyor, on beşi de açık. Tıklanan sekme üstteki sıradan da kalkıyor, geri gelince yerine dönüyor.
+- [x] `YA-13` "Tamam" demeden imleç çekilince ada kapanıyor; geri gelince aynı sayfa, kapatılanlar kapalı. Condu yeniden
+      başlatılınca da. ⌥Space arada aramayı açıyor. "Tamam"dan sonra sayfa bir daha gelmiyor.
+- [ ] `YA-14` Bildirime hiç gidilmezse bir dakikada gidiyor; ada sonradan açılınca sayfa orada.
+- [ ] `YA-15` Gerçek bir güncellemede (0.4.0'dan sonraki) "Condu … çıktı" bildirimi neler getirdiğini gösteren sayfayı
+      açıyor, "Yükle ve yeniden başlat" oradan yüklüyor; Ayarlar, Genel aynı satırları gösteriyor.
 - [ ] `YA-5` Klavyeyle (Sistem Ayarları, Klavye, "Klavye ile gezinme" açıkken; kapalıyken macOS Tab'ı
       yalnızca yazı alanlarına ve listelere götürür): Tab denetimler arasında geziyor, boşluk anahtarı çeviriyor, ok tuşları
       kaydırıcıyı ve sayfa listesini değiştiriyor. VoiceOver adı ve açık/kapalı olduğunu söylüyor.

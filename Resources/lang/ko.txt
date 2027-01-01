@@ -572,7 +572,15 @@ The Calendar tab is switched off	캘린더 탭이 꺼져 있음
 Switch it on in Settings, Tabs.	설정 › 탭에서 켜세요.
 Once a day. A new one is installed only when you say so.	하루에 한 번 확인합니다. 새 버전은 원할 때만 설치됩니다.
 Condu {} is out	Condu {} 출시됨
-Install it from Settings, General.	설정 › 일반에서 설치하세요.
+Condu is here	Condu가 여기 있습니다
+Bring the pointer here to open it	포인터를 여기로 가져오면 열립니다
+Search from anywhere	어디서나 검색
+Which tabs do you want?	어떤 탭을 사용할까요?
+Click the ones to switch off.	끌 탭을 클릭하세요.
+You have {}	현재 버전 {}
+Your settings and data stay.	설정과 데이터는 그대로 유지됩니다.
+Condu opens again in a moment.	Condu가 곧 다시 열립니다.
+Click to see what it brings	클릭하여 달라진 점 보기
 The update address didn't answer.	업데이트 주소가 응답하지 않습니다.
 Not signed by Condu's makers: nothing was changed.	Condu 제작자의 서명이 없어 아무것도 바꾸지 않았습니다.
 Move Condu to a folder of your own first.	먼저 Condu를 내 폴더로 옮기세요.

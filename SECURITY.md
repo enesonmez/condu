@@ -259,7 +259,7 @@ the last column says:
 | Registers a second key combination for itself | Carbon `RegisterEventHotKey` | while the Tools tab is switched on and `[screenshots] hotkey` is not empty (⌃⇧4 by default) |
 | Converts a file and saves the result next to it | macOS' own frameworks (ImageIO, AVFoundation, PDFKit, AppKit's document reader); the file through `FileGate.deliver` | a chip in the Tools tab, after files were dropped or chosen |
 | Starts LibreOffice | `soffice` through `Run.swift`, on a copy of the file in Condu's work folder | a chip for a spreadsheet, a presentation or PDF into Word, only if LibreOffice is in `/Applications` |
-| Replaces its own app and starts it again | `ditto` through `Run.swift` to unpack, then `FileGate` (see "Updates") | "Install and restart" in Settings, once an update was found |
+| Replaces its own app and starts it again | `ditto` through `Run.swift` to unpack, then `FileGate` (see "Updates") | "Install and restart" in Settings or on the island, once an update was found |
 
 About the desktop picture: it is changed with the one public call and nothing
 else; no setting of macOS is written and no file of the system's wallpaper
@@ -751,14 +751,17 @@ tried for real is in [STATUS.md](docs/STATUS.md).
 
 **When something goes online.** Looking fetches one small file, the feed (at most
 16 KB): by itself only while "Look for updates" is on (off by default), otherwise
-only on "Look now". The package is fetched only on "Install and restart". Who is
+only on "Look now". The package is fetched only on "Install and restart", in Settings or on the
+island's page about the update. Who is
 asked, and how often, is in [PRIVACY.md](docs/PRIVACY.md#what-goes-online).
 
 **What is checked, in this order:**
 
 1. The feed is signed with the makers' key: ECDSA P-256 over the app's id, the
    version, the package's size and its SHA-256. Its other field, the package's
-   address, is not signed; it must be https.
+   address, is not signed; it must be https. What the version brings (`news`, since 0.4.0) has
+   a signature of its own, over the app's id, the version and the lines. If that one is
+   wrong the lines aren't shown; the update itself is judged without them.
 2. The version is newer than the one that runs. An older one is not taken,
    however well signed.
 3. After the click: Condu's app can be replaced by the user without a password,

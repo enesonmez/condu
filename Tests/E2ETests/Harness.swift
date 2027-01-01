@@ -2,6 +2,7 @@
 // over the control socket (see Sources/ConduKit/App/ControlServer.swift).
 // Nothing here touches the user's real Condu or its data.
 
+import ConduCore
 import Foundation
 import ImageIO
 import Testing
@@ -43,9 +44,9 @@ final class Condu {
     var configURL: URL { data.appendingPathComponent("config.toml") }
 
     /// `config` is written as config.toml before the app starts; `files` are
-    /// other files of the data folder (name → text).
+    /// other files of the data folder (name → text). With `first` it is the first start on this data, which Condu greets.
     init(config: String? = nil, files: [String: String] = [:], env: [String: String] = [:], args: [String] = [],
-         bundle: URL? = nil, start: Bool = true) throws {
+         bundle: URL? = nil, start: Bool = true, first: Bool = false) throws {
         own = bundle
         guard FileManager.default.isExecutableFile(atPath: Condu.binary.path) else {
             throw E2EError(description: "no app at \(Condu.bundle.path): run `make app` first")
@@ -57,7 +58,8 @@ final class Condu {
         extraArgs = args
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         if let config = config { try config.write(to: configURL, atomically: true, encoding: .utf8) }
-        for (name, text) in files {
+        let used = first ? [:] : ["state.json": "{\"tab\": \"\", \"version\": \"\(conduVersion)\"}"]
+        for (name, text) in used.merging(files, uniquingKeysWith: { $1 }) {
             let url = data.appendingPathComponent(name)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try text.write(to: url, atomically: true, encoding: .utf8)

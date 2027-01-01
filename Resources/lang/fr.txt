@@ -572,7 +572,15 @@ The Calendar tab is switched off	L'onglet Calendrier est désactivé
 Switch it on in Settings, Tabs.	Activez-le dans Paramètres › Onglets.
 Once a day. A new one is installed only when you say so.	Une fois par jour. Une nouvelle version n'est installée que si vous le décidez.
 Condu {} is out	Condu {} est disponible
-Install it from Settings, General.	Installez-le depuis Paramètres › Général.
+Condu is here	Condu est là
+Bring the pointer here to open it	Amenez le pointeur ici pour l'ouvrir
+Search from anywhere	Rechercher de partout
+Which tabs do you want?	Quels onglets voulez-vous ?
+Click the ones to switch off.	Cliquez sur ceux à désactiver.
+You have {}	Vous avez la {}
+Your settings and data stay.	Vos réglages et données restent.
+Condu opens again in a moment.	Condu se rouvre dans un instant.
+Click to see what it brings	Cliquez pour voir ce qu'elle apporte
 The update address didn't answer.	L'adresse des mises à jour ne répond pas.
 Not signed by Condu's makers: nothing was changed.	Non signé par Condu : rien n'a changé.
 Move Condu to a folder of your own first.	Déplacez d'abord Condu dans un de vos dossiers.

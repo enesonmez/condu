@@ -106,7 +106,9 @@ else
     */"Condu-$VERSION.zip") ;;
     *) echo "FAIL: the address must end in Condu-$VERSION.zip, the file made here" >&2; exit 1 ;;
   esac
-  sh scripts/sign-update.sh "$ZIP" "$VERSION" "$URL" > "$FEED"
+  BRINGS="$(python3 scripts/update-news.py "$VERSION")"
+  [ -n "$BRINGS" ] || echo "feed: nothing is told of $VERSION before it is installed (News.swift is about another version)"
+  sh scripts/sign-update.sh "$ZIP" "$VERSION" "$URL" "$BRINGS" > "$FEED"
   # The app's own code looks at it and installs it over a made-up older Condu, so nothing is said here a second time.
   # (A run that finds no such test ends well too: its own line is looked for.)
   SAYS="$(CONDU_FEED="$PWD/$FEED" CONDU_PACKAGE="$PWD/$ZIP" sh scripts/test.sh --no-parallel --filter theFeedJustMadeIsOneThisConduTakes 2>&1)" || true

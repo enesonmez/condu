@@ -572,7 +572,15 @@ The Calendar tab is switched off	Вкладка «Календарь» выкл�
 Switch it on in Settings, Tabs.	Включите ее: Параметры › Вкладки.
 Once a day. A new one is installed only when you say so.	Раз в день. Новая версия устанавливается только по вашей команде.
 Condu {} is out	Вышла версия Condu {}
-Install it from Settings, General.	Установите ее: Параметры › Основные.
+Condu is here	Condu здесь
+Bring the pointer here to open it	Наведите указатель сюда, чтобы открыть
+Search from anywhere	Поиск из любого места
+Which tabs do you want?	Какие вкладки нужны?
+Click the ones to switch off.	Нажмите те, что хотите отключить.
+You have {}	У вас {}
+Your settings and data stay.	Ваши настройки и данные останутся.
+Condu opens again in a moment.	Condu скоро откроется снова.
+Click to see what it brings	Нажмите, чтобы узнать, что в ней нового
 The update address didn't answer.	Адрес обновлений не ответил.
 Not signed by Condu's makers: nothing was changed.	Нет подписи авторов Condu: ничего не изменено.
 Move Condu to a folder of your own first.	Сначала переместите Condu в свою папку.

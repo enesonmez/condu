@@ -5,12 +5,12 @@ phase 6 (finishing), passed its tests on 23 December 2026 and stays open
 until what no test can do was tried by hand. The full plan is in
 [docs/ROADMAP.md](ROADMAP.md).
 
-Today there are 925 unit and drawing tests and 95 end-to-end tests, on the one
+Today there are 939 unit and drawing tests and 96 end-to-end tests, on the one
 Mac named below, and all of them pass.
 Eight run only when asked for by hand, because they use the real internet or the
 real Mac; which, and when each was last run, is in
-[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 3,184 KB
-(3,268 KB on disk) of the 10,240 KB it may be.
+[docs/TEST-PLANI.md](TEST-PLANI.md) (in Turkish). The app is 3,202 KB
+(3,284 KB on disk) of the 10,240 KB it may be.
 
 **How it is tested.** In the tests, everything
 that talks to macOS is replaced by a stand-in that only does what the test
@@ -44,6 +44,8 @@ and the [keys](GUIDE.md#keys) that work in every app.
   languages besides Turkish by a language model, and no native speaker has read it
   yet. If a line in yours is wrong or odd, please correct it:
   [how to](../CONTRIBUTING.md#translations).
+- **The island's page about a newer Condu,** and the lines on it: made-up updates went all the way through in the
+  tests, a real one comes only after 0.4.0.
 - Condu has been *run* on macOS 26.3.1 and 27.3.1 (on a MacBook Air M2, Mac14,2,
   where it is made) and, by a second person, on macOS 27: all its tests, and by hand. It
   is built for macOS 12.0 and every newer API is guarded, and

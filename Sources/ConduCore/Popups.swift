@@ -35,6 +35,8 @@ public struct Popup: Equatable {
     public var counted = false
     /// Something has run out and waits for an answer.
     public var over = false
+    /// Stays this long and not as long as the settings say: one that waits for the user to do something.
+    public var staysMs: Int?
 
     public init(kind: Kind, symbols: [String], title: String, body: String = "", action: Action? = nil,
                 canWait: Bool = false, key: String = "", sound: Bool = false) {
@@ -93,7 +95,7 @@ public struct PopupQueue: Equatable {
     }
 
     /// How long one stays: text three times as long as a level.
-    private static func stay(_ p: Popup, _ durationMs: Int) -> Double { Double(durationMs) * (p.size == .popup ? 3 : 1) }
+    private static func stay(_ p: Popup, _ durationMs: Int) -> Double { p.staysMs.map(Double.init) ?? Double(durationMs) * (p.size == .popup ? 3 : 1) }
 
     /// Call when time has passed or the island became free. True when what shows has changed.
     @discardableResult

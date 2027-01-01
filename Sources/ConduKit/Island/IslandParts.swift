@@ -6,7 +6,7 @@ import ConduCore
 
 enum Tabs {
     /// The tabs at the top of the open island: a picture for each, the open one in a capsule, a dot where something is new.
-    static func draw(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID, badges: [PanelID: Int]) {
+    static func draw(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID?, badges: [PanelID: Int]) {
         for (id, place) in zip(order, TabRow.places(order.count, rooms)) {
             let r = place.centred(w: place.w - 1, h: 24), on = id == active
             if on { p.fill(r, p.accent, radius: 12) }
@@ -18,7 +18,7 @@ enum Tabs {
 
     /// The name of the tab the pointer is on, under it. Drawn last: it lies over the open tab.
     /// `keys`: those that open one from anywhere, beside its name.
-    static func name(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID, keys: [PanelID: String] = [:], within: Rect) {
+    static func name(_ p: Painter, _ rooms: [Rect], _ order: [PanelID], active: PanelID?, keys: [PanelID: String] = [:], within: Rect) {
         guard let i = order.firstIndex(where: { p.hovered == Action("tab", $0.rawValue) }), order[i] != active else { return }
         capsule(p, tr(order[i].title), key: keys[order[i]] ?? "", at: TabRow.places(order.count, rooms)[i], below: 1, within: within)
     }
@@ -38,14 +38,15 @@ enum Tabs {
 
 enum OpenIsland {
     /// All that is in the open island: the tabs, the open one, and what its edge can do.
-    static func draw(_ p: Painter, _ layout: IslandLayout, _ panel: Panel, _ order: [PanelID], badges: [PanelID: Int], keys: [PanelID: String] = [:]) {
+    /// `active`: the sign that is lit; none while `panel` is a page of Condu's own.
+    static func draw(_ p: Painter, _ layout: IslandLayout, _ panel: Panel, _ order: [PanelID], active: PanelID?, badges: [PanelID: Int], keys: [PanelID: String] = [:]) {
         panel.ground(p, layout.tabGround, body: layout.tabBody)
-        Tabs.draw(p, layout.tabRooms, order, active: panel.id, badges: badges)
+        Tabs.draw(p, layout.tabRooms, order, active: active, badges: badges)
         p.bounds = layout.tabBody
         panel.draw(p, layout.tabBody)
         p.bounds = nil
         IslandEdge.hit(p, layout)
-        Tabs.name(p, layout.tabRooms, order, active: panel.id, keys: keys, within: layout.body)
+        Tabs.name(p, layout.tabRooms, order, active: active, keys: keys, within: layout.body)
         if p.rested, let s = p.saying { Tabs.capsule(p, s.name, at: s.at, below: 7, within: layout.body) }
     }
 }

@@ -89,6 +89,20 @@ import Testing
         #expect(mac.settings.needs.isEmpty)
     }
 
+    /// The box about updates goes to the top then, with what the new one brings below its button.
+    @Test func aNewerConduSaysInSettingsWhatItBrings() throws {
+        let mac = Mac()
+        func labels() throws -> [String] { Self.all(NSTextField.self, in: try #require(mac.settings.window?.contentView)).map(\.stringValue) }
+        mac.draw("general", "settings/general", picture: false)
+        #expect(try #require(labels().firstIndex(of: "Updates")) > labels().firstIndex(of: "Language") ?? .max)
+        mac.settings.says = { $0 == "action.update" ? ("Condu 9.0.0 is out", "Install and restart") : nil }
+        mac.settings.brings = { [("A thing", "What it does."), ("Another", "And so on."), ("A third", "With more words than the others, so that it takes two lines.")] }
+        mac.draw("general", "settings/general-newer")
+        let now = try labels()
+        #expect(try #require(now.firstIndex(of: "Updates")) < #require(now.firstIndex(of: "Language")))
+        #expect(now.contains("A third") && now.contains("Condu 9.0.0 is out"))
+    }
+
     /// Nothing is set for it: the window's colours are the Mac's appearance.
     @Test func itFollowsTheMacsLightAndDark() throws {
         let app = NSApplication.shared

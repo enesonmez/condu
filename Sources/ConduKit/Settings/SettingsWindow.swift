@@ -33,6 +33,8 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
 
     /// The colours of the desktop's picture, when they are known.
     public var wallpaper: () -> Theme? = { nil }
+    /// What a newer Condu that is out brings; empty while there is none.
+    public var brings: () -> [(title: String, detail: String)] = { [] }
     /// What the island shows closed when nothing is going on: "auto" depends on what macOS lets Condu see.
     public var resting: (IslandConfig) -> Idle = { $0.idle.resolved(seesIcons: true) }
     /// What the Mac's screens are like, the main one first.
@@ -342,14 +344,18 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             pin(SettingsLook.label(tr("Condu works without any of these; only what needs one is missing."), size: 12.5, weight: .regular, color: SettingsLook.quiet, wraps: true))
         }
 
-        for box in page.boxes {
+        // What a newer Condu brings stands first, with the button that installs it.
+        let brought = page.id == "general" ? brings() : []
+        func newer(_ box: SettingsBox) -> Bool { !brought.isEmpty && box.rows.contains { $0.id == "action.update" } }
+        for box in page.boxes.filter(newer) + page.boxes.filter({ !newer($0) }) {
             let rows = box.rows.filter { !idle.contains($0.id) }
             let news = rows.filter { $0.key.hasPrefix("news-") }
             var lines: [NSView]
             if box.folds, !unfolded { lines = [] } else if page.tab == .ai { lines = [assistants(rows, values)] } else if case .fixedKeys? = rows.first?.control {
                 lines = [keyList(rows)]
             } else {
-                lines = (news.isEmpty ? [] : [tidings(news)]) + rows.filter { !news.contains($0) }.map { rowView($0, values[$0.id]) }
+                lines = (news.isEmpty ? [] : [tidings(news.map { (tr($0.label), tr($0.detail)) })]) + rows.filter { !news.contains($0) }.map { rowView($0, values[$0.id]) }
+                if newer(box) { lines.insert(tidings(brought), at: 1) }
             }
             if box.folds { lines.insert(fold(box, rows, values), at: 0) }
             add(boxView(!news.isEmpty ? trf("New in Condu {}", News.version) : box.folds || box.title.isEmpty ? "" : tr(box.title), lines), to: content)
@@ -641,10 +647,10 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
     }
 
     /// What a version brought, two lines beside each other.
-    private func tidings(_ rows: [SettingRow]) -> NSView {
+    private func tidings(_ rows: [(title: String, detail: String)]) -> NSView {
         let half = (SettingsController.width - 28 - 20) / 2
         let cells: [NSView] = rows.map { row in
-            let title = SettingsLook.label(tr(row.label), size: 12.5, weight: .semibold, wraps: true), words = SettingsLook.label(tr(row.detail), size: 11.5, weight: .regular, color: SettingsLook.quiet, wraps: true)
+            let title = SettingsLook.label(row.title, size: 12.5, weight: .semibold, wraps: true), words = SettingsLook.label(row.detail, size: 11.5, weight: .regular, color: SettingsLook.quiet, wraps: true)
             let cell = NSStackView(views: [title, words])
             cell.orientation = .vertical
             cell.alignment = .leading
@@ -816,7 +822,7 @@ public final class SettingsController: NSObject, NSTableViewDataSource, NSTableV
             pop.action = #selector(chosen(_:))
             return pop
         case .button(let title):
-            let b = PillButton(says(row.id)?.button ?? tr(title))
+            let b = PillButton(says(row.id)?.button ?? tr(title), main: row.key == "update" && !brings().isEmpty)
             b.press(self, #selector(clicked(_:)))
             return b
         case .keys:

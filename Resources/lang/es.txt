@@ -572,7 +572,15 @@ The Calendar tab is switched off	La pestaña Calendario está desactivada
 Switch it on in Settings, Tabs.	Actívala en Configuración › Pestañas.
 Once a day. A new one is installed only when you say so.	Una vez al día. Las nuevas solo se instalan cuando tú digas.
 Condu {} is out	Ya está aquí Condu {}
-Install it from Settings, General.	Instálalo desde Configuración › General.
+Condu is here	Condu está aquí
+Bring the pointer here to open it	Trae el puntero aquí para abrirlo
+Search from anywhere	Buscar desde cualquier sitio
+Which tabs do you want?	¿Qué pestañas quieres?
+Click the ones to switch off.	Haz clic en las que quieras quitar.
+You have {}	Tienes la {}
+Your settings and data stay.	Tus ajustes y datos se conservan.
+Condu opens again in a moment.	Condu se abrirá de nuevo enseguida.
+Click to see what it brings	Haz clic para ver qué trae
 The update address didn't answer.	La dirección de actualizaciones no respondió.
 Not signed by Condu's makers: nothing was changed.	No lo firman los creadores de Condu: nada cambió.
 Move Condu to a folder of your own first.	Mueve primero Condu a una carpeta tuya.

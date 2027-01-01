@@ -572,7 +572,15 @@ The Calendar tab is switched off	Tab Lịch đang tắt
 Switch it on in Settings, Tabs.	Bật trong Cài đặt › Tab.
 Once a day. A new one is installed only when you say so.	Mỗi ngày một lần. Chỉ cài đặt bản mới khi bạn đồng ý.
 Condu {} is out	Đã có Condu {}
-Install it from Settings, General.	Cài đặt từ Cài đặt › Cài đặt chung.
+Condu is here	Condu ở đây
+Bring the pointer here to open it	Đưa con trỏ tới đây để mở
+Search from anywhere	Tìm kiếm từ mọi nơi
+Which tabs do you want?	Bạn muốn dùng tab nào?
+Click the ones to switch off.	Bấm vào tab bạn muốn tắt.
+You have {}	Bạn đang dùng {}
+Your settings and data stay.	Cài đặt và dữ liệu của bạn được giữ nguyên.
+Condu opens again in a moment.	Condu sẽ mở lại ngay.
+Click to see what it brings	Bấm để xem bản này có gì
 The update address didn't answer.	Địa chỉ cập nhật không phản hồi.
 Not signed by Condu's makers: nothing was changed.	Không có chữ ký của nhà phát triển: giữ nguyên.
 Move Condu to a folder of your own first.	Trước tiên, hãy chuyển Condu vào thư mục của bạn.

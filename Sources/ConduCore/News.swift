@@ -4,6 +4,10 @@
 //
 // A version with something to tell replaces `version` and `rows`. One that only
 // mends things leaves both as they are, and nobody is told anything.
+//
+// The first three are also read before the update, by those who have an older
+// Condu: scripts/update-news.py puts them into the updates' file. It reads
+// this one as text, so a row stays on one line.
 
 public enum News {
     /// The version the lines are about.

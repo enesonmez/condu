@@ -40,6 +40,8 @@ public final class Updater {
     }
 
     public private(set) var state = State.unknown { didSet { if state != oldValue { changed?() } } }
+    /// The newer Condu that was found last: what `install` fetches, also once more after it failed.
+    public private(set) var found: UpdateFeed?
     /// Told on the main thread.
     public var changed: (() -> Void)?
 
@@ -65,13 +67,18 @@ public final class Updater {
         work.run {
             var found = State.failed(.noAnswer)
             if let json = net.bytes(feed, most: UpdateFeed.mostFeedBytes) {
-                if let f = UpdateFeed(json: json), Updater.isSigned(f, key: key) {
+                if var f = UpdateFeed(json: json), Updater.isSigned(f, key: key) {
+                    // (Lines that somebody else wrote aren't shown. The update itself is the makers' own all the same.)
+                    if !Updater.isSigned(f.signedNews, f.newsSignature, key: key) { f.news = "" }
                     found = Versions.isNewer(f.version, than: running) ? .out(f) : .newest
                 } else {
                     found = .failed(.notOurs)
                 }
             }
-            work.main { self.state = found }
+            work.main {
+                if case .out(let f) = found { self.found = f } else if found == .newest { self.found = nil }
+                self.state = found
+            }
         }
     }
 
@@ -79,7 +86,7 @@ public final class Updater {
 
     /// Fetches the update that is out and puts it in place; `restart` is called when it is there. Only from a click.
     public func install(restart: @escaping () -> Void) {
-        guard case .out(let feed) = state else { return }
+        guard let feed = found, !isInstalling else { return }
         guard Updater.canReplace(bundle) else {
             state = .failed(.cantReplace)
             return
@@ -98,10 +105,12 @@ public final class Updater {
     // MARK: The steps (static: each takes what it needs, so each can be tried alone)
 
     /// Whether the feed's file was signed with the key whose public half is `key`.
-    static func isSigned(_ feed: UpdateFeed, key: String) -> Bool {
+    static func isSigned(_ feed: UpdateFeed, key: String) -> Bool { isSigned(feed.signed, feed.signature, key: key) }
+
+    static func isSigned(_ said: Data, _ signature: Data, key: String) -> Bool {
         guard let der = Data(base64Encoded: key), let ours = try? P256.Signing.PublicKey(derRepresentation: der),
-              let signature = try? P256.Signing.ECDSASignature(derRepresentation: feed.signature) else { return false }
-        return ours.isValidSignature(signature, for: feed.signed)
+              let signature = try? P256.Signing.ECDSASignature(derRepresentation: signature) else { return false }
+        return ours.isValidSignature(signature, for: said)
     }
 
     static func sha256(_ data: Data) -> String {

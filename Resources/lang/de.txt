@@ -572,7 +572,15 @@ The Calendar tab is switched off	Der Tab „Kalender“ ist ausgeschaltet
 Switch it on in Settings, Tabs.	Schalten Sie ihn unter Einstellungen › Tabs ein.
 Once a day. A new one is installed only when you say so.	Einmal am Tag. Installiert wird erst auf Ihren Wunsch.
 Condu {} is out	Condu {} ist da
-Install it from Settings, General.	Installieren Sie es unter Einstellungen › Allgemein.
+Condu is here	Condu ist da
+Bring the pointer here to open it	Zum Öffnen den Zeiger hierher bewegen
+Search from anywhere	Von überall suchen
+Which tabs do you want?	Welche Tabs möchten Sie?
+Click the ones to switch off.	Zum Ausschalten anklicken.
+You have {}	Sie haben {}
+Your settings and data stay.	Ihre Einstellungen und Daten bleiben.
+Condu opens again in a moment.	Condu öffnet sich gleich wieder.
+Click to see what it brings	Klicken Sie, um zu sehen, was es bringt
 The update address didn't answer.	Die Update-Adresse antwortet nicht.
 Not signed by Condu's makers: nothing was changed.	Nicht von Condus Machern signiert: nichts geändert.
 Move Condu to a folder of your own first.	Bewegen Sie Condu zuerst in einen eigenen Ordner.

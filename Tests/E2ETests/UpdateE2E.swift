@@ -11,6 +11,7 @@ import Testing
 
 @Suite struct UpdateE2E {
     static let feed = "https://updates.example.com/update.json"
+    static let news = "en\tA made-up thing\tIt does something.\ntr\tUydurma bir şey\tBir şey yapar."
 
     let root = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath().appendingPathComponent("ce-up-\(UUID().uuidString.prefix(8).lowercased())")
     let makers = P256.Signing.PrivateKey()
@@ -55,6 +56,7 @@ import Testing
         let json = try JSONSerialization.data(withJSONObject: [
             "version": version, "url": "https://updates.example.com/Condu.zip", "size": package.count, "sha256": hash,
             "signature": signature.derRepresentation.base64EncodedString(),
+            "news": Self.news, "newsSignature": signer.signature(for: UpdateFeed.signedNews(version: version, news: Self.news)).derRepresentation.base64EncodedString(),
         ])
         return String(decoding: json, as: UTF8.self)
     }
@@ -84,13 +86,37 @@ import Testing
         #expect(stub.requests.map(\.path) == ["/update.json"], "looking fetches the small file, not the package")
         #expect(version(of: installed) == conduVersion)
 
-        try app.send("service", ["settingsAction": "update"])
+        // A click on the popup shows what it brings; still nothing is fetched until the button there is pressed.
+        let page = try app.click("popup").dict("page")
+        #expect(page.string("page") == "update" && page["brings"] as? [String] == ["A made-up thing"])
+        #expect(stub.requests.map(\.path) == ["/update.json"])
+        try app.send("click", ["action": "update.install"])
         try app.takeOver()
         #expect(version(of: installed) == "99.0.0")
         #expect(try FileManager.default.contentsOfDirectory(atPath: installed.deletingLastPathComponent().path) == ["Condu.app"])
         #expect(try app.state().string("dataDir") == app.data.path, "the new one goes on with the same data")
         #expect(stub.requests.map(\.path) == ["/update.json", "/Condu.zip"])
         #expect(try app.state()["popup"] == nil, "the same lines aren't told twice: inside it is the version that ran before")
+    }
+
+    @Test func aNewerConduIsToldOnceUnlessTheUserAsks() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let stub = try StubServer()
+        defer { stub.stop() }
+        let app = try condu(stub, try package("99.0.0"), signer: makers)
+        func looks(_ args: [String: Any]) throws -> [String: Any]? {
+            let before = stub.requests.count
+            try app.send("service", args)
+            #expect(try app.wait { ($0["update"] as? String)?.hasPrefix("out") == true && stub.requests.count > before })
+            return try app.state()["popup"] as? [String: Any]
+        }
+        #expect(try looks(["looksByItself": true])?["title"] as? String == "Condu 99.0.0 is out")
+        // Seen, and left for later. (The pointer comes and goes.)
+        try app.click("popup")
+        try app.send("close")
+        try app.restart()
+        #expect(try looks(["looksByItself": true]) == nil, "the next day, and after another start")
+        #expect(version(of: installed) == conduVersion)
     }
 
     @Test func afterAnUpdateWhatIsNewIsToldOnceAndAClickLeadsThere() throws {
@@ -112,17 +138,35 @@ import Testing
         #expect(try app.state().string("tab") == "todo", "and the tab is still remembered")
     }
 
-    @Test func whoHasJustGotConduIsToldOfNoNews() throws {
-        let app = try Condu()
-        #expect(try app.state()["popup"] == nil)
-        try app.open("notes")
+    @Test func whoHasJustGotConduIsGreetedUntilTheTabsAreChosen() throws {
+        let app = try Condu(config: "[island]\nhover_delay_ms = 20\n", first: true)
+        #expect(try app.state().dict("popup").string("title") == "Condu is here", "and told of no news")
+        #expect(try app.panel("notifications")["own"] as? Int == 0)
+        // The pointer comes, as it is asked to.
+        try app.send("hover", ["inside": true])
+        #expect(try app.wait { $0["open"] as? Bool == true })
+        #expect(try app.state().dict("page").string("page") == "first")
+        #expect(try app.state()["tabs"] as? [String] == PanelID.standard.map(\.rawValue), "every tab is on")
+        try app.send("finish")
+        let after = try app.click("first.tab:screentime")
+        #expect((after["tabs"] as? [String])?.contains("screentime") == false && after["page"] != nil)
+        // It goes before OK, and Condu is even started anew: the page waits, and what was switched off stays off.
+        try app.send("close")
+        try app.restart()
+        #expect(try app.state().dict("popup").string("title") == "Condu is here")
+        #expect(try app.click("popup").dict("page").string("page") == "first")
+        #expect(try app.state()["tabs"] as? [String] == PanelID.standard.map(\.rawValue).filter { $0 != "screentime" })
+        let chosen = try app.click("first.done")
+        #expect(chosen["page"] == nil && chosen["open"] as? Bool == true)
+        try app.send("close")
         try app.restart()
         #expect(try app.state()["popup"] == nil)
+        #expect(try app.send("open")["page"] == nil)
     }
 
     @Test func anOlderConduThatStartsThisOneCountsAsUsed() throws {
         // It passes its number on as it restarts; its data may say nothing yet.
-        let app = try Condu(args: ["--replaces", "1"])
+        let app = try Condu(args: ["--replaces", "1"], first: true)
         #expect(try app.state().dict("popup").string("body") == "Click to see what's new")
     }
 

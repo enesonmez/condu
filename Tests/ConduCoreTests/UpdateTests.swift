@@ -40,6 +40,31 @@ import Testing
     }
 }
 
+@Suite struct BroughtTests {
+    private func feed(_ news: Any?) throws -> UpdateFeed {
+        var json = try #require(JSONSerialization.jsonObject(with: UpdateFeedTests.json()) as? [String: Any])
+        (json["news"], json["newsSignature"]) = (news, news.map { _ in "c2ln" })
+        return try #require(UpdateFeed(json: try JSONSerialization.data(withJSONObject: json)))
+    }
+
+    @Test func whatAVersionBringsIsReadInTheUsersLanguageOrInEnglish() throws {
+        let f = try feed("en\tOne\tFirst.\nen\tTwo\tSecond.\nen\tThree\tThird.\nen\tFour\tToo many.\ntr\tBir\tİlk.\n")
+        #expect(f.brings(.tr).map(\.title) == ["Bir"] && f.brings(.tr).first?.detail == "İlk.")
+        #expect(f.brings(.ja).map(\.title) == ["One", "Two", "Three"], "none in Japanese, and never more than three")
+        #expect(f.newsSignature == Data("sig".utf8))
+    }
+
+    @Test func aFeedWithoutLinesOrWithOddOnesIsStillAFeed() throws {
+        for none in [nil, ""] { #expect(try feed(none).brings(.en).isEmpty) }
+        #expect(try feed("en\tno detail\n\n\t\t\nen\ta\tb\tc\nen\tWhole\tYes.").brings(.en).map(\.title) == ["Whole"])
+    }
+
+    @Test func aSignatureOfTheOneTextIsNoneOfTheOther() {
+        #expect(UpdateFeed.signedNews(version: "1", news: "x") != UpdateFeed.signedNews(version: "2", news: "x"))
+        #expect(String(decoding: UpdateFeed.signedNews(version: "1", news: "x"), as: UTF8.self) == "dev.condu.mac\n1\nnews\nx")
+    }
+}
+
 @Suite struct NewsTests {
     @Test func whatIsNewIsToldOnceAndOnlyToWhoHadAnOlderOne() {
         #expect(News.due(last: nil, used: true), "0.2.0 and before noted no version")

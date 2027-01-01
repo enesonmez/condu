@@ -175,7 +175,7 @@ enum Languages {
             (tr("The Calendar tab is switched off"), tr("Switch it on in Settings, Tabs.")),
             (tr("The Search key doesn't work"), trf("{} can't be used. Pick another in Settings.", "⌥Space")),
             (tr("The screenshot key doesn't work"), ""),
-            (trf("Condu {} is out", "1.10.0"), tr("Install it from Settings, General.")),
+            (trf("Condu {} is out", "1.10.0"), tr("Click to see what it brings")),
             (updates, tr("This is the newest")), (updates, tr("Only once an address for updates is set.")),
             (updates, tr("The update address didn't answer.")),
             (updates, tr("Not signed by Condu's makers: nothing was changed.")),

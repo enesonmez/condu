@@ -30,6 +30,8 @@ rest() { sleep "$1" & nap=$!; wait "$nap"; nap=''; }
 start() {
   mkdir -p "$work/$1"
   printf '[search]\nhotkey = ""\n[screenshots]\nhotkey = ""\n' > "$work/$1/config.toml"
+  # Not its first start: the greeting would stand there for a minute.
+  printf '{"tab": "music", "version": "99"}' > "$work/$1/state.json"
   data="$work/$1"; shift
   TMPDIR="$work" CONDU_PASTEBOARD="dev.condu.measure.$$" "$APP/Contents/MacOS/Condu" --data-dir "$data" "$@" >/dev/null 2>&1 &
   pid=$!

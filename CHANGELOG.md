@@ -5,8 +5,18 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **A greeting at the first start.** The island says where it is, opens when the pointer comes, and asks which
+  tabs you want. All are on; what you switch off is remembered at once, and the page waits until you answer it. Who updates
+  doesn't see it.
+- **What an update brings, before you install it.** The popup "Condu … is out" leads to a page in the
+  island with up to three lines and the button that installs it; Settings, General shows them too. They come signed
+  in the updates' file, in all twelve languages. You will see it with the update after this one.
+
 ### Changed
 
+- "Condu … is out" comes once for each version, not every day.
 - **Settings, drawn anew.** The window has boxes in place of one long list, is light or dark as the
   Mac is, and has seven pages in its list in place of fourteen.
 - **Settings, Island** shows the island itself, open or closed: it follows a slider while that is
@@ -30,6 +40,9 @@ layout; version numbers follow [Semantic Versioning](https://semver.org/).
 
 - The new Settings window, all seven pages, on 1 January 2027 on a MacBook Air with macOS
   27.3.1 (`YA-1` to `YA-4`, `YA-6` to `YA-10`). Left: going through it with the keyboard, and VoiceOver (`YA-5`).
+- The greeting at the first start and the choice of tabs, left without an answer, started anew and answered, on
+  1 January 2027 on macOS 27.3.1 (`YA-12`, `YA-13`). Left: letting the greeting go by (`YA-14`), and the page about a
+  newer Condu, which needs a real one (`YA-15`).
 - The window of a `Condu.dmg` put together by hand as `make package` does it, in the Mac's light and
   dark, on 1 January 2027 on macOS 27.3.1 (`YA-11`). `make package` itself has not made one yet.
 - The update from 0.2.0 to the released 0.3.0, on 31 December 2026 in Applications on macOS 27.3.1:

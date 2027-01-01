@@ -168,7 +168,8 @@ that is still to be tried is marked as a pre-release on GitHub instead.
    `## [Unreleased]` becomes `## [0.1.0] - 2027-01-31`, with an empty
    `## [Unreleased]` above it. If it has something to tell, its few lines go into
    `News.swift` with the number, and into the language files: installed Condus show
-   them once after the update. Its commit is `chore: release 0.1.0`.
+   them once after the update, and, before it, the first three (`scripts/update-news.py` puts them
+   into the updates' file): what matters most comes first. Its commit is `chore: release 0.1.0`.
 2. Merge it into `main` and push.
 3. `make release`. It checks what is needed, runs every test, has Apple check the
    packages and leaves a draft on GitHub, marked as a pre-release.

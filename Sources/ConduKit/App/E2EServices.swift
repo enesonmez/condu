@@ -13,6 +13,11 @@ extension AppServices {
             app.island.finishAnimation()
             return ["keyboard": app.island.canvas.hasKeyboard]
         }
+        if args["looksByItself"] != nil {
+            // As once a day.
+            updater?.look(at: app.store.config.update.feed)
+            return ["ok": true]
+        }
         if let key = args["settingsAction"] as? String {
             settingsAction(key, app)
             app.island.finishAnimation()
