@@ -1802,7 +1802,10 @@ yazamadığı (`ConvertPictures.canWrite`).
    açanın uygulamasında mühür bozulur (denendi). Arşiv açılıp mühre bir daha
    bakılır.
 3. `dist/Condu.dmg`: `hdiutil` ile sıkıştırılmış, salt-okunur, içinde
-   uygulama ve `/Applications` bağlantısı.
+   uygulama ve `/Applications` bağlantısı. Penceresinin zemini ve simgelerin yeri
+   `scripts/dmg/` içindeki iki hazır dosyadan gelir; onları `scripts/make-dmg-window.sh`
+   bir kez Finder'a yazdırır, yalnız pencere değişince yeniden koşulur. Finder zemini diskin
+   adıyla arar: eski bir "Condu" diski de açıkken zemin beyaz kalır, yerleşim bozulmaz.
 4. Anahtar zincirinde "Developer ID Application" sertifikası varsa ikisi de onunla
    ve Apple'ın zaman damgasıyla imzalanır, `notarytool` ile Apple'a gönderilir ve
    onay belgesi işlenir (`stapler`). `.zip` belge taşıyamaz: önce Apple'a

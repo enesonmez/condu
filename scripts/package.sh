@@ -78,6 +78,10 @@ codesign --verify --strict --deep "$WORK/back/Condu.app"
 rm -rf "$WORK/back"
 
 ln -s /Applications "$WORK/Applications"
+# How its window looks (scripts/make-dmg-window.sh).
+mkdir "$WORK/.background"
+cp scripts/dmg/ground.tiff "$WORK/.background/"
+cp scripts/dmg/DS_Store "$WORK/.DS_Store"
 hdiutil create -quiet -volname Condu -srcfolder "$WORK" -fs HFS+ -format UDZO "$DMG"
 hdiutil verify -quiet "$DMG"
 if [ -n "$ID" ]; then

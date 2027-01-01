@@ -14,6 +14,7 @@ built after. It is not part of the app.
 | `design/kit.py` | the colours, the icons, the small parts, the island |
 | `design/screens.py` | the tabs and their states: a function for each, `ROWS` lists them |
 | `design/settings.py` | the Settings window: its pages, light and dark |
+| `design/dmg.py` | the window the download opens |
 | `design/build.py` | the frames' places, the live island, the icon, the light theme |
 
 ## A change to what the user sees

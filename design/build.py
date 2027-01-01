@@ -2,7 +2,7 @@
 # Run with `make design`. How the canvas is brought up to date: .claude/rules/design.md.
 import json,os,re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); os.makedirs('build/design',exist_ok=True); os.chdir('build/design')
-from kit import *; from kit import _n; import screens as s, settings as st7
+from kit import *; from kit import _n; import screens as s, settings as st7, dmg
 P='project/'; os.makedirs(P,exist_ok=True)
 for f in os.listdir(P): os.remove(P+f)
 boards={};order=[];notes={};prev=[]
@@ -50,7 +50,10 @@ add('Main','Canlı ada: sekmelere tıklayın',desk(900,400,d('position: absolute
 x=980
 for n,tt,inner,w,h in s.EX2: add(n,tt,inner,x,0,w,h); x+=w+80
 head('h0','Ada',0,-260,2500)
-# The Settings window of 0.4.0, above everything else.
+# What the download opens, above everything else.
+head('h_dmg','0.4.0: yükleme penceresi',0,-5400,2600)
+for i,(n,tt,inner) in enumerate(dmg.DMG): add(n,tt,inner,i*900,-5140,dmg.FW_,dmg.FH_)
+# The Settings window of 0.4.0.
 for y,id_,text,rows in ((-4200,'h_ayar','0.4.0: Ayarlar, yedi sayfa',st7.PAGES7),(-2360,'h_ayar_sekme','Sekmeler sayfasında her sekmenin ayarları',[st7.EVERYTAB]),(-1240,'h_ayar_hal','Ayarlar: durumlar',[st7.STATES])):
     head(id_,text,0,y-260,2600)
     for r_,fr in enumerate(rows):

@@ -122,9 +122,9 @@ keys nowhere.
       number. The lines would come in the updates' file and have to be signed with it.
 - [ ] **One message at the first start:** point here to open, this key to search. No
       tour in many steps. With it, a choice of tabs in place of all fifteen at once.
-- [ ] **The window of `Condu.dmg` shows what to do:** Condu at the left, an arrow, the
-      Applications folder at the right, large, on a ground in Condu's colours. Today it
-      is a bare Finder window with two small signs.
+- [x] **The window of `Condu.dmg` shows what to do:** Condu at the left, an arrow, the
+      Applications folder at the right, large, on a ground in Condu's colours
+      ([design/dmg.py](../design/dmg.py)).
 - [ ] **What Condu did today:** one page in Settings with every request, every file
       written, every program started and every permission used, and what for. Kept in
       memory only, and without what was searched for or a calendar's link.

@@ -998,6 +998,8 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       yokken "Otomatik"in önizlemesi saat değil, çentiğin kendisi; izin verilip dönülünce saat.
 - [x] `YA-9` İzinler: durum ve düğme sağda; bir izin verilince satır birkaç saniyede değişiyor. "Seçilen
       ekran" yalnızca "Aşağıda seçilen" iken görünüyor.
+- [x] `YA-11` `Condu.dmg` açılınca (başka bir "Condu" diski açık değilken): solda Condu, limon ok,
+      sağda Applications, petrol zemin; adlar Mac açıkken de koyuyken de okunuyor.
 - [ ] `YA-5` Klavyeyle (Sistem Ayarları, Klavye, "Klavye ile gezinme" açıkken; kapalıyken macOS Tab'ı
       yalnızca yazı alanlarına ve listelere götürür): Tab denetimler arasında geziyor, boşluk anahtarı çeviriyor, ok tuşları
       kaydırıcıyı ve sayfa listesini değiştiriyor. VoiceOver adı ve açık/kapalı olduğunu söylüyor.
