@@ -128,37 +128,42 @@ keys nowhere.
       Applications folder at the right, large, on a ground in Condu's colours
       ([design/dmg.py](../design/dmg.py)).
 
-### 0.5.0: the tabs work together
-
-The new look keeps a place for each of these; until then it stays empty.
+### 0.5.0: the calendar understands you
 
 - [ ] **A button to join a call,** in the calendar and in the popup that tells of the
       event ten minutes before.
-- [ ] **From one tab to the next:** a copied text becomes a reminder or a note, a file
-      on the shelf goes to the converter, a converted one to the shelf. A button beside
-      the thing, never a suggestion that comes by itself.
-- [ ] Dates and reminder sentences in the user's language, Turkish first: the copied
-      text needs it.
+- [ ] Dates and reminder sentences in the user's language, Turkish first: a copied
+      text that becomes a reminder (0.7.0) needs it too.
 - [ ] **Reminders that repeat,** by the words ("water every day 9am") or a button beside
       the reminder: every 20 minutes, every hour, every 2 hours, every day at 18:00,
       every Wednesday, every month. The number is free, not picked from a list. What was
       missed while the Mac was off or asleep is said once, not once for each time;
       removing it ends them all.
-- [ ] AirDrop from the shelf and of what was converted.
-
-Moved here from 0.4.0:
-
-- [ ] **What Condu did today:** one page in Settings with every request, every file
-      written, every program started and every permission used, and what for. Kept in
-      memory only, and without what was searched for or a calendar's link.
 - [ ] **One ear:** where a long menu leaves room on one side of the notch only, the
       closed island widens there, so the music doesn't vanish with Chrome in front.
 
-### 0.6.0
+### 0.6.0: VoiceOver
+
+A release of its own: every tab has to say what is in it.
 
 - [ ] **VoiceOver** in all of Condu: it reads the island and presses its buttons, where the
       names of 0.3.0 are what it would say. The Settings window is ordinary and made for it
       already; it is tried by hand then, with the rest (`YA-5`).
+
+### 0.7.0: the tabs work together
+
+The new look keeps a place for these buttons; until then it stays empty.
+
+- [ ] **From one tab to the next:** a copied text becomes a reminder or a note, a file
+      on the shelf goes to the converter, a converted one to the shelf. A button beside
+      the thing, never a suggestion that comes by itself.
+- [ ] AirDrop from the shelf and of what was converted.
+
+### 0.8.0
+
+- [ ] **What Condu did today:** one page in Settings with every request, every file
+      written, every program started and every permission used, and what for. Kept in
+      memory only, and without what was searched for or a calendar's link.
 - [ ] **YouTube Music** in the Music tab, by the title of its tab in the browser, which
       names the song only while it plays (tried with Chrome). Switched off at first,
       and the browser is asked only while it plays sound. No artist, cover or buttons:
