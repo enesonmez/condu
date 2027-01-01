@@ -1005,12 +1005,13 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       dursun?" ile açılıyor, on beşi de açık. Tıklanan sekme üstteki sıradan da kalkıyor, geri gelince yerine dönüyor.
 - [x] `YA-13` "Tamam" demeden imleç çekilince ada kapanıyor; geri gelince aynı sayfa, kapatılanlar kapalı. Condu yeniden
       başlatılınca da. ⌥Space arada aramayı açıyor. "Tamam"dan sonra sayfa bir daha gelmiyor.
-- [ ] `YA-14` Bildirime hiç gidilmezse bir dakikada gidiyor; ada sonradan açılınca sayfa orada.
+- [x] `YA-14` Bildirime hiç gidilmezse bir dakikada gidiyor; ada sonradan açılınca sayfa orada.
 - [ ] `YA-15` Gerçek bir güncellemede (0.4.0'dan sonraki) "Condu … çıktı" bildirimi neler getirdiğini gösteren sayfayı
       açıyor, "Yükle ve yeniden başlat" oradan yüklüyor; Ayarlar, Genel aynı satırları gösteriyor.
 - [ ] `YA-5` Klavyeyle (Sistem Ayarları, Klavye, "Klavye ile gezinme" açıkken; kapalıyken macOS Tab'ı
       yalnızca yazı alanlarına ve listelere götürür): Tab denetimler arasında geziyor, boşluk anahtarı çeviriyor, ok tuşları
       kaydırıcıyı ve sayfa listesini değiştiriyor. VoiceOver adı ve açık/kapalı olduğunu söylüyor.
+      (1 Ocak 2027: klavyeyle dolaşıldı. VoiceOver kaldı.)
 
 ### Güncelleme ve paket (ilk yayınla)
 
