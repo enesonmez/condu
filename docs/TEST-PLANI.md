@@ -1011,7 +1011,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [ ] `YA-5` Klavyeyle (Sistem Ayarları, Klavye, "Klavye ile gezinme" açıkken; kapalıyken macOS Tab'ı
       yalnızca yazı alanlarına ve listelere götürür): Tab denetimler arasında geziyor, boşluk anahtarı çeviriyor, ok tuşları
       kaydırıcıyı ve sayfa listesini değiştiriyor. VoiceOver adı ve açık/kapalı olduğunu söylüyor.
-      (1 Ocak 2027: klavyeyle dolaşıldı. VoiceOver kaldı.)
+      (1 Ocak 2027: klavyeyle dolaşıldı. VoiceOver, 0.6.0'da bütün Condu ile birlikte denenecek.)
 
 ### Güncelleme ve paket (ilk yayınla)
 

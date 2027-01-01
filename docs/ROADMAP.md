@@ -127,11 +127,6 @@ keys nowhere.
 - [x] **The window of `Condu.dmg` shows what to do:** Condu at the left, an arrow, the
       Applications folder at the right, large, on a ground in Condu's colours
       ([design/dmg.py](../design/dmg.py)).
-- [ ] **What Condu did today:** one page in Settings with every request, every file
-      written, every program started and every permission used, and what for. Kept in
-      memory only, and without what was searched for or a calendar's link.
-- [ ] **One ear:** where a long menu leaves room on one side of the notch only, the
-      closed island widens there, so the music doesn't vanish with Chrome in front.
 
 ### 0.5.0: the tabs work together
 
@@ -151,8 +146,19 @@ The new look keeps a place for each of these; until then it stays empty.
       removing it ends them all.
 - [ ] AirDrop from the shelf and of what was converted.
 
+Moved here from 0.4.0:
+
+- [ ] **What Condu did today:** one page in Settings with every request, every file
+      written, every program started and every permission used, and what for. Kept in
+      memory only, and without what was searched for or a calendar's link.
+- [ ] **One ear:** where a long menu leaves room on one side of the notch only, the
+      closed island widens there, so the music doesn't vanish with Chrome in front.
+
 ### 0.6.0
 
+- [ ] **VoiceOver** in all of Condu: it reads the island and presses its buttons, where the
+      names of 0.3.0 are what it would say. The Settings window is ordinary and made for it
+      already; it is tried by hand then, with the rest (`YA-5`).
 - [ ] **YouTube Music** in the Music tab, by the title of its tab in the browser, which
       names the song only while it plays (tried with Chrome). Switched off at first,
       and the browser is asked only while it plays sound. No artist, cover or buttons:
@@ -162,8 +168,6 @@ The new look keeps a place for each of these; until then it stays empty.
 
 Notes, not plans.
 
-- **VoiceOver** reads the island and presses its buttons; the names of 0.3.0 are what
-  it would say.
 - **While you were away:** back at the Mac, one line on the closed island says how
   long, how many notifications, what comes next.
 - The updates' file says which macOS a version needs, so an older Mac is told that
