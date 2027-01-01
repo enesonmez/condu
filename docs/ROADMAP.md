@@ -109,6 +109,21 @@ The new look keeps a place for these buttons; until then it stays empty.
       and the browser is asked only while it plays sound. No artist, cover or buttons:
       the title doesn't have them.
 
+### 0.9.0: what takes up the disk
+
+People build with assistants who never built before, and don't know why their disk fills. On
+one Mac the tools for it took 28 GB, with 16 GB free (1 January 2027; measured in 4 seconds).
+
+- [ ] **"What takes it up?" beside the drive in Widgets,** no tab of its own. By app: the assistants,
+      Xcode's simulators, Android's emulators, Docker. By project, in a folder the user picks:
+      worktrees, `node_modules`, build folders. Each with its size, how long nobody touched it
+      and "Show in Finder".
+- [ ] **It measures on a click and only shows.** Condu deletes nothing: what looks left behind can hold
+      work that is nowhere else, and much of it is in use. So it is never called rubbish.
+- [ ] To find out first: which of these folders make macOS ask for a permission (Docker's may), and how
+      much of a size comes back, as files can share their space.
+- [ ] **Emulators left running** take memory, not disk: the Task Manager says so by their name.
+
 ## Later
 
 Notes, not plans.
@@ -118,10 +133,6 @@ Notes, not plans.
 - The updates' file says which macOS a version needs, so an older Mac is told that
   and not only that installing failed. It has to be out before the next time the
   oldest macOS is raised.
-- **What the tools for building apps take up:** by app (the assistants, Xcode's simulators, Android's
-  emulators, Docker) and by project (worktrees, `node_modules`, build folders), with how long
-  nobody touched it. It measures on a click and only shows: Condu deletes nothing, because what
-  looks left behind can hold work that is nowhere else. On one Mac it was 28 GB, with 16 GB free.
 - Another program writes one line on the island, by a `condu://` address: off at
   first, plain text only, nothing is ever run. Only if somebody asks for it.
 - Really running on macOS 12–15 in a virtual machine and on a screen without a
