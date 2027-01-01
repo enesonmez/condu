@@ -1,8 +1,6 @@
 # Status
 
-Version 0.3.0, out since 31 December 2026. All seven phases are written; the last one,
-phase 6 (finishing), passed its tests on 23 December 2026 and stays open
-until what no test can do was tried by hand. The full plan is in
+Version 0.3.0, out since 31 December 2026. What is finished and what comes next is in
 [docs/ROADMAP.md](ROADMAP.md).
 
 Today there are 939 unit and drawing tests and 96 end-to-end tests, on the one
@@ -47,10 +45,11 @@ and the [keys](GUIDE.md#keys) that work in every app.
 - **The island's page about a newer Condu,** and the lines on it: made-up updates went all the way through in the
   tests, a real one comes only after 0.4.0.
 - Condu has been *run* on macOS 26.3.1 and 27.3.1 (on a MacBook Air M2, Mac14,2,
-  where it is made) and, by a second person, on macOS 27: all its tests, and by hand. It
+  where it is made) and, by a second person, on macOS 27: all its tests, and by hand. A
+  third person wrote of it from macOS 14 (25 December 2026). It
   is built for macOS 12.0 and every newer API is guarded, and
   placement on other Macs is tested with their screen measurements, but nobody
-  has started it on macOS 12 to 15, on a Mac without a notch or on a MacBook
+  has told of it on macOS 12, 13 or 15, on a Mac without a notch or on a MacBook
   Pro with a Dynamic Island in place of the notch. (One external
   display, which has none, was tried with the lid open and closed.)
 - **The new look** (0.3.0): all fifteen tabs, the closed island and what opens by itself
@@ -64,7 +63,7 @@ and the [keys](GUIDE.md#keys) that work in every app.
 - **The notifications of an app you switched off** in System Settings are
   listed all the same: macOS keeps them in its file, and nothing in it that
   Condu found tells them from the ones it shows. Close them once with ×.
-- The real Notification Centre was read on macOS 26.3.1 only; its file has no
+- The real Notification Centre was read on macOS 26.3.1 and 27.3.1 only; its file has no
   documented layout, and on a macOS that keeps it differently the tab says it
   can't read it.
 - **The converter.** Tried by hand with real files; what is left:

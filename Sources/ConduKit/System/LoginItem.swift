@@ -1,5 +1,5 @@
 // Starting with the Mac. From macOS 13 that is a switch macOS itself keeps
-// (and shows under Login Items); on 11 and 12 it is a launch agent in the
+// (and shows under Login Items); on 12 it is a launch agent in the
 // user's own Library, written through FileGate like every other file.
 //
 // Both keep the place of the copy that was switched on. When that one is gone,

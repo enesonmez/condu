@@ -3,6 +3,9 @@
 Durum: kabul edildi (23 Aralık 2026, ilk sürüm hazırlanırken). Betikler
 yazıldı; sertifika henüz yoktur, bu yüzden gerçek bir onay hiç alınmadı.
 
+**Not (1 Ocak 2027):** sertifika alındı; yayınlanan sürümler Developer ID ile imzalı ve Apple
+onaylıdır.
+
 ## Bağlam
 
 İlk sürüm için bir yol seçmek gerekiyordu. Bugüne kadarki paketler ya geçici ya

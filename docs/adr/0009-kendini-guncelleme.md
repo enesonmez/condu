@@ -9,6 +9,9 @@ Programdaki anahtar ve ayardaki adres bugün boştur: ikisi de dolmadan hiçbir
 yazılanları [ADR 0010](0010-dagitim.md) değiştirdi: dağıtılan sürüm Developer ID
 ile imzalanacak ve onaylanacak. Sertifika henüz yoktur.
 
+**Not (1 Ocak 2027):** anahtar ve adres 0.1.0'dan beri doludur; gerçek güncellemelerin nasıl
+geçtiği [STATUS.md](../STATUS.md) içindedir.
+
 ## Bağlam
 
 Condu App Store'da değildir ve Apple geliştirici hesabı yoktur. Yeni bir sürümü

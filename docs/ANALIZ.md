@@ -128,12 +128,12 @@ her biri ayrı ayrı değerlendirildi.
 | 5 | **Kayıt defterine kurulum kaydı ve Başlat menüsü kısayolu yazar** | `setup/install.rs` | **Gereksiz.** macOS'te uygulama tek klasördür; kurulum programı yok |
 | 6 | **Hızlı ayar anahtarlarını kayıt defteri değerleriyle çevirir** (mono ses, yakın paylaşım…); Store kopyasında `reg.exe` çalıştırarak | `controls/registry.rs`, `controls/access.rs`, `controls/system.rs` | **Yapılmıyor.** Karşılığı `defaults write` olurdu; yasak. Yalnızca public API'si olan anahtarlar çevrilir, diğerleri Sistem Ayarları sayfasını açar |
 | 7 | **Gece ışığını belgelenmemiş bir ikili veriyi (CloudStore) yeniden yazarak açıp kapatır** | `controls/nightlight.rs` | **Yapılmıyor** (bölüm 6) |
-| 8 | **Yönetici onayıyla sertifika kurar:** bildirimleri okuyabilmek için "paket kimliği" gerekir; küçük bir imzalı paket ve sertifikası "Güvenilen Kişiler"e eklenir | `setup/identity.rs` | **Yapılmıyor.** Condu hiçbir durumda yönetici istemez. Bildirimler için kullanıcı isterse Tam Disk Erişimi verir; veritabanı salt-okunur açılır. Faz 4'te yapıldı: sekme varsayılanda kapalıdır, kullanıcı açar; izni Condu istemez, kullanıcı Sistem Ayarları'nda kendisi verir |
+| 8 | **Yönetici onayıyla sertifika kurar:** bildirimleri okuyabilmek için "paket kimliği" gerekir; küçük bir imzalı paket ve sertifikası "Güvenilen Kişiler"e eklenir | `setup/identity.rs` | **Yapılmıyor.** Condu hiçbir durumda yönetici istemez. Bildirimler için kullanıcı isterse Tam Disk Erişimi verir; veritabanı salt-okunur açılır. Faz 4'te yapıldı (bölüm 6) |
 | 9 | **Düşük seviyeli klavye kancaları:** ses tuşlarını yutar, Explorer'da Space'i izler, Win+1–9'u yakalar | `window/keyhook.rs`, `popups/volume_keys.rs`, `preview/keys.rs`, `taskbar/numkeys.rs` | **Kısmen.** Yalnızca ses ve sessiz tuşları `CGEventTap` ile yakalanır; kullanıcı Erişilebilirlik izni verirse. Space önizleme ve Win+1–9 taşınmıyor. Faz 4'te yapıldı: dinleyiciye yalnızca üst sıradaki medya tuşları ve değiştirici tuş değişimleri (Caps Lock için) gelir, yazılan tuşlar gelmez; izni Condu istemez, yalnızca verilmiş mi diye bakar; izin yokken tuşlar macOS'te kalır ve düzey yine adada gösterilir |
 | 10 | **Windows'un kendi ses/parlaklık göstergesini gizler** (Explorer'ın küçük penceresini saklar) | `popups/osd.rs` | **Yapılmıyor.** Başka sürecin penceresi gizlenmez. Ses tuşları yakalandığında macOS'in göstergesi zaten çıkmaz; parlaklık için bölüm 6 |
 | 11 | **Genel kısayollar** (Alt+Space, Ctrl+Print Screen) | `window/hotkeys.rs` | Carbon `RegisterEventHotKey` (public, izin gerektirmez). Varsayılanlar ⌥Space ve ⌃⇧4; değiştirilebilir ya da kapatılabilir. Faz 5'te yapıldı: ekran görüntüsü kısayolu yalnızca Araçlar sekmesi açıkken kaydedilir ve yalnızca ekran görüntüsünü başlatır; kayıt `--e2e`'de yapılmaz |
 | 12 | **Duvar kağıdını değiştirir** | `wallpaper/desk.rs` | `NSWorkspace.setDesktopImageURL` (public, kullanıcı düzeyi). İzin verildi. Faz 3'te yapıldı: yalnızca kullanıcı bir resme tıklayınca ya da "her gün yeni duvar kağıdı"nı açınca; kullanıcının kendi resminin dosyasına dokunulmaz |
-| 13 | **Uygulama sonlandırır:** onay → kibarca kapat → zorla | `taskmgr/endtask.rs` | `NSRunningApplication.terminate`, gerekirse `forceTerminate`. Onay ister, önce kibarca dener, yalnızca kullanıcının kendi uygulamaları. Faz 4'te yapıldı: yalnızca Dock'ta yeri olan uygulamalar (Condu, Finder, Dock, loginwindow ve SystemUIServer asla; çıplak program asla); "zorla" ancak uygulama 3 saniye sonra hâlâ oradaysa sunulur ve ikinci bir tıklama ister; sinyal ve `kill` yok |
+| 13 | **Uygulama sonlandırır:** onay → kibarca kapat → zorla | `taskmgr/endtask.rs` | `NSRunningApplication.terminate`, gerekirse `forceTerminate`. Onay ister, önce kibarca dener, yalnızca kullanıcının kendi uygulamaları. Faz 4'te yapıldı; kuralları [SECURITY.md](../SECURITY.md#ending-an-app) içindedir |
 | 14 | **Wi-Fi ve Bluetooth radyolarını açıp kapatır** | `controls/radios.rs` | Wi-Fi: CoreWLAN ile aç/kapa. Bluetooth gücü: public API yok, Sistem Ayarları açılır; aygıt bağlama/ayırma IOBluetooth ile. Faz 4'te yapıldı; IOBluetooth'a kullanıcı Bluetooth listesini açana kadar dokunulmaz |
 | 15 | **Parlaklığı ayarlar** (WMI, harici ekranda DDC/CI) | `controls/display.rs` | **Yapılmıyor** (bölüm 6) |
 | 16 | **Başka pencereleri izler:** öndeki pencere, tam ekran, ekranı kaplama | `window/foreground.rs`, `taskbar/winwatch.rs` | Tam ekran denetimi: pencere listesinden boyut ve katman okunur, ad ve içerik okunmaz. Faz 4 ile ekran süresi için öndeki uygulamanın adı ve paket yolu da okunur (`NSWorkspace`; macOS öne gelen uygulamayı kendisi bildirir); pencere, başlık ya da belge yine okunmaz. Kapalı ada yer açsın diye öndeki uygulamanın menülerinin (Erişilebilirlik izniyle) ve menü çubuğu simgelerinin yeri ve boyutu okunur, adları okunmaz |
@@ -157,22 +157,22 @@ karşı denendiği için [STATUS.md](STATUS.md).
 | Kaynak | macOS karşılığı | Not |
 |---|---|---|
 | Ada kabuğu, temalar (11 takım + duvar kağıdı rengi + sistem vurgusu + opaklık), boşta modları, sekme satırı | `NSVisualEffectView` + yay animasyonu + `Painter` | Tam. Faz 1'de yapıldı; duvar kağıdından renk alma Faz 3'te yapıldı (macOS resim değişince haber vermediği için resme belirli anlarda bakılır). Plan `CASpringAnimation` diyordu; kodda yay kendi `Spring` türüyle hesaplanıyor |
-| Müzik, eşzamanlı sözler (LRCLIB) | Apple Music ve Spotify: Apple Event ve AppleScript (uygulamanın içinde) + dağıtık bildirimler | Faz 4'te yapıldı. Tarayıcıda çalanı göremez (public API sınırı). Çalara ancak kullanıcı izin verdikten sonra sorulur (sekmedeki düğmeyle); çalışmayan çalar başlatılmaz; Otomasyon izni yokken bildirimlerin söylediği gösterilir. Sözlerin LRCLIB'den istenmesi Faz 3'te yapılmıştı, Faz 4'te sekmede gösterilir oldu. |
+| Müzik, eşzamanlı sözler (LRCLIB) | Apple Music ve Spotify: Apple Event (uygulamanın içinde) + dağıtık bildirimler | Faz 4'te yapıldı. Tarayıcıda çalanı göremez (public API sınırı). Çalara ancak kullanıcı izin verdikten sonra sorulur (sekmedeki düğmeyle); çalışmayan çalar başlatılmaz; Otomasyon izni yokken bildirimlerin söylediği gösterilir. Sözlerin LRCLIB'den istenmesi Faz 3'te yapılmıştı, Faz 4'te sekmede gösterilir oldu. |
 | Arama (⌥Space) | Uygulamalar, Sistem Ayarları sayfaları, dosyalar (`NSMetadataQuery`), hesap, son 10, web'de ara; kısayol Carbon `RegisterEventHotKey` ile | Tam. Faz 2'de yapıldı |
 | AI, Notlar, Todo, Takvim + hatırlatıcılar, ICS takvimleri | Aynı mantık; saat dilimleri Foundation'dan | Tam. ICS dışında hepsi Faz 2'de yapıldı; logolar için küçük bir SVG okuyucu yazıldı (macOS 12 SVG okumaz). ICS takvimleri Faz 3'te yapıldı: tekrar eden, taşınmış ve iptal edilmiş etkinlikler dahil; Outlook'un yazdığı Windows dilim adları için koda bir tablo eklendi; liste Ayarlar'da değil Takvim sekmesinde |
 | Widget'lar (hava, diskler, sayaç) | Open-Meteo, bağlı birimler (Finder'da açılır) | Tam. Diskler ve sayaç Faz 2'de, hava durumu Faz 3'te yapıldı |
 | Duvar kağıtları | Bing/Wallhaven/Picsum; `NSWorkspace.setDesktopImageURL` | Faz 3'te yapıldı. Kullanıcının kendi duvar kağıdının yalnızca yolu hatırlanır (kaynak kopyalar). macOS yalnızca öndeki Space'i değiştirir ve diğer Space'lerin ne gösterdiğini söylemez; hareketli bir duvar kağıdı geri konamaz, çünkü macOS hepsi için aynı dosyayı söyler. |
-| Araçlar: ekran görüntüsü | `/usr/sbin/screencapture` (macOS'in kendi seçim arayüzü), `Run.swift` üzerinden; Ekran Kaydı izni | Faz 5'te yapıldı. Alan seçme, Boşluk ile pencere, tam ekran; klasör ve pano ayarlanabilir; son iki resim sekmede |
-| Araçlar: dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString` (Word/RTF/ODT/metin; Office gerekmez); Excel/PowerPoint için LibreOffice varsa | Faz 5'te yapıldı. MP3 yazılmaz (bölüm 6). Sonuç asıl dosyanın yanına, ezmeden; kaynaklar ve biçimler [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) bölüm 21'de. |
+| Araçlar: ekran görüntüsü | `/usr/sbin/screencapture` (macOS'in kendi seçim arayüzü), `Run.swift` üzerinden; Ekran Kaydı izni | Faz 5'te yapıldı. Alan seçme, Boşluk ile pencere, tam ekran; klasör ve pano ayarlanabilir; son üç resim sekmede |
+| Araçlar: dönüştürme | ImageIO, AVFoundation, PDFKit, `NSAttributedString` (Word/RTF/ODT/metin; Office gerekmez); Excel/PowerPoint için LibreOffice varsa | Faz 5'te yapıldı. MP3 yazılmaz (bölüm 6). Sonuç asıl dosyanın yanına, ezmeden; biçimler [kılavuzda](GUIDE.md#the-tabs), kaynakları [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) bölüm 21'de. |
 | Dosya rafı | Sürükle-bırak, yalnızca yol tutulur, kopyala/taşı | Tam. Faz 2'de yapıldı |
 | Görev yöneticisi | `host_statistics`, libproc, I/O Kit disk sayaçları, `getifaddrs`; sonlandırma `NSRunningApplication` ile, onaylı, önce kibarca; yalnızca kullanıcının kendi uygulamaları | Faz 4'te yapıldı. GPU kutucuğu yok (bölüm 6); satırlar süreç değil uygulama (`.app` klasörüne göre). |
 | Ekran süresi | Öne gelen uygulama, uyku ve ekran bildirimleri; arada ekran açıkken 15 saniyede bir bakış; 14 gün | Faz 4'te yapıldı. Plan "yoklama yok" diyordu; boş sandalyeyi ve arkada çalışanları sayabilmek için seyrek bir bakış eklendi. Yalnızca uygulama adı, yolu ve milisaniye saklanır |
 | Pano | `NSPasteboard.changeCount` (tek yoklama; macOS'te bildirim yok), 200 öğe; gizli tipler varsayılan olarak hiç alınmaz, istenirse mühürlenerek saklanır | Tam. Faz 2'de yapıldı |
-| Bildirimler | Kendi bildirimleri + Bildirim Merkezi veritabanı salt-okunur (Tam Disk Erişimi) | Faz 4'te yapıldı. Varsayılanda kapalı; "Kapat" yalnızca adadan kaldırır; biçim belgelenmemiş, okunamazsa sekme bunu söyler; bildirimin içeriği diske yazılmaz |
+| Bildirimler | Kendi bildirimleri + Bildirim Merkezi veritabanı salt-okunur (Tam Disk Erişimi) | Faz 4'te yapıldı. "Kapat" yalnızca adadan kaldırır; biçim belgelenmemiş, okunamazsa sekme bunu söyler; bildirimin içeriği diske yazılmaz |
 | Hızlı Kontroller | Ses, çıkış aygıtı, mikrofon (CoreAudio); Wi-Fi aç/kapa + ağ listesi (CoreWLAN; adlar için Konum izni); Bluetooth aygıtları bağla/ayır (IOBluetooth); karanlık mod (System Events); pil (I/O Kit) | Faz 4'te yapıldı. Bluetooth gücü: public API yok → Sistem Ayarları sayfası açılır. Night Shift, Odak ve parlaklık: bölüm 6. Ağa katılma yok. |
 | Pop-up'lar + tuş yakalama | Ses/sessiz tuşları `CGEventTap` ile yakalanır, macOS göstergesi yerine adada gösterilir; Caps Lock, mikrofon, şarj aleti, Bluetooth, Wi-Fi, hatırlatıcı, bildirim | Faz 4'te yapıldı. Tuşlar yalnızca Erişilebilirlik izni varken alınır; izin yokken düzey, değişince yine adada gösterilir (macOS'in göstergesiyle birlikte). Parlaklık yok (bölüm 6). |
 | Ayarlar penceresi, 12 dil | AppKit; kaynaktaki sekmeyle ayrılmış dil dosyası biçimi ve çevirileri (MIT) yeniden kullanılır | Tam |
-| Windows ile başlat | `SMAppService` (13+), 11–12'de kullanıcı LaunchAgent'ı; varsayılan kapalı | Tam |
+| Windows ile başlat | `SMAppService` (13+), 12'de kullanıcı LaunchAgent'ı; varsayılan kapalı | Tam |
 | İmzalı güncelleme | CryptoKit P-256, yalnızca tıklamayla; yerel besleme ile test edilir | Kendiliğinden bakması kapalı gelir |
 | Dock, Jump List, tepsi simgeleri, Win+1–9 | — | Kullanıcı kararıyla kapsam dışı |
 | Space ile dosya önizleme | — | macOS'te yerleşik (Quick Look) |
@@ -193,13 +193,13 @@ ayrılır (tasarımın kendisi [TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) bölüm 19
 |---|---|---|
 | Takip edilen takvimlerin listesi | Ayarlar'da | Takvim sekmesinde; Ayarlar'da oraya götüren bir düğme. Kullanıcı bağlantıyı almak için tarayıcıya gidip dönerken liste açık kalır |
 | Kullanıcının kendi duvar kağıdı | dosya kopyalanır | yalnızca yolu ve ekrana oturtma biçimi hatırlanır: sistem duvar kağıtları büyüktür ve Condu gerekmeyen kullanıcı dosyasını okumaz, kopyalamaz |
-| Duvar kağıdı kartları | yana kayan iki sıra | aşağı yukarı kayan üç sütun |
-| "Her gün" | etiketli bir anahtar | yuvarlak ok düğmesi (dokuz çip yer bırakmıyor) |
+| Duvar kağıdı kartları | yana kayan iki sıra | solda bir resim büyük, yanında aşağı yukarı kayan üç (dar adada iki) sütun |
+| "Her gün" | etiketli bir anahtar | yuvarlak ok düğmesi (dokuz bölüm adı yer bırakmıyor) |
 | Resim konduktan sonra | masaüstü yeni resmi bildirene kadar bekler (en çok 10 sn) | aynısı, en çok 5 sn: macOS da eski resmi bir an daha bildirir (ölçülen yaklaşık 0,13 sn) |
 | Eski resimlerin temizliği | Windows'a sanal masaüstlerinin ne gösterdiği sorulur | en yeni 12 resim tutulur, çünkü macOS diğer Space'lerin ne gösterdiğini söylemez |
 | Saat dilimleri | Windows ile gelen ICU | Foundation ve Windows adları için koddaki tablo |
 | Etkinlikten önceki not | saate 20 saniyede bir bakılır | sıradaki etkinlik için tek bir zamanlayıcı |
-| Tekrar kurallarının sınanması | bir dış kitaplıkla karşılaştırma | Mac'in kendi takvimine gün gün soran ikinci, yavaş bir hesapla karşılaştırma (Condu'da dış kitaplık yok) |
+| Tekrar kurallarının sınanması | bir dış kitaplıkla karşılaştırma | ikinci, yavaş bir hesapla karşılaştırma ([TEST-PLANI.md](TEST-PLANI.md), bölüm 2) |
 
 Bir not daha: Condu'da hava durumunun yeri çalıştırma başına bir kez aranır ve
 bellekte tutulur.
@@ -214,13 +214,13 @@ yolu yoktur ya da yol kullanıcının vereceği bir izinden geçer (tasarım
 
 | Konu | Kaynak proje | Condu |
 |---|---|---|
-| Müzik: hangi çalarlar | Windows'un medya oturumunun bildirdiği her şey, tarayıcılar dahil | yalnızca Apple'ın Music'i ve Spotify: bildirimlerini kendileri gönderen ve AppleScript ile sorulabilen iki çalar |
+| Müzik: hangi çalarlar | Windows'un medya oturumunun bildirdiği her şey, tarayıcılar dahil | yalnızca Apple'ın Music'i ve Spotify: bildirimlerini kendileri gönderen ve Apple Event ile sorulabilen iki çalar |
 | Müzik: ne zaman sorulur | her zaman | çalara ancak kullanıcı izin verdikten sonra; macOS'in sorusu "Allow…" ya da çaların bir düğmesine basılınca çıkar, sekmeyi açmak yetmez. Ondan önce yalnızca çaların herkese gönderdiği bildirim kullanılır. Çalışmayan çalar başlatılmaz |
 | Hızlı Kontroller: public anahtarı olmayanlar | kayıt defteri ve belgelenmemiş verilerle çevrilir | kutucuk Sistem Ayarları'nın sayfasını açar (Night Shift, Odak, Display, Battery) |
 | Hızlı Kontroller: olmayanlar | parlaklık kaydırıcısı, gece ışığı / uçak modu / erişim noktası / yakın paylaşım anahtarları, uygulama başına ses, Wi-Fi ağına katılma, yayınlama ve yansıtma listeleri | hiçbiri yok |
 | Görev Yöneticisi: grafikler | GPU kutucuğu da var | işlemci, bellek, disk ve ağ; GPU yok (bölüm 6) |
 | Görev Yöneticisi: satırlar | çalıştırılabilir dosyanın adına göre | uygulamaya göre: programın yolundaki en dıştaki `.app` klasörü; yardımcılar uygulamasıyla tek satır |
-| Uygulama sonlandırma | onay → kibarca kapat → zorla | yalnızca kullanıcının kendi, Dock'ta yeri olan uygulamaları; önce uygulamanın kendi "Çık"ı; zorlamak ancak 3 saniye sonra sunulur ve ikinci bir tıklama ister |
+| Uygulama sonlandırma | onay → kibarca kapat → zorla | yalnızca kullanıcının kendi uygulamaları; önce uygulamanın kendi "Çık"ı, zorlamak ayrı bir tıklamayla |
 | Ekran süresi: sayım | 5 saniyelik döngü | macOS'in bildirimleri (öne gelme, uyku, ekran) ve arada 15 saniyede bir bakış |
 | Bildirimler: kaynak | Windows'un bildirim dinleyici API'si | Bildirim Merkezi'nin veritabanı, salt-okunur, Tam Disk Erişimi ile; düzeni belgelenmemiştir, okunamazsa sekme söyler |
 | Bildirimler: okuma hakkı | kurulumda alınır (bölüm 4, satır 8) | sekme kullanıcı açana kadar kapalıdır (`[notifications] system = false`); izni kullanıcı Sistem Ayarları'nda kendisi verir, Condu istemez |
@@ -269,13 +269,7 @@ dönüştürme); aşağıdaki noktalarda bilerek ayrılır (tasarım
 
 ## 7. Lisans ve atıf
 
-PixelPerch MIT lisanslıdır (telif: Rover1218). Condu ondan şunları alır:
-tasarım ve özellik kümesi, `config.toml` ve dil dosyası biçimleri, çeviriler.
-Marka simgeleri kaynak projenin de kullandığı Lobe Icons (LobeHub, MIT)
-setindendir. Condu'nun Swift kodu yeniden yazılmıştır; uygulama
-simgesi Condu için çizilmiştir, PixelPerch'in logosu kullanılmaz. Telif satırları
-ve lisans metinleri [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)
-dosyasındadır ve uygulamanın içine de konur; [LICENSE](../LICENSE) yalnızca
-Condu'nun kendi lisansıdır (MIT).
+Kaynak projeden ve başkalarından neyin geldiği, telif satırları ve lisans metinleri
+[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) dosyasındadır.
 
 Condu resmi bir PixelPerch ürünü değildir ve yazarıyla bir bağı yoktur.

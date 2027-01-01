@@ -100,7 +100,7 @@ kadar gereken her şey doğrudan geri çağrılarla çözüldü.
   bir metin alanı isteyince alır.
 
 İçinde iki görünüm vardır: cam zemin için `NSVisualEffectView` ve her şeyi çizen
-tek `IslandCanvas`. Cam yalnızca tema `glass` ise görünür; gövdeye (omuzlar
+tek `IslandCanvas`. Cam yalnızca takımın zemini camsa (`theme.backdrop`) görünür; gövdeye (omuzlar
 hariç) oturtulur ve köşeleri katman maskesiyle yuvarlanır.
 
 Pencere adanın o anki dikdörtgeni kadardır. Hareket sırasında eski ve yeni
@@ -340,7 +340,7 @@ ve onları bölen işlevler `ConduCore/Geometry.swift` içindedir (`Rect`).
 `Painter.picture` aynı kodu pencere olmadan bir bit eşleme çizer; çizim testleri,
 E2E'nin `shot` komutu ve README'nin görselleri (`make pictures`) bunu kullanır.
 
-Sekme satırı (`Tabs.draw`): 34 nokta yüksek, sekme başına en fazla 34 genişlik;
+Sekme satırı (`Tabs.draw`): çentiksizde 34 nokta, çentikte çentik kadar yüksek; sekme başına en fazla 34 genişlik;
 çok sekme varsa genişliği paylaşırlar. Satırın üzerinde tekerlek sekmeler
 arasında gezer.
 
@@ -365,7 +365,7 @@ söyler.
   itilmez.
 - Süre `popups.duration_ms` (varsayılan 1500); ileti türü bunun üç katı kalır.
 - Tıklanan pop-up hemen kalkar; `action` taşıyorsa o yapılır (örneğin
-  `tab:calendar` o sekmeyi, `settings:news` Ayarlar'ın o sayfasını açar). İmleç
+  `tab:calendar` o sekmeyi, `settings:about` Ayarlar'ın o sayfasını açar). İmleç
   üzerinde durunca ada `tab:` ile gösterilen sekmeyle açılır; `settings:` olan
   tıklanmayı bekler ve imleç üzerindeyken süresi dolsa da kalkmaz.
 
@@ -379,8 +379,9 @@ güncelleme, yazılamayan `config.toml` gibi).
 durumdur ("Muted", "On", "64%"), gövde neyin durumu olduğunu adlandırır
 ("Microphone", "Caps Lock") ve çizilmez. Görülmesi gereken, Condu'nun kendi
 iletileri (`message` türü ve `canWait`) gösterilirken `IslandController.said`
-bildirimi de yayımlanır; Bildirimler sekmesi bunları "Condu" başlığı altında
-tutar. Ayarlar'a götüren (`settings:…`) bunun dışındadır: tıklanmazsa iz bırakmadan gider.
+bildirimi de yayımlanır; Bildirimler sekmesi bunları kendi listesinde
+tutar. Ayarlar'a ya da Condu'nun kendi sayfalarına götürenler (`settings:…`, `first`, `update`) bunun
+dışındadır: tıklanmazsa iz bırakmadan giderler.
 
 ## 10. Ayarlar: `config.toml`
 
@@ -391,8 +392,8 @@ tutar. Ayarlar'a götüren (`settings:…`) bunun dışındadır: tıklanmazsa i
   tür ve aralık dışı değer `ConfigProblem` olarak toplanır; o anahtar için
   varsayılan (ya da aralığa çekilmiş değer) kullanılır. Dosyanın tümünü
   kullanılmaz kılan bir sorun (söz dizimi hatası, UTF-8 olmayan metin)
-  `wholeFile` ile işaretlenir. Sorunlar Ayarlar'ın "About Condu" sayfasında
-  gösterilir.
+  `wholeFile` ile işaretlenir. Sorunlar Ayarlar'ın "About Condu" sayfasında,
+  dosya bütünüyle kullanılamıyorsa her sayfada gösterilir.
 - **`ConfigStore`:** dosyayı açılışta okur; veri klasörünü ve dosyayı
   `DispatchSource` ile izler (kimi düzenleyici yeni dosya yazıp eskisinin üstüne
   taşır, kimi olanın içine yazar). Değişiklik 0,2 sn bekletilip okunur; gerçekten bir şey
@@ -434,7 +435,7 @@ forest, sunset, rose, violet. Varsayılan `petrol`dür (limon vurgulu); 0.3.0'da
   kullanılır; renk değişince ada yeniden çizilir.
 - Açık renkli takımda cam ve pencere görünümü `aqua`, koyuda `darkAqua` olur.
 - `theme = "wallpaper"` renklerini masaüstünün resminden alır (bölüm 19). Resim
-  okunamıyorsa (ya da henüz bakılmadıysa) takım varsayılan görünümdedir.
+  okunamıyorsa (ya da henüz bakılmadıysa) takım `glass` gibi görünür.
 
 ## 12. `FileGate`, `Kept`, `Log`
 
@@ -444,18 +445,11 @@ forest, sunset, rose, violet. Varsayılan `petrol`dür (limon vurgulu); 0.3.0'da
   izlenerek çözülür (henüz var olmayan son parçalar dahil).
 - **`Kept<T>`** veri klasöründeki küçük bir JSON dosyasıdır: `load(fallback)`,
   `save`. Yazma atomiktir. Çözülemeyen ya da açılamayan dosya `.bad` uzantısıyla
-  kenara alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Bugünkü
-  dosyalar: `state.json` (son açık sekme, son çalışan sürüm, haber verilen yeni sürüm, sekme seçiminin bekleyip beklemediği), `notes.json`, `todos.json`,
-  `reminders.json`, `search.json`, `shelf.json`, `clipboard.json`, `timer.json`,
-  `calendars.json` (takip edilen takvimler; bağlantı mühürlü), `apps.json`
-  (Arama'nın uygulama satırı), `screentime.json` (uygulama adları, yolları ve
-  milisaniyeler), `controls.json` (yalnızca `{"bluetooth": true}`) ve
-  `notices-closed.json` (kapatılan bildirimlerin numarası ve zamanı).
-  `Kept` dışında yazılanlar da `FileGate`'ten geçer: panodaki resimler
-  (`clipboard/<parmak izi>.png`), `wallpapers/` klasöründekiler
-  (`list-<bölüm>.json`, `kept.json`, `small/<resim>.jpg`,
-  `<resim>_<genişlik>x<yükseklik>.jpg`) ve, yalnızca `--data-dir` verildiğinde,
-  mühür anahtarı (`seal.key`, `writePrivate` ile `0600`).
+  kenara alınır ve varsayılan döner; kullanıcının verisi sessizce silinmez. Hangi
+  dosyada neyin durduğu [PRIVACY.md](PRIVACY.md#what-is-kept-on-your-mac) içindedir.
+  `Kept` dışında yazılanlar da `FileGate`'ten geçer: panodaki resimler, `wallpapers/`
+  klasöründekiler ve, yalnızca `--data-dir` verildiğinde, mühür anahtarı
+  (`seal.key`, `writePrivate` ile).
 - Kullanıcının klasörüne giden sonuç önce `workFolder()`'da yapılır, sonra
   `deliver` ile teslim edilir (bölüm 21).
 - **`Log.debug`** dosyaya yazmaz. `CONDU_LOG` verilmişse stderr'e yazar. İçine
@@ -492,7 +486,7 @@ yazıldığı kalıp kullanılır.
 
 `SettingsModel` (`ConduCore`) saf veridir: sayfalar, içlerindeki kutular ve
 satırlar, her satırın bağlı olduğu tablo ve anahtar, denetim türü (anahtar, seçim,
-renkler, kaydırıcı, metin, klasör, ekran, düğme, bilgi). Klasör yazılmaz, menüden macOS'in penceresiyle seçilir;
+renkler, kaydırıcı, metin, klasör, ekran, tuş, değişmeyen tuşlar, düğme, bilgi). Klasör yazılmaz, menüden macOS'in penceresiyle seçilir;
 `FileGate.canDeliver`'ın geçirmediği klasör alınmaz ve ada bunu söyler. `SettingsController` (`ConduKit`) bunu pencereye dizer: solda sayfa listesi, sağda
 kutular. Parçalar `SettingsParts.swift`'tedir.
 
@@ -509,7 +503,7 @@ kutular. Parçalar `SettingsParts.swift`'tedir.
   uydurmadır. Bir kaydırıcı sürüklenirken yalnızca o değişir, dosyaya bırakılınca
   yazılır.
 - **Etkisi olmayan satır gösterilmez** (`SettingsModel.idle`): çentikte kapalı adanın
-  boyutları, sarkan adada üste uzaklık. "Fine tuning" kutusu kapalı gelir; düğmesi
+  boyutları, sarkan adada üste uzaklık, `follow = fixed` değilken seçili ekran. "Fine tuning" kutusu kapalı gelir; düğmesi
   yalnızca kendi satırlarını ilk hâline döndürür.
 
 - "Uygula" düğmesi yoktur: her değişiklik `ConfigStore.set` ile hemen dosyaya
@@ -520,8 +514,9 @@ kutular. Parçalar `SettingsParts.swift`'tedir.
   dizilmez, bırakılınca dizilir. Kapalı pencere yeniden açılınca dizilir.
 - Sekme anahtarları `panels` listesini yeniden yazar; sekme, olağan sırasındaki
   yerine eklenir.
-- Dosyada karşılığı olmayan satırlar (`action` tablosu) uygulamaya iletilir:
-  veri klasörünü Finder'da göstermek, `config.toml`'u açmak.
+- Dosyada karşılığı olmayan satırlar (`action` tablosu) uygulamaya iletilir
+  (`AppServices.settingsAction`): veri klasörünü Finder'da göstermek, `config.toml`'u açmak,
+  güncellemeye bakmak, kılavuzu açmak gibi. "Put back…" pencerenin kendi işidir.
 - **İzin satırı.** macOS izni isteyen satırın `needs` alanı (`Need`,
   `ConduCore/Permission.swift`) vardır; `SettingsModel.line` iznin durumundan
   satırın altındaki yazıyı, işareti ve düğmeyi çıkarır (`NeedLine`). İzin şartsa
@@ -534,8 +529,8 @@ kutular. Parçalar `SettingsParts.swift`'tedir.
 - Bir kaydırıcının uçları, dosyanın kabul ettiği aralığın uçlarıdır; `config.toml`'daki
   her anahtarın bir satırı ya da satırı olmamasının yazılı bir nedeni vardır
   (`everySliderGoesAsFarAsTheFileDoes`, `everyKeyOfTheFileHasARowOrAReasonNotTo`).
-- Bir seçimin değeri yalnızca dosyada adlandırılabiliyorsa (kullanıcının kendi
-  teması, bağlı olmayan bir ekran) pencere onu dosyadaki adıyla gösterir.
+- Kullanıcının kendi teması dosyadaki adıyla gösterilir, bağlı olmayan bir ekran
+  "A screen that isn't connected" diye.
 - `[ai] show` ile `[notifications] mute` birer listedir; pencerede her yardımcı bir
   anahtar (`assistant` tablosu), sessize alınan her uygulama bir düğmedir (`muted`). Boş `show` "hepsi" demek olduğu
   için son yardımcı da kapatılınca `["none"]` yazılır. Sessize alınan uygulamaların
@@ -561,7 +556,7 @@ Condu. 0.4.0'a kadar on dört sayfaydı ve her sekmenin sayfası listede dururdu
   yazılır. Kopya yazılamazsa hiçbir şey değişmez. `[clipboard]` korunur, çünkü daha az
   yer bir sonraki kopyada geçmişi kırpardı. Okunamayan bir dosyayı da bu düzeltir.
 
-"What's new" satırları uygulamayla gelir (`ConduCore/News.swift`); internete
+About Condu'daki "New in Condu …" satırları uygulamayla gelir (`ConduCore/News.swift`); internete
 sorulmaz. Güncellemeden sonraki ilk açılışta `AppServices.start` bir kez pop-up
 gösterir: `News.due`, `state.json`'daki sürümle `News.version`'ı karşılaştırır.
 0.3.0'dan önceki sürümler numaralarını yazmadığı için orada kalan sekme adı ya da
@@ -582,7 +577,7 @@ kapanınca sayfa gider.
 
 ## 15. Menü çubuğu simgesi
 
-`NSStatusItem`; menüsü her açılışta kurulur: Settings…, Pause the island / Show
+`NSStatusItem`; menüsü her açılışta kurulur: Settings…, Keys and help (Ayarlar'ın o sayfası), Pause the island / Show
 the island again (duraklat ya da oynat simgesiyle), Restart Condu, Quit Condu. `general.show_menu_icon` kapalıysa
 simge kaldırılır; o zaman Ayarlar'a uygulamayı yeniden açarak ulaşılır
 (`applicationShouldHandleReopen` ve tek kopya bildirimi).
@@ -590,8 +585,8 @@ simge kaldırılır; o zaman Ayarlar'a uygulamayı yeniden açarak ulaşılır
 ## 16. Denetim sunucusu (yalnızca `--e2e`)
 
 `ControlServer` (`App/ControlServer.swift`) bir Unix alan soketidir: her satır bir
-JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; yol
-`FileGate`'in kabul ettiği bir yerde olmalıdır; dosya kipi `0600`'dür.
+JSON komutu, her yanıt bir satır JSON. Ne zaman açıldığı ve kimin ulaşabildiği
+[SECURITY.md](../SECURITY.md#the-end-to-end-control-socket) içindedir.
 
 | Komut | Ne yapar |
 |---|---|
@@ -600,7 +595,7 @@ JSON komutu, her yanıt bir satır JSON. Yalnızca `--e2e <yol>` ile açılır; 
 | `click`, `press` | adı verilen isabet bölgesine bas (press: sürükleyerek) |
 | `type`, `key`, `keyboard`, `scroll`, `drop` | alana yaz; adanın tuşu; uygulamaya gerçek bir tuş basışı gönder (kısayollar için); tekerlek; dosya bırak |
 | `shot` | adanın görselini PNG olarak yaz (yol `FileGate`'ten geçer) |
-| `popup`, `clock`, `fullscreen`, `menubar`, `lock`, `emoji`, `pause` | pop-up göster; saati ileri sar; tam ekran say; menü çubuğunda dolu yerleri (`told`: çubuk kaydı diye; `sees`: simgeler görülüyor mu) söyle; Mac'i kilitli say; emoji penceresini açık say; duraklat |
+| `popup`, `clock`, `fullscreen`, `displays`, `menubar`, `lock`, `emoji`, `pause` | pop-up göster; saati ileri sar; tam ekran say; ekranlar uyudu ya da uyandı de; menü çubuğunda dolu yerleri (`told`: çubuk kaydı diye; `sees`: simgeler görülüyor mu) söyle; Mac'i kilitli say; emoji penceresini açık say; duraklat |
 | `setting`, `settings`, `config` | bir ayarı pencerenin yaptığı gibi yaz; pencereyi aç/kapat (`page`), izin satırının düğmesine bas (`press`), klasör seçtir (`folder`), sayfadaki bir düğmeye bas (`button`), beklenen tuşa bas (`key`), izin satırlarını döndür (`needs`); geçerli değerler ve sorunlar |
 | `panel`, `opened`, `service`, `quit` | sekmenin özeti (`debugState`); açılmak istenen bağlantılar; uygulama hizmetleri; çık |
 
@@ -758,12 +753,13 @@ Sınırlar: 300 görev, görev başına 300 karakter. Yalnızca görünen satır
 - **Liste** (`Calendar/Reminders.swift`): zamana göre sıralı, en fazla 200.
   `takeDue` zamanı gelenleri bir kez verir ve "söylendi" diye işaretler;
   söylenenler takvimde bir hafta daha kalır, sonra düşer.
-- **Bekleme:** sekme `start()` içinde yalnızca sıradaki hatırlatıcı için tek bir
-  zamanlayıcı kurar; ne kadar uzakta olursa olsun başka yoklama yoktur. (Tek
+- **Bekleme:** söylemek için sekme `start()` içinde yalnızca sıradaki hatırlatıcıya tek bir
+  zamanlayıcı kurar; ne kadar uzakta olursa olsun yoklanmaz. (Tek
   istisna: saatlerin geri alındığı gece iki kez görünen bir saat yazılmışsa, gelene
   dek her dakika başında bakılır.) Sistem
   saati ya da saat dilimi değişince, Mac uykudan uyanınca ve testler saati ileri
-  sarınca yeniden bakılır. Hatırlatıcı yoksa zamanlayıcı da yoktur.
+  sarınca yeniden bakılır. Hatırlatıcı yoksa bu zamanlayıcı da yoktur. Kapalı adadaki geri
+  sayımın kendi zamanlayıcısı vardır (`lookAhead`, bölüm 6).
 - **Söyleme:** zamanı gelen, `canWait` olan bir ileti pop-up'ı olarak gösterilir;
   ada açıksa kapanınca gösterilir. Tıklanınca Takvim sekmesi açılır. Uygulama
   kapalıyken kaçırılan, bir sonraki açılışta "Was due …" notuyla söylenir.
@@ -811,7 +807,7 @@ Sınırlar: 300 görev, görev başına 300 karakter. Yalnızca görünen satır
 - **Hesap** (`Calc`): kurallar kaynak projeninkiyle aynıdır. `+ - * / ^ %`,
   parantez, üs sağdan bağlanır, `x` yalnızca iki sayı arasında çarpıdır. Tek
   başına bir sayı ya da tarih ("12/12/2024") hesap değildir; sonucu olmayan
-  hesap (1/0) yanıt vermez. Yanıt ilk satırdır; Return onu panoya koyar.
+  hesap (1/0) yanıt vermez. Yanıt ilk sonuçtur ve büyük çizilir; Return onu panoya koyar.
 - **Açma.** Return seçili sonucu açar (`host.open`), ⌘Return dosyayı Finder'da
   gösterir (`host.reveal`); ok tuşları ve Tab seçimi gezdirir. Web satırı
   `https://www.google.com/search?q=…` adresini tarayıcıda açar; Condu'nun
@@ -898,8 +894,8 @@ kalır.
   okunamayan bir liste kenarda (`.bad`) duruyorsa silinmez, resimler onun
   olabilir.
 - **Sekme.** Tür çipleri (All, Text, Links, Pictures, Files, Pinned), arama
-  alanı, iğneleme, tek tek silme, iğnesizleri topluca temizleme. Satıra
-  tıklamak onu panoya geri koyar, adayı kapatır ve "Copied" der.
+  alanı, iğneleme, tek tek silme, iğnesizleri topluca temizleme. Kopyalar yana kayan
+  kartlardır; birine tıklamak onu panoya geri koyar, adayı kapatır ve "Copied" der.
 - **Mühür** (`Sealer`, `System/Seal.swift`): gizli metni ve takvimlerin
   bağlantılarını mühürler. Anahtarın nerede durduğu, neyin onu koruduğu ve
   macOS'in ne zaman sorduğu [SECURITY.md](../SECURITY.md#secret-data) içindedir.
@@ -926,7 +922,7 @@ kalır.
   kapalı ada kalan süreyi gösterir. Bitince "Glass" sistem sesi çalınır ve
   bekleyebilen bir pop-up gösterilir; tıklanınca sekme açılır.
 - **Hava durumu.** Kutucuğu (`WeatherTile`) sekme kendisi kurar. Sekme üç
-  kutucuk çizer: hava durumu (en geniş), sürücüler, sayaç. Dar
+  kutucuk çizer: hava durumu, sürücüler (en dar), sayaç. Dar
   sayaç kutucuğunda duraklat ve sıfırla düğmeleri sözcük yerine işaret
   gösterir; dar sürücü kutucuğu yalnızca "… free" der. Kutucuğun kendisi bölüm
   19'dadır.
@@ -962,17 +958,18 @@ bekletir) ve yanlış giden her şeyde `nil` döner. Kurallar saf koddur
 ### Yavaş iş: `Work`
 
 `Work` (aynı dosyada) yavaş işin nerede yapıldığını ve sonucun nasıl döndüğünü
-tek yerde toplar. Üç kapanışı vardır:
+tek yerde toplar. Dört kapanışı vardır:
 
 | Çağrı | Ne yapar |
 |---|---|
 | `work.run { … }` | arka planda, eşzamanlı bir kuyrukta (`utility`) |
 | `work.inTurn { … }` | arka planda ama sırayla, tek tek: masaüstünü değiştiren ve dosya silen işler |
 | `work.main { … }` | sonucu ana kuyruğa döndürür |
+| `work.pause(saniye)` | yavaş işin ortasında bekler, ana iş parçacığında asla |
 
 `Work.onMain { … }` yavaş işin ortasında AppKit'in ana iş parçacığında istediği
 birkaç şeyi (ekranlar, masaüstü) orada yapar ve bekler. Testlerde `Work.inline`
-üçünü de "istendiği yerde, hemen" yapar; test beklemez ve sıra bellidir.
+ilk üçünü "istendiği yerde, hemen" yapar, `pause` beklemez; test beklemez ve sıra bellidir.
 
 Kalıp her yerde aynıdır: bağdaştırıcıları ana iş parçacığında al
 (`let net = host.services.net, work = host.services.work`), işi `work.run`
@@ -984,7 +981,7 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
 `CalendarPanel` + `CalendarFeeds` (`Panels/CalendarFeeds.swift`) + `Feeds`,
 `ICS`, `RepeatRule`, `Zones` (`ConduCore/Calendar/`).
 
-- **Liste.** Seçili günün başlığının yanındaki takvim düğmesi (ya da Ayarlar →
+- **Liste.** Ayın başlığındaki takvim düğmesi (ya da Ayarlar → Tabs →
   Calendar → "Your calendars" → "Manage…"; `AppServices.settingsAction`
   adayı Takvim sekmesinde açar, sekme kapalıysa bunu bir pop-up söyler) "Your
   calendars" listesini sekmenin içinde
@@ -1004,15 +1001,14 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
   (`services.sealer`, bölüm 18). Mühürlenemeyen bağlantı takip edilmez ve sekme
   nedenini söyler; açılamayan kayıt takip edilmez ama dosyada ve listede (kilitle)
   kalır. Anahtar için macOS'in sorması gerekiyorsa (`CalendarFeeds.lock`) sekmede
-  rozet ve "Unlock…" düğmeli bir kart görünür. En çok 8 takvim, altı renkten biri.
-- **Okuma.** Açılışta bir kez ve sonra her 30 dakikada (`Feeds.every`; tek
-  atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur); sekme açılınca da,
-  son okuma 5 dakikadan eskiyse (`Feeds.stale`). Mac uyanınca, son okuma yarım
-  saatten eskiyse 20 saniye sonra okunur (`CalendarFeeds.wake`): ağ hemen
-  gelmez. Etkinlikler
-  yalnızca bellekte durur: bugünden 62 gün geriye, 400 gün ileriye. Yanıt
+  rozet ve "Unlock…" düğmeli bir yazı görünür. En çok 8 takvim, altı renkten biri.
+- **Okuma.** Ne zaman okunduğu
+  [PRIVACY.md](PRIVACY.md#what-goes-online) içindedir. Aralık `Feeds.every`'dir (tek
+  atımlık bir zamanlayıcı, her okumadan sonra yeniden kurulur); sekme açılınca
+  `Feeds.stale`'e bakılır. Mac uyanınca biraz beklenir (`CalendarFeeds.wake`): ağ hemen
+  gelmez. Etkinlikler yalnızca bellekte durur. Yanıt
   vermeyen takvim elindeki etkinlikleri korur (`FeedState.apply`). Hiç
-  okunamamış olan (girişte ağ henüz yoktur) dakikada bir, en çok beş kez daha
+  okunamamış olan (girişte ağ henüz yoktur) birkaç kez daha
   sorulur (`Feeds.unreadEvery`). Saat dilimi değişince hepsi yeniden okunur:
   etkinlikler okundukları dilimin saatiyle durur. Hiç takvim
   yokken ne istek ne zamanlayıcı vardır.
@@ -1038,8 +1034,8 @@ içinde yap, `work.main` ile dön; dönüşte sonucun hâlâ istenip istenmediğ
 - **`ICS`** (`Calendar/ICS.swift`) iCalendar (RFC 5545) dosyasını okur: katlanmış
   satırlar açılır, iki zaman arasındaki etkinlikler çıkarılır. Zamanlar
   hatırlatıcılarla aynı birimdedir: 1970'ten beri yerel saatin dakikaları
-  (`WallClock`). Sınırlar: dosya başına en çok 20 000 etkinlik, tekrar eden bir
-  etkinlik en çok 1000 kez serilir, COUNT'lu tekrarları baştan saymak için
+  (`WallClock`). Kaç etkinlik ve kaç tekrar okunduğu
+  [SECURITY.md](../SECURITY.md#what-comes-back-is-not-trusted) içindedir. Öteki sınırlar: COUNT'lu tekrarları baştan saymak için
   dosya başına en çok 5 milyon güne bakılır (sonrakiler bir kez gösterilir),
   2048 bayttan uzun kural okunmaz, 1900–2200 dışındaki yıllar atılır, bir
   etkinlik en çok bir yıl sürer sayılır, takvimin adı en çok 40 karakter
@@ -1065,14 +1061,13 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 
 - Yer (ya da Ayarlar'da konumu) yazılana kadar hiçbir şey sorulmaz. "Town or city" alanına yazılıp Return'e
   basılınca yer `[widgets] place` olarak dosyaya yazılır (Esc alanı bırakır).
-- Open-Meteo'ya iki istek: önce yerin konumu (`geocoding-api…`, ad ile), sonra
-  hava (`api…`, iki ondalığa yuvarlanmış konum ile). Konum bir kez bulunur ve
+- Open-Meteo'ya iki istek gider: önce yerin konumu, sonra
+  hava. Konum bir kez bulunur ve
   bellekte tutulur; yer değişene ya da uygulama kapanana kadar yeniden
   sorulmaz. `[widgets]` altında `latitude` ve `longitude` verilmişse ad hiç
   sorulmaz ve gerekmez: ad boşsa karonun başlığı iki sayıdır. Karoya yeni bir
   yer yazılınca iki sayı silinir; yoksa eski yerin havası yeni adla görünürdü.
-- Hava, sekme açılınca ve en çok 30 dakikada bir sorulur; başarısız olursa 20
-  saniye sonra yeniden sorulabilir. Süre, Mac uyurken de ilerleyen saatle
+- Hava, sekme açılınca, eskimişse (`Weather.freshMs`) sorulur. Süre, Mac uyurken de ilerleyen saatle
   ölçülür. Yanıt gelmezse eski hava aynı gün içinde durur; başka bir güne
   geçilmişse silinir. Sekme kapalıyken zamanlayıcı yoktur.
 - Gösterilen: yer, şimdiki sıcaklık, gökyüzü sözle ve "hissedilen", bugünün en
@@ -1100,7 +1095,9 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
 - **Resmin adı.** Hangi hizmette olduğunu söyler: `OHR.…` Bing, `wh-…`
   Wallhaven, `ps-…` Picsum. Ad dosya adının ve adresin parçası olduğu için
   yalnızca düz adlar alınır (`WallSources.safeID`).
-- **Kartlar.** Üç sütun, aşağı yukarı kayar. İlk kart "Today's", ikincisi
+- **Kartlar.** Solda bir resim büyük durur: imlecin altındaki, yoksa konmakta ya da
+  masaüstünde olan, yoksa bugünün. Yanında kartlar üç, dar adada iki sütunda aşağı
+  yukarı kayar. İlk kart "Today's", ikincisi
   "Yours" (kullanıcının kendi duvar kağıdı). Yalnızca görünen bölümün kartları
   bellekte tutulur; bölüm değişince ve sekme kapanınca bırakılır, yeniden
   `wallpapers/small/` içinden okunur.
@@ -1129,7 +1126,7 @@ Tekrar kurallarının nasıl sınandığı [TEST-PLANI.md](TEST-PLANI.md) içind
   [SECURITY.md](../SECURITY.md#what-the-app-changes-outside-its-own-folder-today)
   içindedir. Dosya macOS'in koruduğu bir klasördeyse kartı çizilmez
   (`WallDesk.readsWithoutAsking`): macOS bunun için izin sorardı.
-- **Her gün yeni resim.** Çiplerin sağındaki yuvarlak ok görünen bölümü seçer
+- **Her gün yeni resim.** Bölüm adlarının sağındaki yuvarlak ok görünen bölümü seçer
   (`[wallpapers] daily = true`, `section`). Bölümün o günkü ilk resmi günde bir
   kez konur, ada kapalıyken de: Condu başlarken, saatte bir ve gün değişince
   bakılır, Space değişince de (`start()` içinde; ayar kapalıyken saatlik
@@ -1189,8 +1186,8 @@ sorabilir.
 `Lyrics` (`ConduCore/Lyrics.swift`) zaman damgalı satırları okur, hangi satırın
 söylendiğini bulur ve LRCLIB'e ne sorulacağını kurar (şarkının adı, sanatçı,
 albüm, süre). `LyricsSource` (`System/LyricsSource.swift`) bunu arka planda
-sorar ve son 30 parçanın yanıtını bellekte tutar; bulunamayan parça başka
-zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulur
+sorar ve son 30 parçanın yanıtını bellekte tutar, "sözü yok" yanıtını da; servis
+yanıt vermediyse parça başka zaman yeniden sorulur. Yalnızca `[music] lyrics = true` iken sorulur
 (varsayılan kapalı). Faz 4'ten beri bunu Müzik sekmesi çağırır (bölüm 20):
 sekme açılınca, bir de açıkken parça değişince sözler istenir; söylenen satır ve
 altındaki çizilir.
@@ -1258,8 +1255,7 @@ Kurallar:
 - **Çalara ancak izin varken sorulur.** `refresh` her seferinde önce
   `permission(player)` ile bakar. Kimse yanıtlamamışsa (`unasked`) çalar
   `waiting` kümesine girer: sekme bildirimlerin söylediğini ve bir "Allow…"
-  düğmesini gösterir. macOS'in sorusu yalnızca bu düğmeden, Ayarlar'daki eşinden
-  ya da çaların bir düğmesinden doğar (`request`, arka planda, çünkü yanıtı
+  düğmesini gösterir. macOS'e `request` sordurur (arka planda, çünkü yanıtı
   bekler); "evet"ten sonra basılan düğme yerine getirilir. İzin varken parça
   değişince çalara kendiliğinden sorulur.
 - **Başlangıçta bir kez sorulur** (`start`): çalmakta olan parça için, o değişene
@@ -1295,13 +1291,13 @@ Kurallar:
   geçen süre eklenir, duraklatılınca durur, parçanın sonunu aşmaz. Geç gelen
   bir bildirim gösterilen süreyi en çok 1,5 sn geriye çekebilecekken çekmez;
   gerçek bir ileri sarma hemen uygulanır. Sekme açık ve bir şey çalıyorken
-  saniyede iki kez yeniden çizilir; başka zaman zamanlayıcı yoktur.
+  saniyede iki kez yeniden çizilir; kapalı adanın kenar çizgisi aşağıdadır.
 - **Düğme etkisini hemen gösterir** (`MusicLogic.after`); çaların kendi
   bildirimi sonra gelir ve üzerine yazar.
 - **Kapak.** Music'ten resmin baytları olarak gelir. Spotify
-  bir adres verir; adres `NetRules.allowed`'dan geçer ve yalnızca Spotify'ın
-  kendi resim sunucularındaysa (`MusicLogic.artAllowed`: `i.scdn.co`,
-  `*.scdn.co`, `*.spotifycdn.com`) `Net` ile, en çok 3 MB olarak getirilir.
+  bir adres verir; hangi adresin getirildiği
+  [SECURITY.md](../SECURITY.md#the-one-address-that-comes-from-another-program) içindedir
+  (`MusicLogic.artAllowed`).
   Yalnızca gösterilen parçanın kapağı istenir, çalar parçanın adını söyledikten
   hemen sonra (parça değişirken eskisinin kapağını verebilir). Gösterilen çalar
   değişince, kapağı yoksa, o çalara yeniden sorulur. Son gösterilen
@@ -1358,7 +1354,7 @@ Sekme:
 - **Sekiz kutucuk** (`ControlsLogic.tiles`), üç türde: `toggle` (tıklama
   çevirir: Dark mode, Microphone), `list` (sekmenin içinde liste açar: Wi-Fi,
   Bluetooth), `settings` (macOS'te public bir anahtarı yok, Sistem
-  Ayarları'nın sayfasını açar: Night Shift, Focus, Display, Battery). Pil
+  Ayarları'nın sayfasını açar: Night Shift, Focus mode, Display, Battery). Pil
   kutucuğu yüzdeyi ve "charging" durumunu gösterir; pilsiz Mac'te "Power / No
   battery" der. Mikrofonu olmayan Mac'te mikrofon kutucuğu Ses ayarlarını açar.
 - **Ses:** sessiz düğmesi, kaydırıcı ve yüzde; kendi düzeyi olmayan çıkışta
@@ -1374,7 +1370,7 @@ Sekme:
 - **Bluetooth listesi:** eşleşmiş aygıtlar, bağlılar başta, "Connect" /
   "Disconnect" (arka planda; olmazsa sekme, o arada kapandıysa bir pop-up
   söyler). Bluetooth'un kendisi
-  public API ile açılıp kapatılamaz: liste bunu söyler, "More Bluetooth
+  public API ile açılıp kapatılamaz: kapalıyken liste bunu söyler, "Bluetooth
   settings" sayfayı açar. Aygıt pili gösterilmez (public API yok; `battery`
   alanı modelde durur ama `MacBluetooth` doldurmaz).
 - **Karanlık mod:** hepsi arka planda. İzin yoksa `request` System Events'i
@@ -1388,8 +1384,8 @@ Sekme:
 
 ### Mac'ten gelen pop-up'lar ve ses tuşları: `SystemPopups`
 
-`App/SystemPopups.swift`; `AppServices.start` kurar, ayar değişince
-`follow(config.popups)` çağrılır. Bir sekme değildir: Hızlı Kontroller sekmesi
+`App/SystemPopups.swift`; `AppServices.start` kurar, `[popups]` değişince
+(`configChanged`) yeniden `follow` çağrılır. Bir sekme değildir: Hızlı Kontroller sekmesi
 kapalı olsa da çalışır.
 
 - **Her kaynak yalnızca pop-up'ı açıkken dinlenir** (`want`): ses ve mikrofon
@@ -1563,8 +1559,8 @@ açıldığı ve düzeni uymayınca ne olduğu
   (`NoticeStore.unseen`): uygulamasında ya da merkezde okunan bildirim
   listeden düşünce sayıdan da düşer.
 - **Condu'nun kendi bildirimleri:** `IslandController.said` ile gelen
-  hatırlatıcı, yaklaşan etkinlik ve biten sayaç "Condu" başlığı altında aynı
-  listede durur (eksi numaralarla), ayar kapalıyken de. Sessize alınamazlar.
+  hatırlatıcı, yaklaşan etkinlik ve biten sayaç aynı
+  listede, zil simgesiyle durur (eksi numaralarla), ayar kapalıyken de. Sessize alınamazlar.
 
 ### Testte
 
@@ -1654,33 +1650,17 @@ içindedir. `create` yalnızca ekran görüntüsü klasörü için klasörü yap
 - **Bırakma yalnızca sekme öndeyken alınır.** Buna ada karar verir (bölüm 6);
   sekme yalnızca dosyanın türünü biliyorsa "evet" der (`accepts`,
   `Tools.kind(of:)`). Başka bir sekme öndeyken bırakılan dosya rafa gider.
-- **Okunan biçimler ve nereye:** resimler (png, jpg/jpeg, heic/heif,
-  tif/tiff, bmp, gif, webp) → PNG, JPG, HEIC, PDF (birkaç resim tek PDF, her
-  biri bir sayfa; çok sayfalı bir TIFF'in bütün sayfaları, resme çevrilirken bir
-  klasörde), TIFF, BMP (`ConvertPictures`, ImageIO; 200 milyon pikselden
-  büyüğü hiç açılmaz, `PictureTools.mostPixels`). Ses (mp3, m4a, wav,
-  flac, aac, aiff/aif, caf) → M4A, WAV, FLAC (AVFoundation; en çok iki kanal).
-  Film (mp4, mov, m4v, 3gp) → MP4 (sistemin dışa aktarıcısı, en yüksek
-  kalite), MP4 720p (kısa kenar en çok 720, `Tools.smallFilm`; saniyedeki bit
-  sayısı `Tools.smallFilmRate` ile hesaplanır), M4A, WAV. Belge (docx, doc, rtf, odt, txt) → PDF
-  (TextKit ile A4, 1 inç kenar boşluğu; 3000 sayfadan uzunu kesilmez, neden
-  söylenerek geri çevrilir), Word, Metin, RTF,
-  JPG, PNG (`ConvertDocuments`, AppKit'in belge okuyucuları). PDF → Metin, JPG,
-  PNG (PDFKit ve Core Graphics). Tablo (xlsx, xls, xlsm, ods, csv) → PDF,
-  Excel, CSV (her sayfa için bir dosya) ve sunum (pptx, ppt, pptm, ppsx, pps,
-  odp) → PDF, PowerPoint, JPG, PNG ile PDF → Word: **yalnızca LibreOffice
-  varsa** (`ConvertOffice`; sunumdan JPG/PNG önce PDF yapılıp sayfaları
-  çizilir).
-- **Bilinçli kayıplar:** HTML ve web arşivi hiç okunmaz (okuyucusu internetten
-  bir şey yükleyebilir). Word dosyası AppKit'in okuyucusuyla okunur: metin,
-  yazı tipi, renk, kalın/italik, paragraf, liste ve basit tablo kalır; içindeki
-  resimler, başlık/altbilgi, dipnot, sütun ve sayfa düzeni kalmaz. PDF'te bir
-  sayfadan uzun tablo satırının sığmayan sözlerini TextKit söylemeden bırakabilir
-  (`.rtf`, `.doc` ve `.odt` ile görüldü, 26 Aralık 2026). Bir resmin
-  kendi verisi (makine, yer, tarih) taşınmaz; yönü pikseline uygulanır. Hareketli
-  bir GIF'ten ilk kare alınır. Bir film ya da ses dosyası, başka yerde adı geçen
-  ortam getirilmeyecek biçimde açılır. HEIC yazamayan bir Mac'te HEIC
-  "yazılamadı" der.
+- **Okunan biçimler, neye dönüştükleri ve bilerek kaybolanlar** kılavuzun
+  [Araçlar](GUIDE.md#the-tabs) bölümündedir. Koddaki yerleri: resimler `ConvertPictures`
+  (ImageIO; 200 milyon pikselden büyüğü hiç açılmaz, `PictureTools.mostPixels`); ses ve film
+  AVFoundation (film sistemin dışa aktarıcısıyla, en yüksek kalitede; 720p'nin boyutu
+  `Tools.smallFilm`, bit sayısı `Tools.smallFilmRate`); belgeler `ConvertDocuments` (AppKit'in
+  okuyucuları; PDF'e TextKit ile, A4, 1 inç kenar boşluğu; 3000 sayfadan uzunu kesilmez, neden
+  söylenerek geri çevrilir); PDF, PDFKit ve Core Graphics; tablo, sunum ve PDF → Word
+  `ConvertOffice` (sunumdan JPG/PNG önce PDF yapılıp sayfaları çizilir).
+- **Görülenler:** PDF'te bir sayfadan uzun tablo satırının sığmayan sözlerini TextKit
+  söylemeden bırakabilir (`.rtf`, `.doc` ve `.odt` ile görüldü, 26 Aralık 2026). Hareketli bir
+  GIF'ten ilk kare alınır. HEIC yazamayan bir Mac'te HEIC "yazılamadı" der.
 - **Sonuç nereye:** iş klasörü, teslim ve asıl dosyaya dokunulmaması
   [SECURITY.md](../SECURITY.md#the-converter) içindedir. Ad asıl dosyanın adından
   gelir. Bir dosyadan birkaç sonuç çıkıyorsa (PDF ya da belgenin sayfaları,
@@ -1724,7 +1704,7 @@ sırayla bakıldığı ve başarısızlığın ne bıraktığı:
 - **Ne getirdiği** (`news`, `newsSignature`; 0.4.0'dan beri): her satırı `dil<tab>başlık<tab>açıklama` olan tek
   bir metin, kendi imzasıyla. Ayrı imzalanır, çünkü 0.3.0 eski metnin imzasını bekler ve bilmediği
   alanları atlar. `scripts/update-news.py` onu `News.rows`un ilk üç satırından ve dil dosyalarından
-  üretir; 12 dilde 5–6 KB tutar, beslemenin sınırı 16 KB'dir. Dil Mac'te seçilir
+  üretir; 12 dilde 4 KB kadar tutar (0.4.0), beslemenin sınırı 16 KB'dir. Dil Mac'te seçilir
   (`UpdateFeed.brings`), sunucuya söylenmez.
 - **Durumlar** (`Updater.State`): `unknown` → `looking` → `newest`, `out(feed)`
   ya da `failed(why)`; `out` → `installing(feed)` → yeniden başlatma ya da
@@ -1734,7 +1714,7 @@ sırayla bakıldığı ve başarısızlığın ne bıraktığı:
   updates` açıksa ve `canLook` tutuyorsa (anahtar var, adres https) bir dakika
   sonrası için tek, bir de günlük zamanlayıcı kurar. Ayarlar'daki düğme
   `settingsAction("update")`'e gelir: durum `out` ise `install`, değilse `look`.
-  Kendiliğinden bakışın başarısızlığı söylenmez, düğmeyle istenenin söylenir.
+  Adadaki sayfanın düğmesi de (`UpdatePage`, bölüm 14) `install`'ı çağırır. Kendiliğinden bakışın başarısızlığı söylenmez, düğmeyle istenenin söylenir.
 - **Kurma** `work.inTurn` içinde `fetchAndPut`'tur; adımlar durağan işlevlerdir,
   her biri tek başına sınanır. Bitince `ConduApp.restart()` yeni uygulamayı
   `--replaces` ile başlatır ve eskisi kapanır.
@@ -1745,7 +1725,7 @@ sırayla bakıldığı ve başarısızlığın ne bıraktığı:
 
 ### Oturum açılışında başlatma
 
-`System/LoginItem.swift`: macOS 13+'da `SMAppService.mainApp`, 11–12'de `FileGate`
+`System/LoginItem.swift`: macOS 13+'da `SMAppService.mainApp`, 12'de `FileGate`
 üzerinden yazılan kullanıcı LaunchAgent'ı.
 
 Anahtar dosyada değişince, nereden değişmiş olursa olsun, `AppServices.syncLogin`

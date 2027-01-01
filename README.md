@@ -73,8 +73,8 @@ update. [Who is asked, and what they get](docs/GUIDE.md#what-goes-online).
 
 It is early. Good to know before you install it:
 
-- It was used by hand on macOS 26 and 27 only. It is built for macOS 12 and later,
-  but nobody has started it on 12 to 15 yet.
+- It was used by hand on macOS 26 and 27. It is built for macOS 12 and later, but
+  from 12 to 15 there is one user's report only, from macOS 14.
 - It does not run on Intel Macs.
 - It can't see what plays in a browser: macOS has no public way to ask.
 - VoiceOver can't read the island yet.

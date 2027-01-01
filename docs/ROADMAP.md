@@ -59,47 +59,6 @@ is started only when the user says so and passes the gate above. How one is made
 in [CONTRIBUTING.md](../CONTRIBUTING.md#releases), what is out already in the
 [CHANGELOG](../CHANGELOG.md).
 
-### 0.3.0: a look of its own
-
-Condu's first look followed the source project closely. The new one was drawn before any
-code, every tab in every state ([design/](../design), 30 December 2026). It is built tab by tab, and a tab is
-finished only when its own states are drawn and tested as before.
-
-- [x] **The island:** wider and lower (660 × 258 in place of 560 × 292), so that all tabs
-      stand beside the notch, one click each, and never move; an orange dot says there is
-      something new. Whoever has set a size of their own keeps it.
-- [x] **Names under the pointer:** resting on a tab shows its name, and its key if it has
-      one; so does, after half a second, a button that is only a symbol and doesn't explain
-      itself. (Seven of some thirty: an ×, a + or an arrow needs none.)
-- [x] **The edge:** the island's own lower edge shows how far something is, open and
-      closed: a song (drag it to move in it), a timer, the last hour before an event, a
-      conversion, a picture on its way. Nothing else uses it.
-- [x] **One big fact** at the left of a tab and the work at its right, in round digits;
-      no grey cards. What can be pressed is a capsule. The themes stay.
-- [x] **Its own colour:** lime (#D3F24B) on petrol (#0E262B) as the accent of whoever has
-      picked none, in place of the source project's cyan. The light theme gets a dark one
-      of its own (#55730A): neither cyan nor lime can be read on white. The app's icon in
-      the same look, with the edge and without the card.
-- [x] The tabs: all fifteen, one after the other.
-- [x] The closed island, what opens by itself, and a screen without a notch, in the same
-      look.
-- [x] **Speed,** every tab measured on what really runs: pictures and fonts are made ready
-      once and not at every frame, and Quick Controls opens without waiting for macOS
-      ([footprint.md](footprint.md), in Turkish). The three bars beside a song stay as they
-      are: measured again, roughly, they took about 2% of a core.
-- [x] **Battery and needless work,** the whole source read for it and every find shown by a failing
-      test or a measurement first: nothing ticks or measures while the displays sleep, a wheel that moves
-      nothing draws nothing, the Task Manager takes about two fifths less. `QuietTests` and
-      `QuietE2E` fail when it comes back.
-- [x] The first press of a player's button after a start, or of the Dark mode switch,
-      no longer holds the island up while macOS loads AppleScript: they are plain Apple
-      events now, sent in the background.
-- [x] **What's new:** after an update the island says once that there is something new, and a
-      click opens a page in Settings with a few lines that come with the app. Whoever never
-      visits GitHub learned of nothing before.
-- [x] The README's pictures, the tour and the guide show it. The tour is drawn by the tests too
-      (`make pictures`), so it can't be left behind again.
-
 ### 0.4.0: Condu explains itself
 
 From somebody who tried it: what a tab or button does shows only by trying, and the

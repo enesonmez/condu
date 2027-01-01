@@ -32,8 +32,8 @@ them, do not build the feature; write down the situation.
    in `gate.workFolder()` and handed over with `gate.deliver`.
 5. **Processes are started only through `Sources/ConduKit/System/Run.swift`,**
    and only those on its list (`RunTool`). Nowhere else `Process()`, `NSTask`,
-   `posix_spawn` or `system()`. AppleScript runs inside the app with
-   `NSAppleScript`, not through `osascript`.
+   `posix_spawn` or `system()`. Other apps are asked with Apple Events from
+   inside the app, not through `osascript`.
 6. **No Dock feature.** The macOS Dock is not changed, hidden or imitated; the
    source's dock, Jump Lists, tray icons and Win+1–9 are out of scope. (The row
    of picked apps in Search, which the user asked for, is Search's own
@@ -108,7 +108,7 @@ make app       # build/Condu.app: release build, arm64, signed
 make test      # unit tests + drawing tests (ConduCoreTests, ConduKitTests)
 make shots     # the drawing tests, with their pictures in build/shots
 make design    # how every tab is to look, drawn before it is coded, in build/design
-make pictures  # shots, then the README's pictures and tour (ffmpeg) into docs/pictures
+make pictures  # shots, then the README's and the guide's pictures and the tour (ffmpeg) into docs/pictures
 make e2e       # builds the app, starts it and drives it end to end (E2ETests)
 make gates     # size, compatibility, forbidden APIs, documents, language files
 make all       # app, test, e2e, gates

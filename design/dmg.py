@@ -1,7 +1,7 @@
 # The window of Condu.dmg, for 0.4.0: what somebody sees who has just downloaded Condu. Finder draws the window, the two signs and
 # their names; Condu brings the picture behind them and says how large the signs are and where they stand. So: no words in the
 # picture (it is the same in every language), and under each name a plate on which black and white can both be read, because
-# Finder picks the colour of the names (black on macOS 27.3.1, in light and dark). `DMG` are the frames: two grounds, each in the Mac's light and dark, and what it is today.
+# Finder picks the colour of the names (black on macOS 27.3.1, in light and dark). `DMG` are the frames: two grounds, each in the Mac's light and dark, and what it was before 0.4.0.
 from kit import *
 W_,H_,BAR=660,400,28
 PL='#2F7F88'
@@ -25,4 +25,4 @@ def dmg(dark,evening=False): return win(dark,'background: #25356B' if evening el
 def today(): return win(False,'background: #FFFFFF',*[d(f'position: absolute; left: {x}px; top: 40px; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 6px',d('position: relative; width: 48px; height: 48px',p),t(n,12,400,'#000')) for x,p,n in ((40,folder(48),'Applications'),(200,logo(48),'Condu'))])
 FW_,FH_=820,560
 def shown(w): return desk(FW_,FH_,d('position: absolute; left: 80px; top: 56px',w))
-DMG=[('dmg-petrol-acik','A. Petrol, Mac açıkken',shown(dmg(False))),('dmg-petrol-koyu','A. Petrol, Mac koyuyken',shown(dmg(True))),('dmg-aksam-acik','B. Akşam, Mac açıkken',shown(dmg(False,True))),('dmg-aksam-koyu','B. Akşam, Mac koyuyken',shown(dmg(True,True))),('dmg-bugun','Bugünkü hâli',shown(today()))]
+DMG=[('dmg-petrol-acik','A. Petrol, Mac açıkken',shown(dmg(False))),('dmg-petrol-koyu','A. Petrol, Mac koyuyken',shown(dmg(True))),('dmg-aksam-acik','B. Akşam, Mac açıkken',shown(dmg(False,True))),('dmg-aksam-koyu','B. Akşam, Mac koyuyken',shown(dmg(True,True))),('dmg-bugun','0.4.0’dan önceki hâli',shown(today()))]

@@ -12,11 +12,7 @@ What Condu does, tab by tab and setting by setting. How to get it is in the
 
 ## Install
 
-1. Download the `.dmg` from the
-   [latest release](https://github.com/enesonmez/condu/releases/latest).
-2. Open it and drag Condu to Applications.
-3. Start Condu from there. macOS asks once whether you want to open an app from
-   the internet.
+The three steps are in the [README](../README.md#install).
 
 Condu needs a Mac with Apple silicon and macOS 12 (Monterey) or later. It does
 not run on Intel Macs. You can also [build it yourself](../README.md#build-it-yourself): it
@@ -62,7 +58,7 @@ you switched off stays off. **Settings, Tabs** brings a tab back.
 ## The island
 
 Point at the island to open it; move away and it closes. Click the capsule icon
-in the menu bar for **Settings…**, **Pause the island** (it stays away until you
+in the menu bar for **Settings…**, **Keys and help**, **Pause the island** (it stays away until you
 choose **Show the island again**), **Restart Condu** and **Quit Condu**.
 
 - **Placed by measuring the screen.** With a notch: the closed island is the
@@ -115,7 +111,8 @@ choose **Show the island again**), **Restart Condu** and **Quit Condu**.
   microphone muted or on, the charger going in or out (with the battery's
   percent) and Caps Lock as one word; a Bluetooth device connecting, a Wi-Fi
   network joined or left and a new notification as two lines (a click, or
-  the pointer resting on it, opens the tab). **Settings, Popups** switches each one; a Wi-Fi network and a
+  the pointer resting on it, opens the tab). **Settings, Popups** switches each one, but for new notifications: theirs is
+  under **Settings, Tabs, Notifications**. A Wi-Fi network and a
   Bluetooth device going away are off at first. Wi-Fi and
   Bluetooth are said without any permission, only without a name; with
   Location and Bluetooth allowed, the network's or the device's name is there.
@@ -394,7 +391,7 @@ messages are listed here too, under "Condu", with or without that permission.
 
 **Quick Controls.** Eight round buttons and the sound. **Wi-Fi** and **Bluetooth**
 open their lists; **Dark mode** and **Microphone** (mute) are switches;
-**Night Shift**, **Focus**, **Display** and **Battery** (which shows the
+**Night Shift**, **Focus mode**, **Display** and **Battery** (which shows the
 percent and "charging") open their page of System Settings, because macOS has
 no public way to switch them. At the right the volume (drag the bar; its speaker mutes), and
 the sound outputs: a click makes one the output in use. Dark mode is switched
@@ -756,39 +753,21 @@ and the icons are, not their names. Letters, digits and whatever you type are
 never handed to Condu. When it listens and when it stops is in
 [SECURITY.md](../SECURITY.md#the-event-tap).
 
-One more question can come from macOS. With the **Wallpaper** colour set,
-Condu reads your desktop's picture to take its colours. If that picture is in your Desktop, Documents or
-Downloads folder, in iCloud Drive or on another drive, macOS asks whether
-Condu may read that folder. Say no and the set looks like "Glass"; nothing
-else changes. The Wallpapers tab avoids the question: it draws no card for a
-wallpaper of yours that is in one of those places.
+macOS may also ask whether Condu may use your Desktop, Documents or Downloads folder,
+iCloud Drive or another drive ([when](../SECURITY.md#macos-permissions)). Say no and
+little changes: the **Wallpaper** colour set looks like "Glass", and the Tools tab
+offers **Choose a folder…** for a converted file.
 
-The same question can come from the Tools tab. A screenshot is saved in
-`Pictures/Screenshots`, which needs none, but a converted file goes next to
-its original, and if that is in your Desktop, Documents or Downloads folder,
-iCloud Drive or on another drive, macOS may ask once whether Condu may use
-that folder. That question has not been seen yet. Say no and the tab offers
-**Choose a folder…**.
-
-Two things are stored outside Condu's folder, and only if you ask for them. On
-macOS 12 "Start when I log in" is a small file,
-`~/Library/LaunchAgents/dev.condu.mac.plist`; from macOS 13 on macOS keeps that
-itself. The other is a sealing key in your login Keychain, named "Condu key for calendar links and private copies"
-("Condu clipboard key" if an earlier version made it). It is made
-the first time something has to be sealed, which is when you follow a calendar
-(its link is sealed) or when **Keep copies from password managers too** is on
-(`keep_private`, off at first) and such a copy is made. Until then there is
-no Keychain item.
-
-macOS lets the Condu that made the key use it, and after an update from the
-releases too (0.1.0 to 0.2.0 asked nothing). A copy with another signature, such as
-one you build yourself, is another app to it. Your calendars are then
-**locked**: the Calendar tab has a badge and a card with an **Unlock…** button, and only when
-you press that (or paste another link, or click a private copy in the
-Clipboard tab) does macOS ask whether Condu may use the key. Its window wants
-the password of your login Keychain, usually your Mac's; you give it to macOS,
-Condu does not see it. "Always Allow" may last only until you build again.
-"Deny" loses nothing: the calendars stay locked until you try again.
+**Calendars that are locked.** The links of your calendars, and private copies if you keep
+them, are sealed with a key in your login Keychain, named "Condu key for calendar links and
+private copies" ("Condu clipboard key" if an earlier version made it). To a copy of Condu
+with another signature, such as one you build yourself, the key is another app's. The
+Calendar tab then has a badge and an **Unlock…** button, and only when you press that (or
+paste another link, or click a private copy in the Clipboard tab) does macOS ask whether
+Condu may use the key. Its window wants the password of your login Keychain, usually your
+Mac's; you give it to macOS, Condu does not see it. "Always Allow" may last only until you
+build again. "Deny" loses nothing: the calendars stay locked until you try again. More on
+the key is in [SECURITY.md](../SECURITY.md#secret-data).
 
 You can take any permission back under System Settings, Privacy & Security.
 macOS ties a permission to the app's signature. An update should therefore keep
@@ -807,7 +786,7 @@ is no account and no tracking, and nothing about you or your files is sent.
 | Type a place into the weather tile | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com` once in each run for where the place is, then `api.open-meteo.com`): when you open the Widgets tab, at most every 30 minutes, or 20 seconds after a failure | the place's name, then its position rounded to two decimals |
 | Open the Wallpapers tab | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`), [Bing](https://www.bing.com) (`www.bing.com`) or [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`), whichever has the section on view: the day's list, its small cards, and a full picture when you click one | the section's fixed search words, and your screen's size and shape so the picture fits; nothing about you |
 | Switch "a new wallpaper every day" on | the same service, for the chosen section: asked when Condu starts and when the day changes. The list is asked for once a day (Today's again after two hours, any after a failure), though Condu looks every hour and when you change Spaces. The day's picture is fetched once, and once more when a larger screen is connected | the same |
-| Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
+| Switch "Synced lyrics" on (`lyrics = true` under `[music]`, off at first) | [LRCLIB](https://lrclib.net) (`lrclib.net`): when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; the answers for the last songs stay in memory, so a song that comes round again is not asked for twice; one LRCLIB gave no answer for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Play something in Spotify, once you have allowed Condu to ask it (the Music tab switched on) | Spotify's own picture hosts (`i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com`), at the address Spotify itself gives for the cover: when a song with another cover starts, also while the island is closed, because it shows the cover then too (not while it is a thin line, `music_line = true`) | a request for that picture; nothing else |
 | Switch "Look for updates" on (off at first) or press "Look now" | GitHub (`github.com`, which passes on to `release-assets.githubusercontent.com`), or the address you set: with the switch on, a minute after each start and once a day. The package's own host only when you press "Install and restart" | a request for the file; like every request it names the version of Condu |
 
@@ -822,7 +801,7 @@ Task Manager, Screen time and Notifications stay on your Mac. So does everything
 converted files are made on your Mac with macOS' own tools and go nowhere
 else.
 
-Four things open your browser, which then goes online as it always does, and
+Five things open your browser, which then goes online as it always does, and
 only when you click them:
 
 | What you click | What opens in your browser | What that site gets |
@@ -831,15 +810,16 @@ only when you click them:
 | A tile in the AI tab | that assistant's site | a visit; nothing from Condu |
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page, where its link is | a visit; nothing from Condu |
 | "Get LibreOffice" in the Tools tab (shown only when LibreOffice is not installed) | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
+| "Open" beside "The guide" or "Every change" in Settings, and "Every change" on the island's page about a newer Condu | this project's pages on GitHub | a visit; nothing from Condu |
 
 The whole [privacy page](PRIVACY.md) is short, too.
 
 ## Your data
 
 Everything Condu keeps for itself is in one folder:
-`~/Library/Application Support/Condu/`. (What lies elsewhere is under
-[Permissions](#permissions): a key in the Keychain and, on macOS 12, the
-file that starts Condu at login.)
+`~/Library/Application Support/Condu/`. (Elsewhere lie only a
+[key in the Keychain](#permissions) and, on macOS 12 while "Start when I log in" is on,
+`~/Library/LaunchAgents/dev.condu.mac.plist`.)
 **Settings, About Condu** shows it in Finder.
 
 | What | Where |
@@ -867,31 +847,14 @@ file that starts Condu at login.)
 Two kinds of files are **not** in that folder, because they are yours: the
 screenshots, in `~/Pictures/Screenshots` (or the folder you chose), and the
 files the converter makes, each next to the file it was made from or in the
-folder you picked. Condu writes them and then never touches them again; it
-keeps no list of them. A conversion, a screenshot, a picture copied as TIFF and
-an update pass through a temporary folder of Condu's own, which is removed when
-the work ends (and one a quit left behind is removed the next time the Tools tab
-starts, if it is more than a day old).
+folder you picked. For how long each thing is kept, and what never reaches the disk (what a
+notification says, the events of your calendars, what plays), is in
+[PRIVACY.md](PRIVACY.md#what-is-kept-on-your-mac).
 
-The events of the calendars you follow are kept in
-memory only (from 62 days back to 400 days ahead) and are fetched again at the
-next start; the weather is not kept either. **Nothing a notification says is
-ever written to disk:** the list in the Notifications tab (at most 200) is in
-memory and gone when Condu quits; only which ones you closed is kept, by
-number and time. The same goes for what plays, its cover and
-its lyrics, for what the Task Manager measures, and for the names of Wi-Fi
-networks and Bluetooth devices. Screen time keeps nothing of what you did in
-an app: no window, no title, nothing typed. A file with your own content that
-Condu can't read is put aside with `.bad` at the end of its name instead of being
-overwritten, and stays there until you delete it.
-
-**About the clipboard history.** These files are ordinary files in your Library:
-anything that can read your home folder can read what you copied, as with any
-clipboard manager. What a password manager marks as private is not kept, unless
-you switch on **Keep copies from password managers too**; it is then sealed. What
-is taken, and when, is in [PRIVACY.md](PRIVACY.md#the-clipboard-history).
-**Settings, Tabs, Clipboard** switches the history off, and the trash button in the tab
-clears everything that is not pinned.
+**About the clipboard history.** Anything that can read your home folder can read what you
+copied, as with any clipboard manager. What is taken, and what is left out, is in
+[PRIVACY.md](PRIVACY.md#the-clipboard-history). **Settings, Tabs, Clipboard** switches the
+history off, and the trash button in the tab clears everything that is not pinned.
 
 To remove Condu completely: switch off "Start when I log in" if you had it on,
 quit Condu, delete `Condu.app` and delete that folder. If you ever followed a
@@ -909,9 +872,9 @@ core of the processor, as in Activity Monitor.
 
 | | Memory | Processor |
 |---|---|---|
-| Closed, just started | 14 MB | 0.05% |
+| Closed, just started | 14 MB | less than 0.1% |
 | The Task Manager open | 33 MB | about 2% |
-| Closed, while a song plays | not measured | Condu 0%; macOS' window server, which moves the three bars, about 2% (rough: other measurements said up to 7%) |
+| Closed, while a song plays | not measured | macOS' window server, which moves the three bars, about 2% (rough: other measurements said up to 7%); Condu's own share was not measured since the island's edge moves along |
 
 **In daily use it is more.** The first time a tab is opened macOS sets memory
 aside for drawing, and part of it stays. One copy in daily use stood at 55 MB
@@ -936,8 +899,9 @@ time looks every 15 seconds which app is in front. Switch either off in
 Condu also looks every few seconds whether Accessibility was given, and once a
 second while it is. While the displays sleep nearly all of this rests. With more than one screen, and the island set to follow the
 pointer, it looks every 0.6 seconds which screen the pointer is on. The rest runs
-only while you use it: a timer of yours (every second), calendars you follow
-(every 30 minutes) and a new wallpaper every day (every hour).
+only while you use it: a timer of yours (every second), the edge of a song that plays
+(every three seconds), the last hour before an event or a reminder (every minute),
+calendars you follow (every 30 minutes) and a new wallpaper every day (every hour).
 
 How each number was taken, and what was tried and dropped, is in
 [docs/footprint.md](footprint.md) (in Turkish). `make measure` takes the
@@ -947,8 +911,8 @@ closed island's numbers on your own Mac.
 
 **Which calendars work?** Any that gives you a private `https://` or
 `webcal://` link to an iCalendar file. The tab has the steps for Google
-Calendar, Outlook and Todoist. Google and Outlook were tried with real accounts;
-Todoist is covered by made-up files only so far. Condu only reads: it cannot add or change an event. If it says the link is a web page,
+Calendar, Outlook and Todoist; which were tried with real accounts is in
+[Status](STATUS.md). Condu only reads: it cannot add or change an event. If it says the link is a web page,
 you probably copied the calendar's public page instead of its secret address.
 
 **Why can't it put my moving wallpaper back?** Condu puts your own wallpaper back
@@ -1029,9 +993,7 @@ way to list another app's notifications. They are in a file of macOS' own,
 which Condu can open for reading only if you add it under Full Disk Access.
 That is a lot to give for one tab, so the tab stays off until you switch it
 on, Condu opens that file read-only and never writes to it, and nothing read
-from it is kept on disk or logged. The file has no documented layout: on a
-macOS that keeps it differently the tab says it can't read it. On macOS 26.3.1
-it can.
+from it is kept on disk or logged. On which macOS it was tried is in [Status](STATUS.md).
 
 **I allowed Accessibility and the volume keys still show macOS' popup.** Condu
 notices within a few seconds. **Settings, Permissions** shows whether it is

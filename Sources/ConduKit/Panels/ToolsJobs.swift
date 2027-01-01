@@ -7,7 +7,7 @@
 // in a work folder (`FileGate.workFolder`) and moved over with
 // `FileGate.deliver`, which never writes over anything ("Screenshot … 2.png"
 // when the name is taken). The work folder goes when the job is over,
-// whatever happened. The folder is only read here (its listing and two
+// whatever happened. The folder is only read here (its listing and three
 // small pictures), never changed.
 //
 // The converter's work is not here: it is one call of `Converter`, which the

@@ -27,7 +27,7 @@ Condu explains itself: what you can set, which keys there are, and what an updat
 
 **Good to know**
 
-- It was used by hand on one MacBook Air with macOS 27.3.1. Its unit and drawing tests also pass on macOS 15 and 26; nobody has used it by hand on macOS 12 to 15 yet.
+- It was used by hand on one MacBook Air with macOS 27.3.1. Its unit and drawing tests also pass on macOS 15 and 26. From macOS 12 to 15 there is one user's report only, from macOS 14.
 - VoiceOver can't read the island yet.
 
 [What works and what is not proven yet](https://github.com/enesonmez/condu/blob/main/docs/STATUS.md) · [Report a problem](https://github.com/enesonmez/condu/issues)
@@ -46,6 +46,8 @@ release's page on GitHub shows only the above.
   island with up to three lines and the button that installs it; Settings, General shows them too. They come signed
   in the updates' file, in all twelve languages. You will see it with the update after this one.
 - **The guide shows Settings in pictures,** page by page, and the first start.
+- **The documents, read against the code:** lines left behind since 0.1.0 are corrected, and what
+  was told in two places is told in one.
 
 ### Changed
 

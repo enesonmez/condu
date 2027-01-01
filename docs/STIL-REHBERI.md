@@ -19,7 +19,7 @@ benzemelidir. Kesin kurallar (neye dokunulmaz, hangi API yasak)
 
 - Saf mantık `ConduCore`'a (yalnızca Foundation), pencere, çizim ve sistem
   `ConduKit`'e girer. `ConduCore` içindeki bir dosya AppKit istiyorsa yeri
-  yanlıştır. Saf dosyaların başlık yorumunda "(pure)" yazar.
+  yanlıştır.
 - Bir sekmenin yeri `Sources/ConduKit/Panels/<Ad>Panel.swift` dosyasıdır.
   Mantığı büyürse `ConduCore`'da kendi dosyasına taşınır ve orada test edilir;
   arka plan işi ya da bir parçası büyürse aynı klasörde kendi dosyasını alır
@@ -82,13 +82,13 @@ ve Ayarlar penceresinde kullanılır.
 | Açık adanın sekme gövdesi | olağan 608 pt, en dar 468 pt genişlik, 204 pt yükseklik; ikisi de sınanır |
 | Sekme (`Tabs`) | 24 pt yüksek kapsül, simge 13 pt; açık olan vurgu renginde |
 | Kenar çizgisi (`p.edge`) | 2,5 pt, sürüklenebiliyorsa 4 pt; yalnızca kendiliğinden ilerleyen bir şey için |
-| Kart (`p.card`) | köşe yarıçapı 12; yazma satırı kartında 10 |
+| Kart (`p.card`) | köşe yarıçapı 12; yazma satırı kartında 16 |
 | Düğme (`p.button`) | kapsül: yarıçap yüksekliğin yarısı |
 | Tıklanabilir bölge (`p.hit`) | üzerine gelince yarıçapı 8 olan vurgu |
-| Simge düğmesi | 22–24 pt kare, simge 8,5–12 pt |
+| Simge düğmesi | 20–30 pt kare, simge 8–14 pt |
 | Çip (`p.chip`) | yükseklik 24 |
 | Anahtar (`p.toggle`) | 36 × 20 |
-| Liste satırı | 26–38 pt (takvim 26, görev 30, not 38) |
+| Liste satırı | 26–51 pt (takvim ve görev 30, not 43, bildirim 51) |
 | Kaydırma çubuğu payı | satırlar sağdan 5 pt içeride biter |
 
 ### Yazı
@@ -99,8 +99,7 @@ ve Ayarlar penceresinde kullanılır.
 | Gövde metni (varsayılan) | 13 | regular |
 | Liste satırı | 12–12,5 | regular; seçili ya da başlıksa medium |
 | İkincil satır, etiket | 10,5–11,5 | regular ya da medium, `p.subtext` |
-| Liste başlığı (`p.heading`) | 10, büyük harf | semibold, `p.subtext` |
-| En küçük (gün adları, "All day") | 9,5 | medium |
+| En küçük (gün adları) | 9,5 | medium |
 
 - Sistem yazı tipi kullanılır. Sayılar (saat, tarih, sayaç) `digits: true` ile
   eş genişlikli rakamlarla yazılır ki değişirken zıplamasın.
@@ -112,13 +111,13 @@ ve Ayarlar penceresinde kullanılır.
 
 - Renk temadan gelir: `p.text`, `p.subtext`, `p.accent`,
   `p.onAccent` (vurgu üstündeki yazı), `p.veil(alpha)` (yarı saydam örtü).
-- Üç sabit anlam rengi vardır: `Painter.red` (gecikmiş, hata),
-  `Painter.green` (tamam), `Painter.orange` (uyarı). Başka sabit renk
+- Üç sabit anlam rengi vardır: `Painter.red` (yıkıcı düğme),
+  `Painter.green` (tamam), `Painter.orange` (gecikmiş, hata, uyarı). Başka sabit renk
   yalnızca temanın veremediği yerde yazılır: bir ölçümün ya da havanın kendi
   rengi, bir resmin üstündeki yazı ve örtü, kısa bir bildirimin koyu zemini.
 - Vurgu rengi az kullanılır: bugünün günü, etkin düğme, sıradaki hatırlatıcının
   saati. Her şey vurguluysa hiçbir şey vurgulu değildir.
-- Her sekme 11 temanın hepsinde okunur olmalıdır; `make shots` görsellerine
+- Her sekme yerleşik temaların hepsinde okunur olmalıdır; `make shots` görsellerine
   bakılır.
 
 ### Simgeler
@@ -134,8 +133,8 @@ ve Ayarlar penceresinde kullanılır.
 
 ### Davranış
 
-- Boş durum her zaman çizilir (`p.empty`): bir simge, bir başlık, ne yapılacağını
-  söyleyen bir cümle.
+- Boş durum her zaman çizilir (`p.quiet`): büyük bir başlık, ne yapılacağını
+  söyleyen bir cümle, gerekirse düğmeler.
 - Yıkıcı işlem (silme, uygulama sonlandırma) onaysız tek tıkla çalışmaz; küçük
   ve geri alınması kolay olanlar (tek bir görevi silmek) hariç.
 - Bir sekme kapalıyken hiçbir şey yapmaz. Arka planda çalışması gereken iş
@@ -156,8 +155,7 @@ ve Ayarlar penceresinde kullanılır.
   eksik olduğu söylenir.
 - Düğme ve başlıklarda yalnızca ilk sözcük büyük harfle başlar ("Clear",
   "Nothing to do").
-- Henüz olmayan bir özellik için söz verilmez; yapılmamış sekme yalnızca "Coming
-  in a later version" der.
+- Henüz olmayan bir özellik için söz verilmez.
 
 ## 4. Commit'ler
 
@@ -173,12 +171,10 @@ commit'e girmeyeceği ve push kuralı [CLAUDE.md](../CLAUDE.md) içindedir.
   tasarım notuysa Türkçedir. Hiçbir belge iki dilde tutulmaz. Dosya adları, kod
   adları, komutlar ve ayar anahtarları olduğu gibi kalır. İngilizce bir sayfa
   Türkçe bir belgeye link verirken "(in Turkish)" yazar.
-- Belge yalnızca kodda olanı "çalışıyor" diye anlatır. Planlanan her şey
-  "Planlanan" ya da "Coming next" başlığı altında durur. Sınanmamış şey için
-  "kanıtlanmadı" yazılır.
-- Belgelerde kişi adı, e-posta, kullanıcı adı ya da kişisel klasör yolu olmaz;
-  README'nin başındaki proje sahipleri ve lisansların telif satırları hariç.
-  Sınama makinesi yalnızca "MacBook Air M2 (Mac14,2), macOS 26.3.1" diye anılır.
+- Neyin "çalışıyor" diye yazılacağı ve kişisel bilgiler
+  [CLAUDE.md](../CLAUDE.md#when-a-change-or-a-phase-is-done) içindedir. Planlanan her şey
+  "Planlanan" ya da "Next" başlığı altında durur. Sınama makinesi yalnızca "MacBook Air M2
+  (Mac14,2)" ve macOS sürümüyle anılır.
 - Sayılar ölçülmüşse yazılır; ölçülmemişse "ölçülmedi" denir.
 - README'nin görselleri elle alınmaz: çizim testlerinin uydurma içerikle çizdiği
   görsellerden `make pictures` ile kopyalanır (`scripts/pictures.sh` hangisinin

@@ -13,12 +13,9 @@ page describes that model as it is in the code today.
   through `dlopen`, `dlsym` or `NSClassFromString`.
 - It does not write to other apps' settings (no `defaults write`, no
   `CFPreferencesSet…`). The settings of the Mac it does change are few, each
-  through the public call macOS has for it and each only when the user
-  presses the control for it: the desktop picture, the volume and mute, the
-  sound output in use, the microphone's mute, Wi-Fi on or off, a Bluetooth
-  device's connection, light or dark, and whether Condu starts at login (see
-  "What the app changes outside its own folder today"). For everything else it
-  only opens the page of System Settings in question.
+  through the public call macOS has for it and at the user's wish: the table under
+  "What the app changes outside its own folder today" names them all. For everything
+  else it only opens the page of System Settings in question.
 - It starts a program in three cases only, each after a click or key of the
   user and all through one file, `Sources/ConduKit/System/Run.swift`, with a
   list that is written in that file: macOS' own `/usr/sbin/screencapture` for
@@ -67,7 +64,7 @@ data folder does not open the gate.
 
 | Place | What for |
 |---|---|
-| The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | settings, the tabs' data (notes, tasks, reminders, search history, shelf, clipboard history and its pictures, timer, the followed calendars, the wallpapers' lists, cards and pictures) |
+| The data folder: `~/Library/Application Support/Condu/` (or the one given with `--data-dir`) and below | the settings and everything the tabs keep; [PRIVACY.md](docs/PRIVACY.md#what-is-kept-on-your-mac) lists it file by file |
 | The temporary folder: `$TMPDIR/dev.condu.mac/` and below | intermediate files, and the work folders in which every converted file and screenshot is first made (`workFolder()`) |
 | Exactly `~/Library/LaunchAgents/dev.condu.mac.plist` | "start at login" on macOS 12 |
 
@@ -140,6 +137,7 @@ fails. The exact patterns are in the script; they are about:
 | Handing a framework a place to write to itself (`AVAssetWriter`, `.outputURL =`…) | `Sources/ConduKit/System/Convert.swift`, which gives it a work folder of the gate's |
 | Starting a process | `Sources/ConduKit/System/Run.swift`, which starts only what its `RunTool` list names |
 | Asking the internet | `Sources/ConduKit/System/Net.swift` |
+| Opening Condu's own app to writing | `Sources/ConduKit/System/Updater.swift` |
 | SwiftUI; a dependency named in `Package.swift` | nowhere |
 | In the built binary: names of private frameworks or administrator calls, a path of the Mac it was built on; in its signature: entitlements that would weaken it | nowhere |
 
@@ -235,16 +233,16 @@ the last column says:
 | What | How | When |
 |---|---|---|
 | Puts something on the clipboard | `NSPasteboard` | a click on an entry of the Clipboard tab; Return on a sum in Search |
-| Opens an app, a file, a folder, a System Settings page or a web address | `NSWorkspace.openApplication` for an app (macOS is not asked to pass on a right to write into it), `NSWorkspace.open` for the rest | a click or Return on a result or a tile |
+| Opens an app, a file, a folder, a System Settings page or a web address | `NSWorkspace.openApplication` for an app (macOS is not asked to pass on a right to write into it), `NSWorkspace.open` for the rest | a click or Return on a result or a tile; a button in Settings, in a tab or on the island's page about a newer Condu |
 | Shows a file in Finder | `NSWorkspace.activateFileViewerSelecting` | ⌘Return in Search; a click on a file on the shelf; the button for a converted file in the Tools tab; the one for the data folder in Settings |
 | Ejects a drive | `NSWorkspace.unmountAndEjectDevice` | the eject button next to a drive that can be ejected; if macOS refuses, the island says the drive is in use |
 | Hands files, text or a picture to another app | AppKit drag and drop | dragging an entry out of the shelf or the clipboard list, or a screenshot out of the Tools tab |
 | Registers one key combination for itself | Carbon `RegisterEventHotKey` | at start, if the Search tab is switched on and `[search] hotkey` is not empty (⌥Space by default); a second one for the screenshot key, see below. While Condu runs, other apps that registered the same combination don't hear it |
-| Plays the system sound "Glass" or "Ping" | `NSSound` | a timer ends ("Glass"); a reminder or the note before an event shows, with `[calendar] sound = true`, the default ("Ping") |
+| Plays the system sound "Glass" or "Ping" | `NSSound` | a timer ends ("Glass"); a reminder, or the note before an event or at its start, shows, with `[calendar] sound = true`, the default ("Ping") |
 | Has macOS start Condu at login | `SMAppService.mainApp`; on macOS 12 a launch agent, written through `FileGate` | "Start when I log in" is switched on or off (off by default); while it is on, again at every start, so that macOS starts the copy in use |
 | Adds one item to the login Keychain | `SecItemAdd` | the first time something is sealed: when a calendar is followed, or with `[clipboard] keep_private = true` when a private copy is kept (see "Secret data") |
 | Changes the desktop picture, on every screen | `NSWorkspace.setDesktopImageURL` | a click on a card in the Wallpapers tab; once a day if the user switched "a new wallpaper every day" on, and then also on a screen connected later that still shows an older picture of Condu's (`[wallpapers] daily`, off by default) |
-| Asks a service on the internet | `URLSession` (see "Network") | a calendar's link was pasted; a place was typed for the weather; the Wallpapers tab was opened, or "every day" is on; lyrics were switched on; a song with another cover shows while Spotify plays, once the user has allowed Condu to ask Spotify |
+| Asks a service on the internet | `URLSession` (see "Network") | only for what the user asked for: the table [What goes online](docs/PRIVACY.md#what-goes-online) |
 | Sets the volume and mute of the output in use | Core Audio (`AudioObjectSetPropertyData`: the device's main volume and mute) | the volume line or the mute button in Quick Controls is used; a volume key is pressed, if Condu was given Accessibility and `take_volume_keys` is on |
 | Makes another sound output the one in use | Core Audio (the default output device) | a click on an output in Quick Controls |
 | Mutes or unmutes the microphone | Core Audio (the default input device's mute) | the Microphone tile |
@@ -439,7 +437,7 @@ to allow the rest.
 |---|---|---|---|
 | Automation: Music, Spotify | the place in the song, the cover, the player's volume, the buttons | pressing "Allow…" in the Music tab, or one of that player's buttons, while it runs | title, artist and album from the players' notices; the buttons change nothing |
 | Automation: System Events | switching dark mode | pressing the Dark mode tile for the first time | the tile says macOS did not let it |
-| Accessibility | taking the volume and mute keys; the Caps Lock popup; where the menus of the app in front are and, on macOS 27, where the icons begin and when they move, so the closed island leaves them free | nothing: never requested. **Settings, Popups** and **Permissions** have a button that opens the page | the level still shows when it changes, beside macOS' own popup; no Caps Lock popup; the closed island makes room for the menu bar's icons only |
+| Accessibility (from macOS 27.3 on: System & App Protection Override) | taking the volume and mute keys; the Caps Lock popup; where the menus of the app in front are and, on macOS 27, where the icons begin and when they move, so the closed island leaves them free | nothing: never requested. **Settings, Popups** and **Permissions** have a button that opens the page | the level still shows when it changes, beside macOS' own popup; no Caps Lock popup; the closed island makes room for the menu bar's icons only, and on macOS 27 for nothing |
 | Full Disk Access | reading Notification Centre, read only | nothing: never requested. The tab, **Settings, Tabs, Notifications** and **Permissions** have a button that opens the page | the tab lists only Condu's own notices and says why |
 | Location | the names of Wi-Fi networks (macOS counts these as location; no position is ever asked for) | pressing "Allow…" in the Wi-Fi list | the list says macOS does not tell the names; the Wi-Fi switch still works; the popup has no name in it |
 | Bluetooth | the list of paired devices, connecting, disconnecting, the names in the popup | opening the Bluetooth list; IOBluetooth is not touched before that, nor while macOS would have to ask (`CBManager.authorization`) | the list says so and how to allow it; the popup has no name in it: it goes by the I/O Registry and Core Audio, read only (`Wireless.swift`) |
@@ -589,7 +587,7 @@ HTTP library.
 - **No name or password is ever sent.** A server's request to sign in is
   cancelled; only the usual check of the server's certificate is done, by
   macOS.
-- **Three headers are Condu's own:** `User-Agent: Condu/0.4.0`,
+- **Three headers are Condu's own:** `User-Agent: Condu/<version>`,
   `Accept-Language: en` and `Accept: */*`. The second is there so that the
   list of languages the Mac prefers, which `URLSession` would otherwise put
   on every request, does not go out. The end-to-end tests

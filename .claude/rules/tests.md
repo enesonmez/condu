@@ -7,8 +7,7 @@ paths:
 
 # Tests
 
-Every feature is tested at three levels; if one is missing, the feature does
-not count as finished. Which tests there are, what they prove and cannot, and the
+Which tests there are, what they prove and cannot, and the
 live tests are in [TEST-PLANI.md](../../docs/TEST-PLANI.md) (in Turkish).
 
 - Tests are written with Swift Testing (`import Testing`, `@Test`, `#expect`).
@@ -100,10 +99,9 @@ test says (`say…`: something changed). What it is told, and what a test reads:
   (`ScriptedRunner.real`), on an update signed with the test's own key, for a copy
   of the built app in the test's own folder.
 - `--e2e` only starts together with `--data-dir`, and not on the usual data
-  folder (`ConduApp.main`). Every adapter is then the scripted one
-  (`AppServices.adapters`), except the search, the drives, the clipboard (one of the
-  test's own) and the converter: the real `MacConverter` behind the scripted
-  runner, so a test converts pictures it made itself. No key is
+  folder (`ConduApp.main`). The adapters are then the scripted ones
+  (`AppServices.adapters`); which stay real is in
+  [SECURITY.md](../../SECURITY.md#in-tests). No key is
   registered; ask for what a key does through the socket.
 - The tests' island opens and closes at the top of the screen beside the user's
   own. It heeds only the tests (`heedOnlyTests`), not the pointer, the lock or an
@@ -129,7 +127,7 @@ test says (`say…`: something changed). What it is told, and what a test reads:
   test, `screencapture`. LibreOffice is never started. A test itself starts, on
   files of its own, only Condu, `RunTests`' harmless programs, `sandbox-exec`,
   `hdiutil` (a disk Finder doesn't show, taken away again), `security`, `ditto`,
-  `zip`, `codesign`, the signing scripts and `python3` (wants the same key).
+  `zip`, `codesign`, the signing scripts and `python3` (wants the same key; writes an update's news).
 - No one's real data (the clipboard, window titles, network names, file names)
   goes into tests, pictures or logs. The user's Keychain and clipboard are never
   touched. File names are not searched (`[search] files = false`, or a fake); the

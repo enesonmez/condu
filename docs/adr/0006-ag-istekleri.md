@@ -3,7 +3,7 @@
 Durum: kabul edildi (Faz 3)
 
 **Not (27 Aralık 2026):** sorulan sunucuların listesi artık
-[PRIVACY.md](../PRIVACY.md#what-goes-online) ile README'nin tablosundadır;
+[PRIVACY.md](../PRIVACY.md#what-goes-online) ile kılavuzun tablosundadır;
 SECURITY.md oraya bağlanır.
 
 ## Bağlam

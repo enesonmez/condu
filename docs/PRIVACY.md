@@ -7,7 +7,8 @@ Nothing about you reaches the people who make the app. Everything the app
 keeps stays on your Mac, in a single folder. Condu asks nothing of the
 internet until you ask it for something that lives there: a calendar you
 follow by its link, the weather for a place you typed, wallpapers, the lyrics
-of the song that plays, the cover of a song in Spotify. Each request goes
+of the song that plays, the cover of a song in Spotify, or whether a newer
+Condu is out. Each request goes
 straight to that service, carries no cookie and no account, and says nothing
 about you or your files. The whole list is under "What goes online" below.
 
@@ -77,7 +78,7 @@ Condu's to keep**: your screenshots (in `~/Pictures/Screenshots`, or the folder
 you chose) and the files you had converted (each next to the file it came
 from, or in the folder you chose). They are ordinary files of yours. Condu
 writes each one once, never changes or deletes it afterwards, and keeps no
-list of them; the two small pictures the Tools tab shows are read from the
+list of them; the three small pictures the Tools tab shows are read from the
 screenshots folder when the tab opens and dropped when it closes. See
 "Screenshots and converting files".
 
@@ -230,7 +231,8 @@ devices; the volume, the battery and the other switches.
 - **What is read:** for the newest 200 notifications, which app sent it, its
   title, subtitle and text, and when it came. They are shown in the tab, the
   newest one is shown once as a popup in the island (unless you muted that
-  app, or switched "New notifications" off under **Settings, Popups**), and
+  app, or switched "Show a new one on the closed island" off under
+  **Settings, Tabs, Notifications**), and
   the closed island shows how many are unread.
 - **What is kept:** the list is in memory only. To disk go only which ones you
   closed in the tab, so that they stay closed after Condu starts again, and the
@@ -289,13 +291,8 @@ devices; the volume, the battery and the other switches.
   both Bluetooth popups switched off.
 - When macOS asks for Location and for Bluetooth is in
   [SECURITY.md](../SECURITY.md#macos-permissions).
-- **What Condu changes, and only when you press it:** the volume and mute,
-  the output in use, the microphone's mute, Wi-Fi on or off, a Bluetooth
-  device connected or disconnected, light or dark. Each is done with the
-  public call macOS has for it; dark mode goes through System Events, for
-  which macOS asks you once (Automation). Night Shift, Focus, the brightness
-  and Bluetooth itself are not changed by Condu at all: the first three tiles
-  open System Settings, Bluetooth's opens the list of your devices.
+- What Condu changes on your Mac, and only when you press it, is in
+  [SECURITY.md](../SECURITY.md#what-the-app-changes-outside-its-own-folder-today).
 
 ### The volume keys and Caps Lock
 
@@ -380,7 +377,7 @@ request today's Condu can make:
 | Type a place for the weather | [Open-Meteo](https://open-meteo.com): `geocoding-api.open-meteo.com`, `api.open-meteo.com` | the name once per run of Condu; the weather when the Widgets tab is opened, at most every 30 minutes (after a failure, again after 20 seconds) | the place's name; then its position, rounded to two decimals |
 | Open the Wallpapers tab on a section | [Wallhaven](https://wallhaven.cc) (`wallhaven.cc`, `th.wallhaven.cc`, `w.wallhaven.cc`) for Calm, Anime, Ghibli, Nature, Space, City and Minimal; [Bing](https://www.bing.com) (`www.bing.com`) for Today; [Picsum](https://picsum.photos) (`picsum.photos`, which passes on to `fastly.picsum.photos`) for Photos | the day's list once a day (Today's can be asked again after two hours), the small cards that are not on disk yet, and a full picture when you click one | the section's fixed search words (never anything you typed), the day's page number, and your screen's size and shape |
 | Switch "a new wallpaper every day" on | the service of the chosen section | looked at when Condu starts, every hour, when the day changes and, if something is still missing then (or, for Today, after two hours), when you change Spaces (after a failure, 20 seconds later at the earliest; never while an app is in full screen); the day's picture is fetched once, and once more when a larger screen is connected | the same |
-| Switch "Synced lyrics" on (**Settings, Tabs, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; answers for the last songs stay in memory; a song nothing was found for is asked about again when the tab is opened | the song's title, artist, album and length |
+| Switch "Synced lyrics" on (**Settings, Tabs, Music**; off by default) | [LRCLIB](https://lrclib.net) (`lrclib.net`) | when the Music tab is opened while Music or Spotify has a song, and when another song starts while it is open; answers for the last songs stay in memory; a song LRCLIB gave no answer for is asked about again when the tab is opened | the song's title, artist, album and length |
 | Allow Condu to ask Spotify, with the Music tab switched on | Spotify's own picture hosts: `i.scdn.co`, or another name ending in `.scdn.co` or `.spotifycdn.com` | when a song from Spotify with another cover than the last one shows, whether the tab is open or not: the closed island shows the cover too. Not while the closed island stays a thin line (`music_line = true`); then, and when one didn't come, when the tab is opened | a request for the cover's picture, at the address Spotify itself gave |
 | Switch "Look for updates" on (**Settings, General**; off by default), or press "Look now" there; neither with an empty address (`[update] feed`) | GitHub (`github.com`, which passes on to `release-assets.githubusercontent.com`), or the host of the address you set; after "Install and restart", the host the feed's file names for the package (that address is not part of what is signed; the package is tied to the feed by its size and hash) | with the switch on, a minute after each start and then once a day; with "Look now", at once; the package only when you press "Install and restart" | a plain request for the file: no number or name of your Mac, but, as in every request, the version of Condu that asks. What a new version brings comes in that file in every language, so nobody is told yours |
 
@@ -391,18 +388,17 @@ Nothing you typed goes to the picture services. With lyrics on, LRCLIB learns
 which songs you had the Music tab open for; that is why it is off until you ask
 for it.
 
-Every request goes over https only, carries no cookie, no sign-in and no
-referrer, and names the app (`User-Agent: Condu/0.4.0`) but not the languages
-your Mac prefers, which macOS would otherwise tell every service. As with every
-request on the internet, the service sees your internet address, and its own
-privacy rules apply to what it does with that. How this is made sure of, and how
-large an answer may be, is in [SECURITY.md](../SECURITY.md#network).
+Every request goes over https. Beside what the table names, it carries the app's name and
+version, and no cookie, no sign-in and not the languages your Mac prefers. As with every request on the internet, the service
+sees your internet address, and its own privacy rules apply to what it does with that. What
+each request carries, and how that is made sure of, is in
+[SECURITY.md](../SECURITY.md#one-way-out-net).
 
 A service may pass a request on to another address, as Picsum does (see the
 table). Condu sends there no more than it sent to the first; what it follows
 at all is in [SECURITY.md](../SECURITY.md#network).
 
-Four things open a page in your browser, only when you click them, and the
+Five things open a page in your browser, only when you click them, and the
 browser then connects as it always does:
 
 | What you click | What opens | What that site gets |
@@ -411,6 +407,7 @@ browser then connects as it always does:
 | A tile in the AI tab | that assistant's site (or the app or site you added yourself) | a visit; nothing from Condu |
 | "Open Google", "Open Outlook" or "Open Todoist" in "Your calendars" | that service's own settings page | a visit; nothing from Condu |
 | "Get LibreOffice" in the Tools tab, shown only when LibreOffice is not installed | `https://www.libreoffice.org/download/` | a visit; nothing from Condu |
+| "Open" beside "The guide" or "Every change" in Settings, and "Every change" on the island's page about a newer Condu | this project's pages on GitHub | a visit; nothing from Condu |
 
 The Tools tab asks the internet nothing itself. LibreOffice, which it starts for
 spreadsheets, presentations and a PDF into Word, is another program: it may load
@@ -431,7 +428,9 @@ been tried, and Condu does not stop it.
   under **Settings, Popups**, not with a tab.)
 - Stop any of the requests on its own: remove a calendar from "Your
   calendars", clear **Place for the weather** under **Settings, Tabs, Widgets**,
-  switch "a new wallpaper every day" off, switch "Synced lyrics" off.
+  switch "a new wallpaper every day" off, switch "Synced lyrics" off, switch
+  "Look for updates" off under **Settings, General**. Spotify's covers stop when you
+  take back Automation for Spotify.
 - Forget what Screen time counted with the bin in its tab; switch the Mac's
   notifications off under **Settings, Tabs, Notifications**.
 - Choose where screenshots go, whether they are also put on the clipboard and
@@ -440,7 +439,8 @@ been tried, and Condu does not stop it.
 - Switch off the clipboard history, the file part of Search, or the Search
   key, each on its own (see above).
 - Take back macOS permissions at any time under System Settings, Privacy &
-  Security (Automation, Accessibility, Full Disk Access, Location Services,
+  Security (Automation, Accessibility, which macOS 27.3 calls System & App
+  Protection Override, Full Disk Access, Location Services,
   Bluetooth, Screen Recording). Condu works without any of them; only that feature then says
   what it is missing.
 - Delete the data folder: `~/Library/Application Support/Condu/`. The app

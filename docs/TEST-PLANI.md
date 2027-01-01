@@ -25,6 +25,7 @@ yinelenmez. Bugün olan dosyalar:
 | Dosya | Konu |
 |---|---|
 | `PlacementTests.swift` | Çentikli, çentiksiz ve harici ekranlar için sabit verilerle yerleşim; menü çubuğuna yer açma; görünürlük kuralları; yay ve kaydırma |
+| `TabRowTests.swift` | Sekmelerin çentiğin iki yanındaki ya da tek sıradaki yeri |
 | `ConfigTests.swift` | TOML alt kümesi, varsayılanlar, hata raporu, tek anahtar düzenleme |
 | `FileGateTests.swift` | İzin verilen ve reddedilen yollar, `Kept` ve `.bad` dosyası, çeviri dosyaları, veri klasörünün yeri; Faz 5 ile sonuç teslimi (`deliver`) |
 | `FullDiskTests.swift` | Dolu bir diskte kaydetme: başarısız olduğunu söyler, eski dosya bayt bayt aynı kalır. Disk, testin kendi yaptığı 4 MB'lik bir disk görüntüsüdür; `hdiutil` yapamıyorsa "skipped" |
@@ -34,7 +35,7 @@ yinelenmez. Bugün olan dosyalar:
 | `FeedsTests.swift` | Tekrar kuralları (`RepeatRuleTests`), saat dilimi adları (`ZonesTests`), takvim dosyası okuma (`ICSTests`), takip edilen takvimlerin kuralları (`FeedsTests`) |
 | `NetLogicTests.swift` | Ağ kuralları (`NetRulesTests`), hava durumu (`WeatherTests`), duvar kağıdı kaynakları (`WallSourcesTests`), masaüstü ve saklama kuralları (`WallDeskTests`), resimden renk (`WallColoursTests`), şarkı sözleri (`LyricsTests`) |
 | `SystemTabsTests.swift` | Ekran süresi (`ScreenLogTests`), görev yöneticisi (`TaskLogicTests`), bildirimler (`NoticesTests`), müzik (`MusicLogicTests`), Hızlı Kontroller ve pop-up'lar (`ControlsLogicTests`) |
-| `ToolsLogicTests.swift` | Faz 5: dosya türleri ve ayrımı (`ToolsKindTests`), sunulan biçimler (`ToolsOffersTests`), sekmenin sözleri (`ToolsWordsTests`), ekran görüntüsü adı ve klasörü (`ToolsScreenshotTests`), küçük resmin yerleşmesi (`ToolsFittedTests`), dönüştürücünün durumu (`ConvertWorkTests`) |
+| `ToolsLogicTests.swift` | Faz 5: dosya türleri ve ayrımı (`ToolsKindTests`), sunulan biçimler (`ToolsOffersTests`), sekmenin sözleri (`ToolsWordsTests`), ekran görüntüsü adı ve klasörü (`ToolsScreenshotTests`), dönüştürücünün durumu (`ConvertWorkTests`) |
 | `ConvertRulesTests.swift` | Faz 5: küçük filmin boyutu ve bit hızı, PDF sayfasının ve resmin boyutu, çok parçalı sonucun adları, tablo adı, her nedenin ayrı bir cümle olması |
 | `UpdateTests.swift` | Faz 6: güncelleme beslemesinin dosyası (`UpdateFeedTests`), hangi sürümün daha yeni olduğu (`VersionTests`), yeniliklerin kime ve kaç kez söylendiği (`NewsTests`) |
 
@@ -72,7 +73,7 @@ Bugün olanlar:
 | Dosya | Takımlar |
 |---|---|
 | `Support.swift` | Testlerin ortak parçaları: `FakeHost`, `Draw` |
-| `ShellShots.swift` | sekme satırı, yer tutucu, 11 tema, pop-up'lar |
+| `ShellShots.swift` | sekme satırı, yerleşik bütün temalar, pop-up'lar |
 | `Scene.swift` | README resimlerinin arka planı: testin kendi çizdiği manzara, üstünde cam ada ve çentik (yalnızca `CONDU_SHOTS` varken) |
 | `Tour.swift` | README'nin başındaki hareketli resim: ada açılıyor, altı sekme, kapanıyor (yalnızca `make pictures` ile) |
 | `LocalTabsTests.swift` | Notlar, Todo, Takvim |
@@ -143,7 +144,8 @@ Kabuk (`ShellTests.swift`):
 9. Ayarlar penceresi her sayfada açılır; eksik izni söyler, düğmesi sayfasını
    açar ya da macOS'e sordurur, verilen izin kendiliğinden görünür. Takvim
    sekmesi kapalıyken "Manage…" bunu söyler. Orada verilen bir boyut adaya,
-   kapatılan bir yardımcı AI sekmesine hemen yansır. Dosyadaki
+   kapatılan bir yardımcı AI sekmesine hemen yansır. Bir tuş basılarak değişir; bütün
+   ayarlar geri alınınca notlar kalır. Dosyadaki
    `start_at_login` alınır, macOS'e bir şey bildirilmez (bildirilecek
    olanı uygulama kendinde tutar, test ona bakar).
 10. Pop-up görünür ve gider.
@@ -162,6 +164,8 @@ Kabuk (`ShellTests.swift`):
 20. Ada açılırken sekme her karede yeniden çizilmez, saklanan resmi gösterilir.
 21. `--e2e`, `--data-dir` olmadan ya da olağan veri klasörüyle verilince uygulama
     başlamaz.
+22. Menü çubuğundaki simgelerin görülemediği yerde ada ince çizgi olarak durur; saat
+    seçilmişse durmaz.
 
 Yerel sekmeler (`LocalTabsE2E.swift`):
 
@@ -175,6 +179,7 @@ Yerel sekmeler (`LocalTabsE2E.swift`):
 5. Ada açıkken zamanı gelen hatırlatıcı, ada kapanana kadar bekler.
 6. Takvim aylar ve günler arasında gezer.
 7. Yazılamayan not söylenir ve klasör yeniden yazılabilir olunca kaydedilir.
+8. Kapalı ada sıradakine geri sayar.
 
 Yeni sekmeler (`MoreTabsE2E.swift`):
 
@@ -280,11 +285,14 @@ Araçlar (`ToolsE2E.swift`):
 Güncelleme (`UpdateE2E.swift`): kurulu uygulama derlenenin testin klasöründeki
 bir kopyasıdır.
 
-1. İmzalı güncelleme bulunur, ikinci basışta kurulur ve Condu aynı veriyle
+1. İmzalı güncelleme bulunur; bildirimine tıklayınca neler getirdiği görünür, oradaki düğme kurar ve Condu aynı veriyle
    yeniden başlar; bakarken paket istenmez.
 2. Başkasının imzaladığı güncellemenin paketi istenmez bile; uygulama aynı kalır.
 3. 0.2.0'ın bıraktığı veriyle açılınca yenilikler bir kez söylenir, tıklayınca Ayarlar'ın
    "About Condu" sayfası açılır; yeniden başlayınca ve ilk kurulumda söylenmez.
+4. Yeni bir sürüm kendiliğinden bir kez söylenir, düğmeyle sorulunca her zaman.
+5. Condu'yu yeni kuran, sekmelerini seçene kadar karşılanır; eski bir Condu'nun başlattığı
+   kopya yeni kurulmuş sayılmaz.
 
 Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `QuietE2E.swift`: boşta ve ekranlar uyurken uyanma sınırı, `KeptFilesE2E.swift`):
 
@@ -294,7 +302,7 @@ Bütün uygulama (`FenceE2E.swift`, `EnduranceE2E.swift`, `QuietE2E.swift`: boş
    gerçekten tuttuğunu gösterir. Çitin neye izin verdiği
    [SECURITY.md](../SECURITY.md) içinde, "Layer 3" altındadır. `sandbox-exec`
    yoksa ya da çalışmıyorsa ikisi de "skipped" olur.
-2. 60 saniyelik dayanıklılık: ada açılır, kapanır, sekmeler gezilir, yazılır,
+2. Dayanıklılık, yaklaşık 90 tur: ada açılır, kapanır, sekmeler gezilir, yazılır,
    kopyalanır, pop-up çıkar. Sonunda uygulama yanıt verir, veri klasöründe
    beklenmeyen dosya ya da `.bad` yoktur ve bellek 4 MB'den çok büyümemiştir.
 3. 0.1.0'ın yazdığı veri klasörüyle başlatma: her sekmede her şey yerindedir,
@@ -400,7 +408,7 @@ yalnızca testlerin kendi boşlukları durur:
 ## 9. Elle denetim listeleri
 
 İşaretli maddeler 19 Aralık 2026'dan beri tek bir Mac'te geçti: MacBook Air M2,
-macOS 26.3.1. Nasıl denendikleri ve bu sırada bulunan hatalar
+macOS 26.3.1, 28 Aralık 2026'dan beri 27.3.1. Nasıl denendikleri ve bu sırada bulunan hatalar
 [CHANGELOG](../CHANGELOG.md) içindedir; burada yalnızca **denenmeyen** yanları
 yazar. Başka bir Mac'te denenen maddeye o Mac ve macOS sürümü eklenir. macOS
 27'de ikinci bir kişi (24 Aralık 2026'da bildirildi) bütün testleri (birim, çizim, uçtan uca)
@@ -472,7 +480,7 @@ Her sürüm için (12, 13, 14, 15):
 - [ ] `OS-2` Ada ekranın üst ortasında; üzerine gelince açılıyor, ayrılınca kapanıyor.
 - [ ] `OS-3` 15 sekme simgesinin hepsi çiziliyor (SF Symbols yedekleri çalışıyor, boş
       kutu yok).
-- [ ] `OS-4` 11 temanın hepsi okunur; bulanıklık görünüyor.
+- [ ] `OS-4` Yerleşik 12 temanın hepsi okunur; bulanıklık görünüyor.
 - [ ] `OS-5` Not yazılıyor, yeniden başlatmada duruyor.
 - [ ] `OS-6` Hatırlatıcı zamanı gelince söyleniyor.
 - [ ] `OS-7` AI sekmesindeki 14 logo çiziliyor (macOS 12'de sistemin SVG desteği
@@ -490,7 +498,7 @@ Her sürüm için (12, 13, 14, 15):
 - [ ] `OS-13` Ayarlar penceresi açılıyor, bir ayar değişince dosyaya yazılıyor.
 - [ ] `OS-14` Tam ekran bir uygulamada ada gizleniyor.
 - [ ] `OS-15` Otomatik başlatma açılıp oturum yeniden açılınca uygulama başlıyor;
-      kapatılınca başlamıyor (11–12'de LaunchAgent dosyası, 13+'ta Giriş Öğeleri).
+      kapatılınca başlamıyor (12'de LaunchAgent dosyası, 13+'ta Giriş Öğeleri).
 - [ ] `OS-16` Veri klasöründe yalnızca beklenen dosyalar var.
 
 ### Çentiksiz Mac
@@ -539,8 +547,6 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
       ayrı.
 - [x] `KD-6` Music ve Spotify ikisi de açık: biri çalıp duraklatılınca, öteki
       sürdürülünce kapalı adada ve sekmede doğru kapak.
-- [x] `KD-7` Ayarlar, Araçlar: kısayol alanına yazıp Tab'a basmak ya da klasör
-      alanına tıklamak; yazmaya orada devam edilebiliyor.
 - [x] `KD-8` `config.toml` içinde bir tırnak silinip kaydediliyor: ayarlar olduğu
       gibi kalıyor, Ayarlar nedenini söylüyor, dosyaya dokunulmuyor;
       düzeltilince her şey sürüyor.
@@ -567,12 +573,12 @@ Düzeltmelerin testte gerçeğine karşı denenemeyen yanları:
 - [x] `GD-6` Bir şarkı çalarken ve son sekme Müzik iken ada takılmadan
       açılıyor, kapak yarım saniye içinde geliyor; oynatıcı kapatılıp yeniden
       açıldıktan sonra da.
-- [x] `GD-7` Arama'ya `ctrl+shift+4` veriliyor (reddedilir), sonra ekran
+- [x] `GD-7` `config.toml`'da Arama'ya `ctrl+shift+4` veriliyor (reddedilir), sonra ekran
       görüntüsüne `ctrl+shift+5`: ⌃⇧4 yeniden başlatmadan Arama'yı açıyor.
       İki tuş `config.toml`'da tek kayıtta yer değiştiriyor: ikisi de çalışıyor.
 - [ ] `GD-8` Ağ paylaşımındaki bir dosya rafa konuyor, ağ kesiliyor: ada hemen
       açılıyor, dosya düz simgeyle rafta duruyor.
-- [x] `GD-9` Ayarlar, Takvim, "Manage…", sonra adaya dokunmadan Ayarlar'a
+- [x] `GD-9` Ayarlar, Sekmeler, Takvim, "Yönet…", sonra adaya dokunmadan Ayarlar'a
       tıklanıyor: ada kapanıyor.
 - [x] `GD-10` Hızlı Kontroller'de ses sürgüsü, Bluetooth kulaklıkta da, akıcı
       izleniyor. Ada duraklatılmışken Ayarlar'dan Bluetooth izni veriliyor:
@@ -865,7 +871,7 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
       (`copy = true`) ve Pano sekmesinde görünüyor; `copy = false` ve `sound =
       false` ile ikisi de olmuyor; `folder` ayarı başka bir klasörü
       kullanıyor. **Denenmeyen:** aynı saniyede ikinci resim.
-- [x] `EG-8` Sekmedeki son iki küçük resim doğru; tıklamak Önizleme'de açıyor;
+- [x] `EG-8` Sekmedeki son üç küçük resim doğru; tıklamak Önizleme'de açıyor;
       sürüklemek başka bir uygulamaya bırakıyor.
 - [x] `EG-9` Başka bir uygulamadayken ⌃⇧4: seçici açılıyor; Araçlar sekmesi
       Ayarlar'da kapatılınca tuş kayıtlı değil. **Denenmeyen:** bileşimi başka bir
@@ -971,10 +977,10 @@ Testte imlecin yeri, klavye, ağ ve disk taklittir; burada gerçekleriyle:
 - [x] `YG-33` Günlük kullanım: notlarda emoji seçici açılınca ada kapanmıyor; Bluetooth aygıtı bağlanınca Hızlı
       denetimler'de görünüyor; liste sonunda ve kısa listede tekerlek takılmıyor.
 - [x] `YG-34` README ve kılavuz GitHub'da: tur oynuyor, resimler yeni görünümde, açık ve koyu sayfada okunuyor.
-- [x] `YG-36` Güncellemeden sonra ada bir kez "Condu … yüklendi" diyor; tıklayınca Ayarlar'da "Yenilikler" açılıyor,
+- [x] `YG-36` Güncellemeden sonra ada bir kez "Condu … yüklendi" diyor; tıklayınca Ayarlar'da "Condu hakkında" açılıyor, yenilikler orada,
       "Bütün değişiklikler" GitHub'ı açıyor; yeniden başlayınca bir daha çıkmıyor, boş veriyle hiç çıkmıyor.
 - [x] `YG-37` İmleç "Condu … yüklendi" bildiriminin üzerinde dururken ada açılmıyor, bildirim gitmiyor; tıklayınca
-      "Yenilikler" açılıyor. Bir hatırlatıcının bildirimi üzerinde durunca Takvim açılıyor.
+      "Condu hakkında" açılıyor. Bir hatırlatıcının bildirimi üzerinde durunca Takvim açılıyor.
 - [x] `YG-35` Çalar için izin yokken ve hiçbir şey çalmıyorken Müzik sekmesi yeni görünümde soruyor; "Allow…"
       macOS'in sorusunu getiriyor, izin verilince çalan görünüyor.
 - [x] `YG-6` Tema seçmemiş birinde petrol ve limon; "Light"ta vurgu okunuyor.

@@ -35,7 +35,7 @@ program is started, and why, is in SECURITY.md:
 - **Never call what returns the screen's pixels.** Look up where Screen Recording
   stands before each picture (`CGPreflightScreenCaptureAccess`); let macOS ask
   (`CGRequestScreenCaptureAccess`) only from the user's click on a screenshot
-  button or their key. The rules for permissions in
+  button, their key, or "Allow…" in Settings. The rules for permissions in
   `.claude/rules/macos-and-internet.md` hold here too.
 - Before a picture the island leaves the screen with `host.hide(true)`; closing
   it would leave the closed one in the picture. However the tool ends,

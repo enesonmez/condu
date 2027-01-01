@@ -3,7 +3,7 @@
 Condu'nun diskte, bellekte ve işlemcide ne kadar yer tuttuğu. Bu sayfada
 yalnızca ölçülmüş sayılar durur; ölçülmeyen şey "ölçülmedi" diye yazılır.
 
-Ölçüm makinesi: MacBook Air M2 (Mac14,2), macOS 26.3.1. Derleme: sürüm
+Ölçüm makinesi: MacBook Air M2 (Mac14,2), macOS 26.3.1; 29 Aralık 2026'dan beri 27.3.1. Derleme: sürüm
 (`release`), yalnızca arm64. Faz 5 sonuna kadarki ölçümler geçici imzalı
 derlemelerindir.
 
@@ -735,7 +735,7 @@ Birkaç gözlem daha var; hiçbiri ölçüm sayılmaz:
   buldu; çocuk süreç ve açık ağ bağlantısı yok.
 
 Bellekte yeni tutulanlar (ölçülmedi): Faz 5 ile yalnızca dönüştürücünün durumu
-(seçilen dosyaların yolları, ilerleme) ve Araçlar sekmesi açıkken son iki
+(seçilen dosyaların yolları, ilerleme) ve Araçlar sekmesi açıkken son üç
 ekran görüntüsünün küçük resimleri (sekme kapanınca bırakılır); önceki fazlardan: takip edilen takvimlerin etkinlikleri
 (bugünden 62 gün geriye, 400 gün ileriye); yalnızca Duvar Kağıtları sekmesi
 açıkken görünen bölümün kartları; Faz 4 ile ekran süresi günlüğü (14 gün),
@@ -819,57 +819,8 @@ Bunlar ölçüm değil, tasarım kararlarıdır:
 
 ## Boşta sessiz kalmasını sağlayanlar
 
-Bunlar da tasarım kararlarıdır; etkileri tek tek ölçülmedi:
-
-- Kare zamanlayıcısı (60 Hz) yalnızca bir animasyon sürerken çalışır; ada
-  durunca durur.
-- Kapalı sekme hiçbir iş yapmaz.
-- Hatırlatıcılar yoklamayla değil, sıradaki hatırlatıcıya kurulan tek bir
-  zamanlayıcıyla beklenir.
-- Ekranlar uyurken ve başka bir oturum öndeyken yalnızca zamanı gelecek şeyler beklenir (`host.away`); ada
-  gizli ya da duraklatılmışken müziğin çizgisi de ilerlemez (`host.onView`).
-- Sayaç yalnızca çalışırken saniyede bir uyanır, kimse bakmıyorken yalnızca bitince; durunca zamanlayıcısı kalmaz.
-- Hiç takvim takip edilmiyorken ağ isteği de zamanlayıcı da yoktur. Takip
-  edilirken takvimler 30 dakikada bir okunur (hiç okunamamış bir takvim varsa bir
-  dakika arayla en çok beş kez yeniden denenir); etkinlikten önceki not için saate
-  aralıklarla bakılmaz, sıradaki etkinliğe tek bir zamanlayıcı kurulur.
-- Hava durumu yalnızca Widget'lar sekmesi açılınca, en çok 30 dakikada bir
-  sorulur; sekme kapalıyken zamanlayıcısı yoktur.
-- Duvar Kağıtları sekmesi açılmadan hiçbir şey getirilmez. "Her gün yeni duvar
-  kağıdı" açıksa saatte bir bakılır; kapalıysa bu zamanlayıcı yoktur.
-- Masaüstünün resmine renk için yalnızca `theme = "wallpaper"` iken ve yalnızca
-  belirli anlarda bakılır (başlangıç, Condu resmi değiştirince, Space
-  değişince, uyanınca); yoklama yoktur.
-- Genel kısayol yoklanmaz; macOS bileşime basıldığında haber verir.
-- Görev Yöneticisi Mac'i yalnızca sekmesi açıkken ölçer (saniyede bir);
-  kapanınca zamanlayıcısı ve tuttuğu her şey gider.
-- Hızlı Kontroller Mac'i yalnızca sekmesi açıkken okur ve dinler; Wi-Fi ağları
-  yalnızca listesi açıkken, 8 saniyede bir aranır.
-- Müzik için yoklama yoktur: çalarların kendi gönderdiği bildirim beklenir.
-  Sekme açık ve bir şey çalıyorken süre için saniyede iki kez yeniden çizilir.
-  Parça değişirken çalar yenisini henüz söylemediyse yarım saniyede bir, en çok
-  dört kez yeniden sorulur; başka zaman zamanlayıcı yoktur. Kapalı adadaki üç çubuğu macOS'in pencere
-  sunucusu oynatır (ölçümü yukarıda).
-- Mac'ten gelen pop-up'lar için yoklama yoktur: Core Audio, I/O Kit (pil ve
-  giriş aygıtları), CoreWLAN ve IOBluetooth değişikliği kendileri bildirir; her biri yalnızca pop-up'ı
-  açıkken dinlenir.
-- Bildirim Merkezi yoklanmaz: dosyası değişince (0,6 sn bekletilerek) ve sekme
-  açılınca okunur; ayar kapalıyken hiç okunmaz.
-- Araçlar sekmesi kapalıyken hiçbir zamanlayıcı ve okuma yoktur: ekran
-  görüntüsü klasörüne yalnızca sekme açılınca ve bir resim alınınca bakılır,
-  küçük resimler sekme kapanınca bırakılır, LibreOffice'in varlığına (`soffice`'nin
-  olup olmadığına) yalnızca sekme açılırken ve dosya gelirken bakılır, her
-  çizimde değil. Ekran görüntüsü kısayolu yoklanmaz (macOS bildirir) ve yalnızca
-  Araçlar sekmesi açıkken kaydedilir. Bir dönüştürme ya da ekran görüntüsü bitince
-  başlattığı program da, iş klasörü de kalmaz; başlangıçta ve boştayken hiçbir
-  program başlatılmaz.
-- Dosya araması yalnızca Arama sekmesi açıkken ve bir şey yazılınca sorulur;
-  sekme kapanınca sorgu durur.
-- `config.toml` yoklanmaz; klasör değişikliği bildirimi dinlenir.
-- İmlecin adaya girip çıktığı bir izleme alanıyla öğrenilir. Tek istisna: birden
-  çok ekran varken ve ada imleci izleyecek biçimde ayarlıyken, imlecin hangi
-  ekranda olduğuna 0,6 saniyede bir bakılır.
-- Uygulama günlük dosyası yazmaz.
+Hangi sekmenin neyi ne zaman beklediği ya da yokladığı
+[TEKNIK-TASARIM.md](TEKNIK-TASARIM.md) içinde, kendi bölümündedir.
 
 Boşta sessizliğin bilinen üç istisnası vardır:
 

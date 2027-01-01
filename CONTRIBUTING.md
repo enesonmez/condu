@@ -7,7 +7,7 @@ all welcome.
 
 - **Found a bug?** Open an issue in the repository: what you did, what
   happened, the Condu version, the macOS version and the Mac model. Condu has
-  only been run on macOS 26 and 27 so far; reports from other models and from
+  been used on macOS 26 and 27, and by one user on 14; reports from other models and from
   older macOS versions are especially valuable.
 - **Thinking of a big change?** Open an issue and talk the idea through before
   writing the code. Condu wants to stay small and light; features that would

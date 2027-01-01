@@ -214,7 +214,7 @@ ADL=desk(1000,620,d('position: absolute; left: 0; right: 0; top: 34px; display: 
 EX.append(('adlar','Yalnızca simge olan yedi düğmenin adı',ADL,1000,620))
 arah=island('music',col('height: 100%; align-items: center; justify-content: center; gap: 4px',big('Ara ve kısayolu',30),t('Kısayolu olan tek sekme Ara. Ayarlarda değişince burada da değişir.',13.5,400,S)),hover='search',key='⌥Space')
 EX2=[('sekmeler','Sekme sırası',frame(hov),FW,FH),('ara-adi','Ara: adı ve kısayolu',frame(arah),FW,FH),('centiksiz','Çentiksiz ekranda',frame(nn),FW,FH)]
-# After an update: a popup, once, and the page in Settings it leads to. Settings is an ordinary Mac window, in the Mac's own colours.
+# After an update: a popup, once, and the page in Settings it leads to, as both were in 0.3.0; today's Settings are in settings.py.
 PAGES=[('ctl','Genel'),('wall','Görünüş'),('widgets','Sekmeler'),('bell','Açılır pencereler'),('music','Müzik'),('ai','Yapay zekâ'),('calendar','Takvim'),('clip','Pano'),('search','Ara'),('tools','Araçlar'),('sun','Pencere öğeleri'),('bell','Bildirimler'),('focus','İzinler'),('plus','Yenilikler'),('file','Veriler ve hakkında')]
 NEWS=[('Her sekmede yeni görünüm','En önemli bilgi solda büyük durur. Renkleri Görünüş sayfasından seçebilirsiniz.'),
  ('Bütün sekmeler en üstte, tek sırada','Hepsi tek tık. İmleç birinin üzerinde durunca adını söyler.'),
@@ -230,4 +230,4 @@ def settings(on,title,rows,foot):
     dots=row('position: absolute; left: 14px; top: 13px; gap: 8px',*[d(f'width: 12px; height: 12px; border-radius: 6px; background: {c}') for c in ('#FF5F57','#FEBC2E','#28C840')])
     return row('position: relative; width: 720px; height: 520px; border-radius: 12px; overflow: hidden; background: #fff; align-items: stretch; box-shadow: 0 18px 50px rgba(0,0,0,0.4)',side,col('flex: 1; padding: 30px 24px 0',t(title,20,650,ink,'margin-bottom: 8px'),*[r(a,b) for a,b in rows],r(*foot,push)),dots)
 EX3=[('yeni-bildirim','Güncellemeden sonra, bir kez',desk(560,260,d('position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center',pop('ai','Condu 0.3.0 yüklendi','Yenilikleri görmek için tıklayın'))+d('position: absolute; left: 0; right: 0; top: 128px; text-align: center',t('Tıklanmazsa gider, bir daha çıkmaz.',14,600),t('İlk kez kuran görmez.',13,400,T,'margin-top: 4px'))),560,260),
- ('yenilikler','Ayarlar: Yenilikler',desk(840,620,d('position: absolute; left: 60px; top: 50px',settings('Yenilikler','Condu 0.3.0 sürümündeki yenilikler',NEWS,('Bütün değişiklikler','GitHub’da, İngilizce.')))),840,620)]
+ ('yenilikler','Ayarlar: Yenilikler (0.3.0)',desk(840,620,d('position: absolute; left: 60px; top: 50px',settings('Yenilikler','Condu 0.3.0 sürümündeki yenilikler',NEWS,('Bütün değişiklikler','GitHub’da, İngilizce.')))),840,620)]
